@@ -34,10 +34,15 @@ document.addEventListener('pointerup',e=>{
     if(id==='bL'||id==='bR'||(e.target===c&&onPassBtn(e))) openPass(); else startGame(); }
 });
 c.addEventListener('click',()=>{ if(mode==='play'&&canReplay()) advance(); });
+// On a phone, Down is a tap, not a hold: one thumb can't hold Down and Left/Right at once. A tap crouches him
+// and he stays down (crawling with Left/Right) until Down is tapped again or Jump is pressed; leaving the
+// ground also ends it. The button stays lit while he's down. Keys are unchanged: hold Down.
+let touchCrouch=false;
+function setTouchCrouch(on){ touchCrouch=on; const b=document.getElementById('bD'); if(b) b.classList.toggle('held',on); }
 function hold(el,code){
   el.addEventListener('pointerdown',()=>el.classList.add('down'));
   for(const ev of ['pointerup','pointerleave','pointercancel','touchend','touchcancel']) el.addEventListener(ev,()=>el.classList.remove('down'));
-  el.addEventListener('pointerdown',()=>{ if(mode==='pass'){ passKey({code,repeat:false,touch:true}); return; } if(mode==='select'){ selKey({code,repeat:false,touch:true}); return; } if(mode==='play'&&paused){ pauseKey({code,repeat:false,touch:true}); return; } if(mode==='title') return; if(code==='Space'&&canReplay()){ advance(); return; } if(code==='ArrowDown'&&canReplay()){ reset(); return; } K[code]=true; });
+  el.addEventListener('pointerdown',()=>{ if(mode==='pass'){ passKey({code,repeat:false,touch:true}); return; } if(mode==='select'){ selKey({code,repeat:false,touch:true}); return; } if(mode==='play'&&paused){ pauseKey({code,repeat:false,touch:true}); return; } if(mode==='title') return; if(code==='Space'&&canReplay()){ advance(); return; } if(code==='ArrowDown'&&canReplay()){ reset(); return; } if(code==='ArrowDown'){ setTouchCrouch(!touchCrouch); return; } K[code]=true; });
   // a touch can end in several ways on phones (lifted, slid off, cancelled by a second finger or a gesture): all of them release
   for(const ev of ['pointerup','pointerleave','pointercancel','lostpointercapture','touchend','touchcancel']) el.addEventListener(ev,()=>K[code]=false);
 }

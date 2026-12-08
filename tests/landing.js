@@ -15,7 +15,7 @@ const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
   await p.evaluate(() => {
     window.go = (n, keys) => { for (let t = 0; t < n; t++) { for (const k in K) K[k] = false; (keys || []).forEach(k => K[k] = true); update(); }
       return { x: Math.round(P.x), bot: Math.round(P.y + P.h), g: P.grnd, crouch: P.crouch, chute: P.chute, push: P.push, hid: isHidden() }; };
-    window.at = (x, bot) => { P.push = 0; if (P.crouch) setCrouch(false); P.x = x; P.y = bot - P.h; P.vx = 0; P.vy = 0; P.apexY = P.y; P.leaveB = bot;
+    window.at = (x, bot) => { P.push = 0; setTouchCrouch(false); if (P.crouch) setCrouch(false); P.x = x; P.y = bot - P.h; P.vx = 0; P.vy = 0; P.apexY = P.y; P.leaveB = bot;
       camX = Math.max(0, Math.min(WW - VW, x - VW / 2)); camY = Math.max(0, Math.min(CAM_MAXY, P.y - VH * 0.55)); };
     window.edge = () => { const g = LEVEL.colliders.find(c => P.x + P.w > c.x && P.x < c.x + c.w && Math.abs(c.y - (P.y + P.h)) < 1); return g ? g.x + g.w : 0; };
     window.hop = () => { for (let t = 0; t < 200 && P.x + P.w < edge() - 1; t++) go(1, ['ArrowRight']); go(1, ['ArrowRight', 'Space']);
@@ -47,6 +47,13 @@ const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
   check('fish: once he\'s past a shoal, it lets him go (they only come from in front)', r.pushed === 0 && r.chased === 0, r);
   r = await p.evaluate(() => { at(1610, 340); const stand = go(80, ['ArrowRight']); go(260, ['ArrowRight', 'ArrowDown']); const out = go(30, ['ArrowRight']); return { stand, out }; });
   check('crawl: standing, the rock stops him; on hands and knees he goes under and stands up beyond', r.stand.x < 1642 && r.out.x > 1742 && !r.out.crouch, r);
+  r = await p.evaluate(() => { const bD = document.getElementById('bD'), tap = () => { bD.dispatchEvent(new Event('pointerdown')); bD.dispatchEvent(new Event('pointerup')); };
+    at(1610, 340); go(2); tap(); go(2); const down = P.crouch; go(330, ['ArrowRight']); const under = P.crouch && P.x > 1742;
+    tap(); go(2); const up = !P.crouch; tap(); go(2); const again = P.crouch; go(1, ['Space']); go(3); const jumpUp = !P.crouch && P.grnd;
+    tap(); go(2); const blocked = (() => { at(1690, 340); go(2); tap(); go(2); tap(); go(5); return P.crouch; })();   // under the rock he stays down
+    return { down, under, up, again, jumpUp, blocked, lit: bD.classList.contains('held') };
+  });
+  check('crawl on a phone: tap Down and he stays down, crawling with Right alone; tap again or Jump to stand (not under the rock)', r.down && r.under && r.up && r.again && r.jumpUp && r.blocked, r);
   await p.evaluate(() => { at(1660, 340); go(30, ['ArrowRight', 'ArrowDown']); }); await shot('crawl');
   r = await p.evaluate(() => { at(1790, 340); go(3); const out = []; for (let i = 0; i < 4; i++) out.push(hop().bot); return out; });
   check('together: climbs the steps to the top', r.join() === '306,272,238,204', r);

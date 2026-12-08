@@ -201,7 +201,7 @@ SH1.hints = [
   {x: 340, text: 'JUMP FROM STONE TO STONE'},
   {x: 680, text: 'STEP OFF THE EDGE'},
   {x: 1172, text: 'FISH! CROUCH IN THE WEED TO HIDE'},
-  {x: 1590, text: 'HOLD DOWN TO CROUCH. CRAWL UNDER'},
+  {x: 1590, text: TOUCH ? 'TAP DOWN TO CROUCH. CRAWL UNDER' : 'HOLD DOWN TO CROUCH. CRAWL UNDER'},
 ];
 // places to stop and look (engine/vistas.js): the top step, where the camera drifts out over the lagoon to
 // the island, so a patient player can see the way before the arrow ever comes. His thoughts: placeholders.

@@ -128,6 +128,9 @@ level data), `CUR` (its `LEVELS` entry), `lv` (its index), `mode`, `paused`, `ga
   zeroes it (`game/jelly.js`).
 - **Vista marks** (`engine/vistas.js`, `drawVistaMarks`): HOMEBOUND's faint motes replaced by a pulsing
   pool of light, rising motes and a glowing eye that opens over the second he waits.
+- **Down on a phone** (`engine/input.js`, `touchCrouch`): the touch Down button is a tap, not a hold, since
+  one thumb can't hold Down and Left/Right together. A tap crouches him until Down is tapped again, Jump is
+  pressed, or he leaves the ground; the button stays lit (`.held`). Keys still hold.
 - **Slopes** (`engine/player.js`, `step()`): ground marked `slope` (dunes built by `shDune` in
   `game/shallows-art.js` as columns 1px apart) keeps him on his feet walking down it; going up already worked
   (a 1px rise is stepped onto). Other ground behaves exactly as before.

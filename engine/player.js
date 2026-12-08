@@ -89,9 +89,11 @@ function movePlayer(B){
   else{P.vx*=ice?0.985:FRIC;if(Math.abs(P.vx)<0.08)P.vx=0;}
 
   if(P.drop>0) P.drop--;
-  const down=(K['ArrowDown']||K['KeyS'])&&!(B.downTaken&&B.downTaken());
+  if(touchCrouch&&(K['Space']||K['ArrowUp']||K['KeyW'])){ setTouchCrouch(false); K['Space']=K['ArrowUp']=K['KeyW']=false; }   // Jump stands him up (and doesn't also jump)
+  const down=(K['ArrowDown']||K['KeyS']||touchCrouch)&&!(B.downTaken&&B.downTaken());
   if(down&&P.grnd&&P.on==='g'&&!LEVEL.noCrouch) setCrouch(true);
   else if(P.crouch&&(!down||!P.grnd)&&canStand()) setCrouch(false);
+  if(touchCrouch&&!P.grnd) setTouchCrouch(false);                 // off the ground (dropped through, fell): the tap's done
   if(P.crouch) ;
   else if(down&&P.grnd&&P.on==='p'){
     P.drop=10; P.grnd=false; P.y+=1; SND.sfx('drop');

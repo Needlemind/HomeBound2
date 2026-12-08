@@ -119,6 +119,7 @@ const P={x:0,y:0,vx:0,vy:0,w:10,h:STAND_H,crouch:false,crawlF:0,runT:0,runDir:0,
 let SPAWN = null;
 
 function reset(){
+  if(typeof setTouchCrouch==='function') setTouchCrouch(false);
   score=scoreAtStart; gameover=false; win=false; frame=0; blink=0; parts=[];
   orbs = LEVEL.orbs.map((o,i)=>({...o, got:false, type:(i*7+(o.x>>4))%4, cool:0, loose:false, scored:false}));
   if(GAME.onReset) GAME.onReset();                   // the game clears whatever the last level left behind

@@ -90,14 +90,17 @@ function drawArm(L,sx,sy,arm,elbow,C){
 function drawBody(L,ox,oy,pack,crawl){
   const rows=BODY.map(r=>r.split(''));
   if(pack) pack.rows.forEach((row,i)=>{ for(let x=0;x<row.length;x++) if(row[x]!=='.'){ (rows[pack.r0+i]=rows[pack.r0+i]||[])[x]=row[x]; } });
-  rows.forEach((row,y)=>row.forEach((ch,x)=>{
-    if(!ch||ch==='.') return;
-    if(!crawl) put(L,x+ox,y+oy,ch);
-    else if(y>=8){ put(L,ox+16-y,oy+x,ch);             // the torso, neck to the front
-      if(y===8&&BODY[8][x]!=='.') put(L,ox+6+x,oy+1+y,BODY[8][x]); }             // and the collar under the helmet, as standing, so it keeps its round
-    else put(L,ox+6+x,oy+1+y,ch);                      // the helmet, upright
-  }));
+  if(!crawl){ rows.forEach((row,y)=>row.forEach((ch,x)=>{ if(ch&&ch!=='.') put(L,x+ox,y+oy,ch); })); return; }
+  rows.forEach((row,y)=>row.forEach((ch,x)=>{ if(y>=8&&ch&&ch!=='.') put(L,ox+16-y,oy+x,ch); }));   // the torso, neck to the front
+  const hx=ox+HELM_BACK;                                                                    // the helmet, upright, over the neck,
+  const helm=[]; [...BODY.slice(0,8),CHIN].forEach((row,y)=>{ for(let x=0;x<row.length;x++) if(row[x]!=='.') helm.push([hx+x,oy+1+y,row[x]]); });
+  const inHelm=new Set(helm.map(([x,y])=>x+','+y));                                     // its own outline, so it stands
+  for(const [x,y] of helm) for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]])            // clear of her and the pack
+    if(!inHelm.has((x+dx)+','+(y+dy))&&L.has((y+dy)*HW+x+dx)) put(L,x+dx,y+dy,'k');
+  for(const [x,y,ch] of helm) put(L,x,y,ch);
 }
+const HELM_BACK=5;                 // how far forward the crawling helmet sits (more = head further out)
+const CHIN='.....334433.....';     // closing the glass under it, as the crown closes it on top
 
 function composite(layers){
   const g=new Array(HW*HH).fill(null);

@@ -12,7 +12,7 @@
 // than ~38px above the floor is a wall he can't get back up. Over water, use floating slabs (he wades under
 // them and climbs back on from the low end), or keep tops low.
 
-const SH1 = newLevel(2680, 400, {x:-999, y:-999});
+const SH1 = newLevel(2800, 400, {x:-999, y:-999});
 LEVEL = SH1;
 const SH1_WATER = 349, SH1_BED = 360;                // the surface, and the sea floor: waist-deep on Barnes
 SH1.water = SH1_WATER;
@@ -52,9 +52,10 @@ shDune(SH1, [[2384, 360], [2392, 357], [2418, 336], [2440, 336]]);   // sand ris
 SH1.hides = [{x:1210, y:328, w:26, h:32}, {x:1310, y:328, w:26, h:32}, {x:1410, y:328, w:26, h:32}, {x:1500, y:328, w:26, h:32},
              {x:2292, y:328, w:32, h:32}];           // the last: under the island's lee, at the arch's mouth
 // the shore rock, the alien door, the chamber
-sh1Solid(2440, 300, 240, 100, 'rock');
+sh1Solid(2440, 300, 360, 100, 'rock');                // on past the chamber: outside, where he leaves
 sh1Solid(2530, 160, 150, 80, 'rock');                // the chamber's roof
-sh1Solid(2664, 240, 16, 60, 'rock');                 // its back wall
+const SH1_WALL = {x:2664, y:240, w:16, h:60, t:'g', mat:'live'};   // its back wall: it sinks into the floor once the mural greys
+SH1.solids.push(SH1_WALL);
 const SH1_DOOR = {x:2540, y:240, w:12, h:60, t:'g', mat:'door'};
 SH1.solids.push(SH1_DOOR);
 const SH1_MURAL = {x:2584, y:246, w:74, h:46};
@@ -162,6 +163,16 @@ function drawWeed(h){
   }
 }
 
+// the chamber's back wall, drawn live (it sinks): painted once like the rock around it, shown down to the floor
+const SH1_SHAKE = [250, 352], SH1_SINK = [270, 350], SH1_OUT = 2770;   // mural frames: the rumble, the sinking; where he's gone
+const SH1_WALL_IMG = (() => { const W = SH1_WALL, T = new Pix(W.w, W.h), N = noise2(23, 256);
+  for(let y = 0; y < W.h; y++) for(let x = 0; x < W.w; x++){
+    let t = shRockTone(W.x + x, W.y + y, W, N, 14); if(x < 2) t += 0.14; else if(x > W.w - 3) t -= 0.18;
+    T.set(x, y, shBand(SH_MAT.rock, t)); }
+  for(let x = 0; x < W.w; x++) T.set(x, 0, SH_MAT.rock[6]);
+  return T.done(); })();
+function drawWall(){ const W = SH1_WALL; if(W.h > 0) ctx.drawImage(SH1_WALL_IMG, 0, 0, W.w, W.h, W.x, W.y, W.w, W.h); }
+
 // ── the door and the mural ──
 function drawDoor(L){
   const D = SH1_DOOR, glow = L.door.reach >= 1 ? Math.min(1, L.door.open / 20) : 0;
@@ -259,23 +270,39 @@ const PLAY_LANDING = {
                 newShoal(2000, 2300, 10, 3)];        // the lagoon: too wide to wade, so glide
     L.reunited = false;
     L.door = {reach: 0, open: 0}; L.mural = 0; L.ping = 0; L.bird = {flying: 0};
-    SH1_DOOR.y = 240; SH1_DOOR.h = 60;
+    SH1_DOOR.y = 240; SH1_DOOR.h = 60; SH1_WALL.y = 240; SH1_WALL.h = 60; L.exit = false; L.camBase = null;
     L.noChute = true;                                // she sleeps on his back until he stands on the headland
     JELLY.onOpen = () => { if(LEVEL === SH1) L.reunited = true; };
   },
   drawBackground: (cx, cy) => drawShallowsBackground(cx, cy),
   hideHUD: () => true,
-  hold(){                                            // the mural scene: he stands still while it plays
-    return LEVEL.mural > 0;
+  hold(){                                            // the mural scene: he stands still while it plays (until the wall is down)
+    return LEVEL.mural > 0 && !LEVEL.exit;
   },
   tick(){
     const L = LEVEL;
     if(L.mural > 0 && !gameover){
       L.mural++;
-      if(L.mural === 2){ P.vx = 0; SND.sfx('orb'); }
-      if(L.mural === 225){ L.ping = 1; SND.sfx('chute'); }
+      const m = L.mural;
+      if(m === 2){ P.vx = 0; SND.sfx('orb'); }
+      if(m === 225){ L.ping = 1; SND.sfx('chute'); }
       if(L.ping > 0) L.ping++;
-      if(L.mural === 360){ gameover = true; win = true; overAt = frame; SND.sfx('win'); }
+      // the back wall: a rumble, then it sinks into the floor, shaking, throwing up grit
+      if(m >= SH1_SHAKE[0] && m < SH1_SHAKE[1]){
+        if(L.camBase === null) L.camBase = [camX, camY];
+        const a = m < SH1_SINK[0] ? 0.6 : 1.4;
+        camX = L.camBase[0] + Math.round((Math.random() - 0.5) * 2 * a); camY = L.camBase[1] + Math.round((Math.random() - 0.5) * 2 * a);
+        if(m % 9 === 0) SND.sfx('land');
+      } else if(m === SH1_SHAKE[1]){ camX = L.camBase[0]; camY = L.camBase[1]; }
+      if(m >= SH1_SINK[0] && SH1_WALL.h > 0){
+        const sunk = Math.min(60, (m - SH1_SINK[0]) * 60 / (SH1_SINK[1] - SH1_SINK[0]));
+        SH1_WALL.y = 240 + sunk; SH1_WALL.h = 60 - sunk;
+        if(m % 3 === 0) burst(SH1_WALL.x + 2 + Math.random() * 12, 299, Math.random() < 0.5 ? '#8a7c6a' : '#c2b49c', 1);
+      }
+      if(m === SH1_SINK[1] + 10){ L.exit = true; P.dir = 1; }
+      // then he walks out through the gap, into the daylight
+      if(L.exit){ for(const k in K) K[k] = false; K.ArrowRight = true; P.runT = 0;
+        if(P.x > SH1_OUT){ gameover = true; win = true; overAt = frame; K.ArrowRight = false; SND.sfx('win'); } }
     }
   },
   update(){
@@ -298,6 +325,7 @@ const PLAY_LANDING = {
     drawBird(L.bird);
     drawDoor(L);
     drawMural(L.mural);
+    drawWall();
   },
   drawWorldFront(){
     const L = LEVEL;

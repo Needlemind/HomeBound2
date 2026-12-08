@@ -133,7 +133,7 @@ function buildShallowsTerrain(L){
       for(let k = 1; k <= g; k++) T.set(x + (k > 3 && hash2(x, 10) < 0.5 ? 1 : 0), top - k, ['#8a9a4a', '#a8b45a', '#c8c878'][Math.min(2, Math.floor(k / 2))]); }
   });
   for(const s of L.solids){
-    if(s.mat === 'door' || s.mat === 'dune') continue;               // doors drawn live; dunes below                                    // drawn live: it opens
+    if(s.mat === 'door' || s.mat === 'live' || s.mat === 'dune') continue;               // doors drawn live; dunes below                                    // drawn live: it opens
     const m = s.mat || 'rock', top = Math.max(0, s.y), bot = Math.min(L.h, s.y + s.h);
     for(let y = top; y < bot; y++) for(let x = s.x; x < s.x + s.w; x++){
       const ex = Math.min(x - s.x, s.x + s.w - 1 - x), ey = y - s.y;

@@ -479,6 +479,7 @@ bedded like real sea cliff (uneven layers, upright cracks, lit from the upper le
 
 | Date | Change |
 |---|---|
+| 2026-12-08 | The landing's ending: once the mural has greyed and the sonar pings, the chamber's back wall rumbles and sinks into the floor, shaking. Barnes walks out through the gap into the daylight, and the level ends. |
 | 2026-12-08 | Vista lines can be a second voice: not Barnes but a voice from the ancient past, pale and flickering. The landing's "YOU WILL CRAWL IN THE END" is the first time it speaks. |
 | 2026-12-08 | The landing's vista: "THEY ARE WATCHING" / "YOU WILL CRAWL IN THE END". A white bird-like creature (two pairs of wings) watches from the island rock and flies off halfway through; if he never stops to look, it flies when he comes near. |
 | 2026-12-08 | On phones, Down is a tap: he stays crouched and crawls with Left/Right until Down is tapped again or Jump is pressed. The crawl hint says TAP on phones. |

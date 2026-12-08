@@ -40,7 +40,6 @@ orbRow(1470, 228, 4, 14);
 
 TA.colliders = [...TA.solids, ...TA.plats];
 TA.spawn = {x:60, y:230};
-TA.pace = {walk:1.15, run:0.8, delay:12, ramp:30};      // trying a quicker pace here, as the Deep Run might have
 
 // ── painting it ──
 const TA_ROCK = ['#0a1a20', '#12303a', '#1c4a52', '#2a6a6a', '#4a9488'];

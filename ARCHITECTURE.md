@@ -122,8 +122,7 @@ level data), `CUR` (its `LEVELS` entry), `lv` (its index), `mode`, `paused`, `ga
 - **Running** (`engine/core.js` RUN_*, `engine/player.js` `runAmount()`): `P.runT` counts frames of
   keeping on one way on the ground; speed eases up to `1+RUN_MAX`. Reset by stopping, turning, walls,
   crouching, water, pushes; kept through jumps. A level's `L.dust` colours the dust he kicks up. A level's
-  `L.pace={walk,run,delay,ramp}` (all optional) sets its own pace; `run:0` means he never runs. The test
-  area tries a quicker pace. The chute
+  `L.pace={walk,run,delay,ramp}` (all optional) sets its own pace; `run:0` means he never runs. The chute
   zeroes it (`game/jelly.js`).
 - **Steady camera** (`engine/core.js`, `camPixels()`): the camera is rounded to whole pixels relative to
   him, so slow movement (crawling, wading) never makes him flick a pixel back and forth on screen.

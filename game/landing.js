@@ -98,21 +98,8 @@ SH1.spawn = {x:200, y:SH1_BEACH(205) - STAND_H};
 
 // ── how it looks: game/shallows-art.js (shared by the Shallows' levels) ──
 
-// ── the Kestrel on the beach (a placeholder silhouette) ──
-function drawKestrel(){
-  const x = 36, y = 300;
-  ctx.fillStyle = '#3a4456'; ctx.fillRect(x + 20, y - 8, 8, 8); ctx.fillRect(x + 92, y - 8, 8, 8);          // legs
-  ctx.fillStyle = '#c8d0dc'; ctx.fillRect(x, y - 34, 128, 26);                                               // hull
-  ctx.fillStyle = '#e8eef6'; ctx.fillRect(x + 4, y - 34, 120, 4);
-  ctx.fillStyle = '#8a94a8'; ctx.fillRect(x, y - 12, 128, 4);
-  ctx.fillStyle = '#c8d0dc'; ctx.fillRect(x + 128, y - 30, 14, 18); ctx.fillRect(x + 142, y - 26, 8, 10);      // nose
-  ctx.fillStyle = '#4ac8e0'; ctx.fillRect(x + 130, y - 28, 10, 6);                                           // canopy glass
-  ctx.fillStyle = '#a8b0c0'; ctx.fillRect(x - 10, y - 46, 30, 14); ctx.fillRect(x - 14, y - 52, 12, 8);      // tail fin
-  ctx.fillStyle = '#f0842a'; ctx.fillRect(x + 40, y - 26, 36, 3);                                            // stripe
-  ctx.fillStyle = '#2a3242'; ctx.fillRect(x + 100, y - 30, 16, 22);                                          // open hatch
-  ctx.fillStyle = '#5a6478'; for(let i = 0; i < 4; i++) ctx.fillRect(x + 116 + i * 6, y - 8 + i * 2, 6, 2);   // ramp
-}
-
+// ── the Kestrel on the beach (game/kestrel.js), her struts on the flat sand, nose to the sea ──
+function drawKestrel(){ ctx.drawImage(KESTREL, 36, 300 - SHIP_H); }   // all of her in the opening view
 
 // ── the creature on the lagoon rock: Jelly-coloured, and kin to her somehow. It watches him come. In the vista
 // (the top step) it shows him the stones: lights them one by one, the seal opens for it, it flies up through

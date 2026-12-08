@@ -1,0 +1,348 @@
+# HOMEBOUND 2: Design
+
+*Working title: The Call of the Ocean.* This is the game's design: what it is, what it's for, and the rules
+it keeps. `ARCHITECTURE.md` says how the code is built; this document says what the code is building.
+
+## How to use this document
+
+- **It is the authority.** When a level, a mechanic or a scene is being designed, it is checked against
+  this document. If an idea doesn't fit, either the idea changes or this document changes first, on
+  purpose, with a line in the change log. Nothing drifts.
+- **Every item has a status**, so nobody mistakes a suggestion for a decision:
+  - **Decided**: settled by the owner. Change only deliberately.
+  - **Proposed**: suggested in design discussion, not yet agreed. Treat as a strong default, not a rule.
+  - **Open**: not yet decided. Don't build anything that depends on it without deciding it first.
+- **The pillars (section 2) are the test** for anything new. An idea that breaks a pillar is out, however
+  good it is on its own.
+
+---
+
+## 1. The game in brief
+
+**Decided.** The spaceman from HOMEBOUND lands, on purpose this time, on a water world. Jelly, the
+sentient jellyfish who became his parachute in the first game, is sick. To heal her he must gather
+ingredients from across the ocean, each one guarded by a region he can only cross with a power she gives
+him. But every ingredient he gathers comes too slowly: she fades from full colour to grey, and her powers
+fail. At the end he climbs out of the sea, alone, carrying her, into a building of glass and metal, to
+take the last ingredient. It costs him dearly. He succeeds. Just.
+
+**The heart of it:** in the first game she carried him. In this one, he carries her.
+
+Same spaceman, same Amiga look and sensibilities, a different tone: quieter, more tender, with real
+stakes. Levels are longer than HOMEBOUND's and built mostly from logic puzzles, with a few dexterity and
+speed challenges. New aliens throughout.
+
+---
+
+## 2. Pillars
+
+These are what keep the game focused. Every decision answers to them. **Status: Proposed as a set.** Each
+is drawn from the owner's design; once agreed, change this line to Decided.
+
+1. **The mechanics are the story.** The relationship between him and Jelly is told through what the
+   player can and can't do, not through cut-scenes. If a story beat could be played instead of watched,
+   it is played.
+2. **Power runs backwards.** She gives him powers; she fades; he ends the game with none, carrying her.
+   The player feels her decline in their hands. Nothing in the game may undercut this, for example by
+   giving him a stronger replacement power late on.
+3. **Everything she does is her body.** Every power is something a jellyfish is or does: her bell, her
+   stinging cells, her tentacles. No gadgets, no magic from nowhere.
+4. **Each area is about one new power.** An area introduces one power and is built around it, using
+   only the powers it is allowed (section 6). No level asks for a power the player can't have yet.
+5. **Free choice within a fixed story.** The player chooses the order of areas within a tier; the story
+   still arrives in sequence. No choice can leave the player stuck.
+6. **Loss is a beat, never a trap.** When a power fails, the player should feel bereaved, never
+   cheated. Failures happen at safe moments; nobody dies because the game took something away.
+7. **The final level rhymes with everything before it.** Every obstacle there answers to a power the
+   player has used, so that doing without it says how much she did.
+
+**The three questions** to ask of any new power, area, door or scene:
+1. What can he do with it that he couldn't before?
+2. What does it open up in the world?
+3. What does it say about him and Jelly?
+
+If the answer to the third is "nothing", it needs rethinking.
+
+---
+
+## 3. Characters
+
+### The spaceman
+- **Decided:** the hero of HOMEBOUND, unchanged in look and movement.
+- **Open:** his name. Candidates so far: Jack Spaceman, Lance Spaceman.
+- **Decided:** he has no powers of his own. Everything beyond walking, jumping and wading comes from Jelly.
+
+### Jelly
+- **Decided:** "she". A sentient jellyfish, his parachute in HOMEBOUND. Sick when this game begins.
+- **Decided:** she is with him throughout, and gives him every power.
+- **Decided:** her health is shown by her colour, fading to grey as the story goes on (section 7).
+- **Proposed:** she never speaks in words. She is read through her colour, movement and timing.
+- **Open:** how she travels with him in play (on his back, around his helmet, beside him) when no power
+  is in use.
+
+### The Kestrel
+- **Decided (brief):** his ship, and the game's hub. Story moments play there between tiers.
+
+---
+
+## 4. Story arc
+
+| Part | What happens | Jelly | Status |
+|---|---|---|---|
+| **Arrival** | He lands on the water world on purpose, to heal her. The sonar map opens with two areas. | Full colour, but sick | Decided |
+| **Tier 1** | The Shallows and the Reef, in either order. An ingredient from each. | Full colour, weakening | Decided |
+| **First turn** | Both ingredients found, too slowly. Three new areas open; the first two close. | Losing colour | Decided |
+| **Tier 2** | The Deep Run, the Wreck and the Lost City, in any order. An ingredient from each. | Fading | Decided |
+| **Second turn** | All three found. The middle areas close; the final area appears. | Entirely grey; powers flickering | Decided (flicker: Proposed) |
+| **The final level** | Up from the sea into the building. Her powers fail one by one. The crawl. | Failing, then still | Decided |
+| **The ending** | He takes the last ingredient, at great cost. Jelly is healed. | Restored | Decided (the cost: Open) |
+| **After the ending** | Every area reopens, with every power, for the bonus areas. | Restored, full colour | Decided |
+
+---
+
+## 5. Structure and the map
+
+### The loop
+**Decided.** He chooses an area on the sonar map. An area is a set of levels on one theme. He works
+through them, using the power that area is about, and finds the area's ingredient at the end. All the
+ingredients together heal Jelly; he needs every one to finish the game.
+
+### Ingredients
+- **Decided:** one per area. Six in total: Shallows, Reef, Deep Run, Wreck, Lost City, and the final level.
+- **Open:** what the ingredients are, and whether they appear in the world as something recognisable.
+
+### Tiers: what's open when
+
+| When | Open | Closed | Shown as unknown |
+|---|---|---|---|
+| Start | Shallows, Reef | Deep Run, Wreck, Lost City | Final area |
+| Both Tier 1 ingredients found | Deep Run, Wreck, Lost City | Shallows, Reef | Final area |
+| All three Tier 2 ingredients found | Final area | Everything else | — |
+| After the ending | Everything | — | — |
+
+- **Decided:** the rules in the table above.
+- **Proposed:** each closure has a reason inside the story, so it feels like the world, not the rules: the
+  current changes, the sonar loses the old routes, or Jelly can't manage the long swim back. **Open:**
+  which reason.
+- **Proposed:** the final area appears on the sonar from the start as static, the one place the map
+  can't read.
+
+### The sonar map
+**Decided (brief).** The map is the Kestrel's sonar: a side-on cross-section of the ocean, surface at the
+top and trenches at the bottom, dithered green or amber with scanlines. Unexplored water is dark static;
+charted places resolve into outlines, with a ping as it opens. It is drawn from each area's own geometry,
+not by hand, so it stays right as levels change.
+
+It marks:
+- doors not yet openable, with the symbol of the power each needs;
+- unsolved puzzles and missed pickups;
+- Jelly;
+- currents.
+
+- **Proposed:** doors that can only be opened after the ending are marked differently from ones that will
+  open later in the story, so a player never thinks they're stuck.
+- **Proposed:** Jelly's colour shows on the map. As she greys, the sonar's own colour loses its warmth.
+  It must never hide information.
+- **Open (brief):** sonar buoys the player drops to chart an area; currents as fast travel between
+  places already found.
+
+---
+
+## 6. Jelly's powers
+
+### Rules
+- **Decided:** powers build up. Each area introduces one power and is built around it; later areas use
+  earlier powers too.
+- **Decided:** a Tier 2 area needs only Tier 1's powers plus its own. No middle area depends on another,
+  so any order works.
+- **Decided:** her tentacles open doors in every area: secret passages, shortcuts, and areas otherwise
+  out of reach.
+
+### The powers
+
+| Power | What it does | Her body (Pillar 3) | Introduced in | Status |
+|---|---|---|---|---|
+| **Chute** | Slows his fall; floats him down | Her bell | Already held at the start (from HOMEBOUND); the Shallows is built around it | Decided |
+| **Sting** | Lashes out at threatening creatures, keeping him alive without his having to fight | Stinging cells | The Reef | Decided (called "spikes" in early notes) |
+| **Breath** | Lets him breathe underwater | Her body sealed over his helmet | The Deep Run | Decided |
+| **Swing** | Swinging across gaps | A tentacle thrown and caught | The Wreck | Proposed (owner: "maybe") |
+| **Climb** | Climbing walls | Open: jellyfish don't grip walls. Options: tentacles anchoring in cracks; a sticky membrane; the Lost City's technology responding to her | The Lost City | Proposed (owner: "maybe") |
+| **Keys** | Opens alien doors | Tentacle tips | Every area | Decided |
+
+### Which areas need which powers
+
+| Area | Chute | Sting | Breath | Swing | Climb |
+|---|---|---|---|---|---|
+| The Shallows | ● | | | | |
+| The Reef | ● | ● new | | | |
+| The Deep Run | | ● | ● new | | |
+| The Wreck | ● | ● | | ● new | |
+| The Lost City | ● | ● | | | ● new |
+| The final level | ● | ● | ● | ● | ● (then each fails) |
+
+**Decided.** This is the core of the level design. A level may only *require* the powers in its row.
+It may *hint at* others, through doors and places marked on the map for later.
+
+### What each power costs her
+- **Proposed:** every use of a power costs her something visible, so the player starts to spare her.
+  Strongest for the sting: each strike drains a flicker of her colour, so players try to avoid fights.
+  **Open:** whether a cost changes play, or is only shown.
+
+---
+
+## 7. Jelly's decline
+
+| Stage | When | How she looks | Her powers | Status |
+|---|---|---|---|---|
+| **Sick** | The start | Full colour | All work | Decided |
+| **Fading** | After Tier 1 | Losing colour | All work | Decided |
+| **Grey** | After Tier 2 | Entirely grey | Work, but flicker | Decided (flicker: Proposed) |
+| **Failing** | The final level | Grey, dimming | Fail one by one | Decided |
+| **Still** | The end of the final level | Lifeless, carried | None | Decided |
+| **Restored** | After the ending | Full colour | All, at once, for the first time | Decided |
+
+- **Proposed:** while sick, flickers of her old colour, coming less and less often. (The first brief had
+  her changing colour rapidly when sick; this keeps both ideas.)
+- **Proposed:** flickering powers in the Grey stage should make the player *doubt* her before she fails,
+  not actually fail them early.
+- **Proposed:** the first time she unfurls again after the ending is made a moment of, not passed over.
+
+---
+
+## 8. The areas
+
+Each area follows the same pattern: introduce its power safely, build understanding through puzzles,
+combine it with earlier powers, test it, and end at the ingredient. Each holds sections that can't be
+reached yet (bonus areas, section 10).
+
+### The Shallows (Tier 1)
+- **Power:** chute. **Requires:** chute only.
+- **Role:** the tutorial, and the reunion with Jelly. The player relearns the chute they knew from
+  HOMEBOUND; anyone new learns it here.
+- **Open:** theme and setting beyond the name; the ingredient.
+
+### The Reef (Tier 1)
+- **Power:** sting (new). **Requires:** chute, sting.
+- **Role:** danger arrives. Creatures that threaten him; she protects him.
+- **Proposed:** the sting costs her colour (section 6), so the Reef is where the player first learns to
+  spare her.
+- **Open:** the creatures, the ingredient.
+
+### The Deep Run (Tier 2)
+- **Power:** breath (new). **Requires:** sting, breath. No chute (it's underwater).
+- **Role:** the deep and the dark: long, enclosed, pressing.
+- **Open:** light in the deep (the first brief had "glowing tendrils"); the ingredient.
+
+### The Wreck (Tier 2)
+- **Power:** swing (new, proposed). **Requires:** chute, sting, swing. No breath.
+- **Open:** whose wreck it is. (A thought: another ship that came for the same cure.) The ingredient.
+
+### The Lost City (Tier 2)
+- **Power:** climb (new, proposed). **Requires:** chute, sting, climb. No breath, no swing.
+- **Open:** who built it; whether its builders also built the final building; how climbing works (section 6).
+
+### The final level
+See section 9.
+
+---
+
+## 9. The final level
+
+**Decided.** It begins with all her powers: faded, but not yet lifeless. As the level goes on they fail,
+in turn, and both he and the player feel each loss. Then the crawl, carrying her, to the last ingredient.
+It is above the water line, in a futuristic building of glass and shining metal. Something blocks him,
+and it costs him dearly to save her. He succeeds. Just.
+
+### Its shape
+**Proposed.** The level rises: from the seabed, up through the building's flooded lower floors, into the
+dry glass and metal above. From her world into one that isn't hers. (This is also what makes breath
+belong here.)
+
+### The order her powers fail
+**Proposed.** In reverse order of how she gave them, peeling back to where they began:
+
+1. **Breath**, as he breaks the surface. She lets go of his helmet. A quiet loss that only later reads
+   as the start.
+2. **Climb and swing**: her newest gifts.
+3. **Sting**: she can't protect him any more; now he must protect her.
+4. **Chute**: the first thing she ever did for him, in HOMEBOUND. The loss that hurts most.
+5. **The last door**: one tentacle, the last of her strength, opening the way to the ingredient. Then
+   she is still, and it is the crawl.
+
+Ending on the door means her last act gives him a way forward rather than failing him.
+
+### Rules for the failures (Pillar 6)
+- **Decided in principle, by Pillar 6:** each failure happens at a safe moment. If the chute fails mid-fall,
+  the fall is short and onto a ledge. Nobody dies because a power was taken.
+- **Proposed:** after each failure, a short stretch without it, where he finds his own way round: stairs
+  instead of a swing, hiding instead of stinging. Each loss is followed by a small proof that he can cope.
+- **Proposed:** vary how they go. Some dramatic (the chute fizzling during a drop), some quiet: the player
+  presses to swing and nothing happens.
+
+### The crawl
+- **Decided:** he goes on alone, carrying her.
+- **Decided:** Jelly "forms some kind of inhibitor" during the crawl. **Open:** what that means in play.
+  (For example: she slows him, or limits what he can do while carrying her.)
+- **Proposed:** the crawl is about endurance and choices, not reflexes. "Trudge" is the right word.
+
+### What blocks him, and the cost
+- **Open:** what stands between him and the last ingredient.
+- **Open:** what it costs him. A bar to measure ideas against (Proposed): the first game was about getting
+  home, so the strongest cost is likely the thing he wanted most there. If saving her means he can never
+  go home, the title turns over in the player's hands.
+- **Proposed:** echo a moment from HOMEBOUND, with the roles reversed.
+
+---
+
+## 10. Bonus areas and after the ending
+
+- **Decided:** every area holds sections that need powers the player doesn't have at the time. These are
+  bonus areas, not part of the main story.
+- **Decided:** after the ending every area reopens, with Jelly restored and every power, so all of them
+  can be reached.
+- **Proposed:** each Tier 2 area also holds optional sections that use a *sibling* Tier 2 power (a
+  flooded hold in the Wreck that needs breath from the Deep Run). Never required, so order stays free;
+  but whichever middle area is done last is played with the most tools, and the final losses weigh more.
+- **Proposed:** the map marks bonus doors clearly from the start (section 5).
+
+---
+
+## 11. Level design rules
+
+A checklist for every level:
+
+1. Which area is it in, and which powers may it **require**? (Section 6's table. Nothing else.)
+2. Does it introduce, build on, combine or test the area's power?
+3. Mostly logic puzzles; dexterity and speed only as occasional peaks.
+4. Where are its doors, and what does each need? Are bonus sections marked for later?
+5. Does it give the map what it needs: geometry, doors, puzzles, pickups?
+6. What does it say about him and Jelly? (The third question.)
+7. Could a player get stuck? If so, change it.
+8. Can every power-dependent section be crossed again later if the player returns after the ending?
+
+---
+
+## 12. Open questions
+
+| # | Question | Section |
+|---|---|---|
+| 1 | The spaceman's name | 3 |
+| 2 | What the ingredients are | 5 |
+| 3 | The story reason areas close | 5 |
+| 4 | Sonar buoys and currents: in or out | 5 |
+| 5 | Swing and climb: confirmed? How does climbing come from her body? | 6 |
+| 6 | Does using a power cost her in play, or only in looks? | 6 |
+| 7 | How Jelly travels with him when no power is in use | 3 |
+| 8 | Each area's setting, creatures and ingredient | 8 |
+| 9 | Whose wreck; who built the Lost City and the final building | 8 |
+| 10 | What "inhibitor" means during the crawl | 9 |
+| 11 | What blocks him in the final building | 9 |
+| 12 | What it costs him | 9 |
+
+---
+
+## 13. Change log
+
+| Date | Change |
+|---|---|
+| 2026-12-08 | First version, from the owner's design: the loop, tiers and map rules, the powers per area, Jelly's decline, the final level losing her powers in turn, bonus areas after the ending. |

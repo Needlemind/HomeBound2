@@ -17,4 +17,5 @@ Down to drop through ledges, P or Escape to pause, M for music. On a phone, the 
 - `engine/`: the reusable engine, taken from HOMEBOUND v1.0.6 (see `ARCHITECTURE.md`)
 - `game/`: this game: `hb2.js` (wiring), `testarea.js` (the test area), `audio.js` (synth and placeholder songs)
 - `tests/`: Playwright scripts that drive the game (`tests/README.md`)
+- `DESIGN.md`: **the game's design**: story, structure, Jelly's powers and decline, the final level. The authority for what gets built.
 - `ARCHITECTURE.md`: how it's built, the brief for the sequel, and where each part stands. Start here.

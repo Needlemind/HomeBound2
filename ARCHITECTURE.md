@@ -6,6 +6,9 @@ into separate repositories. This note covers where the code came from, how it's 
 runs and where the game plugs in, the brief for the sequel and where each part of it stands, and how
 changes are tested.
 
+**The game's design is in `DESIGN.md`**, and it wins where the two disagree: the brief below is the
+engine's view, written before the design was settled.
+
 ## Where it came from
 
 - The engine (`engine/`) and the synthesiser and sounds (`game/audio.js`) were copied from **HOMEBOUND

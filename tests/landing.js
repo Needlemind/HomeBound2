@@ -125,8 +125,8 @@ const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
     for (let x = 470; x < 2560; x += 8) {
       if (LEVEL.colliders.some(c => c.t === 'g' && x + P.w > c.x && x < c.x + c.w && 360 - STAND_H < c.y + c.h && 360 > c.y)) continue;   // inside rock
       at(x, 360); go(2); let out = false;
-      for (const dir of ['ArrowLeft', 'ArrowRight']) for (const crawl of [false, true]) { if (out) break;          // walking and hopping; or crawling first (under the stack, the arch)
-        for (let t = 0; t < 900 && !out; t++) { go(1, crawl && t < 240 ? [dir, 'ArrowDown'] : t % 24 < 2 ? [dir, 'Space'] : [dir]); if (P.grnd && P.y + P.h < 349) out = true; } if (!out) { at(x, 360); go(2); } }
+      for (const dir of ['ArrowLeft', 'ArrowRight']) for (const crawl of [false, true]) { if (out) break;          // walking and hopping; or crawling first (through the arch, from as far back as the stack)
+        for (let t = 0; t < 900 && !out; t++) { go(1, crawl && t < 700 ? [dir, 'ArrowDown'] : t % 24 < 2 ? [dir, 'Space'] : [dir]); if (P.grnd && P.y + P.h < 349) out = true; } if (!out) { at(x, 360); go(2); } }
       if (!out) stuck.push(x);
     }
     LEVEL.shoals = saved; return { stuck: stuck.slice(0, 12), n: stuck.length }; });

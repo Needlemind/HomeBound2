@@ -1,0 +1,136 @@
+// The reach checker: what can he get to, from where?
+// Finds every spot in a level he can stand on (or crouch in, for crawlspaces), tries every move from each (walk
+// and walk off an edge, jump, a running jump, crawl, drop through a slab, each left and right; glides happen by
+// themselves when he falls far enough with Jelly, and he lets go of some part way; a wade goes on until he's out
+// of the water, against the level's real shoals), and joins the spots into a map of what reaches what. Then,
+// for each of the level's states (a gate shut, a gate open…), it says which of its goals can be reached from
+// the start, and finds traps: places he can reach but never get on from (judged with everything open). When a
+// goal is reached that shouldn't be, it prints the way. It runs the real game code, so what it says is what plays.
+//
+//   node tests/reach.js [level number, default 0]
+// It writes a picture of the map to tests/out/reach_<n>.png: green, reachable with everything shut; blue, only
+// once a gate is open; grey, never; red, a trap. Exit code 1 if any of the level's expectations fail.
+//
+// A level describes itself in L.reach (game/landing.js is the example):
+//   start:   {x, y}            where he begins (default: the level's spawn)
+//   prepare(L)                 called before every move tried: put the level as it is mid-play (Jelly awake…)
+//   goals:   [{name, x0, x1, y}]   ground to reach (y: its top)
+//   states:  [{name, set(L), expect: {goal name: true/false}}]   e.g. the seal shut, then open
+const path = require('path'), fs = require('fs');
+const { chromium } = require('playwright');
+const GAME = 'file://' + path.resolve(__dirname, '..', 'index.html') + '?nolog';
+const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
+const LV = +(process.argv[2] || 0);
+
+(async () => {
+  const b = await chromium.launch(); const p = await b.newPage();
+  const errs = []; p.on('pageerror', e => errs.push(e.message));
+  await p.addInitScript(() => { window.requestAnimationFrame = () => 0; });
+  await p.goto(GAME); await p.waitForTimeout(300);
+  const t0 = Date.now();
+  const res = await p.evaluate(LV => {
+    beginLevel(LV); for (const k in K) K[k] = false; update();
+    const L = LEVEL, R = L.reach; if (!R) return { error: 'this level has no L.reach' };
+    const go = keys => { for (const k in K) K[k] = false; (keys || []).forEach(k => K[k] = true); update(); };
+    const place = (x, bot) => { P.push = 0; if (window.setTouchCrouch) setTouchCrouch(false); if (P.crouch) setCrouch(false);
+      P.x = x; P.y = bot - P.h; P.vx = 0; P.vy = 0; P.apexY = P.y; P.leaveB = bot; P.chute = false; P.fold = 0; P.runT = 0; P.grnd = true; };
+    const fresh = st => { L.play.start(L); if (R.prepare) R.prepare(L); if (st) st.set(L); gameover = false; VIS.cur = null; VIS.k = 0; VIS.spots.forEach(s => s.seen = true); };
+
+    // 1. every spot he can stand on, every 6px, on every surface
+    const STEP = 6, nodes = [], rows = {};
+    fresh(R.states[0]);
+    for (let x = 0; x <= WW - P.w; x += STEP) {
+      const tops = new Set(L.colliders.filter(c => c.x < x + P.w - 1 && c.x + c.w > x + 1).map(c => Math.round(c.y)));
+      for (const y of tops) for (const crouch of [false, true]) {   // standing, or else on hands and knees (a crawlspace)
+        place(x, y); if (crouch) { setCrouch(true); go(['ArrowDown']); go(['ArrowDown']); } else { go(); go(); }
+        if (P.grnd && Math.abs(P.y + P.h - y) < 1.5 && Math.abs(P.x - x) < 1) { const n = { id: nodes.length, x, y, crouch }; nodes.push(n); (rows[y] = rows[y] || []).push(n); break; } }
+    }
+    const nearest = (x, bot) => { let best = null, bd = 1e9;
+      for (const y in rows) { if (Math.abs(+y - bot) > 2) continue; for (const n of rows[y]) { const d = Math.abs(n.x - x); if (d < bd) { bd = d; best = n; } } }
+      return bd <= STEP ? best : null; };
+
+    // 2. every move from every spot, in each state: where does he end up?
+    const PLANS = [];
+    for (const d of ['ArrowLeft', 'ArrowRight']) {
+      const dir = d === 'ArrowLeft' ? 'left' : 'right';
+      PLANS.push({ name: 'walk', dir, keys: () => [d], walk: true });
+      PLANS.push({ name: 'jump', dir, keys: t => t === 0 ? [d, 'Space'] : [d] });
+      PLANS.push({ name: 'run-jump', dir, keys: t => t === 0 ? [d, 'Space'] : [d], run: d });
+      PLANS.push({ name: 'crawl', dir, keys: () => [d, 'ArrowDown'], walk: true });
+      for (const at of [13, 40, 80, 140])   // off an edge, or a running jump, and let go of the glide part way (Down)
+        for (const [name, k0, run] of [['walk', [d], null], ['run-jump', [d, 'Space'], d]])
+          PLANS.push({ name: `${name}, let go at ${at}`, dir, keys: t => t === 0 ? k0 : P.chute && P.chuteT >= at ? [d, 'ArrowDown'] : [d], run });
+    }
+    PLANS.push({ name: 'jump up', keys: t => t === 0 ? ['Space'] : [] });
+    PLANS.push({ name: 'drop', keys: t => t < 4 ? ['ArrowDown'] : [] });
+    const wet = () => L.water !== undefined && P.y + P.h > L.water + 2;
+    // shoals: the real fish, each starting every move at the near (left) end of its water, his best case: they
+    // hold him back only if they truly can (a relentless one stops wading across; land beyond it and he's away)
+    const shoalsBest = () => (L.shoals || []).forEach(S => { S.cx = S.x0; S.dir = 1; S.cool = 0; S.chase = false;
+      S.fish.forEach(f => { f.x = S.x0 + f.ox; f.vx = 0; f.vy = 0; }); });
+    const sim = (n, pl) => {
+      place(n.x, n.y); if (n.crouch) setCrouch(true); if (pl.run) { P.runDir = pl.run === 'ArrowLeft' ? -1 : 1; P.runT = 999; }
+      shoalsBest(); const wade = wet();
+      let air = false, still = 0, lastX = P.x;
+      for (let t = 0; t < 600; t++) {
+        go(pl.keys(t));
+        if (gameover || (L.play.hold && L.play.hold())) return null;
+        if (!P.grnd) air = true;
+        if (air && P.grnd) break;
+        if (!air && pl.walk && Math.abs(P.x - n.x) >= STEP * 2 && !(wade && wet())) break;   // wading goes on till he's out
+        if (P.grnd && Math.abs(P.x - lastX) < 0.01) { if (++still > 20) break; } else still = 0; lastX = P.x;
+      }
+      if (!P.grnd) return null;
+      const m = nearest(P.x, P.y + P.h); return m && m !== n ? m.id : null;
+    };
+    const states = R.states.map(st => {
+      const adj = nodes.map(() => new Set()), how = {};
+      for (const n of nodes) for (const pl of PLANS) { fresh(st); const m = sim(n, pl); if (m !== null && !adj[n.id].has(m)) { adj[n.id].add(m); how[n.id + '>' + m] = pl.name + (pl.dir ? ' ' + pl.dir : ''); } }
+      return { st, adj, how };
+    });
+
+    // 3. what each state reaches; goals; traps (reached, but no way on to the last goal or back to the start).
+    //    Traps are judged in the last state only, with everything open: shut in behind a gate mid-puzzle is the puzzle.
+    const start = R.start || L.spawn, s0 = nearest(start.x, start.y + (R.start ? 0 : P.h));
+    const bfs = (adj, from) => { const seen = new Set([from]), q = [from]; seen.from = {}; while (q.length) { const a = q.shift(); for (const c of adj[a]) if (!seen.has(c)) { seen.add(c); seen.from[c] = a; q.push(c); } } return seen; };
+    const route = (reach, how, to) => { const r = []; for (let c = to; c !== s0.id; c = reach.from[c]) { const a = reach.from[c]; r.unshift(`${how[a + '>' + c]} to ${nodes[c].x},${nodes[c].y}`); } return r; };
+    const onGoal = (n, g) => Math.abs(n.y - g.y) < 2 && n.x + P.w > g.x0 && n.x < g.x1;
+    const out = states.map(({ st, adj, how }) => {
+      const reach = bfs(adj, s0.id), goals = {};
+      for (const g of R.goals) goals[g.name] = [...reach].some(i => onGoal(nodes[i], g));
+      const rev = nodes.map(() => []); adj.forEach((s, a) => s.forEach(c => rev[c].push(a)));
+      const last = R.goals[R.goals.length - 1], back = new Set();
+      const q = []; nodes.forEach(n => { if (onGoal(n, last) || n.id === s0.id) { back.add(n.id); q.push(n.id); } });
+      while (q.length) { const a = q.shift(); for (const c of rev[a]) if (!back.has(c)) { back.add(c); q.push(c); } }
+      const traps = st !== R.states[R.states.length - 1] ? [] : [...reach].filter(i => !back.has(i)).map(i => [nodes[i].x, nodes[i].y]);
+      const fails = Object.entries(st.expect || {}).filter(([k, v]) => goals[k] !== v).map(([k, v]) => { const g = R.goals.find(q => q.name === k);
+        const at = !v && [...reach].find(i => onGoal(nodes[i], g));   // reached when it shouldn't be: show the way, from the drop-off onward
+        return `${k}: expected ${v ? 'reachable' : 'unreachable'}` + (at !== false && at !== undefined ? '\n        the way: ' + route(reach, how, at).slice(-8).join('\n                 ') : ''); });
+      return { name: st.name, reach: [...reach], goals, traps, fails };
+    });
+
+    // 4. the picture: the level's ground in outline, every spot coloured
+    const S = 1, cv = document.createElement('canvas'); cv.width = WW * S; cv.height = (WH || 400) * S; const g = cv.getContext('2d');
+    g.fillStyle = '#0c1420'; g.fillRect(0, 0, cv.width, cv.height);
+    if (L.water !== undefined) { g.fillStyle = '#123a5a'; g.fillRect(0, L.water * S, cv.width, cv.height); }
+    g.fillStyle = '#3a4250'; for (const c of L.colliders) g.fillRect(c.x * S, c.y * S, Math.max(1, c.w * S), Math.max(1, Math.min(c.h, 400) * S));
+    for (const gl of R.goals) { g.strokeStyle = '#ffd84a'; g.strokeRect(gl.x0 * S, (gl.y - 30) * S, (gl.x1 - gl.x0) * S, 30 * S); g.fillStyle = '#ffd84a'; g.font = '10px monospace'; g.fillText(gl.name, gl.x0 * S, (gl.y - 33) * S); }
+    const first = new Set(out[0].reach), any = new Set(out.flatMap(o => o.reach)), trap = new Set(out.flatMap(o => o.traps.map(([x, y]) => x + ',' + y)));
+    for (const n of nodes) { g.fillStyle = trap.has(n.x + ',' + n.y) ? '#ff3a3a' : first.has(n.id) ? '#4ae07a' : any.has(n.id) ? '#4aa8ff' : '#6a6a72'; g.fillRect(n.x * S + 2, (n.y - 4) * S, 3, 3); }
+    g.fillStyle = '#ffffff'; g.fillRect(s0.x * S, (s0.y - 10) * S, 4, 6);
+    return { n: nodes.length, out: out.map(o => ({ name: o.name, reached: o.reach.length, goals: o.goals, traps: o.traps.slice(0, 20), nTraps: o.traps.length, fails: o.fails })), png: cv.toDataURL('image/png') };
+  }, LV);
+  if (res.error) { console.log(res.error); process.exit(1); }
+  fs.writeFileSync(path.join(OUT, `reach_${LV}.png`), Buffer.from(res.png.split(',')[1], 'base64'));
+  console.log(`${res.n} spots he can stand on; ${((Date.now() - t0) / 1000).toFixed(0)}s`);
+  let bad = 0;
+  for (const o of res.out) {
+    console.log(`\n${o.name}: reaches ${o.reached} spots`);
+    for (const [k, v] of Object.entries(o.goals)) console.log(`  ${v ? 'REACHED  ' : 'not      '} ${k}`);
+    if (o.nTraps) console.log(`  TRAPS: ${o.nTraps} spots with no way on or back, e.g. ${JSON.stringify(o.traps.slice(0, 8))}`);
+    for (const f of o.fails) { console.log(`  FAIL  ${f}`); bad++; }
+    bad += o.nTraps ? 1 : 0;
+  }
+  console.log(`\npicture: tests/out/reach_${LV}.png`); if (errs.length) console.log(errs.slice(0, 5));
+  await b.close(); process.exit(bad ? 1 : 0);
+})();

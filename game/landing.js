@@ -71,10 +71,11 @@ plat(2004, 290, 30);                                 // a ledge on the lagoon si
 [[1936, 214, 36], [1936, 184, 36], [1880, 162, 54]].forEach(([x, y, w]) => { plat(x, y, w); });
 const SH1_ISLE = {x:2180, y:326, w:56};              // a rock in the lagoon: where the creature perches
 sh1Pillar(SH1_ISLE.x, SH1_ISLE.y, SH1_ISLE.w, 'rock');
-// a sea stack further out, undercut like the arch: the glide from the crag's top passes over it, but a glide
-// from anywhere lower (the slabs under the lip) runs into it and drops into the shoal. Too far to jump to from
-// the lagoon rock. So only the top reaches the arch: the puzzle can't be flown round
-const SH1_STACK = {x:2300, y:276, w:24, h:64};
+// a sea stack further out: the glide from the crag's top passes over it, but a glide from anywhere lower (the
+// slabs under the lip) runs into it and drops into the shoal. Too far to jump to from the lagoon rock, and
+// solid down to the sea floor (an undercut let him wade under it, past the shoal). So only the top reaches the
+// arch: the puzzle can't be flown round (tests/reach.js checks it)
+const SH1_STACK = {x:2300, y:276, w:24, h:84};
 sh1Solid(SH1_STACK.x, SH1_STACK.y, SH1_STACK.w, SH1_STACK.h, 'rock');
 const SH1_WEED = {x:2412, y:328, w:32, h:32};        // at the arch's mouth: where the glide from the crag comes down
 const SH1_ARCH = {x:2444, y:160, w:60, h:180};       // underside 20px above the sea floor: crawl through
@@ -301,7 +302,8 @@ function drawSparks(L){                              // diamond twinkles: a four
 const PLAY_LANDING = {
   start(L){
     L.shoals = [newShoal(1360, 1560, 8, 2),          // FISH
-                newShoal(2050, 2400, 10, 3, 40)];    // the lagoon: relentless (back soon after each shove), so wading never gets across
+                newShoal(2050, 2280, 10, 3, 40)];    // the lagoon: relentless (back soon after each shove), so wading never gets
+                                                     // across; it ends at the sea stack (solid to the floor): beyond is calm
     L.reunited = false;
     L.door = {reach: 0, open: 0}; L.mural = 0; L.ping = 0; creatureReset(SH1_BIRD);
     L.steps = {d: 6}; L.sparks = [];
@@ -409,6 +411,19 @@ const PLAY_LANDING = {
   endDelay: () => 30,
 };
 SH1.play = PLAY_LANDING;
+
+// what the reach checker (tests/reach.js) should find: with the seal shut, the crag's top, the arch and the
+// shore are out of reach (no bypass); open, all of them; and nowhere to get stuck
+SH1.reach = {
+  prepare(L){ L.wake = 4; L.noChute = false; JELLY.away = false; },   // Jelly awake and with him, as mid-play
+  goals: [{name: 'the top of the crag', x0: 1700, x1: 2010, y: 118},
+          {name: 'the weed at the arch', x0: 2412, x1: 2444, y: 360},
+          {name: 'out on the shore', x0: 2560, x1: 2620, y: 300}],
+  states: [
+    {name: 'the seal shut', set(){}, expect: {'the top of the crag': false, 'the weed at the arch': false, 'out on the shore': false}},
+    {name: 'the seal open', set(){ SH1_PZ.solved = true; SH1_PZ.open = 1; }, expect: {'the top of the crag': true, 'the weed at the arch': true, 'out on the shore': true}},
+  ],
+};
 
 // its end: the sonar has found two places (the map that will show them is still to come)
 function drawLandingEnd(t){

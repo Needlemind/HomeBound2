@@ -59,14 +59,15 @@ const JELLY_PACK = [
 const HERO_JELLY = JELLY_PACK.map(buildHeroSprites);
 GAME.heroSprites = () => (P.chute || P.fold > 0 || JELLY.away) ? HERO : HERO_JELLY[(frame >> 4) & 1];
 
-// ── Her tentacle reaching from his back to a point (0 ≤ t ≤ 1: how far it has reached) ──
-function drawTentacle(tx, ty, t){
+// ── Her tentacle reaching from his back to a point (0 ≤ t ≤ 1: how far it has reached; arc: how high it
+// curves up on the way, so a reach to something close beside him still shows) ──
+function drawTentacle(tx, ty, t, arc = 10){
   const sx = Math.round(P.x) + (P.dir > 0 ? -4 : 14), sy = Math.round(P.y + P.h - STAND_H) + 7;   // from her, on the pack
   const n = 24, ex = sx + (tx - sx) * t, ey = sy + (ty - sy) * t;
   let px0 = sx, py0 = sy;
   for(let i = 1; i <= n; i++){
     const u = i / n, wave = Math.sin(u * 7 - frame * 0.25) * 3 * (1 - u) * t;
-    const x = sx + (ex - sx) * u, y = sy + (ey - sy) * u + wave - Math.sin(u * Math.PI) * 10 * t;
+    const x = sx + (ex - sx) * u, y = sy + (ey - sy) * u + wave - Math.sin(u * Math.PI) * arc * t;
     line(px0, py0, x, y, i > n - 3 ? JELLY_COL[0] : JELLY_COL[1]);
     px0 = x; py0 = y;
   }

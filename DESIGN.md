@@ -284,10 +284,11 @@ from outside its row, closed until after the ending (section 10).
      (two weeds, the second needing patience); the crawl, under a tall crag. *The puzzle:* the lagoon, with
      the arch in sight and a relentless shoal. Wading fails; the glide from the steps falls short (gently: a
      ledge leads back up). The way is over the crag he just crawled under, from its top, but the gap up
-     through its lip is sealed. *Jelly opens doors:* three standing stones, carved with her shape, light only
-     when she is open beside them, so he must drop past each one under her (the short glide onto the lagoon
-     rock; stepping off the middle step; stepping back down onto the slab under the lip). Lit in the right
-     order (far, low, high), the seal slides away; in any other, the lit ones go out. The vista on the top
+     through its lip is sealed. *Jelly opens doors:* three standing stones, carved with her shape: stop
+     beside one and she reaches out from his back and touches it, and it lights (as at the alien door).
+     They stand on the lagoon rock (reached by the short glide), the low step, and the slab under the lip.
+     Lit in the right order (far, low, high), the seal slides away; in any other, the lit ones go out. A sea
+     stack further out stops every glide but the one from the top, so the puzzle can't be flown round. The vista on the top
      step shows the order: the creature lights them one by one, the seal opens for it, and it closes again
      behind it. The "oh" is standing at the shut gap and realising what it showed him. From the top, the
      glide reaches the weed at the arch's mouth. *The ending:* the door, the mural, the wall, out. No hint
@@ -497,6 +498,7 @@ bedded like real sea cliff (uneven layers, upright cracks, lit from the upper le
 
 | Date | Change |
 |---|---|
+| 2026-12-08 | Landing puzzle fixes: a stone lights when he stops beside it and Jelly reaches out and touches it (the drop-past rule left the high stone unlightable by just standing there). A sea stack in the lagoon (undercut, like the arch) stops the glide from the slabs under the lip, which had reached the arch and skipped the puzzle; only the glide from the top clears it. |
 | 2026-12-08 | The landing's puzzle now needs an action, not just a place: Jelly opens doors. The gap up through the crag's lip is sealed; three stones light when she is open beside them, and lit in order (far, low, high) they open it. The vista moves to the top step and shows the order: the creature, now Jelly-coloured, lights them and flies up through the seal. A wrong order puts them out and lets the vista be watched again. |
 | 2026-12-08 | The landing re-laid in four acts (about three minutes): a long dune run; Jelly wakes on the headland and catches him as he steps off; breaths after each lesson; shorter fish section; the lagoon puzzle, whose answer is the crag he crawled under; the creature seen three times. |
 | 2026-12-08 | The landing's ending: once the mural has greyed and the sonar pings, the chamber's back wall rumbles and sinks into the floor, shaking. Barnes walks out through the gap into the daylight, and the level ends. |

@@ -76,24 +76,31 @@ const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
   check('puzzle: the steps climb out of the sandbar', r[0] === 306 && r[1] === 272 && (r[2] === 238 || r[2] === 214), r);
   r = await p.evaluate(() => { at(1970, 238); go(3); const q = hop(); return { bot: q.bot, x: q.x }; });
   check('puzzle: the glide from the top step falls short, onto the lagoon rock', r.bot === 326 && r.x < 2300, r);
-  r = await p.evaluate(() => { fresh(); at(1840, 340); go(3); for (let i = 0; i < 3; i++) hop(); at(1975, 238); go(30); at(1900, 162); go(30); return { lit: LEVEL.lit, fade: LEVEL.fade }; });
-  check('stones: climbing the steps and slabs, or standing by a stone, lights nothing (she has to be open beside it)', r.lit === 0 && r.fade === 0, r);
-  r = await p.evaluate(() => { fresh(); const q = []; at(1970, 238); go(3); hop(); q.push(LEVEL.lit); at(1930, 272); go(3); walkOff('ArrowLeft'); q.push(LEVEL.lit);
+  r = await p.evaluate(() => { fresh(); at(1840, 340); go(3); for (let i = 0; i < 3; i++) hop(); at(1975, 238); go(30); at(1915, 184); go(80); at(1880, 306); go(3); go(40, ['ArrowRight']);
+    return { lit: LEVEL.lit, fade: LEVEL.fade }; });
+  check('stones: climbing past them, or stopping away from one, lights nothing', r.lit === 0 && r.fade === 0, r);
+  r = await p.evaluate(() => { fresh(); const q = [], reached = []; const toward = x => { for (let t = 0; t < 200 && Math.abs(P.x + 5 - x) > 6; t++) go(1, [P.x + 5 < x ? 'ArrowRight' : 'ArrowLeft']); };
+    const stop = () => { let k = 0; for (let t = 0; t < 70; t++) { go(1); if (LEVEL.reach.t > REACH_WAIT) k = Math.max(k, 1); } reached.push(k); q.push(LEVEL.lit); };
+    at(1970, 238); go(3); hop(); toward(2196); stop();                                         // the glide, onto the lagoon rock
+    at(1930, 272); go(3); walkOff('ArrowLeft'); toward(1896); stop();                          // the low step
     at(1885, 162); go(3); const shut = (() => { go(1, ['ArrowRight', 'Space']); for (let t = 0; t < 200; t++) { if (go(1, ['ArrowRight']).g && t > 3) break; } return Math.round(P.y + P.h); })();
-    at(1900, 162); go(3); walkOff('ArrowRight'); q.push(LEVEL.lit); const solved = LEVEL.solved; go(60);
+    at(1940, 214); go(3); go(1, ['Space']); for (let t = 0; t < 100; t++) { if (go(1).g && t > 3) break; } toward(1952); stop();   // up onto the slab under the lip
+    const solved = LEVEL.solved; go(60);
     at(1885, 162); go(3); go(1, ['ArrowRight', 'Space']); for (let t = 0; t < 200; t++) { if (go(1, ['ArrowRight']).g && t > 3) break; }
-    return { q, shut, solved, open: SH1_SEAL.w, top: Math.round(P.y + P.h) }; });
-  check('stones: the glide lights the far one, stepping off the middle step the low one, stepping down onto the slab the high one: the seal opens, and he climbs up through', r.q.join() === '1,2,3' && r.shut === 162 && r.solved && r.open === 0 && r.top === 118, r);
+    return { q, reached, shut, solved, open: SH1_SEAL.w, top: Math.round(P.y + P.h) }; });
+  check('stones: stopping beside each, Jelly reaches out and lights it: the far one (after the glide), the low one, the high one; the seal opens, and he climbs up through', r.q.join() === '1,2,3' && r.reached.join() === '1,1,1' && r.shut === 162 && r.solved && r.open === 0 && r.top === 118, r);
   await shot('seal');
-  r = await p.evaluate(() => { fresh(); VIS.spots[0].seen = true; at(1930, 272); go(3); walkOff('ArrowLeft'); const first = LEVEL.lit, again = !VIS.spots[0].seen;
-    at(1970, 238); go(3); hop(); const one = LEVEL.lit; go(60); at(1900, 162); go(3); walkOff('ArrowRight'); return { first, again, one, after: LEVEL.lit, solved: LEVEL.solved, seal: SH1_SEAL.w }; });
+  r = await p.evaluate(() => { fresh(); VIS.spots[0].seen = true; at(1891, 306); go(70); const first = LEVEL.lit, again = !VIS.spots[0].seen;
+    at(2191, 326); go(70); const one = LEVEL.lit; go(50); at(1947, 184); go(70); return { first, again, one, after: LEVEL.lit, solved: LEVEL.solved, seal: SH1_SEAL.w }; });
   check('stones: out of order, the lit ones go out (and the view from the top step can be watched again)', r.first === 0 && r.again && r.one === 1 && r.after === 0 && !r.solved && r.seal === 20, r);
-  r = await p.evaluate(() => { at(2050, 360); let maxX = 0; for (let t = 0; t < 1800; t++) { go(1, ['ArrowRight']); maxX = Math.max(maxX, P.x); } return { maxX: Math.round(maxX) }; });
-  check('puzzle: wading, the lagoon\'s shoal never lets him across', r.maxX < 2400, r);
-  r = await p.evaluate(() => { LEVEL.shoals[1].cool = 9999; at(2030, 349); go(3); const out = [];
-    for (let i = 0; i < 3 && !(P.grnd && P.y + P.h === 238); i++) { go(1, ['ArrowLeft', 'Space']); for (let t = 0; t < 120; t++) { if (go(1, ['ArrowLeft']).g && t > 3) break; } out.push(Math.round(P.y + P.h)); }
-    LEVEL.shoals[1].cool = 0; return out; });
-  check('puzzle: a failed try is gentle: from the water, a ledge back up onto the top step', r[r.length - 1] === 238, r);
+  r = await p.evaluate(() => { const far = []; const starts = [];
+    for (const c of LEVEL.colliders) { if (c.y <= SH1_CRAG.y + 1 || c.x + c.w < 1840 || c.x > 2240 || c.y >= 349) continue; for (let x = c.x; x < c.x + c.w - 6; x += 8) starts.push([x, c.y]); }
+    for (const [x, y] of starts) for (const plan of ['walk', 'jump', 'jumpLate']) { fresh(); at(x, y); go(3); let air = false;
+      for (let t = 0; t < 900; t++) { const k = plan === 'walk' || t > 0 ? ['ArrowRight'] : ['ArrowRight', 'Space']; if (plan === 'jumpLate' && !P.grnd && !air) { air = true; } go(1, plan === 'jumpLate' && P.grnd && air === false && P.x + P.w >= (LEVEL.colliders.find(q => Math.abs(q.y - (P.y + P.h)) < 1 && P.x + P.w > q.x && P.x < q.x + q.w) || {x: 0, w: 0}).x + 0 ? ['ArrowRight', 'Space'] : k);
+        if (P.y + P.h > 349 || (t > 5 && P.grnd && P.x > x + 20)) break; }
+      if (P.x > 2330) far.push([x, y, plan, Math.round(P.x)]); }
+    return { n: starts.length, far }; });
+  check('puzzle: from nowhere below the crag\'s top does a glide reach the arch (the sea stack stops it)', r.n > 10 && r.far.length === 0, r);
   r = await p.evaluate(() => { const jump = (x, bot, dir) => { at(x, bot); go(3); go(1, dir ? [dir, 'Space'] : ['Space']); for (let t = 0; t < 200; t++) { if (go(1, dir ? [dir] : []).g && t > 3) break; } return Math.round(P.y + P.h); };
     fresh(); return [jump(1962, 238, 'ArrowLeft'), jump(1950, 214, null), jump(1940, 184, 'ArrowLeft'), jump(1885, 162, 'ArrowRight')]; });
   check('puzzle: under the crag\'s lip, slabs lead up and back from the top step, to the gap: sealed', r.join() === '184,184,162,162', r);
@@ -111,7 +118,8 @@ const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
     for (let x = 470; x < 2560; x += 8) {
       if (LEVEL.colliders.some(c => c.t === 'g' && x + P.w > c.x && x < c.x + c.w && 360 - STAND_H < c.y + c.h && 360 > c.y)) continue;   // inside rock
       at(x, 360); go(2); let out = false;
-      for (const dir of ['ArrowLeft', 'ArrowRight']) { for (let t = 0; t < 900 && !out; t++) { go(1, t % 24 < 2 ? [dir, 'Space'] : [dir]); if (P.grnd && P.y + P.h < 349) out = true; } if (out) break; at(x, 360); go(2); }
+      for (const dir of ['ArrowLeft', 'ArrowRight']) for (const crawl of [false, true]) { if (out) break;          // walking and hopping; or crawling first (under the stack, the arch)
+        for (let t = 0; t < 900 && !out; t++) { go(1, crawl && t < 240 ? [dir, 'ArrowDown'] : t % 24 < 2 ? [dir, 'Space'] : [dir]); if (P.grnd && P.y + P.h < 349) out = true; } if (!out) { at(x, 360); go(2); } }
       if (!out) stuck.push(x);
     }
     LEVEL.shoals = saved; return { stuck: stuck.slice(0, 12), n: stuck.length }; });
@@ -134,11 +142,11 @@ const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
   await p.evaluate(() => { fresh(); at(1975, 238); go(60 + 40 + 150); }); await shot('vista');
   r = await p.evaluate(() => { fresh(); at(1975, 238); go(90); const on = !!VIS.cur; go(560); const at10 = VIS.k; go(80); const after = VIS.k; go(200); return { on, at10, after, again: VIS.k, seen: VIS.spots[0].seen, bird: LEVEL.bird.mode }; });
   check('vista: standing still, the view comes back to him after 10 seconds, and doesn\'t start again', r.on && r.at10 > 0.9 && r.after === 0 && r.again === 0 && r.seen && r.bird === 'sit', r);
-  r = await p.evaluate(() => { fresh(); VIS.spots[0].seen = true; at(2200, 326); go(40); const up = LEVEL.bird.mode; at(1975, 238); go(120); const sat = LEVEL.bird.mode; LEVEL.lit = 2; at(1900, 162); go(3); walkOff('ArrowRight'); go(30); return { up, sat, off: LEVEL.bird.mode }; });
+  r = await p.evaluate(() => { fresh(); VIS.spots[0].seen = true; at(2200, 326); go(40); const up = LEVEL.bird.mode; at(1975, 238); go(120); const sat = LEVEL.bird.mode; LEVEL.lit = 2; at(1947, 184); go(80); go(30); return { up, sat, off: LEVEL.bird.mode }; });
   check('the creature lifts off its rock when he comes close and settles again when he\'s gone; once he opens the seal it flies off', r.up === 'up' && r.sat === 'sit' && r.off === 'off', r);
   r = await p.evaluate(() => { beginLevel(0); go(5); const t0 = toast; for (let t = 0; t < 600 && P.x < 495; t++) go(1, ['ArrowRight']); const hint = toast;
     LEVEL.wake = 4; LEVEL.noChute = false; VIS.spots.forEach(q => q.seen = true); at(1975, 238); GUIDE.best = 1975; GUIDE.still = 0; go(300); const early = GAME.guide(); go(320); const late = GAME.guide();
-    go(12, ['ArrowRight']); const stepped = GAME.guide(); hop(); const lit = LEVEL.lit, arrived = GAME.guide(); go(620); const next = GAME.guide();
+    go(12, ['ArrowRight']); const stepped = GAME.guide(); hop(); for (let t = 0; t < 100 && Math.abs(P.x + 5 - 2196) > 6; t++) go(1, [P.x + 5 < 2196 ? 'ArrowRight' : 'ArrowLeft']); go(70); const lit = LEVEL.lit, arrived = GAME.guide(); go(620); const next = GAME.guide();
     LEVEL.lit = 3; LEVEL.solved = true; GAME.guide(); go(620); const gap = GAME.guide(); LEVEL.top = true; at(2010, 118); GUIDE.best = 2010; GUIDE.still = 0; GAME.guide(); go(620); const weed = GAME.guide();
     return { hint, early, late, stepped, lit, arrived, next, gap, weed }; });
   check('guide: hints show as he passes; stuck at the puzzle, the arrow points to the next stone (then the gap, then the weed), stays as he heads for it, goes when he gets there', r.hint === 'JUMP FROM STONE TO STONE' && r.early === null && r.late && r.late.x === 2196 && r.stepped && r.stepped.x === 2196 && r.lit === 1 && r.arrived === null && r.next && r.next.x === 1896 && r.gap && r.gap.x === 1890 && r.weed && r.weed.x === 2428, r);

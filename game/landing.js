@@ -6,8 +6,8 @@
 //               island, the creature flying over · FISH (two weeds) · CRAWL (under the crag)
 //   3 PUZZLE    the lagoon: the arch in sight, a relentless shoal, a glide from the steps that falls short. The
 //               way is over the crag he just crawled under, from its top, but the gap up through its lip is
-//               sealed. Three standing stones answer to Jelly's glow (only with her open beside them): lit in the
-//               right order, the seal opens. The vista on the top step shows the order: the creature, Jelly-
+//               sealed. Three standing stones answer to Jelly's touch (stop beside one and she reaches out): lit
+//               in the right order, the seal opens. The vista on the top step shows the order: the creature, Jelly-
 //               coloured, lights them one by one, the seal opens for it, and closes again behind it
 //   4 ENDING    the alien door, the mural, the back wall sinking, and out into the daylight
 //
@@ -58,10 +58,9 @@ SH1.solids.push(SH1_SEAL);
 // ACT 3, THE PUZZLE: the lagoon. The arch (the way on) is in sight across it. Wading, the shoal turns him back;
 // the steps give a glide that falls short, onto the lagoon rock (and a ledge leads back up to try again).
 // Above the steps, under the crag's lip, slabs lead up and back towards the crag, to a gap: sealed. Three
-// standing stones light when Jelly is open beside them, so he has to drop past each one, under her: on the
-// lagoon rock (the short glide), on the low step (step off the middle one), on the slab under the lip (step
-// back down onto it from the one above). In that order, far, low, high, the seal slides away; in any other,
-// the lit ones go out. Up through the gap onto the top: from the lip's end the glide clears the shoal and
+// standing stones: stop beside one and Jelly reaches out from his back and touches it, and it lights. They're
+// on the lagoon rock (the short glide), the low step and the slab under the lip. In that order, far, low,
+// high, the seal slides away; in any other, the lit ones go out. Up through the gap onto the top: from the lip's end the glide clears the shoal and
 // comes down against the arch, into the weed at its mouth. Hide, let the fish turn, crawl through.
 sh1Solid(1880, 306, 36, 34, 'stone'); sh1Solid(1920, 272, 36, 68, 'stone'); sh1Solid(1960, 238, 40, 102, 'stone');
 plat(2004, 290, 30);                                 // a ledge on the lagoon side: back up onto the top step after a failed try
@@ -69,6 +68,11 @@ plat(2004, 290, 30);                                 // a ledge on the lagoon si
 [[1936, 214, 36], [1936, 184, 36], [1880, 162, 54]].forEach(([x, y, w]) => { plat(x, y, w); });
 const SH1_ISLE = {x:2180, y:326, w:56};              // a rock in the lagoon: where the creature perches
 sh1Pillar(SH1_ISLE.x, SH1_ISLE.y, SH1_ISLE.w, 'rock');
+// a sea stack further out, undercut like the arch: the glide from the crag's top passes over it, but a glide
+// from anywhere lower (the slabs under the lip) runs into it and drops into the shoal. Too far to jump to from
+// the lagoon rock. So only the top reaches the arch: the puzzle can't be flown round
+const SH1_STACK = {x:2300, y:276, w:24, h:64};
+sh1Solid(SH1_STACK.x, SH1_STACK.y, SH1_STACK.w, SH1_STACK.h, 'rock');
 // the three stones, in the order they must be lit: x their middle, y the ground they stand on
 const SH1_STONES = [{x:2196, y:326}, {x:1896, y:306}, {x:1952, y:184}];
 const SH1_WEED = {x:2412, y:328, w:32, h:32};        // at the arch's mouth: where the glide from the crag comes down
@@ -87,7 +91,7 @@ const SH1_DOOR = {x:2540 + SH1_X, y:240, w:12, h:60, t:'g', mat:'door'};
 SH1.solids.push(SH1_DOOR);
 const SH1_MURAL = {x:2584 + SH1_X, y:246, w:74, h:46};
 // rock further back: painted dim behind him, never stood on (the crag's mass; the arch's; the chamber's walls)
-SH1.backs = [{x:1676, y:150, w:200, h:190}, {x:2426, y:140, w:100, h:222}, {x:2552 + SH1_X, y:240, w:112, h:60}];
+SH1.backs = [{x:1676, y:150, w:200, h:190}, {x:2296, y:290, w:32, h:72}, {x:2426, y:140, w:100, h:222}, {x:2552 + SH1_X, y:240, w:112, h:60}];
 
 SH1.colliders = [...SH1.solids, ...SH1.plats];
 SH1.spawn = {x:200, y:SH1_BEACH(205) - STAND_H};
@@ -190,19 +194,28 @@ function drawBird(B){
 }
 
 // ── the three stones, and the seal ──
-// A stone lights when Jelly is open beside it (he drops past it under her). The next in order stays lit; any
-// other puts out the ones already lit, and the vista on the top step can be watched again.
+// Stop beside a stone and Jelly reaches out from his back and touches it: it lights. The next in order stays
+// lit; any other flickers and puts out the ones already lit, and the vista on the top step can be watched again.
+const REACH_WAIT = 30, REACH_GROW = 18;              // frames standing still before she reaches; frames her reach takes
+function stoneBeside(){
+  if(!P.grnd || P.chute || P.fold > 0 || JELLY.away || Math.abs(P.vx) > 0.05 || visMoveKey()) return -1;
+  return SH1_STONES.findIndex(st => Math.abs(P.x + 5 - st.x) < 14 && Math.abs(P.y + P.h - st.y) < 2);
+}
 function updateStones(L){
-  if(L.solved){ if(L.seal < 1) L.seal = Math.min(1, L.seal + 1 / 40); return; }
+  if(L.solved){ if(L.seal < 1) L.seal = Math.min(1, L.seal + 1 / 40); }
   if(L.fade > 0) L.fade--;
-  if(!P.chute) return;
-  SH1_STONES.forEach((st, i) => {
-    if(L.lit > i) return;
-    if(Math.abs(P.x + 5 - st.x) > 18 || P.y + P.h < st.y - 40 || P.y + P.h > st.y + 2) return;
-    if(i === L.lit){ L.lit++; litBurst(i); SND.sfx('orb', 1 + i * 0.26); GUIDE.still = 0;
-      if(L.lit === 3){ L.solved = true; SND.sfx('rumble'); L.shake = 40; } }
-    else if(L.fade === 0){ L.fadeFrom = L.lit; L.lit = 0; L.fade = 40; SND.sfx('drop', 0.6); if(VIS.spots[0]) VIS.spots[0].seen = false; }
-  });
+  const R = L.reach, i = L.solved && R.t === 0 ? -1 : stoneBeside();
+  if(i < 0 || i !== R.i || L.lit > i && R.t === 0){ R.i = i >= 0 && L.lit <= i ? i : -1; R.t = 0; return; }
+  R.t++;
+  if(R.t !== REACH_WAIT + REACH_GROW || L.solved) return;   // her tentacle touches it
+  if(i === L.lit){ L.lit++; litBurst(i); SND.sfx('orb', 1 + i * 0.26); GUIDE.still = 0;
+    if(L.lit === 3){ L.solved = true; SND.sfx('rumble'); L.shake = 40; } }
+  else { L.outs = [...Array(L.lit).keys(), i]; L.lit = 0; L.fade = 40; SND.sfx('drop', 0.6); if(VIS.spots[0]) VIS.spots[0].seen = false; }
+}
+function drawReach(L){                               // her tentacle, out to the stone and back
+  const R = L.reach; if(R.i < 0 || R.t <= REACH_WAIT) return;
+  const t = R.t - REACH_WAIT, k = t < REACH_GROW ? t / REACH_GROW : Math.max(0, 1 - (t - REACH_GROW - 10) / 14);
+  if(k > 0){ const st = SH1_STONES[R.i]; drawTentacle(st.x, st.y - 6, k, 18); }   // up and over, onto its carving
 }
 function litBurst(i){ const st = SH1_STONES[i]; for(let k = 0; k < 6; k++) burst(st.x - 2 + Math.random() * 4, st.y - 6, k & 1 ? JELLY_COL[0] : JELLY_COL[1], 1); }
 const STONE_ROWS = ['..ddd..', '.drrrd.', 'drrrrrd', 'drrrrrd', 'drrrrrd', 'drrrrrd', 'drrrrrd', 'ddrrrdd', 'ddddddd'];
@@ -213,7 +226,7 @@ function drawStones(L){
     STONE_ROWS.forEach((r, j) => { for(let k = 0; k < 7; k++){ const c = r[k]; if(c === '.') continue;
       ctx.fillStyle = c === 'd' ? '#3a3a44' : (k < 3 ? '#7a7684' : '#5e5a68'); ctx.fillRect(x0 + k, y0 + j, 1, 1); } });
     let on = L.lit > i || L.showLit > i ? 1 : 0;
-    if(!on && L.fade > 0 && L.fadeFrom > i) on = (L.fade >> 2) & 1 ? L.fade / 40 : 0;     // going out, flickering
+    if(!on && L.fade > 0 && L.outs.includes(i)) on = (L.fade >> 2) & 1 ? L.fade / 40 : 0;   // going out, flickering
     if(L.showLit > i && L.bird.mode === 'show' && L.bird.t >= SHOW_FADE[0]) on = Math.max(0, 1 - (L.bird.t - SHOW_FADE[0]) / (SHOW_FADE[1] - SHOW_FADE[0]));
     ctx.fillStyle = on > 0.5 ? JELLY_COL[0] : on > 0 ? JELLY_COL[2] : '#4a5058';
     for(const [gx, gy] of STONE_GLYPH) ctx.fillRect(x0 + gx, y0 + gy, 1, 1);
@@ -452,7 +465,7 @@ const PLAY_LANDING = {
                 newShoal(2050, 2400, 10, 3, 40)];    // the lagoon: relentless (back soon after each shove), so wading never gets across
     L.reunited = false;
     L.door = {reach: 0, open: 0}; L.mural = 0; L.ping = 0; L.bird = {mode: 'sit', t: 0};
-    L.lit = 0; L.showLit = 0; L.fade = 0; L.fadeFrom = 0; L.solved = false; L.seal = 0; L.top = false; L.shake = 0;
+    L.lit = 0; L.showLit = 0; L.fade = 0; L.outs = []; L.reach = {i: -1, t: 0}; L.solved = false; L.seal = 0; L.top = false; L.shake = 0;
     SH1_SEAL.x = SH1_LIP.x - 20; SH1_SEAL.w = 20;
     L.wake = 0; L.jelly = {x: 0, y: 0, t: 0, s: 0}; JELLY.away = false; L.speck = 0; L.flyT = 0; L.flyX = 0;
     SH1_DOOR.y = 240; SH1_DOOR.h = 60; SH1_WALL.y = 240; SH1_WALL.h = 60; L.exit = false; L.camBase = null;
@@ -533,6 +546,7 @@ const PLAY_LANDING = {
     const L = LEVEL;
     if(L.wake >= 1 && L.wake <= 3) drawFreeJelly(L.jelly);
     for(const h of SH1.hides) drawWeed(h);
+    drawReach(L);
     if(L.door.reach > 0 && (L.door.reach < 1 || L.door.open < 40)) drawTentacle(SH1_DOOR.x + 6, SH1_DOOR.y + SH1_DOOR.h - 32, L.door.reach);
     if(L.mural > 30 && L.mural < 100) drawTentacle(SH1_MURAL.x + SH1_MURAL.w / 2, SH1_MURAL.y + SH1_MURAL.h / 2, Math.min(1, (L.mural - 30) / 40));
   },

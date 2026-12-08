@@ -1,7 +1,7 @@
 // ═══ Jelly: on his back, as the chute, and reaching out ═══
 // She rides on his backpack when no power is in use (DESIGN.md, section 3), and every power is her body.
-// This file holds the chute (her bell), adapted from HOMEBOUND's game/parachute.js, the small shape of her on
-// his back, and her tentacle reaching out (used for doors). Her colour will carry her health; for now she is
+// This file holds the chute (her bell), adapted from HOMEBOUND's game/parachute.js, her wrapped over his
+// backpack (his sprites, dressed), and her tentacle reaching out (used for doors). Her colour will carry her health; for now she is
 // at full colour.
 
 const JELLY = { health: 1 };                          // 1 = full colour; falls as the story goes on (not yet used)
@@ -46,24 +46,22 @@ function drawChute(){
   }
 }
 
-// ── On his back: a small bell over the backpack, tentacles trailing ──
-// A placeholder for the change to his look that DESIGN.md asks for (open question: what shows she's there).
-function drawJellyOnBack(){
-  if(P.chute || P.fold > 0 || JELLY.away) return;
-  const body = P.crouch ? 6 : 0;                                  // the body drops when he crouches
-  const bx = Math.round(P.x) + (P.dir > 0 ? -3 : 13), by = Math.round(P.y + P.h - STAND_H) + 5 + body;
-  const bob = (frame >> 4) & 1;
-  for(let dx = -3; dx <= 3; dx++){
-    const hgt = 4 - Math.abs(dx) + (Math.abs(dx) < 2 ? 0 : 1) - 1;
-    for(let y = 0; y <= hgt; y++) plot(bx + dx, by + 4 - hgt + y + bob, y === 0 ? JELLY_COL[0] : (y < 2 ? JELLY_COL[1] : JELLY_COL[2]));
-  }
-  for(const dx of [-2, 0, 2]) for(let k = 1; k <= 3; k++)
-    plot(bx + dx + Math.round(Math.sin(frame * 0.12 + k + dx) * 0.6), by + 4 + k + bob, k === 3 ? '#c0fff4' : '#2ab8a0');
-}
+// ── On his back: wrapped over his backpack, so she is the pack ──
+// Laid over BODY in engine/hero.js (rows from row 8; cols 0-4 are the pack): her bell over the top, her body
+// down its length with the pack's light glowing through, her tentacles hanging below. Two of each sprite, her
+// glow and tentacles in two beats, so she breathes. While the chute is open she is the canopy and the pack is
+// bare again.
+Object.assign(HERO_PAL, {h: JELLY_COL[0], j: JELLY_COL[1], J: JELLY_COL[2], t: '#2ab8a0', g: '#e8fffa', G: '#7af0d8'});
+const JELLY_PACK = [
+  {r0: 8, rows: ['..hh', '.hjjh', 'hjjgj', 'hjjjJ', 'hjjjJ', 'hjjJJ', '.jJJ', '.t.t', '.t..t', '..t']},
+  {r0: 8, rows: ['..hh', '.hjjh', 'hjjGj', 'hjjjJ', 'hjjjJ', 'hjjJJ', '.jJJ', '.t.t', '..t.t', '.t']},
+];
+const HERO_JELLY = JELLY_PACK.map(buildHeroSprites);
+GAME.heroSprites = () => (P.chute || P.fold > 0 || JELLY.away) ? HERO : HERO_JELLY[(frame >> 4) & 1];
 
 // ── Her tentacle reaching from his back to a point (0 ≤ t ≤ 1: how far it has reached) ──
 function drawTentacle(tx, ty, t){
-  const sx = Math.round(P.x) + (P.dir > 0 ? -2 : 12), sy = Math.round(P.y + P.h - STAND_H) + 10;
+  const sx = Math.round(P.x) + (P.dir > 0 ? -4 : 14), sy = Math.round(P.y + P.h - STAND_H) + 7;   // from her, on the pack
   const n = 24, ex = sx + (tx - sx) * t, ey = sy + (ty - sy) * t;
   let px0 = sx, py0 = sy;
   for(let i = 1; i <= n; i++){
@@ -97,5 +95,5 @@ const CHUTE = defineAbility({
   },
   onTick(){ if(P.fold > 0) P.fold--; },
   pose: () => P.chute ? 'hang' : null,
-  drawBack(){ drawChute(); drawJellyOnBack(); },
+  drawBack(){ drawChute(); },
 });

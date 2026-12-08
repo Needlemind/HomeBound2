@@ -78,7 +78,11 @@ If the answer to the third is "nothing", it needs rethinking.
 - **Decided:** she never speaks in words. She is read through her colour, movement and timing.
 - **Decided:** when no power is in use she rides on his back. Each power moves her: over his helmet to
   breathe, a tentacle out to swing. In the crawl she is in his arms instead.
-- **Decided:** something on his backpack shows she's there: a change to his look from HOMEBOUND.
+- **Decided:** she wraps herself over his backpack and becomes it: her bell over the top, the pack's light
+  glowing through her, tentacles hanging below, breathing in two beats. When the chute opens the pack is bare.
+  This is the change to his look from HOMEBOUND.
+- **Decided:** crawling is on hands and knees (crouched and still, he keeps the crouch). Crawl spaces leave
+  room for her on his back: 20px, against 22 standing.
 - **Proposed:** her colour on his back *is* the health display. No meter or bar: the player reads her
   state from the spaceman himself, every moment of play (Pillar 1).
 
@@ -405,7 +409,7 @@ A checklist for every level:
 | 7 | What blocks him in the final building | 9 |
 | 8 | What it costs him | 9 |
 | 9 | Which HOMEBOUND moment the final level echoes | 9 |
-| 10 | What on his backpack shows she's there | 3 |
+| 10 | ~~What on his backpack shows she's there~~ Settled: she wraps over it | 3 |
 | 11 | What harm means in later areas (the Shallows' fish only push him back) | 8 |
 
 ---
@@ -414,6 +418,7 @@ A checklist for every level:
 
 | Date | Change |
 |---|---|
+| 2026-12-08 | Jelly wraps over his backpack, becoming it (replacing the small bell on top). Crawling is on hands and knees; crouched and still he keeps the crouch; crawl spaces are 20px high to fit her. |
 | 2026-12-08 | Agreed: the mural that sets up the ingredients, the reason to hide (lost progress), and fish drawn to Jelly's glow. |
 | 2026-12-08 | The Shallows: setting, four levels (a mandatory tutorial, then three), the pillars and the chute, crawling and hiding, harmless shoals, the flower ingredient. Working name Jack. Ingredients are all natural elements. |
 | 2026-12-08 | Finished areas stay open, marked completed; decline is driven by progress, never time; her powers never weaken in play before the final level; the final level seals them in, physically, until the story is complete. |

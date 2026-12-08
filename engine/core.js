@@ -108,8 +108,8 @@ const canReplay=()=>gameover&&frame-overAt>endDelay()+60;
 let scoreAtStart=0;
 let nagAt=-999, unlocked=false;
 let orbs, parts, score, gameover, win, frame, blink, camX, camY, toast, toastT;
-const STAND_H=22, CROUCH_H=15;                       // his height standing and crouched
-const P={x:0,y:0,vx:0,vy:0,w:10,h:STAND_H,crouch:false,grnd:false,dir:1,anim:0,at:0,inv:0,drop:0,on:'',
+const STAND_H=22, CROUCH_H=19;                       // his height standing, and crouched or crawling (room for what he carries)
+const P={x:0,y:0,vx:0,vy:0,w:10,h:STAND_H,crouch:false,crawlF:0,grnd:false,dir:1,anim:0,at:0,inv:0,drop:0,on:'',
          apexY:0,push:0,pushV:0};
 let SPAWN = null;
 

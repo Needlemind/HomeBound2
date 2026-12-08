@@ -84,8 +84,18 @@ function drawArm(L,sx,sy,arm,elbow,C){
   put(L,wx+Math.sin(r)+Math.cos(r)*0.8,wy+Math.cos(r)-Math.sin(r)*0.8,C.skinHi);
 }
 
-function drawBody(L,ox,oy){
-  BODY.forEach((row,y)=>{ for(let x=0;x<row.length;x++){ const ch=row[x]; if(ch!=='.') put(L,x+ox,y+oy,ch); } });
+// pack: something worn over the backpack, as rows laid over BODY from row pack.r0 ('.' = see-through), so a
+// game can dress him (HOMEBOUND 2: Jelly wrapped over his pack). crawl: on all fours, his torso (BODY rows 8 on)
+// turned to lie along the ground, backpack up, with the helmet kept upright in front, looking ahead.
+function drawBody(L,ox,oy,pack,crawl){
+  const rows=BODY.map(r=>r.split(''));
+  if(pack) pack.rows.forEach((row,i)=>{ for(let x=0;x<row.length;x++) if(row[x]!=='.'){ (rows[pack.r0+i]=rows[pack.r0+i]||[])[x]=row[x]; } });
+  rows.forEach((row,y)=>row.forEach((ch,x)=>{
+    if(!ch||ch==='.') return;
+    if(!crawl) put(L,x+ox,y+oy,ch);
+    else if(y>=8) put(L,ox+16-y,oy+x,ch);              // the torso, neck to the front
+    else put(L,ox+6+x,oy+1+y,ch);                      // the helmet, upright
+  }));
 }
 
 function composite(layers){
@@ -105,7 +115,7 @@ function composite(layers){
 }
 
 // pose: n/f = [thigh,knee] (deg, + = forward), nArm/fArm = [shoulder,elbow]
-function renderPose(p, fixedYOff){
+function renderPose(p, fixedYOff, pack){
   const lean=p.lean||0;
   const hipN=[BODY_X+8+lean, BODY_Y+16], hipF=[BODY_X+7+lean, BODY_Y+16];
   let yOff=fixedYOff;
@@ -116,7 +126,7 @@ function renderPose(p, fixedYOff){
   const fA=mkLayer(), fL=mkLayer(), body=mkLayer(), nL=mkLayer(), nA=mkLayer();
   drawArm(fA,BODY_X+7+lean,BODY_Y+10+yOff,p.fArm[0],p.fArm[1],LIMB.farArm);
   drawLeg(fL,hipF[0],hipF[1]+yOff,p.f[0],p.f[1],LIMB.farLeg);
-  drawBody(body,BODY_X+lean,BODY_Y+yOff);
+  drawBody(body,BODY_X+lean,BODY_Y+yOff,pack);
   drawLeg(nL,hipN[0],hipN[1]+yOff,p.n[0],p.n[1],LIMB.nearLeg);
   drawArm(nA,BODY_X+8+lean,BODY_Y+10+yOff,p.nArm[0],p.nArm[1],LIMB.nearArm);
   return {grid:composite([fA,fL,body,nL,nA]), yOff};
@@ -141,6 +151,21 @@ for(let i=0;i<8;i++) HERO_POSES['run'+i]=runPose(i);
 HERO_POSES.crouch0={lean:1, n:[85,150], f:[55,135], nArm:[55,45], fArm:[25,50]};
 HERO_POSES.crouch1={lean:1, n:[55,135], f:[85,150], nArm:[35,50], fArm:[45,45]};
 
+// crawling on hands and knees (i = 0..3, the step): body lying forward, arms down to the hands, knees on the
+// ground with the shins trailing behind. About CRAWL_TOP px from the ground to the top of the back.
+function renderCrawl(i, pack){
+  const ox=6, oy=12;                                       // where the turned body sits in the frame
+  const sw=[-14,0,14,0][i], lf=[0,14,0,-14][i];            // the step: arms and legs move in turn, near against far
+  const sh=[ox+6, oy+9], hip=[ox+1, oy+10];                // shoulder (behind the neck) and hip, on the belly side
+  const fA=mkLayer(), fL=mkLayer(), body=mkLayer(), nL=mkLayer(), nA=mkLayer();
+  drawArm(fA, sh[0]+1, sh[1], 45-sw, -45, LIMB.farArm);
+  drawLeg(fL, hip[0]+1, hip[1], -lf, 90-lf, LIMB.farLeg);
+  drawBody(body, ox, oy, pack, true);
+  drawLeg(nL, hip[0], hip[1], lf, 90+lf, LIMB.nearLeg);
+  drawArm(nA, sh[0], sh[1], 45+sw, -45, LIMB.nearArm);
+  return composite([fA,fL,body,nL,nA]);
+}
+
 function gridToCanvas(grid,flip){
   const cv=document.createElement('canvas'); cv.width=HW; cv.height=HH;
   const g=cv.getContext('2d');
@@ -148,14 +173,15 @@ function gridToCanvas(grid,flip){
   return cv;
 }
 
-function buildHeroSprites(){
+function buildHeroSprites(pack){
   const idleY=renderPose(HERO_POSES.idle).yOff;
   const out={};
   for(const [name,p] of Object.entries(HERO_POSES)){
     const air=name==='jump'||name==='fall'||name==='hang';
-    const {grid}=renderPose(p, air?idleY:undefined);
+    const {grid}=renderPose(p, air?idleY:undefined, pack);
     out[name+'R']=gridToCanvas(grid,false);
     out[name+'L']=gridToCanvas(grid,true);
   }
+  for(let i=0;i<4;i++){ const g=renderCrawl(i,pack); out['crawl'+i+'R']=gridToCanvas(g,false); out['crawl'+i+'L']=gridToCanvas(g,true); }
   return out;
 }

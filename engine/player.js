@@ -115,9 +115,12 @@ function drawPlayer(){
   if(P.inv>0&&(P.inv>>2)&1) return;
   let f=abilityFirst('pose');
   if(f) ;
-  else if(P.crouch) f='crouch'+(P.vx!==0?(P.anim>>2)&1:0);
+  else if(P.crouch) f=P.vx!==0?'crawl'+((P.anim>>1)&3):canStand()?'crouch0':'crawl'+P.crawlF;   // hands and knees to move,
+                                                                                      // and to stop where he can't rise
   else if(!P.grnd) f=P.vy<0?'jump':'fall';
   else if(P.vx!==0) f='run'+P.anim;
   else f='idle';
-  ctx.drawImage(HERO[f+(P.dir>0?'R':'L')], Math.round(P.x)-(P.dir>0?7:8), Math.round(P.y+P.h-STAND_H)-8);   // feet stay put when he crouches
+  if(P.crouch&&P.vx!==0) P.crawlF=(P.anim>>1)&3;
+  const set=GAME.heroSprites?GAME.heroSprites():HERO;   // a game can dress him (see buildHeroSprites)
+  ctx.drawImage(set[f+(P.dir>0?'R':'L')], Math.round(P.x)-(P.dir>0?7:8), Math.round(P.y+P.h-STAND_H)-8);   // feet stay put when he crouches
 }

@@ -117,7 +117,11 @@ level data), `CUR` (its `LEVELS` entry), `lv` (its index), `mode`, `paused`, `ga
 - **Crouching and hiding** (`engine/player.js`): Down on solid ground crouches him (`P.crouch`, height
   `CROUCH_H`), slow, no jumping, through low gaps; he stands when Down is let go and there's room
   (`canStand`). A level's `L.hides=[{x,y,w,h}]` are hiding places: crouched wholly inside one,
-  `isHidden()` is true. Crouch sprites `crouch0`/`crouch1` in `engine/hero.js`. `L.noCrouch` turns it off.
+  `isHidden()` is true. Sprites in `engine/hero.js`: `crouch0` (crouched and still), `crawl0`-`crawl3` (on hands
+  and knees: moving, or stopped where he can't stand). `L.noCrouch` turns it off.
+- **Dressing him** (`engine/hero.js`, `engine/player.js`): `buildHeroSprites(pack)` takes rows laid over
+  the backpack (`{r0, rows}`), and `GAME.heroSprites()` picks the set to draw. `game/jelly.js` uses it to
+  wrap Jelly over his pack.
 - **Water colours** (`engine/water.js`): `L.waterLook={deep, tint, surf:[…]}`; dark night water if not set.
 
 ### Abilities

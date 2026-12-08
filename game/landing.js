@@ -28,9 +28,9 @@ sh1Solid(360, SH1_BED, 1520, 40, 'sand');
 // the first pillars: the dry way over the first shoal
 // (30 wide, 22 apart: an easy hop each, over water he'd rather not wade)
 sh1Pillar(378, 330, 30); sh1Pillar(430, 316, 30); sh1Pillar(482, 304, 30); sh1Pillar(534, 316, 30); sh1Pillar(586, 326, 30); sh1Pillar(638, 334, 30);
-// a sandbar, and the rock to crawl under (its underside 17px above the sand: room crouched, not standing)
+// a sandbar, and the rock to crawl under (its underside 20px above the sand: room on hands and knees, Jelly and all, not standing)
 sh1Solid(690, 340, 260, 20, 'sand');
-const SH1_ROCK = {x:800, y:250, w:90, h:73};         // too high to climb onto from the sand or the pillars
+const SH1_ROCK = {x:800, y:250, w:90, h:70};         // too high to climb onto from the sand or the pillars
 sh1Solid(SH1_ROCK.x, SH1_ROCK.y, SH1_ROCK.w, SH1_ROCK.h, 'rock');
 // open water, weed to hide in (no pillars: through the water is the only way)
 SH1.hides = [{x:990, y:328, w:26, h:32}, {x:1110, y:328, w:26, h:32}, {x:1230, y:328, w:26, h:32}, {x:1345, y:328, w:26, h:32}];

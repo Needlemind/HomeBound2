@@ -53,7 +53,12 @@ function setCrouch(on){
 const isHidden=()=>P.crouch&&(LEVEL.hides||[]).some(h=>P.x+1>=h.x&&P.x+P.w-1<=h.x+h.w&&P.y>=h.y-2&&P.y+P.h<=h.y+h.h+2);
 
 // how much he's running: 0 (a walk) to 1 (full speed), eased in
-const runAmount=()=>{ const u=Math.max(0,Math.min(1,(P.runT-RUN_DELAY)/RUN_RAMP)); return u*u*(3-2*u); };
+// A level's pace, L.pace = {walk, run, delay, ramp}, all optional: walk scales his walking speed (1 = as
+// HOMEBOUND), run is how much faster full running is (0.5 = half as fast again; 0 = he never runs), delay and
+// ramp are frames before the run starts and to reach it. Unset, the RUN_* defaults in core.js.
+const pace=()=>{ const L=LEVEL.pace||{}; return {walk:L.walk??1, run:L.run??RUN_MAX, delay:L.delay??RUN_DELAY, ramp:L.ramp??RUN_RAMP}; };
+const runAmount=()=>{ const p=pace(); if(p.run<=0) return 0; const u=Math.max(0,Math.min(1,(P.runT-p.delay)/Math.max(1,p.ramp))); return u*u*(3-2*u); };
+const paceNow=()=>{ const p=pace(); return p.walk*(1+p.run*runAmount()); };   // his speed against a HOMEBOUND walk
 
 // one frame of walking, jumping, falling, wading and swimming. B is the level's behaviour, which can change
 // the ground (onIce), the speed (speed), push him (wind), claim the Down key (downTaken) or prepare the
@@ -71,7 +76,7 @@ function movePlayer(B){
     if(inWater||P.crouch||P.push>0||dir!==P.runDir||(P.grnd&&!dir)) P.runT=0;
     else if(P.grnd) P.runT++;
     if(dir) P.runDir=dir;
-    spd*=1+RUN_MAX*runAmount(); }
+    spd*=paceNow(); }
   const ice=B.onIce&&B.onIce();
   if(P.push>0){ P.push--; P.vx=P.pushV; }
   else if(K['ArrowLeft']||K['KeyA']){P.vx=ice?P.vx+(-spd-P.vx)*0.05:-spd;P.dir=-1;moving=true;}
@@ -116,8 +121,9 @@ function movePlayer(B){
   if(P.y>WH+40){ TL('reset','pit'); Object.assign(P,{x:SPAWN.x,y:SPAWN.y,vx:0,vy:0,inv:90}); }
 
   if(P.grnd&&moving){
-    if(++P.at>(inWater?5:runAmount()>0.5?1:2)){P.at=0;P.anim=(P.anim+1)%8; if(P.anim===0||P.anim===4) SND.sfx('step');}
-    if(runAmount()>0.9&&!inWater&&(frame&7)===0) burst(P.x+5-P.dir*4,P.y+P.h-1,LEVEL.dust||'#a8a098',1);   // kicking up dust
+    if(++P.at>=(inWater?6:Math.max(1,Math.round(3/paceNow())))){P.at=0;   // legs keep time with his speed
+     P.anim=(P.anim+1)%8; if(P.anim===0||P.anim===4) SND.sfx('step');}
+    if(runAmount()>0.9&&pace().run>=0.3&&!inWater&&(frame&7)===0) burst(P.x+5-P.dir*4,P.y+P.h-1,LEVEL.dust||'#a8a098',1);   // kicking up dust
   } else if(P.grnd){P.anim=0;P.at=0;}
   if(P.inv>0)P.inv--;
 }

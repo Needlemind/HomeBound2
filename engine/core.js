@@ -28,7 +28,8 @@ const FRAME_MS = 1000/60;
 const G = 0.50, JUMP = -8.5, WALK = 1.10, FRIC = 0.55, MAXFALL = 9;
 // running: keep going one way on open ground and he builds from a walk to a run. RUN_DELAY frames at a walk,
 // then RUN_RAMP frames to reach RUN_MAX more speed. Stopping, turning, a wall, crouching or water resets it;
-// in the air he keeps what he had (a running jump goes further). See movePlayer.
+// in the air he keeps what he had (a running jump goes further). See movePlayer. A level can set its own
+// pace (L.pace: walk, run, delay, ramp; see pace() in player.js), e.g. quicker in the Deep Run, slow at the end.
 const RUN_DELAY = 24, RUN_RAMP = 36, RUN_MAX = 0.5;
 let CAM_MAXY = WH - VH;
 

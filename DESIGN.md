@@ -77,6 +77,9 @@ If the answer to the third is "nothing", it needs rethinking.
   every glide is the same length. Level design: running needs open ground, so short platforms stay walking
   pace; any gap meant to need the chute must be wider than a running jump (56px), not just a walking one
   (37px).
+- **Decided: pace is set per level** (walking speed, how much faster the run is, how soon it builds).
+  The Shallows use the defaults. Likely: quicker in the Deep Run; slow in the final level, with no run at
+  all while he carries her.
 - **Decided:** he has no powers of his own. Everything beyond walking, jumping and wading comes from Jelly.
 
 ### Jelly
@@ -436,6 +439,7 @@ A checklist for every level:
 
 | Date | Change |
 |---|---|
+| 2026-12-08 | Owner happy with the run. Pace becomes a per-level setting (quicker in the Deep Run, slow at the end). |
 | 2026-12-08 | Trying a run, from player feedback: built up by keeping on, lost to the chute's catch. |
 | 2026-12-08 | The hero is Barnes. The landing re-laid: each lesson alone in turn (climb, chute, fish, crawl), then together, puzzle-like. No traps in the water: low tops, or floating slabs. No caption when Jelly first opens. Mural ingredients each have their own colour, flash, then go colourless. |
 | 2026-12-08 | Jelly wraps over his backpack, becoming it (replacing the small bell on top). Crawling is on hands and knees; crouched and still he keeps the crouch; crawl spaces are 20px high to fit her. |

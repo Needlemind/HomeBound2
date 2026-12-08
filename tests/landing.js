@@ -74,6 +74,11 @@ const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
     at(1570, 340); go(5); go(80, ['ArrowRight']); const x = P.x; go(1, ['ArrowRight']); const top = +(P.x - x).toFixed(2);
     const walk = jump(4), run = jump(80); go(1, ['ArrowLeft']); const turned = P.runT; LEVEL.colliders = keep; return { top, walk, run, turned }; });
   check('run: keeping on across open sand he builds to a run, and a running jump goes further; turning resets it', r.top > 1.6 && r.run > r.walk * 1.4 && r.turned === 0, r);
+  r = await p.evaluate(() => { const keep = LEVEL.colliders; LEVEL.colliders = keep.filter(c => !(c.x >= 1600 && c.x < 1990 && c.y < 340)); const out = {};
+    for (const [name, pc] of [['quick', { walk: 1.15, run: 0.8, delay: 12, ramp: 30 }], ['slow', { walk: 0.6, run: 0 }]]) {
+      LEVEL.pace = pc; at(1570, 340); go(5); go(80, ['ArrowRight']); const x = P.x; go(1, ['ArrowRight']); out[name] = +(P.x - x).toFixed(2); }
+    LEVEL.pace = undefined; LEVEL.colliders = keep; return out; });
+  check('pace: a level can set its own (quicker, or slow with no run at all)', r.quick > 2.2 && Math.abs(r.slow - 0.66) < 0.01, r);
   r = await p.evaluate(() => { at(2480, 300); go(20, ['ArrowRight']); go(40); const reach = LEVEL.door.reach; go(120); const open = SH1_DOOR.h; go(200, ['ArrowRight']); return { reach, open, mural: LEVEL.mural }; });
   check('door: Jelly reaches for it and it opens; the mural starts', r.reach === 1 && r.open === 0 && r.mural > 0, r);
   await p.evaluate(() => go(60)); await shot('mural');

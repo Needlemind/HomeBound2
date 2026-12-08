@@ -93,7 +93,8 @@ function drawBody(L,ox,oy,pack,crawl){
   rows.forEach((row,y)=>row.forEach((ch,x)=>{
     if(!ch||ch==='.') return;
     if(!crawl) put(L,x+ox,y+oy,ch);
-    else if(y>=8) put(L,ox+16-y,oy+x,ch);              // the torso, neck to the front
+    else if(y>=8){ put(L,ox+16-y,oy+x,ch);             // the torso, neck to the front
+      if(y===8&&BODY[8][x]!=='.') put(L,ox+6+x,oy+1+y,BODY[8][x]); }             // and the collar under the helmet, as standing, so it keeps its round
     else put(L,ox+6+x,oy+1+y,ch);                      // the helmet, upright
   }));
 }

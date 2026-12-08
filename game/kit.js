@@ -1,0 +1,158 @@
+// ═══ The kit: parts any HOMEBOUND 2 level can use ═══
+// Drawn out of the landing so the levels after it are mostly a list of where things go. Each part keeps its own
+// state; a level makes its parts once (when its file loads), resets them in its play.start(), and calls their
+// update and draw from its play hooks. The landing (game/landing.js) is the worked example.
+//
+//   building     kitSolid, kitPillar (rock standing on the sea floor: L.bed)
+//   water        newShoal / updateShoal / drawShoal (fish that push him back; L.water, L.bed); drawWeed (hides)
+//   sound        kitPan, kitNear (where a thing is, for panning and fading), kitSteps (footsteps by ground),
+//                kitLap (water lapping at stone)
+//   puzzle       newSeal: standing stones Jelly touches, in order, to open a seal (game/creature.js can show it)
+//
+// A level sets L.water (the surface) and L.bed (the sea floor) if it has water.
+
+const ease = u => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); };
+
+// ── building ──
+const kitSolid = (x, y, w, h, mat) => { solid(x, y, w, h); LEVEL.solids[LEVEL.solids.length - 1].mat = mat; };
+const kitPillar = (x, top, w, mat) => kitSolid(x, top, w, LEVEL.bed - top + 2, mat || 'stone');
+
+// ── sound: where a thing is, as a pan (-1 left of the view, 1 right), and how loud (fading off screen) ──
+const kitPan = x => Math.max(-1, Math.min(1, ((x - camX) / VW) * 2 - 1));
+const kitNear = x => { const d = Math.max(0, camX - x, x - (camX + VW)); return Math.max(0, 1 - d / 320); };
+// footsteps by what's underfoot: sand (mat 'dune' or 'sand'), stone (anything else), or a slosh in the water.
+// S: {d} kept by the level (reset it to {d: 6}); quiet: no steps (a held scene)
+function kitSteps(S, quiet){
+  if(!P.grnd || Math.abs(P.vx) < 0.3 || quiet){ S.d = 6; return; }
+  const wet = LEVEL.water !== undefined && P.y + P.h > LEVEL.water + 2;
+  S.d += Math.abs(P.vx); if(S.d < (wet ? 16 : P.crouch ? 13 : 10)) return; S.d = 0;
+  if(wet){ SND.sfx('wade', 0, kitPan(P.x + 5) * 0.4); return; }
+  const g = LEVEL.colliders.find(c => Math.abs(c.y - (P.y + P.h)) < 1.5 && P.x + P.w > c.x && P.x < c.x + c.w);
+  const soft = g && (g.mat === 'dune' || g.mat === 'sand');
+  SND.sfx(soft ? 'sand' : 'stone', 0, kitPan(P.x + 5) * 0.4, P.crouch ? 0.6 : 1);
+}
+// water lapping at stone: xs, the edges of rock standing in the water. Louder the nearer he is, from its side
+function kitLap(xs){
+  if(frame % 10) return; let v = 0, pan = 0; const x = P.x + 5;
+  for(const ex of xs){ const k = Math.max(0, 1 - Math.abs(ex - x) / 200) ** 2; if(k > v){ v = k; pan = (ex - x) / 160; } }
+  SND.lap(v, pan);
+}
+
+// ── shoals: small bright fish that crowd him in the water and push him back (DESIGN.md: drawn to her glow) ──
+// rest: frames after a shove before they come again (40 is relentless: wading never gets past)
+const FISH_COLS = ['#ff8a3a', '#ffd84a', '#ff6ab0', '#6affc8', '#ffb86a'];
+function newShoal(x0, x1, n, seed, rest = 110){
+  const R = rng(seed), fish = [];
+  for(let i = 0; i < n; i++) fish.push({x: x0 + R() * 30, y: LEVEL.water + 4 + R() * 6, ox: (R() - 0.5) * 22, oy: (R() - 0.5) * 6, ph: R() * 6, col: FISH_COLS[i % FISH_COLS.length], vx: 0, vy: 0});
+  return {x0, x1, cx: (x0 + x1) / 2, dir: 1, chase: false, cool: 0, rest, fish};
+}
+function updateShoal(S){
+  const W = LEVEL.water, Bd = LEVEL.bed;
+  const inWater = P.y + P.h > W + 2, near = Math.abs(P.x + 5 - S.cx) < 64;
+  const ahead = S.cx > P.x + 5 - 6;                          // they only come at him from in front (his right): once
+                                                             // he's past them, they let him go
+  S.chase = S.cool <= 0 && inWater && near && ahead && !isHidden() && P.x + 5 > S.x0 - 20 && P.x + 5 < S.x1 + 20;
+  if(S.cool > 0) S.cool--;
+  if(S.chase) S.cx += Math.sign(P.x + 5 - S.cx) * 1.5;
+  else { S.cx += S.dir * 0.6; if(S.cx > S.x1){ S.cx = S.x1; S.dir = -1; } if(S.cx < S.x0){ S.cx = S.x0; S.dir = 1; } }
+  const ty = S.chase ? Math.min(Bd - 3, Math.max(W + 3, P.y + P.h - 8)) : W + 6;
+  let touched = false;
+  for(const f of S.fish){
+    const tx = S.cx + f.ox + Math.sin(frame * 0.05 + f.ph) * 6, tyy = ty + f.oy + Math.sin(frame * 0.09 + f.ph) * 1.5;
+    f.vx += (tx - f.x) * 0.02; f.vy += (tyy - f.y) * 0.03; f.vx *= 0.9; f.vy *= 0.85;
+    f.x += f.vx; f.y = Math.max(W + 2, Math.min(Bd - 2, f.y + f.vy));
+    if(ov(P.x, P.y, P.w, P.h, f.x - 2, f.y - 1, 4, 3)) touched = true;
+  }
+  if(touched && S.chase && P.push <= 0){                     // a buzzing shove back along the way he came
+    P.push = 26; P.pushV = -2.2; S.cool = S.rest; S.dir = 1; SND.sfx('drop');
+    for(const f of S.fish) f.vx += (Math.random() - 0.5) * 4;
+  }
+}
+function drawShoal(S){
+  for(const f of S.fish){
+    const x = Math.round(f.x), y = Math.round(f.y), d = f.vx >= 0 ? 1 : -1;
+    ctx.fillStyle = f.col; ctx.fillRect(x - 2, y - 1, 4, 3);
+    ctx.fillRect(x - 3 * d, y - ((frame >> 3) & 1), 1, 2);                                     // tail
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(x + d, y - 1, 1, 1);                               // eye
+  }
+}
+
+// weed: drawn in front of him, so crouching inside it hides him from view as well (list them in L.hides)
+function drawWeed(h){
+  for(let i = 0; i < 13; i++){
+    const bx = h.x + 1 + i * 1.9, tall = h.h - 2 - ((i * 7) % 9), sway = Math.sin(frame * 0.04 + i * 0.8 + h.x) * 2;
+    for(let k = 0; k < tall; k++){
+      const u = k / tall, x = Math.round(bx + sway * u * u), y = h.y + h.h - k;
+      plot(x, y, k > tall - 3 ? '#9aea6a' : (i & 1 ? '#3a9a4a' : '#2a7a3a'));
+    }
+  }
+}
+
+// ── the seal puzzle: standing stones carved with her shape, and a seal they open ──
+// Stop anywhere on the ledge a stone stands on and Jelly reaches out from his back and touches it: it lights.
+// The next in order stays lit; any other flickers and puts out the ones already lit. All lit, the seal slides
+// away to the right. newSeal(L, {stones: [{x, y}…] in order, seal: {x, y, w, h}, onSolved(), onWrong()}) adds
+// the seal to L's solids and returns the puzzle Z (its state: Z.lit, Z.solved, Z.open…). A show (the creature,
+// game/creature.js) can light stones for a while (Z.showLit, dimmed by Z.showDim) and hold the seal open
+// (Z.showOpen) without touching his progress.
+const REACH_WAIT = 18, REACH_GROW = 18;              // frames standing still before she reaches; frames her reach takes
+function newSeal(L, cfg){
+  const S = cfg.seal, Z = {cfg, stones: cfg.stones.map(s => ({...s})), seal: {x: S.x, y: S.y, w: S.w, h: S.h, t: 'g', mat: 'door'}, x0: S.x, w0: S.w};
+  L.solids.push(Z.seal); sealReset(Z); return Z;
+}
+function sealReset(Z){
+  Object.assign(Z, {lit: 0, showLit: 0, showDim: null, showOpen: 0, fade: 0, outs: [], reach: {i: -1, t: 0}, solved: false, open: 0});
+  Z.seal.x = Z.x0; Z.seal.w = Z.w0;
+}
+const stoneGround = st => LEVEL.colliders.find(c => Math.abs(c.y - st.y) < 1 && st.x >= c.x && st.x < c.x + c.w);
+function stoneBeside(Z){
+  if(!P.grnd || P.chute || P.fold > 0 || JELLY.away || Math.abs(P.vx) > 0.05 || visMoveKey()) return -1;
+  return Z.stones.findIndex(st => { const g = st.ground || (st.ground = stoneGround(st));
+    return Math.abs(P.y + P.h - st.y) < 2 && P.x + P.w > g.x + 1 && P.x < g.x + g.w - 1; });
+}
+function stoneBurst(Z, i){ const st = Z.stones[i]; for(let k = 0; k < 6; k++) burst(st.x - 2 + Math.random() * 4, st.y - 6, k & 1 ? JELLY_COL[0] : JELLY_COL[1], 1); }
+function updateStones(Z){
+  const n = Z.stones.length;
+  if(Z.solved){ if(Z.open < 1) Z.open = Math.min(1, Z.open + 1 / 40); }
+  if(Z.fade > 0) Z.fade--;
+  const R = Z.reach, i = Z.solved && R.t === 0 ? -1 : stoneBeside(Z);
+  if(i < 0 || i !== R.i || Z.lit > i && R.t === 0){ R.i = i >= 0 && Z.lit <= i ? i : -1; R.t = 0; return; }
+  R.t++;
+  if(R.t !== REACH_WAIT + REACH_GROW || Z.solved) return;   // her tentacle touches it
+  if(i === Z.lit){ Z.lit++; stoneBurst(Z, i); SND.sfx('chime', 1 + i * 0.26); GUIDE.still = 0;
+    if(Z.lit === n){ Z.solved = true; SND.sfx('grind', 1.15); if(Z.cfg.onSolved) Z.cfg.onSolved(); } }
+  else { Z.outs = [...Array(Z.lit).keys(), i]; Z.lit = 0; Z.fade = 40; SND.sfx('drop', 0.6); if(Z.cfg.onWrong) Z.cfg.onWrong(); }
+}
+function updateSeal(Z){                              // how far open: his doing, or the show's; it never shuts on him
+  const S = Z.seal; let o = Math.max(Z.open, Z.showOpen);
+  if(o < 1 - S.w / Z.w0 - 0.001 && ov(P.x, P.y, P.w, P.h, Z.x0, S.y, Z.w0, S.h)) o = 1 - S.w / Z.w0;
+  S.x = Z.x0 + Z.w0 * o; S.w = Z.w0 * (1 - o);
+}
+function drawReach(Z){                               // her tentacle, out to the stone and back
+  const R = Z.reach; if(R.i < 0 || R.t <= REACH_WAIT) return;
+  const t = R.t - REACH_WAIT, k = t < REACH_GROW ? t / REACH_GROW : Math.max(0, 1 - (t - REACH_GROW - 10) / 14);
+  if(k > 0){ const st = Z.stones[R.i]; drawTentacle(st.x, st.y - 6, k, 18); }   // up and over, onto its carving
+}
+const STONE_ROWS = ['..ddd..', '.drrrd.', 'drrrrrd', 'drrrrrd', 'drrrrrd', 'drrrrrd', 'drrrrrd', 'ddrrrdd', 'ddddddd'];
+const STONE_GLYPH = [[3, 2], [2, 3], [4, 3], [3, 4], [2, 5], [4, 5], [3, 6]];   // a carved bell over three strands: her shape
+function drawStones(Z){
+  Z.stones.forEach((st, i) => {
+    const x0 = st.x - 3, y0 = st.y - 9;
+    STONE_ROWS.forEach((r, j) => { for(let k = 0; k < 7; k++){ const c = r[k]; if(c === '.') continue;
+      ctx.fillStyle = c === 'd' ? '#3a3a44' : (k < 3 ? '#7a7684' : '#5e5a68'); ctx.fillRect(x0 + k, y0 + j, 1, 1); } });
+    let on = Z.lit > i || Z.showLit > i ? 1 : 0;
+    if(!on && Z.fade > 0 && Z.outs.includes(i)) on = (Z.fade >> 2) & 1 ? Z.fade / 40 : 0;   // going out, flickering
+    if(Z.showLit > i && Z.showDim !== null) on = Z.showDim;
+    ctx.fillStyle = on > 0.5 ? JELLY_COL[0] : on > 0 ? JELLY_COL[2] : '#4a5058';
+    for(const [gx, gy] of STONE_GLYPH) ctx.fillRect(x0 + gx, y0 + gy, 1, 1);
+    if(on > 0) visGlow(st.x, st.y - 5, 10, (0.3 + 0.08 * Math.sin(frame * 0.12)) * on, JELLY_COL[1]);
+  });
+}
+function drawSeal(Z){                                // carved stone, sliding into the rock on its right; a socket per stone
+  const S = Z.seal; if(S.w <= 0.5) return;
+  const x1 = Z.x0 + Z.w0, x0 = Math.round(S.x), w = x1 - x0;
+  ctx.fillStyle = '#4a4652'; ctx.fillRect(x0, S.y, w, S.h);
+  ctx.fillStyle = '#6a6674'; ctx.fillRect(x0, S.y, w, 1); ctx.fillStyle = '#2e2c36'; ctx.fillRect(x0, S.y + S.h - 1, w, 1);
+  for(let i = 0; i < Z.stones.length; i++){ const lx = x0 + 3 + i * 6; if(lx + 3 > x1) break;
+    const on = Z.lit > i || Z.showLit > i; ctx.fillStyle = on ? JELLY_COL[0] : '#26242c'; ctx.fillRect(lx, S.y + Math.floor(S.h / 2) - 1, 3, 2); }
+}

@@ -1,0 +1,98 @@
+// ═══ The creature: Jelly-coloured, and kin to her somehow ═══
+// It isn't quite a bird (two pairs of wings, beating out of step). It watches him. Perched, it blinks and now and
+// then calls; if he comes close it lifts off and hangs above its perch until he's gone. Where there's a seal
+// puzzle (game/kit.js) it can show him the answer from a vista: light the stones one by one, fly through the
+// seal while it holds it open, then let them go dark and come back to its perch, every time he stands and looks.
+// Once he opens the seal himself, it flies off for good, up and away over the sea.
+//
+//   const B = newCreature({perch: {x, y}, seal: Z, vista: 0, show: {path, light, open, close, fade, end}})
+//   creatureReset(B) in play.start; updateCreature(B) in play.update; drawCreature(B) in play.drawWorld
+//   creatureAt(B): where it is now (a vista's camera can follow it). creatureCall(x, rate, v): its call, from x
+// show.path: [frame, x, y] (its feet), eased between; light: the frame it lights each stone; open, close, fade:
+// [from, to] frames for the seal opening, closing, and the stones going dark; end: back on its perch.
+
+const BIRD_PAL = {W: JELLY_COL[1], S: JELLY_COL[2], H: JELLY_COL[0], K: '#06222a', O: '#e8fffa', L: '#2a6a68'};
+const BIRD_SIT = ['....HW.......', '.....WW......', '.OOKWWW......', '....WWS......', '.....WW......', '......W......',
+                  '......WW.....', '.....HWWW....', '....HWWWWWS..', '...HWWWWWSSS.', '...SWWWWSSSSS', '....SSSS...SS',
+                  '.....L.L.....', '.....L.L.....', '....LL.LL....'];
+const BIRD_BLINK = BIRD_SIT.map(r => r.replace('K', 'S'));
+const BIRD_UP = ['..H....H.......', '..WW...WW......', '...WW...WW.....', '....WW...WW..W.', 'SSSSWWWWWWWWKOO', '.....SSSSSS....'];
+const BIRD_DOWN = ['...............', '...............', '...............', '.............W.', 'SSSSWWWWWWWWKOO', '....SWWSSWWS...',
+                   '...WW...WW.....', '..H....H.......'];
+const birdFlap = t => ((t >> 2) & 1) ? BIRD_DOWN : BIRD_UP;
+function drawBirdRows(rows, x, y, flip){
+  rows.forEach((r, j) => { for(let i = 0; i < r.length; i++){ const ch = r[i]; if(ch === '.') continue;
+    ctx.fillStyle = BIRD_PAL[ch]; ctx.fillRect(Math.round(x + (flip ? r.length - 1 - i : i)), Math.round(y + j), 1, 1); } });
+}
+// its call: on screen, clear and close; off screen, a little quieter and echoing, as if from somewhere across
+// the water (fading out altogether further off)
+function creatureCall(x, rate, v = 1){
+  const seen = x > camX - 8 && x < camX + VW + 8, k = seen ? 1 : 0.7 * kitNear(x); if(k <= 0) return;
+  SND.sfx(Math.random() < 0.6 ? 'call' : 'call2', rate || 0.92 + Math.random() * 0.16, kitPan(x), v * k, seen ? 0 : 0.85);
+}
+
+function newCreature(cfg){ const B = {cfg}; creatureReset(B); return B; }
+function creatureReset(B){ B.mode = 'sit'; B.t = 0; B.callT = 240; }
+function showPos(B, t){
+  const path = B.cfg.show.path; let i = 0; while(i < path.length - 2 && t >= path[i + 1][0]) i++;
+  const [t0, x0, y0] = path[i], [t1, x1, y1] = path[i + 1], u = ease((t - t0) / (t1 - t0));
+  return {x: x0 + (x1 - x0) * u, y: y0 + (y1 - y0) * u, left: x1 < x0};
+}
+function showOpen(B){                                // how far open its flight holds the seal (0 shut, 1 open)
+  const W = B.cfg.show; if(B.mode !== 'show') return 0; const t = B.t;
+  if(t < W.open[0] || t >= W.close[1]) return 0;
+  if(t < W.open[1]) return (t - W.open[0]) / (W.open[1] - W.open[0]);
+  if(t < W.close[0]) return 1;
+  return 1 - (t - W.close[0]) / (W.close[1] - W.close[0]);
+}
+function updateCreature(B){
+  const C = B.cfg, Pe = C.perch, Z = C.seal, W = C.show;
+  const near = Math.abs(P.x + 5 - Pe.x) < 56 && Math.abs(P.y + P.h - Pe.y) < 50;
+  if(B.mode === 'sit'){
+    if(Z && Z.solved){ B.mode = 'off'; B.t = 0; creatureCall(Pe.x, 1.12); }
+    else if(W && VIS.cur && VIS.cur === VIS.spots[C.vista] && VIS.t === 40){ B.mode = 'show'; B.t = 0; }   // once each time he looks
+    else if(near){ B.mode = 'up'; B.t = 0; creatureCall(Pe.x, 1.25, 0.8); }
+  } else if(B.mode === 'up'){                         // startled: it hangs above its perch until he's gone
+    B.t++; const far = Math.abs(P.x + 5 - Pe.x) > 90 || P.y + P.h > LEVEL.bed - 2 && Math.abs(P.x + 5 - Pe.x) > 40;
+    if(Z && Z.solved){ B.mode = 'off'; B.t = 30; }
+    else if(far && B.t > 60){ B.mode = 'sit'; }
+  } else if(B.mode === 'show'){
+    B.t++;
+    const sealX = Z.x0 + Z.w0;
+    if(B.t === W.path[1][0]) creatureCall(Pe.x, 1);
+    W.light.forEach((f, i) => { if(B.t === f){ Z.showLit = i + 1; stoneBurst(Z, i); const x = Z.stones[i].x;
+      SND.sfx('chime', 1 + i * 0.26, kitPan(x), 0.7); creatureCall(x, 1 + i * 0.12, 0.8); } });
+    if(B.t === W.open[0]) SND.sfx('grind', 1.25, kitPan(sealX), 0.6);
+    if(B.t === W.close[0]) SND.sfx('grind', 1.35, kitPan(sealX), 0.5);
+    if(B.t >= W.fade[1]) Z.showLit = 0;
+    if(B.t >= W.end){ B.mode = 'sit'; B.t = 0; }
+  } else if(B.mode === 'off' && B.t < 400) B.t++;
+  if(Z){ Z.showOpen = showOpen(B);                   // what the show is doing to the seal and stones
+    Z.showDim = B.mode === 'show' && B.t >= W.fade[0] ? Math.max(0, 1 - (B.t - W.fade[0]) / (W.fade[1] - W.fade[0])) : null; }
+}
+function creatureIdle(B){                            // now and then, a call from its perch (call from play.update)
+  if(B.mode === 'sit' && --B.callT <= 0){ B.callT = 360 + Math.random() * 420; creatureCall(B.cfg.perch.x, 0, 0.8); }
+}
+function creatureAt(B){                              // where it is now, its feet
+  if(B.mode === 'show') return showPos(B, B.t);
+  return {x: B.cfg.perch.x, y: B.cfg.perch.y};
+}
+function drawCreature(B){
+  const Pe = B.cfg.perch, W = B.cfg.show, px = Pe.x - 6, py = Pe.y - 15;
+  if(B.mode === 'sit'){ visGlow(Pe.x, Pe.y - 8, 9, 0.14, JELLY_COL[1]);
+    drawBirdRows((frame % 150) < 6 ? BIRD_BLINK : BIRD_SIT, px, py, false); return; }                // watching; now and then a blink
+  if(B.mode === 'up'){ const k = ease(B.t / 24), y = py - 30 * k + Math.sin(frame * 0.07) * 2 * k;
+    visGlow(Pe.x, y + 6, 10, 0.18, JELLY_COL[1]);
+    if(B.t < 6) drawBirdRows(BIRD_SIT, px, py + 1, false); else drawBirdRows(birdFlap(frame), px - 1, y + 9, true); return; }
+  if(B.mode === 'show'){ const t = B.t, q = showPos(B, t), lit = W.light.some(f => t >= f - 6 && t < f + 14);
+    visGlow(q.x, q.y - 6, lit ? 18 : 10, lit ? 0.4 : 0.2, JELLY_COL[1]);
+    if(t < W.path[1][0] || t >= W.end){ drawBirdRows(BIRD_SIT, px, py, false); return; }
+    if(t < W.path[1][0] + 6){ drawBirdRows(BIRD_SIT, px, py + 1, false); return; }                 // crouches, then springs
+    drawBirdRows(birdFlap(t), q.x - 7, q.y - 6, q.left); return; }
+  const f = B.t;                                      // off for good: up and away over the sea
+  if(f < 10){ drawBirdRows(BIRD_SIT, px, py + (f < 6 ? 1 : 0), false); return; }
+  const t = f - 10, x = px - 2 - t * 1.1, y = py + 6 - t * 0.4 - t * t * 0.0012;
+  if(y < camY - 20 || x < camX - 30) return;
+  visGlow(x + 7, y + 4, 9, 0.16, JELLY_COL[1]);
+  drawBirdRows(birdFlap(t), x, y, true);
+}

@@ -18,14 +18,13 @@
 const SH1 = newLevel(2920, 400, {x:-999, y:-999});
 LEVEL = SH1;
 const SH1_WATER = 349, SH1_BED = 360;                // the surface, and the sea floor: waist-deep on Barnes
-SH1.water = SH1_WATER;
+SH1.water = SH1_WATER; SH1.bed = SH1_BED;
 SH1.waterX = [480, 2560];                            // from where the dunes meet the water to the shore rock
 SH1.waterLook = {deep:'#3a9ccc', tint:'rgba(70,190,220,0.30)', surf:['#f4ffff', '#a8e8f4', '#5ac4e0']};
 SH1.dust = '#e0c070';                                // sand kicked up when he runs
 SH1.noExit = true;                                   // it ends when he walks out past the mural, not at a post
 
-const sh1Solid = (x, y, w, h, mat) => { solid(x, y, w, h); LEVEL.solids[LEVEL.solids.length - 1].mat = mat; };
-const sh1Pillar = (x, top, w, mat) => sh1Solid(x, top, w, SH1_BED - top + 2, mat || 'stone');
+const sh1Solid = kitSolid, sh1Pillar = kitPillar;     // (game/kit.js: the parts every level shares)
 
 // ACT 1, ARRIVAL. Flat under the Kestrel, over a crest, then a long dune slope down into the sea: long enough
 // that, keeping on, he builds to a run without being told
@@ -52,8 +51,12 @@ const SH1_CRAG = {x:1700, y:118, w:180, h:112};       // the crag above it: its 
 sh1Solid(SH1_CRAG.x, SH1_CRAG.y, SH1_CRAG.w, SH1_CRAG.h, 'rock');
 const SH1_LIP = {x:1900, y:118, w:110, h:12};         // its lip, jutting out over the steps (a gap between, to climb up through)
 sh1Solid(SH1_LIP.x, SH1_LIP.y, SH1_LIP.w, SH1_LIP.h, 'rock');
-const SH1_SEAL = {x:1880, y:118, w:20, h:12, t:'g', mat:'door'};   // the gap, sealed: it slides away into the lip
-SH1.solids.push(SH1_SEAL);
+// the gap, sealed (game/kit.js, newSeal), and the three stones that open it, in order: far, low, high
+const SH1_STONES = [{x:2196, y:326}, {x:1896, y:306}, {x:1952, y:184}];   // x their middle, y the ground they stand on
+const SH1_PZ = newSeal(SH1, {stones: SH1_STONES, seal: {x:1880, y:118, w:20, h:12},
+  onSolved: () => { LEVEL.shake = 40; },
+  onWrong: () => { if(VIS.spots[0]) VIS.spots[0].seen = false; }});     // the view from the top step can be watched again
+const SH1_SEAL = SH1_PZ.seal;
 
 // ACT 3, THE PUZZLE: the lagoon. The arch (the way on) is in sight across it. Wading, the shoal turns him back;
 // the steps give a glide that falls short, onto the lagoon rock (and a ledge leads back up to try again).
@@ -73,8 +76,6 @@ sh1Pillar(SH1_ISLE.x, SH1_ISLE.y, SH1_ISLE.w, 'rock');
 // the lagoon rock. So only the top reaches the arch: the puzzle can't be flown round
 const SH1_STACK = {x:2300, y:276, w:24, h:64};
 sh1Solid(SH1_STACK.x, SH1_STACK.y, SH1_STACK.w, SH1_STACK.h, 'rock');
-// the three stones, in the order they must be lit: x their middle, y the ground they stand on
-const SH1_STONES = [{x:2196, y:326}, {x:1896, y:306}, {x:1952, y:184}];
 const SH1_WEED = {x:2412, y:328, w:32, h:32};        // at the arch's mouth: where the glide from the crag comes down
 const SH1_ARCH = {x:2444, y:160, w:60, h:180};       // underside 20px above the sea floor: crawl through
 sh1Solid(SH1_ARCH.x, SH1_ARCH.y, SH1_ARCH.w, SH1_ARCH.h, 'rock');
@@ -101,193 +102,13 @@ SH1.spawn = {x:200, y:SH1_BEACH(205) - STAND_H};
 // ── the Kestrel on the beach (game/kestrel.js), her struts on the flat sand, nose to the sea ──
 function drawKestrel(){ ctx.drawImage(KESTREL, 36, 300 - SHIP_H); }   // all of her in the opening view
 
-// ── the creature on the lagoon rock: Jelly-coloured, and kin to her somehow. It watches him come. In the vista
-// (the top step) it shows him the stones: lights them one by one, the seal opens for it, it flies up through
-// and round, the seal closes, the stones go out, and it comes back to its rock. It does it again each time he
-// stands there. If he comes close it lifts off and hangs above the rock until he's gone. Once he opens the seal
-// himself, it flies off for good, up and away over the sea.
-const BIRD_PAL = {W: JELLY_COL[1], S: JELLY_COL[2], H: JELLY_COL[0], K: '#06222a', O: '#e8fffa', L: '#2a6a68'};
-const BIRD_SIT = ['....HW.......', '.....WW......', '.OOKWWW......', '....WWS......', '.....WW......', '......W......',
-                  '......WW.....', '.....HWWW....', '....HWWWWWS..', '...HWWWWWSSS.', '...SWWWWSSSSS', '....SSSS...SS',
-                  '.....L.L.....', '.....L.L.....', '....LL.LL....'];
-const BIRD_BLINK = BIRD_SIT.map(r => r.replace('K', 'S'));
-// in flight: two pairs of wings (it isn't quite a bird), beating out of step
-const BIRD_UP = ['..H....H.......', '..WW...WW......', '...WW...WW.....', '....WW...WW..W.', 'SSSSWWWWWWWWKOO', '.....SSSSSS....'];
-const BIRD_DOWN = ['...............', '...............', '...............', '.............W.', 'SSSSWWWWWWWWKOO', '....SWWSSWWS...',
-                   '...WW...WW.....', '..H....H.......'];
-const BIRD_PERCH = {x: SH1_ISLE.x + 30, y: SH1_ISLE.y};
-function drawBirdRows(rows, x, y, flip){
-  rows.forEach((r, j) => { for(let i = 0; i < r.length; i++){ const ch = r[i]; if(ch === '.') continue;
-    ctx.fillStyle = BIRD_PAL[ch]; ctx.fillRect(Math.round(x + (flip ? r.length - 1 - i : i)), Math.round(y + j), 1, 1); } });
-}
-// its flight in the vista: [frame, x, y] (where its feet are), eased between. It lights each stone as it reaches
-// it, and the seal opens and closes for it
-const SHOW_PATH = [[0, 2210, 326], [26, 2210, 326], [40, 2196, 312], [72, 2140, 286], [160, 1896, 294], [200, 1918, 232],
-                   [240, 1952, 172], [268, 1890, 150], [300, 1890, 112], [330, 1892, 88], [370, 1964, 72], [460, 2130, 210], [520, 2210, 326]];
-const SHOW_LIGHT = [40, 160, 240], SHOW_OPEN = [250, 280], SHOW_CLOSE = [360, 390], SHOW_FADE = [400, 440], SHOW_END = 520;
-function showPos(t){
-  let i = 0; while(i < SHOW_PATH.length - 2 && t >= SHOW_PATH[i + 1][0]) i++;
-  const [t0, x0, y0] = SHOW_PATH[i], [t1, x1, y1] = SHOW_PATH[i + 1], u = ease((t - t0) / (t1 - t0));
-  return {x: x0 + (x1 - x0) * u, y: y0 + (y1 - y0) * u, left: x1 < x0};
-}
-function updateBird(B, L){
-  const near = Math.abs(P.x + 5 - BIRD_PERCH.x) < 56 && Math.abs(P.y + P.h - BIRD_PERCH.y) < 50;
-  if(B.mode === 'sit'){
-    if(L.solved){ B.mode = 'off'; B.t = 0; birdCall(BIRD_PERCH.x, 1.12); }
-    else if(VIS.cur && VIS.cur === VIS.spots[0] && VIS.t === 40){ B.mode = 'show'; B.t = 0; }   // once each time he looks
-    else if(near){ B.mode = 'up'; B.t = 0; birdCall(BIRD_PERCH.x, 1.25, 0.8); }
-  } else if(B.mode === 'up'){                         // startled: it hangs above the rock until he's gone
-    B.t++; const far = Math.abs(P.x + 5 - BIRD_PERCH.x) > 90 || P.y + P.h > SH1_BED - 2 && Math.abs(P.x + 5 - BIRD_PERCH.x) > 40;
-    if(L.solved){ B.mode = 'off'; B.t = 30; }
-    else if(far && B.t > 60){ B.mode = 'sit'; }
-  } else if(B.mode === 'show'){
-    B.t++;
-    if(B.t === SHOW_PATH[1][0]) birdCall(BIRD_PERCH.x, 1);
-    SHOW_LIGHT.forEach((f, i) => { if(B.t === f){ L.showLit = i + 1; litBurst(i); const x = SH1_STONES[i].x;
-      SND.sfx('chime', 1 + i * 0.26, sh1Pan(x), 0.7); birdCall(x, 1 + i * 0.12, 0.8); } });
-    if(B.t === SHOW_OPEN[0]) SND.sfx('grind', 1.25, sh1Pan(SH1_LIP.x), 0.6);
-    if(B.t === SHOW_CLOSE[0]) SND.sfx('grind', 1.35, sh1Pan(SH1_LIP.x), 0.5);
-    if(B.t >= SHOW_FADE[1]) L.showLit = 0;
-    if(B.t >= SHOW_END){ B.mode = 'sit'; B.t = 0; }
-  } else if(B.mode === 'off' && B.t < 400) B.t++;
-}
-// how far open the vista's flight holds the seal (0 shut, 1 open)
-function showSeal(B){
-  if(B.mode !== 'show') return 0; const t = B.t;
-  if(t < SHOW_OPEN[0] || t >= SHOW_CLOSE[1]) return 0;
-  if(t < SHOW_OPEN[1]) return (t - SHOW_OPEN[0]) / (SHOW_OPEN[1] - SHOW_OPEN[0]);
-  if(t < SHOW_CLOSE[0]) return 1;
-  return 1 - (t - SHOW_CLOSE[0]) / (SHOW_CLOSE[1] - SHOW_CLOSE[0]);
-}
-function birdAt(B){                                  // where it is now (for the camera), its feet
-  if(B.mode === 'show') return showPos(B.t);
-  return {x: BIRD_PERCH.x, y: BIRD_PERCH.y};
-}
-function drawBird(B){
-  const px = BIRD_PERCH.x - 6, py = BIRD_PERCH.y - 15, flap = t => ((t >> 2) & 1) ? BIRD_DOWN : BIRD_UP;
-  if(B.mode === 'sit'){ visGlow(BIRD_PERCH.x, BIRD_PERCH.y - 8, 9, 0.14, JELLY_COL[1]);
-    drawBirdRows((frame % 150) < 6 ? BIRD_BLINK : BIRD_SIT, px, py, false); return; }                // watching; now and then a blink
-  if(B.mode === 'up'){ const k = ease(B.t / 24), y = py - 30 * k + Math.sin(frame * 0.07) * 2 * k;
-    visGlow(BIRD_PERCH.x, y + 6, 10, 0.18, JELLY_COL[1]);
-    if(B.t < 6) drawBirdRows(BIRD_SIT, px, py + 1, false); else drawBirdRows(flap(frame), px - 1, y + 9, true); return; }
-  if(B.mode === 'show'){ const t = B.t, q = showPos(t), lit = SHOW_LIGHT.some(f => t >= f - 6 && t < f + 14);
-    visGlow(q.x, q.y - 6, lit ? 18 : 10, lit ? 0.4 : 0.2, JELLY_COL[1]);
-    if(t < SHOW_PATH[1][0] || t >= SHOW_END){ drawBirdRows(BIRD_SIT, px, py, false); return; }
-    if(t < SHOW_PATH[1][0] + 6){ drawBirdRows(BIRD_SIT, px, py + 1, false); return; }               // crouches, then springs
-    drawBirdRows(flap(t), q.x - 7, q.y - 6, q.left); return; }
-  const f = B.t;                                      // off for good: up and away over the sea
-  if(f < 10){ drawBirdRows(BIRD_SIT, px, py + (f < 6 ? 1 : 0), false); return; }
-  const t = f - 10, x = px - 2 - t * 1.1, y = py + 6 - t * 0.4 - t * t * 0.0012;
-  if(y < camY - 20 || x < camX - 30) return;
-  visGlow(x + 7, y + 4, 9, 0.16, JELLY_COL[1]);
-  drawBirdRows(flap(t), x, y, true);
-}
-
-// ── the three stones, and the seal ──
-// Stop beside a stone and Jelly reaches out from his back and touches it: it lights. The next in order stays
-// lit; any other flickers and puts out the ones already lit, and the vista on the top step can be watched again.
-const REACH_WAIT = 18, REACH_GROW = 18;              // frames standing still before she reaches; frames her reach takes
-// anywhere on the ledge a stone stands on counts as beside it (the slab, the step, the rock), not just close up
-const stoneGround = st => SH1.colliders.find(c => Math.abs(c.y - st.y) < 1 && st.x >= c.x && st.x < c.x + c.w);
-function stoneBeside(){
-  if(!P.grnd || P.chute || P.fold > 0 || JELLY.away || Math.abs(P.vx) > 0.05 || visMoveKey()) return -1;
-  return SH1_STONES.findIndex(st => { const g = st.ground || (st.ground = stoneGround(st));
-    return Math.abs(P.y + P.h - st.y) < 2 && P.x + P.w > g.x + 1 && P.x < g.x + g.w - 1; });
-}
-function updateStones(L){
-  if(L.solved){ if(L.seal < 1) L.seal = Math.min(1, L.seal + 1 / 40); }
-  if(L.fade > 0) L.fade--;
-  const R = L.reach, i = L.solved && R.t === 0 ? -1 : stoneBeside();
-  if(i < 0 || i !== R.i || L.lit > i && R.t === 0){ R.i = i >= 0 && L.lit <= i ? i : -1; R.t = 0; return; }
-  R.t++;
-  if(R.t !== REACH_WAIT + REACH_GROW || L.solved) return;   // her tentacle touches it
-  if(i === L.lit){ L.lit++; litBurst(i); SND.sfx('chime', 1 + i * 0.26); GUIDE.still = 0;
-    if(L.lit === 3){ L.solved = true; SND.sfx('grind', 1.15); L.shake = 40; } }
-  else { L.outs = [...Array(L.lit).keys(), i]; L.lit = 0; L.fade = 40; SND.sfx('drop', 0.6); if(VIS.spots[0]) VIS.spots[0].seen = false; }
-}
-function drawReach(L){                               // her tentacle, out to the stone and back
-  const R = L.reach; if(R.i < 0 || R.t <= REACH_WAIT) return;
-  const t = R.t - REACH_WAIT, k = t < REACH_GROW ? t / REACH_GROW : Math.max(0, 1 - (t - REACH_GROW - 10) / 14);
-  if(k > 0){ const st = SH1_STONES[R.i]; drawTentacle(st.x, st.y - 6, k, 18); }   // up and over, onto its carving
-}
-function litBurst(i){ const st = SH1_STONES[i]; for(let k = 0; k < 6; k++) burst(st.x - 2 + Math.random() * 4, st.y - 6, k & 1 ? JELLY_COL[0] : JELLY_COL[1], 1); }
-const STONE_ROWS = ['..ddd..', '.drrrd.', 'drrrrrd', 'drrrrrd', 'drrrrrd', 'drrrrrd', 'drrrrrd', 'ddrrrdd', 'ddddddd'];
-const STONE_GLYPH = [[3, 2], [2, 3], [4, 3], [3, 4], [2, 5], [4, 5], [3, 6]];   // a carved bell over three strands: her shape
-function drawStones(L){
-  SH1_STONES.forEach((st, i) => {
-    const x0 = st.x - 3, y0 = st.y - 9;
-    STONE_ROWS.forEach((r, j) => { for(let k = 0; k < 7; k++){ const c = r[k]; if(c === '.') continue;
-      ctx.fillStyle = c === 'd' ? '#3a3a44' : (k < 3 ? '#7a7684' : '#5e5a68'); ctx.fillRect(x0 + k, y0 + j, 1, 1); } });
-    let on = L.lit > i || L.showLit > i ? 1 : 0;
-    if(!on && L.fade > 0 && L.outs.includes(i)) on = (L.fade >> 2) & 1 ? L.fade / 40 : 0;   // going out, flickering
-    if(L.showLit > i && L.bird.mode === 'show' && L.bird.t >= SHOW_FADE[0]) on = Math.max(0, 1 - (L.bird.t - SHOW_FADE[0]) / (SHOW_FADE[1] - SHOW_FADE[0]));
-    ctx.fillStyle = on > 0.5 ? JELLY_COL[0] : on > 0 ? JELLY_COL[2] : '#4a5058';
-    for(const [gx, gy] of STONE_GLYPH) ctx.fillRect(x0 + gx, y0 + gy, 1, 1);
-    if(on > 0) visGlow(st.x, st.y - 5, 10, (0.3 + 0.08 * Math.sin(frame * 0.12)) * on, JELLY_COL[1]);
-  });
-}
-function sealOpen(L){ return Math.max(L.seal, showSeal(L.bird)); }
-function updateSeal(L){
-  let o = sealOpen(L);
-  if(o < 1 - SH1_SEAL.w / 20 - 0.001 && ov(P.x, P.y, P.w, P.h, SH1_LIP.x - 20, SH1_SEAL.y, 20, SH1_SEAL.h)) o = 1 - SH1_SEAL.w / 20;   // never shut on him
-  SH1_SEAL.x = SH1_LIP.x - 20 + 20 * o; SH1_SEAL.w = 20 * (1 - o);
-}
-function drawSeal(L){
-  const S = SH1_SEAL; if(S.w <= 0.5) return;
-  const x1 = SH1_LIP.x, x0 = Math.round(S.x), w = x1 - x0;
-  ctx.fillStyle = '#4a4652'; ctx.fillRect(x0, S.y, w, S.h);
-  ctx.fillStyle = '#6a6674'; ctx.fillRect(x0, S.y, w, 1); ctx.fillStyle = '#2e2c36'; ctx.fillRect(x0, S.y + S.h - 1, w, 1);
-  for(let i = 0; i < 3; i++){ const lx = x0 + 3 + i * 6; if(lx + 3 > x1) break;                  // three sockets: one for each stone
-    const on = L.lit > i || L.showLit > i; ctx.fillStyle = on ? JELLY_COL[0] : '#26242c'; ctx.fillRect(lx, S.y + 5, 3, 2); }
-}
-
-// ── shoals: small bright fish that crowd him in the water and push him back (DESIGN.md: drawn to her glow) ──
-const FISH_COLS = ['#ff8a3a', '#ffd84a', '#ff6ab0', '#6affc8', '#ffb86a'];
-function newShoal(x0, x1, n, seed, rest = 110){   // rest: frames after a shove before they come again
-  const R = rng(seed), fish = [];
-  for(let i = 0; i < n; i++) fish.push({x: x0 + R() * 30, y: SH1_WATER + 4 + R() * 6, ox: (R() - 0.5) * 22, oy: (R() - 0.5) * 6, ph: R() * 6, col: FISH_COLS[i % FISH_COLS.length], vx: 0, vy: 0});
-  return {x0, x1, cx: (x0 + x1) / 2, dir: 1, chase: false, cool: 0, rest, fish};
-}
-function updateShoal(S){
-  const inWater = P.y + P.h > SH1_WATER + 2, near = Math.abs(P.x + 5 - S.cx) < 64;
-  const ahead = S.cx > P.x + 5 - 6;                          // they only come at him from in front (his right): once
-                                                             // he's past them, they let him go
-  S.chase = S.cool <= 0 && inWater && near && ahead && !isHidden() && P.x + 5 > S.x0 - 20 && P.x + 5 < S.x1 + 20;
-  if(S.cool > 0) S.cool--;
-  if(S.chase) S.cx += Math.sign(P.x + 5 - S.cx) * 1.5;
-  else { S.cx += S.dir * 0.6; if(S.cx > S.x1){ S.cx = S.x1; S.dir = -1; } if(S.cx < S.x0){ S.cx = S.x0; S.dir = 1; } }
-  const ty = S.chase ? Math.min(SH1_BED - 3, Math.max(SH1_WATER + 3, P.y + P.h - 8)) : SH1_WATER + 6;
-  let touched = false;
-  for(const f of S.fish){
-    const tx = S.cx + f.ox + Math.sin(frame * 0.05 + f.ph) * 6, tyy = ty + f.oy + Math.sin(frame * 0.09 + f.ph) * 1.5;
-    f.vx += (tx - f.x) * 0.02; f.vy += (tyy - f.y) * 0.03; f.vx *= 0.9; f.vy *= 0.85;
-    f.x += f.vx; f.y = Math.max(SH1_WATER + 2, Math.min(SH1_BED - 2, f.y + f.vy));
-    if(ov(P.x, P.y, P.w, P.h, f.x - 2, f.y - 1, 4, 3)) touched = true;
-  }
-  if(touched && S.chase && P.push <= 0){                     // a buzzing shove back along the way he came
-    P.push = 26; P.pushV = -2.2; S.cool = S.rest; S.dir = 1; SND.sfx('drop');
-    for(const f of S.fish) f.vx += (Math.random() - 0.5) * 4;
-  }
-}
-function drawShoal(S){
-  for(const f of S.fish){
-    const x = Math.round(f.x), y = Math.round(f.y), d = f.vx >= 0 ? 1 : -1;
-    ctx.fillStyle = f.col; ctx.fillRect(x - 2, y - 1, 4, 3);
-    ctx.fillRect(x - 3 * d - (d < 0 ? 0 : 0), y - ((frame >> 3) & 1), 1, 2);                  // tail
-    ctx.fillStyle = '#ffffff'; ctx.fillRect(x + d, y - 1, 1, 1);                               // eye
-  }
-}
-
-// weed: drawn in front of him, so crouching inside it hides him from view as well
-function drawWeed(h){
-  for(let i = 0; i < 13; i++){
-    const bx = h.x + 1 + i * 1.9, tall = h.h - 2 - ((i * 7) % 9), sway = Math.sin(frame * 0.04 + i * 0.8 + h.x) * 2;
-    for(let k = 0; k < tall; k++){
-      const u = k / tall, x = Math.round(bx + sway * u * u), y = h.y + h.h - k;
-      plot(x, y, k > tall - 3 ? '#9aea6a' : (i & 1 ? '#3a9a4a' : '#2a7a3a'));
-    }
-  }
-}
+// ── the creature (game/creature.js) on the lagoon rock. In the vista on the top step it shows him the stones:
+// lights them one by one, the seal opens for it, it flies up through and round, the seal closes, the stones go
+// out, and it comes back to its rock
+const SH1_BIRD = newCreature({perch: {x: SH1_ISLE.x + 30, y: SH1_ISLE.y}, seal: SH1_PZ, vista: 0, show: {
+  path: [[0, 2210, 326], [26, 2210, 326], [40, 2196, 312], [72, 2140, 286], [160, 1896, 294], [200, 1918, 232],
+         [240, 1952, 172], [268, 1890, 150], [300, 1890, 112], [330, 1892, 88], [370, 1964, 72], [460, 2130, 210], [520, 2210, 326]],
+  light: [40, 160, 240], open: [250, 280], close: [360, 390], fade: [400, 440], end: 520}});
 
 // the chamber's back wall, drawn live (it sinks): painted once like the rock around it, shown down to the floor
 const SH1_SHAKE = [250, 352], SH1_SINK = [270, 350], SH1_OUT = 2770 + SH1_X;   // mural frames: the rumble, the sinking; where he's gone
@@ -377,7 +198,7 @@ SH1.hints = [
 const SH1_VIEW = {x: 1980, y: 238};
 const SH1_VISTAS = [
   {x: SH1_VIEW.x, y: SH1_VIEW.y, face: 1, lines: ['THEY ARE WATCHING', {text: 'YOU WILL CRAWL IN THE END', voice: 'old'}],
-   look: () => { const q = birdAt(LEVEL.bird);                        // between him and it, mostly it
+   look: () => { const q = creatureAt(SH1_BIRD);                        // between him and it, mostly it
      return [Math.max(-110, Math.min(200, (q.x - SH1_VIEW.x) * 0.8)), Math.max(-70, Math.min(70, (q.y - SH1_VIEW.y) * 0.8 + 20))]; }},
 ];
 const SH1_STONE_GUIDES = SH1_STONES.map(st => ({x: st.x, y: st.y - 22})), SH1_GAP_GUIDE = {x: 1890, y: 146};
@@ -400,7 +221,6 @@ SH1.guides = [
 const SH1_HOVER = {x: SH1_HEAD.x + SH1_HEAD.w + 24, y: SH1_HEAD.y - 22};
 const sh1Pack = () => ({x: P.x + 5 - P.dir * 5, y: P.y + P.h - STAND_H + 10});
 const sh1Head = () => ({x: P.x + 5, y: P.y + P.h - STAND_H - 10});
-const ease = u => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); };
 function updateJellyWake(L){
   const J = L.jelly;
   if(L.wake === 0){
@@ -452,33 +272,8 @@ function drawFlyover(L){
   drawBirdRows(((t >> 2) & 1) ? BIRD_DOWN : BIRD_UP, x, y, true);
 }
 
-// ── how it sounds (the sounds themselves: game/audio.js) ──
-// where something is, as a pan (-1 left of the view, 1 right) and how loud (fading away off screen)
-const sh1Pan = x => Math.max(-1, Math.min(1, ((x - camX) / VW) * 2 - 1));
-const sh1Near = x => { const d = Math.max(0, camX - x, x - (camX + VW)); return Math.max(0, 1 - d / 320); };
-// the creature's call: on screen, clear and close; off screen, a little quieter and echoing, as if from
-// somewhere across the water (fading out altogether further off)
-function birdCall(x, rate, v = 1){
-  const seen = x > camX - 8 && x < camX + VW + 8, k = seen ? 1 : 0.7 * sh1Near(x); if(k <= 0) return;
-  SND.sfx(Math.random() < 0.6 ? 'call' : 'call2', rate || 0.92 + Math.random() * 0.16, sh1Pan(x), v * k, seen ? 0 : 0.85);
-}
-// footsteps by what's underfoot: sand (the dunes, the sea floor's sandbars), stone, or a slosh in the water
-function sh1Steps(L){
-  if(!P.grnd || Math.abs(P.vx) < 0.3 || LEVEL.mural > 0 && !LEVEL.exit){ L.stepD = 6; return; }
-  const wet = P.y + P.h > SH1_WATER + 2;
-  L.stepD += Math.abs(P.vx); if(L.stepD < (wet ? 16 : P.crouch ? 13 : 10)) return; L.stepD = 0;
-  if(wet){ SND.sfx('wade', 0, sh1Pan(P.x + 5) * 0.4); return; }
-  const g = SH1.colliders.find(c => Math.abs(c.y - (P.y + P.h)) < 1.5 && P.x + P.w > c.x && P.x < c.x + c.w);
-  const soft = g && (g.mat === 'dune' || g.mat === 'sand');
-  SND.sfx(soft ? 'sand' : 'stone', 0, sh1Pan(P.x + 5) * 0.4, P.crouch ? 0.6 : 1);
-}
-// water lapping at stone: louder the nearer he is to rock standing in the water, from its side
-const SH1_LAPS = [810, 950, 2180, 2236, 2300, 2324, 2444, 2504, 2560];
-function sh1Lap(){
-  if(frame % 10) return; let v = 0, pan = 0; const x = P.x + 5;
-  for(const ex of SH1_LAPS){ const k = Math.max(0, 1 - Math.abs(ex - x) / 200) ** 2; if(k > v){ v = k; pan = (ex - x) / 160; } }
-  SND.lap(v, pan);
-}
+// ── how it sounds (the sounds: game/audio.js; footsteps and lapping: game/kit.js) ──
+const SH1_LAPS = [810, 950, 2180, 2236, 2300, 2324, 2444, 2504, 2560];   // the edges of rock standing in the water
 // the mural: each ingredient glints as it flashes, in its own pitch; a shower while all are lit; slower, falling
 // glints as they drain. Each glint shows as a twinkle on the carving
 const MURAL_PITCH = [1, 1.122, 1.26, 1.498, 1.682];
@@ -486,7 +281,7 @@ const MURAL_SPOTS = [[-26, -12], [0, -16], [26, -12], [-26, 12], [0, 18], [26, 1
 function muralGlint(L, i, rate, v){
   const [dx, dy] = MURAL_SPOTS[i], M = SH1_MURAL;
   L.sparks.push({x: Math.round(M.x + M.w / 2 + dx + (Math.random() - 0.5) * 6), y: Math.round(M.y + M.h / 2 + dy + (Math.random() - 0.5) * 6), t: 0});
-  SND.sfx('glint', rate, sh1Pan(M.x + M.w / 2 + dx) * 0.6, v);
+  SND.sfx('glint', rate, kitPan(M.x + M.w / 2 + dx) * 0.6, v);
 }
 function muralSounds(L, m){
   if(m === 2) SND.sfx('chime', 0.75, 0, 0.8);                              // she lights
@@ -508,10 +303,9 @@ const PLAY_LANDING = {
     L.shoals = [newShoal(1360, 1560, 8, 2),          // FISH
                 newShoal(2050, 2400, 10, 3, 40)];    // the lagoon: relentless (back soon after each shove), so wading never gets across
     L.reunited = false;
-    L.door = {reach: 0, open: 0}; L.mural = 0; L.ping = 0; L.bird = {mode: 'sit', t: 0};
-    L.stepD = 6; L.sparks = []; L.callT = 240;
-    L.lit = 0; L.showLit = 0; L.fade = 0; L.outs = []; L.reach = {i: -1, t: 0}; L.solved = false; L.seal = 0; L.top = false; L.shake = 0;
-    SH1_SEAL.x = SH1_LIP.x - 20; SH1_SEAL.w = 20;
+    L.door = {reach: 0, open: 0}; L.mural = 0; L.ping = 0; creatureReset(SH1_BIRD);
+    L.steps = {d: 6}; L.sparks = [];
+    sealReset(SH1_PZ); L.top = false; L.shake = 0;
     L.wake = 0; L.jelly = {x: 0, y: 0, t: 0, s: 0}; JELLY.away = false; L.speck = 0; L.flyT = 0; L.flyX = 0;
     SH1_DOOR.y = 240; SH1_DOOR.h = 60; SH1_WALL.y = 240; SH1_WALL.h = 60; L.exit = false; L.camBase = null;
     L.noChute = true;                                // she sleeps on his back until she wakes on the headland and catches him
@@ -521,8 +315,8 @@ const PLAY_LANDING = {
   hideHUD: () => true,
   guideNext(){                                       // stuck at the puzzle: the next stone, then the gap
     const L = LEVEL;
-    if(!L.solved && GUIDE.best > SH1_VIEW.x - 20) return SH1_STONE_GUIDES[L.lit];
-    if(L.solved && !L.top) return SH1_GAP_GUIDE;
+    if(!SH1_PZ.solved && GUIDE.best > SH1_VIEW.x - 20) return SH1_STONE_GUIDES[SH1_PZ.lit];
+    if(SH1_PZ.solved && !L.top) return SH1_GAP_GUIDE;
     return undefined;
   },
   hold(){                                            // the mural scene: he stands still while it plays (until the wall is down)
@@ -560,13 +354,13 @@ const PLAY_LANDING = {
   update(){
     const L = LEVEL;
     for(const S of L.shoals) updateShoal(S);
-    updateBird(L.bird, L);
-    updateStones(L);
-    updateSeal(L);
+    updateCreature(SH1_BIRD);
+    updateStones(SH1_PZ);
+    updateSeal(SH1_PZ);
     if(!L.top && P.grnd && P.y + P.h <= SH1_CRAG.y + 1) L.top = true;
     if(L.shake > 0){ L.shake--; camX += Math.round((Math.random() - 0.5) * 2); camY += Math.round((Math.random() - 0.5) * 2); }
-    sh1Steps(L); sh1Lap();
-    if(L.bird.mode === 'sit' && --L.callT <= 0){ L.callT = 360 + Math.random() * 420; birdCall(BIRD_PERCH.x, 0, 0.8); }   // now and then, from its rock
+    kitSteps(L.steps, L.mural > 0 && !L.exit); kitLap(SH1_LAPS);
+    creatureIdle(SH1_BIRD);
     if(L.wake !== 1) updateJellyWake(L);
     if(L.speck === 0 && P.x > 520){ L.speck = 1; SND.sfx('call2', 1.1, 0.6, 0.3, 0.9); }   // far off, as it lifts: echoing
     else if(L.speck > 0 && L.speck < 80) L.speck++;
@@ -584,9 +378,9 @@ const PLAY_LANDING = {
     const L = LEVEL;
     drawKestrel();
     for(const S of L.shoals) drawShoal(S);
-    drawStones(L);
-    drawSeal(L);
-    drawBird(L.bird);
+    drawStones(SH1_PZ);
+    drawSeal(SH1_PZ);
+    drawCreature(SH1_BIRD);
     drawFlyover(L);
     drawSparks(L);
     drawDoor(L);
@@ -597,7 +391,7 @@ const PLAY_LANDING = {
     const L = LEVEL;
     if(L.wake >= 1 && L.wake <= 3) drawFreeJelly(L.jelly);
     for(const h of SH1.hides) drawWeed(h);
-    drawReach(L);
+    drawReach(SH1_PZ);
     if(L.door.reach > 0 && (L.door.reach < 1 || L.door.open < 40)) drawTentacle(SH1_DOOR.x + 6, SH1_DOOR.y + SH1_DOOR.h - 32, L.door.reach);
     if(L.mural > 30 && L.mural < 100) drawTentacle(SH1_MURAL.x + SH1_MURAL.w / 2, SH1_MURAL.y + SH1_MURAL.h / 2, Math.min(1, (L.mural - 30) / 40));
   },

@@ -81,6 +81,39 @@ function drawKestrel(){
   ctx.fillStyle = '#5a6478'; for(let i = 0; i < 4; i++) ctx.fillRect(x + 116 + i * 6, y - 8 + i * 2, 6, 2);   // ramp
 }
 
+
+// ── the white bird on the island rock: it watches him from the vista, and flies off halfway through it ──
+// (or when he comes near, if he never stopped to look). It faces left, towards him, and flies off that way, up over the sea.
+const BIRD_PAL = {W: '#f4f8fa', S: '#b4c4d2', K: '#1a2230', O: '#e89a78', L: '#6a7480'};
+const BIRD_SIT = ['....SW.......', '.....WW......', '.OOKWWW......', '....WWS......', '.....WW......', '......W......',
+                  '......WW.....', '.....WWWW....', '....WWWWWWS..', '...WWWWWWSSS.', '...SWWWWSSSSS', '....SSSS...SS',
+                  '.....L.L.....', '.....L.L.....', '....LL.LL....'];
+const BIRD_BLINK = BIRD_SIT.map(r => r.replace('K', 'S'));
+// in flight: two pairs of wings (it isn't quite a bird), beating out of step
+const BIRD_UP = ['..W....W.......', '..WW...WW......', '...WW...WW.....', '....WW...WW..W.', 'SSSSWWWWWWWWKOO', '.....SSSSSS....'];
+const BIRD_DOWN = ['...............', '...............', '...............', '.............W.', 'SSSSWWWWWWWWKOO', '....SWWSSWWS...',
+                   '...WW...WW.....', '..W....W.......'];
+const BIRD_PERCH = {x: SH1_ISLE.x + 30, y: SH1_ISLE.y};
+function drawBirdRows(rows, x, y, flip){
+  rows.forEach((r, j) => { for(let i = 0; i < r.length; i++){ const ch = r[i]; if(ch === '.') continue;
+    ctx.fillStyle = BIRD_PAL[ch]; ctx.fillRect(Math.round(x + (flip ? r.length - 1 - i : i)), Math.round(y + j), 1, 1); } });
+}
+function updateBird(B){
+  if(B.flying === 0){
+    const v = VIS.cur, half = v && v === VIS.spots[0] && VIS.t >= visEnd(v) / 2;
+    const near = Math.abs(P.x - BIRD_PERCH.x) < 70 && Math.abs(P.y - BIRD_PERCH.y) < 60;
+    if(half || near){ B.flying = 1; SND.sfx('step'); }
+  } else if(B.flying < 400) B.flying++;
+}
+function drawBird(B){
+  const f = B.flying, px = BIRD_PERCH.x - 6, py = BIRD_PERCH.y - 15;
+  if(f === 0){ drawBirdRows((frame % 150) < 6 ? BIRD_BLINK : BIRD_SIT, px, py, false); return; }   // watching; now and then a blink
+  if(f < 10){ drawBirdRows(BIRD_SIT, px, py + (f < 6 ? 1 : 0), false); return; }                   // crouches, then springs
+  const t = f - 10, x = px - 2 - t * 1.1, y = py + 6 - t * 0.4 - t * t * 0.0012;                  // up and away over the sea
+  if(y < camY - 20 || x < camX - 30) return;
+  drawBirdRows(((t >> 2) & 1) ? BIRD_DOWN : BIRD_UP, x, y, true);
+}
+
 // ── shoals: small bright fish that crowd him in the water and push him back (DESIGN.md: drawn to her glow) ──
 const FISH_COLS = ['#ff8a3a', '#ffd84a', '#ff6ab0', '#6affc8', '#ffb86a'];
 function newShoal(x0, x1, n, seed){
@@ -206,7 +239,7 @@ SH1.hints = [
 // places to stop and look (engine/vistas.js): the top step, where the camera drifts out over the lagoon to
 // the island, so a patient player can see the way before the arrow ever comes. His thoughts: placeholders.
 const SH1_VISTAS = [
-  {x: 1966, y: 204, face: 1, look: [235, 115], lines: ['THE WATER IS THICK WITH THEM', 'BUT THERE IS A ROCK OUT THERE']},
+  {x: 1966, y: 204, face: 1, look: [235, 115], lines: ['THEY ARE WATCHING', 'YOU WILL CRAWL IN THE END']},
 ];
 SH1.guides = [
   {x: 398, y: 298},            // the first slab
@@ -225,7 +258,7 @@ const PLAY_LANDING = {
     L.shoals = [newShoal(1190, 1540, 8, 2),          // FISH
                 newShoal(2000, 2300, 10, 3)];        // the lagoon: too wide to wade, so glide
     L.reunited = false;
-    L.door = {reach: 0, open: 0}; L.mural = 0; L.ping = 0;
+    L.door = {reach: 0, open: 0}; L.mural = 0; L.ping = 0; L.bird = {flying: 0};
     SH1_DOOR.y = 240; SH1_DOOR.h = 60;
     L.noChute = true;                                // she sleeps on his back until he stands on the headland
     JELLY.onOpen = () => { if(LEVEL === SH1) L.reunited = true; };
@@ -248,6 +281,7 @@ const PLAY_LANDING = {
   update(){
     const L = LEVEL;
     for(const S of L.shoals) updateShoal(S);
+    updateBird(L.bird);
     if(L.noChute && P.grnd && P.x >= SH1_HEAD.x && P.x < SH1_HEAD.x + SH1_HEAD.w) L.noChute = false;
     // the door: near it on the ground, she reaches out; then it slides up into the rock
     const D = L.door;
@@ -261,6 +295,7 @@ const PLAY_LANDING = {
     const L = LEVEL;
     drawKestrel();
     for(const S of L.shoals) drawShoal(S);
+    drawBird(L.bird);
     drawDoor(L);
     drawMural(L.mural);
   },

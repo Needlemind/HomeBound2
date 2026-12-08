@@ -479,6 +479,7 @@ bedded like real sea cliff (uneven layers, upright cracks, lit from the upper le
 
 | Date | Change |
 |---|---|
+| 2026-12-08 | The landing's vista: "THEY ARE WATCHING" / "YOU WILL CRAWL IN THE END". A white bird-like creature (two pairs of wings) watches from the island rock and flies off halfway through; if he never stops to look, it flies when he comes near. |
 | 2026-12-08 | On phones, Down is a tap: he stays crouched and crawls with Left/Right until Down is tapped again or Jump is pressed. The crawl hint says TAP on phones. |
 | 2026-12-08 | All the landing's sand is slopes now (the island, the sandbar, the rise out of the water by the shore). Where rock stands in sand, the sand drifts over its foot in a wavy line. |
 | 2026-12-08 | Slopes: the landing's beach is rolling dunes with marram grass, running down into the water. Rock beds made rougher and less even. |

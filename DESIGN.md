@@ -500,6 +500,7 @@ bedded like real sea cliff (uneven layers, upright cracks, lit from the upper le
 
 | Date | Change |
 |---|---|
+| 2026-12-08 | Landing stones: standing still anywhere on a stone's ledge lights it (the high stone's zone had left out the slab's ends, where you land climbing up from the top step), and Jelly reaches sooner. |
 | 2026-12-08 | The Kestrel on the landing's beach is HOMEBOUND's ship (chrome hull, bubble cockpit, fin), drawn whole, replacing the placeholder. |
 | 2026-12-08 | Landing puzzle fixes: a stone lights when he stops beside it and Jelly reaches out and touches it (the drop-past rule left the high stone unlightable by just standing there). A sea stack in the lagoon (undercut, like the arch) stops the glide from the slabs under the lip, which had reached the arch and skipped the puzzle; only the glide from the top clears it. |
 | 2026-12-08 | The landing's puzzle now needs an action, not just a place: Jelly opens doors. The gap up through the crag's lip is sealed; three stones light when she is open beside them, and lit in order (far, low, high) they open it. The vista moves to the top step and shows the order: the creature, now Jelly-coloured, lights them and flies up through the seal. A wrong order puts them out and lets the vista be watched again. |

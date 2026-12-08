@@ -183,10 +183,13 @@ function drawBird(B){
 // ── the three stones, and the seal ──
 // Stop beside a stone and Jelly reaches out from his back and touches it: it lights. The next in order stays
 // lit; any other flickers and puts out the ones already lit, and the vista on the top step can be watched again.
-const REACH_WAIT = 30, REACH_GROW = 18;              // frames standing still before she reaches; frames her reach takes
+const REACH_WAIT = 18, REACH_GROW = 18;              // frames standing still before she reaches; frames her reach takes
+// anywhere on the ledge a stone stands on counts as beside it (the slab, the step, the rock), not just close up
+const stoneGround = st => SH1.colliders.find(c => Math.abs(c.y - st.y) < 1 && st.x >= c.x && st.x < c.x + c.w);
 function stoneBeside(){
   if(!P.grnd || P.chute || P.fold > 0 || JELLY.away || Math.abs(P.vx) > 0.05 || visMoveKey()) return -1;
-  return SH1_STONES.findIndex(st => Math.abs(P.x + 5 - st.x) < 14 && Math.abs(P.y + P.h - st.y) < 2);
+  return SH1_STONES.findIndex(st => { const g = st.ground || (st.ground = stoneGround(st));
+    return Math.abs(P.y + P.h - st.y) < 2 && P.x + P.w > g.x + 1 && P.x < g.x + g.w - 1; });
 }
 function updateStones(L){
   if(L.solved){ if(L.seal < 1) L.seal = Math.min(1, L.seal + 1 / 40); }

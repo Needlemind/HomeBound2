@@ -93,6 +93,11 @@ const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
   r = await p.evaluate(() => { fresh(); VIS.spots[0].seen = true; at(1891, 306); go(70); const first = LEVEL.lit, again = !VIS.spots[0].seen;
     at(2191, 326); go(70); const one = LEVEL.lit; go(50); at(1947, 184); go(70); return { first, again, one, after: LEVEL.lit, solved: LEVEL.solved, seal: SH1_SEAL.w }; });
   check('stones: out of order, the lit ones go out (and the view from the top step can be watched again)', r.first === 0 && r.again && r.one === 1 && r.after === 0 && !r.solved && r.seal === 20, r);
+  r = await p.evaluate(() => { const miss = [];
+    SH1_STONES.forEach((st, i) => { const g = SH1.colliders.find(c => Math.abs(c.y - st.y) < 1 && st.x >= c.x && st.x < c.x + c.w);
+      for (let x = g.x; x <= g.x + g.w - P.w; x += 2) { fresh(); VIS.spots[0].seen = true; LEVEL.lit = i; at(x, st.y); go(50); if (LEVEL.lit !== i + 1) miss.push([i, x]); } });
+    return { miss: miss.slice(0, 10), n: miss.length }; });
+  check('stones: standing still anywhere on a stone\'s ledge (the rock, the step, the slab) lights it', r.n === 0, r);
   r = await p.evaluate(() => { const far = []; const starts = [];
     for (const c of LEVEL.colliders) { if (c.y <= SH1_CRAG.y + 1 || c.x + c.w < 1840 || c.x > 2240 || c.y >= 349) continue; for (let x = c.x; x < c.x + c.w - 6; x += 8) starts.push([x, c.y]); }
     for (const [x, y] of starts) for (const plan of ['walk', 'jump', 'jumpLate']) { fresh(); at(x, y); go(3); let air = false;

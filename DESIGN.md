@@ -441,6 +441,18 @@ Ending on the door means her last act gives him a way forward rather than failin
   in the story (section 5).
 - **Open:** which combinations of powers each bonus area needs. Decide them area by area, keeping the
   principle above.
+- **Decided:** each bonus area is behind a sealed door with a sign for every power it needs (`newBonusDoor`
+  in the kit). During the story, stopping beside it makes Jelly reach out: the signs light one by one,
+  flicker and die, and she draws back. It says "not yet", never "you're doing it wrong".
+- **Decided:** the Shallows' first bonus door is in the landing: at the foot of a split rock in the calm
+  water behind the sea stack, half under the sea, its light seeping up the crack. Seen in the vista,
+  glided over on the way to the arch, a short wade back from the weed. It needs all five powers.
+- **Decided:** Jelly gets a family. One of the bonus areas holds baby Jellies to find and gather.
+  **Open:** which one. Proposed: the Reef. Real jellyfish begin as polyps fixed to rock, which bud off
+  tiny free-swimming young, so a reef nursery is true to her body (Pillar 3).
+- **Decided:** Barnes gets something too: small, nice, never needed for the story, and something that
+  could lead into a third game. **Open:** what. Proposed: a builders' star chart in pieces, one behind
+  each bonus door; put together on the Kestrel's sonar screen, it shows a way beyond the ocean.
 
 ---
 
@@ -500,6 +512,7 @@ bedded like real sea cliff (uneven layers, upright cracks, lit from the upper le
 
 | Date | Change |
 |---|---|
+| 2026-12-08 | The landing's bonus door: sealed, in the calm water behind the sea stack, at the foot of a split rock lit from within; five power signs light and die when he stops beside it ("not yet"). Bonus areas: one will hold baby Jellies to gather; Barnes gets something of his own (open; a star chart proposed). Sand now banks up against rock where the sea floor meets the shore cliff, instead of stopping at a hard edge. |
 | 2026-12-08 | A level kit (`game/kit.js`, `game/creature.js`): the landing's ground, shoals, weed, sounds, seal puzzle and creature as parts the next levels reuse. A reach checker (`tests/reach.js`) maps what he can get to in a level, with each puzzle shut and open. Its first run found a way round the landing's puzzle: a glide from the slabs dropped him by the sea stack and he waded under it, past the shoal. The stack is now solid to the sea floor; the shoal ends at it, and the water beyond is calm. |
 | 2026-12-08 | The creature's call: clear and close when it's on screen; off screen a little quieter and echoing, as if from across the water. (And the far speck flies away again: a slip had frozen it.) |
 | 2026-12-08 | The landing's sound: its own song (the Shallows: slow, bright, a little wistful, no drums) in place of HOMEBOUND's race; footsteps by ground (sand, stone, wading); the lagoon's wash, and water lapping at stone that swells and pans near rock in the water; the creature's call (alien intervals, a warble, a ringing overtone), from where it is, and its kind calling far off; a stone grind for the seal and the sinking wall, a rising hum for the alien door; the mural's ingredients glinting like diamonds (each its own pitch, a shower, then falling) with twinkles on the carving; a proper sonar ping. |

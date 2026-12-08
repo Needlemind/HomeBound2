@@ -8,6 +8,7 @@
 //   sound        kitPan, kitNear (where a thing is, for panning and fading), kitSteps (footsteps by ground),
 //                kitLap (water lapping at stone)
 //   puzzle       newSeal: standing stones Jelly touches, in order, to open a seal (game/creature.js can show it)
+//   bonus        newBonusDoor: the sealed door every area has, for after the story (all her powers)
 //
 // A level sets L.water (the surface) and L.bed (the sea floor) if it has water.
 
@@ -155,4 +156,61 @@ function drawSeal(Z){                                // carved stone, sliding in
   ctx.fillStyle = '#6a6674'; ctx.fillRect(x0, S.y, w, 1); ctx.fillStyle = '#2e2c36'; ctx.fillRect(x0, S.y + S.h - 1, w, 1);
   for(let i = 0; i < Z.stones.length; i++){ const lx = x0 + 3 + i * 6; if(lx + 3 > x1) break;
     const on = Z.lit > i || Z.showLit > i; ctx.fillStyle = on ? JELLY_COL[0] : '#26242c'; ctx.fillRect(lx, S.y + Math.floor(S.h / 2) - 1, 3, 2); }
+}
+
+// ── the bonus door: carved, sealed, one sign on it for each power it needs ──
+// DESIGN.md section 10: every area holds a place only Jelly restored, with every power, can open, after the
+// story. It's in plain sight. In the story it answers "not yet": stop beside it and she reaches out, its signs light
+// one by one, flicker and die, and she draws back (once each time he comes to it). The way it opens, and what's
+// behind it, come with the bonus areas.
+//   newBonusDoor({x, y, w, h, needs: ['chute', 'sting', 'breath', 'swing', 'climb']}): x, y its top left
+const POWER_SIGNS = {
+  chute:  ['.###.', '#####', '#.#.#', '#.#.#', '.....'],   // her bell
+  sting:  ['#.#.#', '.###.', '#####', '.###.', '#.#.#'],   // stinging cells
+  breath: ['.###.', '#...#', '#.#.#', '#...#', '.###.'],   // a bubble
+  swing:  ['.###.', '#...#', '....#', '...#.', '..#..'],   // a tentacle, thrown
+  climb:  ['#...#', '#####', '#...#', '#####', '#...#'],   // a wall's rungs
+};
+const BONUS_REACH = 18, BONUS_STEP = 9;
+function newBonusDoor(o){ const D = {w: 20, h: 30, ...o}; bonusReset(D); return D; }
+function bonusReset(D){ D.t = 0; D.done = false; }
+const bonusFail = D => BONUS_REACH + D.needs.length * BONUS_STEP + 12;   // when the signs give out
+function updateBonusDoor(D){
+  const near = P.grnd && P.x + P.w > D.x - 16 && P.x < D.x + D.w + 16 && !JELLY.away;   // beside it
+  const still = near && Math.abs(P.vx) < 0.05;                                          // and stopped, as at the stones
+  if(D.t === 0){ if(still && !D.done) D.t = 1; else if(!near) D.done = false; return; }
+  const t = ++D.t, f = bonusFail(D), cx = D.x + D.w / 2;
+  const i = (t - BONUS_REACH) / BONUS_STEP;
+  if(t >= BONUS_REACH && Number.isInteger(i) && i < D.needs.length) SND.sfx('glint', 0.7 + i * 0.12, kitPan(cx) * 0.5, 0.8);
+  if(t === f) SND.sfx('hum', 0.45, kitPan(cx) * 0.5, 0.6, 0.5);              // a low note that dies: not yet
+  if(t > f + 40){ D.t = 0; D.done = true; }
+}
+// how lit sign i is: on in turn, then flickering out together
+function bonusSign(D, i){
+  const t = D.t, f = bonusFail(D); if(t < BONUS_REACH + i * BONUS_STEP) return 0;
+  if(t < f) return 1;
+  const k = 1 - (t - f) / 18; return k > 0 && ((t >> 1) & 1) ? k : 0;
+}
+function drawBonusDoor(D){
+  const {x, y, w, h} = D, cx = x + w / 2, pulse = 0.5 + 0.5 * Math.sin(frame * 0.05);
+  visGlow(cx, y + h - 4, 26, 0.10 + 0.06 * pulse, JELLY_COL[1]);              // light seeping out, seen from far off
+  ctx.fillStyle = '#2a2830'; ctx.fillRect(x - 1, y - 1, w + 2, h + 1);
+  ctx.fillStyle = '#4a4652'; ctx.fillRect(x, y, w, h);
+  ctx.fillStyle = '#5c5866'; ctx.fillRect(x, y, 1, h); ctx.fillRect(x, y, w, 1);
+  ctx.fillStyle = '#34323c'; ctx.fillRect(x + w / 2, y + 1, 1, h - 1);          // where its halves meet
+  ctx.fillStyle = `rgba(120,255,220,${(0.25 + 0.3 * pulse).toFixed(2)})`;       // the seam, glowing from within
+  ctx.fillRect(x + w / 2, y + h - 10 - Math.round(pulse * 4), 1, 10 + Math.round(pulse * 4));
+  const n = D.needs.length, top = Math.ceil(n / 2);
+  D.needs.forEach((p, i) => {
+    const row = i < top ? 0 : 1, inRow = row ? n - top : top, col = row ? i - top : i;
+    const sx = Math.round(cx - (inRow * 6 - 1) / 2) + col * 6, sy = y + 4 + row * 8, on = bonusSign(D, i);
+    ctx.fillStyle = on > 0.5 ? JELLY_COL[0] : on > 0 ? JELLY_COL[2] : '#2e2c36';
+    POWER_SIGNS[p].forEach((r, j) => { for(let k = 0; k < 5; k++) if(r[k] === '#') ctx.fillRect(sx + k, sy + j, 1, 1); });
+    if(on > 0) visGlow(sx + 2, sy + 2, 7, 0.35 * on, JELLY_COL[1]);
+  });
+}
+function drawBonusReach(D){                          // her tentacle: out to it, a pause, and back, slowly
+  if(D.t <= 0) return; const t = D.t, f = bonusFail(D);
+  const k = t < BONUS_REACH ? t / BONUS_REACH : t < f ? 1 : Math.max(0, 1 - (t - f) / 26);
+  if(k > 0) drawTentacle(D.x + D.w / 2, D.y + 10, k, 6);
 }

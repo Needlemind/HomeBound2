@@ -168,6 +168,20 @@ function buildShallowsTerrain(L){
       if(d > 0 && g - d < W - 4) T.set(x, g - d, SH_MAT.sand[5]);
     }
   }
+  // and where sand meets the side of a rock it doesn't run under (the end of the sea floor), it banks up against
+  // it below the sand's surface, deeper further down, in a ragged line, instead of stopping dead at a hard edge
+  for(const s of [...L.solids, ...(L.backs || [])]){
+    if(s.mat !== 'rock' && s.mat !== 'stone' && s.mat) continue;
+    for(const side of [-1, 1]){
+      const out = side < 0 ? s.x - 1 : s.x + s.w, g = ground[out];
+      if(out < 0 || out >= L.w || g >= 32767 || g >= s.y + s.h || g <= s.y) continue;
+      for(let k = 0; k < 14; k++){
+        const x = side < 0 ? s.x + k : s.x + s.w - 1 - k; if(ground[x] < 32767) break;        // sand under it here already
+        const from = g + Math.round(k * 1.7 + N(x * 0.15, s.y * 0.1 + side) * 4 + hash2(x, 11) * 1.5);
+        for(let y = Math.max(g, from); y < L.h; y++) shSand(T, x, y, y - g, g, W, N, 0);
+      }
+    }
+  }
   // floating slabs: stone, lit on top, ragged and dripping underneath
   for(const pl of L.plats){
     for(let y = pl.y; y < pl.y + 9; y++) for(let x = pl.x; x < pl.x + pl.w; x++){

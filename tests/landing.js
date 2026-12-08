@@ -131,6 +131,14 @@ const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
     }
     LEVEL.shoals = saved; return { stuck: stuck.slice(0, 12), n: stuck.length }; });
   check('no traps: from anywhere on the sea floor he can climb out of the water', r.n === 0, r);
+  r = await p.evaluate(() => { fresh(); at(2430, 360); go(5);
+    for (let t = 0; t < 200 && P.x > 2330; t++) go(1, ['ArrowLeft']); const walkedPast = SH1_BONUS.t;   // wading past: nothing
+    at(2392, 360); go(3); let lit = 0, most = 0; for (let t = 0; t < 160; t++) { go(1); lit = SH1_BONUS.needs.filter((_, i) => bonusSign(SH1_BONUS, i) === 1).length; most = Math.max(most, lit); }
+    const after = SH1_BONUS.t, again = (go(60), SH1_BONUS.t);                                 // once: not again while he stays
+    for (let t = 0; t < 80; t++) go(1, ['ArrowRight']); for (let t = 0; t < 80; t++) go(1, ['ArrowLeft']); go(10); const back = SH1_BONUS.t;
+    return { walkedPast, most, after, again, back, shut: LEVEL.colliders.length === SH1.colliders.length }; });
+  await shot('bonus');
+  check('bonus door: stopping beside it, Jelly reaches out, all five signs light and die (not yet); once each time he comes to it; wading past does nothing', r.walkedPast === 0 && r.most === 5 && r.after === 0 && r.again === 0 && r.back > 0, r);
   r = await p.evaluate(() => { const keep = LEVEL.colliders; LEVEL.colliders = keep.filter(c => !(c.x >= 1650 && c.x < 2010 && c.y < 340));   // a clear run of sand
     const jump = pre => { at(1620, 340); go(5); go(pre, ['ArrowRight']); const x0 = P.x; go(1, ['ArrowRight', 'Space']); for (let t = 0; t < 120; t++) { go(1, ['ArrowRight']); if (P.grnd) break; } return Math.round(P.x - x0); };
     at(1620, 340); go(5); go(80, ['ArrowRight']); const x = P.x; go(1, ['ArrowRight']); const top = +(P.x - x).toFixed(2);

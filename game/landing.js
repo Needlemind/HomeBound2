@@ -93,7 +93,12 @@ const SH1_DOOR = {x:2540 + SH1_X, y:240, w:12, h:60, t:'g', mat:'door'};
 SH1.solids.push(SH1_DOOR);
 const SH1_MURAL = {x:2584 + SH1_X, y:246, w:74, h:46};
 // rock further back: painted dim behind him, never stood on (the crag's mass; the arch's; the chamber's walls)
-SH1.backs = [{x:1676, y:150, w:200, h:190}, {x:2296, y:290, w:32, h:72}, {x:2426, y:140, w:100, h:222}, {x:2552 + SH1_X, y:240, w:112, h:60}];
+// the bonus door (DESIGN.md section 10): in the calm water behind the sea stack, at the foot of a split rock,
+// half under the sea, its light seeping up the crack. Seen in the vista, glided over on the way to the arch, a
+// short wade back from the weed. It opens after the story, to all her powers; behind it, the bonus area
+const SH1_FISSURE = {x:2340, y:300, w:56, h:62};
+const SH1_BONUS = newBonusDoor({x:2358, y:330, w:20, h:30, needs: ['chute', 'sting', 'breath', 'swing', 'climb']});
+SH1.backs = [{x:1676, y:150, w:200, h:190}, {x:2296, y:290, w:32, h:72}, SH1_FISSURE, {x:2426, y:140, w:100, h:222}, {x:2552 + SH1_X, y:240, w:112, h:60}];
 
 SH1.colliders = [...SH1.solids, ...SH1.plats];
 SH1.spawn = {x:200, y:SH1_BEACH(205) - STAND_H};
@@ -299,13 +304,22 @@ function drawSparks(L){                              // diamond twinkles: a four
     plot(q.x, q.y, c); for(let k = 1; k <= r; k++){ plot(q.x - k, q.y, c); plot(q.x + k, q.y, c); plot(q.x, q.y - k, c); plot(q.x, q.y + k, c); } }
 }
 
+// the crack down the split rock to the bonus door, its edges catching the light from below
+const SH1_CRACK = (() => { const R = rng(41), pts = []; let x = SH1_FISSURE.x + 30;
+  for(let y = SH1_FISSURE.y + 2; y < SH1_BONUS.y - 1; y++){ x += R() < 0.3 ? (R() < 0.5 ? -1 : 1) : 0; pts.push([x, y]); } return pts; })();
+function drawFissure(){
+  const n = SH1_CRACK.length, pulse = 0.5 + 0.5 * Math.sin(frame * 0.05);
+  SH1_CRACK.forEach(([x, y], i) => { const u = i / n;
+    ctx.fillStyle = '#16141a'; ctx.fillRect(x - (u > 0.5 ? 1 : 0), y, u > 0.5 ? 3 : 2, 1);
+    ctx.fillStyle = `rgba(120,255,220,${(u * u * (0.35 + 0.25 * pulse)).toFixed(2)})`; ctx.fillRect(x, y, 1, 1); });
+}
 const PLAY_LANDING = {
   start(L){
     L.shoals = [newShoal(1360, 1560, 8, 2),          // FISH
                 newShoal(2050, 2280, 10, 3, 40)];    // the lagoon: relentless (back soon after each shove), so wading never gets
                                                      // across; it ends at the sea stack (solid to the floor): beyond is calm
     L.reunited = false;
-    L.door = {reach: 0, open: 0}; L.mural = 0; L.ping = 0; creatureReset(SH1_BIRD);
+    L.door = {reach: 0, open: 0}; L.mural = 0; L.ping = 0; creatureReset(SH1_BIRD); bonusReset(SH1_BONUS);
     L.steps = {d: 6}; L.sparks = [];
     sealReset(SH1_PZ); L.top = false; L.shake = 0;
     L.wake = 0; L.jelly = {x: 0, y: 0, t: 0, s: 0}; JELLY.away = false; L.speck = 0; L.flyT = 0; L.flyX = 0;
@@ -359,6 +373,7 @@ const PLAY_LANDING = {
     updateCreature(SH1_BIRD);
     updateStones(SH1_PZ);
     updateSeal(SH1_PZ);
+    updateBonusDoor(SH1_BONUS);
     if(!L.top && P.grnd && P.y + P.h <= SH1_CRAG.y + 1) L.top = true;
     if(L.shake > 0){ L.shake--; camX += Math.round((Math.random() - 0.5) * 2); camY += Math.round((Math.random() - 0.5) * 2); }
     kitSteps(L.steps, L.mural > 0 && !L.exit); kitLap(SH1_LAPS);
@@ -379,6 +394,8 @@ const PLAY_LANDING = {
   drawWorld(){
     const L = LEVEL;
     drawKestrel();
+    drawFissure();
+    drawBonusDoor(SH1_BONUS);
     for(const S of L.shoals) drawShoal(S);
     drawStones(SH1_PZ);
     drawSeal(SH1_PZ);
@@ -394,6 +411,7 @@ const PLAY_LANDING = {
     if(L.wake >= 1 && L.wake <= 3) drawFreeJelly(L.jelly);
     for(const h of SH1.hides) drawWeed(h);
     drawReach(SH1_PZ);
+    drawBonusReach(SH1_BONUS);
     if(L.door.reach > 0 && (L.door.reach < 1 || L.door.open < 40)) drawTentacle(SH1_DOOR.x + 6, SH1_DOOR.y + SH1_DOOR.h - 32, L.door.reach);
     if(L.mural > 30 && L.mural < 100) drawTentacle(SH1_MURAL.x + SH1_MURAL.w / 2, SH1_MURAL.y + SH1_MURAL.h / 2, Math.min(1, (L.mural - 30) / 40));
   },
@@ -418,10 +436,11 @@ SH1.reach = {
   prepare(L){ L.wake = 4; L.noChute = false; JELLY.away = false; },   // Jelly awake and with him, as mid-play
   goals: [{name: 'the top of the crag', x0: 1700, x1: 2010, y: 118},
           {name: 'the weed at the arch', x0: 2412, x1: 2444, y: 360},
+          {name: 'beside the bonus door', x0: 2342, x1: 2394, y: 360},
           {name: 'out on the shore', x0: 2560, x1: 2620, y: 300}],
   states: [
-    {name: 'the seal shut', set(){}, expect: {'the top of the crag': false, 'the weed at the arch': false, 'out on the shore': false}},
-    {name: 'the seal open', set(){ SH1_PZ.solved = true; SH1_PZ.open = 1; }, expect: {'the top of the crag': true, 'the weed at the arch': true, 'out on the shore': true}},
+    {name: 'the seal shut', set(){}, expect: {'the top of the crag': false, 'the weed at the arch': false, 'beside the bonus door': false, 'out on the shore': false}},
+    {name: 'the seal open', set(){ SH1_PZ.solved = true; SH1_PZ.open = 1; }, expect: {'the top of the crag': true, 'the weed at the arch': true, 'beside the bonus door': true, 'out on the shore': true}},
   ],
 };
 

@@ -278,13 +278,24 @@ from outside its row, closed until after the ending (section 10).
 1. **The landing** (the tutorial, mandatory). Barnes steps from the Kestrel onto the beach and into the
    water. Brief. Teaches walking, jumping, wading, crawling and hiding. Does not end with an ingredient:
    it ends by setting up the need for them (see below).
-   - **Decided: its shape.** He meets each thing it teaches on its own, in turn: climbing, the chute,
-     the fish, the crawl. Then a stretch asks for them together, puzzle-like: working out the right move
-     (no hint there). Level design sets the pace.
+   - **Decided: its shape.** About three minutes, in four acts. *Arrival:* the Kestrel, a long dune slope
+     where he builds to a run, the creature a speck on a far stack. *Lessons,* each followed by a breath:
+     climbing; the headland, where Jelly wakes; the chute; the island (the creature flies over); the fish
+     (two weeds, the second needing patience); the crawl, under a tall crag. *The puzzle:* the lagoon, with
+     the arch in sight and a relentless shoal. Wading fails; the glide from the steps falls short (gently: a
+     ledge leads back up). The "oh": the crag he just crawled under is the answer. Slabs lead up under its lip
+     and through a gap onto the top, the highest ground, and from there the glide reaches the weed at the
+     arch's mouth. The vista up there frames it, and the ancient voice gives the last clue. *The ending:*
+     the door, the mural, the wall, out. No hint in the puzzle; the arrow only comes if he's stuck.
+   - **Decided: Jelly wakes in front of the player.** On the headland she leaves his back, flutters round his
+     head and drifts out over the drop to wait: STEP OFF THE EDGE. The player has just watched the chute
+     leave, so stepping off is trust. She swoops in and catches him as he falls (or jumps). If he dithers,
+     she drifts back and out again, beckoning.
+   - **The creature is seen three times, nearer each time:** a speck on a far stack (it lifts off as he
+     wades in), flying over the island, and close on the lagoon rock at the vista.
    - **Decided: no traps in the water.** Anything standing in the water is low enough to climb back onto
      from the sea floor (he jumps 42px there, 68 on land), or is a floating slab he can wade under and
      climb back onto from its low end, as in HOMEBOUND's first level.
-   - **Decided:** Jelly opens unannounced the first time: no caption.
    - After it, the sonar map opens, and the player chooses the rest of the Shallows or the Reef.
 2. **–4. Three Shallows levels,** escalating to the ingredient, found at the very, very end.
 
@@ -479,6 +490,7 @@ bedded like real sea cliff (uneven layers, upright cracks, lit from the upper le
 
 | Date | Change |
 |---|---|
+| 2026-12-08 | The landing re-laid in four acts (about three minutes): a long dune run; Jelly wakes on the headland and catches him as he steps off; breaths after each lesson; shorter fish section; the lagoon puzzle, whose answer is the crag he crawled under; the creature seen three times. |
 | 2026-12-08 | The landing's ending: once the mural has greyed and the sonar pings, the chamber's back wall rumbles and sinks into the floor, shaking. Barnes walks out through the gap into the daylight, and the level ends. |
 | 2026-12-08 | Vista lines can be a second voice: not Barnes but a voice from the ancient past, pale and flickering. The landing's "YOU WILL CRAWL IN THE END" is the first time it speaks. |
 | 2026-12-08 | The landing's vista: "THEY ARE WATCHING" / "YOU WILL CRAWL IN THE END". A white bird-like creature (two pairs of wings) watches from the island rock and flies off halfway through; if he never stops to look, it flies when he comes near. |

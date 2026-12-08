@@ -4,7 +4,7 @@
 // Colours are picked in clean bands, never dithered (the owner's call: smooth, not busy).
 //
 //   buildShallowsTerrain(L)          paints L's solids, floating slabs (plats) and dim back rock, once
-//   drawShallowsBackground(cx, cy)   the sky, sun, clouds, stacks and glints, every frame
+//   drawShallowsBackground(cx, cy[, onItem])   the sky, sun, clouds, stacks and glints, every frame
 
 // ── helpers ──
 const shBand = (pal, t) => pal[Math.max(0, Math.min(pal.length - 1, Math.floor(t * pal.length)))];   // a clean band, no dither
@@ -258,7 +258,7 @@ const SH_LAYERS = [
 ];
 SH_LAYERS.forEach((Ly, li) => Ly.items = Ly.items.map(([x, w, h, flat], i) => ({x, cv: shStack(101 + li * 17 + i * 5, w, h, {...Ly.look, flat})})));
 
-function drawShallowsBackground(cx, cy){
+function drawShallowsBackground(cx, cy, onItem){                   // onItem(layer, i, x, foot, cv): a level's own touch on a stack
   const sy = -Math.round(cy * 0.3), hz = SH_HZ + sy;               // at sea level the horizon sits a little above the middle
   ctx.drawImage(SH_SKY, 0, sy);
   ctx.drawImage(SH_SUN, Math.round(234 - cx * 0.01), Math.round(18 + sy * 0.2));
@@ -272,6 +272,7 @@ function drawShallowsBackground(cx, cy){
       const x = Math.round(((it.x - cx * Ly.k) % Ly.span + Ly.span) % Ly.span - 120);
       if(x > VW || x + it.cv.width < 0) continue;
       ctx.drawImage(it.cv, x, foot - it.cv.height);
+      if(onItem) onItem(SH_LAYERS.indexOf(Ly), Ly.items.indexOf(it), x, foot, it.cv);
       if(Ly.surf) for(let i = 0; i < it.cv.width + 4; i++) if(((i + (frame >> 4)) % 5) < 3){ ctx.fillStyle = Ly.surf; ctx.fillRect(x - 2 + i, foot, 1, 1); }
     }
   }

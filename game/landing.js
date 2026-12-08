@@ -1,66 +1,84 @@
 // ═══ The Shallows, level 1: the landing (the tutorial) ═══
-// DESIGN.md, section 8. Barnes steps from the Kestrel onto a dusty-yellow beach and into waist-deep water.
-// It meets each thing it teaches on its own, in turn (climbing, the chute, the fish, the crawl), then asks
-// for them together, then ends at the mural that sets up the ingredients. A rough first version.
-//
-// Left to right: the beach and the Kestrel · CLIMB: floating stone slabs rising out of the water to a
-// headland · CHUTE: Jelly wakes as he steps off it, and carries him to an island · FISH: open water, a shoal,
-// weed to hide in · CRAWL: a sandbar and a low rock · TOGETHER: steps up, a lagoon too full of fish to wade,
-// glide to an island, drop into the weed, crawl through the arch · the shore, the alien door, the mural.
+// DESIGN.md, section 8. About three minutes, in four acts:
+//   1 ARRIVAL   the Kestrel on the beach; a long dune slope where he builds to a run; the creature, a speck far off
+//   2 LESSONS   each followed by a breath: CLIMB (floating slabs) · the headland, where Jelly wakes, flutters off
+//               his back and waits over the drop, then swoops in to catch him as he steps off (the CHUTE) · the
+//               island, the creature flying over · FISH (two weeds) · CRAWL (under the crag)
+//   3 PUZZLE    the lagoon: the arch in sight, a relentless shoal, a glide from the steps that falls short. The
+//               answer is the crag he just crawled under: slabs up under its lip, up through the gap, and from
+//               the top the glide reaches the weed at the arch's mouth. The vista up there frames it all
+//   4 ENDING    the alien door, the mural, the back wall sinking, and out into the daylight
 //
 // The rule for anything standing in the water: from the sea floor he jumps 42px (68 on land), so a top more
 // than ~38px above the floor is a wall he can't get back up. Over water, use floating slabs (he wades under
-// them and climbs back on from the low end), or keep tops low.
+// them and climbs back on from the low end), or keep tops low. tests/landing.js sweeps the sea floor for traps.
 
-const SH1 = newLevel(2800, 400, {x:-999, y:-999});
+const SH1 = newLevel(2920, 400, {x:-999, y:-999});
 LEVEL = SH1;
 const SH1_WATER = 349, SH1_BED = 360;                // the surface, and the sea floor: waist-deep on Barnes
 SH1.water = SH1_WATER;
-SH1.waterX = [330, 2440];                            // from where the dunes meet the water
+SH1.waterX = [480, 2560];                            // from where the dunes meet the water to the shore rock
 SH1.waterLook = {deep:'#3a9ccc', tint:'rgba(70,190,220,0.30)', surf:['#f4ffff', '#a8e8f4', '#5ac4e0']};
 SH1.dust = '#e0c070';                                // sand kicked up when he runs
-SH1.noExit = true;                                   // it ends at the mural, not at a post
+SH1.noExit = true;                                   // it ends when he walks out past the mural, not at a post
 
 const sh1Solid = (x, y, w, h, mat) => { solid(x, y, w, h); LEVEL.solids[LEVEL.solids.length - 1].mat = mat; };
 const sh1Pillar = (x, top, w, mat) => sh1Solid(x, top, w, SH1_BED - top + 2, mat || 'stone');
 
-// the beach: flat under the Kestrel, then dunes rolling down into the water (slopes: he walks straight in)
-const SH1_BEACH = shDune(SH1, [[0, 300], [176, 300], [206, 293], [238, 303], [264, 298], [298, 324], [334, 349], [376, 360]]);
-// the sea floor all along
-sh1Solid(360, SH1_BED, 2080, 40, 'sand');
+// ACT 1, ARRIVAL. Flat under the Kestrel, over a crest, then a long dune slope down into the sea: long enough
+// that, keeping on, he builds to a run without being told
+const SH1_BEACH = shDune(SH1, [[0, 300], [176, 300], [206, 293], [236, 298], [330, 312], [420, 332], [482, 349], [524, 360]]);
+sh1Solid(500, SH1_BED, 2060, 40, 'sand');             // the sea floor all along
 
+// ACT 2, THE LESSONS, each followed by a breath.
 // CLIMB: floating slabs, each a hop up from the last (36 wide, 20 apart, 24 up). The first is low enough to
-// reach from the sea floor, so a fall only means wading back to it. Jelly sleeps until the headland.
-[[380, 322], [436, 298], [492, 274], [548, 250], [604, 226]].forEach(([x, y]) => { plat(x, y, 36); });
-// CHUTE: the headland, and an island far out (low: a fall short of it is a wade, not a trap)
-const SH1_HEAD = {x:660, y:204, w:140};
+// reach from the sea floor, so a fall only means wading back to it.
+[[530, 322], [586, 298], [642, 274], [698, 250], [754, 226]].forEach(([x, y]) => { plat(x, y, 36); });
+// breath: the headland, where Jelly wakes (she leaves his back, flutters, waits out over the drop)
+const SH1_HEAD = {x:810, y:204, w:140};
 sh1Pillar(SH1_HEAD.x, SH1_HEAD.y, SH1_HEAD.w, 'rock');
-shDune(SH1, [[946, 360], [992, 331], [1002, 330], [1158, 330], [1168, 331], [1212, 360]]);   // the island: a low hump of sand
-// FISH: open water with weed (the shoal is set up in start())
-// CRAWL: a sandbar, and the rock (its underside 20px above the sand: room on hands and knees, not standing)
-shDune(SH1, [[1518, 360], [1562, 340], [1760, 340], [1786, 343], [1806, 340], [1980, 340]]);
-const SH1_ROCK = {x:1650, y:250, w:90, h:70};
+// CHUTE: she catches him as he falls, and carries him to the island. breath: the island, a quiet hump of sand
+const SH1_ISLAND = {x0:1142, x1:1318, y:330};
+shDune(SH1, [[1096, 360], [1142, 331], [1152, 330], [1308, 330], [1318, 331], [1362, 360]]);
+// FISH: a short stretch of open water, a shoal, two weeds (the second needs waiting for the shoal to pass)
+// CRAWL: a sandbar, and the crag (its underside 20px above the sand: room on hands and knees, not standing).
+// The crag is tall: it's also the puzzle's answer
+shDune(SH1, [[1568, 360], [1612, 340], [1810, 340], [1836, 343], [1856, 340], [2000, 340], [2044, 360]]);
+const SH1_ROCK = {x:1700, y:230, w:90, h:90};         // the undercut he crawls beneath
 sh1Solid(SH1_ROCK.x, SH1_ROCK.y, SH1_ROCK.w, SH1_ROCK.h, 'rock');
-// TOGETHER: steps up off the sandbar (34 each: a climb, and a fall is onto sand), the top one over the lagoon
-sh1Solid(1820, 306, 40, 34, 'stone'); sh1Solid(1860, 272, 40, 68, 'stone'); sh1Solid(1900, 238, 40, 102, 'stone');
-sh1Pillar(1940, 204, 40);
-const SH1_ISLE = {x:2236, y:326, w:56};             // where the glide from the top step comes down
+const SH1_CRAG = {x:1700, y:118, w:180, h:112};       // the crag above it: its top is the highest ground in the level
+sh1Solid(SH1_CRAG.x, SH1_CRAG.y, SH1_CRAG.w, SH1_CRAG.h, 'rock');
+const SH1_LIP = {x:1900, y:118, w:110, h:12};         // its lip, jutting out over the steps (a gap between, to climb up through)
+sh1Solid(SH1_LIP.x, SH1_LIP.y, SH1_LIP.w, SH1_LIP.h, 'rock');
+
+// ACT 3, THE PUZZLE: the lagoon. The arch (the way on) is in sight across it. Wading, the shoal turns him back;
+// the steps give a glide that falls short (and the sandbar slopes gently back up out of the water to try again).
+// Above the steps, under the crag's lip, slabs lead up and back towards the crag, to a gap: up through it onto
+// the top. From the lip's end the glide clears the shoal and comes down against the arch, into the weed at its
+// mouth. Hide, let the fish turn, crawl through.
+sh1Solid(1880, 306, 36, 34, 'stone'); sh1Solid(1920, 272, 36, 68, 'stone'); sh1Solid(1960, 238, 40, 102, 'stone');
+plat(2004, 290, 30);                                 // a ledge on the lagoon side: back up onto the top step after a failed try
+// under the lip, slabs up from the top step, back towards the crag, to the gap: up through it onto the top
+[[1936, 214, 36], [1936, 184, 36], [1880, 162, 54]].forEach(([x, y, w]) => { plat(x, y, w); });
+const SH1_ISLE = {x:2180, y:326, w:56};              // a rock in the lagoon: where the creature perches
 sh1Pillar(SH1_ISLE.x, SH1_ISLE.y, SH1_ISLE.w, 'rock');
-const SH1_ARCH = {x:2324, y:160, w:60, h:180};      // underside 20px above the sea floor: crawl through
+const SH1_WEED = {x:2412, y:328, w:32, h:32};        // at the arch's mouth: where the glide from the crag comes down
+const SH1_ARCH = {x:2444, y:160, w:60, h:180};       // underside 20px above the sea floor: crawl through
 sh1Solid(SH1_ARCH.x, SH1_ARCH.y, SH1_ARCH.w, SH1_ARCH.h, 'rock');
-shDune(SH1, [[2384, 360], [2392, 357], [2418, 336], [2440, 336]]);   // sand rising out of the water (room to stand up first)
-SH1.hides = [{x:1210, y:328, w:26, h:32}, {x:1310, y:328, w:26, h:32}, {x:1410, y:328, w:26, h:32}, {x:1500, y:328, w:26, h:32},
-             {x:2292, y:328, w:32, h:32}];           // the last: under the island's lee, at the arch's mouth
-// the shore rock, the alien door, the chamber
-sh1Solid(2440, 300, 360, 100, 'rock');                // on past the chamber: outside, where he leaves
-sh1Solid(2530, 160, 150, 80, 'rock');                // the chamber's roof
-const SH1_WALL = {x:2664, y:240, w:16, h:60, t:'g', mat:'live'};   // its back wall: it sinks into the floor once the mural greys
+shDune(SH1, [[2504, 360], [2512, 357], [2538, 336], [2560, 336]]);   // sand rising out of the water (room to stand up first)
+SH1.hides = [{x:1386, y:328, w:26, h:32}, {x:1500, y:328, w:26, h:32}, SH1_WEED];
+
+// ACT 4, THE ENDING: the shore rock, the alien door, the chamber, and out the far side
+const SH1_X = 120;                                   // how far right of where they first stood the shore and chamber now are
+sh1Solid(2440 + SH1_X, 300, 360, 100, 'rock');
+sh1Solid(2530 + SH1_X, 160, 150, 80, 'rock');        // the chamber's roof
+const SH1_WALL = {x:2664 + SH1_X, y:240, w:16, h:60, t:'g', mat:'live'};   // its back wall: it sinks into the floor once the mural greys
 SH1.solids.push(SH1_WALL);
-const SH1_DOOR = {x:2540, y:240, w:12, h:60, t:'g', mat:'door'};
+const SH1_DOOR = {x:2540 + SH1_X, y:240, w:12, h:60, t:'g', mat:'door'};
 SH1.solids.push(SH1_DOOR);
-const SH1_MURAL = {x:2584, y:246, w:74, h:46};
-// rock further back: painted dim behind him, never stood on (the masses the crawl rock and the arch jut from; the chamber's walls)
-SH1.backs = [{x:1626, y:226, w:140, h:114}, {x:2306, y:140, w:100, h:222}, {x:2552, y:240, w:112, h:60}];
+const SH1_MURAL = {x:2584 + SH1_X, y:246, w:74, h:46};
+// rock further back: painted dim behind him, never stood on (the crag's mass; the arch's; the chamber's walls)
+SH1.backs = [{x:1676, y:150, w:200, h:190}, {x:2426, y:140, w:100, h:222}, {x:2552 + SH1_X, y:240, w:112, h:60}];
 
 SH1.colliders = [...SH1.solids, ...SH1.plats];
 SH1.spawn = {x:200, y:SH1_BEACH(205) - STAND_H};
@@ -117,10 +135,10 @@ function drawBird(B){
 
 // ── shoals: small bright fish that crowd him in the water and push him back (DESIGN.md: drawn to her glow) ──
 const FISH_COLS = ['#ff8a3a', '#ffd84a', '#ff6ab0', '#6affc8', '#ffb86a'];
-function newShoal(x0, x1, n, seed){
+function newShoal(x0, x1, n, seed, rest = 110){   // rest: frames after a shove before they come again
   const R = rng(seed), fish = [];
   for(let i = 0; i < n; i++) fish.push({x: x0 + R() * 30, y: SH1_WATER + 4 + R() * 6, ox: (R() - 0.5) * 22, oy: (R() - 0.5) * 6, ph: R() * 6, col: FISH_COLS[i % FISH_COLS.length], vx: 0, vy: 0});
-  return {x0, x1, cx: (x0 + x1) / 2, dir: 1, chase: false, cool: 0, fish};
+  return {x0, x1, cx: (x0 + x1) / 2, dir: 1, chase: false, cool: 0, rest, fish};
 }
 function updateShoal(S){
   const inWater = P.y + P.h > SH1_WATER + 2, near = Math.abs(P.x + 5 - S.cx) < 64;
@@ -139,7 +157,7 @@ function updateShoal(S){
     if(ov(P.x, P.y, P.w, P.h, f.x - 2, f.y - 1, 4, 3)) touched = true;
   }
   if(touched && S.chase && P.push <= 0){                     // a buzzing shove back along the way he came
-    P.push = 26; P.pushV = -2.2; S.cool = 110; S.dir = 1; SND.sfx('drop');
+    P.push = 26; P.pushV = -2.2; S.cool = S.rest; S.dir = 1; SND.sfx('drop');
     for(const f of S.fish) f.vx += (Math.random() - 0.5) * 4;
   }
 }
@@ -164,7 +182,7 @@ function drawWeed(h){
 }
 
 // the chamber's back wall, drawn live (it sinks): painted once like the rock around it, shown down to the floor
-const SH1_SHAKE = [250, 352], SH1_SINK = [270, 350], SH1_OUT = 2770;   // mural frames: the rumble, the sinking; where he's gone
+const SH1_SHAKE = [250, 352], SH1_SINK = [270, 350], SH1_OUT = 2770 + SH1_X;   // mural frames: the rumble, the sinking; where he's gone
 const SH1_WALL_IMG = (() => { const W = SH1_WALL, T = new Pix(W.w, W.h), N = noise2(23, 256);
   for(let y = 0; y < W.h; y++) for(let x = 0; x < W.w; x++){
     let t = shRockTone(W.x + x, W.y + y, W, N, 14); if(x < 2) t += 0.14; else if(x > W.w - 3) t -= 0.18;
@@ -242,45 +260,105 @@ function drawMural(t){
 // ── what the level teaches, and where to head (game/guide.js shows them, the same in every level) ──
 // (no hint for putting them together: that part is for working out; the arrow only comes if he's stuck)
 SH1.hints = [
-  {x: 340, text: 'JUMP FROM STONE TO STONE'},
-  {x: 680, text: 'STEP OFF THE EDGE'},
-  {x: 1172, text: 'FISH! CROUCH IN THE WEED TO HIDE'},
-  {x: 1590, text: TOUCH ? 'TAP DOWN TO CROUCH. CRAWL UNDER' : 'HOLD DOWN TO CROUCH. CRAWL UNDER'},
-];
-// places to stop and look (engine/vistas.js): the top step, where the camera drifts out over the lagoon to
-// the island, so a patient player can see the way before the arrow ever comes. His thoughts: placeholders.
+  {x: 490, text: 'JUMP FROM STONE TO STONE'},
+  {x: 1340, text: 'FISH! CROUCH IN THE WEED TO HIDE'},
+  {x: 1640, text: TOUCH ? 'TAP DOWN TO CROUCH. CRAWL UNDER' : 'HOLD DOWN TO CROUCH. CRAWL UNDER'},
+];                                                   // (STEP OFF THE EDGE comes when Jelly has flown out over the drop)
+// places to stop and look (engine/vistas.js): the crag's top, the highest ground, where the camera drifts out
+// over the whole lagoon: the creature on its rock, the weed, the arch. His thought; then a voice that isn't his
 const SH1_VISTAS = [
-  {x: 1966, y: 204, face: 1, look: [235, 115], lines: ['THEY ARE WATCHING', {text: 'YOU WILL CRAWL IN THE END', voice: 'old'}]}   // his thought; then not his,
+  {x: 1820, y: 118, face: 1, look: [470, 200], lines: ['THEY ARE WATCHING', {text: 'YOU WILL CRAWL IN THE END', voice: 'old'}]},
 ];
 SH1.guides = [
-  {x: 398, y: 298},            // the first slab
-  {x: 790, y: 180},            // the headland's edge
-  {x: 1080, y: 306},           // the island
-  {x: 1580, y: 316},           // the sandbar, past the fish
-  {x: 1760, y: 316},           // beyond the crawl rock
-  {x: 1960, y: 180},           // the top step
-  {x: 2264, y: 302},           // the island in the lagoon
-  {x: 2422, y: 312},           // out of the arch
-  {x: 2546, y: 216},           // the door
+  {x: 548, y: 298},            // the first slab
+  {x: 940, y: 180},            // the headland's edge
+  {x: 1230, y: 306},           // the island
+  {x: 1620, y: 316},           // the sandbar, past the fish
+  {x: 1810, y: 316},           // beyond the crawl
+  {x: 1980, y: 214},           // the top step
+  {x: 2428, y: 306},           // the weed at the arch's mouth
+  {x: 2542, y: 312},           // out of the arch
+  {x: 2666, y: 216},           // the door
 ];
+
+// ── Jelly wakes (the headland): she leaves his back, flutters round his head, and drifts out over the drop to
+// wait. When he steps off (or jumps), she swoops in and catches him: the chute. If he dithers, she drifts back
+// towards him and out again, beckoning; after 10 seconds the guide arrow points off the edge as well.
+// L.wake: 0 asleep · 1 the waking (a short held moment) · 2 waiting over the drop · 3 swooping · 4 his chute
+const SH1_HOVER = {x: SH1_HEAD.x + SH1_HEAD.w + 24, y: SH1_HEAD.y - 22};
+const sh1Pack = () => ({x: P.x + 5 - P.dir * 5, y: P.y + P.h - STAND_H + 10});
+const sh1Head = () => ({x: P.x + 5, y: P.y + P.h - STAND_H - 10});
+const ease = u => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); };
+function updateJellyWake(L){
+  const J = L.jelly;
+  if(L.wake === 0){
+    if(P.grnd && Math.abs(P.y + P.h - SH1_HEAD.y) < 1 && P.x > SH1_HEAD.x + 40 && P.x < SH1_HEAD.x + SH1_HEAD.w){
+      L.wake = 1; J.t = 0; JELLY.away = true; P.vx = 0; P.runT = 0; P.dir = 1; SND.sfx('orb'); }
+    return;
+  }
+  J.t++;
+  if(L.wake === 1){                                  // rising off the pack, a loop round his head, out over the drop
+    const pk = sh1Pack(), hd = sh1Head(), t = J.t;
+    if(t < 24){ const u = ease(t / 24); J.x = pk.x + (hd.x - pk.x) * u; J.y = pk.y + (hd.y - pk.y) * u; }
+    else if(t < 80){ const a = (t - 24) / 56 * Math.PI * 2; J.x = hd.x + Math.sin(a) * 18; J.y = hd.y - 2 + Math.sin(a * 2) * 4; }
+    else { const u = ease((t - 80) / 40); J.x = hd.x + (SH1_HOVER.x - hd.x) * u; J.y = hd.y + (SH1_HOVER.y - hd.y) * u; }
+    J.s = Math.min(1, t / 24);
+    if(t >= 120){ L.wake = 2; J.t = 0; showToast('STEP OFF THE EDGE', 240); }
+  } else if(L.wake === 2){                           // waiting; every few seconds, drifting back towards him and out
+    const c = J.t % 300, k = c > 150 && c < 230 ? Math.sin((c - 150) / 80 * Math.PI) : 0, hd = sh1Head();
+    J.x = SH1_HOVER.x + (hd.x - SH1_HOVER.x) * 0.55 * k; J.y = SH1_HOVER.y + (hd.y - SH1_HOVER.y) * 0.55 * k + Math.sin(frame * 0.08) * 2;
+    if(!P.grnd && P.y + P.h > SH1_HEAD.y + 6){ L.wake = 3; J.t = 0; J.fx = J.x; J.fy = J.y; }
+  } else if(L.wake === 3){                           // the swoop: she dives to him and opens over him
+    const pk = sh1Pack(), u = ease(J.t / 10);
+    J.x = J.fx + (pk.x - J.fx) * u; J.y = J.fy + (pk.y - 14 - J.fy) * u;
+    if(P.grnd){ L.wake = 4; JELLY.away = false; L.noChute = false; }   // landed first (stepped off the back): she's simply back
+    else if(J.t >= 10){ L.wake = 4; JELLY.away = false; L.noChute = false;
+      P.chute = true; P.chuteT = 0; P.runT = 0; SND.sfx('chute'); if(JELLY.onOpen) JELLY.onOpen(); }
+  }
+}
+function drawFreeJelly(J){
+  const s = J.s ?? 1, x = Math.round(J.x), y = Math.round(J.y), beat = Math.sin(frame * 0.18);
+  visGlow(x, y + 2, 8 + 7 * s, 0.22 + 0.06 * beat);
+  drawCanopy(x, y - 4, Math.round(7 + 8 * s + beat), Math.round(3 + 4 * s - beat * 0.5), Math.round(2 + 5 * s), null);
+}
+
+// ── the creature, seen three times, nearer each time: a speck on a far sea stack (it lifts off as he wades in),
+// overhead as he reaches the island, and close, on the lagoon rock (above)
+function sh1Speck(li, i, x, foot, cv){
+  const L = LEVEL; if(li !== 1 || i !== 2 || L.speck >= 80) return;
+  if(!cv._apex){ const g = cv.getContext('2d'), d = g.getImageData(0, 0, cv.width, cv.height).data; let best = {x: 0, y: cv.height};
+    for(let yy = 0; yy < cv.height && best.y === cv.height; yy++) for(let xx = 0; xx < cv.width; xx++) if(d[(yy * cv.width + xx) * 4 + 3] > 0){ best = {x: xx, y: yy}; break; }
+    cv._apex = best; }
+  const t = L.speck, ax = x + cv._apex.x + Math.round(t * 0.7), ay = foot - cv.height + cv._apex.y - 1 - Math.round(t * 0.45);
+  ctx.fillStyle = '#ffffff';
+  if(t === 0){ ctx.fillRect(ax, ay - 1, 1, 1); ctx.fillRect(ax - 1, ay, 2, 1); }                    // sitting
+  else { ctx.fillRect(ax, ay, 1, 1); ctx.fillRect(ax - 1, ay - ((t >> 2) & 1), 1, 1); ctx.fillRect(ax + 1, ay - ((t >> 2) & 1), 1, 1); }   // flapping away
+}
+function drawFlyover(L){
+  if(L.flyT <= 0 || L.flyT > 320) return;
+  const t = L.flyT, x = L.flyX - t * 1.6, y = 268 + Math.sin(t * 0.05) * 4 - t * 0.08;
+  drawBirdRows(((t >> 2) & 1) ? BIRD_DOWN : BIRD_UP, x, y, true);
+}
 
 const PLAY_LANDING = {
   start(L){
-    L.shoals = [newShoal(1190, 1540, 8, 2),          // FISH
-                newShoal(2000, 2300, 10, 3)];        // the lagoon: too wide to wade, so glide
+    L.shoals = [newShoal(1360, 1560, 8, 2),          // FISH
+                newShoal(2050, 2400, 10, 3, 40)];    // the lagoon: relentless (back soon after each shove), so wading never gets across
     L.reunited = false;
     L.door = {reach: 0, open: 0}; L.mural = 0; L.ping = 0; L.bird = {flying: 0};
+    L.wake = 0; L.jelly = {x: 0, y: 0, t: 0, s: 0}; JELLY.away = false; L.speck = 0; L.flyT = 0; L.flyX = 0;
     SH1_DOOR.y = 240; SH1_DOOR.h = 60; SH1_WALL.y = 240; SH1_WALL.h = 60; L.exit = false; L.camBase = null;
-    L.noChute = true;                                // she sleeps on his back until he stands on the headland
+    L.noChute = true;                                // she sleeps on his back until she wakes on the headland and catches him
     JELLY.onOpen = () => { if(LEVEL === SH1) L.reunited = true; };
   },
-  drawBackground: (cx, cy) => drawShallowsBackground(cx, cy),
+  drawBackground: (cx, cy) => drawShallowsBackground(cx, cy, sh1Speck),
   hideHUD: () => true,
   hold(){                                            // the mural scene: he stands still while it plays (until the wall is down)
-    return LEVEL.mural > 0 && !LEVEL.exit;
+    return (LEVEL.mural > 0 && !LEVEL.exit) || LEVEL.wake === 1;   // (and while Jelly wakes)
   },
   tick(){
     const L = LEVEL;
+    if(L.wake === 1) updateJellyWake(L);               // the waking plays while he's held
     if(L.mural > 0 && !gameover){
       L.mural++;
       const m = L.mural;
@@ -309,7 +387,10 @@ const PLAY_LANDING = {
     const L = LEVEL;
     for(const S of L.shoals) updateShoal(S);
     updateBird(L.bird);
-    if(L.noChute && P.grnd && P.x >= SH1_HEAD.x && P.x < SH1_HEAD.x + SH1_HEAD.w) L.noChute = false;
+    if(L.wake !== 1) updateJellyWake(L);
+    if(L.speck === 0 && P.x > 520) L.speck = 1; else if(L.speck > 0 && L.speck < 80) L.speck++;
+    if(L.flyT === 0 && P.grnd && P.x > SH1_ISLAND.x0 && P.x < SH1_ISLAND.x1 && P.y + P.h <= SH1_ISLAND.y + 1){ L.flyT = 1; L.flyX = camX + VW + 16; }
+    else if(L.flyT > 0 && L.flyT <= 320) L.flyT++;
     // the door: near it on the ground, she reaches out; then it slides up into the rock
     const D = L.door;
     if(D.reach === 0 && P.grnd && P.x + P.w > SH1_DOOR.x - 30){ D.reach = 0.001; P.vx = 0; }
@@ -323,12 +404,14 @@ const PLAY_LANDING = {
     drawKestrel();
     for(const S of L.shoals) drawShoal(S);
     drawBird(L.bird);
+    drawFlyover(L);
     drawDoor(L);
     drawMural(L.mural);
     drawWall();
   },
   drawWorldFront(){
     const L = LEVEL;
+    if(L.wake >= 1 && L.wake <= 3) drawFreeJelly(L.jelly);
     for(const h of SH1.hides) drawWeed(h);
     if(L.door.reach > 0 && (L.door.reach < 1 || L.door.open < 40)) drawTentacle(SH1_DOOR.x + 6, SH1_DOOR.y + SH1_DOOR.h - 32, L.door.reach);
     if(L.mural > 30 && L.mural < 100) drawTentacle(SH1_MURAL.x + SH1_MURAL.w / 2, SH1_MURAL.y + SH1_MURAL.h / 2, Math.min(1, (L.mural - 30) / 40));

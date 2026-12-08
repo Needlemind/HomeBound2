@@ -500,6 +500,7 @@ bedded like real sea cliff (uneven layers, upright cracks, lit from the upper le
 
 | Date | Change |
 |---|---|
+| 2026-12-08 | The landing's sound: its own song (the Shallows: slow, bright, a little wistful, no drums) in place of HOMEBOUND's race; footsteps by ground (sand, stone, wading); the lagoon's wash, and water lapping at stone that swells and pans near rock in the water; the creature's call (alien intervals, a warble, a ringing overtone), from where it is, and its kind calling far off; a stone grind for the seal and the sinking wall, a rising hum for the alien door; the mural's ingredients glinting like diamonds (each its own pitch, a shower, then falling) with twinkles on the carving; a proper sonar ping. |
 | 2026-12-08 | Landing stones: standing still anywhere on a stone's ledge lights it (the high stone's zone had left out the slab's ends, where you land climbing up from the top step), and Jelly reaches sooner. |
 | 2026-12-08 | The Kestrel on the landing's beach is HOMEBOUND's ship (chrome hull, bubble cockpit, fin), drawn whole, replacing the placeholder. |
 | 2026-12-08 | Landing puzzle fixes: a stone lights when he stops beside it and Jelly reaches out and touches it (the drop-past rule left the high stone unlightable by just standing there). A sea stack in the lagoon (undercut, like the arch) stops the glide from the slabs under the lip, which had reached the arch and skipped the puzzle; only the glide from the top clears it. |

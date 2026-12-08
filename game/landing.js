@@ -133,17 +133,20 @@ function showPos(t){
 function updateBird(B, L){
   const near = Math.abs(P.x + 5 - BIRD_PERCH.x) < 56 && Math.abs(P.y + P.h - BIRD_PERCH.y) < 50;
   if(B.mode === 'sit'){
-    if(L.solved){ B.mode = 'off'; B.t = 0; SND.sfx('step'); }
+    if(L.solved){ B.mode = 'off'; B.t = 0; birdCall(BIRD_PERCH.x, 1.12); }
     else if(VIS.cur && VIS.cur === VIS.spots[0] && VIS.t === 40){ B.mode = 'show'; B.t = 0; }   // once each time he looks
-    else if(near){ B.mode = 'up'; B.t = 0; SND.sfx('step'); }
+    else if(near){ B.mode = 'up'; B.t = 0; birdCall(BIRD_PERCH.x, 1.25, 0.8); }
   } else if(B.mode === 'up'){                         // startled: it hangs above the rock until he's gone
     B.t++; const far = Math.abs(P.x + 5 - BIRD_PERCH.x) > 90 || P.y + P.h > SH1_BED - 2 && Math.abs(P.x + 5 - BIRD_PERCH.x) > 40;
     if(L.solved){ B.mode = 'off'; B.t = 30; }
     else if(far && B.t > 60){ B.mode = 'sit'; }
   } else if(B.mode === 'show'){
     B.t++;
-    SHOW_LIGHT.forEach((f, i) => { if(B.t === f){ L.showLit = i + 1; litBurst(i); SND.sfx('orb', 1 + i * 0.26); } });
-    if(B.t === SHOW_OPEN[0]) SND.sfx('rumble');
+    if(B.t === SHOW_PATH[1][0]) birdCall(BIRD_PERCH.x, 1);
+    SHOW_LIGHT.forEach((f, i) => { if(B.t === f){ L.showLit = i + 1; litBurst(i); const x = SH1_STONES[i].x;
+      SND.sfx('chime', 1 + i * 0.26, sh1Pan(x), 0.7); birdCall(x, 1 + i * 0.12, 0.8); } });
+    if(B.t === SHOW_OPEN[0]) SND.sfx('grind', 1.25, sh1Pan(SH1_LIP.x), 0.6);
+    if(B.t === SHOW_CLOSE[0]) SND.sfx('grind', 1.35, sh1Pan(SH1_LIP.x), 0.5);
     if(B.t >= SHOW_FADE[1]) L.showLit = 0;
     if(B.t >= SHOW_END){ B.mode = 'sit'; B.t = 0; }
   } else if(B.mode === 'off' && B.t < 400) B.t++;
@@ -198,8 +201,8 @@ function updateStones(L){
   if(i < 0 || i !== R.i || L.lit > i && R.t === 0){ R.i = i >= 0 && L.lit <= i ? i : -1; R.t = 0; return; }
   R.t++;
   if(R.t !== REACH_WAIT + REACH_GROW || L.solved) return;   // her tentacle touches it
-  if(i === L.lit){ L.lit++; litBurst(i); SND.sfx('orb', 1 + i * 0.26); GUIDE.still = 0;
-    if(L.lit === 3){ L.solved = true; SND.sfx('rumble'); L.shake = 40; } }
+  if(i === L.lit){ L.lit++; litBurst(i); SND.sfx('chime', 1 + i * 0.26); GUIDE.still = 0;
+    if(L.lit === 3){ L.solved = true; SND.sfx('grind', 1.15); L.shake = 40; } }
   else { L.outs = [...Array(L.lit).keys(), i]; L.lit = 0; L.fade = 40; SND.sfx('drop', 0.6); if(VIS.spots[0]) VIS.spots[0].seen = false; }
 }
 function drawReach(L){                               // her tentacle, out to the stone and back
@@ -449,12 +452,59 @@ function drawFlyover(L){
   drawBirdRows(((t >> 2) & 1) ? BIRD_DOWN : BIRD_UP, x, y, true);
 }
 
+// ── how it sounds (the sounds themselves: game/audio.js) ──
+// where something is, as a pan (-1 left of the view, 1 right) and how loud (fading away off screen)
+const sh1Pan = x => Math.max(-1, Math.min(1, ((x - camX) / VW) * 2 - 1));
+const sh1Near = x => { const d = Math.max(0, camX - x, x - (camX + VW)); return Math.max(0, 1 - d / 160); };
+function birdCall(x, rate, v = 1){ const k = sh1Near(x); if(k > 0) SND.sfx(Math.random() < 0.6 ? 'call' : 'call2', rate || 0.92 + Math.random() * 0.16, sh1Pan(x), v * k); }
+// footsteps by what's underfoot: sand (the dunes, the sea floor's sandbars), stone, or a slosh in the water
+function sh1Steps(L){
+  if(!P.grnd || Math.abs(P.vx) < 0.3 || LEVEL.mural > 0 && !LEVEL.exit){ L.stepD = 6; return; }
+  const wet = P.y + P.h > SH1_WATER + 2;
+  L.stepD += Math.abs(P.vx); if(L.stepD < (wet ? 16 : P.crouch ? 13 : 10)) return; L.stepD = 0;
+  if(wet){ SND.sfx('wade', 0, sh1Pan(P.x + 5) * 0.4); return; }
+  const g = SH1.colliders.find(c => Math.abs(c.y - (P.y + P.h)) < 1.5 && P.x + P.w > c.x && P.x < c.x + c.w);
+  const soft = g && (g.mat === 'dune' || g.mat === 'sand');
+  SND.sfx(soft ? 'sand' : 'stone', 0, sh1Pan(P.x + 5) * 0.4, P.crouch ? 0.6 : 1);
+}
+// water lapping at stone: louder the nearer he is to rock standing in the water, from its side
+const SH1_LAPS = [810, 950, 2180, 2236, 2300, 2324, 2444, 2504, 2560];
+function sh1Lap(){
+  if(frame % 10) return; let v = 0, pan = 0; const x = P.x + 5;
+  for(const ex of SH1_LAPS){ const k = Math.max(0, 1 - Math.abs(ex - x) / 200) ** 2; if(k > v){ v = k; pan = (ex - x) / 160; } }
+  SND.lap(v, pan);
+}
+// the mural: each ingredient glints as it flashes, in its own pitch; a shower while all are lit; slower, falling
+// glints as they drain. Each glint shows as a twinkle on the carving
+const MURAL_PITCH = [1, 1.122, 1.26, 1.498, 1.682];
+const MURAL_SPOTS = [[-26, -12], [0, -16], [26, -12], [-26, 12], [0, 18], [26, 12]];
+function muralGlint(L, i, rate, v){
+  const [dx, dy] = MURAL_SPOTS[i], M = SH1_MURAL;
+  L.sparks.push({x: Math.round(M.x + M.w / 2 + dx + (Math.random() - 0.5) * 6), y: Math.round(M.y + M.h / 2 + dy + (Math.random() - 0.5) * 6), t: 0});
+  SND.sfx('glint', rate, sh1Pan(M.x + M.w / 2 + dx) * 0.6, v);
+}
+function muralSounds(L, m){
+  if(m === 2) SND.sfx('chime', 0.75, 0, 0.8);                              // she lights
+  for(let i = 0; i < 5; i++){ const st = 70 + i * 14;
+    if(m === st) muralGlint(L, i, MURAL_PITCH[i], 1);
+    else if(m > st && m < st + 28 && (m - st) % 8 === 0) muralGlint(L, i, MURAL_PITCH[i] * 2, 0.35); }
+  if(m > 140 && m < 170 && m % 3 === 0 && Math.random() < 0.6){ const i = Math.floor(Math.random() * 5);     // all lit: a shower
+    muralGlint(L, i, MURAL_PITCH[i] * (Math.random() < 0.5 ? 1 : 2), 0.5); }
+  if(m >= 170 && m < 210 && (m - 170) % 8 === 0){ const k = (m - 170) / 8; muralGlint(L, 4 - k, MURAL_PITCH[4 - k] * 0.5, 0.5 - k * 0.08); }   // draining, falling
+}
+function drawSparks(L){                              // diamond twinkles: a four-pointed star, shrinking away
+  L.sparks = L.sparks.filter(q => q.t++ < 16);
+  for(const q of L.sparks){ const r = q.t < 4 ? 2 : q.t < 10 ? 1 : 0, c = q.t < 6 ? '#ffffff' : '#c8f4ff';
+    plot(q.x, q.y, c); for(let k = 1; k <= r; k++){ plot(q.x - k, q.y, c); plot(q.x + k, q.y, c); plot(q.x, q.y - k, c); plot(q.x, q.y + k, c); } }
+}
+
 const PLAY_LANDING = {
   start(L){
     L.shoals = [newShoal(1360, 1560, 8, 2),          // FISH
                 newShoal(2050, 2400, 10, 3, 40)];    // the lagoon: relentless (back soon after each shove), so wading never gets across
     L.reunited = false;
     L.door = {reach: 0, open: 0}; L.mural = 0; L.ping = 0; L.bird = {mode: 'sit', t: 0};
+    L.stepD = 6; L.sparks = []; L.callT = 240;
     L.lit = 0; L.showLit = 0; L.fade = 0; L.outs = []; L.reach = {i: -1, t: 0}; L.solved = false; L.seal = 0; L.top = false; L.shake = 0;
     SH1_SEAL.x = SH1_LIP.x - 20; SH1_SEAL.w = 20;
     L.wake = 0; L.jelly = {x: 0, y: 0, t: 0, s: 0}; JELLY.away = false; L.speck = 0; L.flyT = 0; L.flyX = 0;
@@ -479,15 +529,17 @@ const PLAY_LANDING = {
     if(L.mural > 0 && !gameover){
       L.mural++;
       const m = L.mural;
-      if(m === 2){ P.vx = 0; SND.sfx('orb'); }
-      if(m === 225){ L.ping = 1; SND.sfx('chute'); }
+      if(m === 2) P.vx = 0;
+      muralSounds(L, m);
+      if(m === 225){ L.ping = 1; SND.sfx('ping'); }
+      if(m === SH1_SINK[0]) SND.sfx('grind', 0.7);
       if(L.ping > 0) L.ping++;
       // the back wall: a rumble, then it sinks into the floor, shaking, throwing up grit
       if(m >= SH1_SHAKE[0] && m < SH1_SHAKE[1]){
         if(L.camBase === null) L.camBase = [camX, camY];
         const a = m < SH1_SINK[0] ? 0.6 : 1.4;
         camX = L.camBase[0] + Math.round((Math.random() - 0.5) * 2 * a); camY = L.camBase[1] + Math.round((Math.random() - 0.5) * 2 * a);
-        if(m % 9 === 0) SND.sfx('land');
+        if(m % 18 === 0) SND.sfx('land', 0.7);
       } else if(m === SH1_SHAKE[1]){ camX = L.camBase[0]; camY = L.camBase[1]; }
       if(m >= SH1_SINK[0] && SH1_WALL.h > 0){
         const sunk = Math.min(60, (m - SH1_SINK[0]) * 60 / (SH1_SINK[1] - SH1_SINK[0]));
@@ -507,15 +559,17 @@ const PLAY_LANDING = {
     updateStones(L);
     updateSeal(L);
     if(!L.top && P.grnd && P.y + P.h <= SH1_CRAG.y + 1) L.top = true;
-    if(L.shake > 0){ L.shake--; camX += Math.round((Math.random() - 0.5) * 2); camY += Math.round((Math.random() - 0.5) * 2); if(L.shake % 9 === 0) SND.sfx('land'); }
+    if(L.shake > 0){ L.shake--; camX += Math.round((Math.random() - 0.5) * 2); camY += Math.round((Math.random() - 0.5) * 2); }
+    sh1Steps(L); sh1Lap();
+    if(L.bird.mode === 'sit' && --L.callT <= 0){ L.callT = 360 + Math.random() * 420; birdCall(BIRD_PERCH.x, 0, 0.8); }   // now and then, from its rock
     if(L.wake !== 1) updateJellyWake(L);
-    if(L.speck === 0 && P.x > 520) L.speck = 1; else if(L.speck > 0 && L.speck < 80) L.speck++;
-    if(L.flyT === 0 && P.grnd && P.x > SH1_ISLAND.x0 && P.x < SH1_ISLAND.x1 && P.y + P.h <= SH1_ISLAND.y + 1){ L.flyT = 1; L.flyX = camX + VW + 16; }
+    if(L.speck === 0 && P.x > 520){ L.speck = 1; SND.sfx('call2', 1.1, 0.6, 0.25); }   // far off, as it lifts else if(L.speck > 0 && L.speck < 80) L.speck++;
+    if(L.flyT === 0 && P.grnd && P.x > SH1_ISLAND.x0 && P.x < SH1_ISLAND.x1 && P.y + P.h <= SH1_ISLAND.y + 1){ L.flyT = 1; L.flyX = camX + VW + 16; SND.sfx('call', 1, 0.7, 0.7); }
     else if(L.flyT > 0 && L.flyT <= 320) L.flyT++;
     // the door: near it on the ground, she reaches out; then it slides up into the rock
     const D = L.door;
     if(D.reach === 0 && P.grnd && P.x + P.w > SH1_DOOR.x - 30){ D.reach = 0.001; P.vx = 0; }
-    if(D.reach > 0 && D.reach < 1){ D.reach = Math.min(1, D.reach + 0.025); if(D.reach >= 1) SND.sfx('orb'); }
+    if(D.reach > 0 && D.reach < 1){ D.reach = Math.min(1, D.reach + 0.025); if(D.reach >= 1) SND.sfx('hum'); }
     if(D.reach >= 1 && SH1_DOOR.h > 0){ D.open++; if(D.open > 20){ SH1_DOOR.h = Math.max(0, SH1_DOOR.h - 1.5); } }
     // the mural: inside the chamber, walk up to it
     if(L.mural === 0 && SH1_DOOR.h <= 0 && P.x > SH1_MURAL.x - 6){ L.mural = 1; }
@@ -528,6 +582,7 @@ const PLAY_LANDING = {
     drawSeal(L);
     drawBird(L.bird);
     drawFlyover(L);
+    drawSparks(L);
     drawDoor(L);
     drawMural(L.mural);
     drawWall();

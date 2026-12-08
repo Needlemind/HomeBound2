@@ -1,4 +1,5 @@
-// MOD-style audio (taken whole from HOMEBOUND v1.0.6: its songs are placeholders until the sequel has its own):
+// MOD-style audio (taken whole from HOMEBOUND v1.0.6; HOMEBOUND 2's own begin with the Shallows: its song, sand, stone
+// and wading steps, the lagoon's wash, water lapping at stone (SND.lap), the creature's call, doors, glints, the sonar):
 // 8-bit samples synthesised at 22kHz, sequenced on 4 panned
 // channels like the Amiga's Paula chip, plus SFX and night-jungle ambience.
 const SND = (() => {
@@ -220,6 +221,65 @@ const SND = (() => {
     B.heart = buf(0.35, (d, n) => {   // a muffled heartbeat thump
       let ph = 0; for (let i = 0; i < n; i++) { const t = i / SR; ph += (62 - 30 * Math.min(1, t * 8)) / SR;
         d[i] = Math.sin(2 * Math.PI * ph) * Math.exp(-t * 13) * Math.min(1, t / 0.005) + noise() * Math.exp(-t * 90) * 0.04; }
+    });
+    // ── HOMEBOUND 2: the Shallows ──
+    B.sand = buf(0.12, (d, n) => {   // a footstep in dry sand: a scatter of tiny grains crunching, over a soft body
+      for (let k = 0; k < 18; k++) { const at = Math.floor(Math.random() * 0.075 * SR), len = Math.floor(SR * 0.004), a = (0.3 + Math.random() * 0.7) * Math.exp(-at / SR * 18);
+        for (let j = 0; j < len && at + j < n; j++) d[at + j] += noise() * a * Math.exp(-j / (len / 4)); }
+      let y = 0; for (let i = 0; i < n; i++) { const t = i / SR; y += 0.06 * (noise() - y); d[i] += y * 2.2 * Math.exp(-t * 45); }
+    });
+    B.stone = buf(0.1, (d, n) => {   // a footstep on rock: a dry tap
+      for (let i = 0; i < n; i++) { const t = i / SR; d[i] = Math.sin(2 * Math.PI * 190 * t) * Math.exp(-t * 70) * 0.6 + noise() * Math.exp(-t * 220); } lp(d, 0.35);
+    });
+    B.wade = buf(0.5, (d, n) => {    // a step through waist-deep water: a slosh and a few bubbles
+      for (let i = 0; i < n; i++) { const t = i / SR; d[i] = noise() * Math.sin(Math.PI * Math.min(1, t / 0.38)) * (t < 0.38 ? 1 : 0); } lp(d, 0.05); lp(d, 0.12);
+      for (let k = 0; k < 3; k++) { const at = 0.08 + Math.random() * 0.25; let ph = 0;
+        for (let i = Math.floor(at * SR); i < n && i < (at + 0.05) * SR; i++) { const u = i / SR - at; ph += (320 + 900 * u / 0.05) / SR; d[i] += Math.sin(2 * Math.PI * ph) * 0.25 * Math.exp(-u * 60); } }
+    });
+    B.sea = buf(8, (d, n) => {       // the lagoon: a gentle wash, rising and falling (loops)
+      let y = 0, y2 = 0; for (let i = 0; i < n; i++) { const t = i / SR, u = t / 8 * 2 * Math.PI;
+        y += 0.03 * (noise() - y); y2 += 0.004 * (noise() - y2);
+        d[i] = (y * 0.8 + y2 * 3) * (0.55 + 0.3 * Math.sin(u * 2) + 0.15 * Math.sin(u * 3 + 1)); }
+    });
+    B.lap = buf(6, (d, n) => {       // water lapping at stone: clops and slaps, a gurgle running back (loops)
+      let at = 0.1; while (at < 5.9) { const f = 130 + Math.random() * 110, a = 0.5 + Math.random() * 0.5, st = Math.floor(at * SR);
+        let y = 0; for (let j = 0; j < SR * 0.6; j++) { const i = (st + j) % n, u = j / SR; y += 0.09 * (noise() - y);
+          d[i] += a * (Math.sin(2 * Math.PI * f * u * (1 - u * 0.6)) * Math.exp(-u * 32) * 0.8 + noise() * Math.exp(-u * 40) * 0.35 + y * Math.exp(-u * 6) * 0.9); }
+        at += 0.45 + Math.random() * 0.9; }
+      lp(d, 0.3);
+    });
+    const callOf = (d, n, f0, notes, slide) => {   // the creature: notes [start, length, ratio], gliding between them, warbling
+      let ph = 0, ph2 = 0, f = f0 * notes[0][2];
+      for (let i = 0; i < n; i++) { const t = i / SR; let k = 0; while (k < notes.length - 1 && t >= notes[k + 1][0]) k++;
+        const [s0, len, r] = notes[k], u = t - s0, last = k === notes.length - 1;
+        const target = f0 * r * (last ? 1 + Math.max(0, u) * slide : 1); f += (target - f) * 0.005;
+        const e = u < 0 ? 0 : u < len ? Math.min(1, u / 0.015) * (1 - 0.35 * u / len) : Math.max(0, 0.65 * (1 - (u - len) / 0.06));
+        const vib = 1 + 0.012 * Math.sin(2 * Math.PI * 7 * t), warb = 0.72 + 0.28 * Math.sin(2 * Math.PI * 23 * t);
+        ph += f * vib / SR; ph2 += f * 1.75 * vib / SR;      // and a ringing voice a 7/4 above: not quite any scale of ours
+        d[i] = (Math.sin(2 * Math.PI * ph) + 0.22 * Math.sin(4 * Math.PI * ph) + 0.2 * Math.sin(2 * Math.PI * ph2)) * e * warb; }
+    };
+    B.call = buf(1.4, (d, n) => callOf(d, n, 990, [[0, 0.18, 1], [0.22, 0.16, 11 / 8], [0.42, 0.14, 7 / 6], [0.6, 0.5, 13 / 8]], 0.35));
+    B.call2 = buf(1.0, (d, n) => callOf(d, n, 820, [[0, 0.16, 1], [0.24, 0.42, 3 / 2]], 0.7));
+    B.grind = buf(2.6, (d, n) => {   // stone sliding on stone, then settling with a clunk
+      let y = 0; for (let i = 0; i < n; i++) { const t = i / SR, env = Math.min(1, t / 0.2) * (t < 2.1 ? 1 : Math.max(0, (2.4 - t) / 0.3));
+        y += 0.09 * (noise() - y); const st = 0.55 + 0.45 * Math.sin(2 * Math.PI * 13 * t + 3 * Math.sin(2 * Math.PI * 1.7 * t));
+        d[i] = (y * 2.4 * st + Math.sin(2 * Math.PI * 47 * t) * 0.3) * env;
+        if (t > 2.3) { const u = t - 2.3; d[i] += (Math.sin(2 * Math.PI * 68 * u) * 0.9 + noise() * 0.4) * Math.exp(-u * 18); } }
+    });
+    B.hum = buf(1.9, (d, n) => {     // the alien door: a hum rising through it, air, and a bell as it opens
+      let y = 0, p1 = 0, p2 = 0, p3 = 0; for (let i = 0; i < n; i++) { const t = i / SR, f = 170 + 250 * Math.min(1, t / 1.2), env = Math.min(1, t / 0.3) * (t > 1.5 ? Math.max(0, (1.9 - t) / 0.4) : 1);
+        p1 += f / SR; p2 += f * 1.006 / SR; p3 += f * 2.003 / SR; y += 0.05 * (noise() - y);
+        d[i] = (Math.sin(2 * Math.PI * p1) + Math.sin(2 * Math.PI * p2) + 0.35 * Math.sin(2 * Math.PI * p3) + y * 1.5) * env * 0.5;
+        if (t > 1.2) { const u = t - 1.2; d[i] += (Math.sin(2 * Math.PI * 1320 * u) + 0.3 * Math.sin(2 * Math.PI * 1320 * 2.76 * u)) * Math.exp(-u * 5) * 0.5; } }
+    });
+    B.glint = buf(0.8, (d, n) => {   // a diamond catching the light: a tiny, very high bell
+      for (let i = 0; i < n; i++) { const t = i / SR, f = 2637;
+        d[i] = (Math.sin(2 * Math.PI * f * t) + 0.5 * Math.sin(2 * Math.PI * f * 2.76 * t) + 0.22 * Math.sin(2 * Math.PI * f * 5.4 * t) * Math.exp(-t * 20)) * Math.min(1, t / 0.002) * Math.exp(-t * 6.5); }
+    });
+    B.chime = buf(2.2, (d, n) => bell(d, [[660, 0], [990, 0.07]]));   // a stone lighting
+    B.ping = buf(2.2, (d, n) => {    // the sonar
+      for (let i = 0; i < n; i++) { const t = i / SR, f = 1250 * (1 - 0.03 * t);
+        d[i] = (Math.sin(2 * Math.PI * f * t) + 0.2 * Math.sin(2 * Math.PI * f * 2.01 * t) * Math.exp(-t * 4)) * Math.min(1, t / 0.004) * Math.exp(-t * 2); }
     });
     B.crickets = buf(4, (d, n) => {
       for (let i = 0; i < n; i++) {
@@ -741,18 +801,62 @@ const SND = (() => {
   };
   function grabMood(st) { GMS.st = st; }
 
-  const SONGS = { jungle: JUNGLE, city: CITY, palace: PALACE, deep: DEEP, shore: SHORE_SONG, mountain: MOUNTAIN_SONG, belly: BELLY, chase: CHASE_SONG, foot: FOOT_SONG, queen: QUEEN_SONG, finale: FINALE_SONG,
+  // ── HOMEBOUND 2, the Shallows: slow, bright and a little wistful ──
+  // D major leaning lydian (the E over D shimmer), no drums. Soft pads, a sparse harp, glassy drops like light
+  // on water, and a flute tune with a tracker-style echo. The bridge climbs on glass. Room for the sea underneath.
+  const SHC = {
+    Dmaj7: { pad: [62, 66, 69, 73], arp: [62, 66, 69, 73, 76, 78], bass: 38 },
+    'E/D': { pad: [64, 68, 71],     arp: [62, 64, 68, 71, 74, 76], bass: 38 },
+    Bm7:   { pad: [59, 62, 66, 69], arp: [59, 62, 66, 69, 71, 74], bass: 35 },
+    Gmaj7: { pad: [55, 59, 62, 66], arp: [55, 59, 62, 66, 67, 71], bass: 31 },
+    A:     { pad: [57, 61, 64, 69], arp: [57, 61, 64, 69, 71, 73], bass: 33 },
+    'F#m7':{ pad: [57, 61, 64, 66], arp: [54, 57, 61, 64, 66, 69], bass: 30 },
+  };
+  const SHM_A = [[[73,6],[71,2],[69,8]], [[68,4],[69,4],[71,8]], [[74,6],[73,2],[69,8]], [[66,12],[0,4]]];
+  const SHM_B = [[[71,4],[74,4],[78,8]], [[76,6],[73,2],[69,8]], [[73,4],[76,4],[78,6],[76,2]], [[74,12],[0,4]]];
+  const SH_ARP = [0, 2, 4, 5, 3, 1, 2, 4];
+  const SHALLOWS_SONG = {
+    bpm: 70,
+    sec: {
+      intro: { ch: ['Dmaj7','E/D','Dmaj7','E/D'] },
+      A:     { ch: ['Dmaj7','E/D','Bm7','Gmaj7'], lead: SHM_A, harp: true },
+      B:     { ch: ['Gmaj7','A','F#m7','Bm7'],    lead: SHM_B, harp: true, keys: true },
+      C:     { ch: ['Gmaj7','E/D','Gmaj7','A'],   glass: true, harp: true },
+    },
+    order: ['intro','A','B','A','C','B'],
+    row(t, S, bar, row) {
+      const c = SHC[S.ch[bar]];
+      if (row === 0) { c.pad.forEach((m, i) => play(B.pad, r60(m), t + i * 0.02, 0.07, -0.4 + i * 0.27, 16 * ROW, musicBus));
+        play(B.sub, r36(c.bass + 12), t, 0.17, 0, 9 * ROW, musicBus); }
+      if (row === 10) play(B.sub, r36(c.bass + 12), t, 0.1, 0, 5 * ROW, musicBus);
+      if (S.harp && row % 2 === 0) play(B.harp, r60(c.arp[SH_ARP[row / 2]]), t, row % 8 === 0 ? 0.09 : 0.06, -0.5, 0, musicBus);
+      if (!S.harp && row % 4 === 2) play(B.harp, r60(c.arp[(row / 2 + bar) % c.arp.length] + 12), t, 0.035, -0.5 + bar * 0.3, 0, musicBus);
+      if ((row === 3 && bar % 2 === 0) || (row === 11 && bar % 2 === 1))                        // a drop of light
+        play(B.glass, r60(c.arp[(bar * 3 + row) % c.arp.length] + 12), t, 0.035, 0.6 - bar * 0.3, 3 * ROW, musicBus);
+      if (S.glass && row % 2 === 0) { const k = bar * 8 + row / 2; play(B.glass, r60(c.arp[k % c.arp.length] + (k >= 16 ? 12 : 0)), t, 0.045, -0.6 + (k % 8) / 6, 2 * ROW, musicBus); }
+      if (S.keys && (row === 4 || row === 12)) c.pad.forEach((m, i) => play(B.epiano, r60(m), t + i * 0.01, 0.025, -0.2 + i * 0.15, 3 * ROW, musicBus));
+      if (S.lead) { let at = 0; for (const [m, len] of S.lead[bar]) { if (at === row && m) {
+        play(B.lead, r60(m), t, 0.14, 0.25, len * ROW * 0.9, musicBus);
+        play(B.lead, r60(m), t + 3 * ROW, 0.04, -0.45, len * ROW * 0.7, musicBus); }      // its echo, across the water
+        at += len; } }
+    },
+  };
+  const SONGS = { shallows: SHALLOWS_SONG, jungle: JUNGLE, city: CITY, palace: PALACE, deep: DEEP, shore: SHORE_SONG, mountain: MOUNTAIN_SONG, belly: BELLY, chase: CHASE_SONG, foot: FOOT_SONG, queen: QUEEN_SONG, finale: FINALE_SONG,
     intro: INTRO_SONG, heart: HEART_SONG, grab: GRAB_SONG };
   let song = JUNGLE, want = 'jungle', sec = 0, bar = 0, row = 0, next = 0;
   function scheduleRow(t) { song.row(t, song.sec[song.order[sec]], bar, row); }
   function advance() {
     if (++row === (song.rows || 16)) { row = 0; if (++bar === 4) { bar = 0; sec = (sec + 1) % song.order.length; } }
   }
-  let ambGains = {};
+  let ambGains = {}, lapG = null, lapP = null;
+  // water lapping at stone: the level says how near he is to it (0-1) and which side
+  function lap(v, pan) { if (!ac || !lapG) return; lapG.gain.setTargetAtTime(want === 'shallows' ? v * 0.2 : 0, ac.currentTime, 0.35);
+    if (lapP.pan) lapP.pan.setTargetAtTime(Math.max(-1, Math.min(1, pan)), ac.currentTime, 0.35); }
   function applySong() {   // swap tune and ambience; the new song starts from its intro
     song = SONGS[want]; ROW = 60 / song.bpm / 4; sec = 0; bar = 0; row = 0;
     if (ac) { next = ac.currentTime + 0.15;
-      for (const k in ambGains) ambGains[k].gain.setTargetAtTime(k === want ? ambGains[k].level : 0, ac.currentTime, 0.6); }
+      for (const k in ambGains) ambGains[k].gain.setTargetAtTime(k === want ? ambGains[k].level : 0, ac.currentTime, 0.6);
+      if (lapG && want !== 'shallows') lapG.gain.setTargetAtTime(0, ac.currentTime, 0.6); }
   }
   function setSong(name) { if (!SONGS[name] || (name === want && song === SONGS[name])) return; want = name; if (ac) applySong(); }
   let nextCall = 0;
@@ -782,6 +886,13 @@ const SND = (() => {
       lpf.type = 'lowpass'; lpf.frequency.value = 180; p.pan.value = Math.random() * 1.4 - 0.7;
       g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.035, t + 0.8); g.gain.linearRampToValueAtTime(0, t + 2.6);
       o.connect(lpf); lpf.connect(g); g.connect(p); p.connect(ambBus); p.connect(revSend); o.start(t); o.stop(t + 2.8);
+    }
+    if (now > nextCall && want === 'shallows') { // the creature's kind, calling far off across the water
+      nextCall = now + 12 + Math.random() * 14;
+      const s2 = ac.createBufferSource(), g = ac.createGain(), p = panner();
+      s2.buffer = Math.random() < 0.5 ? B.call : B.call2; s2.playbackRate.value = 0.8 + Math.random() * 0.35; g.gain.value = 0.03 + Math.random() * 0.02;
+      if (p.pan) p.pan.value = Math.random() * 1.6 - 0.8;
+      s2.connect(g); g.connect(p); p.connect(ambBus); p.connect(revSend); s2.start(now + 0.1);
     }
     if (now > nextCall) { // distant alien call
       nextCall = now + 7 + Math.random() * 9;
@@ -843,16 +954,20 @@ const SND = (() => {
     loop(B.deepamb, 0.1, 'deep');
     loop(B.waves, 0.09, 'shore');
     loop(B.wind, 0.12, 'mountain');
+    loop(B.sea, 0.05, 'shallows');
+    { const s2 = ac.createBufferSource(); s2.buffer = B.lap; s2.loop = true; lapG = ac.createGain(); lapG.gain.value = 0; lapP = panner();
+      s2.connect(lapG); lapG.connect(lapP); lapP.connect(ambBus); s2.start(); }
     applySong();
     next = ac.currentTime + 0.1; nextCall = ac.currentTime + 4;
     setInterval(tick, 25);
   }
 
-  const VOL = { jump: 0.25, land: 0.35, step: 0.12, drop: 0.25, orb: 0.22, scrap: 0.2, splash: 0.35, win: 0.35, chute: 0.3, pinch: 0.3, stomp: 0.35, alarm: 0.22, crash: 0.4, lever: 0.35, rumble: 0.6, swim: 0.18, flick: 0.3, o2: 0.22, heart: 0.55 };
-  function sfx(name, r) {
-    if (!ac || ac.state !== 'running') return;
-    const rate = r ? r : name === 'step' ? 0.85 + Math.random() * 0.3 : name === 'scrap' ? 0.9 + Math.random() * 0.2 : name === 'orb' ? 0.97 + Math.random() * 0.06 : 1;
-    play(B[name], rate, ac.currentTime, VOL[name], 0, 0, sfxBus);
+  const VOL = { sand: 0.2, stone: 0.08, wade: 0.13, call: 0.15, call2: 0.15, grind: 0.3, hum: 0.28, glint: 0.06, chime: 0.2, ping: 0.26, jump: 0.25, land: 0.35, step: 0.12, drop: 0.25, orb: 0.22, scrap: 0.2, splash: 0.35, win: 0.35, chute: 0.3, pinch: 0.3, stomp: 0.35, alarm: 0.22, crash: 0.4, lever: 0.35, rumble: 0.6, swim: 0.18, flick: 0.3, o2: 0.22, heart: 0.55 };
+  const VARY = { step: 0.3, sand: 0.35, stone: 0.3, wade: 0.25, scrap: 0.2, orb: 0.06, glint: 0 };
+  function sfx(name, r, pan = 0, v = 1) {   // pan -1 left to 1 right; v scales its usual volume
+    if (!ac || ac.state !== 'running' || !B[name]) return;
+    const rate = r ? r : VARY[name] ? 1 - VARY[name] / 2 + Math.random() * VARY[name] : 1;
+    play(B[name], rate, ac.currentTime, VOL[name] * v, Math.max(-1, Math.min(1, pan)), 0, sfxBus);
   }
   // rain: a loop of soft noise through a lowpass. Muffled when he's indoors and the rain is on the other side of a wall.
   let rainSrc = null, rainLP = null, rainG = null;
@@ -877,5 +992,5 @@ const SND = (() => {
     return musicOn;
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden && ac && ac.state !== 'running') ac.resume().catch(() => {}); });
-  return { start, sfx, toggleMusic, duck, rain, setSong, mountainAir, chaseMood, queenMood, finaleMood, introMood, heartMood, footMood, grabMood, get running() { return !!ac && ac.state === 'running'; } };
+  return { start, sfx, lap, toggleMusic, duck, rain, setSong, mountainAir, chaseMood, queenMood, finaleMood, introMood, heartMood, footMood, grabMood, get running() { return !!ac && ac.state === 'running'; } };
 })();

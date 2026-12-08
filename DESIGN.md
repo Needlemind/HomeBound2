@@ -68,7 +68,7 @@ If the answer to the third is "nothing", it needs rethinking.
 
 ### The spaceman
 - **Decided:** the hero of HOMEBOUND, unchanged in look and movement.
-- **Open:** his name. Candidates so far: Jack Spaceman, Lance Spaceman.
+- **Decided (working name):** Jack. **Open:** whether it's final, and any surname (candidates so far: Jack Spaceman, Lance Spaceman).
 - **Decided:** he has no powers of his own. Everything beyond walking, jumping and wading comes from Jelly.
 
 ### Jelly
@@ -111,13 +111,15 @@ ingredients together heal Jelly; he needs every one to finish the game.
 
 ### Ingredients
 - **Decided:** one per area. Six in total: Shallows, Reef, Deep Run, Wreck, Lost City, and the final level.
-- **Open:** what the ingredients are, and whether they appear in the world as something recognisable.
+- **Decided:** every ingredient is a natural element of this world. The Shallows' is a flower (section 8).
+- **Open:** the other five.
 
 ### Tiers: what's open when
 
 | When | Open to play | Locked | Shown as unknown |
 |---|---|---|---|
-| Start | Shallows, Reef | Deep Run, Wreck, Lost City | Final area |
+| Start | The Shallows' first level (the landing) only | Everything else | Final area |
+| The landing complete | The rest of the Shallows, the Reef: the player chooses | Deep Run, Wreck, Lost City | Final area |
 | Both Tier 1 ingredients found | Deep Run, Wreck, Lost City; Shallows and Reef (marked completed) | — | Final area |
 | All three Tier 2 ingredients found | The final area; every finished area (marked completed) | — | — |
 | Inside the final level | Nothing else: he is sealed in | Everything | — |
@@ -234,16 +236,61 @@ from outside its row, closed until after the ending (section 10).
 
 ### The Shallows (Tier 1)
 - **Power:** chute. **Requires:** chute only.
-- **Role:** the tutorial, and the reunion with Jelly. The player relearns the chute they knew from
-  HOMEBOUND; anyone new learns it here.
-- **Open:** theme and setting beyond the name; the ingredient.
+- **Role:** the tutorial, and the reunion with Jelly. The shortest area: fun, not overly challenging.
+- **Setting (Decided):** the nearest water to where the Kestrel sets down. A dusty-yellow sandy beach;
+  water that only reaches Jack's waist; a run of stone pillars rising out of it. A bright day with fluffy,
+  friendly clouds. Lots of depth and parallax. The brightest, most colourful place in the game, as Jelly
+  is at her most colourful here.
+- **Proposed:** each area after the Shallows is a little darker or colder, so the world fades along with
+  her.
+
+**Levels (Decided): four.**
+1. **The landing** (the tutorial, mandatory). Jack steps from the Kestrel onto the beach and into the
+   water. Brief. Teaches walking, jumping, wading, crawling and hiding. Does not end with an ingredient:
+   it ends by setting up the need for them. After it, the sonar map opens, and the player chooses the
+   rest of the Shallows or the Reef.
+2. **–4. Three Shallows levels,** escalating to the ingredient, found at the very, very end.
+
+**What's in it**
+- **Decided: the pillars and the water.** He can jump up to the first pillar and along the rest, or
+  wade through the water, which is slower and full of fish. The high route is safe, the low route is
+  not: the player learns to read a level without being told.
+- **Decided: the chute.** The pillars grow taller and further apart as the area goes on. Early gaps can
+  be jumped; later ones can only be crossed by gliding from a tall pillar to a far one, over the fish.
+  The chute is learned as freedom.
+- **Decided: the reunion.** The first big drop is the moment Jelly unfurls from his back for the first time
+  in this game: hello again, in the language of play.
+- **Decided: the shoal.** Small shoals of bright, friendly-looking fish buzz around him and get in the way.
+  They do no harm: they only push him back.
+- **Proposed: why hide from harmless fish.** A shoal that finds him shoves him back, off a pillar into
+  the water or back along the route, so the cost is lost progress, never health. Crouched in weed or
+  behind a rock, they pass him by. That gives hiding a reason without making the Shallows threatening.
+- **Proposed: the fish come for her.** The shoals are drawn to Jelly's glow, which is why they crowd him.
+  As she greys over the game, they stop coming. A player who returns to the Shallows late on finds the
+  fish ignore him (Pillar 1).
+- **Decided: crawling.** Low gaps under rocks that he crawls through. The crawl at the very end of the
+  game rhymes with it (Pillar 7).
+- **Decided: the ingredient.** A flower, floating on the surface of a shallow pool of clear, bright blue
+  water, at the very end of the area.
+
+**How the landing sets up the ingredients (Proposed).** Told in play and pictures, never words (Jelly
+doesn't speak; Pillar 1):
+- At the end of the landing is the first alien door. Jelly opens it with a tentacle: the player's first
+  sight of her keys.
+- Inside is a small chamber with an ancient mural: a jellyfish at its centre, surrounded by six natural
+  things, the ingredients. One of the six is cracked away and can't be made out.
+- Jelly reaches towards the mural, and it lights in her colours. Jack's sonar pings: the map opens with
+  the places it has found, the Shallows and the Reef first.
+- The cracked sixth picture is the final area, the one place the sonar shows as static (section 5).
+- It also plants the game's deepest question without a word: who carved this, and why does it know her?
+  (The same builders as the Lost City and the final building, perhaps; open question 5.)
 
 ### The Reef (Tier 1)
 - **Power:** sting (new). **Requires:** chute, sting.
 - **Role:** danger arrives. Creatures that threaten him; she protects him.
 - **Decided:** the sting costs her colour, in looks only (section 6), so the Reef is where the player first
   learns to spare her.
-- **Proposed:** the Reef is also where crouching and hiding are first learned, as a way to spare her: a
+- **Proposed:** crouching and hiding, first learned in the Shallows, become a way to spare her here: a
   player can slip past a threat instead of letting her sting it. In the final level hiding is the only
   way, and it already means care (Pillar 7).
 - **Open:** the creatures, the ingredient.
@@ -359,6 +406,7 @@ A checklist for every level:
 | 8 | What it costs him | 9 |
 | 9 | Which HOMEBOUND moment the final level echoes | 9 |
 | 10 | What on his backpack shows she's there | 3 |
+| 11 | What harm means in later areas (the Shallows' fish only push him back) | 8 |
 
 ---
 
@@ -366,6 +414,7 @@ A checklist for every level:
 
 | Date | Change |
 |---|---|
+| 2026-12-08 | The Shallows: setting, four levels (a mandatory tutorial, then three), the pillars and the chute, crawling and hiding, harmless shoals, the flower ingredient. Working name Jack. Ingredients are all natural elements. |
 | 2026-12-08 | Finished areas stay open, marked completed; decline is driven by progress, never time; her powers never weaken in play before the final level; the final level seals them in, physically, until the story is complete. |
 | 2026-12-08 | Round 2: power costs are looks only; she rides on his back, with a visible change to his backpack; currents in, buoys out; the warning colour is deep purple; in the crawl he carries her in his arms and can only move, crouch and hide. |
 | 2026-12-08 | Owner agreed the pillars and all proposals, with changes: a red or deep purple warning flash before she goes grey; swing confirmed (the Wreck, swashbuckling); climbing is surfaces that shine teal at her touch; bonus areas in every area, all closed until after the ending (replacing the idea of sibling-power sections during the story). |

@@ -35,10 +35,10 @@ sh1Solid(360, SH1_BED, 2080, 40, 'sand');
 // CHUTE: the headland, and an island far out (low: a fall short of it is a wade, not a trap)
 const SH1_HEAD = {x:660, y:204, w:140};
 sh1Pillar(SH1_HEAD.x, SH1_HEAD.y, SH1_HEAD.w, 'rock');
-sh1Solid(990, 330, 180, 32, 'sand');
+shDune(SH1, [[946, 360], [992, 331], [1002, 330], [1158, 330], [1168, 331], [1212, 360]]);   // the island: a low hump of sand
 // FISH: open water with weed (the shoal is set up in start())
 // CRAWL: a sandbar, and the rock (its underside 20px above the sand: room on hands and knees, not standing)
-sh1Solid(1560, 340, 420, 22, 'sand');
+shDune(SH1, [[1518, 360], [1562, 340], [1760, 340], [1786, 343], [1806, 340], [1980, 340]]);
 const SH1_ROCK = {x:1650, y:250, w:90, h:70};
 sh1Solid(SH1_ROCK.x, SH1_ROCK.y, SH1_ROCK.w, SH1_ROCK.h, 'rock');
 // TOGETHER: steps up off the sandbar (34 each: a climb, and a fall is onto sand), the top one over the lagoon
@@ -48,7 +48,7 @@ const SH1_ISLE = {x:2236, y:326, w:56};             // where the glide from the 
 sh1Pillar(SH1_ISLE.x, SH1_ISLE.y, SH1_ISLE.w, 'rock');
 const SH1_ARCH = {x:2324, y:160, w:60, h:180};      // underside 20px above the sea floor: crawl through
 sh1Solid(SH1_ARCH.x, SH1_ARCH.y, SH1_ARCH.w, SH1_ARCH.h, 'rock');
-sh1Solid(2404, 336, 36, 26, 'sand');                 // a step up out of the water (room to stand up first)
+shDune(SH1, [[2384, 360], [2392, 357], [2418, 336], [2440, 336]]);   // sand rising out of the water (room to stand up first)
 SH1.hides = [{x:1210, y:328, w:26, h:32}, {x:1310, y:328, w:26, h:32}, {x:1410, y:328, w:26, h:32}, {x:1500, y:328, w:26, h:32},
              {x:2292, y:328, w:32, h:32}];           // the last: under the island's lee, at the arch's mouth
 // the shore rock, the alien door, the chamber
@@ -59,7 +59,7 @@ const SH1_DOOR = {x:2540, y:240, w:12, h:60, t:'g', mat:'door'};
 SH1.solids.push(SH1_DOOR);
 const SH1_MURAL = {x:2584, y:246, w:74, h:46};
 // rock further back: painted dim behind him, never stood on (the masses the crawl rock and the arch jut from; the chamber's walls)
-SH1.backs = [{x:1626, y:226, w:140, h:114}, {x:2306, y:140, w:100, h:200}, {x:2552, y:240, w:112, h:60}];
+SH1.backs = [{x:1626, y:226, w:140, h:114}, {x:2306, y:140, w:100, h:222}, {x:2552, y:240, w:112, h:60}];
 
 SH1.colliders = [...SH1.solids, ...SH1.plats];
 SH1.spawn = {x:200, y:SH1_BEACH(205) - STAND_H};

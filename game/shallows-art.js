@@ -113,12 +113,25 @@ function shDune(L, pts, h = L.h){
 function buildShallowsTerrain(L){
   const T = new Pix(L.w, L.h), N = noise2(23, 256), W = L.water || 9999;
   shTintFor(L);
+  // the sand's surface at each x: rock standing in sand is buried below it, and the sand drifts over its foot
+  const ground = new Int16Array(L.w).fill(32767);
+  for(const s of L.solids) if(s.mat === 'sand' || s.mat === 'dune') for(let x = Math.max(0, s.x); x < Math.min(L.w, s.x + s.w); x++) ground[x] = Math.min(ground[x], s.y);
+  const buried = (x, y, s) => { const g = ground[x]; return g > s.y + 3 && g < 32767 && y >= g; };
   // rock further back: dim, never stood on
   for(const b of L.backs || []) for(let y = b.y; y < b.y + b.h; y++) for(let x = b.x; x < b.x + b.w; x++){
     const ex = Math.min(x - b.x, b.x + b.w - 1 - x), ey = y - b.y;
     if(ex < 7 && ey < 7 && Math.hypot(7 - ex, 7 - ey) > 7) continue;    // rounded off at the top
+    if(buried(x, y, b)) continue;
     T.set(x, y, shBand(SH_MAT.back, shRockTone(x, y, b, N, 22) * 0.9));
   }
+  // dunes: sand along their line, marram grass on the dry crests, shells on top
+  for(const D of L.dunes || []) D.tops.forEach((top, i) => {
+    const x = D.x0 + i, lean = ((D.tops[i - 1] ?? top) - (D.tops[i + 1] ?? top)) * 0.06;
+    for(let y = top; y < L.h; y++) shSand(T, x, y, y - top, top, W, N, lean);
+    if(top < W - 6 && hash2(x, 5) < 0.05) T.set(x, top, hash2(x, 6) < 0.5 ? '#f8f0e0' : '#e8a8a0');
+    if(top < W - 24 && N(x * 0.05, 4) > 0.55 && hash2(x, 8) < 0.45){ const g = 2 + Math.floor(hash2(x, 9) * 5);
+      for(let k = 1; k <= g; k++) T.set(x + (k > 3 && hash2(x, 10) < 0.5 ? 1 : 0), top - k, ['#8a9a4a', '#a8b45a', '#c8c878'][Math.min(2, Math.floor(k / 2))]); }
+  });
   for(const s of L.solids){
     if(s.mat === 'door' || s.mat === 'dune') continue;               // doors drawn live; dunes below                                    // drawn live: it opens
     const m = s.mat || 'rock', top = Math.max(0, s.y), bot = Math.min(L.h, s.y + s.h);
@@ -126,6 +139,7 @@ function buildShallowsTerrain(L){
       const ex = Math.min(x - s.x, s.x + s.w - 1 - x), ey = y - s.y;
       if(m === 'sand'){ shSand(T, x, y, ey, s.y, W, N, 0); continue; }
       if(m === 'rock' && ey < 4 && ex < 4 && Math.hypot(4 - ex, 4 - ey) > 4) continue;            // rounded top corners
+      if(m !== 'sand' && buried(x, y, s)) continue;
       let t = shRockTone(x, y, s, N, m === 'rock' ? 14 : 18);
       if(ex < 2) t += x - s.x < 2 ? 0.14 : -0.18;                                                  // lit left, shaded right
       if(ex < 6 && y > W - 5 && y < W + 2) t -= 0.25;                                                        // the wet line
@@ -143,14 +157,17 @@ function buildShallowsTerrain(L){
         for(let k = 1; k <= h; k++) T.set(x, s.y - k, SH_MAT.grass[k === h ? 2 : k === 1 ? 0 : 1]); }
     }
   }
-  // dunes: sand along their line, marram grass on the dry crests, shells on top
-  for(const D of L.dunes || []) D.tops.forEach((top, i) => {
-    const x = D.x0 + i, lean = ((D.tops[i - 1] ?? top) - (D.tops[i + 1] ?? top)) * 0.06;
-    for(let y = top; y < L.h; y++) shSand(T, x, y, y - top, top, W, N, lean);
-    if(top < W - 6 && hash2(x, 5) < 0.05) T.set(x, top, hash2(x, 6) < 0.5 ? '#f8f0e0' : '#e8a8a0');
-    if(top < W - 24 && N(x * 0.05, 4) > 0.55 && hash2(x, 8) < 0.45){ const g = 2 + Math.floor(hash2(x, 9) * 5);
-      for(let k = 1; k <= g; k++) T.set(x + (k > 3 && hash2(x, 10) < 0.5 ? 1 : 0), top - k, ['#8a9a4a', '#a8b45a', '#c8c878'][Math.min(2, Math.floor(k / 2))]); }
-  });
+  // where rock or stone stands in sand, the sand drifts up over its foot in a wavy line (never at its very edges,
+  // where he walks up to it, so what he stands on and what he sees agree)
+  for(const s of [...L.solids, ...(L.backs || [])]){
+    if(s.mat !== 'rock' && s.mat !== 'stone' && s.mat) continue;
+    for(let x = s.x; x < s.x + s.w; x++){
+      const g = ground[x]; if(g > s.y + s.h || g <= s.y + 3) continue;
+      const ex = Math.min(x - s.x, s.x + s.w - 1 - x), d = Math.round((1 + N(x * 0.06, s.y * 0.1) * 6 + (hash2(x, 3) < 0.2 ? 1 : 0)) * Math.min(1, ex / 7));
+      for(let y = g - d; y < g; y++) shSand(T, x, y, y - (g - d), g - d, W, N, 0);
+      if(d > 0 && g - d < W - 4) T.set(x, g - d, SH_MAT.sand[5]);
+    }
+  }
   // floating slabs: stone, lit on top, ragged and dripping underneath
   for(const pl of L.plats){
     for(let y = pl.y; y < pl.y + 9; y++) for(let x = pl.x; x < pl.x + pl.w; x++){

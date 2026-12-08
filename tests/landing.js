@@ -59,9 +59,9 @@ const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
     for (let t = 0; t < 40; t++) { go(1, ['ArrowRight']); if (P.y + P.h > 350) break; }
     for (let t = 0; t < 40 && !P.grnd; t++) go(1); go(1, ['ArrowDown']); const hid = isHidden(); S.cx = 2290; S.cool = 0;
     for (let t = 0; t < 500 && P.x < 2386; t++) { if (go(1, ['ArrowDown', 'ArrowRight']).push > 0) pushed++; }
-    go(20, ['ArrowRight']); const a = hop(); const b2 = hop(); return { hid, pushed, a: a.bot, b: b2.bot };
+    go(20, ['ArrowRight']); for (let t = 0; t < 80 && P.x < 2420; t++) go(1, ['ArrowRight']); const a = go(2); const b2 = hop(); return { hid, pushed, a: a.bot, b: b2.bot };
   });
-  check('together: off the island into the weed, crawl through the arch, up onto the shore', r.hid && r.pushed === 0 && r.a === 336 && r.b === 300, r);
+  check('together: off the island into the weed, crawl through the arch, walk up the sand, up onto the shore', r.hid && r.pushed === 0 && r.a === 336 && r.b === 300, r);
   await p.evaluate(() => { at(2300, 360); go(2, ['ArrowDown']); go(50, ['ArrowDown', 'ArrowRight']); }); await shot('arch');
   r = await p.evaluate(() => { const saved = LEVEL.shoals; LEVEL.shoals = []; const stuck = [];
     for (let x = 300; x < 2440; x += 8) {

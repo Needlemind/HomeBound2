@@ -82,8 +82,11 @@ const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
       LEVEL.pace = pc; at(1570, 340); go(5); go(80, ['ArrowRight']); const x = P.x; go(1, ['ArrowRight']); out[name] = +(P.x - x).toFixed(2); }
     LEVEL.pace = undefined; LEVEL.colliders = keep; return out; });
   check('pace: a level can set its own (quicker, or slow with no run at all)', r.quick > 2.2 && Math.abs(r.slow - 0.66) < 0.01, r);
+  r = await p.evaluate(() => { beginLevel(0); go(5); at(1962, 204); go(30); const before = !!VIS.cur; go(60); const started = !!VIS.cur; go(300);
+    const view = { left: Math.round(camX), right: Math.round(camX + VW), bottom: Math.round(camY + VH) }; const arrow = GAME.guide(); go(30, ['ArrowLeft']); go(60); return { before, started, view, arrow, back: VIS.k }; });
+  check('vista: a second standing still on the top step, the camera drifts out to show the island and weed; moving brings it back', !r.before && r.started && r.view.left < 2236 && r.view.right > 2324 && r.view.bottom > 340 && r.arrow === null && r.back === 0, r);
   r = await p.evaluate(() => { beginLevel(0); go(5); const t0 = toast; for (let t = 0; t < 400 && P.x < 345; t++) go(1, ['ArrowRight']); const hint = toast;
-    at(1960, 204); GUIDE.best = 1960; GUIDE.still = 0; go(300); const early = GAME.guide(); go(320); const late = GAME.guide();
+    VIS.spots.forEach(q => q.seen = true); at(1960, 204); GUIDE.best = 1960; GUIDE.still = 0; go(300); const early = GAME.guide(); go(320); const late = GAME.guide();
     go(12, ['ArrowRight']); const stepped = GAME.guide(); at(2262, 326); go(2); const arrived = GAME.guide(); return { hint, early, late, stepped, arrived }; });
   check('guide: hints show as he passes; the arrow comes once he\'s stuck, stays as he heads for it, goes when he arrives', r.hint === 'JUMP FROM STONE TO STONE' && r.early === null && r.late && r.late.x === 2264 && r.stepped && r.stepped.x === 2264 && r.arrived === null, r);
   r = await p.evaluate(() => { at(2480, 300); go(20, ['ArrowRight']); go(40); const reach = LEVEL.door.reach; go(120); const open = SH1_DOOR.h; go(200, ['ArrowRight']); return { reach, open, mural: LEVEL.mural }; });

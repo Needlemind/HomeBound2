@@ -2,7 +2,7 @@
 // A few spots in the world where, if the player stands still, the game stops pushing. Black bars close in,
 // the HUD goes, the music drops away, the camera drifts out to the view, and a line or two of what's
 // going through his head. Moving at any time lets the world come back. Each spot glints faintly until it's
-// been seen; the first one you come near tells you what to do.
+// been seen (HOMEBOUND 2: clearly; see drawVistaMarks); the first one you come near tells you what to do.
 
 // A level lists its spots in its LEVELS entry: vistas:[{x, y (the ground he stands on), face (1 right, -1 left),
 // look:[dx,dy] (how far the camera drifts), lines:[…what he thinks…]}].
@@ -40,13 +40,35 @@ function updateVistas(){
 }
 function visDuck(e){ const d=Math.round(e*20)/20; if(d!==VIS.duck){ VIS.duck=d; SND.duck&&SND.duck(d*0.6); } }
 
-// the faint glint that marks a spot: a few warm motes drifting up off the ground
+// what marks a spot (HOMEBOUND 2: made far easier to notice than HOMEBOUND's faint motes, which most players
+// missed): a warm pool of light on the ground where he stands, motes rising from it, and an eye floating
+// above, half open. Standing on the spot, the eye opens over the second he waits, then the view begins.
+const VIS_EYE=['...kkkkk...','..kwwwwwk..','.kwwkkkwwk.','kwwkkKkkwwk','.kwwkkkwwk.','..kwwwwwk..','...kkkkk...'];   // w white, k dark, K the glint
+function visGlow(x,y,r,a){                                    // a soft additive glow (brightens whatever is behind)
+  ctx.globalCompositeOperation='lighter';
+  for(let k=r;k>0;k-=2){ ctx.globalAlpha=a*(1-k/(r+1))*0.5; ctx.fillStyle='#ffc060'; ctx.beginPath(); ctx.arc(x,y,k,0,7); ctx.fill(); }
+  ctx.globalCompositeOperation='source-over'; ctx.globalAlpha=1;
+}
 function drawVistaMarks(){
   for(const s of VIS.spots){ if(s.seen||s===VIS.cur) continue;
-    for(let i=0;i<3;i++){ const ph=(frame*0.6+i*40)%120, a=Math.sin(ph/120*Math.PI);
-      if(a<0.2) continue;
-      ctx.fillStyle=a>0.7?'#ffe8c0':'#c89060';
-      ctx.fillRect(Math.round(s.x-6+i*6+Math.sin((frame+i*50)*0.04)*2), Math.round(s.y-2-ph*0.18), 1, 1); } }
+    if(s.x<camX-40||s.x>camX+VW+40) continue;
+    const pulse=0.5+0.5*Math.sin(frame*0.06);
+    ctx.globalCompositeOperation='lighter';                                                   // the pool of light where he stands
+    for(let dx=-14;dx<=14;dx++){ const u=1-Math.abs(dx)/15;
+      for(let dy=0;dy<4;dy++){ ctx.globalAlpha=(0.35+0.35*pulse)*u*(1-dy/4); ctx.fillStyle='#ffb040'; ctx.fillRect(Math.round(s.x+dx),s.y-1-dy,1,1); } }
+    ctx.globalCompositeOperation='source-over'; ctx.globalAlpha=1;
+    for(let i=0;i<8;i++){ const ph=(frame*0.7+i*15)%120, a=Math.sin(ph/120*Math.PI);           // motes rising
+      if(a<0.15) continue;
+      ctx.fillStyle=a>0.6?'#fff4d8':'#ffb040';
+      ctx.fillRect(Math.round(s.x-12+i*3.4+Math.sin((frame+i*50)*0.04)*2), Math.round(s.y-2-ph*0.26), 1, a>0.6?2:1); }
+    const on=visAt(s)?Math.min(1,VIS.still/60):0, open=0.35+0.65*on;                          // the eye, glowing
+    const ex=Math.round(s.x-5), ey=Math.round(s.y-46+Math.sin(frame*0.05)*1.5), lid=Math.round((1-open)*3);
+    visGlow(ex+5.5,ey+3.5,9+on*3,0.55+0.25*pulse+on*0.3);
+    VIS_EYE.forEach((row,r)=>{ if(r<lid||r>6-lid) return;                                     // lids cover the top and bottom rows
+      const lidRow=lid>0&&(r===lid||r===6-lid);
+      for(let c=0;c<11;c++){ const ch=lidRow?(c>1&&c<9?'k':'.'):row[c]; if(ch==='.') continue;
+        ctx.fillStyle=ch==='k'?'#2a1a0a':ch==='K'?'#ffffff':(on>0?'#ffffff':'#ffe8b0'); ctx.fillRect(ex+c,ey+r,1,1); } });
+  }
 }
 
 function drawVistaOverlay(){

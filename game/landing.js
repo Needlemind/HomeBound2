@@ -294,6 +294,11 @@ SH1.hints = [
   {x: 1172, text: 'FISH! CROUCH IN THE WEED TO HIDE'},
   {x: 1590, text: 'HOLD DOWN TO CROUCH. CRAWL UNDER'},
 ];
+// places to stop and look (engine/vistas.js): the top step, where the camera drifts out over the lagoon to
+// the island, so a patient player can see the way before the arrow ever comes. His thoughts: placeholders.
+const SH1_VISTAS = [
+  {x: 1966, y: 204, face: 1, look: [235, 115], lines: ['THE WATER IS THICK WITH THEM', 'BUT THERE IS A ROCK OUT THERE']},
+];
 SH1.guides = [
   {x: 398, y: 298},            // the first slab
   {x: 790, y: 180},            // the headland's edge

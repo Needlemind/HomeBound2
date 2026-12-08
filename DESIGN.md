@@ -440,6 +440,9 @@ A checklist for every level:
 11. Hints and arrows (game/guide.js, the same in every level): a few short hints for what's new; none
     for puzzles. Every level lists places to head for; HOMEBOUND's yellow arrow points to the next one, but
     only when the player has found no new ground for 10 seconds; once shown, it stays until he gets there.
+12. Vistas (stand still and the camera drifts out to the view, with a line or two of his thoughts) are
+    marked so nobody misses them: a pool of warm light where he stands, rising motes, and a glowing
+    half-open eye above, which opens as he waits. Use one wherever a puzzle's answer is out of sight.
 
 ### How it's made (Decided)
 All art and sound are made in code, as in HOMEBOUND: no image or audio files. It keeps the game small and
@@ -470,6 +473,7 @@ describes and reacts, Claude builds and shows screenshots, and we refine togethe
 
 | Date | Change |
 |---|---|
+| 2026-12-08 | Vistas marked far more clearly than in HOMEBOUND (glow, motes, an eye that opens as he waits). The landing's top step gets one, showing the lagoon's island. |
 | 2026-12-08 | Hints kept as they are. Hints and HOMEBOUND's guide arrow move to one shared system for every level; the arrow only appears when the player is stuck. |
 | 2026-12-08 | Art and sound stay made in code, as in HOMEBOUND. Level design rules gain: no traps; gaps measured against the level's pace. |
 | 2026-12-08 | The ingredients: Shallows a conch shell, Reef coral, Deep Run kelp, Wreck a pearl, Lost City a flower (in a dry place). The final level holds the device that combines them, and Jelly goes in last: the mural's cracked sixth picture. |

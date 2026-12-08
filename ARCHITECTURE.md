@@ -125,6 +125,8 @@ level data), `CUR` (its `LEVELS` entry), `lv` (its index), `mode`, `paused`, `ga
   crouching, water, pushes; kept through jumps. A level's `L.dust` colours the dust he kicks up. A level's
   `L.pace={walk,run,delay,ramp}` (all optional) sets its own pace; `run:0` means he never runs. The chute
   zeroes it (`game/jelly.js`).
+- **Vista marks** (`engine/vistas.js`, `drawVistaMarks`): HOMEBOUND's faint motes replaced by a pulsing
+  pool of light, rising motes and a glowing eye that opens over the second he waits.
 - **Steady camera** (`engine/core.js`, `camPixels()`): the camera is rounded to whole pixels relative to
   him, so slow movement (crawling, wading) never makes him flick a pixel back and forth on screen.
 - **Dressing him** (`engine/hero.js`, `engine/player.js`): `buildHeroSprites(pack)` takes rows laid over

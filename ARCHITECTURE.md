@@ -128,6 +128,9 @@ level data), `CUR` (its `LEVELS` entry), `lv` (its index), `mode`, `paused`, `ga
   zeroes it (`game/jelly.js`).
 - **Vista marks** (`engine/vistas.js`, `drawVistaMarks`): HOMEBOUND's faint motes replaced by a pulsing
   pool of light, rising motes and a glowing eye that opens over the second he waits.
+- **Slopes** (`engine/player.js`, `step()`): ground marked `slope` (dunes built by `shDune` in
+  `game/shallows-art.js` as columns 1px apart) keeps him on his feet walking down it; going up already worked
+  (a 1px rise is stepped onto). Other ground behaves exactly as before.
 - **Steady camera** (`engine/core.js`, `camPixels()`): the camera is rounded to whole pixels relative to
   him, so slow movement (crawling, wading) never makes him flick a pixel back and forth on screen.
 - **Dressing him** (`engine/hero.js`, `engine/player.js`): `buildHeroSprites(pack)` takes rows laid over

@@ -479,6 +479,7 @@ bedded like real sea cliff (uneven layers, upright cracks, lit from the upper le
 
 | Date | Change |
 |---|---|
+| 2026-12-08 | Slopes: the landing's beach is rolling dunes with marram grass, running down into the water. Rock beds made rougher and less even. |
 | 2026-12-08 | The Shallows' look redone: smooth gradient sky, backdrops in three clear depth layers, bedded cliff rock, rippled sea floor, a damp strip only where the shore meets the sea. Shared by all four Shallows levels (`game/shallows-art.js`). |
 | 2026-12-08 | Vistas marked far more clearly than in HOMEBOUND (glow, motes, an eye that opens as he waits). The landing's top step gets one, showing the lagoon's island. |
 | 2026-12-08 | Hints kept as they are. Hints and HOMEBOUND's guide arrow move to one shared system for every level; the arrow only appears when the player is stuck. |

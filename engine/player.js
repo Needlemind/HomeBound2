@@ -33,6 +33,11 @@ function step(e){
       y=p.y-h; vy=0; grnd=true; on='p';
     }
   }
+  // walking down a slope (colliders marked slope: dunes built of 1px steps) he stays on the ground, not hopping
+  // off each step. Going up needs nothing: a 1px rise is stepped onto by the landing check above.
+  if(e.grnd&&!grnd&&vy>=0){ let best=null;
+    for(const p of LEVEL.colliders) if(p.slope&&x+w>p.x&&x<p.x+p.w&&p.y>=y+h-0.01&&p.y<=y+h+2&&(best===null||p.y<best)) best=p.y;
+    if(best!==null){ y=best-h; vy=0; grnd=true; on='g'; } }
   return{x,y,vx,vy,grnd,on};
 }
 

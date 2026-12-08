@@ -16,7 +16,7 @@ const SH1 = newLevel(2680, 400, {x:-999, y:-999});
 LEVEL = SH1;
 const SH1_WATER = 349, SH1_BED = 360;                // the surface, and the sea floor: waist-deep on Barnes
 SH1.water = SH1_WATER;
-SH1.waterX = [300, 2440];
+SH1.waterX = [330, 2440];                            // from where the dunes meet the water
 SH1.waterLook = {deep:'#3a9ccc', tint:'rgba(70,190,220,0.30)', surf:['#f4ffff', '#a8e8f4', '#5ac4e0']};
 SH1.dust = '#e0c070';                                // sand kicked up when he runs
 SH1.noExit = true;                                   // it ends at the mural, not at a post
@@ -24,11 +24,8 @@ SH1.noExit = true;                                   // it ends at the mural, no
 const sh1Solid = (x, y, w, h, mat) => { solid(x, y, w, h); LEVEL.solids[LEVEL.solids.length - 1].mat = mat; };
 const sh1Pillar = (x, top, w, mat) => sh1Solid(x, top, w, SH1_BED - top + 2, mat || 'stone');
 
-// the beach, sloping down into the water
-sh1Solid(0, 300, 260, 100, 'sand');
-sh1Solid(260, 316, 34, 84, 'sand');
-sh1Solid(294, 332, 34, 68, 'sand');
-sh1Solid(328, 346, 32, 54, 'sand');                  // just above the water: he walks in, never drops in
+// the beach: flat under the Kestrel, then dunes rolling down into the water (slopes: he walks straight in)
+const SH1_BEACH = shDune(SH1, [[0, 300], [176, 300], [206, 293], [238, 303], [264, 298], [298, 324], [334, 349], [376, 360]]);
 // the sea floor all along
 sh1Solid(360, SH1_BED, 2080, 40, 'sand');
 
@@ -65,7 +62,7 @@ const SH1_MURAL = {x:2584, y:246, w:74, h:46};
 SH1.backs = [{x:1626, y:226, w:140, h:114}, {x:2306, y:140, w:100, h:200}, {x:2552, y:240, w:112, h:60}];
 
 SH1.colliders = [...SH1.solids, ...SH1.plats];
-SH1.spawn = {x:200, y:300 - STAND_H};
+SH1.spawn = {x:200, y:SH1_BEACH(205) - STAND_H};
 
 // ── how it looks: game/shallows-art.js (shared by the Shallows' levels) ──
 

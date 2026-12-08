@@ -27,8 +27,8 @@ const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
   const check = (name, ok, detail) => console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${ok ? '' : '  ' + JSON.stringify(detail)}`);
 
   let r = await p.evaluate(() => { at(200, 300); for (let t = 0; t < 300 && P.x < 330; t++) go(1, ['ArrowRight']); return { opens: opens(), ...go(20) }; });
-  check('beach: walks down into the water without the chute opening', r.opens === 0 && r.bot === 346, r); await shot('beach');
-  r = await p.evaluate(() => { const out = []; for (let i = 0; i < 6; i++) out.push(hop().bot); return { out, opens: opens() }; });
+  check('beach: walks down the dunes into the water without the chute opening', r.opens === 0 && r.bot >= 346 && r.bot <= 352 && r.g, r); await shot('beach');
+  r = await p.evaluate(() => { for (let t = 0; t < 200 && P.x < 362; t++) go(1, ['ArrowRight']); const out = []; for (let i = 0; i < 6; i++) out.push(hop().bot); return { out, opens: opens() }; });
   check('climb: hops up the five slabs onto the headland; Jelly sleeps', r.out.join() === '322,298,274,250,226,204' && r.opens === 0, r); await shot('climb');
   r = await p.evaluate(() => { at(560, 250); LEVEL.noChute = true; go(3); const fell = go(120, ['ArrowRight']); at(392, 360); go(3); go(1, ['Space']); const back = go(80); return { fell: fell.bot, back: back.bot, opens: opens() }; });
   check('climb: a fall is into the water, and the low slab is in reach from the sea floor', r.fell === 360 && r.back === 322 && r.opens === 0, r);

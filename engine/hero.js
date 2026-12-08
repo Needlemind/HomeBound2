@@ -158,11 +158,11 @@ function renderCrawl(i, pack){
   const sw=[-14,0,14,0][i], lf=[0,14,0,-14][i];            // the step: arms and legs move in turn, near against far
   const sh=[ox+6, oy+9], hip=[ox+1, oy+10];                // shoulder (behind the neck) and hip, on the belly side
   const fA=mkLayer(), fL=mkLayer(), body=mkLayer(), nL=mkLayer(), nA=mkLayer();
-  drawArm(fA, sh[0]+1, sh[1], 45-sw, -45, LIMB.farArm);
+  drawArm(fA, sh[0]+1, sh[1], -12-sw*0.7, 40, LIMB.farArm);
   drawLeg(fL, hip[0]+1, hip[1], -lf, 90-lf, LIMB.farLeg);
   drawBody(body, ox, oy, pack, true);
   drawLeg(nL, hip[0], hip[1], lf, 90+lf, LIMB.nearLeg);
-  drawArm(nA, sh[0], sh[1], 45+sw, -45, LIMB.nearArm);
+  drawArm(nA, sh[0], sh[1], -12+sw*0.7, 40, LIMB.nearArm);
   return composite([fA,fL,body,nL,nA]);
 }
 

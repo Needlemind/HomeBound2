@@ -78,8 +78,10 @@ If the answer to the third is "nothing", it needs rethinking.
   pace; any gap meant to need the chute must be wider than a running jump (56px), not just a walking one
   (37px).
 - **Decided: pace is set per level** (walking speed, how much faster the run is, how soon it builds).
-  The Shallows use the defaults. Likely: quicker in the Deep Run; slow in the final level, with no run at
-  all while he carries her.
+  The Shallows use the defaults: the owner's reference, "perfect". Likely: quicker in the Deep Run; slow
+  in the final level, with no run at all while he carries her. Calibration: the test area's trial pace
+  (walk 1.15, run 0.8, quick build-up; ~2.3px a frame) felt *really fast*, so it's a ceiling, not a
+  target; the Deep Run belongs between it and the Shallows.
 - **Decided:** he has no powers of his own. Everything beyond walking, jumping and wading comes from Jelly.
 
 ### Jelly

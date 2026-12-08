@@ -262,10 +262,10 @@ from outside its row, closed until after the ending (section 10).
   in this game: hello again, in the language of play.
 - **Decided: the shoal.** Small shoals of bright, friendly-looking fish buzz around him and get in the way.
   They do no harm: they only push him back.
-- **Proposed: why hide from harmless fish.** A shoal that finds him shoves him back, off a pillar into
+- **Decided: why hide from harmless fish.** A shoal that finds him shoves him back, off a pillar into
   the water or back along the route, so the cost is lost progress, never health. Crouched in weed or
   behind a rock, they pass him by. That gives hiding a reason without making the Shallows threatening.
-- **Proposed: the fish come for her.** The shoals are drawn to Jelly's glow, which is why they crowd him.
+- **Decided: the fish come for her.** The shoals are drawn to Jelly's glow, which is why they crowd him.
   As she greys over the game, they stop coming. A player who returns to the Shallows late on finds the
   fish ignore him (Pillar 1).
 - **Decided: crawling.** Low gaps under rocks that he crawls through. The crawl at the very end of the
@@ -273,7 +273,7 @@ from outside its row, closed until after the ending (section 10).
 - **Decided: the ingredient.** A flower, floating on the surface of a shallow pool of clear, bright blue
   water, at the very end of the area.
 
-**How the landing sets up the ingredients (Proposed).** Told in play and pictures, never words (Jelly
+**How the landing sets up the ingredients (Decided).** Told in play and pictures, never words (Jelly
 doesn't speak; Pillar 1):
 - At the end of the landing is the first alien door. Jelly opens it with a tentacle: the player's first
   sight of her keys.
@@ -414,6 +414,7 @@ A checklist for every level:
 
 | Date | Change |
 |---|---|
+| 2026-12-08 | Agreed: the mural that sets up the ingredients, the reason to hide (lost progress), and fish drawn to Jelly's glow. |
 | 2026-12-08 | The Shallows: setting, four levels (a mandatory tutorial, then three), the pillars and the chute, crawling and hiding, harmless shoals, the flower ingredient. Working name Jack. Ingredients are all natural elements. |
 | 2026-12-08 | Finished areas stay open, marked completed; decline is driven by progress, never time; her powers never weaken in play before the final level; the final level seals them in, physically, until the story is complete. |
 | 2026-12-08 | Round 2: power costs are looks only; she rides on his back, with a visible change to his backpack; currents in, buoys out; the warning colour is deep purple; in the crawl he carries her in his arms and can only move, crouch and hide. |

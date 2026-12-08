@@ -39,6 +39,19 @@ function step(e){
 // is he in the level's water? (LEVEL.water: the surface's height; LEVEL.waterX: [left,right] if it doesn't fill the width)
 const inLevelWater=()=>!!LEVEL.water&&P.y+P.h>LEVEL.water+6&&(!LEVEL.waterX||(P.x+5>LEVEL.waterX[0]&&P.x+5<LEVEL.waterX[1]));
 
+// ── Crouching and hiding ──
+// Down on solid ground crouches him (on a platform, Down still drops through it). Crouched he is CROUCH_H tall,
+// creeps at under half speed and can't jump, so he can crawl through low gaps; he stands again when Down is let
+// go, if there's room above him. A level's hiding places are LEVEL.hides=[{x,y,w,h}] (weed, a rock's shadow):
+// crouched wholly inside one, he is hidden (isHidden()), and whatever the level has watching can ignore him.
+function canStand(){ const d=STAND_H-P.h; if(d<=0) return true;
+  for(const p of LEVEL.colliders) if(p.t==='g'&&ov(P.x,P.y-d,P.w,d,p.x,p.y,p.w,p.h)) return false; return true; }
+function setCrouch(on){
+  if(on&&!P.crouch){ P.y+=P.h-CROUCH_H; P.h=CROUCH_H; P.crouch=true; }
+  else if(!on&&P.crouch){ P.y-=STAND_H-P.h; P.h=STAND_H; P.crouch=false; }
+}
+const isHidden=()=>P.crouch&&(LEVEL.hides||[]).some(h=>P.x+1>=h.x&&P.x+P.w-1<=h.x+h.w&&P.y>=h.y-2&&P.y+P.h<=h.y+h.h+2);
+
 // one frame of walking, jumping, falling, wading and swimming. B is the level's behaviour, which can change
 // the ground (onIce), the speed (speed), push him (wind), claim the Down key (downTaken) or prepare the
 // colliders (beforeStep). Each ability gets its say along the way (see abilities.js).
@@ -49,7 +62,7 @@ function movePlayer(B){
     abilities('onEnterWater'); }
   else if(!inWater&&P.y+P.h<LEVEL.water) P.wet=false;
   let spd=WALK; for(const a of ABILITIES) if(a.walk) spd=a.walk(spd);
-  spd=spd*(inWater?0.5:1)*(B.speed?B.speed():1);
+  spd=spd*(inWater?0.5:1)*(P.crouch?0.45:1)*(B.speed?B.speed():1);
   const ice=B.onIce&&B.onIce();
   if(P.push>0){ P.push--; P.vx=P.pushV; }
   else if(K['ArrowLeft']||K['KeyA']){P.vx=ice?P.vx+(-spd-P.vx)*0.05:-spd;P.dir=-1;moving=true;}
@@ -58,7 +71,10 @@ function movePlayer(B){
 
   if(P.drop>0) P.drop--;
   const down=(K['ArrowDown']||K['KeyS'])&&!(B.downTaken&&B.downTaken());
-  if(down&&P.grnd&&P.on==='p'){
+  if(down&&P.grnd&&P.on==='g'&&!LEVEL.noCrouch) setCrouch(true);
+  else if(P.crouch&&(!down||!P.grnd)&&canStand()) setCrouch(false);
+  if(P.crouch) ;
+  else if(down&&P.grnd&&P.on==='p'){
     P.drop=10; P.grnd=false; P.y+=1; SND.sfx('drop');
   } else if((K['Space']||K['ArrowUp']||K['KeyW'])&&P.grnd){
     P.vy=inWater?-6.5:JUMP; P.grnd=false; SND.sfx('jump');
@@ -99,8 +115,9 @@ function drawPlayer(){
   if(P.inv>0&&(P.inv>>2)&1) return;
   let f=abilityFirst('pose');
   if(f) ;
+  else if(P.crouch) f='crouch'+(P.vx!==0?(P.anim>>2)&1:0);
   else if(!P.grnd) f=P.vy<0?'jump':'fall';
   else if(P.vx!==0) f='run'+P.anim;
   else f='idle';
-  ctx.drawImage(HERO[f+(P.dir>0?'R':'L')], Math.round(P.x)-(P.dir>0?7:8), Math.round(P.y)-8);
+  ctx.drawImage(HERO[f+(P.dir>0?'R':'L')], Math.round(P.x)-(P.dir>0?7:8), Math.round(P.y+P.h-STAND_H)-8);   // feet stay put when he crouches
 }

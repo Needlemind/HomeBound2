@@ -137,6 +137,9 @@ const HERO_POSES = {
   hang: {n:[10,18], f:[-8,24], nArm:[140,25], fArm:[-145,-20]},
 };
 for(let i=0;i<8;i++) HERO_POSES['run'+i]=runPose(i);
+// crouching, and the two steps of crawling along crouched (the body drops as the knees fold)
+HERO_POSES.crouch0={lean:1, n:[85,150], f:[55,135], nArm:[55,45], fArm:[25,50]};
+HERO_POSES.crouch1={lean:1, n:[55,135], f:[85,150], nArm:[35,50], fArm:[45,45]};
 
 function gridToCanvas(grid,flip){
   const cv=document.createElement('canvas'); cv.width=HW; cv.height=HH;

@@ -29,12 +29,16 @@ const {chromium}=require('playwright');
 // each scenario: a setup run in the page, how many frames to play, and how to steer him.
 // Add scenarios as areas and mechanics arrive; keep the old ones so earlier work stays covered.
 const S={};
-const AREAS=1;
+const AREAS=2;
 for(let n=0;n<AREAS;n++) S['area'+n]={setup:`beginLevel(${n})`, frames:1800, input:'random'};
 for(let n=0;n<AREAS;n++) S['walk'+n]={setup:`beginLevel(${n})`, frames:1500, input:'right'};
 for(let n=0;n<AREAS;n++) S['win'+n]={setup:`beginLevel(${n}); for(let i=0;i<30;i++) update(); P.x=LEVEL.exit.x-5; P.y=LEVEL.exit.y-P.h-1; P.vy=0;`, frames:400, input:'none'};
 for(let n=0;n<AREAS;n++) S['fall'+n]={setup:`beginLevel(${n}); for(let i=0;i<30;i++) update(); P.y=Math.max(0,P.y-200); P.apexY=P.y;`, frames:400, input:'random'};
-S.water={setup:'beginLevel(0); for(let i=0;i<20;i++) update(); P.x=760; P.y=290;', frames:600, input:'random'};
+S.water={setup:"beginLevel(1); for(let i=0;i<20;i++) update(); P.x=760; P.y=290;", frames:600, input:'random'};
+S.crawl={setup:'beginLevel(0); for(let i=0;i<20;i++) update(); P.x=760; P.y=340-P.h;', frames:300, input:'crawl'};
+S.hide={setup:'beginLevel(0); for(let i=0;i<20;i++) update(); P.x=1114; P.y=360-P.h;', frames:400, input:'down'};
+S.glide={setup:'beginLevel(0); for(let i=0;i<20;i++) update(); P.x=1588; P.y=198-P.h; P.leaveB=198;', frames:300, input:'right'};
+S.mural={setup:'beginLevel(0); for(let i=0;i<20;i++) update(); P.x=1900; P.y=300-P.h;', frames:600, input:'right', every:20};
 S.title={setup:'mode="title"; titleT=0', frames:200, input:'none'};
 S.pass={setup:'openPass(); passSlots=[1,17,8,13,4]', frames:120, input:'none'};
 S.pause={setup:'beginLevel(0); for(let i=0;i<20;i++) update(); openPause()', frames:60, input:'none'};
@@ -68,12 +72,14 @@ S.replay={setup:'beginLevel(0); for(let i=0;i<30;i++) update(); gameover=true; w
             const v=irnd(); if(v<0.45) held.ArrowRight=true; else if(v<0.75) held.ArrowLeft=true;
             if(irnd()<0.35) held.Space=true; if(irnd()<0.12) held.ArrowDown=true; }
           for(const k in K) K[k]=false; Object.assign(K,held);
-        } else if(sc.input==='right'){ for(const k in K) K[k]=false; K.ArrowRight=true; if(t%40<6) K.Space=true; }
+        } else if(sc.input==='crawl'){ for(const k in K) K[k]=false; K.ArrowRight=true; K.ArrowDown=true; }
+        else if(sc.input==='down'){ for(const k in K) K[k]=false; K.ArrowDown=true; }
+        else if(sc.input==='right'){ for(const k in K) K[k]=false; K.ArrowRight=true; if(t%40<6) K.Space=true; }
         update();
         if(t%every===0){
           ctx.setTransform(3,0,0,3,0,0); ctx.globalAlpha=1; ctx.setLineDash([]);
           let err=''; try{ draw(); }catch(e){ err=e.message; }
-          T.push({t, mode, lv, f:frame, P:[r(P.x),r(P.y),r(P.vx),r(P.vy),P.grnd,P.dir,P.anim,P.inv,P.on,!!P.wet], cam:[r(camX),r(camY)],
+          T.push({t, mode, lv, f:frame, P:[r(P.x),r(P.y),r(P.vx),r(P.vy),P.grnd,P.dir,P.anim,P.inv,P.on,!!P.wet,P.crouch,P.h,!!P.chute], cam:[r(camX),r(camY)],
                   sc:score, go:gameover, win, got:(orbs||[]).filter(o=>o.got).length, toast:toastT>0?toast:'', h:hash(), err});
         }
       }

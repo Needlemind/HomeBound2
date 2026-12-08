@@ -1,10 +1,12 @@
 // ═══ HOMEBOUND 2: the game's wiring ═══
 // The list of areas, and GAME: the game-wide hooks the engine calls (see ARCHITECTURE.md).
-// For now there is one area, the test area, and placeholder pickups, HUD, end screen and title.
+// For now: the Shallows' first level (the landing), then the test area; placeholder pickups, HUD and title.
 // Everything here is the sequel's to change; nothing in engine/ needs to.
 
 LEVELS.push(
-  {L:TA, num:1, name:'TEST AREA', hint:'ARROWS MOVE. UP OR SPACE JUMPS', song:'deep',
+  {L:SH1, num:1, name:'THE LANDING', hint:'ARROWS MOVE. UP OR SPACE JUMPS', song:'shore',
+   build(){ this.terrain = buildLandingTerrain(SH1); }, drawEnd: t => drawLandingEnd(t)},
+  {L:TA, num:2, name:'TEST AREA', hint:'THE WORKBENCH: A PLACE TO TRY THINGS', song:'deep',
    build(){ this.terrain = buildTestTerrain(TA); }},
 );
 
@@ -27,6 +29,7 @@ Object.assign(GAME, {
       }
     });
     const ex = LEVEL.exit;
+    if(LEVEL.noExit) return;                                 // this level ends its own way
     if(ov(P.x, P.y, P.w, P.h, ex.x - 9, ex.y - 16, 18, 16)){
       gameover = true; win = true; overAt = frame; P.vx = 0;
       burst(ex.x, ex.y - 8, '#8affff', 24); SND.sfx('win');
@@ -34,6 +37,7 @@ Object.assign(GAME, {
   },
   drawPickups(){
     orbs.forEach(drawPearl);
+    if(LEVEL.noExit) return;
     const ex = LEVEL.exit;                                   // the way on: a marker post
     ctx.fillStyle = '#ffc060'; ctx.fillRect(ex.x - 1, ex.y - 16, 2, 16);
     if((frame >> 4) & 1){ ctx.fillStyle = '#fff0c0'; ctx.fillRect(ex.x - 2, ex.y - 18, 4, 3); }
@@ -45,6 +49,7 @@ Object.assign(GAME, {
   },
   guide(){ return null; },
   drawEnd(t){
+    if(CUR.drawEnd) return CUR.drawEnd(t);
     ctx.fillStyle = 'rgba(2,6,14,0.85)'; ctx.fillRect(60, 60, VW - 120, 70);
     pxc('TEST AREA CLEAR', 72, '#8affff');
     pxc(`PEARLS ${orbs.filter(o => o.got).length}/${orbs.length}`, 88, '#ffc060');

@@ -10,6 +10,7 @@ Run them from anywhere with `node tests/<name>.js`. They need Playwright with Ch
 | Script | What it checks | Passing looks like |
 |---|---|---|
 | `smoke.js` | The title draws; every area plays for 40 seconds with random input and with steady running | One line per area and input with `"errors":0` and `"drawError":""`; last line `[]`. Screenshots `smoke_*.png` |
+| `landing.js` | Each section of the landing: the beach, the pillars, the crawl, hiding, the fish, the climb, the three glides (and that the first can't be crossed without the chute), the door, the mural, the end | Every line `PASS`; last line `[]`. Screenshots `landing_*.png` |
 | `parity.js` | A change that should alter nothing really didn't (see below) | `ALL SCENARIOS IDENTICAL` |
 
 ## Proving a tidy-up changed nothing

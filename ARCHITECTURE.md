@@ -56,7 +56,9 @@ engine's view, written before the design was settled.
 ### The game: `game/`
 | File | What it is |
 |---|---|
-| `hb2.js` | **The game's wiring.** The `LEVELS` list (one area so far) and `GAME`: pickups, HUD, end screen and title, all placeholders. Starts the engine |
+| `hb2.js` | **The game's wiring.** The `LEVELS` list (the landing, then the test area) and `GAME`: pickups, HUD, end screen and title, all placeholders. Starts the engine |
+| `jelly.js` | Jelly: the chute (her bell; adapted from HOMEBOUND's parachute), the small shape of her on his back, and her tentacle reaching out (`drawTentacle`, used for doors). `JELLY` will hold her health |
+| `landing.js` | The Shallows, level 1: the landing (the tutorial). Beach, pillars, crawl rock, weed and shoals, three glides, the first alien door and the mural. Shoals (`newShoal`, `updateShoal`) live here for now; move them to their own file when a second level uses them |
 | `testarea.js` | The test area: rocks, a pool to swim down into, a reef to climb out on. Not part of the story; a workbench for trying engine pieces before a real area uses them |
 | `audio.js` | The Web Audio synthesiser **and** HOMEBOUND's songs and sounds, copied whole. The songs are placeholders until the sequel has its own (see "Still tangled") |
 
@@ -111,14 +113,22 @@ Key globals: `P` (the player), `K` (keys held, also written by the touch pads), 
 level data), `CUR` (its `LEVELS` entry), `lv` (its index), `mode`, `paused`, `gameover`, `win`,
 `frame`, `camX`/`camY`, `orbs`, `score`.
 
+### Added to the engine since HOMEBOUND
+- **Crouching and hiding** (`engine/player.js`): Down on solid ground crouches him (`P.crouch`, height
+  `CROUCH_H`), slow, no jumping, through low gaps; he stands when Down is let go and there's room
+  (`canStand`). A level's `L.hides=[{x,y,w,h}]` are hiding places: crouched wholly inside one,
+  `isHidden()` is true. Crouch sprites `crouch0`/`crouch1` in `engine/hero.js`. `L.noCrouch` turns it off.
+- **Water colours** (`engine/water.js`): `L.waterLook={deep, tint, surf:[…]}`; dark night water if not set.
+
 ### Abilities
 
 A power is one object passed to `defineAbility()`; `movePlayer()` and `draw()` ask every ability in
 turn: `walk(spd)`, `onEnterWater()`, `onInput(down)`, `onGravity(inWater)` (return true if it set the
 vertical speed itself), `onLand()`, `onAir(inWater)`, `onTick()`, `pose()` (a hero frame to show
 instead), `drawBack()`/`drawFront()`; plus `id`, `fields` (its state, added to `P`), `reset()` and
-`has()`. The full list is at the top of `engine/abilities.js`. A new power (tendrils, gills,
-door-opening, wings) is a new file in `game/`, loaded before `hb2.js`. For a power the player keeps,
+`has()`. The full list is at the top of `engine/abilities.js`. A new power is a new file in `game/`, loaded before `hb2.js`. The chute is in `game/jelly.js`: unlike
+HOMEBOUND's, it opens when he drops `CHUTE_FALL` (16px) below where he left the ground, so hops between
+ledges never open it, and it drifts further across (`CHUTE_DRIFT`) and more slowly down (`CHUTE_VY`). For a power the player keeps,
 `has()` is `hasPower('gills')`, and the story calls `gainPower('gills')` when he earns it. HOMEBOUND's
 `game/parachute.js` is the worked example.
 
@@ -185,7 +195,7 @@ of it describes HOMEBOUND's code as it was; the table after it says where each p
 
 | | Status |
 |---|---|
-| 1. Abilities as plug-ins | **Done** (in the engine). No sequel powers written yet; HOMEBOUND's parachute is the example |
+| 1. Abilities as plug-ins | **Done.** The chute is the first sequel power (`game/jelly.js`) |
 | 2. Abilities gained and saved | **Ready to use.** `gainPower(id)`, `hasPower(id)` in `engine/save.js`, kept under `homebound2-progress` |
 | 3. Water first-class | **Started.** Wading, the surface, splashes and water drawing work for any area with `L.water`. Real swimming isn't in the engine yet: in water he sinks and can only jump off the bottom, which is why the test area's pool has steps. Swimming, air and currents are next: lift them from HOMEBOUND's `game/level4.js` into `engine/player.js`, set per area |
 | 4. Puzzle kit | **Not started.** The behaviour hooks give a kit a place to run (`update`, `drawWorld`, `downTaken`) |
@@ -210,7 +220,7 @@ built in earnest**.
 
 ### Suggested order of work
 
-1. Done: the start page and the test area, running on the engine.
+1. Done: the start page and the test area, running on the engine. Then the Shallows' first level (the landing), roughed out.
 2. Water as a full part of the engine: swimming, air, currents.
 3. The world graph: areas joined by doorways.
 4. The first real area and the Kestrel as hub; a first jelly.
@@ -245,6 +255,7 @@ sheet and a new `LOG_URL`, and keep it anonymous by design: no names, no contact
 
 `tests/` holds Playwright scripts that drive the real game in a headless browser; see `tests/README.md`.
 - `smoke.js`: plays every area with random and steady input and reports any errors. Run it after any change.
+- `landing.js`: checks each section of the landing still works (and that the glides need the chute).
 - `parity.js`: for a change that should alter nothing (a tidy-up of the engine), record before and
   after and compare; identical traces mean the game plays and looks the same, frame for frame. Add
   scenarios as areas and mechanics arrive.

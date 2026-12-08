@@ -108,7 +108,8 @@ const canReplay=()=>gameover&&frame-overAt>endDelay()+60;
 let scoreAtStart=0;
 let nagAt=-999, unlocked=false;
 let orbs, parts, score, gameover, win, frame, blink, camX, camY, toast, toastT;
-const P={x:0,y:0,vx:0,vy:0,w:10,h:22,grnd:false,dir:1,anim:0,at:0,inv:0,drop:0,on:'',
+const STAND_H=22, CROUCH_H=15;                       // his height standing and crouched
+const P={x:0,y:0,vx:0,vy:0,w:10,h:STAND_H,crouch:false,grnd:false,dir:1,anim:0,at:0,inv:0,drop:0,on:'',
          apexY:0,push:0,pushV:0};
 let SPAWN = null;
 
@@ -119,7 +120,7 @@ function reset(){
   { const B=levelPlay(); if(B.start) B.start(LEVEL); }    // and the level sets itself up
   unlocked=false; nagAt=-999;
   Object.assign(P,{x:SPAWN.x,y:SPAWN.y,vx:0,vy:0,grnd:false,dir:1,anim:0,at:0,inv:0,drop:0,on:'',
-                   apexY:SPAWN.y,wet:false,push:0,pushV:0});
+                   apexY:SPAWN.y,wet:false,push:0,pushV:0,h:STAND_H,crouch:false});
   abilities('reset');
   if(GAME.onPlayerReset) GAME.onPlayerReset();
   camX=Math.max(0,Math.min(WW-VW,SPAWN.x-VW/2)); camY=Math.max(0,Math.min(CAM_MAXY,SPAWN.y-VH*0.55));   // start framed on him

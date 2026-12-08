@@ -93,9 +93,9 @@ If the answer to the third is "nothing", it needs rethinking.
 |---|---|---|---|
 | **Arrival** | He lands on the water world on purpose, to heal her. The sonar map opens with two areas. | Full colour, but sick | Decided |
 | **Tier 1** | The Shallows and the Reef, in either order. An ingredient from each. | Full colour, weakening | Decided |
-| **First turn** | Both ingredients found, too slowly. Three new areas open; the first two close. | Losing colour | Decided |
+| **First turn** | Both ingredients found, too slowly. Three new areas open. | Losing colour | Decided |
 | **Tier 2** | The Deep Run, the Wreck and the Lost City, in any order. An ingredient from each. | Fading | Decided |
-| **Second turn** | All three found. The middle areas close; the final area appears. | Flashes deep purple, then entirely grey; powers flickering | Decided |
+| **Second turn** | All three found. The final area appears. | Flashes deep purple, then entirely grey; powers flickering | Decided |
 | **The final level** | Up from the sea into the building. Her powers fail one by one. The crawl. | Failing, then still | Decided |
 | **The ending** | He takes the last ingredient, at great cost. Jelly is healed. | Restored | Decided (the cost: Open) |
 | **After the ending** | Every area reopens, with every power, for the bonus areas. | Restored, full colour | Decided |
@@ -115,17 +115,26 @@ ingredients together heal Jelly; he needs every one to finish the game.
 
 ### Tiers: what's open when
 
-| When | Open | Closed | Shown as unknown |
+| When | Open to play | Locked | Shown as unknown |
 |---|---|---|---|
 | Start | Shallows, Reef | Deep Run, Wreck, Lost City | Final area |
-| Both Tier 1 ingredients found | Deep Run, Wreck, Lost City | Shallows, Reef | Final area |
-| All three Tier 2 ingredients found | Final area | Everything else | — |
-| After the ending | Everything | — | — |
+| Both Tier 1 ingredients found | Deep Run, Wreck, Lost City; Shallows and Reef (marked completed) | — | Final area |
+| All three Tier 2 ingredients found | The final area; every finished area (marked completed) | — | — |
+| Inside the final level | Nothing else: he is sealed in | Everything | — |
+| After the ending | Everything, including every bonus area | — | — |
 
-- **Decided:** when each tier opens, and that the final area stays unknown until Tier 2 is done.
-- **Under review (open question 3):** whether finished areas close, as the table shows, or stay open,
-  marked as completed on the map, so the player can replay them without moving the story on. If they do
-  close, each closure needs a reason inside the story.
+- **Decided:** the rules in the table above.
+- **Decided:** finished areas stay open, marked as completed on the map. The player can replay them as
+  often as they like (for missed pickups and puzzles, or just to return) without moving the story on.
+  Their bonus sections stay closed until after the ending.
+- **Decided:** Jelly's decline is driven by progress, never by time. Nothing gets worse while the player
+  explores, so exploring is never punished.
+- **Decided:** the final level is a point of no return, sealed inside the world itself: once he and Jelly
+  enter, the way back is physically closed, and nowhere else can be reached until the story is complete.
+  **Open:** how it's sealed (for example a landslide of boulders into the water behind them, or a door
+  Jelly can't reopen).
+- **Proposed:** the player is clearly warned before entering that there is no way back, so they can
+  finish anything they want to first.
 - **Decided:** the final area appears on the sonar from the start as static, the one place the map
   can't read.
 
@@ -199,17 +208,20 @@ It may *hint at* others, through doors and places marked on the map for later.
 | **Sick** | The start | Full colour | All work | Decided |
 | **Fading** | After Tier 1 | Losing colour | All work | Decided |
 | **Warning** | At the second turn, just before she goes grey | Flashes deep purple | All work | Decided |
-| **Grey** | After Tier 2 | Entirely grey | Work, but flicker | Decided |
+| **Grey** | After Tier 2 | Entirely grey | All work fully; they only *look* unsteady | Decided |
 | **Failing** | The final level | Grey, dimming | Fail one by one | Decided |
 | **Still** | The end of the final level | Lifeless, carried | None | Decided |
 | **Restored** | After the ending | Full colour | All, at once, for the first time | Decided |
 
+- **Decided:** her powers work fully, with no weakening in play, right up to the final level. Her decline
+  before then is in how she looks, never in what the player can do. The final level is the only place her
+  powers actually fail, and that is the reveal.
 - **Decided:** while sick, flickers of her old colour, coming less and less often. (The first brief had
   her changing colour rapidly when sick; this keeps both ideas.)
 - **Proposed:** the warning colour becomes her signal that something is about to give. In the final level it
   flashes just before each power fails, so the player is warned, never ambushed (Pillar 6), and dreads it.
-- **Decided:** flickering powers in the Grey stage should make the player *doubt* her before she fails,
-  not actually fail them early.
+- **Decided:** in the Grey stage her powers may *look* unsteady, so the player starts to doubt her, but they
+  never fail or weaken in play before the final level.
 - **Decided:** the first time she unfurls again after the ending is made a moment of, not passed over.
 
 ---
@@ -339,7 +351,7 @@ A checklist for every level:
 |---|---|---|
 | 1 | The spaceman's name | 3 |
 | 2 | What the ingredients are | 5 |
-| 3 | Whether finished areas close, or stay open to replay | 5 |
+| 3 | How the final level is sealed behind them | 5 |
 | 4 | Each area's setting, creatures and ingredient | 8 |
 | 5 | Whose wreck; who built the Lost City (and why its surfaces answer her) and the final building | 8 |
 | 6 | Which powers each bonus area needs | 10 |
@@ -354,6 +366,7 @@ A checklist for every level:
 
 | Date | Change |
 |---|---|
+| 2026-12-08 | Finished areas stay open, marked completed; decline is driven by progress, never time; her powers never weaken in play before the final level; the final level seals them in, physically, until the story is complete. |
 | 2026-12-08 | Round 2: power costs are looks only; she rides on his back, with a visible change to his backpack; currents in, buoys out; the warning colour is deep purple; in the crawl he carries her in his arms and can only move, crouch and hide. |
 | 2026-12-08 | Owner agreed the pillars and all proposals, with changes: a red or deep purple warning flash before she goes grey; swing confirmed (the Wreck, swashbuckling); climbing is surfaces that shine teal at her touch; bonus areas in every area, all closed until after the ending (replacing the idea of sibling-power sections during the story). |
 | 2026-12-08 | First version, from the owner's design: the loop, tiers and map rules, the powers per area, Jelly's decline, the final level losing her powers in turn, bonus areas after the ending. |

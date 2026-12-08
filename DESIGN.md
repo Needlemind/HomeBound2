@@ -450,6 +450,11 @@ All art and sound are made in code, as in HOMEBOUND: no image or audio files. It
 lets every picture change with the story (her colour, the world fading). The way of working: the owner
 describes and reacts, Claude builds and shows screenshots, and we refine together.
 
+The Amiga is where the look starts, not a limit on it. Skies are smooth gradients, one colour per line
+(as the Amiga's copper did), never dithered. Backdrops come in layers at set depths: everything in one
+layer is the same size and moves at the same speed, and nearer layers sit lower and move faster. Rock is
+bedded like real sea cliff (uneven layers, upright cracks, lit from the upper left), not a pattern of cells.
+
 ---
 
 ## 12. Open questions
@@ -474,6 +479,7 @@ describes and reacts, Claude builds and shows screenshots, and we refine togethe
 
 | Date | Change |
 |---|---|
+| 2026-12-08 | The Shallows' look redone: smooth gradient sky, backdrops in three clear depth layers, bedded cliff rock, rippled sea floor, a damp strip only where the shore meets the sea. Shared by all four Shallows levels (`game/shallows-art.js`). |
 | 2026-12-08 | Vistas marked far more clearly than in HOMEBOUND (glow, motes, an eye that opens as he waits). The landing's top step gets one, showing the lagoon's island. |
 | 2026-12-08 | Hints kept as they are. Hints and HOMEBOUND's guide arrow move to one shared system for every level; the arrow only appears when the player is stuck. |
 | 2026-12-08 | Art and sound stay made in code, as in HOMEBOUND. Level design rules gain: no traps; gaps measured against the level's pace. |

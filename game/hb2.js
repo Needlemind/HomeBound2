@@ -5,7 +5,7 @@
 
 LEVELS.push(
   {L:SH1, num:1, name:'THE LANDING', hint:'ARROWS MOVE. UP OR SPACE JUMPS', song:'shore',
-   build(){ this.terrain = buildLandingTerrain(SH1); }, drawEnd: t => drawLandingEnd(t), vistas: SH1_VISTAS},
+   build(){ this.terrain = buildShallowsTerrain(SH1); }, drawEnd: t => drawLandingEnd(t), vistas: SH1_VISTAS},
   {L:TA, num:2, name:'TEST AREA', hint:'THE WORKBENCH: A PLACE TO TRY THINGS', song:'deep',
    build(){ this.terrain = buildTestTerrain(TA); }},
 );

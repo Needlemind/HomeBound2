@@ -1,0 +1,233 @@
+// ═══ The Shallows: how they look (shared by all four Shallows levels) ═══
+// A bright day: a copper-style sky (one colour per scanline, blended smoothly: no dithering), banded fluffy
+// clouds, three layers of sea stacks and islands at different depths, and natural rock, stone and sand.
+// Colours are picked in clean bands, never dithered (the owner's call: smooth, not busy).
+//
+//   buildShallowsTerrain(L)          paints L's solids, floating slabs (plats) and dim back rock, once
+//   drawShallowsBackground(cx, cy)   the sky, sun, clouds, stacks and glints, every frame
+
+// ── helpers ──
+const shBand = (pal, t) => pal[Math.max(0, Math.min(pal.length - 1, Math.floor(t * pal.length)))];   // a clean band, no dither
+const shMix = (a, b, u) => { const A = hex(a), B = hex(b); return [0, 1, 2].map(i => Math.round(A[i] + (B[i] - A[i]) * u)); };
+function shGrad(stops, u){                         // a colour along [[pos, '#hex'], ...], pos 0..1
+  u = Math.max(0, Math.min(1, u));
+  for(let i = 1; i < stops.length; i++) if(u <= stops[i][0]){
+    const [p0, c0] = stops[i - 1], [p1, c1] = stops[i]; return shMix(c0, c1, (u - p0) / Math.max(1e-6, p1 - p0)); }
+  return hex(stops[stops.length - 1][1]);
+}
+// cellular noise: distance to the nearest and second-nearest scattered point (cells sx by sy pixels)
+function shCells(x, y, sx, sy, seed){
+  const cx = Math.floor(x / sx), cy = Math.floor(y / sy); let f1 = 9, f2 = 9;
+  for(let j = cy - 1; j <= cy + 1; j++) for(let i = cx - 1; i <= cx + 1; i++){
+    const px = (i + 0.15 + 0.7 * hash2(i * 31 + seed, j)) * sx, py = (j + 0.15 + 0.7 * hash2(i, j * 17 + seed)) * sy;
+    const d = Math.hypot((x - px) / sx, (y - py) / sy);
+    if(d < f1){ f2 = f1; f1 = d; } else if(d < f2) f2 = d;
+  }
+  return [f1, f2];
+}
+
+// ── materials ──
+const SH_MAT = {
+  rock:  ['#26221f', '#3a3430', '#4f4740', '#665c52', '#7e7264', '#988a78', '#b4a690'],
+  stone: ['#3a322c', '#544a40', '#6e6254', '#8a7c6a', '#a69882', '#c2b49c', '#dcd0b6'],
+  sand:  ['#a07c48', '#b89058', '#cca468', '#dcb878', '#e8c888', '#f2d89c'],
+  wet:   ['#7a6040', '#8c704c', '#9e8058'],
+  back:  ['#14110f', '#1c1815', '#24201c', '#2e2924'],
+  grass: ['#3e7a32', '#5e9a3e', '#8cc45a'],
+};
+
+// rock: bedded cliff (the Shallows are old sea cliffs). Beds of uneven thickness that wander a little, split
+// into blocks by upright joints; each block lit on its top and left, shaded underneath; pitted by the sea.
+// Returns a tone 0..1 for shBand. cs scales it (bigger beds on big, far-back rock).
+function shRockTone(x, y, s, N, cs = 14){
+  const k = cs / 14, warp = (N(x * 0.02 / k, y * 0.012) - 0.5) * 16 * k + (N(x * 0.09, y * 0.05) - 0.5) * 3;
+  const yy = y - s.y + 3 + warp;
+  // beds: walk down summing uneven thicknesses (7..16px) so they're not a ruled grid
+  let b = 0, top = 0, th = 0;
+  for(;; b++){ th = Math.round((7 + hash2(b, 41 + s.x % 7) * 9) * k); if(top + th > yy) break; top += th; }
+  const v = (yy - top) / th;                                          // 0 at a bed's top, 1 at its foot
+  // joints: upright cracks, a different rhythm in each bed, leaning slightly
+  const gap = Math.round((22 + hash2(b, 3) * 30) * k), xx = x + b * 37 + Math.round((yy - top) * (hash2(b, 9) - 0.5) * 0.5);
+  const j = Math.floor(xx / gap), u = ((xx % gap) + gap) % gap, broken = hash2(j, b * 7 + 1) < 0.4;
+  let t = 0.56 + (hash2(b, 5) - 0.5) * 0.16 + (hash2(j, b + 11) - 0.5) * 0.1;   // each bed, each block, its own shade
+  t += (0.5 - v) * 0.12 - (u / gap) * 0.06;                                    // faces lit from the upper left
+  t += (N(x * 0.25, y * 0.25) - 0.5) * 0.16;                                   // weathering
+  t -= Math.min(1, (y - s.y) / 140) * 0.18;                                    // darker the lower it goes
+  if(v * th < 1.2) t += 0.18;                                                  // the lit ledge on top of a bed
+  else if(th - v * th < 1.5) t -= 0.34;                                        // the shadow under the bed above
+  else if(!broken && u < 1) t -= 0.36;                                         // a joint
+  else if(!broken && u < 2) t += 0.12;                                         // and the lit edge beside it
+  if(N(x * 0.7, y * 0.9) > 0.8 && hash2(x, y) < 0.5) t -= 0.2;                 // pits
+  return t;
+}
+// stone (the floating slabs): one thick bed, worn smooth, a few cracks; pale and warm
+function shStoneTone(x, y, s, N){
+  let t = 0.6 + (N(x * 0.08, y * 0.2) - 0.5) * 0.22 + (N(x * 0.4, y * 0.4) - 0.5) * 0.1 - Math.min(1, (y - s.y) / 140) * 0.2;
+  const u = ((x + 7) % 23 + 23) % 23;
+  if(u < 1 && hash2(Math.floor((x + 7) / 23), 5) < 0.5) t -= 0.3;
+  return t;
+}
+
+function buildShallowsTerrain(L){
+  const T = new Pix(L.w, L.h), N = noise2(23, 256), W = L.water || 9999;
+  // rock further back: dim, never stood on
+  for(const b of L.backs || []) for(let y = b.y; y < b.y + b.h; y++) for(let x = b.x; x < b.x + b.w; x++){
+    const ex = Math.min(x - b.x, b.x + b.w - 1 - x), ey = y - b.y;
+    if(ex < 7 && ey < 7 && Math.hypot(7 - ex, 7 - ey) > 7) continue;    // rounded off at the top
+    T.set(x, y, shBand(SH_MAT.back, shRockTone(x, y, b, N, 22) * 0.9));
+  }
+  for(const s of L.solids){
+    if(s.mat === 'door') continue;                                    // drawn live: it opens
+    const m = s.mat || 'rock', top = Math.max(0, s.y), bot = Math.min(L.h, s.y + s.h);
+    for(let y = top; y < bot; y++) for(let x = s.x; x < s.x + s.w; x++){
+      const ex = Math.min(x - s.x, s.x + s.w - 1 - x), ey = y - s.y;
+      if(m === 'sand'){
+        const under = y > W, d = y - W;                               // the sea floor, seen through the water
+        let t = 0.84 - Math.min(1, ey / 50) * 0.4 + (hash2(x, y) - 0.5) * 0.2;                   // fine grains
+        if(under){                                                    // the sea combs it into long ripples
+          const r = Math.sin(x * 0.32 + N(x * 0.03, y * 0.1) * 5 - d * 0.55);
+          t += r > 0.6 ? 0.14 : r < -0.75 ? -0.14 : 0;
+        } else t -= Math.max(0, Math.sin(x * 0.45 + N(x * 0.05, y * 0.2) * 6 + y * 0.9)) > 0.93 ? 0.18 : 0; // wind ripples
+        const n = N(x * 0.15, y * 0.3);
+        if(n > 0.78 && hash2(x, y) < 0.35) t -= 0.3;                  // pebbles and grit
+        if(n > 0.78 && hash2(x + 1, y - 1) < 0.15) t += 0.25;
+        const edge = W - 3 - N(x * 0.08, 1) * 5;                      // damp where the shore dips into the sea, ragged
+        T.set(x, y, !under && y > edge && s.y > W - 14 ? shBand(SH_MAT.wet, t + 0.1) : shBand(SH_MAT.sand, t));
+        continue;
+      }
+      if(m === 'rock' && ey < 4 && ex < 4 && Math.hypot(4 - ex, 4 - ey) > 4) continue;            // rounded top corners
+      let t = shRockTone(x, y, s, N, m === 'rock' ? 14 : 18);
+      if(ex < 2) t += x - s.x < 2 ? 0.14 : -0.18;                                                  // lit left, shaded right
+      if(ex < 6 && y > W - 5 && y < W + 2) t -= 0.25;                                                        // the wet line
+      T.set(x, y, shBand(SH_MAT[m] || SH_MAT.rock, t));
+      if(ex < 6 && y > W - 4 && y < W + 1 && hash2(x, y * 3) < 0.08) T.set(x, y, '#d8d4c8');                  // barnacles
+    }
+    // the top: a lit lip, and grass tufts on rock and stone; shells and pebbles on sand
+    for(let x = s.x; x < s.x + s.w; x++){
+      const ex = Math.min(x - s.x, s.x + s.w - 1 - x);
+      if(s.mat === 'sand'){ if(hash2(x, 5) < 0.04) T.set(x, s.y, hash2(x, 6) < 0.5 ? '#f8f0e0' : '#e8a8a0'); continue; }
+      if(s.mat === 'rock' && ex < 2) continue;
+      T.set(x, s.y, (SH_MAT[s.mat] || SH_MAT.rock)[6]);
+      const r = hash2(x, s.y);
+      if(r < 0.3 && s.y > 2 && ex > 1){ const h = 1 + Math.floor(hash2(x, 9) * 3);
+        for(let k = 1; k <= h; k++) T.set(x, s.y - k, SH_MAT.grass[k === h ? 2 : k === 1 ? 0 : 1]); }
+    }
+  }
+  // floating slabs: stone, lit on top, ragged and dripping underneath
+  for(const pl of L.plats){
+    for(let y = pl.y; y < pl.y + 9; y++) for(let x = pl.x; x < pl.x + pl.w; x++){
+      const ey = y - pl.y, ex = Math.min(x - pl.x, pl.x + pl.w - 1 - x);
+      if(ey >= 6 && (hash2(x, 77) * 4 + ex * 1.2 < ey - 4.5 || ex < ey - 5)) continue;             // ragged underside
+      if(ey < 2 && ex < 2 - ey) continue;                                                          // rounded ends
+      let t = shStoneTone(x, y + 3, {y: pl.y}, N) + 0.08 - ey * 0.04;
+      if(ex < 2) t += x - pl.x < 2 ? 0.12 : -0.16;
+      T.set(x, y, shBand(SH_MAT.stone, t));
+    }
+    for(let x = pl.x + 1; x < pl.x + pl.w - 1; x++){ T.set(x, pl.y, SH_MAT.stone[6]); if(hash2(x, pl.y) < 0.25) T.set(x, pl.y - 1, SH_MAT.grass[1]); }
+  }
+  return T.done();
+}
+
+// ── the sky and sea: one colour per scanline (as the Amiga's copper did), so smooth, with no dithering ──
+const SH_HZ = 170;                                 // the horizon, in the sky picture
+const SH_SKY = (() => {
+  const H = VH + 120, T = new Pix(VW, H);
+  const sky = [[0, '#2e64c4'], [0.45, '#4c90dc'], [0.8, '#8cc4ee'], [1, '#d8f0fa']];
+  const sea = [[0, '#8cd0e4'], [0.08, '#5cb4d6'], [0.4, '#3a94c4'], [1, '#22709e']];
+  for(let y = 0; y < H; y++){
+    const c = y < SH_HZ ? shGrad(sky, y / SH_HZ) : shGrad(sea, (y - SH_HZ) / (H - SH_HZ));
+    for(let x = 0; x < VW; x++) T.set(x, y, c);
+  }
+  for(let x = 0; x < VW; x++) T.set(x, SH_HZ, '#eefaff');                                         // the bright horizon line
+  return T.done();
+})();
+const SH_SUN = (() => {                            // a clean disc with two rings of glow
+  const R = 16, T = new Pix(R * 2 + 1, R * 2 + 1);
+  for(let y = -R; y <= R; y++) for(let x = -R; x <= R; x++){ const d = Math.hypot(x, y);
+    if(d <= 8) T.set(x + R, y + R, d <= 6.5 ? '#fffbe8' : '#fff2c0');
+    else if(d <= 11) T.set(x + R, y + R, '#c8e8f8'); else if(d <= 15) T.set(x + R, y + R, '#b0dcf4'); }
+  const cv = T.done(), g = cv.getContext('2d'), img = g.getImageData(0, 0, cv.width, cv.height);
+  for(let i = 0; i < img.data.length; i += 4){ const x = (i / 4) % cv.width - R, y = Math.floor(i / 4 / cv.width) - R, d = Math.hypot(x, y);
+    if(d > 15) img.data[i + 3] = 0; else if(d > 8) img.data[i + 3] = d > 11 ? 70 : 130; }
+  g.putImageData(img, 0, 0); return cv;
+})();
+
+// fluffy clouds: round puffs, lit from above, shaded in three clean bands
+function shCloud(seed, w){
+  const R = rng(seed), h = Math.round(w * 0.45), T = new Pix(w, h), puffs = [];
+  for(let i = 0; i < 6; i++){ const r = h * (0.3 + R() * 0.25); puffs.push({x: r + R() * (w - 2 * r), y: h - r - R() * h * 0.25, r}); }
+  const cv = T.cv, inside = new Uint8Array(w * h);
+  for(let y = 0; y < h; y++) for(let x = 0; x < w; x++){
+    let top = 1, any = false;
+    for(const p of puffs){ const d = Math.hypot(x - p.x, y - p.y); if(d < p.r){ any = true; top = Math.min(top, (y - (p.y - p.r)) / (2 * p.r)); } }
+    if(any){ inside[y * w + x] = 1; T.set(x, y, shBand(['#ffffff', '#eef4fa', '#d4e2f0', '#b8cce2'], top * 1.05 + (y / h) * 0.35)); }
+  }
+  T.done(); const g = cv.getContext('2d'), img = g.getImageData(0, 0, w, h);
+  for(let i = 0; i < w * h; i++) if(!inside[i]) img.data[i * 4 + 3] = 0;
+  g.putImageData(img, 0, 0); return cv;
+}
+const SH_CLOUDS = [
+  {cv: shCloud(3, 70), x: 30, y: 26, k: 0.06}, {cv: shCloud(8, 48), x: 190, y: 50, k: 0.06}, {cv: shCloud(12, 90), x: 340, y: 16, k: 0.06},
+  {cv: shCloud(17, 40), x: 120, y: 84, k: 0.1}, {cv: shCloud(21, 56), x: 300, y: 96, k: 0.1}, {cv: shCloud(29, 34), x: 470, y: 74, k: 0.1},
+];
+
+// sea stacks and islands: natural silhouettes (tapering, wobbling, some low and wide), lit on the left
+function shStack(seed, w, h, look){
+  const T = new Pix(w, h), N = noise2(seed, 64), R = rng(seed), p = look.flat ? 1.6 : 2.6 + R() * 2.5;
+  const lean = (R() - 0.5) * 0.3, tops = [];
+  for(let x = 0; x < w; x++){
+    const u = (x / (w - 1)) * 2 - 1 - lean, shape = Math.max(0, 1 - Math.pow(Math.abs(u), p));
+    tops.push(Math.round(h - shape * h * (0.85 + N(x * 0.15, 3) * 0.15) - (N(x * 0.4, 9) - 0.5) * 3));
+  }
+  for(let x = 0; x < w; x++) for(let y = Math.max(0, tops[x]); y < h; y++){
+    const fromLeft = x - tops.findIndex(t => t <= y), fromRight = tops.length - 1 - tops.slice().reverse().findIndex(t => t <= y) - x;
+    let c = look.body;
+    if(fromLeft < 2) c = look.light; else if(fromRight < 3) c = look.shade;
+    else if(Math.sin(y * 0.7 + N(x * 0.1, y * 0.1) * 4) > 0.92) c = look.shade;                   // faint strata
+    if(look.cap && y - tops[x] < 2 && Math.abs(tops[x] - (tops[x - 1] ?? tops[x])) < 2) c = look.cap;   // green where it's level
+    T.set(x, y, c);
+  }
+  const cv = T.done(), g = cv.getContext('2d'), img = g.getImageData(0, 0, w, h);
+  for(let x = 0; x < w; x++) for(let y = 0; y < Math.max(0, tops[x]); y++) img.data[(y * w + x) * 4 + 3] = 0;
+  g.putImageData(img, 0, 0); return cv;
+}
+// three layers: far (small, hazy, on the horizon), middle, near (big, darker, lower, with surf at the foot).
+// k: how fast it slides with the camera (nearer, faster); off: how far below the horizon its foot sits.
+const SH_LAYERS = [
+  {k: 0.08, off: 1, span: 620, look: {body: '#a6c8dc', light: '#b8d6e6', shade: '#98bed4'},
+   items: [[20, 26, 14], [120, 60, 7, 1], [260, 18, 20], [300, 14, 11], [430, 70, 9, 1], [540, 22, 16]]},
+  {k: 0.18, off: 6, span: 760, look: {body: '#7ea8c2', light: '#98bcd2', shade: '#6c96b2', cap: '#82a898'},
+   items: [[40, 30, 30], [190, 80, 12, 1], [330, 22, 40], [360, 16, 22], [520, 36, 26], [640, 90, 14, 1]], surf: '#cfeaf4'},
+  {k: 0.34, off: 16, span: 980, look: {body: '#557f9c', light: '#7098b2', shade: '#456c88', cap: '#5c8a66'},
+   items: [[60, 40, 52], [104, 26, 30], [380, 110, 20, 1], [700, 34, 64], [740, 22, 36]], surf: '#eafaff'},
+];
+SH_LAYERS.forEach((Ly, li) => Ly.items = Ly.items.map(([x, w, h, flat], i) => ({x, cv: shStack(101 + li * 17 + i * 5, w, h, {...Ly.look, flat})})));
+
+function drawShallowsBackground(cx, cy){
+  const sy = -Math.round(cy * 0.3), hz = SH_HZ + sy;               // at sea level the horizon sits a little above the middle
+  ctx.drawImage(SH_SKY, 0, sy);
+  ctx.drawImage(SH_SUN, Math.round(234 - cx * 0.01), Math.round(18 + sy * 0.2));
+  for(const c of SH_CLOUDS){
+    const span = VW + c.cv.width + 200, x = ((c.x - cx * c.k + frame * 0.03 * (c.k * 6)) % span + span) % span - c.cv.width;
+    ctx.drawImage(c.cv, Math.round(x), Math.round(c.y + sy * 0.4));
+  }
+  for(const Ly of SH_LAYERS){                                          // far to near: nearer slides faster, its foot always
+    const foot = hz + Math.round(Ly.off + Math.max(0, 260 - cy) * Ly.k * 0.3);   // and drops further below the horizon as he climbs
+    for(const it of Ly.items){
+      const x = Math.round(((it.x - cx * Ly.k) % Ly.span + Ly.span) % Ly.span - 120);
+      if(x > VW || x + it.cv.width < 0) continue;
+      ctx.drawImage(it.cv, x, foot - it.cv.height);
+      if(Ly.surf) for(let i = 0; i < it.cv.width + 4; i++) if(((i + (frame >> 4)) % 5) < 3){ ctx.fillStyle = Ly.surf; ctx.fillRect(x - 2 + i, foot, 1, 1); }
+    }
+  }
+  // glints on the sea: nearer rows (lower) slide faster
+  for(let r = 0; r < 14; r++){
+    const d = 4 + r * 4, k = 0.1 + r * 0.04, y = hz + d;
+    if(y < 0 || y >= VH) continue;
+    for(let j = 0; j < 4; j++){
+      const x = Math.round((((r * 97 + j * 83) - cx * k + Math.sin(frame * 0.02 + r + j) * 3) % 360 + 360) % 360 - 20);
+      if(((frame >> 3) + r + j) % 6 === 0) continue;
+      ctx.fillStyle = r < 4 ? '#e8f8ff' : '#d0f0fa'; ctx.fillRect(x, y, 1 + (r > 6 ? 1 : 0), 1);
+    }
+  }
+}

@@ -67,95 +67,7 @@ SH1.backs = [{x:1626, y:226, w:140, h:114}, {x:2306, y:140, w:100, h:200}, {x:25
 SH1.colliders = [...SH1.solids, ...SH1.plats];
 SH1.spawn = {x:200, y:300 - STAND_H};
 
-// ── painting it ──
-const SH1_MAT = {
-  sand:  ['#7a5a30', '#a88040', '#c8a058', '#e0c070', '#f0d890'],
-  stone: ['#3e3430', '#5e5248', '#857868', '#ab9e88', '#d0c4aa'],
-  rock:  ['#2e2a2c', '#4a4440', '#6a625a', '#8e8476', '#b0a490'],
-  door:  ['#1a2a34', '#24404c', '#2e5a66', '#3a7a84', '#5aa8a8'],
-};
-function buildLandingTerrain(L){
-  const T = new Pix(L.w, L.h), N = noise2(23, 64), R = rng(5);
-  for(const b of L.backs || []) for(let y = b.y; y < b.y + b.h; y++) for(let x = b.x; x < b.x + b.w; x++){
-    const corner = Math.min(x - b.x, b.x + b.w - 1 - x, y - b.y);              // rounded off at the top corners
-    if(corner < 6 && (x - b.x < 6 || b.x + b.w - 1 - x < 6) && y - b.y < 6 && Math.hypot(Math.min(x - b.x, b.x + b.w - 1 - x) - 6, y - b.y - 6) > 6) continue;
-    T.set(x, y, ramp(['#141214', '#1e1a1c', '#2a2426', '#36302e'], 0.5 + (N(x * 0.1, y * 0.1) - 0.5) * 0.6 - (y - b.y) / (b.h * 3), x, y));
-  }
-  for(const s of L.solids){
-    if(s.mat === 'door') continue;                   // drawn live: it opens
-    const pal = SH1_MAT[s.mat] || SH1_MAT.rock;
-    for(let y = Math.max(0, s.y); y < Math.min(L.h, s.y + s.h); y++) for(let x = s.x; x < s.x + s.w; x++){
-      const fromTop = y - s.y, edge = Math.min(x - s.x, s.x + s.w - 1 - x);
-      let t = s.mat === 'sand' ? 0.95 - fromTop / 70 : 0.75 - fromTop / 160;
-      if(s.mat !== 'sand') t += (edge < 3 ? (x - s.x < 3 ? 0.18 : -0.22) : 0);   // lit on the left, shaded on the right
-      t += (N(x * 0.08, y * 0.08) - 0.5) * 0.35;
-      if(s.mat === 'stone' && y > SH1_WATER - 4 && y < SH1_WATER + 3) t -= 0.3;       // the wet line
-      T.set(x, y, ramp(pal, t, x, y));
-    }
-    if(s.mat !== 'sand') for(let x = s.x; x < s.x + s.w; x++){ T.set(x, s.y, pal[4]); if(R() < 0.25 && s.y > 0) T.set(x, s.y - 1, '#6aa04a'); }
-    else for(let x = s.x; x < s.x + s.w; x++) if(R() < 0.08) T.set(x, s.y, '#fff4c8');
-  }
-  for(const pl of L.plats){                         // floating slabs: stone, lit on top, ragged and wet underneath
-    const pal = SH1_MAT.stone;
-    for(let y = pl.y; y < pl.y + 8; y++) for(let x = pl.x; x < pl.x + pl.w; x++){
-      const fromTop = y - pl.y, edge = Math.min(x - pl.x, pl.x + pl.w - 1 - x);
-      if(fromTop >= 6 && ((x * 7) % 5) > 1 + (edge < 4 ? 2 : 0)) continue;
-      T.set(x, y, ramp(pal, 0.8 - fromTop / 10 + (N(x * 0.1, y * 0.1) - 0.5) * 0.3 + (edge < 2 ? (x - pl.x < 2 ? 0.15 : -0.2) : 0), x, y));
-    }
-    for(let x = pl.x; x < pl.x + pl.w; x++){ T.set(x, pl.y, pal[4]); if(R() < 0.25) T.set(x, pl.y - 1, '#6aa04a'); }
-  }
-  return T.done();
-}
-
-// the sky: painted once, tall enough for the camera's rise and fall, then slid behind
-const SH1_SKY = (() => {
-  const H = VH + 120, T = new Pix(VW, H), sky = ['#2a6ac8', '#3a8ad8', '#5aa8e4', '#86c4ee', '#b4def6', '#d8f0fc'];
-  const sea = ['#1a6a9a', '#2a86b4', '#46a4cc', '#6ac0dc'], hz = 170;
-  for(let y = 0; y < H; y++) for(let x = 0; x < VW; x++){
-    if(y < hz) T.set(x, y, ramp(sky, y / hz, x, y));
-    else T.set(x, y, ramp(sea, 1 - (y - hz) / 50, x, y));
-  }
-  return {cv: T.done(), hz};
-})();
-// fluffy clouds: a few shapes made of round puffs, lit from above
-function sh1Cloud(seed, w){
-  const R = rng(seed), h = Math.round(w * 0.45), T = new Pix(w, h), puffs = [];
-  for(let i = 0; i < 6; i++){ const r = h * (0.3 + R() * 0.25); puffs.push({x: r + R() * (w - 2 * r), y: h - r - R() * h * 0.25, r}); }
-  for(let y = 0; y < h; y++) for(let x = 0; x < w; x++){
-    let inside = false, top = 1;
-    for(const p of puffs){ const d = Math.hypot(x - p.x, y - p.y); if(d < p.r){ inside = true; top = Math.min(top, (y - (p.y - p.r)) / (2 * p.r)); } }
-    if(inside) T.set(x, y, ramp(['#c4d8ec', '#e4eef8', '#ffffff'], 1.1 - top * 1.2 - (y / h) * 0.3, x, y));
-  }
-  return T.done();
-}
-const SH1_CLOUDS = [
-  {cv: sh1Cloud(3, 70), x: 30, y: 26, k: 0.08}, {cv: sh1Cloud(8, 48), x: 190, y: 50, k: 0.08}, {cv: sh1Cloud(12, 90), x: 340, y: 16, k: 0.08},
-  {cv: sh1Cloud(17, 40), x: 120, y: 84, k: 0.16}, {cv: sh1Cloud(21, 56), x: 300, y: 96, k: 0.16}, {cv: sh1Cloud(29, 34), x: 470, y: 74, k: 0.16},
-];
-// far sea stacks on the horizon, and nearer ones
-const SH1_STACKS = [[40, 18, 30], [130, 10, 16], [260, 26, 34], [400, 14, 22], [520, 22, 28], [610, 12, 14]];
-
-function drawLandingBackground(cx, cy){
-  const sy = -Math.round(cy * 0.3);                   // at sea level the horizon sits a little above the middle
-  ctx.drawImage(SH1_SKY.cv, 0, sy);
-  const hz = SH1_SKY.hz + sy;
-  ctx.fillStyle = '#fff6c8'; ctx.beginPath(); ctx.arc(250 - cx * 0.02, 34 + sy * 0.2, 9, 0, 7); ctx.fill();     // the sun
-  ctx.fillStyle = 'rgba(255,250,220,0.25)'; ctx.beginPath(); ctx.arc(250 - cx * 0.02, 34 + sy * 0.2, 15, 0, 7); ctx.fill();
-  for(const c of SH1_CLOUDS){
-    const span = VW + c.cv.width + 200, x = ((c.x - cx * c.k + frame * 0.03 * (c.k * 6)) % span + span) % span - c.cv.width;
-    ctx.drawImage(c.cv, Math.round(x), Math.round(c.y + sy * 0.4));
-  }
-  for(const [k, col] of [[0.18, '#7aa8c4'], [0.32, '#5a8aa8']]){            // two rows of stacks, nearer and darker
-    for(const [x0, w, h] of SH1_STACKS){
-      const span = 700, x = ((x0 * (k > 0.2 ? 1.3 : 1) - cx * k) % span + span) % span - 60, hh = h * (k > 0.2 ? 1.6 : 1);
-      const X = Math.round(x), top = hz - hh;                                 // a sea stack: narrowing to a rounded, green-capped top
-      ctx.fillStyle = col; ctx.fillRect(X, top + 6, w, hh - 4); ctx.fillRect(X + 2, top + 2, w - 4, 5); ctx.fillRect(X + 4, top, w - 8, 3);
-      ctx.fillStyle = k > 0.2 ? '#8ab8d0' : '#9ac4da'; ctx.fillRect(X, top + 6, 2, hh - 4); ctx.fillRect(X + 2, top + 2, 2, 5);
-      ctx.fillStyle = k > 0.2 ? '#6a9a8a' : '#8ab0a4'; ctx.fillRect(X + 4, top, w - 8, 1);
-    }
-  }
-  for(let x = 0; x < VW; x++) if(((x * 7 + (frame >> 3) + (cx >> 2)) % 23) === 0){ ctx.fillStyle = '#e8fcff'; ctx.fillRect(x, hz + 4 + ((x * 13) % 30), 2, 1); }   // glints
-}
+// ── how it looks: game/shallows-art.js (shared by the Shallows' levels) ──
 
 // ── the Kestrel on the beach (a placeholder silhouette) ──
 function drawKestrel(){
@@ -321,7 +233,7 @@ const PLAY_LANDING = {
     L.noChute = true;                                // she sleeps on his back until he stands on the headland
     JELLY.onOpen = () => { if(LEVEL === SH1) L.reunited = true; };
   },
-  drawBackground: (cx, cy) => drawLandingBackground(cx, cy),
+  drawBackground: (cx, cy) => drawShallowsBackground(cx, cy),
   hideHUD: () => true,
   hold(){                                            // the mural scene: he stands still while it plays
     return LEVEL.mural > 0;

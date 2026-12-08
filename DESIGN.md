@@ -24,7 +24,7 @@ sentient jellyfish who became his parachute in the first game, is sick. To heal 
 ingredients from across the ocean, each one guarded by a region he can only cross with a power she gives
 him. But every ingredient he gathers comes too slowly: she fades from full colour to grey, and her powers
 fail. At the end he climbs out of the sea, alone, carrying her, into a building of glass and metal, to
-take the last ingredient. It costs him dearly. He succeeds. Just.
+reach the place where they can be combined, and give her to it. It costs him dearly. He succeeds. Just.
 
 **The heart of it:** in the first game she carried him. In this one, he carries her.
 
@@ -114,7 +114,7 @@ If the answer to the third is "nothing", it needs rethinking.
 | **Tier 2** | The Deep Run, the Wreck and the Lost City, in any order. An ingredient from each. | Fading | Decided |
 | **Second turn** | All three found. The final area appears. | Flashes deep purple, then entirely grey; powers flickering | Decided |
 | **The final level** | Up from the sea into the building. Her powers fail one by one. The crawl. | Failing, then still | Decided |
-| **The ending** | He takes the last ingredient, at great cost. Jelly is healed. | Restored | Decided (the cost: Open) |
+| **The ending** | He reaches the device, puts in the five ingredients, then her, at great cost. Jelly is healed. | Restored | Decided (the cost: Open) |
 | **After the ending** | Every area reopens, with every power, for the bonus areas. | Restored, full colour | Decided |
 
 ---
@@ -127,9 +127,22 @@ through them, using the power that area is about, and finds the area's ingredien
 ingredients together heal Jelly; he needs every one to finish the game.
 
 ### Ingredients
-- **Decided:** one per area. Six in total: Shallows, Reef, Deep Run, Wreck, Lost City, and the final level.
-- **Decided:** every ingredient is a natural element of this world. The Shallows' is a flower (section 8).
-- **Open:** the other five.
+- **Decided:** one per area, five in all, each a natural element of this world, each with its own colour:
+
+| Area | Ingredient | Colour on the mural |
+|---|---|---|
+| The Shallows | A shell, like a conch | Yellow |
+| The Reef | Coral: bright, sharp | Orange |
+| The Deep Run | Kelp: a long, green, wavy strand | Green |
+| The Wreck | A pearl: big and shiny | Violet sheen |
+| The Lost City | A flower, found in a dry place within the city | Pink |
+
+- **Decided:** the final level holds no sixth ingredient. It holds the means to combine them: a vat or
+  cauldron, or something more science-fiction. He puts the five in, and then Jelly. This is the mural's
+  cracked sixth picture: the one thing the carving doesn't show.
+- **Open:** what the device is and looks like (who built it is open question 5); and what happens when she
+  goes in. Healed in it, remade by it, or both? That moment is the climax, and it belongs with open
+  question 8 (what it costs him).
 
 ### Tiers: what's open when
 
@@ -296,8 +309,9 @@ from outside its row, closed until after the ending (section 10).
   fish ignore him (Pillar 1).
 - **Decided: crawling.** Low gaps under rocks that he crawls through. The crawl at the very end of the
   game rhymes with it (Pillar 7).
-- **Decided: the ingredient.** A flower, floating on the surface of a shallow pool of clear, bright blue
-  water, at the very end of the area.
+- **Decided: the ingredient.** A shell, like a conch.
+- **Proposed:** it lies in the shallow pool of clear, bright blue water first imagined for the flower,
+  at the very end of the area.
 
 **How the landing sets up the ingredients (Decided).** Told in play and pictures, never words (Jelly
 doesn't speak; Pillar 1):
@@ -321,20 +335,24 @@ doesn't speak; Pillar 1):
 - **Proposed:** crouching and hiding, first learned in the Shallows, become a way to spare her here: a
   player can slip past a threat instead of letting her sting it. In the final level hiding is the only
   way, and it already means care (Pillar 7).
-- **Open:** the creatures, the ingredient.
+- **Decided:** the ingredient is coral: bright and sharp.
+- **Open:** the creatures.
 
 ### The Deep Run (Tier 2)
 - **Power:** breath (new). **Requires:** sting, breath. No chute (it's underwater).
 - **Role:** the deep and the dark: long, enclosed, pressing.
-- **Open:** light in the deep (the first brief had "glowing tendrils"); the ingredient.
+- **Decided:** the ingredient is kelp: a long, green, wavy strand.
+- **Open:** light in the deep (the first brief had "glowing tendrils").
 
 ### The Wreck (Tier 2)
 - **Power:** swing (new, proposed). **Requires:** chute, sting, swing. No breath.
-- **Open:** whose wreck it is. (A thought: another ship that came for the same cure.) The ingredient.
+- **Decided:** the ingredient is a pearl: big and shiny.
+- **Open:** whose wreck it is. (A thought: another ship that came for the same cure.)
 
 ### The Lost City (Tier 2)
 - **Power:** climb (new, proposed). **Requires:** chute, sting, climb. No breath, no swing.
 - **Decided:** surfaces that answer Jelly: at her touch they shine teal, and he can climb them.
+- **Decided:** the ingredient is a flower, found in a dry place within the city.
 - **Open:** who built it, and why their surfaces answer her; whether its builders also built the final building.
 
 ### The final level
@@ -345,7 +363,7 @@ See section 9.
 ## 9. The final level
 
 **Decided.** It begins with all her powers: faded, but not yet lifeless. As the level goes on they fail,
-in turn, and both he and the player feel each loss. Then the crawl, carrying her, to the last ingredient.
+in turn, and both he and the player feel each loss. Then the crawl, carrying her, to the device that will combine the ingredients.
 It is above the water line, in a futuristic building of glass and shining metal. Something blocks him,
 and it costs him dearly to save her. He succeeds. Just.
 
@@ -362,7 +380,7 @@ belong here.)
 2. **Climb and swing**: her newest gifts.
 3. **Sting**: she can't protect him any more; now he must protect her.
 4. **Chute**: the first thing she ever did for him, in HOMEBOUND. The loss that hurts most.
-5. **The last door**: one tentacle, the last of her strength, opening the way to the ingredient. Then
+5. **The last door**: one tentacle, the last of her strength, opening the way to the device. Then
    she is still, and it is the crawl.
 
 Ending on the door means her last act gives him a way forward rather than failing him.
@@ -382,7 +400,7 @@ Ending on the door means her last act gives him a way forward rather than failin
 - **Decided:** the crawl is about endurance and choices, not reflexes. "Trudge" is the right word.
 
 ### What blocks him, and the cost
-- **Open:** what stands between him and the last ingredient.
+- **Open:** what stands between him and the device.
 - **Open:** what it costs him. A test to measure ideas against (Decided as a test, not as the answer): the first game was about getting
   home, so the strongest cost is likely the thing he wanted most there. If saving her means he can never
   go home, the title turns over in the player's hands.
@@ -425,7 +443,7 @@ A checklist for every level:
 | # | Question | Section |
 |---|---|---|
 | 1 | ~~The spaceman's name~~ Settled: Barnes | 3 |
-| 2 | What the ingredients are | 5 |
+| 2 | ~~What the ingredients are~~ Settled: shell, coral, kelp, pearl, flower; the final level holds the device that combines them, and her | 5 |
 | 3 | How the final level is sealed behind them | 5 |
 | 4 | Each area's setting, creatures and ingredient | 8 |
 | 5 | Whose wreck; who built the Lost City (and why its surfaces answer her) and the final building | 8 |
@@ -442,6 +460,7 @@ A checklist for every level:
 
 | Date | Change |
 |---|---|
+| 2026-12-08 | The ingredients: Shallows a conch shell, Reef coral, Deep Run kelp, Wreck a pearl, Lost City a flower (in a dry place). The final level holds the device that combines them, and Jelly goes in last: the mural's cracked sixth picture. |
 | 2026-12-08 | Shoals only come at him from in front; once he's past, they let him go. |
 | 2026-12-08 | Owner happy with the run. Pace becomes a per-level setting (quicker in the Deep Run, slow at the end). |
 | 2026-12-08 | Trying a run, from player feedback: built up by keeping on, lost to the chute's catch. |

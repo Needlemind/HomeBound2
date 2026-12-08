@@ -286,7 +286,8 @@ from outside its row, closed until after the ending (section 10).
 - **Decided: the reunion.** The first big drop is the moment Jelly unfurls from his back for the first time
   in this game: hello again, in the language of play.
 - **Decided: the shoal.** Small shoals of bright, friendly-looking fish buzz around him and get in the way.
-  They do no harm: they only push him back.
+  They do no harm: they only push him back. **Decided:** they only come at him from in front; once he's
+  past a shoal it lets him go (annoying, not relentless).
 - **Decided: why hide from harmless fish.** A shoal that finds him shoves him back, off a pillar into
   the water or back along the route, so the cost is lost progress, never health. Crouched in weed or
   behind a rock, they pass him by. That gives hiding a reason without making the Shallows threatening.
@@ -441,6 +442,7 @@ A checklist for every level:
 
 | Date | Change |
 |---|---|
+| 2026-12-08 | Shoals only come at him from in front; once he's past, they let him go. |
 | 2026-12-08 | Owner happy with the run. Pace becomes a per-level setting (quicker in the Deep Run, slow at the end). |
 | 2026-12-08 | Trying a run, from player feedback: built up by keeping on, lost to the chute's catch. |
 | 2026-12-08 | The hero is Barnes. The landing re-laid: each lesson alone in turn (climb, chute, fish, crawl), then together, puzzle-like. No traps in the water: low tops, or floating slabs. No caption when Jelly first opens. Mural ingredients each have their own colour, flash, then go colourless. |

@@ -181,7 +181,9 @@ function newShoal(x0, x1, n, seed){
 }
 function updateShoal(S){
   const inWater = P.y + P.h > SH1_WATER + 2, near = Math.abs(P.x + 5 - S.cx) < 64;
-  S.chase = S.cool <= 0 && inWater && near && !isHidden() && P.x + 5 > S.x0 - 20 && P.x + 5 < S.x1 + 20;
+  const ahead = S.cx > P.x + 5 - 6;                          // they only come at him from in front (his right): once
+                                                             // he's past them, they let him go
+  S.chase = S.cool <= 0 && inWater && near && ahead && !isHidden() && P.x + 5 > S.x0 - 20 && P.x + 5 < S.x1 + 20;
   if(S.cool > 0) S.cool--;
   if(S.chase) S.cx += Math.sign(P.x + 5 - S.cx) * 1.5;
   else { S.cx += S.dir * 0.6; if(S.cx > S.x1){ S.cx = S.x1; S.dir = -1; } if(S.cx < S.x0){ S.cx = S.x0; S.dir = 1; } }

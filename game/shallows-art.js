@@ -81,7 +81,8 @@ function shSand(T, x, y, ey, top, W, N, lean){
   if(n > 0.78 && hash2(x, y) < 0.35) t -= 0.3;
   if(n > 0.78 && hash2(x + 1, y - 1) < 0.15) t += 0.25;
   const edge = W - 3 - N(x * 0.08, 1) * 5;
-  const c = !under && y > edge && top > W - 14 ? shBand(SH_MAT.wet, t + 0.1) : shBand(SH_MAT.sand, t);
+  const wet = edge + Math.max(0, W - 10 - top) * 0.6;            // the damp band thins away as the sand stands higher (no hard cut)
+  const c = !under && y > wet ? shBand(SH_MAT.wet, t + 0.1) : shBand(SH_MAT.sand, t);
   T.set(x, y, under && SH_DRY(x) ? shTinted(c) : c);
 }
 // below the waterline but outside the water's span (the buried foot of a beach): give it the water's tint in the
@@ -162,8 +163,9 @@ function buildShallowsTerrain(L){
   for(const s of [...L.solids, ...(L.backs || [])]){
     if(s.mat !== 'rock' && s.mat !== 'stone' && s.mat) continue;
     for(let x = s.x; x < s.x + s.w; x++){
-      const g = ground[x]; if(g > s.y + s.h || g <= s.y + 3) continue;
-      const ex = Math.min(x - s.x, s.x + s.w - 1 - x), d = Math.round((1 + N(x * 0.06, s.y * 0.1) * 6 + (hash2(x, 3) < 0.2 ? 1 : 0)) * Math.min(1, ex / 7));
+      const g = ground[x]; if(g > s.y + s.h + 8 || g <= s.y + 3) continue;   // (on over a dip just below its foot too)
+      const ex = Math.min(x - s.x, s.x + s.w - 1 - x); let d = Math.round((1 + N(x * 0.06, s.y * 0.1) * 6 + (hash2(x, 3) < 0.2 ? 1 : 0)) * Math.min(1, ex / 7));
+      if(g > s.y + s.h - 2 && ex > 0) d = Math.max(d, g - (s.y + s.h) + 2 + Math.round(N(x * 0.2, 7) * 2));   // never a gap under its foot
       for(let y = g - d; y < g; y++) shSand(T, x, y, y - (g - d), g - d, W, N, 0);
       if(d > 0 && g - d < W - 4) T.set(x, g - d, SH_MAT.sand[5]);
     }

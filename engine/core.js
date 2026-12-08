@@ -185,12 +185,20 @@ function update(){
 }
 
 // ── Draw ──────────────────────────────────
+// The camera's whole-pixel position, rounded relative to him: he and the camera each move by fractions, and
+// rounding the two separately let them land on different frames, so when he moved slowly (crawling, wading)
+// he flicked a pixel back and forth on screen and looked blurred. This way he only moves on screen when the
+// gap between them really changes, and the world steps exactly when he does.
+function camPixels(){
+  const sx=Math.round(P.x)-Math.round(P.x-camX), sy=Math.round(P.y)-Math.round(P.y-camY);
+  return [Math.max(0,Math.min(Math.max(0,WW-VW),sx)), Math.max(0,Math.min(CAM_MAXY,sy))];
+}
 function draw(){
   { const M=MODES[mode]; if(M){ M.draw(); return; } }
   if(mode==='title'){ GAME.drawTitle(titleT); return; }
   if(mode==='pass'){ drawPass(titleT); return; }
   if(mode==='select'){ drawSelect(titleT); return; }
-  const B=levelPlay(), cx=Math.round(camX), cy=Math.round(camY);
+  const B=levelPlay(), [cx,cy]=camPixels();
   if(B.preDraw) B.preDraw();                                          // e.g. shaking the screen
   if(B.drawBackground) B.drawBackground(cx,cy);
   else { ctx.fillStyle='#000'; ctx.fillRect(0,0,VW,VH); }

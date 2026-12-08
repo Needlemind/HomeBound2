@@ -1,7 +1,7 @@
 // ═══ Vistas: places to stop and look ═══
 // A few spots in the world where, if the player stands still, the game stops pushing. Black bars close in,
 // the HUD goes, the music drops away, the camera drifts out to the view, and a line or two of what's
-// going through his head. Moving at any time lets the world come back. Each spot glints faintly until it's
+// going through his head. Moving at any time lets the world come back, and so do 10 seconds of looking. Each spot glints faintly until it's
 // been seen (HOMEBOUND 2: clearly; see drawVistaMarks); the first one you come near tells you what to do.
 
 // A level lists its spots in its LEVELS entry: vistas:[{x, y (the ground he stands on), face (1 right, -1 left),
@@ -16,6 +16,8 @@ function vistaReset(){
 const visMoveKey=()=>K['ArrowLeft']||K['ArrowRight']||K['KeyA']||K['KeyD']||K['Space']||K['ArrowUp']||K['KeyW']||K['ArrowDown']||K['KeyS'];
 const visAt=s=>Math.abs(P.x+P.w/2-s.x)<20&&Math.abs(P.y+P.h-s.y)<8;
 const visLineSpan=i=>[70+i*240, 70+i*240+220];          // when each thought is on screen
+const VIS_HOLD=600;                                      // the view comes back to him after 10 seconds (or once his thoughts end, if later)
+const visEnd=s=>Math.max(VIS_HOLD, visLineSpan(s.lines.length-1)[1]+20);
 
 function updateVistas(){
   if(VIS.lv!==lv) vistaReset();
@@ -23,7 +25,9 @@ function updateVistas(){
   const calm=P.grnd&&Math.abs(P.vx)<0.05&&!visMoveKey();
   if(VIS.cur){
     const s=VIS.cur;
-    if(!calm||!visAt(s)){ VIS.k=Math.max(0,VIS.k-0.06); if(VIS.k===0){ VIS.cur=null; VIS.t=0; } }   // he moves on: the world comes back
+    if(!calm||!visAt(s)||VIS.t>=visEnd(s)){                  // he moves on, or he's had his look: the world comes back
+      if(VIS.t>=visEnd(s)) s.seen=true;
+      VIS.k=Math.max(0,VIS.k-0.06); if(VIS.k===0){ VIS.cur=null; VIS.t=0; } }
     else { VIS.t++; VIS.k=Math.min(1,VIS.k+1/50);
       if(!s.seen&&VIS.t>=visLineSpan(s.lines.length-1)[1]) s.seen=true; }
   } else {
@@ -55,7 +59,7 @@ function drawVistaMarks(){
     const pulse=0.5+0.5*Math.sin(frame*0.06);
     ctx.globalCompositeOperation='lighter';                                                   // the pool of light where he stands
     for(let dx=-14;dx<=14;dx++){ const u=1-Math.abs(dx)/15;
-      for(let dy=0;dy<4;dy++){ ctx.globalAlpha=(0.35+0.35*pulse)*u*(1-dy/4); ctx.fillStyle='#ffb040'; ctx.fillRect(Math.round(s.x+dx),s.y-1-dy,1,1); } }
+      for(let dy=0;dy<4;dy++){ ctx.globalAlpha=(0.22+0.22*pulse)*u*(1-dy/4); ctx.fillStyle='#ffb040'; ctx.fillRect(Math.round(s.x+dx),s.y-1-dy,1,1); } }
     ctx.globalCompositeOperation='source-over'; ctx.globalAlpha=1;
     for(let i=0;i<8;i++){ const ph=(frame*0.7+i*15)%120, a=Math.sin(ph/120*Math.PI);           // motes rising
       if(a<0.15) continue;
@@ -63,7 +67,7 @@ function drawVistaMarks(){
       ctx.fillRect(Math.round(s.x-12+i*3.4+Math.sin((frame+i*50)*0.04)*2), Math.round(s.y-2-ph*0.26), 1, a>0.6?2:1); }
     const on=visAt(s)?Math.min(1,VIS.still/60):0, open=0.35+0.65*on;                          // the eye, glowing
     const ex=Math.round(s.x-5), ey=Math.round(s.y-46+Math.sin(frame*0.05)*1.5), lid=Math.round((1-open)*3);
-    visGlow(ex+5.5,ey+3.5,9+on*3,0.55+0.25*pulse+on*0.3);
+    visGlow(ex+5.5,ey+3.5,6+on*2,0.28+0.12*pulse+on*0.2);
     VIS_EYE.forEach((row,r)=>{ if(r<lid||r>6-lid) return;                                     // lids cover the top and bottom rows
       const lidRow=lid>0&&(r===lid||r===6-lid);
       for(let c=0;c<11;c++){ const ch=lidRow?(c>1&&c<9?'k':'.'):row[c]; if(ch==='.') continue;

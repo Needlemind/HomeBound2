@@ -85,6 +85,8 @@ const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
   r = await p.evaluate(() => { beginLevel(0); go(5); at(1962, 204); go(30); const before = !!VIS.cur; go(60); const started = !!VIS.cur; go(300);
     const view = { left: Math.round(camX), right: Math.round(camX + VW), bottom: Math.round(camY + VH) }; const arrow = GAME.guide(); go(30, ['ArrowLeft']); go(60); return { before, started, view, arrow, back: VIS.k }; });
   check('vista: a second standing still on the top step, the camera drifts out to show the island and weed; moving brings it back', !r.before && r.started && r.view.left < 2236 && r.view.right > 2324 && r.view.bottom > 340 && r.arrow === null && r.back === 0, r);
+  r = await p.evaluate(() => { beginLevel(0); go(5); at(1962, 204); go(90); const on = !!VIS.cur; go(560); const at10 = VIS.k; go(80); const after = VIS.k; go(200); return { on, at10, after, again: VIS.k, seen: VIS.spots[0].seen }; });
+  check('vista: standing still, the view comes back to him after 10 seconds, and doesn\'t start again', r.on && r.at10 > 0.9 && r.after === 0 && r.again === 0 && r.seen, r);
   r = await p.evaluate(() => { beginLevel(0); go(5); const t0 = toast; for (let t = 0; t < 400 && P.x < 345; t++) go(1, ['ArrowRight']); const hint = toast;
     VIS.spots.forEach(q => q.seen = true); at(1960, 204); GUIDE.best = 1960; GUIDE.still = 0; go(300); const early = GAME.guide(); go(320); const late = GAME.guide();
     go(12, ['ArrowRight']); const stepped = GAME.guide(); at(2262, 326); go(2); const arrived = GAME.guide(); return { hint, early, late, stepped, arrived }; });

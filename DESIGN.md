@@ -442,7 +442,8 @@ A checklist for every level:
     only when the player has found no new ground for 10 seconds; once shown, it stays until he gets there.
 12. Vistas (stand still and the camera drifts out to the view, with a line or two of his thoughts) are
     marked so nobody misses them: a pool of warm light where he stands, rising motes, and a glowing
-    half-open eye above, which opens as he waits. Use one wherever a puzzle's answer is out of sight.
+    half-open eye above, which opens as he waits. Use one wherever a puzzle's answer is out of sight. The
+    view comes back to him when he moves, or after 10 seconds (longer only if his thoughts need it).
 
 ### How it's made (Decided)
 All art and sound are made in code, as in HOMEBOUND: no image or audio files. It keeps the game small and

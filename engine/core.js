@@ -26,6 +26,10 @@ ctx.imageSmoothingEnabled = false;
 
 const FRAME_MS = 1000/60;
 const G = 0.50, JUMP = -8.5, WALK = 1.10, FRIC = 0.55, MAXFALL = 9;
+// running: keep going one way on open ground and he builds from a walk to a run. RUN_DELAY frames at a walk,
+// then RUN_RAMP frames to reach RUN_MAX more speed. Stopping, turning, a wall, crouching or water resets it;
+// in the air he keeps what he had (a running jump goes further). See movePlayer.
+const RUN_DELAY = 24, RUN_RAMP = 36, RUN_MAX = 0.5;
 let CAM_MAXY = WH - VH;
 
 // ── 4×5 pixel font ────────────────────────
@@ -109,7 +113,7 @@ let scoreAtStart=0;
 let nagAt=-999, unlocked=false;
 let orbs, parts, score, gameover, win, frame, blink, camX, camY, toast, toastT;
 const STAND_H=22, CROUCH_H=19;                       // his height standing, and crouched or crawling (room for what he carries)
-const P={x:0,y:0,vx:0,vy:0,w:10,h:STAND_H,crouch:false,crawlF:0,grnd:false,dir:1,anim:0,at:0,inv:0,drop:0,on:'',
+const P={x:0,y:0,vx:0,vy:0,w:10,h:STAND_H,crouch:false,crawlF:0,runT:0,runDir:0,grnd:false,dir:1,anim:0,at:0,inv:0,drop:0,on:'',
          apexY:0,push:0,pushV:0};
 let SPAWN = null;
 
@@ -120,7 +124,7 @@ function reset(){
   { const B=levelPlay(); if(B.start) B.start(LEVEL); }    // and the level sets itself up
   unlocked=false; nagAt=-999;
   Object.assign(P,{x:SPAWN.x,y:SPAWN.y,vx:0,vy:0,grnd:false,dir:1,anim:0,at:0,inv:0,drop:0,on:'',
-                   apexY:SPAWN.y,wet:false,push:0,pushV:0,h:STAND_H,crouch:false});
+                   apexY:SPAWN.y,wet:false,push:0,pushV:0,h:STAND_H,crouch:false,runT:0,runDir:0});
   abilities('reset');
   if(GAME.onPlayerReset) GAME.onPlayerReset();
   camX=Math.max(0,Math.min(WW-VW,SPAWN.x-VW/2)); camY=Math.max(0,Math.min(CAM_MAXY,SPAWN.y-VH*0.55));   // start framed on him

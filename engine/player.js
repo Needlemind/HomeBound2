@@ -52,6 +52,9 @@ function setCrouch(on){
 }
 const isHidden=()=>P.crouch&&(LEVEL.hides||[]).some(h=>P.x+1>=h.x&&P.x+P.w-1<=h.x+h.w&&P.y>=h.y-2&&P.y+P.h<=h.y+h.h+2);
 
+// how much he's running: 0 (a walk) to 1 (full speed), eased in
+const runAmount=()=>{ const u=Math.max(0,Math.min(1,(P.runT-RUN_DELAY)/RUN_RAMP)); return u*u*(3-2*u); };
+
 // one frame of walking, jumping, falling, wading and swimming. B is the level's behaviour, which can change
 // the ground (onIce), the speed (speed), push him (wind), claim the Down key (downTaken) or prepare the
 // colliders (beforeStep). Each ability gets its say along the way (see abilities.js).
@@ -63,6 +66,12 @@ function movePlayer(B){
   else if(!inWater&&P.y+P.h<LEVEL.water) P.wet=false;
   let spd=WALK; for(const a of ABILITIES) if(a.walk) spd=a.walk(spd);
   spd=spd*(inWater?0.5:1)*(P.crouch?0.45:1)*(B.speed?B.speed():1);
+  // running (core.js): build up while he keeps on one way; on the ground stopping resets it, in the air he keeps it
+  { const dir=(K['ArrowLeft']||K['KeyA'])?-1:(K['ArrowRight']||K['KeyD'])?1:0;
+    if(inWater||P.crouch||P.push>0||dir!==P.runDir||(P.grnd&&!dir)) P.runT=0;
+    else if(P.grnd) P.runT++;
+    if(dir) P.runDir=dir;
+    spd*=1+RUN_MAX*runAmount(); }
   const ice=B.onIce&&B.onIce();
   if(P.push>0){ P.push--; P.vx=P.pushV; }
   else if(K['ArrowLeft']||K['KeyA']){P.vx=ice?P.vx+(-spd-P.vx)*0.05:-spd;P.dir=-1;moving=true;}
@@ -89,6 +98,7 @@ function movePlayer(B){
   if(B.beforeStep) B.beforeStep();
   const wind=B.wind?B.wind():0; P.vx+=wind;
   const r=step(P);
+  if(moving&&r.vx===0) P.runT=0;                             // ran into a wall
   P.x=r.x;P.y=r.y;P.vx=r.vx;P.vy=r.vy;P.grnd=r.grnd;P.on=r.on;
   if(wind&&P.vx!==0) P.vx-=wind;
   if(LEVEL.wrapX){ const ox=P.x; P.x=((P.x%WW)+WW)%WW; if(P.x>=WW) P.x=0; if(P.x!==ox){ const d=P.x-ox; parts.forEach(p=>p.x+=d); } }   // a level whose left and right edges join
@@ -106,7 +116,8 @@ function movePlayer(B){
   if(P.y>WH+40){ TL('reset','pit'); Object.assign(P,{x:SPAWN.x,y:SPAWN.y,vx:0,vy:0,inv:90}); }
 
   if(P.grnd&&moving){
-    if(++P.at>(inWater?5:2)){P.at=0;P.anim=(P.anim+1)%8; if(P.anim===0||P.anim===4) SND.sfx('step');}
+    if(++P.at>(inWater?5:runAmount()>0.5?1:2)){P.at=0;P.anim=(P.anim+1)%8; if(P.anim===0||P.anim===4) SND.sfx('step');}
+    if(runAmount()>0.9&&!inWater&&(frame&7)===0) burst(P.x+5-P.dir*4,P.y+P.h-1,LEVEL.dust||'#a8a098',1);   // kicking up dust
   } else if(P.grnd){P.anim=0;P.at=0;}
   if(P.inv>0)P.inv--;
 }

@@ -119,6 +119,10 @@ level data), `CUR` (its `LEVELS` entry), `lv` (its index), `mode`, `paused`, `ga
   (`canStand`). A level's `L.hides=[{x,y,w,h}]` are hiding places: crouched wholly inside one,
   `isHidden()` is true. Sprites in `engine/hero.js`: `crouch0` (crouched and still), `crawl0`-`crawl3` (on hands
   and knees: moving, or stopped where he can't stand). `L.noCrouch` turns it off.
+- **Running** (`engine/core.js` RUN_*, `engine/player.js` `runAmount()`): `P.runT` counts frames of
+  keeping on one way on the ground; speed eases up to `1+RUN_MAX`. Reset by stopping, turning, walls,
+  crouching, water, pushes; kept through jumps. A level's `L.dust` colours the dust he kicks up. The chute
+  zeroes it (`game/jelly.js`).
 - **Steady camera** (`engine/core.js`, `camPixels()`): the camera is rounded to whole pixels relative to
   him, so slow movement (crawling, wading) never makes him flick a pixel back and forth on screen.
 - **Dressing him** (`engine/hero.js`, `engine/player.js`): `buildHeroSprites(pack)` takes rows laid over

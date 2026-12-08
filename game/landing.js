@@ -18,6 +18,7 @@ const SH1_WATER = 349, SH1_BED = 360;                // the surface, and the sea
 SH1.water = SH1_WATER;
 SH1.waterX = [300, 2440];
 SH1.waterLook = {deep:'#3a9ccc', tint:'rgba(70,190,220,0.30)', surf:['#f4ffff', '#a8e8f4', '#5ac4e0']};
+SH1.dust = '#e0c070';                                // sand kicked up when he runs
 SH1.noExit = true;                                   // it ends at the mural, not at a post
 
 const sh1Solid = (x, y, w, h, mat) => { solid(x, y, w, h); LEVEL.solids[LEVEL.solids.length - 1].mat = mat; };

@@ -89,7 +89,7 @@ const CHUTE = defineAbility({
   onLand(){ P.leaveB = P.y + P.h; if(P.chute){ P.chute = false; P.fold = 14; P.foldX = P.x; P.foldY = P.y; SND.sfx('land'); } },
   onAir(inWater){
     if(!inWater && !P.chute && CHUTE.has() && P.vy > 0 && P.y + P.h - P.leaveB > CHUTE_FALL){
-      P.chute = true; P.chuteT = 0; SND.sfx('chute');
+      P.chute = true; P.chuteT = 0; P.runT = 0; SND.sfx('chute');   // her catch takes his run: every glide is the same
       if(JELLY.onOpen) JELLY.onOpen();
     }
   },

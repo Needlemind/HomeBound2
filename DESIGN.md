@@ -67,8 +67,16 @@ If the answer to the third is "nothing", it needs rethinking.
 ## 3. Characters
 
 ### The spaceman
-- **Decided:** the hero of HOMEBOUND, unchanged in look and movement.
+- **Decided:** the hero of HOMEBOUND. His look changes only where the sequel needs it (Jelly wrapped over
+  his pack; on hands and knees to crawl), and he moves as before plus crouching and crawling (and running,
+  below, if it stays).
 - **Decided:** Barnes (replacing the working name Jack).
+- **Proposed (being tried, from player feedback):** he runs. Keeping on one way across open ground he
+  builds from a walk to a run (about a second, to 1.5x), and a running jump goes about half as far again.
+  Stopping, turning, a wall, crouching or water drops him back to a walk. Jelly's chute takes his run, so
+  every glide is the same length. Level design: running needs open ground, so short platforms stay walking
+  pace; any gap meant to need the chute must be wider than a running jump (56px), not just a walking one
+  (37px).
 - **Decided:** he has no powers of his own. Everything beyond walking, jumping and wading comes from Jelly.
 
 ### Jelly
@@ -428,6 +436,7 @@ A checklist for every level:
 
 | Date | Change |
 |---|---|
+| 2026-12-08 | Trying a run, from player feedback: built up by keeping on, lost to the chute's catch. |
 | 2026-12-08 | The hero is Barnes. The landing re-laid: each lesson alone in turn (climb, chute, fish, crawl), then together, puzzle-like. No traps in the water: low tops, or floating slabs. No caption when Jelly first opens. Mural ingredients each have their own colour, flash, then go colourless. |
 | 2026-12-08 | Jelly wraps over his backpack, becoming it (replacing the small bell on top). Crawling is on hands and knees; crouched and still he keeps the crouch; crawl spaces are 20px high to fit her. |
 | 2026-12-08 | Agreed: the mural that sets up the ingredients, the reason to hide (lost progress), and fish drawn to Jelly's glow. |

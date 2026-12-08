@@ -1,5 +1,5 @@
-// The landing, section by section: checks each thing it teaches still works, and that the chute gaps really
-// need the chute. Screenshots of each section go to tests/out/landing_*.png.
+// The landing, section by section: checks each thing it teaches still works, that the lagoon really needs the
+// glide, and that nowhere in the water is a trap he can't climb out of. Screenshots of each section go to tests/out/landing_*.png.
 //   node tests/landing.js
 // Passing looks like: every line starts PASS, then a last line of [] (no page errors).
 const path = require('path'), fs = require('fs');
@@ -17,7 +17,7 @@ const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
       return { x: Math.round(P.x), bot: Math.round(P.y + P.h), g: P.grnd, crouch: P.crouch, chute: P.chute, push: P.push, hid: isHidden() }; };
     window.at = (x, bot) => { P.push = 0; if (P.crouch) setCrouch(false); P.x = x; P.y = bot - P.h; P.vx = 0; P.vy = 0; P.apexY = P.y; P.leaveB = bot;
       camX = Math.max(0, Math.min(WW - VW, x - VW / 2)); camY = Math.max(0, Math.min(CAM_MAXY, P.y - VH * 0.55)); };
-    window.edge = () => { const g = LEVEL.colliders.find(c => c.t === 'g' && P.x + P.w > c.x && P.x < c.x + c.w && Math.abs(c.y - (P.y + P.h)) < 1); return g ? g.x + g.w : 0; };
+    window.edge = () => { const g = LEVEL.colliders.find(c => P.x + P.w > c.x && P.x < c.x + c.w && Math.abs(c.y - (P.y + P.h)) < 1); return g ? g.x + g.w : 0; };
     window.hop = () => { for (let t = 0; t < 200 && P.x + P.w < edge() - 1; t++) go(1, ['ArrowRight']); go(1, ['ArrowRight', 'Space']);
       for (let t = 0; t < 260; t++) { const r = go(1, ['ArrowRight']); if (r.g && t > 3) break; } return go(4); };
     window.snap = () => { ctx.setTransform(3, 0, 0, 3, 0, 0); ctx.globalAlpha = 1; draw(); };
@@ -28,27 +28,51 @@ const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
 
   let r = await p.evaluate(() => { at(200, 300); for (let t = 0; t < 300 && P.x < 330; t++) go(1, ['ArrowRight']); return { opens: opens(), ...go(20) }; });
   check('beach: walks down into the water without the chute opening', r.opens === 0 && r.bot === 346, r); await shot('beach');
-  r = await p.evaluate(() => { const out = []; for (let i = 0; i < 7; i++) out.push(hop()); return { last: out[6], opens: opens() }; });
-  check('pillars: hops along all six onto the sandbar, chute never opening', r.last.bot === 340 && r.opens === 0, r); await shot('pillars');
-  r = await p.evaluate(() => { at(760, 340); const stand = go(80, ['ArrowRight']); go(200, ['ArrowRight', 'ArrowDown']); const out = go(30, ['ArrowRight']); return { stand, out }; });
-  check('crawl: standing, the rock stops him; crouched, he crawls under and stands up beyond', r.stand.x < 792 && r.out.x > 892 && !r.out.crouch, r);
-  await p.evaluate(() => { at(800, 340); go(30, ['ArrowRight', 'ArrowDown']); }); await shot('crawl');
-  r = await p.evaluate(() => { at(1114, 360); let pushed = 0, hid = 0; for (let t = 0; t < 600; t++) { const q = go(1, ['ArrowDown']); if (q.push > 0) pushed++; if (q.hid) hid++; } return { pushed, hid }; });
-  check('hide: crouched in the weed, the shoal never finds him', r.pushed === 0 && r.hid === 600, r);
-  await p.evaluate(() => { at(1114, 360); go(2, ['ArrowDown']); LEVEL.shoals[1].cx = 1140; go(30, ['ArrowDown']); }); await shot('hide');
-  r = await p.evaluate(() => { at(1180, 360); const S = LEVEL.shoals[1]; S.cx = 1240; S.cool = 0; let pushed = 0; for (let t = 0; t < 300; t++) if (go(1).push > 0) pushed++; return { pushed, x: Math.round(P.x) }; });
-  check('fish: in the open, the shoal finds him and pushes him back', r.pushed > 0 && r.x < 1180, r);
-  r = await p.evaluate(() => { at(1405, 336); go(3); const out = []; for (let i = 0; i < 4; i++) out.push(hop().bot); return out; });
-  check('steps: climbs to the tall pillar', r[3] === 198, r);
-  r = await p.evaluate(() => { const o0 = opens(); at(1588, 198); go(3); const a = hop(); at(1682, 240); go(3); const b2 = hop(); at(1771, 280); go(3); const c = hop(); const d = hop(); return { a: a.bot, b: b2.bot, c: c.bot, d: d.bot, opened: opens() - o0 }; });
-  check('glides: three glides down to the shore, then a hop onto it', r.a === 240 && r.b === 280 && r.c === 322 && r.d === 300 && r.opened >= 3, r);
-  await p.evaluate(() => { at(1588, 198); go(3); go(1, ['ArrowRight', 'Space']); go(50, ['ArrowRight']); }); await shot('glide');
-  r = await p.evaluate(() => { const saved = CHUTE.has; CHUTE.has = () => false; at(1588, 198); go(3); const q = hop(); CHUTE.has = saved; return q; });
-  check('without the chute, the first gap can\'t be crossed', r.bot === 360, r);
-  r = await p.evaluate(() => { at(1900, 300); go(20, ['ArrowRight']); go(40); const reach = LEVEL.door.reach; go(120); const open = SH1_DOOR.h; go(200, ['ArrowRight']); return { reach, open, mural: LEVEL.mural }; });
+  r = await p.evaluate(() => { const out = []; for (let i = 0; i < 6; i++) out.push(hop().bot); return { out, opens: opens() }; });
+  check('climb: hops up the five slabs onto the headland; Jelly sleeps', r.out.join() === '322,298,274,250,226,204' && r.opens === 0, r); await shot('climb');
+  r = await p.evaluate(() => { at(560, 250); LEVEL.noChute = true; go(3); const fell = go(120, ['ArrowRight']); at(392, 360); go(3); go(1, ['Space']); const back = go(80); return { fell: fell.bot, back: back.bot, opens: opens() }; });
+  check('climb: a fall is into the water, and the low slab is in reach from the sea floor', r.fell === 360 && r.back === 322 && r.opens === 0, r);
+  r = await p.evaluate(() => { LEVEL.noChute = true; at(700, 204); go(3); const o0 = opens(); const q = hop(); return { bot: q.bot, x: q.x, opened: opens() - o0, woke: !LEVEL.noChute }; });
+  check('chute: she wakes on the headland, opens as he steps off, and carries him to the island', r.woke && r.opened === 1 && r.bot === 330, r);
+  await p.evaluate(() => { at(780, 204); go(3); go(1, ['ArrowRight', 'Space']); go(60, ['ArrowRight']); }); await shot('chute');
+  r = await p.evaluate(() => { const saved = CHUTE.has; CHUTE.has = () => false; at(780, 204); go(3); const q = hop(); CHUTE.has = saved; for (let t = 0; t < 900 && P.x < 975; t++) go(1, ['ArrowRight']); go(1, ['ArrowRight', 'Space']); const w = go(80, ['ArrowRight']); return { fell: q.bot, waded: w.bot }; });
+  check('chute: without her he falls short into the water, and wades on to the island', r.fell === 360 && r.waded === 330, r);
+  r = await p.evaluate(() => { at(1314, 360); let pushed = 0, hid = 0; for (let t = 0; t < 600; t++) { const q = go(1, ['ArrowDown']); if (q.push > 0) pushed++; if (q.hid) hid++; } return { pushed, hid }; });
+  check('fish: crouched in the weed, the shoal never finds him', r.pushed === 0 && r.hid === 600, r);
+  await p.evaluate(() => { at(1314, 360); go(2, ['ArrowDown']); LEVEL.shoals[0].cx = 1340; go(30, ['ArrowDown']); }); await shot('hide');
+  r = await p.evaluate(() => { at(1380, 360); const S = LEVEL.shoals[0]; S.cx = 1440; S.cool = 0; let pushed = 0; for (let t = 0; t < 300; t++) if (go(1).push > 0) pushed++; return { pushed, x: Math.round(P.x) }; });
+  check('fish: in the open, the shoal finds him and pushes him back', r.pushed > 0 && r.x < 1380, r);
+  r = await p.evaluate(() => { at(1610, 340); const stand = go(80, ['ArrowRight']); go(260, ['ArrowRight', 'ArrowDown']); const out = go(30, ['ArrowRight']); return { stand, out }; });
+  check('crawl: standing, the rock stops him; on hands and knees he goes under and stands up beyond', r.stand.x < 1642 && r.out.x > 1742 && !r.out.crouch, r);
+  await p.evaluate(() => { at(1660, 340); go(30, ['ArrowRight', 'ArrowDown']); }); await shot('crawl');
+  r = await p.evaluate(() => { at(1790, 340); go(3); const out = []; for (let i = 0; i < 4; i++) out.push(hop().bot); return out; });
+  check('together: climbs the steps to the top', r.join() === '306,272,238,204', r);
+  r = await p.evaluate(() => { const o0 = opens(); at(1960, 204); go(3); const q = hop(); return { bot: q.bot, x: q.x, opened: opens() - o0 }; });
+  check('together: the glide from the top crosses the lagoon to the island', r.bot === 326 && r.opened === 1, r);
+  await p.evaluate(() => { at(1960, 204); go(3); go(1, ['ArrowRight', 'Space']); go(90, ['ArrowRight']); }); await shot('lagoon');
+  r = await p.evaluate(() => { at(1990, 360); let maxX = 0; for (let t = 0; t < 1500; t++) { go(1, ['ArrowRight']); maxX = Math.max(maxX, P.x); } return { maxX: Math.round(maxX) }; });
+  check('together: wading, the lagoon\'s shoal never lets him across', r.maxX < 2236, r);
+  r = await p.evaluate(() => { at(2270, 326); const S = LEVEL.shoals[1]; let pushed = 0;
+    for (let t = 0; t < 40; t++) { go(1, ['ArrowRight']); if (P.y + P.h > 350) break; }
+    for (let t = 0; t < 40 && !P.grnd; t++) go(1); go(1, ['ArrowDown']); const hid = isHidden(); S.cx = 2290; S.cool = 0;
+    for (let t = 0; t < 500 && P.x < 2386; t++) { if (go(1, ['ArrowDown', 'ArrowRight']).push > 0) pushed++; }
+    go(20, ['ArrowRight']); const a = hop(); const b2 = hop(); return { hid, pushed, a: a.bot, b: b2.bot };
+  });
+  check('together: off the island into the weed, crawl through the arch, up onto the shore', r.hid && r.pushed === 0 && r.a === 336 && r.b === 300, r);
+  await p.evaluate(() => { at(2300, 360); go(2, ['ArrowDown']); go(50, ['ArrowDown', 'ArrowRight']); }); await shot('arch');
+  r = await p.evaluate(() => { const saved = LEVEL.shoals; LEVEL.shoals = []; const stuck = [];
+    for (let x = 300; x < 2440; x += 8) {
+      if (LEVEL.colliders.some(c => c.t === 'g' && x + P.w > c.x && x < c.x + c.w && 360 - STAND_H < c.y + c.h && 360 > c.y)) continue;   // inside rock
+      at(x, 360); go(2); let out = false;
+      for (const dir of ['ArrowLeft', 'ArrowRight']) { for (let t = 0; t < 900 && !out; t++) { go(1, t % 24 < 2 ? [dir, 'Space'] : [dir]); if (P.grnd && P.y + P.h < 349) out = true; } if (out) break; at(x, 360); go(2); }
+      if (!out) stuck.push(x);
+    }
+    LEVEL.shoals = saved; return { stuck: stuck.slice(0, 12), n: stuck.length }; });
+  check('no traps: from anywhere on the sea floor he can climb out of the water', r.n === 0, r);
+  r = await p.evaluate(() => { at(2480, 300); go(20, ['ArrowRight']); go(40); const reach = LEVEL.door.reach; go(120); const open = SH1_DOOR.h; go(200, ['ArrowRight']); return { reach, open, mural: LEVEL.mural }; });
   check('door: Jelly reaches for it and it opens; the mural starts', r.reach === 1 && r.open === 0 && r.mural > 0, r);
   await p.evaluate(() => go(60)); await shot('mural');
-  r = await p.evaluate(() => { go(200); return { gameover, win }; });
+  r = await p.evaluate(() => { go(300); return { gameover, win }; });
   check('end: the level ends, won, after the mural and the ping', r.gameover && r.win, r); await shot('end');
   console.log(JSON.stringify(errs.slice(0, 5)));
   await b.close();

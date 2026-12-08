@@ -58,7 +58,7 @@ engine's view, written before the design was settled.
 |---|---|
 | `hb2.js` | **The game's wiring.** The `LEVELS` list (the landing, then the test area) and `GAME`: pickups, HUD, end screen and title, all placeholders. Starts the engine |
 | `jelly.js` | Jelly: the chute (her bell; adapted from HOMEBOUND's parachute), the small shape of her on his back, and her tentacle reaching out (`drawTentacle`, used for doors). `JELLY` will hold her health |
-| `landing.js` | The Shallows, level 1: the landing (the tutorial). Beach, pillars, crawl rock, weed and shoals, three glides, the first alien door and the mural. Shoals (`newShoal`, `updateShoal`) live here for now; move them to their own file when a second level uses them |
+| `landing.js` | The Shallows, level 1: the landing (the tutorial). Each lesson alone (floating slabs to climb, the headland where Jelly first opens, a shoal and weed, the crawl rock), then together (steps, a glide over a fish-filled lagoon, weed, a crawl-through arch), then the first alien door and the mural. Floating slabs are one-way platforms, painted as stone. Shoals (`newShoal`, `updateShoal`) live here for now; move them to their own file when a second level uses them |
 | `testarea.js` | The test area: rocks, a pool to swim down into, a reef to climb out on. Not part of the story; a workbench for trying engine pieces before a real area uses them |
 | `audio.js` | The Web Audio synthesiser **and** HOMEBOUND's songs and sounds, copied whole. The songs are placeholders until the sequel has its own (see "Still tangled") |
 

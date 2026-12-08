@@ -68,7 +68,7 @@ If the answer to the third is "nothing", it needs rethinking.
 
 ### The spaceman
 - **Decided:** the hero of HOMEBOUND, unchanged in look and movement.
-- **Decided (working name):** Jack. **Open:** whether it's final, and any surname (candidates so far: Jack Spaceman, Lance Spaceman).
+- **Decided:** Barnes (replacing the working name Jack).
 - **Decided:** he has no powers of his own. Everything beyond walking, jumping and wading comes from Jelly.
 
 ### Jelly
@@ -242,17 +242,24 @@ from outside its row, closed until after the ending (section 10).
 - **Power:** chute. **Requires:** chute only.
 - **Role:** the tutorial, and the reunion with Jelly. The shortest area: fun, not overly challenging.
 - **Setting (Decided):** the nearest water to where the Kestrel sets down. A dusty-yellow sandy beach;
-  water that only reaches Jack's waist; a run of stone pillars rising out of it. A bright day with fluffy,
+  water that only reaches Barnes's waist; a run of stone pillars rising out of it. A bright day with fluffy,
   friendly clouds. Lots of depth and parallax. The brightest, most colourful place in the game, as Jelly
   is at her most colourful here.
 - **Proposed:** each area after the Shallows is a little darker or colder, so the world fades along with
   her.
 
 **Levels (Decided): four.**
-1. **The landing** (the tutorial, mandatory). Jack steps from the Kestrel onto the beach and into the
+1. **The landing** (the tutorial, mandatory). Barnes steps from the Kestrel onto the beach and into the
    water. Brief. Teaches walking, jumping, wading, crawling and hiding. Does not end with an ingredient:
-   it ends by setting up the need for them. After it, the sonar map opens, and the player chooses the
-   rest of the Shallows or the Reef.
+   it ends by setting up the need for them (see below).
+   - **Decided: its shape.** He meets each thing it teaches on its own, in turn: climbing, the chute,
+     the fish, the crawl. Then a stretch asks for them together, puzzle-like: working out the right move
+     (no hint there). Level design sets the pace.
+   - **Decided: no traps in the water.** Anything standing in the water is low enough to climb back onto
+     from the sea floor (he jumps 42px there, 68 on land), or is a floating slab he can wade under and
+     climb back onto from its low end, as in HOMEBOUND's first level.
+   - **Decided:** Jelly opens unannounced the first time: no caption.
+   - After it, the sonar map opens, and the player chooses the rest of the Shallows or the Reef.
 2. **–4. Three Shallows levels,** escalating to the ingredient, found at the very, very end.
 
 **What's in it**
@@ -261,7 +268,8 @@ from outside its row, closed until after the ending (section 10).
   not: the player learns to read a level without being told.
 - **Decided: the chute.** The pillars grow taller and further apart as the area goes on. Early gaps can
   be jumped; later ones can only be crossed by gliding from a tall pillar to a far one, over the fish.
-  The chute is learned as freedom.
+  The chute is learned as freedom. Tall pillars still obey the no-traps rule: a fall between them must
+  leave a way back up (a low pillar or a floating slab nearby).
 - **Decided: the reunion.** The first big drop is the moment Jelly unfurls from his back for the first time
   in this game: hello again, in the language of play.
 - **Decided: the shoal.** Small shoals of bright, friendly-looking fish buzz around him and get in the way.
@@ -283,7 +291,9 @@ doesn't speak; Pillar 1):
   sight of her keys.
 - Inside is a small chamber with an ancient mural: a jellyfish at its centre, surrounded by six natural
   things, the ingredients. One of the six is cracked away and can't be made out.
-- Jelly reaches towards the mural, and it lights in her colours. Jack's sonar pings: the map opens with
+- Jelly reaches towards the mural, and it lights in her colours. The ingredients flash one by one, each
+  in its own colour (no two alike), then all drain to colourless: none has been found yet. Barnes's
+  sonar pings: the map opens with
   the places it has found, the Shallows and the Reef first.
 - The cracked sixth picture is the final area, the one place the sonar shows as static (section 5).
 - It also plants the game's deepest question without a word: who carved this, and why does it know her?
@@ -418,6 +428,7 @@ A checklist for every level:
 
 | Date | Change |
 |---|---|
+| 2026-12-08 | The hero is Barnes. The landing re-laid: each lesson alone in turn (climb, chute, fish, crawl), then together, puzzle-like. No traps in the water: low tops, or floating slabs. No caption when Jelly first opens. Mural ingredients each have their own colour, flash, then go colourless. |
 | 2026-12-08 | Jelly wraps over his backpack, becoming it (replacing the small bell on top). Crawling is on hands and knees; crouched and still he keeps the crouch; crawl spaces are 20px high to fit her. |
 | 2026-12-08 | Agreed: the mural that sets up the ingredients, the reason to hide (lost progress), and fish drawn to Jelly's glow. |
 | 2026-12-08 | The Shallows: setting, four levels (a mandatory tutorial, then three), the pillars and the chute, crawling and hiding, harmless shoals, the flower ingredient. Working name Jack. Ingredients are all natural elements. |

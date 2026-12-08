@@ -1,22 +1,27 @@
 // ═══ The Shallows, level 1: the landing (the tutorial) ═══
-// DESIGN.md, section 8. Jack steps from the Kestrel onto a dusty-yellow beach and into waist-deep water.
-// It teaches walking, jumping, wading, crouching and crawling, hiding, the chute (Jelly's first unfurling)
-// and her keys, and ends at the mural that sets up the six ingredients. A rough first version.
+// DESIGN.md, section 8. Barnes steps from the Kestrel onto a dusty-yellow beach and into waist-deep water.
+// It meets each thing it teaches on its own, in turn (climbing, the chute, the fish, the crawl), then asks
+// for them together, then ends at the mural that sets up the ingredients. A rough first version.
 //
-// Left to right: the beach and the Kestrel · the first pillars (the dry route over a shoal) · a sandbar and a
-// rock to crawl under · open water with weed to hide in from a shoal · pillars rising to a tall one, and a
-// gap only the chute can cross · the shore rock, the first alien door, and the mural chamber.
+// Left to right: the beach and the Kestrel · CLIMB: floating stone slabs rising out of the water to a
+// headland · CHUTE: Jelly wakes as he steps off it, and carries him to an island · FISH: open water, a shoal,
+// weed to hide in · CRAWL: a sandbar and a low rock · TOGETHER: steps up, a lagoon too full of fish to wade,
+// glide to an island, drop into the weed, crawl through the arch · the shore, the alien door, the mural.
+//
+// The rule for anything standing in the water: from the sea floor he jumps 42px (68 on land), so a top more
+// than ~38px above the floor is a wall he can't get back up. Over water, use floating slabs (he wades under
+// them and climbs back on from the low end), or keep tops low.
 
-const SH1 = newLevel(2100, 400, {x:-999, y:-999});
+const SH1 = newLevel(2680, 400, {x:-999, y:-999});
 LEVEL = SH1;
-const SH1_WATER = 349, SH1_BED = 360;                // the surface, and the sea floor: waist-deep on Jack
+const SH1_WATER = 349, SH1_BED = 360;                // the surface, and the sea floor: waist-deep on Barnes
 SH1.water = SH1_WATER;
-SH1.waterX = [300, 1880];
+SH1.waterX = [300, 2440];
 SH1.waterLook = {deep:'#3a9ccc', tint:'rgba(70,190,220,0.30)', surf:['#f4ffff', '#a8e8f4', '#5ac4e0']};
 SH1.noExit = true;                                   // it ends at the mural, not at a post
 
 const sh1Solid = (x, y, w, h, mat) => { solid(x, y, w, h); LEVEL.solids[LEVEL.solids.length - 1].mat = mat; };
-const sh1Pillar = (x, top, w) => sh1Solid(x, top, w, SH1_BED - top + 2, 'stone');
+const sh1Pillar = (x, top, w, mat) => sh1Solid(x, top, w, SH1_BED - top + 2, mat || 'stone');
 
 // the beach, sloping down into the water
 sh1Solid(0, 300, 260, 100, 'sand');
@@ -24,33 +29,39 @@ sh1Solid(260, 316, 34, 84, 'sand');
 sh1Solid(294, 332, 34, 68, 'sand');
 sh1Solid(328, 346, 32, 54, 'sand');                  // just above the water: he walks in, never drops in
 // the sea floor all along
-sh1Solid(360, SH1_BED, 1520, 40, 'sand');
-// the first pillars: the dry way over the first shoal
-// (30 wide, 22 apart: an easy hop each, over water he'd rather not wade)
-sh1Pillar(378, 330, 30); sh1Pillar(430, 316, 30); sh1Pillar(482, 304, 30); sh1Pillar(534, 316, 30); sh1Pillar(586, 326, 30); sh1Pillar(638, 334, 30);
-// a sandbar, and the rock to crawl under (its underside 20px above the sand: room on hands and knees, Jelly and all, not standing)
-sh1Solid(690, 340, 260, 20, 'sand');
-const SH1_ROCK = {x:800, y:250, w:90, h:70};         // too high to climb onto from the sand or the pillars
+sh1Solid(360, SH1_BED, 2080, 40, 'sand');
+
+// CLIMB: floating slabs, each a hop up from the last (36 wide, 20 apart, 24 up). The first is low enough to
+// reach from the sea floor, so a fall only means wading back to it. Jelly sleeps until the headland.
+[[380, 322], [436, 298], [492, 274], [548, 250], [604, 226]].forEach(([x, y]) => { plat(x, y, 36); });
+// CHUTE: the headland, and an island far out (low: a fall short of it is a wade, not a trap)
+const SH1_HEAD = {x:660, y:204, w:140};
+sh1Pillar(SH1_HEAD.x, SH1_HEAD.y, SH1_HEAD.w, 'rock');
+sh1Solid(990, 330, 180, 32, 'sand');
+// FISH: open water with weed (the shoal is set up in start())
+// CRAWL: a sandbar, and the rock (its underside 20px above the sand: room on hands and knees, not standing)
+sh1Solid(1560, 340, 420, 22, 'sand');
+const SH1_ROCK = {x:1650, y:250, w:90, h:70};
 sh1Solid(SH1_ROCK.x, SH1_ROCK.y, SH1_ROCK.w, SH1_ROCK.h, 'rock');
-// open water, weed to hide in (no pillars: through the water is the only way)
-SH1.hides = [{x:990, y:328, w:26, h:32}, {x:1110, y:328, w:26, h:32}, {x:1230, y:328, w:26, h:32}, {x:1345, y:328, w:26, h:32}];
-// steps up to the tall pillar, the gap only the chute crosses, and two more glides to the shore
-sh1Solid(1400, 336, 40, 24, 'sand');
-// three glides down to the shore, each dropping ~40px across a 55-60px gap. Measured: a glide dropping 40px
-// carries him ~77px, a jump alone ~42px, so only the chute crosses them, with room to spare
-sh1Pillar(1450, 300, 26); sh1Pillar(1490, 266, 26); sh1Pillar(1530, 232, 26); sh1Pillar(1570, 198, 30);
-sh1Pillar(1660, 240, 34);
-sh1Pillar(1749, 280, 34);
-sh1Pillar(1838, 322, 28);                            // then a short hop up onto the shore rock
+// TOGETHER: steps up off the sandbar (34 each: a climb, and a fall is onto sand), the top one over the lagoon
+sh1Solid(1820, 306, 40, 34, 'stone'); sh1Solid(1860, 272, 40, 68, 'stone'); sh1Solid(1900, 238, 40, 102, 'stone');
+sh1Pillar(1940, 204, 40);
+const SH1_ISLE = {x:2236, y:326, w:56};             // where the glide from the top step comes down
+sh1Pillar(SH1_ISLE.x, SH1_ISLE.y, SH1_ISLE.w, 'rock');
+const SH1_ARCH = {x:2324, y:160, w:60, h:180};      // underside 20px above the sea floor: crawl through
+sh1Solid(SH1_ARCH.x, SH1_ARCH.y, SH1_ARCH.w, SH1_ARCH.h, 'rock');
+sh1Solid(2404, 336, 36, 26, 'sand');                 // a step up out of the water (room to stand up first)
+SH1.hides = [{x:1210, y:328, w:26, h:32}, {x:1310, y:328, w:26, h:32}, {x:1410, y:328, w:26, h:32}, {x:1500, y:328, w:26, h:32},
+             {x:2292, y:328, w:32, h:32}];           // the last: under the island's lee, at the arch's mouth
 // the shore rock, the alien door, the chamber
-sh1Solid(1880, 300, 220, 100, 'rock');
-sh1Solid(1950, 160, 150, 80, 'rock');                // the chamber's roof
-sh1Solid(2084, 240, 16, 60, 'rock');                 // its back wall
-const SH1_DOOR = {x:1960, y:240, w:12, h:60, t:'g', mat:'door'};
+sh1Solid(2440, 300, 240, 100, 'rock');
+sh1Solid(2530, 160, 150, 80, 'rock');                // the chamber's roof
+sh1Solid(2664, 240, 16, 60, 'rock');                 // its back wall
+const SH1_DOOR = {x:2540, y:240, w:12, h:60, t:'g', mat:'door'};
 SH1.solids.push(SH1_DOOR);
-const SH1_MURAL = {x:2004, y:246, w:74, h:46};
-// rock further back: painted dim behind him, never stood on (the mass the crawl rock juts from; the chamber's walls)
-SH1.backs = [{x:776, y:226, w:140, h:114}, {x:1972, y:240, w:112, h:60}];
+const SH1_MURAL = {x:2584, y:246, w:74, h:46};
+// rock further back: painted dim behind him, never stood on (the masses the crawl rock and the arch jut from; the chamber's walls)
+SH1.backs = [{x:1626, y:226, w:140, h:114}, {x:2306, y:140, w:100, h:200}, {x:2552, y:240, w:112, h:60}];
 
 SH1.colliders = [...SH1.solids, ...SH1.plats];
 SH1.spawn = {x:200, y:300 - STAND_H};
@@ -82,6 +93,15 @@ function buildLandingTerrain(L){
     }
     if(s.mat !== 'sand') for(let x = s.x; x < s.x + s.w; x++){ T.set(x, s.y, pal[4]); if(R() < 0.25 && s.y > 0) T.set(x, s.y - 1, '#6aa04a'); }
     else for(let x = s.x; x < s.x + s.w; x++) if(R() < 0.08) T.set(x, s.y, '#fff4c8');
+  }
+  for(const pl of L.plats){                         // floating slabs: stone, lit on top, ragged and wet underneath
+    const pal = SH1_MAT.stone;
+    for(let y = pl.y; y < pl.y + 8; y++) for(let x = pl.x; x < pl.x + pl.w; x++){
+      const fromTop = y - pl.y, edge = Math.min(x - pl.x, pl.x + pl.w - 1 - x);
+      if(fromTop >= 6 && ((x * 7) % 5) > 1 + (edge < 4 ? 2 : 0)) continue;
+      T.set(x, y, ramp(pal, 0.8 - fromTop / 10 + (N(x * 0.1, y * 0.1) - 0.5) * 0.3 + (edge < 2 ? (x - pl.x < 2 ? 0.15 : -0.2) : 0), x, y));
+    }
+    for(let x = pl.x; x < pl.x + pl.w; x++){ T.set(x, pl.y, pal[4]); if(R() < 0.25) T.set(x, pl.y - 1, '#6aa04a'); }
   }
   return T.done();
 }
@@ -207,45 +227,69 @@ function drawDoor(L){
   const ly = D.y + D.h - 34;                                  // the lock: where her tentacle touches
   ctx.fillStyle = glow > 0 || (frame >> 4) & 1 ? '#8affe8' : '#3a7a84'; ctx.fillRect(D.x + 4, ly, 4, 4);
 }
-// six natural things around a jellyfish, carved; the sixth cracked away. lit: 0 (stone) → 1 (her colours)
-function drawMural(lit){
-  const M = SH1_MURAL, k = lit;
+// six natural things around a jellyfish, carved; the sixth cracked away. t: frames since he reached it (0: not
+// yet). She lights first; then each ingredient flashes in its own colour, in turn, and then all of them drain to
+// colourless: none has been found yet.
+const MURAL_INGR = [                                         // [colour, highlight] each: no two alike, none her teal
+  ['#ff8ad0', '#fff0a0'],   // a flower: pink
+  ['#ffd84a', '#fff6c0'],   // a shell: yellow
+  ['#ff7a3a', '#ffc08a'],   // coral: orange
+  ['#5ad07a', '#b4f0a0'],   // kelp: green
+  ['#b48aff', '#e8dcff'],   // a pearl: violet
+];
+const MURAL_STONE = '#6a625a', MURAL_EMPTY = '#958e84';
+function mixHex(a, b, u){
+  const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const A = p(a), B = p(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * u).toString(16).padStart(2, '0')).join('');
+}
+function muralColour(i, t, hi){
+  const start = 70 + i * 14, c = MURAL_INGR[i][hi ? 1 : 0];
+  if(t < start) return MURAL_STONE;
+  if(t < start + 28) return (((t - start) >> 2) & 1) ? MURAL_STONE : c;      // flashing
+  if(t < 170) return c;                                                       // all lit together, briefly
+  return mixHex(c, MURAL_EMPTY, Math.min(1, (t - 170) / 40));                 // draining away
+}
+function drawMural(t){
+  const M = SH1_MURAL, k = Math.min(1, t / 80);
   ctx.fillStyle = '#3a3634'; ctx.fillRect(M.x - 2, M.y - 2, M.w + 4, M.h + 4);
   ctx.fillStyle = '#4e4844'; ctx.fillRect(M.x, M.y, M.w, M.h);
-  const carve = (c) => k > 0 ? c : '#6a625a';
+  const her = c => t > 0 ? c : MURAL_STONE;
   const cx = M.x + M.w / 2, cy = M.y + M.h / 2;
   // the jellyfish at the centre
-  ctx.fillStyle = carve(JELLY_COL[1]); for(let dx = -5; dx <= 5; dx++){ const hh = Math.round(4 * Math.sqrt(1 - (dx / 5.5) ** 2)); ctx.fillRect(cx + dx, cy - hh, 1, hh); }
-  for(const dx of [-3, -1, 1, 3]) for(let k2 = 0; k2 < 6; k2++) plot(cx + dx + Math.round(Math.sin(k2 + dx) * 0.6), cy + 1 + k2, carve(JELLY_COL[0]));
+  ctx.fillStyle = her(JELLY_COL[1]); for(let dx = -5; dx <= 5; dx++){ const hh = Math.round(4 * Math.sqrt(1 - (dx / 5.5) ** 2)); ctx.fillRect(cx + dx, cy - hh, 1, hh); }
+  for(const dx of [-3, -1, 1, 3]) for(let k2 = 0; k2 < 6; k2++) plot(cx + dx + Math.round(Math.sin(k2 + dx) * 0.6), cy + 1 + k2, her(JELLY_COL[0]));
   // the six around her
   const spots = [[-26, -12], [0, -16], [26, -12], [-26, 12], [0, 18], [26, 12]];
   const icons = [
-    (x, y, c) => { ctx.fillStyle = c('#ff9ad8'); ctx.fillRect(x - 2, y - 1, 5, 3); ctx.fillRect(x - 1, y - 2, 3, 5); ctx.fillStyle = c('#fff0a0'); ctx.fillRect(x, y, 1, 1); },      // a flower
-    (x, y, c) => { ctx.fillStyle = c('#ffc08a'); ctx.fillRect(x - 3, y, 7, 2); ctx.fillRect(x - 2, y - 2, 5, 2); ctx.fillRect(x - 1, y - 3, 3, 1); },                                // a shell
-    (x, y, c) => { ctx.fillStyle = c('#ff6a5a'); ctx.fillRect(x, y - 3, 1, 7); ctx.fillRect(x - 2, y - 2, 1, 3); ctx.fillRect(x + 2, y - 1, 1, 3); ctx.fillRect(x - 2, y, 5, 1); },     // coral
-    (x, y, c) => { ctx.fillStyle = c('#6ad08a'); for(let i = 0; i < 7; i++) ctx.fillRect(x + Math.round(Math.sin(i) * 1.5), y + 3 - i, 1, 1); ctx.fillRect(x + 2, y - 1, 1, 4); },  // kelp
-    (x, y, c) => { ctx.fillStyle = c('#e8f4ff'); ctx.fillRect(x - 1, y - 1, 3, 3); ctx.fillStyle = c('#ffffff'); ctx.fillRect(x - 1, y - 1, 1, 1); },                              // a pearl
+    (x, y, c, h) => { ctx.fillStyle = c; ctx.fillRect(x - 2, y - 1, 5, 3); ctx.fillRect(x - 1, y - 2, 3, 5); ctx.fillStyle = h; ctx.fillRect(x, y, 1, 1); },      // a flower
+    (x, y, c, h) => { ctx.fillStyle = c; ctx.fillRect(x - 3, y, 7, 2); ctx.fillRect(x - 2, y - 2, 5, 2); ctx.fillRect(x - 1, y - 3, 3, 1); ctx.fillStyle = h; ctx.fillRect(x - 1, y - 2, 1, 1); },  // a shell
+    (x, y, c) => { ctx.fillStyle = c; ctx.fillRect(x, y - 3, 1, 7); ctx.fillRect(x - 2, y - 2, 1, 3); ctx.fillRect(x + 2, y - 1, 1, 3); ctx.fillRect(x - 2, y, 5, 1); },     // coral
+    (x, y, c) => { ctx.fillStyle = c; for(let i = 0; i < 7; i++) ctx.fillRect(x + Math.round(Math.sin(i) * 1.5), y + 3 - i, 1, 1); ctx.fillRect(x + 2, y - 1, 1, 4); },  // kelp
+    (x, y, c, h) => { ctx.fillStyle = c; ctx.fillRect(x - 1, y - 1, 3, 3); ctx.fillStyle = h; ctx.fillRect(x - 1, y - 1, 1, 1); },                                       // a pearl
     (x, y) => { ctx.fillStyle = '#3a3634'; ctx.fillRect(x - 3, y - 3, 7, 7); ctx.fillStyle = '#5a524c'; ctx.fillRect(x - 2, y - 1, 2, 1); ctx.fillRect(x + 1, y + 1, 2, 1); },         // cracked away
   ];
-  spots.forEach(([dx, dy], i) => icons[i](Math.round(cx + dx), Math.round(cy + dy), carve));
+  spots.forEach(([dx, dy], i) => icons[i](Math.round(cx + dx), Math.round(cy + dy), i < 5 ? muralColour(i, t, 0) : 0, i < 5 ? muralColour(i, t, 1) : 0));
   if(k > 0){ ctx.fillStyle = `rgba(120,255,230,${(0.15 * k * (0.7 + 0.3 * Math.sin(frame * 0.1))).toFixed(2)})`; ctx.fillRect(M.x - 6, M.y - 6, M.w + 12, M.h + 12); }
 }
 
 // ── what the level teaches, and when ──
+// (none for putting them together: that part is for working out)
 const SH1_HINTS = [
-  {x: 360, text: 'THE PILLARS KEEP YOU OUT OF THE WATER'},
-  {x: 735, text: 'HOLD DOWN TO CROUCH. CRAWL UNDER'},
-  {x: 955, text: 'FISH! CROUCH IN THE WEED TO HIDE'},
-  {x: 1405, text: 'CLIMB HIGH, THEN JUMP THE GAP'},
+  {x: 340, text: 'JUMP FROM STONE TO STONE'},
+  {x: 680, text: 'STEP OFF THE EDGE'},
+  {x: 1172, text: 'FISH! CROUCH IN THE WEED TO HIDE'},
+  {x: 1590, text: 'HOLD DOWN TO CROUCH. CRAWL UNDER'},
 ];
 
 const PLAY_LANDING = {
   start(L){
-    L.shoals = [newShoal(390, 670, 6, 1), newShoal(980, 1370, 8, 2), newShoal(1560, 1860, 6, 3)];
+    L.shoals = [newShoal(1190, 1540, 8, 2),          // FISH
+                newShoal(2000, 2300, 10, 3)];        // the lagoon: too wide to wade, so glide
     L.hinted = 0; L.reunited = false;
     L.door = {reach: 0, open: 0}; L.mural = 0; L.ping = 0;
     SH1_DOOR.y = 240; SH1_DOOR.h = 60;
-    JELLY.onOpen = () => { if(LEVEL === SH1 && !L.reunited){ L.reunited = true; showToast('~JELLY OPENS ABOVE HIM. LIKE OLD TIMES', 220); } };
+    L.noChute = true;                                // she sleeps on his back until he stands on the headland
+    JELLY.onOpen = () => { if(LEVEL === SH1) L.reunited = true; };
   },
   drawBackground: (cx, cy) => drawLandingBackground(cx, cy),
   hideHUD: () => true,
@@ -257,14 +301,15 @@ const PLAY_LANDING = {
     if(L.mural > 0 && !gameover){
       L.mural++;
       if(L.mural === 2){ P.vx = 0; SND.sfx('orb'); }
-      if(L.mural === 110){ L.ping = 1; SND.sfx('chute'); }
+      if(L.mural === 225){ L.ping = 1; SND.sfx('chute'); }
       if(L.ping > 0) L.ping++;
-      if(L.mural === 260){ gameover = true; win = true; overAt = frame; SND.sfx('win'); }
+      if(L.mural === 360){ gameover = true; win = true; overAt = frame; SND.sfx('win'); }
     }
   },
   update(){
     const L = LEVEL;
     for(const S of L.shoals) updateShoal(S);
+    if(L.noChute && P.grnd && P.x >= SH1_HEAD.x && P.x < SH1_HEAD.x + SH1_HEAD.w) L.noChute = false;
     const h = SH1_HINTS[L.hinted];
     if(h && P.x > h.x){ showToast(h.text, 200); L.hinted++; }
     // the door: near it on the ground, she reaches out; then it slides up into the rock
@@ -280,7 +325,7 @@ const PLAY_LANDING = {
     drawKestrel();
     for(const S of L.shoals) drawShoal(S);
     drawDoor(L);
-    drawMural(L.mural > 0 ? Math.min(1, L.mural / 80) : 0);
+    drawMural(L.mural);
   },
   drawWorldFront(){
     const L = LEVEL;

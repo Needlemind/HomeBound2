@@ -455,8 +455,13 @@ function drawFlyover(L){
 // ── how it sounds (the sounds themselves: game/audio.js) ──
 // where something is, as a pan (-1 left of the view, 1 right) and how loud (fading away off screen)
 const sh1Pan = x => Math.max(-1, Math.min(1, ((x - camX) / VW) * 2 - 1));
-const sh1Near = x => { const d = Math.max(0, camX - x, x - (camX + VW)); return Math.max(0, 1 - d / 160); };
-function birdCall(x, rate, v = 1){ const k = sh1Near(x); if(k > 0) SND.sfx(Math.random() < 0.6 ? 'call' : 'call2', rate || 0.92 + Math.random() * 0.16, sh1Pan(x), v * k); }
+const sh1Near = x => { const d = Math.max(0, camX - x, x - (camX + VW)); return Math.max(0, 1 - d / 320); };
+// the creature's call: on screen, clear and close; off screen, a little quieter and echoing, as if from
+// somewhere across the water (fading out altogether further off)
+function birdCall(x, rate, v = 1){
+  const seen = x > camX - 8 && x < camX + VW + 8, k = seen ? 1 : 0.7 * sh1Near(x); if(k <= 0) return;
+  SND.sfx(Math.random() < 0.6 ? 'call' : 'call2', rate || 0.92 + Math.random() * 0.16, sh1Pan(x), v * k, seen ? 0 : 0.85);
+}
 // footsteps by what's underfoot: sand (the dunes, the sea floor's sandbars), stone, or a slosh in the water
 function sh1Steps(L){
   if(!P.grnd || Math.abs(P.vx) < 0.3 || LEVEL.mural > 0 && !LEVEL.exit){ L.stepD = 6; return; }
@@ -563,8 +568,9 @@ const PLAY_LANDING = {
     sh1Steps(L); sh1Lap();
     if(L.bird.mode === 'sit' && --L.callT <= 0){ L.callT = 360 + Math.random() * 420; birdCall(BIRD_PERCH.x, 0, 0.8); }   // now and then, from its rock
     if(L.wake !== 1) updateJellyWake(L);
-    if(L.speck === 0 && P.x > 520){ L.speck = 1; SND.sfx('call2', 1.1, 0.6, 0.25); }   // far off, as it lifts else if(L.speck > 0 && L.speck < 80) L.speck++;
-    if(L.flyT === 0 && P.grnd && P.x > SH1_ISLAND.x0 && P.x < SH1_ISLAND.x1 && P.y + P.h <= SH1_ISLAND.y + 1){ L.flyT = 1; L.flyX = camX + VW + 16; SND.sfx('call', 1, 0.7, 0.7); }
+    if(L.speck === 0 && P.x > 520){ L.speck = 1; SND.sfx('call2', 1.1, 0.6, 0.3, 0.9); }   // far off, as it lifts: echoing
+    else if(L.speck > 0 && L.speck < 80) L.speck++;
+    if(L.flyT === 0 && P.grnd && P.x > SH1_ISLAND.x0 && P.x < SH1_ISLAND.x1 && P.y + P.h <= SH1_ISLAND.y + 1){ L.flyT = 1; L.flyX = camX + VW + 16; SND.sfx('call', 1, 0.8, 0.6, 0.6); }   // from just off screen, coming in
     else if(L.flyT > 0 && L.flyT <= 320) L.flyT++;
     // the door: near it on the ground, she reaches out; then it slides up into the rock
     const D = L.door;

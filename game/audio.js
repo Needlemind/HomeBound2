@@ -964,10 +964,17 @@ const SND = (() => {
 
   const VOL = { sand: 0.2, stone: 0.08, wade: 0.13, call: 0.15, call2: 0.15, grind: 0.3, hum: 0.28, glint: 0.06, chime: 0.2, ping: 0.26, jump: 0.25, land: 0.35, step: 0.12, drop: 0.25, orb: 0.22, scrap: 0.2, splash: 0.35, win: 0.35, chute: 0.3, pinch: 0.3, stomp: 0.35, alarm: 0.22, crash: 0.4, lever: 0.35, rumble: 0.6, swim: 0.18, flick: 0.3, o2: 0.22, heart: 0.55 };
   const VARY = { step: 0.3, sand: 0.35, stone: 0.3, wade: 0.25, scrap: 0.2, orb: 0.06, glint: 0 };
-  function sfx(name, r, pan = 0, v = 1) {   // pan -1 left to 1 right; v scales its usual volume
+  // pan -1 left to 1 right; v scales its usual volume; wet (0-1) sends more of it into the reverb, so it
+  // sounds further off, echoing back across the water
+  function sfx(name, r, pan = 0, v = 1, wet = 0) {
     if (!ac || ac.state !== 'running' || !B[name]) return;
     const rate = r ? r : VARY[name] ? 1 - VARY[name] / 2 + Math.random() * VARY[name] : 1;
-    play(B[name], rate, ac.currentTime, VOL[name] * v, Math.max(-1, Math.min(1, pan)), 0, sfxBus);
+    const s2 = ac.createBufferSource(); s2.buffer = B[name]; s2.playbackRate.value = rate;
+    const g = ac.createGain(); g.gain.value = VOL[name] * v * (1 - wet * 0.5);
+    const p = panner(); if (p.pan) p.pan.value = Math.max(-1, Math.min(1, pan));
+    s2.connect(g); g.connect(p); p.connect(sfxBus);
+    if (wet > 0) { const w = ac.createGain(); w.gain.value = VOL[name] * v * wet * 1.6; p.connect(w); w.connect(revSend); }
+    s2.start(ac.currentTime);
   }
   // rain: a loop of soft noise through a lowpass. Muffled when he's indoors and the rain is on the other side of a wall.
   let rainSrc = null, rainLP = null, rainG = null;

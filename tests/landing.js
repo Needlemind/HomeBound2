@@ -46,6 +46,8 @@ const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
   r = await p.evaluate(() => { beginLevel(0); go(3); at(900, 204); go(2); go(1, ['ArrowRight']); go(130); go(1, ['ArrowRight', 'Space']); let caught = false; for (let t = 0; t < 120; t++) { go(1, ['ArrowRight']); if (P.chute) caught = true; } return { caught }; });
   check('Jelly catches him if he jumps off, too', r.caught, r);
   await p.evaluate(() => { beginLevel(0); go(3); at(900, 204); go(2); go(1, ['ArrowRight']); go(96); }); await shot('waking');
+  r = await p.evaluate(() => { beginLevel(0); go(3); const s0 = LEVEL.speck; at(530, 360); go(100); return { s0, s1: LEVEL.speck }; });
+  check('the creature, a speck on a far stack, lifts off as he wades in, and flies away', r.s0 === 0 && r.s1 === 80, r);
   r = await p.evaluate(() => { beginLevel(0); go(3); const fly0 = LEVEL.flyT; at(1200, 330); go(4); const fly1 = LEVEL.flyT; return { fly0, fly1 }; });
   check('the creature flies over as he reaches the island', r.fly0 === 0 && r.fly1 > 0, r);
   r = await p.evaluate(() => { LEVEL.wake = 4; LEVEL.noChute = false; const saved = CHUTE.has; CHUTE.has = () => false; at(930, 204); go(3); const q = hop(); CHUTE.has = saved;

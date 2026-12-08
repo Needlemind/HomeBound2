@@ -156,7 +156,7 @@ HERO_POSES.crouch1={lean:1, n:[55,135], f:[85,150], nArm:[35,50], fArm:[45,45]};
 function renderCrawl(i, pack){
   const ox=6, oy=12;                                       // where the turned body sits in the frame
   const sw=[-14,0,14,0][i], lf=[0,14,0,-14][i];            // the step: arms and legs move in turn, near against far
-  const sh=[ox+6, oy+9], hip=[ox+1, oy+10];                // shoulder (behind the neck) and hip, on the belly side
+  const sh=[ox+6, oy+8], hip=[ox+1, oy+10];                // shoulder (behind the neck) and hip, on the belly side
   const fA=mkLayer(), fL=mkLayer(), body=mkLayer(), nL=mkLayer(), nA=mkLayer();
   drawArm(fA, sh[0]+1, sh[1], -12-sw*0.7, 40, LIMB.farArm);
   drawLeg(fL, hip[0]+1, hip[1], -lf, 90-lf, LIMB.farLeg);

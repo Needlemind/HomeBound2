@@ -5,7 +5,8 @@
 // been seen (HOMEBOUND 2: clearly; see drawVistaMarks); the first one you come near tells you what to do.
 
 // A level lists its spots in its LEVELS entry: vistas:[{x, y (the ground he stands on), face (1 right, -1 left),
-// look:[dx,dy] (how far the camera drifts), lines:[…what he thinks…]}].
+// look:[dx,dy] (how far the camera drifts), lines:[…what he thinks…]}]. A line can instead be {text, voice:'old'}:
+// not his thought but a voice from the ancient past, pale and flickering (HOMEBOUND 2).
 const VIS={lv:-1, spots:[], cur:null, still:0, t:0, k:0, cx:0, cy:0, hinted:false, duck:0};
 
 function vistaReset(){
@@ -81,6 +82,13 @@ function drawVistaOverlay(){
   ctx.fillStyle='#000'; ctx.fillRect(0,0,VW,h); ctx.fillRect(0,VH-h,VW,h);
   const s=VIS.cur; if(!s) return;
   s.lines.forEach((ln,i)=>{ const [a,b]=visLineSpan(i), t=VIS.t; if(t<a||t>=b) return;
-    const al=Math.min(1,(t-a)/30,(b-t)/30)*e; if(al<=0) return;
-    ctx.globalAlpha=al; pxc(ln,VH-16,'#ffd8a8'); ctx.globalAlpha=1; });
+    let al=Math.min(1,(t-a)/30,(b-t)/30)*e; if(al<=0) return;
+    const text=typeof ln==='string'?ln:ln.text;
+    if(ln.voice!=='old'){ ctx.globalAlpha=al; pxc(text,VH-16,'#ffd8a8'); ctx.globalAlpha=1; return; }
+    // a voice from the ancient past: cold and pale, and it doesn't hold steady. Now and then it dims for a
+    // moment, or slips a pixel and leaves a faint echo behind
+    const n=hash2(frame>>1,7), x=Math.round((VW-textW(text))/2), slip=n>0.08&&n<0.15?1:0;
+    if(n<0.08) al*=0.35;
+    if(slip){ ctx.globalAlpha=al*0.35; px(text,x-1,VH-16,'#4a8a88'); }
+    ctx.globalAlpha=al; px(text,x+slip,VH-16,'#d4f0ea'); ctx.globalAlpha=1; });
 }

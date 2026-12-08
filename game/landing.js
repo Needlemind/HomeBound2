@@ -239,7 +239,7 @@ SH1.hints = [
 // places to stop and look (engine/vistas.js): the top step, where the camera drifts out over the lagoon to
 // the island, so a patient player can see the way before the arrow ever comes. His thoughts: placeholders.
 const SH1_VISTAS = [
-  {x: 1966, y: 204, face: 1, look: [235, 115], lines: ['THEY ARE WATCHING', 'YOU WILL CRAWL IN THE END']},
+  {x: 1966, y: 204, face: 1, look: [235, 115], lines: ['THEY ARE WATCHING', {text: 'YOU WILL CRAWL IN THE END', voice: 'old'}]}   // his thought; then not his,
 ];
 SH1.guides = [
   {x: 398, y: 298},            // the first slab

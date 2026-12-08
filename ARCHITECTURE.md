@@ -126,6 +126,8 @@ level data), `CUR` (its `LEVELS` entry), `lv` (its index), `mode`, `paused`, `ga
   crouching, water, pushes; kept through jumps. A level's `L.dust` colours the dust he kicks up. A level's
   `L.pace={walk,run,delay,ramp}` (all optional) sets its own pace; `run:0` means he never runs. The chute
   zeroes it (`game/jelly.js`).
+- **The old voice** (`engine/vistas.js`): a vista line given as `{text, voice:'old'}` is drawn pale and cold,
+  now and then dimming or slipping a pixel with a faint echo: a voice from the ancient past, not his thought.
 - **Vista marks** (`engine/vistas.js`, `drawVistaMarks`): HOMEBOUND's faint motes replaced by a pulsing
   pool of light, rising motes and a glowing eye that opens over the second he waits.
 - **Down on a phone** (`engine/input.js`, `touchCrouch`): the touch Down button is a tap, not a hold, since

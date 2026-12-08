@@ -1,0 +1,45 @@
+// Smoke test: loads the game, checks the title draws, then plays every area for a while with random input
+// and with steady running, and reports any page errors. Screenshots go to tests/out/.
+//   node tests/smoke.js
+// Passing looks like: one line per area with "errors":0, and a last line of [].
+const path = require('path'), fs = require('fs');
+const { chromium } = require('playwright');
+const GAME = 'file://' + path.resolve(__dirname, '..', 'index.html');
+const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
+
+(async () => {
+  const b = await chromium.launch();
+  const p = await b.newPage({ viewport: { width: 960, height: 600 } });
+  const errs = []; p.on('pageerror', e => errs.push(String(e.message)));
+  await p.addInitScript(() => { window.requestAnimationFrame = () => 0; });   // the test drives every frame itself
+  await p.goto(GAME); await p.waitForTimeout(300);
+  const frame = () => p.evaluate(() => { ctx.setTransform(3, 0, 0, 3, 0, 0); ctx.globalAlpha = 1; draw(); });
+  await p.evaluate(() => { for (let i = 0; i < 60; i++) update(); }); await frame();
+  await p.screenshot({ path: path.join(OUT, 'smoke_title.png') });
+  const n = await p.evaluate(() => LEVELS.length);
+  for (let lvl = 0; lvl < n; lvl++) {
+    for (const input of ['random', 'right']) {
+      const r = await p.evaluate(([lvl, input]) => {
+        localStorage.clear(); beginLevel(lvl);
+        let s = 777; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647; const held = {};
+        let minY = 1e9, maxX = 0, wet = 0, err = '';
+        for (let t = 0; t < 2400 && !gameover; t++) {
+          for (const k in K) K[k] = false;
+          if (input === 'random') {
+            if (t % 18 === 0) { for (const k of ['ArrowLeft', 'ArrowRight', 'Space', 'ArrowDown']) held[k] = false;
+              const v = rnd(); if (v < 0.55) held.ArrowRight = true; else if (v < 0.8) held.ArrowLeft = true;
+              if (rnd() < 0.4) held.Space = true; if (rnd() < 0.1) held.ArrowDown = true; }
+            Object.assign(K, held);
+          } else { K.ArrowRight = true; if (t % 40 < 8) K.Space = true; }
+          update(); if (P.wet) wet++; minY = Math.min(minY, P.y); maxX = Math.max(maxX, P.x);
+          if (t % 30 === 0) { try { draw(); } catch (e) { err = e.message; break; } }
+        }
+        return { area: CUR.name, input, frames: frame, maxX: Math.round(maxX), framesInWater: wet, pearls: orbs.filter(o => o.got).length + '/' + orbs.length, won: win, drawError: err };
+      }, [lvl, input]);
+      await frame(); await p.screenshot({ path: path.join(OUT, `smoke_${lvl}_${input}.png`) });
+      console.log(JSON.stringify({ ...r, errors: errs.length }));
+    }
+  }
+  console.log(JSON.stringify(errs.slice(0, 5)));
+  await b.close();
+})();

@@ -1,0 +1,29 @@
+# Tests
+
+Playwright scripts that load the real game (`../index.html`) in headless Chromium and drive it. They call
+the game's own functions (`beginLevel`, `update`, `draw`…), so they run far faster than real time.
+Screenshots and traces go to `tests/out/`, which git ignores.
+
+Run them from anywhere with `node tests/<name>.js`. They need Playwright with Chromium
+(`npm i playwright`, then `npx playwright install chromium`, unless your environment already has it).
+
+| Script | What it checks | Passing looks like |
+|---|---|---|
+| `smoke.js` | The title draws; every area plays for 40 seconds with random input and with steady running | One line per area and input with `"errors":0` and `"drawError":""`; last line `[]`. Screenshots `smoke_*.png` |
+| `parity.js` | A change that should alter nothing really didn't (see below) | `ALL SCENARIOS IDENTICAL` |
+
+## Proving a tidy-up changed nothing
+
+`parity.js` plays a set of scenarios (each area with random and steady input, its win and end screen, a
+fall, the water, the title, menus, a replay) with the randomness seeded and no real-time loop, and records
+the state and a hash of the screen every few frames.
+
+```
+node tests/parity.js tests/out/before.json      # on the old code (e.g. a git worktree of the last commit)
+node tests/parity.js tests/out/after.json       # on the new code
+node tests/parity.js --compare tests/out/before.json tests/out/after.json
+```
+
+Two runs of the same code always match, so any difference is a real change; the first differing sample is
+printed. It only proves sameness: after a deliberate change, the traces are meant to differ. Add scenarios
+as areas and mechanics arrive (`AREAS` and the list at the top), and keep the old ones.

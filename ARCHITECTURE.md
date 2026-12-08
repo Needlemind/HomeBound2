@@ -1,0 +1,256 @@
+# How HOMEBOUND 2 is built
+
+A handover note for whoever works on the code next. HOMEBOUND 2 (working title: *The Call of the Ocean*)
+is the sequel to HOMEBOUND. It runs on HOMEBOUND's engine, copied here when the two games were split
+into separate repositories. This note covers where the code came from, how it's laid out, how a frame
+runs and where the game plugs in, the brief for the sequel and where each part of it stands, and how
+changes are tested.
+
+## Where it came from
+
+- The engine (`engine/`) and the synthesiser and sounds (`game/audio.js`) were copied from **HOMEBOUND
+  v1.0.6** (repository `needlemind/homebound`, commit `183eb24`). HOMEBOUND's engine had just been
+  separated from its content, so the copy carries nothing of HOMEBOUND's story.
+- **The two games no longer share code.** HOMEBOUND is finished and kept stable in its own repository;
+  this engine is free to change in any way the sequel needs, with no duty to keep HOMEBOUND playing.
+  That was a deliberate choice: keeping one engine for both would have meant every change to movement,
+  water or levels had to leave HOMEBOUND identical, or hide behind a switch.
+- The cost: a bug found in code both games copied has to be fixed in both. HOMEBOUND changes little now,
+  and the sequel will rewrite much of the copied code, so this should be rare.
+- HOMEBOUND's own repository is still the best reference for worked examples: the jelly parachute as an
+  ability (`game/parachute.js`), swimming and the air meter (`game/level4.js`), levers (`level5.js`),
+  prisms and light beams (`level7h.js`), the turning mirror (`levelq.js`), bridge scenes, the intro,
+  and the anonymous play log (`game/telemetry.js`). Borrow pieces from there; don't copy its `game/` folder whole.
+
+## The shape of it
+
+- **No build step and no libraries.** `index.html` loads plain `<script>` files in a fixed order: the
+  engine (`engine/`) first, then the game (`game/`). They share globals, so order matters. The game runs
+  on one canvas.
+- **No asset files.** Every sprite, background, piece of music and sound effect is generated in code.
+  Backgrounds and terrain are painted once into offscreen canvases per area (`build()` in the `LEVELS`
+  table), then blitted.
+- **Low resolution.** Amiga resolution, 320×200, scaled up with crisp pixels. Text uses a built-in pixel
+  font (`px`, `pxc`, `pxs`, `textW` in `engine/core.js`).
+- **60 frames a second, one global loop.** `loop()` → `update()` → `draw()`. Game time is counted in
+  frames (`frame`), not seconds.
+
+## Files
+
+### The engine: `engine/`
+| File | What it does |
+|---|---|
+| `paint.js` | Painting helpers: ordered dithering (`BAYER`, `ramp`), seeded randomness (`rng`, `hash2`, `noise2`), the `Pix` pixel buffer |
+| `level.js` | `newLevel()` and the builders `solid`/`plat`/`wall`/`orbRow`; `WW`/`WH`/`LEVEL`; `TL()`, the safe hook into the play log |
+| `hero.js` | The spaceman's sprite sheet (26×31 frames) and animation; constants `HW HH BODY_X BODY_Y SOLE` |
+| `core.js` | Screen and pixel font, `plot`/`line`, the state (`P`, `frame`, `camX`…), `LEVELS`/`GAME`/`MODES` (what the game fills in), `loadLevel`, `reset`, `beginLevel`, `startAt`, `advance`, toasts, particles, rain, **`update()` and `draw()`**, the main loop |
+| `abilities.js` | The ability plug-in system: `defineAbility()`, and the list of hooks an ability can have |
+| `save.js` | `SAVE` (localStorage under the game's id), the furthest level reached, and `PROGRESS`: powers held and per-area state |
+| `player.js` | Collisions (`step`), walking, jumping, falling, wading and surface swimming (`movePlayer`), `drawPlayer` |
+| `input.js` | Keys (`K`) and the touch pads |
+| `water.js` | Drawing a level's water: the dark below the surface, the surface line, reflections, bubbles |
+
+### The game: `game/`
+| File | What it is |
+|---|---|
+| `hb2.js` | **The game's wiring.** The `LEVELS` list (one area so far) and `GAME`: pickups, HUD, end screen and title, all placeholders. Starts the engine |
+| `testarea.js` | The test area: rocks, a pool to swim down into, a reef to climb out on. Not part of the story; a workbench for trying engine pieces before a real area uses them |
+| `audio.js` | The Web Audio synthesiser **and** HOMEBOUND's songs and sounds, copied whole. The songs are placeholders until the sequel has its own (see "Still tangled") |
+
+## How a frame runs, and where a game plugs in
+
+The engine never checks which level it is in. Each level's data carries a **behaviour**, `L.play`: an
+object of hooks, all optional, that the frame calls at fixed points. Game-wide hooks live on `GAME`.
+`levelPlay()` returns the current level's behaviour (an empty one if it has none). A level can swap in another level
+mid-play (HOMEBOUND's Level 7 did, for its stages); the frame simply follows whatever `LEVEL` is.
+
+`update()` (in `engine/core.js`), in order:
+1. The play log ticks; the rain is set (`MODES[mode].rain` in a scene, else the level's `rain`).
+2. Full-screen modes: anything in `MODES` (the intro, the bridges), then title, password and level select.
+   They update and return early.
+3. Particles and toasts, then **`tick()`**: runs even after the level is over, so endings play out here.
+4. If the level is over, stop. **`hold()`** returning true also stops the frame (scenes, respawns, the
+   pause between rounds).
+5. The player moves: the level's **`move()`** if it has its own (HOMEBOUND's Deep had its own swimming), otherwise the
+   engine's `movePlayer()`, which asks the level for **`speed`**, **`onIce`**, **`wind`**, **`downTaken`**
+   (Down is in use, for a lever or a beam) and **`beforeStep`**, and asks every ability in turn (see
+   below). Water is handled here for any level with `L.water`.
+6. The camera follows him (the level can set the target with **`camX()`**/**`camY()`**; vistas pull it
+   out to a view), then **`camera()`** has the last word (turning columns, flip-screen rooms, shake).
+7. **`update()`**: the level's own world. Returning true stops the frame here.
+8. **`GAME.goal()`**: picking things up, reaching the way on, winning (`game/hb2.js`).
+
+`draw()`, in order: **`preDraw`** (screen shake) → **`drawBackground`** → water (back) → terrain (or
+**`drawTerrain`**) → in world space: **`GAME.drawPickups`**, particles, **`drawWorld`**, the abilities'
+`drawBack`, the player, their `drawFront` (all skipped if **`hidePlayer()`**), vista marks,
+**`drawWorldFront`** → in screen space: **`drawFG`** (things nearer than he is), **`drawLight`**
+(darkness, tints), **`drawGlow`**, water (front), **`drawWeather`**, **`GAME.drawBanners`**, the guide arrow
+at **`GAME.guide()`**, **`GAME.drawHUD`** (unless **`hideHUD()`**), the level's **`drawHUD`**, the toast
+(unless **`hideToast()`**), **`drawCaption`**, the vista overlay, the pause button (unless
+**`hidePauseBtn()`**), **`drawOverlay`**, the pause menu, **`drawTop`**, and after the level ends and its
+**`endDelay()`** has passed (50 frames if not set), **`GAME.drawEnd(t)`**.
+
+Other behaviour hooks: **`start(L)`** (make the level's state when it begins or restarts), **`key(e)`**
+(a key pressed in play), **`restart()`** (Restart Level from the pause menu; return true if it went
+somewhere special, like a checkpoint), **`final`** (true for the game's last scene: no replaying it).
+
+Game hooks on `GAME`: `id` (the save prefix), `titleSong`, `plannedLevels`, `opening()` (a scene before
+level 1), `newRun(n)`, `onBeginLevel(n)`, `onReset()` (clear the last level's state), `onPlayerReset()`,
+`goal()`, `drawPickups()`, `drawHUD()`, `drawBanners()`, `guide()`, `drawEnd(t)`, `drawTitle(t)`,
+`menuBackdrop(t)`, `password(word)` (extra passwords; return true if handled), `morePasswords(i,rows)`,
+`vistaHint`.
+
+A level's `LEVELS` entry: `L` (its data), `num`, `name`, `hint`, `password`, `song`, `bridge` (the scene
+after it), `vistas`, `build()` (paints its background and terrain the first time), plus anything the game
+wants.
+
+Key globals: `P` (the player), `K` (keys held, also written by the touch pads), `LEVEL` (current
+level data), `CUR` (its `LEVELS` entry), `lv` (its index), `mode`, `paused`, `gameover`, `win`,
+`frame`, `camX`/`camY`, `orbs`, `score`.
+
+### Abilities
+
+A power is one object passed to `defineAbility()`; `movePlayer()` and `draw()` ask every ability in
+turn: `walk(spd)`, `onEnterWater()`, `onInput(down)`, `onGravity(inWater)` (return true if it set the
+vertical speed itself), `onLand()`, `onAir(inWater)`, `onTick()`, `pose()` (a hero frame to show
+instead), `drawBack()`/`drawFront()`; plus `id`, `fields` (its state, added to `P`), `reset()` and
+`has()`. The full list is at the top of `engine/abilities.js`. A new power (tendrils, gills,
+door-opening, wings) is a new file in `game/`, loaded before `hb2.js`. For a power the player keeps,
+`has()` is `hasPower('gills')`, and the story calls `gainPower('gills')` when he earns it. HOMEBOUND's
+`game/parachute.js` is the worked example.
+
+## The brief: what the engine must grow into
+
+The owner's brief for the sequel, as far as it affects the engine (the story is still being written):
+
+> The same spaceman and the same Amiga look. The story is about his relationship with the jellyfish.
+> He lands on purpose on a water world, because the jelly is sick, and sets out to save it. Along the
+> way he gains new powers, among them glowing tendrils on his arms, breathing underwater, opening
+> alien doors, perhaps wings, and more not yet decided. Levels are longer and built mostly from logic
+> puzzles, with a few dexterity and speed challenges. New aliens, a different tone, the same
+> sensibilities.
+
+What that asks of the engine, as written in HOMEBOUND's handover before its engine was separated (so some
+of it describes HOMEBOUND's code as it was; the table after it says where each part stands now):
+
+1. **Abilities as plug-ins.** The parachute is the only ability today, and it's wired straight into
+   `step()`, the jump handling, `drawPlayer`/`drawChute` and the jelly code. Give abilities one shape,
+   for example `{ id, has(), onInput, onStep (may change velocity, gravity, collisions), draw, drawHUD,
+   save }`, and have the player code ask each ability in turn. Rebuild the parachute on that shape as
+   the proof. A new power (tendrils, underwater breathing, door-opening, wings) should then be a new
+   file, not an edit to the core.
+2. **Abilities gained over time and saved.** The save currently holds the furthest level and the
+   Level 7 checkpoints. The sequel needs the set of powers held, and probably per-level puzzle state.
+3. **Water as a first-class part of the engine.** Today water is a special case: the flooded streets
+   of Level 2, the swimming and air meter of Level 4 (`level4.js`), the tide of Level 5. On a water
+   world, swimming, currents, depth, air and the surface line belong in the core physics, set per area
+   rather than per level. Underwater breathing then becomes an ability that switches the air meter off.
+4. **Reusable puzzle pieces.** HOMEBOUND already has the parts, each built by hand for one place:
+   levers (Level 5), the turning mirror (court), prisms and light beams (heart), doors that open
+   (foot), switches. A small common kit (things that can be used, things that change state, things
+   that react to state, beams that can be redirected) will make puzzle-heavy levels much cheaper.
+   Alien doors that only some powers open fit the same kit.
+5. **The jellyfish as a character.** Today the jelly exists in pieces (`J1` in Level 1, the parachute
+   flags on `P`). In the sequel it's the heart of the story: it needs its own state, moods, animation
+   and colour (the brief has it changing colour rapidly when sick), and the means to follow, react and
+   be cared for.
+6. **Longer levels.** Terrain is painted into one offscreen canvas per level. Much longer levels can
+   go over the size and memory limits of phone browsers, so terrain may need painting in chunks as
+   the camera moves. Longer levels also need checkpoints within a level, not only between levels.
+7. **A connected world, not a list of levels.** The sequel is one water world the player moves through
+   with some freedom: **areas linked by doorways**, some locked until he has the power they need.
+   HOMEBOUND's `LEVELS` table and its fixed order (`advance()`, `BRIDGES`, the level-select screen)
+   become a world graph: areas, the doorways between them, and what each doorway needs.
+   The intended structure is **choice within an order**: several areas open at once, each region
+   gated by a power, and the big story moments played back at the Kestrel (the hub) between regions,
+   so the story still arrives in sequence.
+8. **Saving the state of the world.** Per area: doors opened, puzzles solved, pickups taken, sonar
+   buoys dropped, places charted. Plus the powers held (point 2) and where the jelly is and how it is.
+9. **A map drawn from the level data.** The map is the Kestrel's sonar: a **side-on cross-section**
+   of the ocean (surface at the top, trenches at the bottom), dithered green or amber with scanlines,
+   unexplored water as dark static, charted places resolving into outlines, a ping as it opens. It
+   should be **generated from each area's geometry** (`solids`, `plats`) at low resolution, not drawn
+   by hand, so it stays right as levels change. It needs to mark: doors not yet openable (with the
+   symbol of the power each needs), unsolved puzzles and missed pickups, the jelly, and currents.
+   Possible mechanics still being designed: sonar buoys the player drops to chart an area, and ocean
+   currents as fast travel between places already found. The jelly's condition may show on the map
+   as a colour or pulse, but must never hide information.
+
+### Where each of these stands after the separation
+
+### Where each of these stands
+
+| | Status |
+|---|---|
+| 1. Abilities as plug-ins | **Done** (in the engine). No sequel powers written yet; HOMEBOUND's parachute is the example |
+| 2. Abilities gained and saved | **Ready to use.** `gainPower(id)`, `hasPower(id)` in `engine/save.js`, kept under `homebound2-progress` |
+| 3. Water first-class | **Started.** Wading, the surface, splashes and water drawing work for any area with `L.water`. Real swimming isn't in the engine yet: in water he sinks and can only jump off the bottom, which is why the test area's pool has steps. Swimming, air and currents are next: lift them from HOMEBOUND's `game/level4.js` into `engine/player.js`, set per area |
+| 4. Puzzle kit | **Not started.** The behaviour hooks give a kit a place to run (`update`, `drawWorld`, `downTaken`) |
+| 5. The jelly as a character | **Not started.** It will be its own object, updated and drawn from the area behaviours |
+| 6. Longer levels | **Not started.** Terrain is one canvas per area; `drawTerrain` is where painting in chunks would go |
+| 7. A connected world | **Not started.** `LEVELS` is still a list and `advance()` goes to the next. It becomes areas joined by doorways |
+| 8. Saving the world's state | **Ready to use.** `areaState(id)` gives each area `doors`, `solved`, `taken`, `charted`, `marks`; `saveProgress()` writes it |
+| 9. The sonar map | **Not started.** Area geometry (`solids`, `plats`) is plain data, ready to be drawn small |
+
+### The sonar map: which parts are engine and which are game
+
+The facts belong in the engine: the areas and doorways (the world graph), shrinking each area's walls
+and platforms to a low-resolution outline, which parts have been charted, a layer of markers at
+positions, and opening it as a full-screen mode (registered in `MODES`, as bridges are). The look and
+the meaning belong to the game: the green or amber dither, scanlines, static and ping; the symbol for
+each power a door needs; the jelly's pulse; sonar buoys and currents as mechanics. The test: if a
+different game would draw it differently, it belongs in `game/`.
+
+A side-on cross-section means every area needs a real place in the ocean (its depth, its neighbours,
+which doorway leads down into which), so **a rough sketch of the world should exist before areas are
+built in earnest**.
+
+### Suggested order of work
+
+1. Done: the start page and the test area, running on the engine.
+2. Water as a full part of the engine: swimming, air, currents.
+3. The world graph: areas joined by doorways.
+4. The first real area and the Kestrel as hub; a first jelly.
+5. The sonar map, once there are two or three areas to chart.
+
+Chunked terrain and the puzzle kit wait until an area needs them. A piece of a mechanic starts inside the
+area that needs it, and moves into the engine once a second place needs it too.
+
+## Still tangled
+- **`game/audio.js`** is the synthesiser (engine) and all of HOMEBOUND's songs, sound effects and
+  ambiences (game) in one closure. Split it when the sequel's first song is written: give the songs a
+  shared object to reach the synth through (`play`, `panner`, the sample bank, the buses) instead of
+  closure variables, move the synth to `engine/`, and listen to every song before and after. The songs
+  the sequel doesn't keep can then go.
+- **Pickups and score**: the engine still keeps `orbs`, `score`, `unlocked` and `nagAt`. What pickups
+  are for is the game's (`GAME.goal`).
+
+## Saving
+
+Keys are `GAME.id` + a name (`engine/save.js`): `homebound2-best` (the furthest area reached) and
+`homebound2-progress` (powers and world state). Because the id differs, the two games never share a
+save, even on the same site.
+
+## The play log
+
+Not copied. HOMEBOUND's `game/telemetry.js` posts anonymous play data to a Google Sheet, and copying it
+as is would mix the sequel's data into HOMEBOUND's. When playtesting starts, borrow it with a new
+sheet and a new `LOG_URL`, and keep it anonymous by design: no names, no contact details, nothing typed.
+`TL()` (in `engine/level.js`) does nothing until a log exists, so the game can report events now.
+
+## Testing
+
+`tests/` holds Playwright scripts that drive the real game in a headless browser; see `tests/README.md`.
+- `smoke.js`: plays every area with random and steady input and reports any errors. Run it after any change.
+- `parity.js`: for a change that should alter nothing (a tidy-up of the engine), record before and
+  after and compare; identical traces mean the game plays and looks the same, frame for frame. Add
+  scenarios as areas and mechanics arrive.
+
+## Publishing
+
+- The repository is **private**. GitHub Pages can't publish from a private repository on a free
+  account, so there is no public address yet.
+- For playtesters, publish a claude.ai artifact and share its link with the people you choose.
+- Make the repository public (Settings → General → Danger Zone) when you're happy for anyone to read
+  the code and the brief; Pages can then serve it from `main`.
+- Work happens on a branch and is merged when the owner asks.

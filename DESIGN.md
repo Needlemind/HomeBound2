@@ -71,7 +71,7 @@ If the answer to the third is "nothing", it needs rethinking.
   his pack; on hands and knees to crawl), and he moves as before plus crouching and crawling (and running,
   below, if it stays).
 - **Decided:** Barnes (replacing the working name Jack).
-- **Proposed (being tried, from player feedback):** he runs. Keeping on one way across open ground he
+- **Decided (from player feedback; owner: "perfect"):** he runs. Keeping on one way across open ground he
   builds from a walk to a run (about a second, to 1.5x), and a running jump goes about half as far again.
   Stopping, turning, a wall, crouching or water drops him back to a walk. Jelly's chute takes his run, so
   every glide is the same length. Level design: running needs open ground, so short platforms stay walking
@@ -423,7 +423,7 @@ A checklist for every level:
 
 | # | Question | Section |
 |---|---|---|
-| 1 | The spaceman's name | 3 |
+| 1 | ~~The spaceman's name~~ Settled: Barnes | 3 |
 | 2 | What the ingredients are | 5 |
 | 3 | How the final level is sealed behind them | 5 |
 | 4 | Each area's setting, creatures and ingredient | 8 |

@@ -58,9 +58,9 @@ engine's view, written before the design was settled.
 |---|---|
 | `hb2.js` | **The game's wiring.** The `LEVELS` list (the landing, then the test area) and `GAME`: pickups, HUD, end screen and title, all placeholders. Starts the engine |
 | `jelly.js` | Jelly: the chute (her bell; adapted from HOMEBOUND's parachute), the small shape of her on his back, and her tentacle reaching out (`drawTentacle`, used for doors). `JELLY` will hold her health |
-| `guide.js` | Hints and the guide arrow, the same rules in every level: a level lists `L.hints=[{x,text}]` (each shown once as he passes) and `L.guides=[{x,y}]` (places to head for). HOMEBOUND's yellow arrow points at the next one, only after 10 seconds without new ground, and stays until he reaches it. The engine draws both |
+| `guide.js` | Hints and the guide arrow, the same rules in every level: a level lists `L.hints=[{x,text}]` (each shown once as he passes) and `L.guides=[{x,y}]` (places to head for). HOMEBOUND's yellow arrow points at the next one, only after 10 seconds without new ground, and stays until he reaches it. A level's `play.guideNext()` can steer it (a puzzle's next step). The engine draws both |
 | `shallows-art.js` | How the Shallows look, shared by their four levels. `buildShallowsTerrain(L)` paints the level once (bedded rock, stone, sand, slabs, back rock); `drawShallowsBackground(cx, cy)` draws the gradient sky, sun, clouds and three depth layers of stacks each frame. Load it before the Shallows' level files |
-| `landing.js` | The Shallows, level 1: the landing (the tutorial), in four acts: arrival, the lessons (slabs; Jelly waking on the headland and catching him, `updateJellyWake`; the chute; fish; the crawl under the crag), the lagoon puzzle (the crag's top is the answer), and the ending (door, mural, sinking wall). The creature (`drawBird`, `drawFlyover`, `sh1Speck` on a background stack). Floating slabs are one-way platforms, painted as stone. Shoals (`newShoal`, `updateShoal`) live here for now; move them to their own file when a second level uses them |
+| `landing.js` | The Shallows, level 1: the landing (the tutorial), in four acts: arrival, the lessons (slabs; Jelly waking on the headland and catching him, `updateJellyWake`; the chute; fish; the crawl under the crag), the lagoon puzzle (three stones lit by Jelly's open canopy, in order, open the seal in the crag's lip: `updateStones`, `updateSeal`; the creature demonstrates in the vista, `SHOW_PATH`), and the ending (door, mural, sinking wall). The creature (`drawBird`, `drawFlyover`, `sh1Speck` on a background stack). Floating slabs are one-way platforms, painted as stone. Shoals (`newShoal`, `updateShoal`) live here for now; move them to their own file when a second level uses them |
 | `testarea.js` | The test area: rocks, a pool to swim down into, a reef to climb out on. Not part of the story; a workbench for trying engine pieces before a real area uses them |
 | `audio.js` | The Web Audio synthesiser **and** HOMEBOUND's songs and sounds, copied whole. The songs are placeholders until the sequel has its own (see "Still tangled") |
 
@@ -126,6 +126,9 @@ level data), `CUR` (its `LEVELS` entry), `lv` (its index), `mode`, `paused`, `ga
   crouching, water, pushes; kept through jumps. A level's `L.dust` colours the dust he kicks up. A level's
   `L.pace={walk,run,delay,ramp}` (all optional) sets its own pace; `run:0` means he never runs. The chute
   zeroes it (`game/jelly.js`).
+- **Vistas that follow something** (`engine/vistas.js`): a spot's `look` can be a function of the vista's
+  frame returning `[dx,dy]`, so the camera follows something moving (the landing's creature). `visGlow`
+  takes an optional colour.
 - **The old voice** (`engine/vistas.js`): a vista line given as `{text, voice:'old'}` is drawn pale and cold,
   now and then dimming or slipping a pixel with a faint echo: a voice from the ancient past, not his thought.
 - **Vista marks** (`engine/vistas.js`, `drawVistaMarks`): HOMEBOUND's faint motes replaced by a pulsing

@@ -283,16 +283,23 @@ from outside its row, closed until after the ending (section 10).
      climbing; the headland, where Jelly wakes; the chute; the island (the creature flies over); the fish
      (two weeds, the second needing patience); the crawl, under a tall crag. *The puzzle:* the lagoon, with
      the arch in sight and a relentless shoal. Wading fails; the glide from the steps falls short (gently: a
-     ledge leads back up). The "oh": the crag he just crawled under is the answer. Slabs lead up under its lip
-     and through a gap onto the top, the highest ground, and from there the glide reaches the weed at the
-     arch's mouth. The vista up there frames it, and the ancient voice gives the last clue. *The ending:*
-     the door, the mural, the wall, out. No hint in the puzzle; the arrow only comes if he's stuck.
+     ledge leads back up). The way is over the crag he just crawled under, from its top, but the gap up
+     through its lip is sealed. *Jelly opens doors:* three standing stones, carved with her shape, light only
+     when she is open beside them, so he must drop past each one under her (the short glide onto the lagoon
+     rock; stepping off the middle step; stepping back down onto the slab under the lip). Lit in the right
+     order (far, low, high), the seal slides away; in any other, the lit ones go out. The vista on the top
+     step shows the order: the creature lights them one by one, the seal opens for it, and it closes again
+     behind it. The "oh" is standing at the shut gap and realising what it showed him. From the top, the
+     glide reaches the weed at the arch's mouth. *The ending:* the door, the mural, the wall, out. No hint
+     in the puzzle; the arrow only comes if he's stuck (then it points at the next stone).
    - **Decided: Jelly wakes in front of the player.** On the headland she leaves his back, flutters round his
      head and drifts out over the drop to wait: STEP OFF THE EDGE. The player has just watched the chute
      leave, so stepping off is trust. She swoops in and catches him as he falls (or jumps). If he dithers,
      she drifts back and out again, beckoning.
    - **The creature is seen three times, nearer each time:** a speck on a far stack (it lifts off as he
-     wades in), flying over the island, and close on the lagoon rock at the vista.
+     wades in), flying over the island, and close on the lagoon rock, where in the vista it lights the
+     stones for him. **Decided: it is Jelly-coloured** (and glows), not white: kin to her somehow. It
+     lifts off its rock if he comes close and settles again; once he opens the seal it flies off for good.
    - **Decided: no traps in the water.** Anything standing in the water is low enough to climb back onto
      from the sea floor (he jumps 42px there, 68 on land), or is a floating slab he can wade under and
      climb back onto from its low end, as in HOMEBOUND's first level.
@@ -490,6 +497,7 @@ bedded like real sea cliff (uneven layers, upright cracks, lit from the upper le
 
 | Date | Change |
 |---|---|
+| 2026-12-08 | The landing's puzzle now needs an action, not just a place: Jelly opens doors. The gap up through the crag's lip is sealed; three stones light when she is open beside them, and lit in order (far, low, high) they open it. The vista moves to the top step and shows the order: the creature, now Jelly-coloured, lights them and flies up through the seal. A wrong order puts them out and lets the vista be watched again. |
 | 2026-12-08 | The landing re-laid in four acts (about three minutes): a long dune run; Jelly wakes on the headland and catches him as he steps off; breaths after each lesson; shorter fish section; the lagoon puzzle, whose answer is the crag he crawled under; the creature seen three times. |
 | 2026-12-08 | The landing's ending: once the mural has greyed and the sonar pings, the chamber's back wall rumbles and sinks into the floor, shaking. Barnes walks out through the gap into the daylight, and the level ends. |
 | 2026-12-08 | Vista lines can be a second voice: not Barnes but a voice from the ancient past, pale and flickering. The landing's "YOU WILL CRAWL IN THE END" is the first time it speaks. |

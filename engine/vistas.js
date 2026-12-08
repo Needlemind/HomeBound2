@@ -5,7 +5,8 @@
 // been seen (HOMEBOUND 2: clearly; see drawVistaMarks); the first one you come near tells you what to do.
 
 // A level lists its spots in its LEVELS entry: vistas:[{x, y (the ground he stands on), face (1 right, -1 left),
-// look:[dx,dy] (how far the camera drifts), lines:[…what he thinks…]}]. A line can instead be {text, voice:'old'}:
+// look:[dx,dy] (how far the camera drifts; or a function of the vista's frame returning [dx,dy], to follow
+// something moving), lines:[…what he thinks…]}]. A line can instead be {text, voice:'old'}:
 // not his thought but a voice from the ancient past, pale and flickering (HOMEBOUND 2).
 const VIS={lv:-1, spots:[], cur:null, still:0, t:0, k:0, cx:0, cy:0, hinted:false, duck:0};
 
@@ -39,7 +40,7 @@ function updateVistas(){
     if(!VIS.hinted&&toastT<=0){ const n=VIS.spots.find(q=>!q.seen&&Math.abs(P.x+P.w/2-q.x)<46&&Math.abs(P.y+P.h-q.y)<30);
       if(n){ VIS.hinted=true; showToast(GAME.vistaHint||'A GOOD VIEW. STAND STILL A MOMENT TO TAKE IT IN',220); } }
   }
-  const e=VIS.k*VIS.k*(3-2*VIS.k), L=VIS.cur?VIS.cur.look:[0,0];
+  const e=VIS.k*VIS.k*(3-2*VIS.k), L=VIS.cur?(typeof VIS.cur.look==='function'?VIS.cur.look(VIS.t):VIS.cur.look):[0,0];
   VIS.cx=L[0]*e; VIS.cy=L[1]*e;
   visDuck(e);
 }
@@ -49,9 +50,9 @@ function visDuck(e){ const d=Math.round(e*20)/20; if(d!==VIS.duck){ VIS.duck=d; 
 // missed): a warm pool of light on the ground where he stands, motes rising from it, and an eye floating
 // above, half open. Standing on the spot, the eye opens over the second he waits, then the view begins.
 const VIS_EYE=['...kkkkk...','..kwwwwwk..','.kwwkkkwwk.','kwwkkKkkwwk','.kwwkkkwwk.','..kwwwwwk..','...kkkkk...'];   // w white, k dark, K the glint
-function visGlow(x,y,r,a){                                    // a soft additive glow (brightens whatever is behind)
+function visGlow(x,y,r,a,col){                                // a soft additive glow (brightens whatever is behind); warm unless given a colour
   ctx.globalCompositeOperation='lighter';
-  for(let k=r;k>0;k-=2){ ctx.globalAlpha=a*(1-k/(r+1))*0.5; ctx.fillStyle='#ffc060'; ctx.beginPath(); ctx.arc(x,y,k,0,7); ctx.fill(); }
+  for(let k=r;k>0;k-=2){ ctx.globalAlpha=a*(1-k/(r+1))*0.5; ctx.fillStyle=col||'#ffc060'; ctx.beginPath(); ctx.arc(x,y,k,0,7); ctx.fill(); }
   ctx.globalCompositeOperation='source-over'; ctx.globalAlpha=1;
 }
 function drawVistaMarks(){

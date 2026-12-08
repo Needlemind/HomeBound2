@@ -439,7 +439,7 @@ A checklist for every level:
 10. Measure gaps against this level's pace: a gap meant to need a power is wider than a running jump here.
 11. Hints and arrows (game/guide.js, the same in every level): a few short hints for what's new; none
     for puzzles. Every level lists places to head for; HOMEBOUND's yellow arrow points to the next one, but
-    only when the player has found no new ground for 10 seconds.
+    only when the player has found no new ground for 10 seconds; once shown, it stays until he gets there.
 
 ### How it's made (Decided)
 All art and sound are made in code, as in HOMEBOUND: no image or audio files. It keeps the game small and

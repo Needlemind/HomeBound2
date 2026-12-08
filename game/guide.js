@@ -5,12 +5,13 @@
 //   L.guides = [{x, y}]     places to head for, in order; y is ~24px above the ground, where the arrow hangs.
 // The arrow is HOMEBOUND's yellow one. It points at the next place he hasn't reached, but only once he seems
 // stuck: no new ground for GUIDE_WAIT frames. A player finding the way never sees it, so it never gives away a
-// puzzle; a player who's lost gets a nudge.
+// puzzle; a player who's lost gets a nudge. Once shown it stays until he gets there (stepping towards it used
+// to count as new ground and switch it straight off).
 
 const GUIDE_WAIT = 600;                     // 10 seconds without new ground
-const GUIDE = {hinted: 0, best: 0, still: 0};
+const GUIDE = {hinted: 0, best: 0, still: 0, shown: null};
 
-function guideReset(){ GUIDE.hinted = 0; GUIDE.best = SPAWN ? SPAWN.x : 0; GUIDE.still = 0; }
+function guideReset(){ GUIDE.hinted = 0; GUIDE.best = SPAWN ? SPAWN.x : 0; GUIDE.still = 0; GUIDE.shown = null; }
 
 function guideNext(){                       // the first place to head for that he hasn't reached
   return (LEVEL.guides || []).find(g => GUIDE.best + 5 < g.x - 12) || null;
@@ -25,7 +26,8 @@ function guideUpdate(){                     // every frame of play
 
 function guideTarget(){                     // for GAME.guide: where the arrow points, or nothing
   if(gameover || paused || (typeof VIS !== 'undefined' && VIS.k > 0)) return null;
-  if(GUIDE.still < GUIDE_WAIT) return null;
   const g = guideNext();
-  return g ? {x: g.x, y: g.y} : null;
+  if(GUIDE.shown && GUIDE.shown !== g){ GUIDE.shown = null; GUIDE.still = 0; }   // he got there: off, until he's stuck again
+  if(!GUIDE.shown && GUIDE.still >= GUIDE_WAIT) GUIDE.shown = g;
+  return GUIDE.shown ? {x: GUIDE.shown.x, y: GUIDE.shown.y} : null;
 }

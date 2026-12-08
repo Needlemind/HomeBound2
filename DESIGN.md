@@ -76,8 +76,11 @@ If the answer to the third is "nothing", it needs rethinking.
 - **Decided:** she is with him throughout, and gives him every power.
 - **Decided:** her health is shown by her colour, fading to grey as the story goes on (section 7).
 - **Decided:** she never speaks in words. She is read through her colour, movement and timing.
-- **Open:** how she travels with him in play (on his back, around his helmet, beside him) when no power
-  is in use.
+- **Decided:** when no power is in use she rides on his back. Each power moves her: over his helmet to
+  breathe, a tentacle out to swing. In the crawl she is in his arms instead.
+- **Decided:** something on his backpack shows she's there: a change to his look from HOMEBOUND.
+- **Proposed:** her colour on his back *is* the health display. No meter or bar: the player reads her
+  state from the spaceman himself, every moment of play (Pillar 1).
 
 ### The Kestrel
 - **Decided (brief):** his ship, and the game's hub. Story moments play there between tiers.
@@ -92,7 +95,7 @@ If the answer to the third is "nothing", it needs rethinking.
 | **Tier 1** | The Shallows and the Reef, in either order. An ingredient from each. | Full colour, weakening | Decided |
 | **First turn** | Both ingredients found, too slowly. Three new areas open; the first two close. | Losing colour | Decided |
 | **Tier 2** | The Deep Run, the Wreck and the Lost City, in any order. An ingredient from each. | Fading | Decided |
-| **Second turn** | All three found. The middle areas close; the final area appears. | Flashes red or deep purple, then entirely grey; powers flickering | Decided |
+| **Second turn** | All three found. The middle areas close; the final area appears. | Flashes deep purple, then entirely grey; powers flickering | Decided |
 | **The final level** | Up from the sea into the building. Her powers fail one by one. The crawl. | Failing, then still | Decided |
 | **The ending** | He takes the last ingredient, at great cost. Jelly is healed. | Restored | Decided (the cost: Open) |
 | **After the ending** | Every area reopens, with every power, for the bonus areas. | Restored, full colour | Decided |
@@ -119,10 +122,10 @@ ingredients together heal Jelly; he needs every one to finish the game.
 | All three Tier 2 ingredients found | Final area | Everything else | — |
 | After the ending | Everything | — | — |
 
-- **Decided:** the rules in the table above.
-- **Decided:** each closure has a reason inside the story, so it feels like the world, not the rules: the
-  current changes, the sonar loses the old routes, or Jelly can't manage the long swim back. **Open:**
-  which reason.
+- **Decided:** when each tier opens, and that the final area stays unknown until Tier 2 is done.
+- **Under review (open question 3):** whether finished areas close, as the table shows, or stay open,
+  marked as completed on the map, so the player can replay them without moving the story on. If they do
+  close, each closure needs a reason inside the story.
 - **Decided:** the final area appears on the sonar from the start as static, the one place the map
   can't read.
 
@@ -142,8 +145,8 @@ It marks:
   open later in the story, so a player never thinks they're stuck.
 - **Decided:** Jelly's colour shows on the map. As she greys, the sonar's own colour loses its warmth.
   It must never hide information.
-- **Open (brief):** sonar buoys the player drops to chart an area; currents as fast travel between
-  places already found.
+- **Decided:** ocean currents are fast travel between places already found.
+- **Decided:** no sonar buoys.
 
 ---
 
@@ -183,9 +186,9 @@ It marks:
 It may *hint at* others, through doors and places marked on the map for later.
 
 ### What each power costs her
-- **Proposed:** every use of a power costs her something visible, so the player starts to spare her.
-  Strongest for the sting: each strike drains a flicker of her colour, so players try to avoid fights.
-  **Open:** whether a cost changes play, or is only shown.
+- **Decided:** the cost is in looks only. Each use, strongest for the sting, drains a flicker of her
+  colour, which returns. Nothing in play changes: players spare her because they care, not because
+  they're made to.
 
 ---
 
@@ -195,7 +198,7 @@ It may *hint at* others, through doors and places marked on the map for later.
 |---|---|---|---|---|
 | **Sick** | The start | Full colour | All work | Decided |
 | **Fading** | After Tier 1 | Losing colour | All work | Decided |
-| **Warning** | At the second turn, just before she goes grey | Flashes a different colour: red or deep purple | All work | Decided (colour: Open) |
+| **Warning** | At the second turn, just before she goes grey | Flashes deep purple | All work | Decided |
 | **Grey** | After Tier 2 | Entirely grey | Work, but flicker | Decided |
 | **Failing** | The final level | Grey, dimming | Fail one by one | Decided |
 | **Still** | The end of the final level | Lifeless, carried | None | Decided |
@@ -226,8 +229,11 @@ from outside its row, closed until after the ending (section 10).
 ### The Reef (Tier 1)
 - **Power:** sting (new). **Requires:** chute, sting.
 - **Role:** danger arrives. Creatures that threaten him; she protects him.
-- **Proposed:** the sting costs her colour (section 6), so the Reef is where the player first learns to
-  spare her.
+- **Decided:** the sting costs her colour, in looks only (section 6), so the Reef is where the player first
+  learns to spare her.
+- **Proposed:** the Reef is also where crouching and hiding are first learned, as a way to spare her: a
+  player can slip past a threat instead of letting her sting it. In the final level hiding is the only
+  way, and it already means care (Pillar 7).
 - **Open:** the creatures, the ingredient.
 
 ### The Deep Run (Tier 2)
@@ -284,8 +290,8 @@ Ending on the door means her last act gives him a way forward rather than failin
 
 ### The crawl
 - **Decided:** he goes on alone, carrying her.
-- **Decided:** Jelly "forms some kind of inhibitor" during the crawl. **Open:** what that means in play.
-  (For example: she slows him, or limits what he can do while carrying her.)
+- **Decided:** carrying her in his arms limits him. He is slower, and he can't jump or climb: he can only
+  move, crouch and hide.
 - **Decided:** the crawl is about endurance and choices, not reflexes. "Trudge" is the right word.
 
 ### What blocks him, and the cost
@@ -333,31 +339,14 @@ A checklist for every level:
 |---|---|---|
 | 1 | The spaceman's name | 3 |
 | 2 | What the ingredients are | 5 |
-| 3 | The story reason areas close | 5 |
-| 4 | Sonar buoys and currents: in or out | 5 |
-| 5 | Does using a power cost her in play, or only in looks? | 6 |
-| 6 | How Jelly travels with him when no power is in use | 3 |
-| 7 | The warning colour: red or deep purple | 7 |
-| 8 | Each area's setting, creatures and ingredient | 8 |
-| 9 | Whose wreck; who built the Lost City (and why its surfaces answer her) and the final building | 8 |
-| 10 | Which powers each bonus area needs | 10 |
-| 11 | What "inhibitor" means during the crawl | 9 |
-| 12 | What blocks him in the final building | 9 |
-| 13 | What it costs him | 9 |
-| 14 | Which HOMEBOUND moment the final level echoes | 9 |
-
----|---|---|
-| 1 | The spaceman's name | 3 |
-| 2 | What the ingredients are | 5 |
-| 3 | The story reason areas close | 5 |
-| 4 | Sonar buoys and currents: in or out | 5 |
-| 6 | Does using a power cost her in play, or only in looks? | 6 |
-| 7 | How Jelly travels with him when no power is in use | 3 |
-| 8 | Each area's setting, creatures and ingredient | 8 |
-| 9 | Whose wreck; who built the Lost City and the final building | 8 |
-| 10 | What "inhibitor" means during the crawl | 9 |
-| 11 | What blocks him in the final building | 9 |
-| 12 | What it costs him | 9 |
+| 3 | Whether finished areas close, or stay open to replay | 5 |
+| 4 | Each area's setting, creatures and ingredient | 8 |
+| 5 | Whose wreck; who built the Lost City (and why its surfaces answer her) and the final building | 8 |
+| 6 | Which powers each bonus area needs | 10 |
+| 7 | What blocks him in the final building | 9 |
+| 8 | What it costs him | 9 |
+| 9 | Which HOMEBOUND moment the final level echoes | 9 |
+| 10 | What on his backpack shows she's there | 3 |
 
 ---
 
@@ -365,5 +354,6 @@ A checklist for every level:
 
 | Date | Change |
 |---|---|
+| 2026-12-08 | Round 2: power costs are looks only; she rides on his back, with a visible change to his backpack; currents in, buoys out; the warning colour is deep purple; in the crawl he carries her in his arms and can only move, crouch and hide. |
 | 2026-12-08 | Owner agreed the pillars and all proposals, with changes: a red or deep purple warning flash before she goes grey; swing confirmed (the Wreck, swashbuckling); climbing is surfaces that shine teal at her touch; bonus areas in every area, all closed until after the ending (replacing the idea of sibling-power sections during the story). |
 | 2026-12-08 | First version, from the owner's design: the loop, tiers and map rules, the powers per area, Jelly's decline, the final level losing her powers in turn, bonus areas after the ending. |

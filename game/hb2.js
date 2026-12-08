@@ -28,6 +28,7 @@ Object.assign(GAME, {
         o.got = true; score += 100; burst(o.x + 3, o.y + 5, '#8affff', 6); SND.sfx('scrap');
       }
     });
+    guideUpdate();                                           // hints and the arrow (game/guide.js)
     const ex = LEVEL.exit;
     if(LEVEL.noExit) return;                                 // this level ends its own way
     if(ov(P.x, P.y, P.w, P.h, ex.x - 9, ex.y - 16, 18, 16)){
@@ -47,7 +48,8 @@ Object.assign(GAME, {
     px(`PEARLS ${got}/${orbs.length}`, 6, 6, '#8affff');
     px(`SCORE ${score}`, 6, 14, '#c8d0ff');
   },
-  guide(){ return null; },
+  guide: () => guideTarget(),
+  onReset(){ guideReset(); },
   drawEnd(t){
     if(CUR.drawEnd) return CUR.drawEnd(t);
     ctx.fillStyle = 'rgba(2,6,14,0.85)'; ctx.fillRect(60, 60, VW - 120, 70);

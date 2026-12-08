@@ -286,20 +286,31 @@ function drawMural(t){
   if(k > 0){ ctx.fillStyle = `rgba(120,255,230,${(0.15 * k * (0.7 + 0.3 * Math.sin(frame * 0.1))).toFixed(2)})`; ctx.fillRect(M.x - 6, M.y - 6, M.w + 12, M.h + 12); }
 }
 
-// ── what the level teaches, and when ──
-// (none for putting them together: that part is for working out)
-const SH1_HINTS = [
+// ── what the level teaches, and where to head (game/guide.js shows them, the same in every level) ──
+// (no hint for putting them together: that part is for working out; the arrow only comes if he's stuck)
+SH1.hints = [
   {x: 340, text: 'JUMP FROM STONE TO STONE'},
   {x: 680, text: 'STEP OFF THE EDGE'},
   {x: 1172, text: 'FISH! CROUCH IN THE WEED TO HIDE'},
   {x: 1590, text: 'HOLD DOWN TO CROUCH. CRAWL UNDER'},
+];
+SH1.guides = [
+  {x: 398, y: 298},            // the first slab
+  {x: 790, y: 180},            // the headland's edge
+  {x: 1080, y: 306},           // the island
+  {x: 1580, y: 316},           // the sandbar, past the fish
+  {x: 1760, y: 316},           // beyond the crawl rock
+  {x: 1960, y: 180},           // the top step
+  {x: 2264, y: 302},           // the island in the lagoon
+  {x: 2422, y: 312},           // out of the arch
+  {x: 2546, y: 216},           // the door
 ];
 
 const PLAY_LANDING = {
   start(L){
     L.shoals = [newShoal(1190, 1540, 8, 2),          // FISH
                 newShoal(2000, 2300, 10, 3)];        // the lagoon: too wide to wade, so glide
-    L.hinted = 0; L.reunited = false;
+    L.reunited = false;
     L.door = {reach: 0, open: 0}; L.mural = 0; L.ping = 0;
     SH1_DOOR.y = 240; SH1_DOOR.h = 60;
     L.noChute = true;                                // she sleeps on his back until he stands on the headland
@@ -324,8 +335,6 @@ const PLAY_LANDING = {
     const L = LEVEL;
     for(const S of L.shoals) updateShoal(S);
     if(L.noChute && P.grnd && P.x >= SH1_HEAD.x && P.x < SH1_HEAD.x + SH1_HEAD.w) L.noChute = false;
-    const h = SH1_HINTS[L.hinted];
-    if(h && P.x > h.x){ showToast(h.text, 200); L.hinted++; }
     // the door: near it on the ground, she reaches out; then it slides up into the rock
     const D = L.door;
     if(D.reach === 0 && P.grnd && P.x + P.w > SH1_DOOR.x - 30){ D.reach = 0.001; P.vx = 0; }

@@ -435,6 +435,13 @@ A checklist for every level:
 6. What does it say about him and Jelly? (The third question.)
 7. Could a player get stuck? If so, change it.
 8. Can every power-dependent section be crossed again later if the player returns after the ending?
+9. No traps: wherever he can fall, there's a way back up (in water: low tops or floating slabs).
+10. Measure gaps against this level's pace: a gap meant to need a power is wider than a running jump here.
+
+### How it's made (Decided)
+All art and sound are made in code, as in HOMEBOUND: no image or audio files. It keeps the game small and
+lets every picture change with the story (her colour, the world fading). The way of working: the owner
+describes and reacts, Claude builds and shows screenshots, and we refine together.
 
 ---
 
@@ -460,6 +467,7 @@ A checklist for every level:
 
 | Date | Change |
 |---|---|
+| 2026-12-08 | Art and sound stay made in code, as in HOMEBOUND. Level design rules gain: no traps; gaps measured against the level's pace. |
 | 2026-12-08 | The ingredients: Shallows a conch shell, Reef coral, Deep Run kelp, Wreck a pearl, Lost City a flower (in a dry place). The final level holds the device that combines them, and Jelly goes in last: the mural's cracked sixth picture. |
 | 2026-12-08 | Shoals only come at him from in front; once he's past, they let him go. |
 | 2026-12-08 | Owner happy with the run. Pace becomes a per-level setting (quicker in the Deep Run, slow at the end). |

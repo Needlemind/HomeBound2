@@ -11,6 +11,7 @@
 //                newSeesaw: two gates linked, every stone flips them (whenever one opens, the other shuts)
 //   doors        newAlienDoor: an alien door in rock; stop near it and Jelly reaches out and it slides up
 //   bonus        newBonusDoor: the sealed door every area has, for after the story (all her powers)
+//   eggs         newEggs: Jelly's eggs, a handful in each area; picked up and kept (the engine's GAME hooks run them)
 //
 // A level sets L.water (the surface) and L.bed (the sea floor) if it has water.
 
@@ -165,18 +166,68 @@ function drawSeal(Z){                                // carved stone, sliding in
     const on = Z.lit > i || Z.showLit > i; ctx.fillStyle = on ? JELLY_COL[0] : '#26242c'; ctx.fillRect(lx, S.y + Math.floor(S.h / 2) - 1, 3, 2); }
 }
 
+// ── the eggs: Jelly's, a handful in each area ──
+// DESIGN.md, "Jelly's eggs". She asked him to gather them (telepathically: it is never shown). The story never
+// mentions them: he picks them up, they go into his backpack, unseen, and are kept for good (the save). After
+// the story, however many he has hatch in the landing's bonus area. Each sits on the ground: a translucent egg,
+// her colour curled inside it, pulsing like her bell.
+//   L.eggs = newEggs('sh1', [{x, y}…])   x its middle, y the ground it sits on. game/hb2.js picks them up and
+//   draws them for every level (GAME.goal, GAME.drawPickups, GAME.onReset); eggsTaken() counts them all
+const EGG_W = 7, EGG_H = 9;
+function newEggs(id, list){ return {id, list: list.map((e, i) => ({...e, key: id + ':' + i, got: false}))}; }
+function eggsKept(){ const X = loadProgress().extra; return X.eggs || (X.eggs = []); }
+function eggsTaken(){ return eggsKept().length; }
+function eggsReset(E){ const K = eggsKept(); for(const e of E.list){ e.got = K.includes(e.key); e.fly = 0; } }
+function updateEggs(E){
+  for(const e of E.list){
+    if(e.fly > 0 && ++e.fly > 16) e.fly = 0;
+    if(e.got) continue;
+    if(ov(P.x, P.y, P.w, P.h, e.x - 5, e.y - EGG_H - 2, 10, EGG_H + 2)){
+      e.got = true; e.fly = 1; const K = eggsKept(); if(!K.includes(e.key)){ K.push(e.key); saveProgress(); }
+      SND.sfx('egg', 1, kitPan(e.x), 0.9, 0.3);
+    }
+  }
+}
+function drawEgg(x, y, k = 1){                       // x its middle, y its foot; k its size (1 whole)
+  const pulse = 0.5 + 0.5 * Math.sin(frame * 0.07 + x), w = Math.max(1, Math.round(EGG_W * k)), h = Math.max(1, Math.round(EGG_H * k));
+  const X = Math.round(x - w / 2), Y = Math.round(y - h);
+  const rows = k === 1 ? ['..###..', '.#####.', '#######', '#######', '#######', '#######', '#######', '.#####.', '..###..'] : null;
+  if(!rows){ ctx.fillStyle = 'rgba(200,250,240,0.8)'; ctx.fillRect(X, Y, w, h); return; }
+  rows.forEach((r, j) => { for(let i = 0; i < 7; i++) if(r[i] === '#'){
+    const edge = r[i - 1] !== '#' || r[i + 1] !== '#' || !rows[j - 1] || rows[j - 1][i] !== '#' || !rows[j + 1] || rows[j + 1][i] !== '#';
+    ctx.fillStyle = edge ? 'rgba(190,236,226,0.95)' : 'rgba(150,214,210,0.55)'; ctx.fillRect(X + i, Y + j, 1, 1); } });
+  ctx.fillStyle = JELLY_COL[pulse > 0.6 ? 0 : 1]; ctx.fillRect(X + 2, Y + 4, 3, 2); ctx.fillRect(X + 3, Y + 3, 1, 1);   // her colour, curled inside
+  ctx.fillStyle = JELLY_COL[2]; ctx.fillRect(X + 2, Y + 6, 1, 1); ctx.fillRect(X + 4, Y + 6, 1, 1);
+  ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.fillRect(X + 2, Y + 1, 1, 2);                     // the shine
+  visGlow(x, Y + 5, 9, 0.12 + 0.12 * pulse, JELLY_COL[1]);
+}
+function drawEggs(E){
+  for(const e of E.list){
+    if(!e.got){ drawEgg(e.x, e.y + (LEVEL.water && e.y > LEVEL.water ? Math.round(Math.sin(frame * 0.04 + e.x) * 0.6) : 0)); continue; }
+    if(e.fly > 0){ const u = e.fly / 16, tx = P.x + (P.dir > 0 ? 1 : P.w - 1), ty = P.y + 10;   // into his backpack
+      const x = e.x + (tx - e.x) * u * u, y = e.y - 5 + (ty - e.y + 5) * u - Math.sin(u * Math.PI) * 10;
+      ctx.globalAlpha = 1 - u * 0.6; ctx.fillStyle = 'rgba(200,250,240,0.9)'; ctx.fillRect(Math.round(x) - 1, Math.round(y) - 2, 3, 4);
+      ctx.fillStyle = JELLY_COL[0]; ctx.fillRect(Math.round(x), Math.round(y) - 1, 1, 2); ctx.globalAlpha = 1;
+      visGlow(x, y, 6, 0.3 * (1 - u), JELLY_COL[1]); }
+  }
+}
+
 // ── the bonus door: carved, sealed, one sign on it for each power it needs ──
 // DESIGN.md section 10: every area holds a place only Jelly restored, with every power, can open, after the
 // story. It's in plain sight. In the story it answers "not yet": stop beside it and she reaches out, its signs light
 // one by one, flicker and die, and she draws back (once each time he comes to it). The way it opens, and what's
 // behind it, come with the bonus areas.
-//   newBonusDoor({x, y, w, h, needs: ['chute', 'sting', 'breath', 'swing', 'climb']}): x, y its top left
+//   newBonusDoor({x, y, w, h, needs: ['chute', 'sting', 'breath', 'swing', 'climb'], mark}): x, y its top left;
+//   mark: 'eggs' carves a clutch of her eggs over it (the landing's: the nursery, where they hatch after the story)
 const POWER_SIGNS = {
   chute:  ['.###.', '#####', '#.#.#', '#.#.#', '.....'],   // her bell
   sting:  ['#.#.#', '.###.', '#####', '.###.', '#.#.#'],   // stinging cells
   breath: ['.###.', '#...#', '#.#.#', '#...#', '.###.'],   // a bubble
   swing:  ['.###.', '#...#', '....#', '...#.', '..#..'],   // a tentacle, thrown
   climb:  ['#...#', '#####', '#...#', '#####', '#...#'],   // a wall's rungs
+};
+const BONUS_MARKS = {
+  eggs: ['.....#.....', '.#..###..#.', '###.###.###', '###..#..###', '.#.......#.'],   // a clutch of her eggs
 };
 const BONUS_REACH = 18, BONUS_STEP = 9;
 function newBonusDoor(o){ const D = {w: 20, h: 30, ...o}; bonusReset(D); return D; }
@@ -189,6 +240,7 @@ function updateBonusDoor(D){
   const t = ++D.t, f = bonusFail(D), cx = D.x + D.w / 2;
   const i = (t - BONUS_REACH) / BONUS_STEP;
   if(t >= BONUS_REACH && Number.isInteger(i) && i < D.needs.length) SND.sfx('glint', 0.7 + i * 0.12, kitPan(cx) * 0.5, 0.8);
+  if(D.mark && t === BONUS_REACH + D.needs.length * BONUS_STEP) SND.sfx('egg', 0.75, kitPan(cx) * 0.5, 0.7, 0.4);   // the mark, last (the eggs' own note, lower)
   if(t === f) SND.sfx('hum', 0.45, kitPan(cx) * 0.5, 0.6, 0.5);              // a low note that dies: not yet
   if(t > f + 40){ D.t = 0; D.done = true; }
 }
@@ -215,6 +267,12 @@ function drawBonusDoor(D){
     POWER_SIGNS[p].forEach((r, j) => { for(let k = 0; k < 5; k++) if(r[k] === '#') ctx.fillRect(sx + k, sy + j, 1, 1); });
     if(on > 0) visGlow(sx + 2, sy + 2, 7, 0.35 * on, JELLY_COL[1]);
   });
+  const M = BONUS_MARKS[D.mark]; if(!M) return;                               // carved in the rock over it: lit last, out with the rest
+  const mx = Math.round(cx - M[0].length / 2), my = y - M.length - 3, on = D.t > 0 ? bonusSign(D, n) : 0;
+  M.forEach((r, j) => { for(let k = 0; k < r.length; k++) if(r[k] === '#'){
+    ctx.fillStyle = on > 0.5 ? JELLY_COL[0] : on > 0 ? JELLY_COL[2] : '#24222a'; ctx.fillRect(mx + k, my + j, 1, 1);
+    if(!on && !(M[j + 1] && M[j + 1][k] === '#')){ ctx.fillStyle = '#56525e'; ctx.fillRect(mx + k, my + j + 1, 1, 1); } } });   // the carving's lower lip catching the light
+  if(on > 0) visGlow(cx, my + 2, 10, 0.4 * on, JELLY_COL[1]);
 }
 function drawBonusReach(D){                          // her tentacle: out to it, a pause, and back, slowly
   if(D.t <= 0) return; const t = D.t, f = bonusFail(D);

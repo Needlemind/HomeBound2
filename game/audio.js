@@ -277,6 +277,11 @@ const SND = (() => {
         d[i] = (Math.sin(2 * Math.PI * f * t) + 0.5 * Math.sin(2 * Math.PI * f * 2.76 * t) + 0.22 * Math.sin(2 * Math.PI * f * 5.4 * t) * Math.exp(-t * 20)) * Math.min(1, t / 0.002) * Math.exp(-t * 6.5); }
     });
     B.chime = buf(2.2, (d, n) => bell(d, [[660, 0], [990, 0.07]]));   // a stone lighting
+    B.egg = buf(1.6, (d, n) => {      // an egg into his pack: a soft bubble, then two glassy notes (a fifth, rising)
+      bell(d, [[1046, 0.07], [1568, 0.15]]);
+      let ph = 0; for (let i = 0; i < n; i++) { const t = i / SR; d[i] *= 0.5;
+        if (t < 0.09) { ph += (260 + 420 * t / 0.09) / SR; d[i] += Math.sin(2 * Math.PI * ph) * Math.sin(Math.PI * t / 0.09) * 0.8; } }
+    });
     B.ping = buf(2.2, (d, n) => {    // the sonar
       for (let i = 0; i < n; i++) { const t = i / SR, f = 1250 * (1 - 0.03 * t);
         d[i] = (Math.sin(2 * Math.PI * f * t) + 0.2 * Math.sin(2 * Math.PI * f * 2.01 * t) * Math.exp(-t * 4)) * Math.min(1, t / 0.004) * Math.exp(-t * 2); }
@@ -1049,7 +1054,7 @@ const SND = (() => {
     setInterval(tick, 25);
   }
 
-  const VOL = { sand: 0.2, stone: 0.08, wade: 0.13, call: 0.15, call2: 0.15, grind: 0.3, hum: 0.28, glint: 0.06, chime: 0.2, ping: 0.26, jump: 0.25, land: 0.35, step: 0.12, drop: 0.25, orb: 0.22, scrap: 0.2, splash: 0.35, win: 0.35, chute: 0.3, pinch: 0.3, stomp: 0.35, alarm: 0.22, crash: 0.4, lever: 0.35, rumble: 0.6, swim: 0.18, flick: 0.3, o2: 0.22, heart: 0.55 };
+  const VOL = { sand: 0.2, stone: 0.08, wade: 0.13, call: 0.15, call2: 0.15, grind: 0.3, hum: 0.28, glint: 0.06, chime: 0.2, egg: 0.24, ping: 0.26, jump: 0.25, land: 0.35, step: 0.12, drop: 0.25, orb: 0.22, scrap: 0.2, splash: 0.35, win: 0.35, chute: 0.3, pinch: 0.3, stomp: 0.35, alarm: 0.22, crash: 0.4, lever: 0.35, rumble: 0.6, swim: 0.18, flick: 0.3, o2: 0.22, heart: 0.55 };
   const VARY = { step: 0.3, sand: 0.35, stone: 0.3, wade: 0.25, scrap: 0.2, orb: 0.06, glint: 0 };
   // pan -1 left to 1 right; v scales its usual volume; wet (0-1) sends more of it into the reverb, so it
   // sounds further off, echoing back across the water

@@ -209,6 +209,8 @@ SH3.art = {mass: true, dress(T, N, O){
       for(let a = 0; a < w; a++) for(let b = 0; b < hh; b++){ if(b === hh - 1 && (a === 0 || a === w - 1) && w > 2) continue;
         T.set(x + dir * a, y0 - 1 - b, b === hh - 1 ? SH_MAT.rock[5] : a === 0 ? SH_MAT.rock[4] : SH_MAT.rock[3]); } }
 }};
+// Jelly's eggs (game/kit.js; DESIGN.md): one in the dark under the overhang, at the far end of the ledge
+SH3.eggs = newEggs('sh3', [{x: 1330, y: SH3_H.y}]);
 SH3.hides = [];
 SH3.colliders = [...SH3.solids, ...SH3.plats];
 SH3.spawn = {x: 40, y: Y(260) - STAND_H};
@@ -525,14 +527,15 @@ SH3.reach = {
           {name: 'the ridge', x0: SH3_R.x, x1: SH3_R.x + SH3_R.w, y: SH3_R.y},
           {name: 'the throat\'s socket', x0: 1188, x1: SH3_CRACK.x, y: SH3_F.y},
           {name: 'the ledge', x0: SH3_H.x, x1: SH3_H.x + SH3_H.w, y: SH3_H.y},
-          {name: 'the plateau', x0: 1180, x1: 1600, y: SH3_T.y}],
+          {name: 'the egg under the overhang', x0: 1324, x1: 1336, y: SH3_H.y},
+          {name: 'the plateau', x0: 1180, x1: 1600, y: SH3_T.y}],   // (last: the way on, for the trap check)
   states: [
     {name: 'as he finds it: no stone set', set: sh3Set([]),
      expect: {'the shelf': false, 'the ridge': false, 'the ledge': false, 'the plateau': false}},
     {name: 'the shore socket filled', set: sh3Set([0]),
      expect: {'the shelf': true, 'the ridge': false, 'the ledge': false, 'the plateau': false}},
     {name: 'and the shelf socket', set: sh3Set([0, 1]),
-     expect: {'the shelf': true, 'the ridge': true, 'the ledge': true, 'the plateau': false}},
+     expect: {'the shelf': true, 'the ridge': true, 'the ledge': true, 'the plateau': false, 'the egg under the overhang': true}},
     {name: 'the throat: on the floor, carrying (no glide, no climb)', set: sh3Set([2], true), start: SH3_FLOOR,
      expect: {'the throat\'s socket': true, 'the ledge': false, 'the plateau': false}},
     {name: 'the throat: on the floor, empty-handed', set: sh3Set([2]), start: SH3_FLOOR,

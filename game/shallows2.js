@@ -99,6 +99,9 @@ SH2.backs = [{x: 230, y: 130, w: 90, h: 170},       // the door's rock
   {x: 2290, y: 196, w: 28, h: 66}];
 const SH2_WATCHERS = [newWatcher({x: 711, y: 190}), newWatcher({x: 1262, y: 200}), newWatcher({x: 2304, y: 196})];
 
+// Jelly's eggs (game/kit.js; DESIGN.md): one on the sea floor under the second climb (drop for it, climb back out
+// on the low slab); one on top of the overhang, a step left off the slabs up the tall pillar
+SH2.eggs = newEggs('sh2', [{x: 930, y: SH2_BED}, {x: 1776, y: 190}]);
 SH2.colliders = [...SH2.solids, ...SH2.plats];
 SH2.spawn = {x: 60, y: 300 - STAND_H};
 
@@ -357,12 +360,14 @@ SH2.reach = {
   goals: [{name: 'the first stone', x0: 1600, x1: 1760, y: 320},
           {name: 'the top of the tall pillar', x0: 1960, x1: 2000, y: 150},
           {name: 'the far shore', x0: 2250, x1: 2560, y: 262},
-          {name: 'the last shore', x0: 2960, x1: 3300, y: 300}],
+          {name: 'the egg under the second climb', x0: 924, x1: 936, y: SH2_BED},
+          {name: 'the egg on the overhang', x0: 1770, x1: 1782, y: 190},
+          {name: 'the last shore', x0: 2960, x1: 3300, y: 300}],   // (last: the way on, for the trap check)
   states: [
     {name: 'as he finds it: the high gate open, the low shut', set: sh2Set(1),
-     expect: {'the first stone': true, 'the top of the tall pillar': false, 'the far shore': false, 'the last shore': false}},
+     expect: {'the first stone': true, 'the top of the tall pillar': false, 'the far shore': false, 'the last shore': false, 'the egg under the second climb': true, 'the egg on the overhang': false}},
     {name: 'flipped at the first stone: the low gate open, the high shut', set: sh2Set(0),
-     expect: {'the first stone': true, 'the top of the tall pillar': true, 'the far shore': false, 'the last shore': false}},
+     expect: {'the first stone': true, 'the top of the tall pillar': true, 'the far shore': false, 'the last shore': false, 'the egg on the overhang': true}},
     {name: 'flipped again on the pillar: the high gate open (from its top)', set: sh2Set(1), start: {x: 1975, y: 150},
      expect: {'the far shore': true, 'the last shore': true}},
     {name: 'both gates open, from the start (traps anywhere)', set: sh2Set('both'),

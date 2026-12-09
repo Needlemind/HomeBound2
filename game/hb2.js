@@ -32,6 +32,7 @@ Object.assign(GAME, {
         o.got = true; score += 100; burst(o.x + 3, o.y + 5, '#8affff', 6); SND.sfx('scrap');
       }
     });
+    if(LEVEL.eggs) updateEggs(LEVEL.eggs);                   // Jelly's eggs (game/kit.js)
     guideUpdate();                                           // hints and the arrow (game/guide.js)
     const ex = LEVEL.exit;
     if(LEVEL.noExit) return;                                 // this level ends its own way
@@ -42,6 +43,7 @@ Object.assign(GAME, {
   },
   drawPickups(){
     orbs.forEach(drawPearl);
+    if(LEVEL.eggs) drawEggs(LEVEL.eggs);
     if(LEVEL.noExit) return;
     const ex = LEVEL.exit;                                   // the way on: a marker post
     ctx.fillStyle = '#ffc060'; ctx.fillRect(ex.x - 1, ex.y - 16, 2, 16);
@@ -53,7 +55,7 @@ Object.assign(GAME, {
     px(`SCORE ${score}`, 6, 14, '#c8d0ff');
   },
   guide: () => guideTarget(),
-  onReset(){ guideReset(); },
+  onReset(){ guideReset(); if(LEVEL.eggs) eggsReset(LEVEL.eggs); },
   drawEnd(t){
     if(CUR.drawEnd) return CUR.drawEnd(t);
     ctx.fillStyle = 'rgba(2,6,14,0.85)'; ctx.fillRect(60, 60, VW - 120, 70);

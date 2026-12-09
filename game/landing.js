@@ -97,9 +97,11 @@ const SH1_MURAL = {x:2584 + SH1_X, y:246, w:74, h:46};
 // half under the sea, its light seeping up the crack. Seen in the vista, glided over on the way to the arch, a
 // short wade back from the weed. It opens after the story, to all her powers; behind it, the bonus area
 const SH1_FISSURE = {x:2340, y:300, w:56, h:62};
-const SH1_BONUS = newBonusDoor({x:2358, y:330, w:20, h:30, needs: ['chute', 'sting', 'breath', 'swing', 'climb']});
+const SH1_BONUS = newBonusDoor({x:2358, y:330, w:20, h:30, needs: ['chute', 'sting', 'breath', 'swing', 'climb'], mark: 'eggs'});
 SH1.backs = [{x:1676, y:150, w:200, h:190}, {x:2296, y:290, w:32, h:72}, SH1_FISSURE, {x:2426, y:140, w:100, h:222}, {x:2552 + SH1_X, y:240, w:112, h:60}];
 
+// Jelly's eggs (game/kit.js; DESIGN.md): one, here at the door to the nursery it will hatch in, after the story
+SH1.eggs = newEggs('sh1', [{x: 2388, y: SH1_BED}]);
 SH1.colliders = [...SH1.solids, ...SH1.plats];
 SH1.spawn = {x:200, y:SH1_BEACH(205) - STAND_H};
 
@@ -425,10 +427,11 @@ SH1.reach = {
   goals: [{name: 'the top of the crag', x0: 1700, x1: 2010, y: 118},
           {name: 'the weed at the arch', x0: 2412, x1: 2444, y: 360},
           {name: 'beside the bonus door', x0: 2342, x1: 2394, y: 360},
-          {name: 'out on the shore', x0: 2560, x1: 2620, y: 300}],
+          {name: 'the egg by the bonus door', x0: 2382, x1: 2394, y: 360},
+          {name: 'out on the shore', x0: 2560, x1: 2620, y: 300}],   // (last: the way on, for the trap check)
   states: [
-    {name: 'the seal shut', set(){}, expect: {'the top of the crag': false, 'the weed at the arch': false, 'beside the bonus door': false, 'out on the shore': false}},
-    {name: 'the seal open', set(){ SH1_PZ.solved = true; SH1_PZ.open = 1; }, expect: {'the top of the crag': true, 'the weed at the arch': true, 'beside the bonus door': true, 'out on the shore': true}},
+    {name: 'the seal shut', set(){}, expect: {'the top of the crag': false, 'the weed at the arch': false, 'beside the bonus door': false, 'out on the shore': false, 'the egg by the bonus door': false}},
+    {name: 'the seal open', set(){ SH1_PZ.solved = true; SH1_PZ.open = 1; }, expect: {'the top of the crag': true, 'the weed at the arch': true, 'beside the bonus door': true, 'out on the shore': true, 'the egg by the bonus door': true}},
   ],
 };
 

@@ -154,6 +154,9 @@ for(let i=0;i<8;i++) HERO_POSES['run'+i]=runPose(i);
 // crouching, and the two steps of crawling along crouched (the body drops as the knees fold)
 HERO_POSES.crouch0={lean:1, n:[85,150], f:[55,135], nArm:[55,45], fArm:[25,50]};
 HERO_POSES.crouch1={lean:1, n:[55,135], f:[85,150], nArm:[35,50], fArm:[45,45]};
+// carrying something in both hands at his chest (c_ + the pose it's carried in): the legs as ever, the arms
+// forward and bent, hands together in front (a game draws the thing between them: CARRY_HANDS)
+for(const k of Object.keys(HERO_POSES)) if(/^(idle|jump|fall|run\d)$/.test(k)) HERO_POSES['c_'+k]={...HERO_POSES[k], nArm:[30,70], fArm:[24,76]};
 
 // crawling on hands and knees (i = 0..3, the step): body lying forward, arms down to the hands, knees on the
 // ground with the shins trailing behind. About CRAWL_TOP px from the ground to the top of the back.
@@ -181,7 +184,7 @@ function buildHeroSprites(pack){
   const idleY=renderPose(HERO_POSES.idle).yOff;
   const out={};
   for(const [name,p] of Object.entries(HERO_POSES)){
-    const air=name==='jump'||name==='fall'||name==='hang';
+    const air=/^(c_)?(jump|fall)$/.test(name)||name==='hang';
     const {grid}=renderPose(p, air?idleY:undefined, pack);
     out[name+'R']=gridToCanvas(grid,false);
     out[name+'L']=gridToCanvas(grid,true);

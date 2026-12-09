@@ -381,7 +381,9 @@ from outside its row, closed until after the ending (section 10).
      **Decided: he moves the stones.** The landing lit fixed stones, the stacks pressed them; level 3 carries
      them. He learns he can pick things up, which pays off when he carries Jelly at the end. Stones in the right
      places get the right response; in the wrong places a negative one, never a punishment. Being tried in the
-     workbench first (the STONES stations): Down lifts and sets down; carrying he is slower, jumps lower, and
+     workbench first (the STONES stations): Down lifts and sets down (on a touch screen, a tap each; the toggle
+     lets go after); he holds it in both hands at his chest; carrying he walks a tenth slower (whatever the
+     level's pace), jumps lower, and
      Jelly can't open the chute (too weak to hold both); spouts lift him carrying, and a stone dropped in a
      spout rides up alone; a stone in a socket works its spout; sockets on one pipe sputter if two are filled
      (the "no": coughing spray, rattling stones, a low note, a watcher turning away); nothing is lost (a stone
@@ -612,7 +614,7 @@ bedded like real sea cliff (uneven layers, upright cracks, lit from the upper le
 
 | Date | Change |
 |---|---|
-| 2026-12-09 | Carrying stones, tried in the workbench (THE STONES: four stations; password BENCH). Level 3 to be rebuilt around moving stones; shoals decorative; the water to get depth; the well to get water and three birds. No traps, game-wide. |
+| 2026-12-09 | Carrying: held in both hands (carrying poses); a tenth slower; Down on touch screens a tap each. Carrying stones, tried in the workbench (THE STONES: four stations; password BENCH). Level 3 to be rebuilt around moving stones; shoals decorative; the water to get depth; the well to get water and three birds. No traps, game-wide. |
 | 2026-12-09 | Level 3, the spouts, blocked out: spouts (a kit part); the big fish (holds him down, shoves him away, sulks while a spout blows under it); the ring of three lids; the second flicker on the glide into the basin; the pool; the well (the bird drops the conch in, he jumps in after it). Password SPOUT. |
 | 2026-12-09 | The conch drawn larger (11 by 9). Level 4's last moment decided: the birds gather at his feet and follow him, never in the way. Level 3 proposed: spouts, the ring of three gates, the big fish and its pool, the second flicker mid-glide. |
 | 2026-12-09 | What the creatures are: the planet's, guiding Barnes without words, part guide and part trickster; the universe working with him. Level 2's chase: the bird with the conch waits ahead and moves on as he catches up (a glide, the columns with timing, a tall stack, a glide); on the last shore it goes, and he runs after it by himself, off stage right. |

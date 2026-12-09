@@ -383,7 +383,9 @@ function newSocket(o){ return {...o}; }               // {x, y (the ground), pip
 const CARRY = defineAbility({
   id: 'carry', fields: {carry: null},
   reset(){ P.carry = null; },
-  walk: spd => P.carry ? spd * 0.75 : spd,
+  walk: spd => P.carry ? spd * 0.9 : spd,           // a tenth slower, whatever the level's pace
+  pose(){ if(!P.carry) return null;                   // held in both hands (engine/hero.js: the c_ poses)
+    return 'c_' + (!P.grnd ? (P.vy < 0 ? 'jump' : 'fall') : P.vx !== 0 ? 'run' + P.anim : 'idle'); },
   onInput(){ if(P.carry && (P.vy === JUMP || P.vy === -6.5)) P.vy *= 0.8; },   // a lower jump with it
 });
 function carryReset(C){
@@ -408,7 +410,7 @@ function carrySeat(C, s, k){ k.stone = s; s.socket = k; s.x = k.x - 4; s.y = k.y
   if(C.onSeat) C.onSeat(k, ok); }
 function updateCarry(C){
   const d = !!(K['ArrowDown'] || K['KeyS'] || touchCrouch), edge = d && !C.prev; C.prev = d;
-  if(edge && P.grnd){
+  if(edge && P.grnd && (P.carry || stoneNear(C))){     // (only then: away from stones, Down crouches as ever)
     if(P.carry){                                      // set it down: into a socket in front of him, or on the ground
       const s = P.carry, fx = P.x + P.w / 2 + P.dir * 9, feet = P.y + P.h;
       const k = C.sockets.find(k => !k.stone && Math.abs(k.x - fx) < 11 && Math.abs(k.y - feet) < 3);
@@ -419,10 +421,10 @@ function updateCarry(C){
         SND.sfx('land', 1.3, kitPan(s.x), 0.5); }
     } else { const s = stoneNear(C);
       if(s){ if(s.socket){ s.socket.stone = null; s.socket = null; } s.held = true; P.carry = s; P.vx = 0; SND.sfx('grind', 1.6, kitPan(s.x), 0.4); } }
-    if(touchCrouch) setTouchCrouch(false);
+    if(touchCrouch) setTouchCrouch(false);            // a touch screen's Down is a toggle: let it go after the lift
   }
   for(const s of C.stones){
-    if(s.held){ s.x = P.x + P.w / 2 - 4 + P.dir * 4; s.y = P.y + 5; continue; }
+    if(s.held){ s.x = P.x + P.w / 2 - 4 + P.dir * 7; s.y = P.y + 2; continue; }   // in his hands, in front of his chest
     if(s.socket) continue;
     if(s.wash){ if(++s.wash === 30){ s.x = s.home.x - 4; s.y = s.home.y - 9; s.vx = s.vy = 0; SND.sfx('splash', 1.2, kitPan(s.x), 0.4); }
       if(s.wash >= 60) s.wash = 0; continue; }
@@ -446,6 +448,11 @@ function drawCarryStone(s, C){
   const lit = s.socket && !socketSputters(C, s.socket);
   for(const [gx, gy] of STONE_GLYPH){ ctx.fillStyle = lit ? JELLY_COL[0] : '#4a4a56'; ctx.fillRect(Math.round(s.x) + gx, Math.round(s.y) + gy - jit, 1, 1); }
   if(lit) visGlow(s.x + 3, s.y + 4, 8, 0.25, JELLY_COL[1]);
+  if(s.held){                                         // his hands round it: the near one on the side by him, the far
+    const x = Math.round(s.x), y = Math.round(s.y), d = P.dir, nx = d > 0 ? x - 1 : x + 7, fx = d > 0 ? x + 6 : x;   // fingers over the front
+    const hand = (hx, hy, c, hi) => { ctx.fillStyle = HERO_PAL.k; ctx.fillRect(hx - 1, hy - 1, 3, 4); ctx.fillStyle = c; ctx.fillRect(hx, hy, 1, 2); ctx.fillStyle = hi; ctx.fillRect(hx, hy, 1, 1); };
+    hand(fx, y + 3, HERO_PAL.r, HERO_PAL.R); hand(nx, y + 5, HERO_PAL.O, HERO_PAL.y);
+  }
   ctx.globalAlpha = 1;
 }
 function drawCarry(C){                                // sockets, pipes, homes, and the stones not in his hands

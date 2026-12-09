@@ -38,6 +38,18 @@ let r;
   check('carry: carrying, Jelly can\'t open the chute: off the ledge he drops, unharmed', r.has && !r.chute && r.landed === 260, r);
   await p.evaluate(() => { fresh(); at(1716, 260); face(1); S(0).x = 1716 + 12; S(0).y = 251; go(2); down(); go(10); });
   await shot('carry');
+  // on a touch screen Down is a toggle (one tap on, one off): by a stone, each tap is one lift or set-down, and the
+  // toggle is let go at once (he never stays crouched); away from stones it crouches and stands as ever
+  r = await p.evaluate(() => { fresh(); at(1630, 260); face(1); const tap = () => { setTouchCrouch(!touchCrouch); go(3); };
+    tap(); const lifted = P.carry === S(0), off1 = !touchCrouch, tall = P.h === STAND_H;
+    go(10, ['ArrowRight']); tap(); const set = !P.carry, off2 = !touchCrouch;
+    at(1700, 260); go(3); tap(); const crouched = P.crouch; tap(); const stood = !P.crouch;
+    return { lifted, off1, tall, set, off2, crouched, stood }; });
+  check('touch: a tap of Down by a stone lifts it, another sets it down (the toggle let go each time); away from stones a tap crouches and the next stands',
+    r.lifted && r.off1 && r.tall && r.set && r.off2 && r.crouched && r.stood, r);
+  r = await p.evaluate(() => { fresh(); at(1630, 260); face(1); down(); const w0 = P.x; go(40, ['ArrowRight']); const carrying = (P.x - w0) / 40;
+    down(); at(1630, 260); go(3); const x0 = P.x; go(40, ['ArrowRight']); const free = (P.x - x0) / 40; return { ratio: +(carrying / free).toFixed(2) }; });
+  check('carry: he walks a tenth slower carrying (whatever the level\'s pace)', Math.abs(r.ratio - 0.9) < 0.02, r);
   // 2 UP WITH IT: one stone in the first socket, the other carried up the spout, into the step's socket, up again
   r = await p.evaluate(() => { fresh(); at(1912, 260); face(1); down(); walkTo(2004); face(1); down(); const one = TA_SOCKETS[1].stone === S(1);
     walkTo(1942); face(1); down(); const has = P.carry === S(2); walkTo(2010); ride(); const step = [Math.round(P.x), feet(), P.carry === S(2)];

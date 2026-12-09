@@ -6,6 +6,7 @@ const { chromium } = require('playwright');
 const GAME = 'file://' + path.resolve(__dirname, '..', 'index.html') + '?nolog';
 const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
 
+let r, r2, r3;
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 960, height: 600 } });
   const errs = []; p.on('pageerror', e => errs.push(e.message));
@@ -62,7 +63,16 @@ const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
     for (let t = 0; t < 80; t++) { go(1, ['ArrowLeft', ...(t < 14 ? ['Space'] : [])]); if (P.grnd && t > 4) break; }   // and onto the top
     return { fell, back: Math.round(P.y + P.h) }; });
   check('seesaw: gliding with the high gate shut, he hits it and drops into the water, and can climb back up the pillar', r.fell === 366 && r.back === 150, r);
-  r = await p.evaluate(() => { at(2300, 262); go(3); walkTo(2645); go(5); return { won: win, over: gameover }; });
-  check('end: along the far shore to the way on; the level ends, won', r.won && r.over, r);
+  r = await p.evaluate(() => { at(2300, 262); go(3); walkTo(2480); const before = !LEVEL.end;
+    go(1, ['ArrowRight']); for (let t = 0; t < 30 && !LEVEL.end; t++) go(1, ['ArrowRight']);
+    const held = !!LEVEL.end, x0 = P.x; go(SH2_E2.grab - 4, ['ArrowRight']); const still = Math.abs(P.x - x0) < 0.5, reaching = sh2Reach(LEVEL.end.t);
+    return { before, held, still, reaching, bird: !!sh2BirdAt(LEVEL.end.t), perched: !SH2_WATCHERS[2].gone }; });
+  await shot('reach');
+  r2 = await p.evaluate(() => { go(10, ['ArrowRight']); return { taken: LEVEL.end.t >= SH2_E2.grab, recoil: sh2Reach(LEVEL.end.t) < 0.82 }; });
+  await shot('swipe');
+  r3 = await p.evaluate(() => { go(SH2_E2.end, ['ArrowRight']); const b = sh2BirdAt(LEVEL.end.t); const out = b.x > camX + VW + 8;
+    const notYet = !gameover; walkTo(2700, 400); go(3); return { out, notYet, won: win, over: gameover }; });
+  check('end: the conch glows on the far shore; walking up holds him while Jelly reaches; the last watcher swoops, takes it, flies off stage right; then he walks off after it, and the level is won',
+    r.before && r.held && r.still && r.reaching > 0.5 && r.bird && !r.perched && r2.taken && r2.recoil && r3.out && r3.notYet && r3.won && r3.over, { r, r2, r3 });
   console.log(errs); await b.close();
 })();

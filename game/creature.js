@@ -104,6 +104,7 @@ function drawCreature(B){
 //   const W = newWatcher({x, y})   x, y: its feet. drawWatcher(W) in play.drawWorld (no update needed)
 function newWatcher(o){ return {...o, ph: Math.floor(Math.random() * 300)}; }
 function drawWatcher(W){
+  if(W.gone) return;                                            // flown (a level's own scene draws it)
   const t = frame + W.ph, flip = P.x + 5 > W.x;                  // it faces him (it looks left unflipped)
   const rows = (t % 260) < 6 ? BIRD_BLINK : BIRD_SIT, bob = (t % 420) < 24 ? -1 : 0;   // a blink; a shuffle
   visGlow(W.x, W.y - 8, 7, 0.08, JELLY_COL[1]);

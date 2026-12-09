@@ -331,13 +331,19 @@ from outside its row, closed until after the ending (section 10).
      tall pillar, is shut. The first stone opens the low and shuts the high, and the camera goes out to show
      the far gate grinding shut: the link, seen. Both gates' signs flash after every flip. Through, up the pillar: the way ahead is shut. The second
      stone, on top, flips them again, and the camera shows the high gate sinking open. Glide. A logic puzzle, the simplest form of the ones to come: a rule to
-     work out by watching, not a sequence to remember.
+     work out by watching, not a sequence to remember. *The conch:* on the far shore it lies glowing, the
+     thing they came for. Jelly reaches for it; the last watcher drops off its rock, takes it, and flies off
+     stage right. He walks off after it: the level ends, and level 3 is the chase.
+   - **Open: the far shore.** After the glide it is a flat walk to the conch: no challenge, nothing learnt.
+     Options put to the writer (a seesaw test with a twist; the columns again, with timing; the bird
+     leading him on in hops; a first taste of level 4's mid-glide flip).
    - **Decided: passwords** (five letters, as HOMEBOUND): the landing BEACH, the stacks WATCH, level 3
      SPOUT, level 4 CONCH. Each hints at its level without giving it away. Progress saves anyway; passwords
      are for charm and sharing.
    - **Decided: the watchers.** In every level from here, something watches him: the planet, looking on.
      In the Shallows, the Jelly-coloured birds (three in level 2), perched on far rock, turning to follow
-     him. They never startle and never help. The player should notice them, and in level 4 they become
+     him. They never startle and never help (**open:** the level 2 conch swipe breaks this; either they are
+     not neutral after all, or this one is different). The player should notice them, and in level 4 they become
      part of the puzzle. Other areas have their own watchers.
    - **Proposed: what level 4 asks of them.** Whatever the watchers do in level 4 has to be something they
      have been doing quietly in levels 2 and 3, so the player can read it. For example, they always face the
@@ -546,6 +552,7 @@ bedded like real sea cliff (uneven layers, upright cracks, lit from the upper le
 
 | Date | Change |
 |---|---|
+| 2026-12-09 | Level 2's ending: the conch on the far shore; Jelly reaches, the last watcher swoops, takes it and flies off stage right; he walks off after it (no exit post). |
 | 2026-12-09 | Level 2 tightened: the first door is a struggle (lifts, slams, she greys and fails, then succeeds); moving columns lit from within replace the opening slabs; the gates flash after each flip, and the camera shows the high gate open as well as shut, waiting for it to arrive before the gate moves. |
 | 2026-12-09 | Passwords for the Shallows: BEACH, WATCH, SPOUT, CONCH (the last two for levels 3 and 4, when they exist). |
 | 2026-12-09 | The Shallows' level 2, the stacks, blocked out: chest-deep water; an alien door where Jelly flickers grey for the first time and Barnes turns to look at her; two climbs, each ending in a long glide over fish; the seesaw (two gates, linked, every stone flips both), with the camera showing the far gate shut on the first flip. Three watchers. How levels 2-4 escalate. Jelly's sickness: she flickers to grey and back (was: dull, flickering to her old colour). |

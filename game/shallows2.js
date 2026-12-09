@@ -10,6 +10,8 @@
 //                the tall pillar) is shut. Flip at the first stone: the low opens, the high grinds shut, in plain
 //                sight. Through, up the pillar, and the way ahead is shut. The second stone, on top, flips them
 //                again: the low shuts behind him, the high opens ahead. Glide
+//   4 THE CONCH  on the far shore, the thing they came for, glowing. Jelly reaches for it; the last watcher
+//                drops off its rock, takes it, and flies off stage right: on to the next level, and after it
 // Watchers (game/creature.js, newWatcher) sit on far rock all the way: the planet, watching him. Three here.
 //
 // The rule for anything in the water (as the landing): from the sea floor he jumps 42px, so a top more than
@@ -17,6 +19,7 @@
 
 const SH2 = newLevel(2700, 400, {x: 2640, y: 262});
 LEVEL = SH2;
+SH2.noExit = true;                                   // it ends when he walks off right, after the conch, not at a post
 const SH2_WATER = 349, SH2_BED = 366;                // the surface, and the sea floor: chest-deep on Barnes
 SH2.water = SH2_WATER; SH2.bed = SH2_BED;
 SH2.waterX = [330, 2240];
@@ -153,6 +156,38 @@ function drawDoor2(){
   ctx.fillStyle = lit || (frame >> 4) & 1 ? '#8affe8' : '#3a7a84'; ctx.fillRect(D.x + 4, D.y + D.h - 34, 4, 4);
 }
 
+// THE CONCH: the scene (frames, held): she reaches; the watcher lifts, swoops, takes it, and is gone right
+const SH2_CONCH = {x: 2560, y: 262};
+const SH2_E2 = {at: 2490, reach: [1, 46], lift: 18, grab: 74, gone: 140, end: 172};
+const sh2Bez = (a, c, b, u) => ({x: (1-u)*(1-u)*a.x + 2*(1-u)*u*c.x + u*u*b.x, y: (1-u)*(1-u)*a.y + 2*(1-u)*u*c.y + u*u*b.y});
+function sh2BirdAt(t){                               // where the bird is, t frames into the scene (null: not flying)
+  const W = SH2_WATCHERS[2], from = {x: W.x, y: W.y - 8}, C = {x: SH2_CONCH.x, y: SH2_CONCH.y - 9};
+  if(t < SH2_E2.lift) return null;
+  if(t < SH2_E2.grab) return sh2Bez(from, {x: 2440, y: 120}, C, ease((t - SH2_E2.lift) / (SH2_E2.grab - SH2_E2.lift)));
+  const u = (t - SH2_E2.grab) / (SH2_E2.gone - SH2_E2.grab);           // away: low and quick, then up, past the edge
+  return sh2Bez(C, {x: 2650, y: 262}, {x: 2790, y: 150}, Math.min(1.3, u * u * 0.4 + u * 0.6));
+}
+function sh2Reach(t){                                // her tentacle: out towards it, slowly; snapped back when it's taken
+  if(t < SH2_E2.grab) return 0.82 * ease(t / SH2_E2.reach[1]);
+  return Math.max(0, 0.82 - (t - SH2_E2.grab) / 10);
+}
+const SH2_CONCH_ROWS = ['...c...', '..chc..', '.chccc.', 'cccchcc', '.ccccch', '..chccc', '....cc.'];
+function drawConch(x, y){                            // x, y: its foot, the middle
+  visGlow(x, y - 4, 12 + Math.sin(frame * 0.08) * 2, 0.22, '#ffd84a');
+  SH2_CONCH_ROWS.forEach((r, j) => { for(let i = 0; i < 7; i++) if(r[i] !== '.'){
+    ctx.fillStyle = r[i] === 'h' ? '#fff6c0' : '#ffd84a'; ctx.fillRect(Math.round(x - 3 + i), Math.round(y - 7 + j), 1, 1); } });
+  if((frame % 90) < 8){ const k = (frame % 90) < 4 ? 2 : 1; ctx.fillStyle = '#ffffff';     // a glint
+    ctx.fillRect(Math.round(x + 1), Math.round(y - 6 - k), 1, k * 2 + 1); ctx.fillRect(Math.round(x + 1 - k), Math.round(y - 6), k * 2 + 1, 1); }
+}
+function drawConchScene(L){
+  const E = L.end, t = E ? E.t : 0;
+  if(!E || t < SH2_E2.grab){ drawConch(SH2_CONCH.x, SH2_CONCH.y); }
+  const b = E && sh2BirdAt(t); if(!b || b.x > WW + 20) return;
+  if(t >= SH2_E2.grab) drawConch(b.x, b.y + 9);                         // in its feet
+  visGlow(b.x, b.y - 2, 9, 0.12, JELLY_COL[1]);
+  drawBirdRows(birdFlap(frame), b.x - 7, b.y - 6, false);
+}
+
 const SH2_PAN = 170;                                 // the camera's trip to a far gate: out (40), watching it move (90), back (40)
 const sh2PanK = t => t < 40 ? ease(t / 40) : t < SH2_PAN - 40 ? 1 : ease((SH2_PAN - t) / 40);
 const sh2OnPillar = () => P.grnd && Math.abs(P.y + P.h - SH2_T.y) < 2 && P.x + P.w > SH2_T.x && P.x < SH2_T.x + SH2_T.w;
@@ -163,9 +198,10 @@ const PLAY_SH2 = {
     L.colT = 0; L.frozenCols = false; SH2_COLS.forEach(c => { c.y = Math.round(sh2ColTop(c, 0)); c.dy = 0; c.h = SH2_BED - c.y + 2; });
     L.steps = {d: 6};
     seesawReset(SH2_PZ); L.pan = null; L.shown = {};
+    L.end = null; L.noScene = false; SH2_WATCHERS[2].gone = false;
   },
   hideHUD: () => true,
-  hold(){ const L = LEVEL, D = L.door; return (D.reach > 0 && D.t < SH2_FREE) || !!L.pan; },
+  hold(){ const L = LEVEL, D = L.door; return (D.reach > 0 && D.t < SH2_FREE) || !!L.pan || (!!L.end && L.end.t < SH2_E2.end); },
   // the camera: on him, as usual; showing a far gate move (out, a hold, back); looking ahead from the pillar's top
   camX(){ const L = LEVEL, me = P.x - VW / 2 + P.w / 2 + VIS.cx + (sh2OnPillar() ? 120 : 0);
     if(!L.pan) return me; const k = sh2PanK(L.pan.t); return me + (L.pan.x - VW / 2 - me) * k; },
@@ -179,6 +215,15 @@ const PLAY_SH2 = {
       camX = Math.max(0, Math.min(WW - VW, camX)); camY = Math.max(0, Math.min(CAM_MAXY, camY));
       if(++L.pan.t > SH2_PAN) L.pan = null;
       return;
+    }
+    if(L.end && L.end.t < SH2_E2.end){                // the conch, taken
+      const t = ++L.end.t, W = SH2_WATCHERS[2];
+      if(t === 1) SND.sfx('chime', 1.2, kitPan(SH2_CONCH.x), 0.7);
+      if(t === SH2_E2.lift){ W.gone = true; SND.sfx('call', 1, kitPan(W.x), 0.7); }
+      if(t === SH2_E2.grab){ SND.sfx('call2', 1.1, kitPan(SH2_CONCH.x), 0.9); SND.sfx('glint', 1.3, kitPan(SH2_CONCH.x), 0.6);
+        for(let k = 0; k < 6; k++) burst(SH2_CONCH.x, SH2_CONCH.y - 4, '#ffd84a', 1); }
+      if(t === SH2_E2.gone) SND.sfx('call', 0.9, 1, 0.35, 0.8);         // off stage, right: far, echoing
+      P.dir = 1; return;
     }
     if(D.reach > 0 && D.reach < 1){ D.reach = Math.min(1, D.reach + 0.025); return; }
     if(D.reach >= 1 && D.t < SH2_FREE){
@@ -206,6 +251,9 @@ const PLAY_SH2 = {
     if(D.t >= SH2_FREE && SH2_DOOR.h > 0) SH2_DOOR.h = Math.max(0, SH2_DOOR.h - 2);
     updateColumns(L);
     kitSteps(L.steps, false);
+    if(!L.end && !L.noScene && P.grnd && P.x > SH2_E2.at && Math.abs(P.y + P.h - SH2_FAR.y) < 1){ L.end = {t: 0}; P.vx = 0; P.runT = 0; P.dir = 1; }
+    if(L.end && L.end.t >= SH2_E2.end && !gameover && P.x >= WW - P.w - 1){    // after it, off stage right
+      gameover = true; win = true; overAt = frame; SND.sfx('win'); }
   },
   guideNext(){                                       // stuck at the seesaw: the stone that flips it the way he needs
     if(GUIDE.best < 1600) return undefined;
@@ -222,6 +270,7 @@ const PLAY_SH2 = {
     drawColumns(L);
     drawSeesaw(SH2_PZ);
     drawDoor2();
+    drawConchScene(L);
   },
   drawWorldFront(){
     const L = LEVEL;
@@ -229,6 +278,7 @@ const PLAY_SH2 = {
     drawReach(SH2_PZ);
     const D = L.door; if(D.reach > 0 && D.t < SH2_D.open + 20){
       const [k, arc] = D.reach < 1 ? [D.reach, 10] : sh2Tent(D.t); drawTentacle(SH2_DOOR.x + 6, SH2_DOOR.y + 26, k, arc); }
+    if(L.end){ const k = sh2Reach(L.end.t); if(k > 0) drawTentacle(SH2_CONCH.x, SH2_CONCH.y - 4, k, 8); }
   },
 };
 SH2.play = PLAY_SH2;
@@ -240,8 +290,8 @@ SH2.play = PLAY_SH2;
 const sh2Set = (open, from) => () => { const Z = SH2_PZ; Z.frozen = true;
   Z.gates.forEach((g, i) => { g.k = open === 'both' || i === open ? 1 : 0; seesawPlace(g); }); Z.open = open === 'both' ? 1 : open; };
 SH2.reach = {
-  prepare(L){ JELLY.away = false; L.door.reach = 1; L.door.t = SH2_FREE; SH2_DOOR.h = 0; L.frozenCols = true; },   // (the columns
-  // held at their middles: the checker's map is of places that stay put; tests/stacks.js climbs them moving)
+  prepare(L){ JELLY.away = false; L.door.reach = 1; L.door.t = SH2_FREE; SH2_DOOR.h = 0; L.frozenCols = true; L.noScene = true; },   // (the columns
+  // held at their middles; the conch scene off, as it holds him: the checker's map is of places that stay put; tests/stacks.js climbs them moving)
   goals: [{name: 'the first stone', x0: 1600, x1: 1760, y: 320},
           {name: 'the top of the tall pillar', x0: 1960, x1: 2000, y: 150},
           {name: 'the far shore', x0: 2250, x1: 2700, y: 262}],

@@ -349,8 +349,8 @@ from outside its row, closed until after the ending (section 10).
      question: at the end he carries her, and there is no chute at all). Deeper water: over his head.
      *THE VISTA* (on the shore, before the socket): the view drifts out over the deep to the big fish, asleep in her
      bed on the sea floor, lying on a stone, beside the blowhole. Barnes: "I DON'T LIKE THE LOOK OF
-     THIS!"; then the old voice, pale and flickering: "CAN YOU CARRY THE BURDEN?" (its second time: the stone,
-     Jelly at the end, and what it will cost him). So she is seen before anything can send her to sleep, and the stone under her is shown.
+     THIS!"; then the old voice, pale and flickering: "CAN YOU CARRY THE BURDEN?" (its second time, for his second
+     skill, carry: the stone, Jelly at the end, and what it will cost him). So she is seen before anything can send her to sleep, and the stone under her is shown.
      *1 THE LIFT:* the bird flies over with the conch, going on ahead. On the shore a stone, and a socket at the
      water's edge; set the stone in it and light runs out along the sea bed to the blowhole beside her bed, which
      blows. She hates it: she stays down, sulking. He walks the sea floor past her to the spout and it carries him
@@ -599,6 +599,11 @@ A checklist for every level:
     marked so nobody misses them: a pool of warm light where he stands, rising motes, and a glowing
     half-open eye above, which opens as he waits. Use one wherever a puzzle's answer is out of sight. The
     view comes back to him when he moves, or after 10 seconds (longer only if his thoughts need it).
+    **Decided: the old voice.** A vista line can be a second voice, from the ancient past, pale and
+    flickering. It speaks when Barnes himself learns something, never for Jelly's new powers: crawl (the
+    landing), carry (level 3), and a third at the Reef, still to be worked out. After that, once in each of
+    the other three areas, and it has the last word in the final level. Seven times in all; never just to
+    fill a vista.
 
 ### How it's made (Decided)
 All art and sound are made in code, as in HOMEBOUND: no image or audio files. It keeps the game small and
@@ -634,6 +639,7 @@ bedded like real sea cliff (uneven layers, upright cracks, lit from the upper le
 
 | Date | Change |
 |---|---|
+| 2026-12-09 | The old voice's rule (the owner's): it speaks when Barnes learns a skill, not Jelly: crawl, carry, a third at the Reef; then once per area for the other three, and it closes the final level. |
 | 2026-12-09 | Level 3's vista lines (the owner's): "I DON'T LIKE THE LOOK OF THIS!", then the old voice: "CAN YOU CARRY THE BURDEN?" |
 | 2026-12-09 | Level 3: a vista on the shore shows the big fish asleep in her bed on a stone, before anything can put her to sleep. Beat 2 rebuilt: the second stone is in her bed, under her (she grumbles and won't move); let her catch him near the shore, where she sleeps, put the first stone back, and take the stone from the empty bed. She now dozes where she struck, then goes home. |
 | 2026-12-09 | Level 3's well: no flicker after all (kept for level 4). The well is too narrow for her bell, so she stays on his back; he drops into the water and sinks with her glowing teal. Section 7's exception removed: her powers again never fail before the final level. |

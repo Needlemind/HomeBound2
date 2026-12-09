@@ -113,6 +113,13 @@ let r; const Yv = v => v + 60;
     return { out, blows, on: [Math.round(P.x), feet()] }; });
   check('throat: down, A taken out: the big spout blows and carries him (still holding A) up to the plateau', r.out && r.blows && r.on[1] === Yv(40), r);
   await shot('plateau');
+  // still holding the first stone, on through the door: he puts it down to watch the bird, and ends with empty hands
+  r = await p.evaluate(() => { const had = !!P.carry; for (let t = 0; t < 600 && !LEVEL.end; t++) go(1, ['ArrowRight']);
+    go(2); const putDown = !P.carry, s = S(2), onGround = !s.held && Math.abs(s.y + 9 - SH3_T.y) < 1.5;
+    go(SH3_E.end + 5); for (let t = 0; t < 900 && !gameover; t++) go(1, ['ArrowRight']);
+    return { had, putDown, onGround, won: win && gameover, handsEmpty: !P.carry && !SH3_CARRY.stones.some(q => q.held) }; });
+  check('well: still holding a stone, he puts it down when the bird\'s scene starts, and goes into the well empty-handed',
+    r.had && r.putDown && r.onGround && r.won && r.handsEmpty, r);
 
   // THE DOOR, before the well: it stops him; she reaches out and it slides up
   r = await p.evaluate(() => { fresh(); at(1300, Yv(40)); go(2); for (let t = 0; t < 200 && SH3_DOOR.reach === 0; t++) go(1, ['ArrowRight']);
@@ -134,11 +141,11 @@ let r; const Yv = v => v + 60;
       if (P.chute) chute = true; if (JELLY.grey) grey = true;
       if (LEVEL.dive && LEVEL.dive.failed && !P.chute) failed = true;
       if (LEVEL.dive && LEVEL.dive.sink) { under = true; if (LEVEL.dive.sink.t > SH3_DIVE.back + 5 && !JELLY.grey) teal = true; }
-      if (LEVEL.dive && LEVEL.dive.sink && LEVEL.dive.sink.t === 120) window.__mid = true; }
-    return { free, chute, grey, failed, under, teal, won: win && gameover, deep: Math.round(P.y - SH3_WELL.water) }; }));
+      if (LEVEL.dive && LEVEL.dive.sink && LEVEL.dive.sink.t > 40 && /^sink/.test(abilityFirst('pose') || '')) window.__sinkPose = true; }
+    return { free, chute, grey, failed, under, teal, pose: !!window.__sinkPose, won: win && gameover, deep: Math.round(P.y - SH3_WELL.water) }; }));
   check('well: the bird lets the conch fall into the water in the well; he steps in after it; she opens, greys and falters, the chute crumples, and he drops into the water',
     r.held && r.splashed && r.free && r.chute && r.grey && r.failed && r.under, r);
-  check('well: under the water she comes back, teal on his back, and he sinks into the depths; the level is won', r.teal && r.won && r.deep > 60, r);
+  check('well: under the water she comes back, teal on his back, and he floats down into the depths (arms drifting up); the level is won', r.teal && r.pose && r.won && r.deep > 60, r);
   await p.evaluate(() => { fresh(); SH3_DOOR.h = 0; SH3_DOOR.reach = 1; LEVEL.end = {t: SH3_E.end}; at(1503, Yv(40) + 2); P.grnd = false;
     for (let t = 0; t < 600 && !(LEVEL.dive && LEVEL.dive.sink && LEVEL.dive.sink.t >= 110); t++) go(1); });
   await shot('sink');

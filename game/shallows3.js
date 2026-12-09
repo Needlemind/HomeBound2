@@ -177,8 +177,7 @@ function drawWellScene(L){
   const W = SH3_WELL;
   ctx.fillStyle = '#10141c'; ctx.fillRect(W.x, W.y, W.w, W.water - W.y);            // the well: dark stone, down to water
   ctx.fillStyle = '#1a2030'; ctx.fillRect(W.x, W.y, W.w, 3);
-  for(let y = W.water; y < SH3.h; y++){ const k = Math.min(1, (y - W.water) / 150);   // teal near the top, black far down
-    ctx.fillStyle = `rgb(${Math.round(30 - 26 * k)},${Math.round(110 - 100 * k)},${Math.round(140 - 120 * k)})`; ctx.fillRect(W.x, y, W.w, 1); }
+  ctx.drawImage(wellImg(), W.x, W.water + 1);                                         // the water, dithered to black
   for(let x = W.x; x < W.x + W.w; x++) plot(x, W.water + (((x + (frame >> 3)) % 5) === 0 ? 1 : 0), '#9ae8f4');   // the surface, catching the light
   for(const x of [W.x - 6, W.x + W.w]){ ctx.fillStyle = '#7a7684'; ctx.fillRect(x, W.y - 4, 6, 4); ctx.fillStyle = '#5e5a68'; ctx.fillRect(x, W.y - 1, 6, 1); }   // its rim (low: he walks over the edge)
   const E = L.end, t = E ? E.t : 0, b = sh3BirdAt(Math.max(0, t));
@@ -210,7 +209,8 @@ const SH3_DIVE = {grey: SH3_WELL.y + 26, fail: SH3_WELL.y + 40, back: 40, end: 2
 const inWell = () => P.x + P.w / 2 > SH3_WELL.x && P.x + P.w / 2 < SH3_WELL.x + SH3_WELL.w && P.y + P.h > SH3_WELL.y + 4;
 function updateDive(L){
   if(L.noScene || gameover) return;
-  if(!L.dive){ if(inWell()) L.dive = {t: 0}; else return; }
+  if(!L.dive){ if(inWell()) L.dive = {t: 0}; else return;
+    if(P.carry){ const s = P.carry; s.held = false; P.carry = null; s.wash = 1; } }   // (a stone with him: washed home)
   const D = L.dive, feet = P.y + P.h; D.t++;
   if(!D.grey && feet > SH3_DIVE.grey && P.chute){ D.grey = true; JELLY.grey = true; SND.sfx('hum', 0.35, kitPan(P.x), 0.6, 0.5); }
   if(D.grey && !D.failed){ if(P.chute) P.vy = Math.max(P.vy, 1.3);                  // sagging
@@ -224,18 +224,36 @@ function updateDive(L){
 function sinkTick(L){                                   // (held: run from play.tick)
   const D = L.dive; if(!D || !D.sink || gameover) return;
   const t = ++D.sink.t;
-  P.y += Math.max(0.3, 1.4 - t * 0.02); P.vx = 0; P.dir = 1; P.grnd = false;
+  P.y += Math.max(0.3, 1.4 - t * 0.02); P.vx = 0; P.grnd = false;
+  P.x = SH3_WELL.x + (SH3_WELL.w - P.w) / 2 + Math.sin(t * 0.045) * 1.5;          // drifting, a little side to side
+  P.dir = t >= SH3_DIVE.back + 6 && t < SH3_DIVE.back + 60 ? -1 : 1;               // he turns to look at her, back in colour
   if(t === SH3_DIVE.back){ JELLY.grey = false; SND.sfx('chime', 0.8, kitPan(P.x), 0.6, 0.6); }   // under, she comes back
   if(t % 26 === 0) burst(P.x + 4, P.y + 2, '#c8f4ff', 1);                              // his bubbles, rising
   camY = Math.max(0, Math.min(CAM_MAXY, Math.round(P.y - VH * 0.45)));
   if(t >= SH3_DIVE.end){ gameover = true; win = true; overAt = frame; SND.sfx('win'); }
 }
+// his pose sinking: a moment's start (the jump pose, arms flung up), then floating down, swaying between two frames
+defineAbility({id: 'sh3sink', pose: () => {
+  const D = LEVEL === SH3 && LEVEL.dive; if(!D || !D.sink) return null;
+  return D.sink.t < 18 ? 'jump' : 'sink' + ((D.sink.t >> 5) & 1); }});
+// the well's water, painted once: teal at the top, dithered down through the blues to black (BAYER, as the art)
+const SH3_WELL_PAL = ['#2a8aa4', '#1e6e8c', '#185a76', '#12465e', '#0c3246', '#081e2e', '#040e18', '#02060c'];
+let SH3_WELL_IMG = null;
+function wellImg(){
+  if(SH3_WELL_IMG) return SH3_WELL_IMG;
+  const W = SH3_WELL, h = SH3.h - W.water, T = new Pix(W.w, h);
+  for(let y = 0; y < h; y++) for(let x = 0; x < W.w; x++) T.set(x, y, ramp(SH3_WELL_PAL, y / 170, x + W.x, y + W.water));
+  return SH3_WELL_IMG = T.done();
+}
 function drawWellWater(L){                              // the water over him as he sinks; her glow, teal, on his back
   const W = SH3_WELL, D = L.dive;
-  ctx.fillStyle = 'rgba(20,90,120,0.45)'; ctx.fillRect(W.x, W.water + 1, W.w, SH3.h - W.water);
+  if(D && D.sink){ ctx.fillStyle = 'rgba(20,90,120,0.35)'; ctx.fillRect(W.x, W.water + 1, W.w, SH3.h - W.water); }   // over him, once he's in
   if(D && D.sink && D.sink.t >= SH3_DIVE.back){ const k = Math.min(1, (D.sink.t - SH3_DIVE.back) / 30);
     visGlow(P.x + (P.dir > 0 ? 0 : 10), P.y + P.h - STAND_H + 8, 16, 0.4 * k, JELLY_COL[1]); }
-  if(D && D.sink){ const k = Math.min(0.85, D.sink.t / SH3_DIVE.end); ctx.fillStyle = `rgba(2,8,14,${k})`; ctx.fillRect(W.x, P.y + P.h + 8, W.w, SH3.h); }   // the deep below him, darkening
+  if(D && D.sink){ const k = Math.min(0.9, D.sink.t / SH3_DIVE.end), y0 = Math.round(P.y + P.h + 2);   // the deep below him, closing in:
+    ctx.fillStyle = '#02060c';                                                                         // dithered, thickening with depth
+    for(let y = Math.max(y0, camY); y < Math.min(SH3.h, camY + VH); y++){ const t = k * Math.min(1, (y - y0) / 50);
+      for(let x = W.x; x < W.x + W.w; x++) if(bay(x, y) < t) ctx.fillRect(x, y, 1, 1); } }
 }
 
 const PLAY_SH3 = {
@@ -276,7 +294,8 @@ const PLAY_SH3 = {
     updatePebble(L);
     updateFlicker(L);
     kitSteps(L.steps, false);
-    if(!L.end && !L.noScene && P.grnd && P.x > SH3_E.at && P.x < SH3_WELL.x && Math.abs(P.y + P.h - SH3_T.y) < 1.5){ L.end = {t: 0}; P.vx = 0; P.runT = 0; }
+    if(!L.end && !L.noScene && P.grnd && P.x > SH3_E.at && P.x < SH3_WELL.x && Math.abs(P.y + P.h - SH3_T.y) < 1.5){ L.end = {t: 0}; P.vx = 0; P.runT = 0;
+      if(P.carry){ P.dir = -1; carryPutDown(SH3_CARRY); P.dir = 1; } }   // still holding a stone: he puts it down (behind him) to watch
     updateAlienDoor(SH3_DOOR);
     updateDive(L);
   },

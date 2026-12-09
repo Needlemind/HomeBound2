@@ -420,18 +420,21 @@ const carryTakesDown = C => !!P.carry || !!stoneNear(C);    // (a level's downTa
 function carrySeat(C, s, k){ k.stone = s; s.socket = k; s.x = k.x - 4; s.y = k.y - 9;
   const ok = !socketSputters(C, k); SND.sfx(ok ? 'chime' : 'hum', ok ? 1.1 : 0.5, kitPan(k.x), 0.7);
   if(C.onSeat) C.onSeat(k, ok); }
+function carryPutDown(C){                            // set it down: into a socket in front of him, or on the ground
+  const s = P.carry; if(!s) return;                   // (a level can call it too: he puts it down to watch a scene)
+  const fx = P.x + P.w / 2 + P.dir * 9, feet = P.y + P.h;
+  const k = C.sockets.find(k => !k.stone && Math.abs(k.x - fx) < 11 && Math.abs(k.y - feet) < 3);
+  s.held = false; P.carry = null; s.vx = 0; s.vy = 0;
+  if(k) carrySeat(C, s, k);
+  else { s.x = P.dir > 0 ? P.x + P.w + 1 : P.x - 9; s.y = feet - 9;
+    if(LEVEL.colliders.some(c => c.t === 'g' && ov(s.x, s.y, 8, 8, c.x, c.y, c.w, c.h))) s.x = P.x + 1;   // against a wall: at his feet
+    SND.sfx('land', 1.3, kitPan(s.x), 0.5); }
+}
 function updateCarry(C){
   const d = !!(K['ArrowDown'] || K['KeyS'] || touchCrouch), edge = d && !C.prev; C.prev = d;
   if(edge && P.grnd && (P.carry || stoneNear(C))){     // (only then: away from stones, Down crouches as ever)
-    if(P.carry){                                      // set it down: into a socket in front of him, or on the ground
-      const s = P.carry, fx = P.x + P.w / 2 + P.dir * 9, feet = P.y + P.h;
-      const k = C.sockets.find(k => !k.stone && Math.abs(k.x - fx) < 11 && Math.abs(k.y - feet) < 3);
-      s.held = false; P.carry = null; s.vx = 0; s.vy = 0;
-      if(k) carrySeat(C, s, k);
-      else { s.x = P.dir > 0 ? P.x + P.w + 1 : P.x - 9; s.y = feet - 9;
-        if(LEVEL.colliders.some(c => c.t === 'g' && ov(s.x, s.y, 8, 8, c.x, c.y, c.w, c.h))) s.x = P.x + 1;   // against a wall: at his feet
-        SND.sfx('land', 1.3, kitPan(s.x), 0.5); }
-    } else { const s = stoneNear(C);
+    if(P.carry) carryPutDown(C);
+    else { const s = stoneNear(C);
       if(s){ if(s.socket){ s.socket.stone = null; s.socket = null; } s.held = true; P.carry = s; P.vx = 0; SND.sfx('grind', 1.6, kitPan(s.x), 0.4); } }
     if(touchCrouch) setTouchCrouch(false);            // a touch screen's Down is a toggle: let it go after the lift
   }

@@ -375,8 +375,10 @@ from outside its row, closed until after the ending (section 10).
      *4 THE WELL:* beyond it the bird waits with the conch by the well, two more birds standing round it. It drops
      the conch in; a splash, far down, in water. He steps in after it. She opens over the dark, then flickers grey
      and falters: the chute sags and crumples, and he drops into the water (a short fall into deep water: safe,
-     and out of the player's hands). Under the water she comes back, teal on his back, glowing, and he sinks
-     slowly into the depths. The level ends down there. The Shallows go deeper.
+     and out of the player's hands). He hits the water with his arms flung up; under it she comes back, teal on his
+     back, glowing, and he turns to look over his shoulder at her (as at level 2's door); then he floats slowly
+     down, arms drifting up, the water dithering to black beneath him. Still holding a stone when the bird's
+     scene starts, he sets it down to watch: he goes into the well empty-handed. The level ends down there. The Shallows go deeper.
      *The big fish* is "she", and comes back in level 4, so she has to be memorable: lumpy, grumpy, bright blue,
      twice his height, with a real performance (the hold, the shove, the sulk). **Grumpy, not relentless** (from play: she was
      too hard to get past): once she has shoved him she has had her say, swims home to her end of the water and dozes
@@ -630,6 +632,7 @@ bedded like real sea cliff (uneven layers, upright cracks, lit from the upper le
 
 | Date | Change |
 |---|---|
+| 2026-12-09 | Level 3's well, from play: he sets down a stone he's still carrying when the bird's scene starts (one could ride the big spout up and freeze in his hands in the well); the well's water dithers to black; sinking, he floats down with his arms drifting up, and turns to look at her when her colour comes back. |
 | 2026-12-09 | Level 3: an alien door before the well (the landing's door, moved into the kit as `newAlienDoor`). The well has water and two more birds round it; he steps in, she opens, greys and falters, and he drops into the water and sinks with her teal on his back. Section 7 gains its one exception: that falter, a scene at the level's end, out of the player's hands. |
 | 2026-12-09 | Level 3's big fish is grumpy, not relentless (from play: too hard to get past): after a shove she goes home and dozes about nine seconds, stirring before she wakes. No stun (the sting is the Reef's). |
 | 2026-12-09 | Level 3 rebuilt around moving stones: the lift, up with it, the throat (a jet that lifts a stone and never him; two sockets on one pipe), the well. Carrying, Jelly can't open the chute: the water carries the stone, she carries him. The second flicker on the glide to the throat's ledge. The big fish is "she", knocks a carried stone loose, and returns in level 4. The ring and the pool are gone. Watchers face the next thing to change and turn away from a mistake (Decided). No restart point in level 3. |

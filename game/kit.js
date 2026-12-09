@@ -42,31 +42,34 @@ function kitLap(xs){
 }
 
 // ── shoals: small bright fish that crowd him in the water and push him back (DESIGN.md: drawn to her glow) ──
-// rest: frames after a shove before they come again (40 is relentless: wading never gets past)
+// rest: frames after a shove before they come again (40 is relentless: wading never gets past). calm: decoration
+// only, they never come for him: they swim to and fro near the surface (depth: how far under) and scatter as he passes
 const FISH_COLS = ['#ff8a3a', '#ffd84a', '#ff6ab0', '#6affc8', '#ffb86a'];
-function newShoal(x0, x1, n, seed, rest = 110){
+function newShoal(x0, x1, n, seed, rest = 110, calm = false, depth = 6){
   const R = rng(seed), fish = [];
   for(let i = 0; i < n; i++) fish.push({x: x0 + R() * 30, y: LEVEL.water + 4 + R() * 6, ox: (R() - 0.5) * 22, oy: (R() - 0.5) * 6, ph: R() * 6, col: FISH_COLS[i % FISH_COLS.length], vx: 0, vy: 0});
-  return {x0, x1, cx: (x0 + x1) / 2, dir: 1, chase: false, cool: 0, rest, fish};
+  return {x0, x1, cx: (x0 + x1) / 2, dir: 1, chase: false, cool: 0, rest, fish, calm, depth};
 }
 function updateShoal(S){
   const W = LEVEL.water, Bd = LEVEL.bed;
   const inWater = P.y + P.h > W + 2, near = Math.abs(P.x + 5 - S.cx) < 64;
   const ahead = S.cx > P.x + 5 - 6;                          // they only come at him from in front (his right): once
                                                              // he's past them, they let him go
-  S.chase = S.cool <= 0 && inWater && near && ahead && !isHidden() && P.x + 5 > S.x0 - 20 && P.x + 5 < S.x1 + 20;
+  S.chase = !S.calm && S.cool <= 0 && inWater && near && ahead && !isHidden() && P.x + 5 > S.x0 - 20 && P.x + 5 < S.x1 + 20;
   if(S.cool > 0) S.cool--;
   if(S.chase) S.cx += Math.sign(P.x + 5 - S.cx) * 1.5;
   else { S.cx += S.dir * 0.6; if(S.cx > S.x1){ S.cx = S.x1; S.dir = -1; } if(S.cx < S.x0){ S.cx = S.x0; S.dir = 1; } }
-  const ty = S.chase ? Math.min(Bd - 3, Math.max(W + 3, P.y + P.h - 8)) : W + 6;
+  const ty = S.chase ? Math.min(Bd - 3, Math.max(W + 3, P.y + P.h - 8)) : W + S.depth;
   let touched = false;
   for(const f of S.fish){
     const tx = S.cx + f.ox + Math.sin(frame * 0.05 + f.ph) * 6, tyy = ty + f.oy + Math.sin(frame * 0.09 + f.ph) * 1.5;
     f.vx += (tx - f.x) * 0.02; f.vy += (tyy - f.y) * 0.03; f.vx *= 0.9; f.vy *= 0.85;
+    if(S.calm){ const dx = f.x - (P.x + 5), dy = f.y - (P.y + P.h / 2);                 // he's close: they dart out of his way
+      if(dx * dx + dy * dy < 400){ f.vx += Math.sign(dx || 1) * 0.6; f.vy += Math.sign(dy || 1) * 0.3; } }
     f.x += f.vx; f.y = Math.max(W + 2, Math.min(Bd - 2, f.y + f.vy));
     if(ov(P.x, P.y, P.w, P.h, f.x - 2, f.y - 1, 4, 3)) touched = true;
   }
-  if(touched && S.chase && P.push <= 0){                     // a buzzing shove back along the way he came
+  if(touched && S.chase && !S.calm && P.push <= 0){                     // a buzzing shove back along the way he came
     P.push = 26; P.pushV = -2.2; S.cool = S.rest; S.dir = 1; SND.sfx('drop');
     for(const f of S.fish) f.vx += (Math.random() - 0.5) * 4;
   }

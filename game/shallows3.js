@@ -74,7 +74,7 @@ const SH3_SPOUTS = [
             on: sh3On(2), sputter: sh3Sput(2)}),                                          // the throat: a stone, never him
   newSpout({x: 1150, base: SH3_F.y, top: Y(20), out: 1, on: sh3On(3), sputter: sh3Sput(3)}),   // the big spout, up to the plateau
 ];
-const SH3_DEN = 455;                                 // the big fish's bed on the sea floor, by the spout: the second stone lies in it
+const SH3_DEN = 455;                                 // where the second stone lies on the sea floor, by the spout (the stone at +40)
 const sh3InCrack = s => s.x > SH3_CRACK.x - 4 && s.x < SH3_CRACK.x + SH3_CRACK.w && s.y + 9 > SH3_F.y + 4;
 const SH3_CARRY = {
   stones: [{x: 120, y: Y(260)}, {x: SH3_DEN + 40, y: SH3_BED}, {x: 850, y: SH3_F.y}, {x: 866, y: SH3_F.y}].map(newCarryStone),
@@ -86,11 +86,12 @@ const SH3_CARRY = {
 };
 const sh3Stone = i => SH3_CARRY.stones[i];
 
-// the big fish: she sleeps in her bed, on the second stone. Step into her water and she wakes and comes for him,
-// whatever the spout is doing: there's no getting past her but one. She's grumpy, not relentless: she strikes once
-// and sleeps where she struck, and while she sleeps he walks past her. Her bed is empty, the stone in it free (if
-// she caught him by her bed she sleeps on it again: lead her away). She won't follow him into the spout
-const SH3_FISH = newBigFish({x0: 290, x1: 518, den: SH3_DEN, doze: 540,
+// the big fish: awake from the start, swimming to and fro over the deep and the second stone on the sea floor.
+// Step into her water and she comes for him, whatever the spout is doing. She's grumpy, not relentless: she strikes
+// once and sleeps where she struck (only then: she is never asleep before she has struck), and while she sleeps he
+// walks past her, and can carry the stone (awake, she knocks it from his hands). If she caught him by the stone she
+// sleeps on it: lead her away. She won't follow him into the spout. When she wakes she swims again
+const SH3_FISH = newBigFish({x0: 290, x1: 518, x: 420, doze: 540,
   shy: () => inSpout(SH3_SPOUTS[0]) || (SH3_SPOUTS[0].k > 0.6 && Math.abs(P.x + P.w / 2 - 532) < 16)});
 
 // watchers, each facing the next thing to change (null: nothing waits, it watches him)
@@ -331,6 +332,7 @@ const PLAY_SH3 = {
     L.t = 0; L.fly = 0; L.end = null; L.noScene = false; L.flick = {t: 0}; JELLY.grey = false; L.reachCarry = false;
     L.pebble = {x: SH3_CRACK.x + 3, y: SH3_CRACK.pit - 2, mode: 'rest', vy: 0};
     L.steps = {d: 6}; L.dive = null; L.noChute = false; alienDoorReset(SH3_DOOR);
+    L.shoals = [newShoal(214, 330, 6, 31, 0, true, 5), newShoal(360, 520, 7, 32, 0, true, 13)];   // little fish near the surface: life only
   },
   hideHUD: () => true,
   hold(){ const L = LEVEL; return (!!L.end && L.end.t < SH3_E.end) || !!(L.dive && L.dive.sink); },
@@ -354,6 +356,7 @@ const PLAY_SH3 = {
   },
   update(){
     const L = LEVEL; L.t++;
+    for(const S of L.shoals) updateShoal(S);
     updateBigFish(SH3_FISH);
     if(SH3_FISH.mode === 'hold' && P.carry){                    // she knocks it from his hands: it washes home
       const s = P.carry; s.held = false; P.carry = null; s.wash = 1; SND.sfx('drop', 0.8, kitPan(s.x), 0.5); }
@@ -381,6 +384,7 @@ const PLAY_SH3 = {
     for(const W of SH3_RIM) drawWatcher(W);
     drawWellScene(L);
     drawCarry(SH3_CARRY);
+    for(const S of L.shoals) drawShoal(S);
     if(SH3_FISH.mode !== 'hold') drawBigFish(SH3_FISH);
     for(const st of SH3_CARRY.stones) if(!st.held && bigFishPins(SH3_FISH, st)) drawCarryStone(st, SH3_CARRY);   // peeking out from under her
   },

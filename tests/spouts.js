@@ -34,10 +34,17 @@ let r; const Yv = v => v + 60;
   // THE VISTA, on the shore before the socket: out over the deep to her, asleep in her bed on the stone
   r = await p.evaluate(() => { fresh(); at(145, Yv(260)); go(300); const F = SH3_FISH, s = S(1);
     const inView = (x, y) => x > camX && x < camX + VW && y > camY + 26 && y < camY + VH - 26;   // clear of the bars
-    return { on: !!VIS.cur, fish: inView(F.x + F.w / 2, F.y + F.h / 2), stone: inView(s.x + 4, s.y + 5), asleep: F.mode === 'den', pinned: bigFishPins(F, s) }; });
-  check('vista: standing on the shore, the view drifts out over the deep to her, asleep in her bed on the second stone, both in view',
-    r.on && r.fish && r.stone && r.asleep && r.pinned, r);
+    return { on: !!VIS.cur, fish: inView(F.x + F.w / 2, F.y + F.h / 2), stone: inView(s.x + 4, s.y + 5), mode: F.mode, pinned: bigFishPins(F, s) }; });
+  check('vista: standing on the shore, the view drifts out over the deep to her, awake, swimming over the second stone on the sea floor, both in view',
+    r.on && r.fish && r.stone && r.mode === 'patrol' && !r.pinned, r);
   await shot('vista');
+  // she is never asleep before she has struck; the little fish near the surface are only life: they never push him
+  r = await p.evaluate(() => { fresh(); at(60, Yv(260)); let slept = false; for (let t = 0; t < 1500; t++) { go(1); if (SH3_FISH.mode === 'doze' || SH3_FISH.mode === 'den') slept = true; }
+    const calm = LEVEL.shoals.length === 2 && LEVEL.shoals.every(S => S.calm);
+    SH3_FISH.mode = 'gone'; SH3_FISH.x = -999; at(300, Yv(390)); go(2); let pushed = false;
+    for (let t = 0; t < 400; t++) { go(1, [t < 200 ? 'ArrowRight' : 'ArrowLeft']); if (P.push > 0) pushed = true; }
+    return { slept, calm, pushed }; });
+  check('fish: awake from the start, she never sleeps before she has struck; the two shoals near the surface are decoration and never push him', !r.slept && r.calm && !r.pushed, r);
   // 1 THE LIFT. Into the deep with no spout: she holds him on the bottom and shoves him back
   r = await p.evaluate(() => { fresh(); let held = 0, caughtX = null, bottom = 0;
     for (let t = 0; t < 1500 && held < 46; t++) { if (SH3_FISH.mode === 'hold') { held++; if (caughtX === null) caughtX = P.x; bottom = Math.max(bottom, feet()); go(1); } else go(1, ['ArrowRight']); }
@@ -60,17 +67,17 @@ let r; const Yv = v => v + 60;
   // up. Her bed is empty: the second stone, up the spout holding it, into the shelf's socket, the ridge
   r = await p.evaluate(() => { fresh(); walkTo(122); face(-1); go(1); walkTo(S(0).x - 6); face(1); down(); const lifted = P.carry === S(0);
     walkTo(170); face(1); down(); const seated = K_(0).stone === S(0); go(40);
-    const blows = SH3_SPOUTS[0].k > 0.9, abed = SH3_FISH.mode === 'den';
+    const blows = SH3_SPOUTS[0].k > 0.9, awake = SH3_FISH.mode === 'patrol';
     let held = false; for (let t = 0; t < 1500 && SH3_FISH.mode !== 'doze'; t++) { go(1, ['ArrowRight']); if (SH3_FISH.mode === 'hold') held = true; }
     const dozeX = Math.round(SH3_FISH.x), bedFree = !bigFishPins(SH3_FISH, S(1));
     walkTo(S(1).x - 6, 3000); face(1); down(); const lifted2 = P.carry === S(1);
     let caught = false, t = 0; for (; t < 600 && !(P.grnd && P.x > 546); t++) { go(1, ['ArrowRight']); if (SH3_FISH.mode === 'hold') caught = true; }
     const upWith = P.carry === S(1) && feet() === Yv(180);
     walkTo(620); face(1); down(); const seated2 = K_(1).stone === S(1); go(30);
-    walkTo(650); ride(); return { lifted, seated, blows, abed, held, dozeX, bedFree, lifted2, caught, upWith, seated2, on: [Math.round(P.x), feet()] }; });
-  check('lift: the stone into the socket at the water\'s edge; the spout in the deep blows; he walks in and she wakes all the same, strikes once, and sleeps where she struck, away from her bed',
-    r.lifted && r.seated && r.blows && r.abed && r.held && r.dozeX < 455 - 30 && r.bedFree, r);
-  check('up with it: from her empty bed he lifts the second stone, rides the first spout up holding it, sets it in the shelf\'s socket, and the second spout carries him up to the ridge',
+    walkTo(650); ride(); return { lifted, seated, blows, awake, held, dozeX, bedFree, lifted2, caught, upWith, seated2, on: [Math.round(P.x), feet()] }; });
+  check('lift: the stone into the socket at the water\'s edge; the spout in the deep blows; he walks in and she comes for him all the same, strikes once, and sleeps where she struck, away from the second stone',
+    r.lifted && r.seated && r.blows && r.awake && r.held && r.dozeX < 455 - 30 && r.bedFree, r);
+  check('up with it: while she sleeps he lifts the second stone, rides the first spout up holding it, sets it in the shelf\'s socket, and the second spout carries him up to the ridge',
     r.lifted2 && !r.caught && r.upWith && r.seated2 && r.on[1] === Yv(70), r);
   await p.evaluate(() => { fresh(); K_(0).stone = S(0); S(0).socket = K_(0); S(0).x = K_(0).x - 4; S(0).y = K_(0).y - 9; at(500, Yv(390)); go(60, ['ArrowRight']); });
   await shot('lift');
@@ -85,7 +92,7 @@ let r; const Yv = v => v + 60;
     for (let t = 0; t < 400 && SH3_FISH.mode !== 'doze'; t++) go(1);
     go(120); walkTo(S(1).x - 6); face(1); down();
     return { pinned: bigFishPins(SH3_FISH, S(1)), lifted: !!P.carry, grum: SH3_FISH.grum > 0, mode: SH3_FISH.mode, crouched: P.crouch }; });
-  check('up with it: caught beside her bed, she sleeps on the second stone again; he tries to lift it, and she grumbles and stays put',
+  check('up with it: caught beside the second stone, she sleeps on it; he tries to lift it, and she grumbles and stays put',
     r.pinned && !r.lifted && r.grum && r.mode === 'doze' && !r.crouched, r);
   await p.evaluate(() => { go(10); });
   await shot('bed');

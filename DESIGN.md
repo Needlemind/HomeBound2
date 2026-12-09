@@ -347,25 +347,27 @@ from outside its row, closed until after the ending (section 10).
      beats, each adding one idea to the last, then the well. Built on one limit: **carrying a stone, Jelly can't
      open the chute.** The water carries the stone, she carries him, and she can't carry both (the third
      question: at the end he carries her, and there is no chute at all). Deeper water: over his head.
-     *THE VISTA* (on the shore, before the socket): the view drifts out over the deep to the big fish, asleep in her
-     bed on the sea floor, lying on a stone, beside the blowhole. Barnes: "I DON'T LIKE THE LOOK OF
+     *THE VISTA* (on the shore, before the socket): the view drifts out over the deep to the big fish, awake,
+     swimming to and fro over a stone on the sea floor beside the blowhole; little bright fish near the surface. Barnes: "I DON'T LIKE THE LOOK OF
      THIS!"; then the old voice, pale and flickering: "CAN YOU CARRY THE BURDEN?" (its second time, for his second
-     skill, carry: the stone, Jelly at the end, and what it will cost him). So she is seen before anything can send her to sleep, and the stone under her is shown.
+     skill, carry: the stone, Jelly at the end, and what it will cost him). So she is seen before she can strike, and the stone she swims over is shown.
      *1 THE LIFT:* the bird flies over with the conch, going on ahead. On the shore a stone, and a socket at the
-     water's edge; set the stone in it and light runs out along the sea bed to the blowhole beside her bed, which
-     blows. Wade in, spout or no spout, and she wakes, comes for him, holds him on the bottom and shoves him back;
+     water's edge; set the stone in it and light runs out along the sea bed to the blowhole, which
+     blows. Wade in, spout or no spout, and she comes for him, holds him on the bottom and shoves him back;
      then she has had her say, and sleeps where she struck. He walks the sea floor past her to the spout and it
      carries him up to a shelf. She won't follow him into the spout. *He learns:* stones in sockets make spouts;
      there's no getting past her but one: let her strike, and walk past while she sleeps.
      *2 UP WITH IT:* the shelf has a socket and a spout up to a ridge, and no stone. The only other stone is the one
-     in her bed, the one the vista showed her lying on. Wading in woke her and she left her bed to strike, so it
-     lies there in the open while she sleeps where she caught him: take it and ride the spout up holding it. If
-     she caught him beside her bed, she sleeps on the stone again (try to lift it: one eye opens, a grumble, she
-     stays put): wait for her to wake and lead her away. (Carry a stone through her water while she's awake and
+     on the sea floor that the vista showed her swimming over. Carry it while she's awake and she knocks it from
+     his hands; so let her strike, and while she sleeps where she caught him, take it and ride the spout up holding
+     it. If she caught him beside the stone, she sleeps on it (try to lift it: one eye opens, a grumble, she stays
+     put): wait for her to wake and lead her away. (Carry a stone through her water while she's awake and
      she knocks it from his hands: it washes home.) *He learns:* a spout lifts him while he carries a stone; and
      her rule, strike once and sleep, used as a tool: the planting for level 4.
      (Changed from play: she used to sulk while the spout blew and stay in her bed, so setting the first stone
-     before wading in left the second stone under her for good, with nothing to tell the player why.)
+     before wading in left the second stone under her for good, with nothing to tell the player why. Then, from
+     the owner: she starts awake, swimming, and is never asleep until she has struck.)
+     *The little fish:* two shoals near the surface, bright, darting out of his way: life and colour, never a threat.
      *3 THE THROAT* (the tough one): a floor with two stones. A socket beside the throat, a crack in the rock too
      narrow for him, whose thin jet lifts a stone (never him) up to a ledge. On the ledge a second socket, which
      works the big spout from the floor up to the plateau. The two sockets share one pipe: both filled, both
@@ -394,7 +396,7 @@ from outside its row, closed until after the ending (section 10).
      shove; mouth slack, breathing, asleep; eyes shut and frowning in a sulk; one eye open for the grumble. **Grumpy, not
      relentless** (from play: she was too hard to get past): once she has shoved him she has had her say, and dozes
      on the bottom where she struck, eyes shut, bubbles rising, for about nine seconds, ignoring him; she stirs for
-     the last second, a warning. Then she goes home to her bed. No stun: stunning is the sting, the Reef's power (Pillar 4). The Reef can pay this off: now he could
+     the last second, a warning. Then she swims again. She is never asleep before she has struck. No stun: stunning is the sting, the Reef's power (Pillar 4). The Reef can pay this off: now he could
      sting her, and chooses not to.
      *Watchers:* one per beat, each facing the next thing to change, turning away from a mistake.
      **Decided:** no restart point between the beats (the level is short).
@@ -646,9 +648,10 @@ bedded like real sea cliff (uneven layers, upright cracks, lit from the upper le
 
 | Date | Change |
 |---|---|
+| 2026-12-09 | Level 3 (the owner's): the big fish starts awake, swimming over the second stone, and only sleeps after she has struck (then swims again); two shoals of little fish near the surface, decoration only (calm shoals, a kit option). |
 | 2026-12-09 | Art pass, the spouts (slightly mythic) and the well (sci-fi, but ancient). Spouts: a carved stone mouth with her glyph, breathing while it waits, bubbles rising; on, spray with a braided core of her light, her glyph rising in motes, a plume at the crown; coughing, the glyph red. The throat drawn the same, tight. The well: a shaft lined with the dark stone of her doors, cracked and stained, rings of light with a pulse running down them (faster once the conch falls), worn paving, two standing stones with lit bands, one broken off; light rising from the water. |
 | 2026-12-09 | Level 3's big fish, from play (the second stone could be stuck under her for good): the spout no longer scares her. Wade in and she always wakes, strikes once, and sleeps where she struck, leaving her bed and the stone in it free; she won't follow him into the spout. |
-| 2026-12-09 | Art pass, under the water (level 3 first; shared, for the other Shallows levels): colour by depth in smooth bands (no dither), two far ridges in the haze with kelp, slower than the world; shafts of light slanting from the sun; the surface's underside catching the light; caustics on the sand and stone; drifting specks; weed swaying on the floor, kept off her bed. |
+| 2026-12-09 | Art pass, under the water (level 3 first; shared, for the other Shallows levels): colour by depth in smooth bands (no dither), two far ridges in the haze with kelp, slower than the world; shafts of light slanting from the sun; the surface's underside catching the light; caustics on the sand and stone; drifting specks; weed swaying on the floor, kept clear round the stone. |
 | 2026-12-09 | Art pass, the big fish: redrawn at true pixel size (a grouper's build, a scowl, an underbite) with a face for each mood; in the hold she is drawn over him. |
 | 2026-12-09 | The old voice's rule (the owner's): it speaks when Barnes learns a skill, not Jelly: crawl, carry, a third at the Reef; then once per area for the other three, and it closes the final level. |
 | 2026-12-09 | Level 3's vista lines (the owner's): "I DON'T LIKE THE LOOK OF THIS!", then the old voice: "CAN YOU CARRY THE BURDEN?" |

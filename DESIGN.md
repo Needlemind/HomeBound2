@@ -319,15 +319,18 @@ from outside its row, closed until after the ending (section 10).
      blue pool and the conch. When he lifts it, she should flare bright for a moment: the ingredients work,
      so there's hope.
    - **Decided: level 2, the stacks.** Chest-deep water (still the Shallows). *The door:* an alien door
-     straight away. Jelly reaches for it, and for the first time she flickers: drained to grey, back, then
-     grey for longer. Barnes turns to look at her. Then the door opens and she's herself again. The player
-     learns she's ill here, before any intro says so. *The climbs:* two runs of slabs up to tall pillars,
-     each ending in a long glide over fish. *The seesaw:* two gates, linked: whenever one opens, the other
+     straight away, and a struggle. Jelly reaches (teal) and it lifts, straining, then slams down before he
+     can go. She drains to grey, her tentacle hangs limp, and nothing happens; Barnes turns to look at her.
+     Her colour comes back, she reaches again, and it opens. The player
+     learns she's ill here, before any intro says so. *The climbs:* first, eight stone columns shoulder to
+     shoulder, rising and falling in a slow wave, teal light streaking inside them as they move (not a repeat
+     of the landing's slabs), up to a tall pillar; then slabs up to a taller one. Each ends in a long glide
+     over fish. *The seesaw:* two gates, linked: whenever one opens, the other
      shuts, and every stone flips them both (the gates and stones carry the same sign, a circle half lit).
      The high gate, on the far shore where the last glide lands, stands open; the low gate, the way to the
      tall pillar, is shut. The first stone opens the low and shuts the high, and the camera goes out to show
-     the far gate grinding shut: the link, seen. Through, up the pillar: the way ahead is shut. The second
-     stone, on top, flips them again. Glide. A logic puzzle, the simplest form of the ones to come: a rule to
+     the far gate grinding shut: the link, seen. Both gates' signs flash after every flip. Through, up the pillar: the way ahead is shut. The second
+     stone, on top, flips them again, and the camera shows the high gate sinking open. Glide. A logic puzzle, the simplest form of the ones to come: a rule to
      work out by watching, not a sequence to remember.
    - **Decided: passwords** (five letters, as HOMEBOUND): the landing BEACH, the stacks WATCH, level 3
      SPOUT, level 4 CONCH. Each hints at its level without giving it away. Progress saves anyway; passwords
@@ -543,6 +546,7 @@ bedded like real sea cliff (uneven layers, upright cracks, lit from the upper le
 
 | Date | Change |
 |---|---|
+| 2026-12-09 | Level 2 tightened: the first door is a struggle (lifts, slams, she greys and fails, then succeeds); moving columns lit from within replace the opening slabs; the gates flash after each flip, and the camera shows the high gate open as well as shut, waiting for it to arrive before the gate moves. |
 | 2026-12-09 | Passwords for the Shallows: BEACH, WATCH, SPOUT, CONCH (the last two for levels 3 and 4, when they exist). |
 | 2026-12-09 | The Shallows' level 2, the stacks, blocked out: chest-deep water; an alien door where Jelly flickers grey for the first time and Barnes turns to look at her; two climbs, each ending in a long glide over fish; the seesaw (two gates, linked, every stone flips both), with the camera showing the far gate shut on the first flip. Three watchers. How levels 2-4 escalate. Jelly's sickness: she flickers to grey and back (was: dull, flickering to her old colour). |
 | 2026-12-08 | The landing's bonus door: sealed, in the calm water behind the sea stack, at the foot of a split rock lit from within; five power signs light and die when he stops beside it ("not yet"). Bonus areas: one will hold baby Jellies to gather; Barnes gets something of his own (open; a star chart proposed). Sand now banks up against rock where the sea floor meets the shore cliff, instead of stopping at a hard edge. |

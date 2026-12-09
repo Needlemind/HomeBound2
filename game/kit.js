@@ -226,14 +226,15 @@ function drawBonusReach(D){                          // her tentacle: out to it,
 //   const Z = newSeesaw(L, {gates: [{x, y, w, h}, {x, y, w, h}], stones: [{x, y}…], open: 1})
 //   gates slide down into their foot to open; open: which gate starts open (0 or 1); stones: x their middle,
 //   y the ground they stand on (he must stop within near, default 16px, of one). seesawReset(Z) in play.start; updateSeesaw(Z) in play.update;
-//   drawSeesaw(Z) in play.drawWorld, drawReach(Z) in play.drawWorldFront
+//   drawSeesaw(Z) in play.drawWorld, drawReach(Z) in play.drawWorldFront. Z.wait = n holds the gates n frames
+//   (set it in cfg.onFlip while a camera goes to show one)
 function newSeesaw(L, cfg){
   const Z = {cfg, near: cfg.near || 16, stones: cfg.stones.map(s => ({...s})),
     gates: cfg.gates.map(g => ({...g, solid: {x: g.x, y: g.y, w: g.w, h: g.h, t: 'g', mat: 'door'}, k: 0}))};
   Z.gates.forEach(g => L.solids.push(g.solid)); seesawReset(Z); return Z;
 }
 function seesawReset(Z){
-  Z.open = Z.cfg.open || 0; Z.reach = {i: -1, t: 0}; Z.flips = 0; Z.flash = 0; Z.frozen = false;
+  Z.open = Z.cfg.open || 0; Z.reach = {i: -1, t: 0}; Z.flips = 0; Z.flash = 0; Z.frozen = false; Z.wait = 0;
   Z.gates.forEach((g, i) => { g.k = i === Z.open ? 1 : 0; seesawPlace(g); });
 }
 function seesawPlace(g){ const o = Math.round(g.h * g.k); g.solid.y = g.y + o; g.solid.h = g.h - o; }
@@ -242,7 +243,7 @@ function updateSeesaw(Z){
   const R = Z.reach, i = stoneBeside(Z);
   if(i !== R.i){ R.i = i; R.t = 0; } else if(i >= 0) R.t++;
   if(i >= 0 && R.t === REACH_WAIT + REACH_GROW){                 // her tentacle touches it: flip
-    Z.open = 1 - Z.open; Z.flips++; Z.flash = 30; stoneBurst(Z, i); GUIDE.still = 0;
+    Z.open = 1 - Z.open; Z.flips++; Z.flash = 90; stoneBurst(Z, i); GUIDE.still = 0;
     SND.sfx('chime', 0.9 + Z.open * 0.2); SND.sfx('grind', 1.3, 0, 0.7);
     if(Z.cfg.onFlip) Z.cfg.onFlip(Z.open);
   }
@@ -250,10 +251,11 @@ function updateSeesaw(Z){
 }
 function seesawGates(Z){                             // the gates moving (a level can run this alone, in a held moment)
   if(Z.flash > 0) Z.flash--;
+  if(Z.wait > 0){ Z.wait--; return; }                // held (a level's camera on its way to show one move)
   Z.gates.forEach((g, gi) => {
     const want = gi === Z.open ? 1 : 0;
-    if(want > g.k) g.k = Math.min(1, g.k + 1 / 36);
-    else if(want < g.k && !ov(P.x, P.y, P.w, P.h, g.x, g.y, g.w, g.h)) g.k = Math.max(0, g.k - 1 / 36);   // never onto him
+    if(want > g.k) g.k = Math.min(1, g.k + 1 / 48);
+    else if(want < g.k && !ov(P.x, P.y, P.w, P.h, g.x, g.y, g.w, g.h)) g.k = Math.max(0, g.k - 1 / 48);   // never onto him
     seesawPlace(g);
   });
 }
@@ -261,7 +263,7 @@ function seesawGates(Z){                             // the gates moving (a leve
 function drawSeesawSign(cx, cy, half, dim){
   const rows = ['.###.', '#####', '#####', '#####', '.###.'];
   rows.forEach((r, j) => { for(let k = 0; k < 5; k++){ if(r[k] !== '#') continue;
-    const lit = half === 0 ? k < 2 : half === 1 ? k > 2 : false;
+    const lit = half === 0 ? k < 2 : half === 1 ? k > 2 : half === 2;   // (2: all of it, flashing)
     ctx.fillStyle = lit ? (dim ? JELLY_COL[2] : JELLY_COL[0]) : '#2e2c36'; ctx.fillRect(cx - 2 + k, cy - 2 + j, 1, 1); } });
 }
 function drawSeesaw(Z){
@@ -271,13 +273,15 @@ function drawSeesaw(Z){
     ctx.fillStyle = '#6a6674'; ctx.fillRect(S.x, S.y, 1, S.h); ctx.fillRect(S.x, S.y, S.w, 1);
     ctx.fillStyle = '#2e2c36'; ctx.fillRect(S.x + S.w - 1, S.y, 1, S.h);
     for(let y = S.y + 10; y < S.y + S.h - 2; y += 10){ ctx.fillStyle = '#3a3842'; ctx.fillRect(S.x + 2, y, S.w - 4, 1); }   // courses
-    if(S.h > 8) drawSeesawSign(S.x + S.w / 2, S.y + 5, gi, Z.open !== gi);
+    if(S.h > 8){ const fl = Z.flash > 0 && ((Z.flash >> 2) & 1);            // after a flip: flashing, both gates
+      drawSeesawSign(S.x + S.w / 2, S.y + 5, fl ? 2 : gi, !fl && Z.open !== gi);
+      if(Z.flash > 0) visGlow(S.x + S.w / 2, S.y + 5, 14, (fl ? 0.55 : 0.2) * Math.min(1, Z.flash / 30), JELLY_COL[1]); }
   });
   Z.stones.forEach(st => {
     const x0 = st.x - 3, y0 = st.y - 9;
     STONE_ROWS.forEach((r, j) => { for(let k = 0; k < 7; k++){ const c = r[k]; if(c === '.') continue;
       ctx.fillStyle = c === 'd' ? '#3a3a44' : (k < 3 ? '#7a7684' : '#5e5a68'); ctx.fillRect(x0 + k, y0 + j, 1, 1); } });
     drawSeesawSign(st.x, st.y - 5, Z.open, false);
-    if(Z.flash > 0) visGlow(st.x, st.y - 5, 12, 0.4 * Z.flash / 30, JELLY_COL[1]);
+    if(Z.flash > 60) visGlow(st.x, st.y - 5, 12, 0.4 * (Z.flash - 60) / 30, JELLY_COL[1]);
   });
 }

@@ -1,9 +1,10 @@
 // ═══ The Shallows, level 2: the stacks (a blockout: the shapes and the play; the look comes later) ═══
 // DESIGN.md, section 8. The water is deeper (to his chest), and the level is about trust in the chute:
-//   1 THE DOOR   an alien door straight away. Jelly reaches for it, and for the first time she flickers: drained
-//                to grey, back, grey again. He turns to look at her. Then the door opens and she's herself again
-//   2 THE CLIMBS two runs of slabs up to a tall pillar, each ending in a long glide over fish. Every glide is a
-//                choice: the high route is safe, the water below is slow and full of fish
+//   1 THE DOOR   an alien door straight away, and a struggle: Jelly reaches and it lifts, straining, then slams
+//                down before he can go. She drains to grey, her tentacle hangs, nothing happens; he turns to look
+//                at her. Her colour comes back, she reaches again, and it opens
+//   2 THE CLIMBS columns rising and falling in a slow wave, lit from within, up to a tall pillar; then slabs up
+//                to a taller one. Each ends in a long glide over fish
 //   3 THE SEESAW two gates, linked: whenever one opens, the other shuts, and every stone flips them both. The
 //                high gate (on the far shore, where the last glide lands) stands open; the low gate (the way to
 //                the tall pillar) is shut. Flip at the first stone: the low opens, the high grinds shut, in plain
@@ -28,11 +29,16 @@ kitSolid(0, 300, 330, 100, 'rock');
 kitSolid(250, 150, 50, 90, 'rock');                 // over the door: no way over it
 const SH2_DOOR = {x: 268, y: 240, w: 12, h: 60, t: 'g', mat: 'door'};
 SH2.solids.push(SH2_DOOR);
-kitSolid(330, 330, 30, 36, 'stone');                // a step: down into the water, and back up out of it
+kitSolid(330, 330, 30, 36, 'stone');                // a step down, to the columns
 kitSolid(330, SH2_BED, 1910, 34, 'sand');            // the sea floor
 
-// ACT 2, THE CLIMBS. Slabs up (24 up, 20-22 apart; he wades under them), a tall pillar, and the glide
-[[380, 316, 34], [436, 292, 34], [492, 268, 34], [548, 244, 34]].forEach(([x, y, w]) => plat(x, y, w));
+// ACT 2, THE CLIMBS. First, columns: eight of them shoulder to shoulder from the step to the tall pillar,
+// stepping up, each rising and falling, a slow wave rolling along them; teal light streaks in them as they move.
+// No water between them, so nowhere to be caught: a fall is onto a lower column. Drawn live (mat 'live')
+const SH2_COLS = [...Array(8).keys()].map(i => ({x: 360 + i * 30, w: 30, base: 330 - i * 14, y: 330 - i * 14,
+  h: 40, t: 'g', mat: 'live', i}));
+const SH2_COL_AMP = 18, SH2_COL_SPD = 0.03;
+SH2_COLS.forEach(c => SH2.solids.push(c));
 const SH2_P1 = {x: 600, y: 220, w: 36};             // the first tall pillar
 kitPillar(SH2_P1.x, SH2_P1.y, SH2_P1.w, 'rock');
 const SH2_E = {x: 780, y: 300, w: 60};              // where the first glide comes down
@@ -62,9 +68,9 @@ const SH2_PZ = newSeesaw(SH2, {
           {x: 2240, y: 180, w: 10, h: 82}],         // 1, the high gate: on the far shore's lip, where the glide lands
   stones: [{x: 1660, y: 320}, {x: 1984, y: 150}],
   open: 1,                                          // as he finds it: the high gate open (inviting), the low shut
-  onFlip(open){ const L = LEVEL;                    // the first flip: the camera goes to show the far gate shutting
-    if(L.shown) return; L.shown = true;               // (that's the lesson: the link. After it, he can see enough)
-    const g = SH2_PZ.gates[1 - open]; if(g.x + g.w < camX + 8 || g.x > camX + VW - 8) L.pan = {x: g.x, y: g.y + g.h / 2, t: 0}; }});
+  onFlip(open){ const L = LEVEL;                    // the high gate moving, shown: the first time it shuts (at the
+    if(L.shown[open]) return; L.shown[open] = true;   // first stone) and the first time it opens (on the pillar)
+    const g = SH2_PZ.gates[1]; if(g.x < camX + 60 || g.x + g.w > camX + VW - 60) { L.pan = {x: g.x, y: g.y + g.h / 2, t: 0}; SH2_PZ.wait = 40; } }});   // the gates wait for the camera
 
 SH2.backs = [{x: 230, y: 130, w: 90, h: 170},       // the door's rock
   {x: 700, y: 190, w: 22, h: 176},                  // far rock for the watchers
@@ -87,26 +93,76 @@ SH2.guides = [
 ];
 
 // ── the door: she reaches, and flickers (grey, back, grey longer); he turns to look at her; then it opens ──
-const SH2_FLICKER = [[0, 8], [14, 30], [34, 72]];   // the frames (after she touches it) she's drained to grey
-const SH2_LOOK = [40, 74], SH2_OPEN = 78, SH2_FREE = 112;
+// ── the columns: where each top is (a wave rolling along them), and carrying him when he stands on one ──
+const sh2ColTop = (c, t) => c.base + Math.sin(c.i * 0.8 - t * SH2_COL_SPD) * SH2_COL_AMP;
+function updateColumns(L){
+  const t = L.colT = L.frozenCols ? 0 : (L.colT || 0) + 1, feet = P.y + P.h;
+  const over = c => P.x + P.w > c.x + 1 && P.x < c.x + c.w - 1;
+  const was = SH2_COLS.filter(over), onOne = P.grnd && was.some(c => Math.abs(c.y - feet) < 1.5);
+  for(const c of SH2_COLS){ c.dy = Math.round(sh2ColTop(c, t)) - c.y; c.y += c.dy; c.h = SH2_BED - c.y + 2; }
+  if(!was.length) return;
+  const top = Math.min(...was.map(c => c.y));
+  const still = SH2.colliders.some(c => !SH2_COLS.includes(c) && Math.abs(c.y - feet) < 1.5 && P.x + P.w > c.x && P.x < c.x + c.w);
+  if((top < feet && (onOne || was.some(c => c.y - c.dy >= feet - 1))) || (onOne && top > feet && !still)){
+    P.y = top - P.h; P.vy = 0; P.grnd = true; P.leaveB = top; }       // lifted, or carried down: he rides it
+}
+const SH2_COL_IMG = (() => { const W = 30, H = 140, T = new Pix(W, H), N = noise2(23, 256);
+  for(let y = 0; y < H; y++) for(let x = 0; x < W; x++){
+    let t = shStoneTone(x, y + 3, {y: 0}, N); if(x < 2) t += 0.12; else if(x > W - 3) t -= 0.16;
+    T.set(x, y, shBand(SH_MAT.stone, t)); }
+  for(let x = 1; x < W - 1; x++) T.set(x, 0, SH_MAT.stone[6]);
+  return T.done(); })();
+function drawColumns(L){
+  for(const c of SH2_COLS){
+    const h = Math.min(140, SH2_BED - c.y + 2), mv = Math.abs(c.dy || 0);
+    ctx.drawImage(SH2_COL_IMG, 0, 0, c.w, h, c.x, c.y, c.w, h);
+    ctx.fillStyle = '#2e2c36'; ctx.fillRect(c.x + c.w - 1, c.y, 1, h);              // the seam with the next
+    for(const sx of [7, 19]){                                                     // the streaks: light running in them
+      const dir = c.dy < 0 ? 1 : -1;
+      for(let y = 3; y < h; y++){
+        const u = Math.sin((y * 0.22) + dir * frame * 0.18 + c.i + sx);
+        const a = (u > 0.55 ? (u - 0.55) * 2.2 : 0) * (0.35 + 0.65 * Math.min(1, mv)) + 0.12;
+        ctx.fillStyle = `rgba(110,255,220,${Math.min(0.95, a).toFixed(2)})`; ctx.fillRect(c.x + sx + (y >> 4 & 1), c.y + y, 1, 1);
+      }
+    }
+    ctx.fillStyle = 'rgba(140,255,225,0.55)'; ctx.fillRect(c.x + 2, c.y + 1, c.w - 4, 1);   // a lit lip
+    visGlow(c.x + c.w / 2, c.y + 4, 12, 0.10 + 0.08 * Math.min(1, mv), JELLY_COL[1]);
+  }
+}
+
+// ── the door, a struggle: she reaches (teal) and it lifts, straining, then slams down before he can go; she
+// drains to grey and her tentacle hangs, and nothing happens (he turns to look at her); her colour comes back,
+// she reaches again, and it opens. Frames after her tentacle first touches it
+const SH2_D = {lift: [1, 30], slam: 34, droop: [40, 50], grey: [50, 132], flutter: [56, 61], look: [70, 118],
+  back: [132, 150], open: 150, free: 186};
+const SH2_FREE = SH2_D.free;
+const sh2Grey = t => t >= SH2_D.grey[0] && t < SH2_D.grey[1] && !(t >= SH2_D.flutter[0] && t < SH2_D.flutter[1]);
+function sh2Tent(t){                                 // her tentacle: how far out, and how it hangs (arc < 0: limp)
+  if(t < SH2_D.droop[0]) return [1, 10];
+  if(t < SH2_D.droop[1]) { const u = (t - SH2_D.droop[0]) / 10; return [1 - 0.25 * u, 10 - 16 * u]; }
+  if(t < SH2_D.back[0]) return [0.75, -6 + Math.sin(t * 0.08)];
+  if(t < SH2_D.back[1]) { const u = (t - SH2_D.back[0]) / 18; return [0.75 + 0.25 * u, -6 + 16 * u]; }
+  return [1, 10];
+}
 function drawDoor2(){
   const D = SH2_DOOR; if(D.h <= 0) return;
   ctx.fillStyle = '#1a2a34'; ctx.fillRect(D.x, D.y, D.w, D.h);
   ctx.fillStyle = '#2e5a66'; ctx.fillRect(D.x + 1, D.y, 2, D.h);
-  const lit = LEVEL.door.t >= SH2_OPEN;
+  const t = LEVEL.door.t, lit = (t >= SH2_D.lift[0] && t < SH2_D.slam) ? (t >> 1) & 1 : t >= SH2_D.open;
   for(let y = D.y + 6; y < D.y + D.h; y += 10){ ctx.fillStyle = lit ? 'rgba(120,255,230,0.9)' : '#3a7a84'; ctx.fillRect(D.x + 3, y, 6, 2); }
   ctx.fillStyle = lit || (frame >> 4) & 1 ? '#8affe8' : '#3a7a84'; ctx.fillRect(D.x + 4, D.y + D.h - 34, 4, 4);
 }
 
-const SH2_PAN = 150;                                 // the camera's trip to a far gate: out (40), watching it, back (40)
+const SH2_PAN = 170;                                 // the camera's trip to a far gate: out (40), watching it move (90), back (40)
 const sh2PanK = t => t < 40 ? ease(t / 40) : t < SH2_PAN - 40 ? 1 : ease((SH2_PAN - t) / 40);
 const sh2OnPillar = () => P.grnd && Math.abs(P.y + P.h - SH2_T.y) < 2 && P.x + P.w > SH2_T.x && P.x < SH2_T.x + SH2_T.w;
 const PLAY_SH2 = {
   start(L){
     L.shoals = [newShoal(660, 760, 7, 5), newShoal(1130, 1340, 8, 6)];
-    L.door = {reach: 0, t: 0}; SH2_DOOR.y = 240; SH2_DOOR.h = 60; JELLY.grey = false;
+    L.door = {reach: 0, t: 0}; SH2_DOOR.y = 240; SH2_DOOR.h = 60; JELLY.grey = false; L.shake = 0; L.shakeAt = null;
+    L.colT = 0; L.frozenCols = false; SH2_COLS.forEach(c => { c.y = Math.round(sh2ColTop(c, 0)); c.dy = 0; c.h = SH2_BED - c.y + 2; });
     L.steps = {d: 6};
-    seesawReset(SH2_PZ); L.pan = null; L.shown = false;
+    seesawReset(SH2_PZ); L.pan = null; L.shown = {};
   },
   hideHUD: () => true,
   hold(){ const L = LEVEL, D = L.door; return (D.reach > 0 && D.t < SH2_FREE) || !!L.pan; },
@@ -126,13 +182,21 @@ const PLAY_SH2 = {
     }
     if(D.reach > 0 && D.reach < 1){ D.reach = Math.min(1, D.reach + 0.025); return; }
     if(D.reach >= 1 && D.t < SH2_FREE){
-      D.t++;
-      JELLY.grey = SH2_FLICKER.some(([a, b]) => D.t >= a && D.t < b);
-      if(D.t === 1) SND.sfx('hum', 0.5, kitPan(SH2_DOOR.x), 0.5, 0.4);     // a note that sags as she drains
-      P.dir = D.t >= SH2_LOOK[0] && D.t < SH2_LOOK[1] ? -1 : 1;             // he looks round at her
-      if(D.t === SH2_OPEN) SND.sfx('hum');
-      if(D.t >= SH2_OPEN){ SH2_DOOR.h = Math.max(0, SH2_DOOR.h - 2); }
+      const t = ++D.t, Dr = SH2_DOOR, px = kitPan(Dr.x);
+      JELLY.grey = sh2Grey(t);
+      if(t === SH2_D.lift[0]) SND.sfx('hum', 0.8, px, 0.7);
+      if(t >= SH2_D.lift[0] && t < SH2_D.lift[1]) Dr.h = 60 - (t / SH2_D.lift[1]) * 26 + ((t >> 1) & 1);   // lifting, straining
+      if(t === SH2_D.slam){ Dr.h = 60; L.shake = 16; SND.sfx('land', 0.6, px); SND.sfx('grind', 0.6, px, 0.6);
+        for(let k = 0; k < 8; k++) burst(Dr.x + Math.random() * Dr.w, 299, Math.random() < 0.5 ? '#8a7c6a' : '#c2b49c', 1); }
+      if(t === SH2_D.grey[0]) SND.sfx('hum', 0.4, px, 0.5, 0.5);               // a note that sags as she drains
+      if(t === SH2_D.back[0]) SND.sfx('chime', 0.9, px, 0.6);                  // her colour back
+      P.dir = t >= SH2_D.look[0] && t < SH2_D.look[1] ? -1 : 1;                // he looks round at her
+      if(t === SH2_D.open) SND.sfx('hum');
+      if(t >= SH2_D.open) Dr.h = Math.max(0, Dr.h - 2);
     }
+    if(L.shake > 0){ if(!L.shakeAt) L.shakeAt = [camX, camY]; L.shake--;            // the slam: the view shakes
+      camX = L.shakeAt[0] + (L.shake ? Math.round((Math.random() - 0.5) * 3) : 0); camY = L.shakeAt[1] + (L.shake ? Math.round((Math.random() - 0.5) * 2) : 0);
+      if(!L.shake) L.shakeAt = null; }
   },
   update(){
     const L = LEVEL, D = L.door;
@@ -140,6 +204,7 @@ const PLAY_SH2 = {
     updateSeesaw(SH2_PZ);
     if(D.reach === 0 && P.grnd && P.x + P.w > SH2_DOOR.x - 26){ D.reach = 0.001; P.vx = 0; P.dir = 1; }
     if(D.t >= SH2_FREE && SH2_DOOR.h > 0) SH2_DOOR.h = Math.max(0, SH2_DOOR.h - 2);
+    updateColumns(L);
     kitSteps(L.steps, false);
   },
   guideNext(){                                       // stuck at the seesaw: the stone that flips it the way he needs
@@ -154,6 +219,7 @@ const PLAY_SH2 = {
     const L = LEVEL;
     for(const S of L.shoals) drawShoal(S);
     for(const W of SH2_WATCHERS) drawWatcher(W);
+    drawColumns(L);
     drawSeesaw(SH2_PZ);
     drawDoor2();
   },
@@ -161,7 +227,8 @@ const PLAY_SH2 = {
     const L = LEVEL;
     for(const h of SH2.hides) drawWeed(h);
     drawReach(SH2_PZ);
-    if(L.door.reach > 0 && L.door.t < SH2_OPEN + 20) drawTentacle(SH2_DOOR.x + 6, SH2_DOOR.y + 26, L.door.reach);
+    const D = L.door; if(D.reach > 0 && D.t < SH2_D.open + 20){
+      const [k, arc] = D.reach < 1 ? [D.reach, 10] : sh2Tent(D.t); drawTentacle(SH2_DOOR.x + 6, SH2_DOOR.y + 26, k, arc); }
   },
 };
 SH2.play = PLAY_SH2;
@@ -173,7 +240,8 @@ SH2.play = PLAY_SH2;
 const sh2Set = (open, from) => () => { const Z = SH2_PZ; Z.frozen = true;
   Z.gates.forEach((g, i) => { g.k = open === 'both' || i === open ? 1 : 0; seesawPlace(g); }); Z.open = open === 'both' ? 1 : open; };
 SH2.reach = {
-  prepare(L){ JELLY.away = false; L.door.reach = 1; L.door.t = SH2_FREE; SH2_DOOR.h = 0; },
+  prepare(L){ JELLY.away = false; L.door.reach = 1; L.door.t = SH2_FREE; SH2_DOOR.h = 0; L.frozenCols = true; },   // (the columns
+  // held at their middles: the checker's map is of places that stay put; tests/stacks.js climbs them moving)
   goals: [{name: 'the first stone', x0: 1600, x1: 1760, y: 320},
           {name: 'the top of the tall pillar', x0: 1960, x1: 2000, y: 150},
           {name: 'the far shore', x0: 2250, x1: 2700, y: 262}],

@@ -51,9 +51,15 @@ const SH3_H = {x: 1239, y: Y(200), w: 101};
 kitSolid(SH3_H.x, SH3_H.y, SH3_H.w, Y(400) - SH3_H.y, 'rock');   // the ledge (80 over the floor: no jump reaches it)
 const SH3_T = {x: 1180, y: Y(40)};
 kitSolid(1180, SH3_T.y, 160, 50, 'rock');           // the plateau's near end, a shelf over the ledge
-const SH3_WELL = {x: 1450, w: 24, y: SH3_T.y};
-kitSolid(1340, SH3_T.y, 110, Y(400) - SH3_T.y, 'rock');           // the plateau, to the well
-kitSolid(1474, SH3_T.y, 126, Y(400) - SH3_T.y, 'rock');           // and beyond it
+const SH3_WELL = {x: 1500, w: 24, y: SH3_T.y, water: SH3_T.y + 70};   // water in it, 70 down (far enough for her to open)
+kitSolid(1340, SH3_T.y, 160, Y(400) - SH3_T.y, 'rock');           // the plateau, to the well
+kitSolid(1524, SH3_T.y, 76, Y(400) - SH3_T.y, 'rock');            // and beyond it
+// the door: an alien door (kit.js) in the foot of a rock arch, up to the sky, so the only way on is through it.
+// Beyond, a short passage under the arch, then the well
+const SH3_ARCH = {x: 1390, w: 56, h: 62};            // the passage under it: 62 high
+kitSolid(SH3_ARCH.x, 0, SH3_ARCH.w, SH3_T.y - SH3_ARCH.h, 'rock');
+const SH3_DOOR = newAlienDoor({x: SH3_ARCH.x, y: SH3_T.y - 60});
+SH3.solids.push(SH3_DOOR);
 
 // the stones, the sockets, the spouts. Sockets 2 and 3 (the throat's and the ledge's) share one pipe
 const SH3_K = [newSocket({x: 186, y: Y(260)}), newSocket({x: 636, y: SH3_S.y}),
@@ -81,6 +87,8 @@ const SH3_FISH = newBigFish({x0: 290, x1: 518, x: 430, doze: 540, scared: () => 
 
 // watchers, each facing the next thing to change (null: nothing waits, it watches him)
 const sh3Free = () => SH3_CARRY.stones.find(s => !s.socket && !s.held);
+const SH3_RIM = [newWatcher({x: SH3_WELL.x - 18, y: SH3_WELL.y, look: () => SH3_WELL.x + 12}),
+  newWatcher({x: SH3_WELL.x + 54, y: SH3_WELL.y, look: () => SH3_WELL.x + 12})];   // two of the three round the well
 const SH3_WATCHERS = [
   newWatcher({x: 560, y: SH3_S.y, look: () => SH3_K[0].stone ? (SH3_K[1].stone ? null : 420) : SH3_K[0].x}),   // on the shelf's lip
   newWatcher({x: 800, y: SH3_R.y, look: () => SH3_K[1].stone ? null : SH3_K[1].x}),                           // on the ridge
@@ -91,7 +99,7 @@ const SH3_WATCHERS = [
     return SH3_CRACK.x + 4; }}),                                                    // the throat
 ];
 
-SH3.backs = [];
+SH3.backs = [{x: SH3_ARCH.x, y: SH3_T.y - SH3_ARCH.h, w: SH3_ARCH.w, h: SH3_ARCH.h}];   // the passage's back wall
 SH3.hides = [];
 SH3.colliders = [...SH3.solids, ...SH3.plats];
 SH3.spawn = {x: 40, y: Y(260) - STAND_H};
@@ -105,6 +113,7 @@ SH3.guides = [
   {x: 1100, y: Y(108)},        // the stack
   {x: 1290, y: Y(184)},        // the ledge
   {x: 1300, y: Y(24)},         // the plateau
+  {x: 1384, y: Y(24)},         // the door
 ];
 
 // the pipes, as seams of light: the first socket to its spout, out along the sea bed; the throat's and the
@@ -154,7 +163,7 @@ function drawFlyover(L){
 }
 
 // THE WELL: the scene (frames, held)
-const SH3_E = {at: SH3_WELL.x - 110, lift: 12, over: 52, drop: 72, sit: 104, end: 136};
+const SH3_E = {at: SH3_ARCH.x + SH3_ARCH.w + 4, lift: 12, over: 52, drop: 72, sit: 104, end: 136};
 const SH3_BIRD = {x: SH3_WELL.x + 66, y: SH3_WELL.y};    // where it waits, beyond the well
 function sh3BirdAt(t){
   const W = SH3_WELL, over = {x: W.x + 12, y: W.y - 50}, rim = {x: W.x + 36, y: W.y};
@@ -166,11 +175,14 @@ function sh3BirdAt(t){
 }
 function drawWellScene(L){
   const W = SH3_WELL;
-  ctx.fillStyle = '#10141c'; ctx.fillRect(W.x, W.y, W.w, SH3.h - W.y);              // the well: dark, down and down
+  ctx.fillStyle = '#10141c'; ctx.fillRect(W.x, W.y, W.w, W.water - W.y);            // the well: dark stone, down to water
   ctx.fillStyle = '#1a2030'; ctx.fillRect(W.x, W.y, W.w, 3);
+  for(let y = W.water; y < SH3.h; y++){ const k = Math.min(1, (y - W.water) / 150);   // teal near the top, black far down
+    ctx.fillStyle = `rgb(${Math.round(30 - 26 * k)},${Math.round(110 - 100 * k)},${Math.round(140 - 120 * k)})`; ctx.fillRect(W.x, y, W.w, 1); }
+  for(let x = W.x; x < W.x + W.w; x++) plot(x, W.water + (((x + (frame >> 3)) % 5) === 0 ? 1 : 0), '#9ae8f4');   // the surface, catching the light
   for(const x of [W.x - 6, W.x + W.w]){ ctx.fillStyle = '#7a7684'; ctx.fillRect(x, W.y - 4, 6, 4); ctx.fillStyle = '#5e5a68'; ctx.fillRect(x, W.y - 1, 6, 1); }   // its rim (low: he walks over the edge)
   const E = L.end, t = E ? E.t : 0, b = sh3BirdAt(Math.max(0, t));
-  if(E && E.cy !== undefined && E.cy < SH3.h){ const k = Math.max(0, 1 - (E.cy - W.y) / 120);   // falling, fading into the dark
+  if(E && E.cy !== undefined && E.cy < SH3.h){ const k = Math.max(0, 1 - Math.max(0, E.cy - W.water) / 80);   // falling in, sinking, fading
     ctx.globalAlpha = Math.min(1, k + 0.15); drawConch(W.x + 12, E.cy); ctx.globalAlpha = 1; }
   if(b.sit){ visGlow(b.x, b.y - 8, 9, 0.12, JELLY_COL[1]); drawBirdRows(BIRD_SIT, b.x - 6, b.y - 15, P.x + 5 > b.x);
     if(!E || t < SH3_E.lift) drawConch(b.x - 9, b.y); return; }
@@ -191,23 +203,61 @@ function updateFlicker(L){
   if(F.t > 46 || !P.chute){ JELLY.grey = false; F.t = -1; SND.sfx('chime', 0.9, 0, 0.6); }
 }
 
+// INTO THE WELL. He steps in after the conch; she opens over the dark, then flickers grey and falters: the chute
+// sags and crumples, and he drops into the water (a short fall into deep water: safe). Under, she comes back,
+// teal on his back, and he sinks, slowly, into the depths. The level ends down there
+const SH3_DIVE = {grey: SH3_WELL.y + 26, fail: SH3_WELL.y + 40, back: 40, end: 220};
+const inWell = () => P.x + P.w / 2 > SH3_WELL.x && P.x + P.w / 2 < SH3_WELL.x + SH3_WELL.w && P.y + P.h > SH3_WELL.y + 4;
+function updateDive(L){
+  if(L.noScene || gameover) return;
+  if(!L.dive){ if(inWell()) L.dive = {t: 0}; else return; }
+  const D = L.dive, feet = P.y + P.h; D.t++;
+  if(!D.grey && feet > SH3_DIVE.grey && P.chute){ D.grey = true; JELLY.grey = true; SND.sfx('hum', 0.35, kitPan(P.x), 0.6, 0.5); }
+  if(D.grey && !D.failed){ if(P.chute) P.vy = Math.max(P.vy, 1.3);                  // sagging
+    if(feet > SH3_DIVE.fail || !P.chute){ D.failed = true; L.noChute = true;          // crumpling: she can't hold him
+      if(P.chute){ P.chute = false; P.fold = 12; P.foldX = P.x; P.foldY = P.y; } SND.sfx('drop', 0.7, kitPan(P.x), 0.7); } }
+  if(!D.grey && feet > SH3_DIVE.fail){ D.grey = D.failed = true; JELLY.grey = true; L.noChute = true; }   // (dropped in too fast to open: the same)
+  P.x += (SH3_WELL.x + (SH3_WELL.w - P.w) / 2 - P.x) * 0.2;                         // down the middle of the shaft
+  if(!D.sink && feet > SH3_WELL.water){ D.sink = {t: 0}; P.vx = 0; P.vy = 0; P.chute = false;
+    SND.sfx('splash', 0.8, kitPan(P.x), 0.8); for(let k = 0; k < 8; k++) burst(P.x + 5, SH3_WELL.water, '#c8f4ff', 1); }
+}
+function sinkTick(L){                                   // (held: run from play.tick)
+  const D = L.dive; if(!D || !D.sink || gameover) return;
+  const t = ++D.sink.t;
+  P.y += Math.max(0.3, 1.4 - t * 0.02); P.vx = 0; P.dir = 1; P.grnd = false;
+  if(t === SH3_DIVE.back){ JELLY.grey = false; SND.sfx('chime', 0.8, kitPan(P.x), 0.6, 0.6); }   // under, she comes back
+  if(t % 26 === 0) burst(P.x + 4, P.y + 2, '#c8f4ff', 1);                              // his bubbles, rising
+  camY = Math.max(0, Math.min(CAM_MAXY, Math.round(P.y - VH * 0.45)));
+  if(t >= SH3_DIVE.end){ gameover = true; win = true; overAt = frame; SND.sfx('win'); }
+}
+function drawWellWater(L){                              // the water over him as he sinks; her glow, teal, on his back
+  const W = SH3_WELL, D = L.dive;
+  ctx.fillStyle = 'rgba(20,90,120,0.45)'; ctx.fillRect(W.x, W.water + 1, W.w, SH3.h - W.water);
+  if(D && D.sink && D.sink.t >= SH3_DIVE.back){ const k = Math.min(1, (D.sink.t - SH3_DIVE.back) / 30);
+    visGlow(P.x + (P.dir > 0 ? 0 : 10), P.y + P.h - STAND_H + 8, 16, 0.4 * k, JELLY_COL[1]); }
+  if(D && D.sink){ const k = Math.min(0.85, D.sink.t / SH3_DIVE.end); ctx.fillStyle = `rgba(2,8,14,${k})`; ctx.fillRect(W.x, P.y + P.h + 8, W.w, SH3.h); }   // the deep below him, darkening
+}
+
 const PLAY_SH3 = {
   start(L){
     bigFishReset(SH3_FISH); carryReset(SH3_CARRY); SH3_SPOUTS.forEach(S => S.k = 0);
     L.t = 0; L.fly = 0; L.end = null; L.noScene = false; L.flick = {t: 0}; JELLY.grey = false; L.reachCarry = false;
     L.pebble = {x: SH3_CRACK.x + 3, y: SH3_CRACK.pit - 2, mode: 'rest', vy: 0};
-    L.steps = {d: 6};
+    L.steps = {d: 6}; L.dive = null; L.noChute = false; alienDoorReset(SH3_DOOR);
   },
   hideHUD: () => true,
-  hold(){ const L = LEVEL; return !!L.end && L.end.t < SH3_E.end; },
+  hold(){ const L = LEVEL; return (!!L.end && L.end.t < SH3_E.end) || !!(L.dive && L.dive.sink); },
   speed: () => spoutSlows(SH3_SPOUTS),
   downTaken: () => carryTakesDown(SH3_CARRY),
   tick(){
     const L = LEVEL; L.fly++;
     if(L.fly === 30) SND.sfx('call', 1, 0.6, 0.5, 0.6);
+    sinkTick(L);
     const E = L.end; if(!E) return;
     if(E.cy !== undefined && E.cy < SH3.h + 20){ E.cv = (E.cv || 0) + 0.15; E.cy += E.cv;
-      if(E.cy > SH3_WELL.y + 180 && !E.plop){ E.plop = true; SND.sfx('splash', 0.6, kitPan(SH3_WELL.x), 0.35, 0.9); } }   // far below: echoing
+      if(E.cy > SH3_WELL.water && !E.plop){ E.plop = true; E.cv = 0.4; SND.sfx('splash', 0.7, kitPan(SH3_WELL.x), 0.4, 0.8);
+        for(let k = 0; k < 4; k++) burst(SH3_WELL.x + 12, SH3_WELL.water, '#c8f4ff', 1); }
+      if(E.plop) E.cv = Math.min(E.cv, 0.4); }                  // sinking slowly once it's in
     if(E.t >= SH3_E.end) return;
     const t = ++E.t;
     if(t === SH3_E.lift) SND.sfx('call', 1, kitPan(SH3_BIRD.x), 0.7);
@@ -227,8 +277,8 @@ const PLAY_SH3 = {
     updateFlicker(L);
     kitSteps(L.steps, false);
     if(!L.end && !L.noScene && P.grnd && P.x > SH3_E.at && P.x < SH3_WELL.x && Math.abs(P.y + P.h - SH3_T.y) < 1.5){ L.end = {t: 0}; P.vx = 0; P.runT = 0; }
-    if(!gameover && P.x + P.w / 2 > SH3_WELL.x && P.x + P.w / 2 < SH3_WELL.x + SH3_WELL.w && P.y > SH3_WELL.y + 30){   // in, after it
-      gameover = true; win = true; overAt = frame; SND.sfx('win'); }
+    updateAlienDoor(SH3_DOOR);
+    updateDive(L);
   },
   drawBackground: (cx, cy) => drawShallowsBackground(cx, cy),
   drawWorld(){
@@ -237,13 +287,17 @@ const PLAY_SH3 = {
     drawThroat(SH3_SPOUTS[2]);
     drawPebble(L);
     for(const W of SH3_WATCHERS) drawWatcher(W);
+    drawAlienDoor(SH3_DOOR);
+    for(const W of SH3_RIM) drawWatcher(W);
     drawWellScene(L);
     drawCarry(SH3_CARRY);
     drawBigFish(SH3_FISH);
   },
   drawWorldFront(){
     const L = LEVEL;
+    drawWellWater(L);
     for(const S of SH3_SPOUTS) if(!S.thin) drawSpout(S);
+    drawAlienDoorReach(SH3_DOOR);
     if(P.carry) drawCarryStone(P.carry, SH3_CARRY);
     drawFlyover(L);
   },
@@ -257,7 +311,7 @@ const sh3Set = (filled, carrying) => L => { SH3_K.forEach((k, i) => { k.stone = 
   SH3_SPOUTS.forEach(S => S.k = S.on() ? 1 : 0); L.reachCarry = !!carrying; };
 const SH3_FLOOR = {x: 900, y: SH3_F.y};
 SH3.reach = {
-  prepare(L){ L.noScene = true; L.flick.t = -1; SH3_FISH.mode = 'gone'; SH3_FISH.a = 0; SH3_FISH.x = -999; },
+  prepare(L){ SH3_DOOR.h = 0; SH3_DOOR.reach = 1; L.noScene = true; L.flick.t = -1; SH3_FISH.mode = 'gone'; SH3_FISH.a = 0; SH3_FISH.x = -999; },
   goals: [{name: 'the shelf', x0: SH3_S.x, x1: SH3_S.x + SH3_S.w, y: SH3_S.y},
           {name: 'the ridge', x0: SH3_R.x, x1: SH3_R.x + SH3_R.w, y: SH3_R.y},
           {name: 'the throat\'s socket', x0: 1188, x1: SH3_CRACK.x, y: SH3_F.y},

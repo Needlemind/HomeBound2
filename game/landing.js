@@ -89,7 +89,7 @@ sh1Solid(2440 + SH1_X, 300, 360, 100, 'rock');
 sh1Solid(2530 + SH1_X, 160, 150, 80, 'rock');        // the chamber's roof
 const SH1_WALL = {x:2664 + SH1_X, y:240, w:16, h:60, t:'g', mat:'live'};   // its back wall: it sinks into the floor once the mural greys
 SH1.solids.push(SH1_WALL);
-const SH1_DOOR = {x:2540 + SH1_X, y:240, w:12, h:60, t:'g', mat:'door'};
+const SH1_DOOR = newAlienDoor({x:2540 + SH1_X, y:240});   // (kit.js)
 SH1.solids.push(SH1_DOOR);
 const SH1_MURAL = {x:2584 + SH1_X, y:246, w:74, h:46};
 // rock further back: painted dim behind him, never stood on (the crag's mass; the arch's; the chamber's walls)
@@ -127,15 +127,6 @@ const SH1_WALL_IMG = (() => { const W = SH1_WALL, T = new Pix(W.w, W.h), N = noi
 function drawWall(){ const W = SH1_WALL; if(W.h > 0) ctx.drawImage(SH1_WALL_IMG, 0, 0, W.w, W.h, W.x, W.y, W.w, W.h); }
 
 // ── the door and the mural ──
-function drawDoor(L){
-  const D = SH1_DOOR, glow = L.door.reach >= 1 ? Math.min(1, L.door.open / 20) : 0;
-  if(D.h <= 0) return;
-  ctx.fillStyle = '#1a2a34'; ctx.fillRect(D.x, D.y, D.w, D.h);
-  ctx.fillStyle = '#2e5a66'; ctx.fillRect(D.x + 1, D.y, 2, D.h);
-  for(let y = D.y + 6; y < D.y + D.h; y += 10){ ctx.fillStyle = glow > 0 ? `rgba(120,255,230,${0.4 + glow * 0.6})` : '#3a7a84'; ctx.fillRect(D.x + 3, y, 6, 2); }
-  const ly = D.y + D.h - 34;                                  // the lock: where her tentacle touches
-  ctx.fillStyle = glow > 0 || (frame >> 4) & 1 ? '#8affe8' : '#3a7a84'; ctx.fillRect(D.x + 4, ly, 4, 4);
-}
 // five natural things around a jellyfish, carved, and a sixth picture cracked away (the device that combines them). t: frames since he reached it (0: not
 // yet). She lights first; then each ingredient flashes in its own colour, in turn, and then all of them drain to
 // colourless: none has been found yet.
@@ -319,11 +310,11 @@ const PLAY_LANDING = {
                 newShoal(2050, 2280, 10, 3, 40)];    // the lagoon: relentless (back soon after each shove), so wading never gets
                                                      // across; it ends at the sea stack (solid to the floor): beyond is calm
     L.reunited = false;
-    L.door = {reach: 0, open: 0}; L.mural = 0; L.ping = 0; creatureReset(SH1_BIRD); bonusReset(SH1_BONUS); JELLY.grey = false;
+    alienDoorReset(SH1_DOOR); L.door = SH1_DOOR; L.mural = 0; L.ping = 0; creatureReset(SH1_BIRD); bonusReset(SH1_BONUS); JELLY.grey = false;
     L.steps = {d: 6}; L.sparks = [];
     sealReset(SH1_PZ); L.top = false; L.shake = 0;
     L.wake = 0; L.jelly = {x: 0, y: 0, t: 0, s: 0}; JELLY.away = false; L.speck = 0; L.flyT = 0; L.flyX = 0;
-    SH1_DOOR.y = 240; SH1_DOOR.h = 60; SH1_WALL.y = 240; SH1_WALL.h = 60; L.exit = false; L.camBase = null;
+    SH1_WALL.y = 240; SH1_WALL.h = 60; L.exit = false; L.camBase = null;
     L.noChute = true;                                // she sleeps on his back until she wakes on the headland and catches him
     JELLY.onOpen = () => { if(LEVEL === SH1) L.reunited = true; };
   },
@@ -384,10 +375,7 @@ const PLAY_LANDING = {
     if(L.flyT === 0 && P.grnd && P.x > SH1_ISLAND.x0 && P.x < SH1_ISLAND.x1 && P.y + P.h <= SH1_ISLAND.y + 1){ L.flyT = 1; L.flyX = camX + VW + 16; SND.sfx('call', 1, 0.8, 0.6, 0.6); }   // from just off screen, coming in
     else if(L.flyT > 0 && L.flyT <= 320) L.flyT++;
     // the door: near it on the ground, she reaches out; then it slides up into the rock
-    const D = L.door;
-    if(D.reach === 0 && P.grnd && P.x + P.w > SH1_DOOR.x - 30){ D.reach = 0.001; P.vx = 0; }
-    if(D.reach > 0 && D.reach < 1){ D.reach = Math.min(1, D.reach + 0.025); if(D.reach >= 1) SND.sfx('hum'); }
-    if(D.reach >= 1 && SH1_DOOR.h > 0){ D.open++; if(D.open > 20){ SH1_DOOR.h = Math.max(0, SH1_DOOR.h - 1.5); } }
+    updateAlienDoor(SH1_DOOR);
     // the mural: inside the chamber, walk up to it
     if(L.mural === 0 && SH1_DOOR.h <= 0 && P.x > SH1_MURAL.x - 6){ L.mural = 1; }
   },
@@ -402,7 +390,7 @@ const PLAY_LANDING = {
     drawCreature(SH1_BIRD);
     drawFlyover(L);
     drawSparks(L);
-    drawDoor(L);
+    drawAlienDoor(SH1_DOOR);
     drawMural(L.mural);
     drawWall();
   },
@@ -412,7 +400,7 @@ const PLAY_LANDING = {
     for(const h of SH1.hides) drawWeed(h);
     drawReach(SH1_PZ);
     drawBonusReach(SH1_BONUS);
-    if(L.door.reach > 0 && (L.door.reach < 1 || L.door.open < 40)) drawTentacle(SH1_DOOR.x + 6, SH1_DOOR.y + SH1_DOOR.h - 32, L.door.reach);
+    drawAlienDoorReach(SH1_DOOR);
     if(L.mural > 30 && L.mural < 100) drawTentacle(SH1_MURAL.x + SH1_MURAL.w / 2, SH1_MURAL.y + SH1_MURAL.h / 2, Math.min(1, (L.mural - 30) / 40));
   },
   drawOverlay(){

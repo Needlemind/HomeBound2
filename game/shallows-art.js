@@ -39,12 +39,18 @@ const SH_MAT = {
 // rock: bedded cliff (the Shallows are old sea cliffs). Beds of uneven thickness that wander a little, split
 // into blocks by upright joints; each block lit on its top and left, shaded underneath; pitted by the sea.
 // Returns a tone 0..1 for shBand. cs scales it (bigger beds on big, far-back rock).
-function shRockTone(x, y, s, N, cs = 14){
+const SH_BEDS = (() => { const top = [0], idx = new Uint16Array(2400);                // the beds of one mass, from the top down
+  for(let b = 0; top[b] < 2400; b++) top.push(top[b] + Math.round(5 + Math.pow(hash2(b, 41), 1.5) * 16));
+  for(let y = 0, b = 0; y < 2400; y++){ while(top[b + 1] <= y) b++; idx[y] = b; } return {top, idx}; })();
+// m (optional, one mass of rock): {top}, the smoothed top of the rock here; beds then run on from block to block
+function shRockTone(x, y, s, N, cs = 14, m){
   const k = cs / 14, warp = (N(x * 0.015 / k, y * 0.01) - 0.5) * 26 * k + (N(x * 0.07, y * 0.04) - 0.5) * 7;
-  const yy = y - s.y + 3 + warp;
+  const yy = y - (m ? 0 : s.y) + 3 + warp;
   // beds: walk down summing uneven thicknesses (7..16px) so they're not a ruled grid
   let b = 0, top = 0, th = 0;
-  for(;; b++){ th = Math.round((5 + Math.pow(hash2(b, 41 + s.x % 7), 1.5) * 16) * k); if(top + th > yy) break; top += th; }
+  const seed = m ? 41 : 41 + s.x % 7;
+  if(m && yy >= 0 && k === 1){ const B = SH_BEDS; b = B.idx[Math.floor(yy)]; top = B.top[b]; th = B.top[b + 1] - top; }   // (one mass: the beds looked up)
+  else for(;; b++){ th = Math.round((5 + Math.pow(hash2(b, seed), 1.5) * 16) * k); if(top + th > yy) break; top += th; }
   const v = (yy - top) / th;                                          // 0 at a bed's top, 1 at its foot
   // joints: upright cracks, a different rhythm in each bed, leaning slightly
   const gap = Math.round((22 + hash2(b, 3) * 30) * k), xx = x + b * 37 + Math.round((yy - top) * (hash2(b, 9) - 0.5) * 1.2);
@@ -52,7 +58,7 @@ function shRockTone(x, y, s, N, cs = 14){
   let t = 0.56 + (hash2(b, 5) - 0.5) * 0.16 + (hash2(j, b + 11) - 0.5) * 0.18;   // each bed, each block, its own shade
   t += (0.5 - v) * 0.12 - (u / gap) * 0.06;                                    // faces lit from the upper left
   t += (N(x * 0.25, y * 0.25) - 0.5) * 0.16;                                   // weathering
-  t -= Math.min(1, (y - s.y) / 140) * 0.18;                                    // darker the lower it goes
+  t -= Math.min(1, Math.max(0, y - (m ? m.top : s.y)) / 140) * 0.18;                                    // darker the lower it goes
   const lip = hash2(Math.floor(x / 9), b) < 0.3 ? 2.2 : 1.2;                   // ledges worn back in places
   if(v * th < lip) t += 0.18;                                                  // the lit ledge on top of a bed
   else if(th - v * th < 1.5) t -= 0.34;                                        // the shadow under the bed above
@@ -84,6 +90,7 @@ function shSand(T, x, y, ey, top, W, N, lean){
   const wet = edge + Math.max(0, W - 10 - top) * 0.6;            // the damp band thins away as the sand stands higher (no hard cut)
   const c = !under && y > wet ? shBand(SH_MAT.wet, t + 0.1) : shBand(SH_MAT.sand, t);
   T.set(x, y, under && SH_DRY(x) ? shTinted(c) : c);
+  if(T.sm) T.sm[Math.round(y) * T.w + Math.round(x)] = 1;               // (marked as sand, for a level's own touches)
 }
 // below the waterline but outside the water's span (the buried foot of a beach): give it the water's tint in the
 // paint, so there's no seam where the water starts
@@ -111,9 +118,38 @@ function shDune(L, pts, h = L.h){
   return x => tops[Math.max(0, Math.min(tops.length - 1, Math.round(x) - x0))];
 }
 
+// L.art (optional): {mass: true} paints rock that touches as one mass (no seams between blocks, the beds running
+// on, only faces open to the air lit and shaded); {dress(T, N, O)} paints a level's own touches over the result
+// (O: solidAt, top, mul, mix, clear, has; see shPixOps)
+// pixel touches over a painted Pix: mul (darken or lighten an existing pixel), mix (blend a colour over it),
+// clear (make it empty), has (is something painted here)
+function shPixOps(T){
+  const at = (x, y) => (x = Math.round(x), y = Math.round(y), x < 0 || y < 0 || x >= T.w || y >= T.h ? -1 : y * T.w + x);
+  const put = (i, r, g, b) => { T.d[i] = (255 << 24) | (Math.max(0, Math.min(255, Math.round(b))) << 16) | (Math.max(0, Math.min(255, Math.round(g))) << 8) | Math.max(0, Math.min(255, Math.round(r))); };
+  return {
+    has: (x, y) => { const i = at(x, y); return i >= 0 && (T.d[i] >>> 24) > 0; },
+    get: (x, y) => { const i = at(x, y), v = i < 0 ? 0 : T.d[i]; return [v & 255, (v >> 8) & 255, (v >> 16) & 255]; },
+    mul: (x, y, k) => { const i = at(x, y); if(i < 0 || !(T.d[i] >>> 24)) return; const v = T.d[i]; put(i, (v & 255) * k, ((v >> 8) & 255) * k, ((v >> 16) & 255) * k); },
+    mix: (x, y, c, a) => { const i = at(x, y); if(i < 0 || !(T.d[i] >>> 24)) return; const v = T.d[i], C = typeof c === 'string' ? hex(c) : c;
+      put(i, (v & 255) + (C[0] - (v & 255)) * a, ((v >> 8) & 255) + (C[1] - ((v >> 8) & 255)) * a, ((v >> 16) & 255) + (C[2] - ((v >> 16) & 255)) * a); },
+    clear: (x, y) => { const i = at(x, y); if(i >= 0) T.d[i] = 0; },
+  };
+}
 function buildShallowsTerrain(L){
-  const T = new Pix(L.w, L.h), N = noise2(23, 256), W = L.water || 9999;
+  const T = new Pix(L.w, L.h), N = noise2(23, 256), W = L.water || 9999, A = L.art || {};
   shTintFor(L);
+  if(A.dress) T.sm = new Uint8Array(L.w * L.h);
+  let occ = null, mtop = null;
+  if(A.mass){
+    occ = new Uint8Array(L.w * L.h);
+    for(const s of L.solids){ if(s.mat === 'door' || s.mat === 'live') continue;
+      for(let y = Math.max(0, s.y); y < Math.min(L.h, s.y + s.h); y++) occ.fill(1, y * L.w + Math.max(0, s.x), y * L.w + Math.min(L.w, s.x + s.w)); }
+    const ct = new Float32Array(L.w);
+    for(let x = 0; x < L.w; x++){ let y = 0; while(y < L.h && !occ[y * L.w + x]) y++; ct[x] = y; }
+    mtop = new Float32Array(L.w);                                  // the rock's top, smoothed: darkening with depth runs on across blocks
+    for(let x = 0; x < L.w; x++){ let a = 0, n = 0; for(let i = Math.max(0, x - 24); i <= Math.min(L.w - 1, x + 24); i++){ a += ct[i]; n++; } mtop[x] = a / n; }
+  }
+  const solidAt = (x, y) => x < 0 || x >= L.w || y >= L.h ? true : y < 0 ? false : occ ? !!occ[y * L.w + x] : false;
   // the sand's surface at each x: rock standing in sand is buried below it, and the sand drifts over its foot
   const ground = new Int16Array(L.w).fill(32767);
   for(const s of L.solids) if(s.mat === 'sand' || s.mat === 'dune') for(let x = Math.max(0, s.x); x < Math.min(L.w, s.x + s.w); x++) ground[x] = Math.min(ground[x], s.y);
@@ -137,12 +173,16 @@ function buildShallowsTerrain(L){
     if(s.mat === 'door' || s.mat === 'live' || s.mat === 'dune') continue;               // doors drawn live; dunes below                                    // drawn live: it opens
     const m = s.mat || 'rock', top = Math.max(0, s.y), bot = Math.min(L.h, s.y + s.h);
     for(let y = top; y < bot; y++) for(let x = s.x; x < s.x + s.w; x++){
-      const ex = Math.min(x - s.x, s.x + s.w - 1 - x), ey = y - s.y;
+      let exL = x - s.x, exR = s.x + s.w - 1 - x, ey = y - s.y;
       if(m === 'sand'){ shSand(T, x, y, ey, s.y, W, N, 0); continue; }
+      if(occ){ exL = 0; while(exL < 8 && solidAt(x - exL - 1, y)) exL++;                         // one mass: only faces open to the air
+        exR = 0; while(exR < 8 && solidAt(x + exR + 1, y)) exR++;
+        ey = 0; while(ey < 6 && solidAt(x, y - ey - 1)) ey++; }
+      const ex = Math.min(exL, exR);
       if(m === 'rock' && ey < 4 && ex < 4 && Math.hypot(4 - ex, 4 - ey) > 4) continue;            // rounded top corners
       if(m !== 'sand' && buried(x, y, s)) continue;
-      let t = shRockTone(x, y, s, N, m === 'rock' ? 14 : 18);
-      if(ex < 2) t += x - s.x < 2 ? 0.14 : -0.18;                                                  // lit left, shaded right
+      let t = shRockTone(x, y, s, N, m === 'rock' ? 14 : 18, occ && m === 'rock' ? {top: mtop[x]} : null);
+      if(ex < 2) t += exL < 2 ? 0.14 : -0.18;                                                      // lit left, shaded right
       if(ex < 6 && y > W - 5 && y < W + 2) t -= 0.25;                                                        // the wet line
       T.set(x, y, shBand(SH_MAT[m] || SH_MAT.rock, t));
       if(ex < 6 && y > W - 4 && y < W + 1 && hash2(x, y * 3) < 0.08) T.set(x, y, '#d8d4c8');                  // barnacles
@@ -151,7 +191,8 @@ function buildShallowsTerrain(L){
     for(let x = s.x; x < s.x + s.w; x++){
       const ex = Math.min(x - s.x, s.x + s.w - 1 - x);
       if(s.mat === 'sand'){ if(hash2(x, 5) < 0.04) T.set(x, s.y, hash2(x, 6) < 0.5 ? '#f8f0e0' : '#e8a8a0'); continue; }
-      if(s.mat === 'rock' && ex < 2) continue;
+      if(s.mat === 'rock' && ex < 2 && !(occ && solidAt(x - 1, s.y) && solidAt(x + 1, s.y))) continue;
+      if(occ && solidAt(x, s.y - 1)) continue;                                                     // (covered by the block above)
       T.set(x, s.y, (SH_MAT[s.mat] || SH_MAT.rock)[6]);
       const r = hash2(x, s.y);
       if(r < 0.3 && s.y > 2 && ex > 1){ const h = 1 + Math.floor(hash2(x, 9) * 3);
@@ -196,6 +237,7 @@ function buildShallowsTerrain(L){
     }
     for(let x = pl.x + 1; x < pl.x + pl.w - 1; x++){ T.set(x, pl.y, SH_MAT.stone[6]); if(hash2(x, pl.y) < 0.25) T.set(x, pl.y - 1, SH_MAT.grass[1]); }
   }
+  if(A.dress) A.dress(T, N, {...shPixOps(T), solidAt, isSand: (x, y) => x >= 0 && y >= 0 && x < L.w && y < L.h && !!T.sm[y * L.w + x], top: x => mtop ? mtop[x] : 0, W});
   return T.done();
 }
 

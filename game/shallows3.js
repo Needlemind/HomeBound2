@@ -112,6 +112,103 @@ const SH3_WATCHERS = [
 // the vista, on the shore before the socket: out over the deep to her, asleep in her bed on the stone, by the blowhole
 const SH3_VISTAS = [{x: 150, y: Y(260), face: 1, look: [300, 150], lines: ["I DON'T LIKE THE LOOK OF THIS!", {text: 'CAN YOU CARRY THE BURDEN?', voice: 'old'}]}];
 SH3.backs = [{x: SH3_ARCH.x, y: SH3_T.y - SH3_ARCH.h, w: SH3_ARCH.w, h: SH3_ARCH.h}];   // the passage's back wall
+// the art: the rock as one mass, then the level's own touches (painted once, into the terrain). A sea cliff's
+// zones, top to bottom: turf and thrift, orange lichen, rain stains, a black band just over the water, mussels
+// and weed at the waterline, and under it the wall going blue into the deep. The throat stained by her old light;
+// the plateau's overhang ragged underneath
+const SH3_TOPS = [[0, 200, 'flowers'], [544, 680], [680, 820, 'flowers'], [820, 1230], [1239, 1340], [1180, 1600, 'flowers']];
+SH3.art = {mass: true, dress(T, N, O){
+  const {solidAt, isSand, mul, mix, clear, has, get, W} = O, h = hash2;
+  const rockTop = (x, y) => solidAt(x, y) && !solidAt(x, y - 1);
+  const topAt = (x, from) => { for(let y = from; y < SH3.h; y++) if(rockTop(x, y)) return y; return -1; };
+  // 1 turf: a dark band of soil under the grass, roots into the rock, grass hanging over the edges; thrift and trefoil
+  for(const [x0, x1, fl] of SH3_TOPS) for(let x = x0; x < x1; x++){
+    const y = topAt(x, 0); if(y < 0 || y > W) continue;
+    if(h(x, 401) < 0.85) mix(x, y + 1, '#4a3828', 0.75);
+    if(h(x, 402) < 0.55) mix(x, y + 2, '#30241a', 0.6);
+    if(h(x, 403) < 0.06){ const n = 2 + Math.floor(h(x, 404) * 5); for(let k = 0; k < n; k++) mix(x + (k > 2 && h(x, 405) < 0.5 ? 1 : 0), y + 2 + k, '#2a2018', 0.7); }
+    for(const side of [-1, 1]) if(!solidAt(x + side, y) && h(x, 406 + side) < 0.8){                        // over the edge
+      const n = 1 + Math.floor(h(x, 408) * 5); for(let k = 0; k < n; k++){ const c = k < 2 ? SH_MAT.grass[1] : SH_MAT.grass[0];
+        T.set(x + side * (k < 2 ? 1 : 0), y + k, c); } }
+    if(fl && h(x, 409) < 0.07){ const yel = h(x, 410) < 0.25, st = 2 + Math.floor(h(x, 411) * 2);
+      for(let k = 1; k < st; k++) T.set(x, y - k, SH_MAT.grass[1]);
+      T.set(x, y - st, yel ? '#f4d24a' : '#f4a8c8'); if(h(x, 412) < 0.5) T.set(x + 1, y - st, yel ? '#d8a830' : '#d8709e'); }
+  }
+  // 2 the cliff faces: orange lichen near the tops, grey-green discs lower down, and rain stains running down
+  for(const [x0, x1] of SH3_TOPS) for(let x = x0; x < x1; x++){
+    const y0 = topAt(x, 0); if(y0 < 0 || y0 > W) continue;
+    for(let d = 3; d < 60; d++){ const y = y0 + d; if(!solidAt(x, y) || y > W - 18) break;
+      const n = N(x * 0.21, y * 0.24 + 7), lim = 0.74 + d / 40 * 0.2;
+      if(n > lim && h(x, y) < 0.55) mix(x, y, n > lim + 0.04 ? '#d49a52' : '#a87440', 0.6);
+      else if(N(x * 0.3 + 40, y * 0.3) > 0.86 && h(x, y + 1) < 0.6) mix(x, y, '#9aa88c', 0.55); }
+    if(h(x, 420) < 0.035){ const len = 20 + Math.floor(h(x, 421) * 70); let sx = x;             // a rain stain
+      for(let d = 2; d < len; d++){ const y = y0 + d; if(y > W - 2) break; if(h(x, 422 + d) < 0.08) sx += h(x, 423 + d) < 0.5 ? -1 : 1;
+        const k = 0.78 + 0.22 * d / len; mul(sx, y, k); if(h(x, 424) < 0.5) mul(sx + 1, y, (1 + k) / 2); } }
+  }
+  // 3 the deep's far wall (the shelf, its foot in the water). Its edge broken up a little where it meets the water,
+  // then the black band of the splash zone, mussels, barnacles and weed at the waterline; under the water the
+  // rock takes the water's colour, going into it, so there's no hard edge where the water stops
+  const WX = SH3.waterX[1];
+  for(let y = W - 30; y < SH3.h; y++){ const n = N(y * 0.07, 51) * 0.7 + N(y * 0.3, 52) * 0.3, w = y > SH3_BED ? 0 : Math.max(0, Math.round((n - 0.45) * 12));   // knuckles of rock into the water
+    for(let k = 1; k <= w; k++){ const c = get(WX + k - 1, y); T.set(WX - k, y, c); } }
+  for(let x = WX - 4; x < WX + 44; x++) for(let y = W - 18; y <= W; y++){ if(!has(x, y)) continue;
+    const n = N(x * 0.22, y * 0.3 + 9), lim = 0.2 + (W - y) / 18 * 0.5 + Math.max(0, x - WX - 10) / 34 * 0.5;
+    if(n > lim) mix(x, y, '#1a1817', 0.9); }
+  for(let x = WX - 4; x < WX + 9; x++) for(let y = W - 3; y < W + 6; y++){ if(!has(x, y)) continue; const r = h(x * 3, y * 5);
+    if(r < 0.22 && y > W - 2){ T.set(x, y, '#1e2432'); if(has(x + 1, y)) T.set(x + 1, y, '#141824'); T.set(x, y - 1, '#4c5c80'); }   // mussels
+    else if(r < 0.3) T.set(x, y, '#dcd6c6'); }                                                                                    // barnacles
+  for(let i = 0; i < 9; i++){ const y = W - 2 + Math.floor(h(i, 430) * 4), x = WX - 2 + Math.floor(h(i, 431) * 6), n = 4 + Math.floor(h(i, 432) * 7);   // wrack, hanging
+    for(let k = 0; k < n; k++){ const xx = x + Math.round(Math.sin(k * 0.7 + i) * 0.8) - (k > n / 2 ? 1 : 0);
+      T.set(xx, y + k, k === n - 1 ? '#8c9a3c' : k % 3 === 2 ? '#7a8a34' : '#4c5a22'); if(k % 3 === 2) T.set(xx - 1, y + k, '#6a7a2e'); } }
+  for(let i = 0; i < 7; i++){ const x = WX + 1 + Math.floor(h(i, 440) * 16), y = W + 14 + Math.floor(h(i, 441) * (SH3_BED - W - 18)), n = 6 + Math.floor(h(i, 442) * 8);   // weed in its cracks
+    for(let k = 0; k < n; k++){ const xx = x - Math.round(k * 0.35 + Math.sin(k * 0.6 + i) * 0.7);
+      T.set(xx, y - k, k > n - 3 ? '#86d088' : k > n / 3 ? '#46a46c' : '#2a7c5a');
+      if(k % 3 === 1 && k > 1) T.set(xx + ((k >> 1) & 1 ? 1 : -1), y - k + 1, '#46a46c'); } }
+  for(const [ax, ay] of [[WX + 4, SH3_BED - 1], [WX + 11, SH3_BED - 22], [WX + 2, SH3_BED - 41], [WX - 2, SH3_BED - 1]]){   // anemones, on the wall and at its foot
+    for(const [dx, dy, c] of [[0, 0, '#8c2e26'], [1, 0, '#a83a2c'], [2, 0, '#8c2e26'], [0, -1, '#c84c34'], [1, -1, '#d85a3c'], [2, -1, '#c84c34'],
+      [-1, -2, '#f09a72'], [0, -2, '#e8785a'], [1, -3, '#f6b48a'], [2, -2, '#e8785a'], [3, -2, '#f09a72'], [0, -3, '#e8785a'], [2, -3, '#e8785a']]) T.set(ax + dx, ay + dy, c); }
+  for(let x = WX; x < WX + 20; x++){                                              // the wall's foot, flaring out under the sand in a curve
+    const yb = SH3_BED + 1 + Math.round(Math.pow((x - WX) / 20, 1.7) * 48 + (N(x * 0.3, 9) - 0.5) * 4);
+    for(let y = SH3_BED; y < SH3.h; y++){ const i = y * T.w + x;
+      if(y >= yb && !T.sm[i]){ const c = get(WX - 1 - (y * 7 + x) % 6, y); T.set(x, y, shTinted('#' + c.map(v => v.toString(16).padStart(2, '0')).join(''))); T.sm[i] = 1; }
+      else if(y < yb && T.sm[i]){ T.set(x, y, get(x + 22, y)); T.sm[i] = 0; } } }
+  for(let x = WX; x < WX + 20; x++) for(let y = SH3_BED + 1; y < SH3.h; y++)       // and a dark line where they meet
+    if(!T.sm[y * T.w + x] && (T.sm[(y + 1) * T.w + x] || T.sm[y * T.w + x - 1])) mul(x, y, 0.7);
+  const tint = (SH3.waterLook.tint.match(/[\d.]+/g) || []).map(Number);
+  for(let y = W + 1; y < SH3.h; y++){ const dark = Math.min(0.22, Math.max(0, (y - W - 30) / 110 * 0.22));
+    for(let x = WX - 8; x < SH3_R.x; x++){ if(!has(x, y)) continue;
+      if(x < WX){ continue; }                                                      // (in the water: the water tints it)
+      if(isSand(x, y)){ if(dark > 0) mix(x, y, [8, 30, 70], dark); continue; }      // the sea floor's sand, already the water's colour
+      const u = (x - WX) / (SH3_R.x - WX), f = Math.pow(1 - u, 1.6);
+      mix(x, y, tint, tint[3] * f); if(dark > 0) mix(x, y, [8, 30, 70], dark * f); } }
+  // 4 the throat: the rock round its mouth darkened by her water, scoured pale at the lip, and veined with her
+  // colour where it ran down for ages; spray crusted white-teal on the lip
+  const C0 = SH3_CRACK.x, C1 = SH3_CRACK.x + SH3_CRACK.w, FY = SH3_F.y;
+  for(let y = FY - 80; y < SH3_CRACK.pit + 20; y++) for(let x = C0 - 16; x < C1 + 16; x++){ if(!has(x, y)) continue;
+    const dx = x < C0 ? C0 - 1 - x : x >= C1 ? x - C1 : 0, up = Math.max(0, FY - y);
+    if(dx < 14 && up < 70){ const k = (1 - dx / 14) * (1 - up / 70); mul(x, y, 1 - 0.28 * k); }
+    if(dx < 3 && y >= FY && y < FY + 30 && h(x, y) < 0.5) mix(x, y, '#b4aa96', 0.35); }
+  for(let i = 0; i < 9; i++){ const side = i & 1 ? 1 : -1; let x = side < 0 ? C0 - 1 : C1, y = FY + 2 + Math.floor(h(i, 450) * 40);
+    const n = 8 + Math.floor(h(i, 451) * 18);
+    for(let k = 0; k < n; k++){ if(!has(x, y)) break; mix(x, y, k % 5 === 0 ? '#6a9c8c' : '#4a6e66', 0.5);
+      x += side * (h(i, 452 + k) < 0.55 ? 1 : 0); y += h(i, 470 + k) < 0.7 ? 1 : 0; } }
+  for(let x = C0 - 7; x < C1 + 7; x++){ if(h(x, 480) < 0.55) for(let y = FY - 1; y < FY + 3; y++) if(has(x, y) && h(x, y + 481) < 0.45) mix(x, y, '#c8f0e4', 0.7); }
+  for(let y = SH3_H.y + 4; y < FY; y++) for(let x = C1; x < C1 + 5; x++) if(has(x, y) && ((x + Math.floor(y / 5)) % 4 === 0)) mix(x, y, '#4a6e66', 0.3 * (y - SH3_H.y) / (FY - SH3_H.y));   // her colour where the spray ran down the ledge
+  // 5 the plateau's overhang over the ledge: ragged and dark underneath, roots and drips hanging
+  const OB = SH3_T.y + 50;
+  for(let x = SH3_T.x; x < SH3_H.x + SH3_H.w; x++){ if(!solidAt(x, OB - 1) || solidAt(x, OB)) continue;
+    const r = Math.round(N(x * 0.15, 3) * 3 + h(x, 490) * 1.4) + (x - SH3_T.x < 5 ? 5 - (x - SH3_T.x) : 0);
+    for(let k = 0; k < r; k++) clear(x, OB - 1 - k);
+    for(let k = r; k < r + 7; k++) mul(x, OB - 1 - k, 0.62 + 0.38 * (k - r) / 7);
+    if(h(x, 491) < 0.12) mix(x, OB - r - 1, '#4e7a3a', 0.8);
+    if(h(x, 492) < 0.06){ const n = 2 + Math.floor(h(x, 493) * 6); for(let k = 0; k < n; k++) T.set(x + (k > 3 ? 1 : 0), OB - r + k, k === n - 1 ? '#4a3a2a' : '#33281e');
+      if(h(x, 494) < 0.5) T.set(x, OB - r + n + 1, '#bfe8f4'); } }
+  // 6 scree at the feet of the walls
+  for(const [x0, y0, dir] of [[SH3_F.x, SH3_F.y, 1], [SH3_R.x - 1, SH3_S.y, -1], [SH3_ARCH.x - 1, SH3_T.y, -1], [SH3_H.x + SH3_H.w - 1, SH3_H.y, -1]])
+    for(let i = 0; i < 7; i++){ const x = x0 + dir * Math.floor(Math.pow(h(i, x0), 1.6) * 16), w = 1 + Math.floor(h(i, x0 + 1) * (4 - i * 0.3)), hh = Math.max(1, Math.round(w * 0.6));
+      for(let a = 0; a < w; a++) for(let b = 0; b < hh; b++){ if(b === hh - 1 && (a === 0 || a === w - 1) && w > 2) continue;
+        T.set(x + dir * a, y0 - 1 - b, b === hh - 1 ? SH_MAT.rock[5] : a === 0 ? SH_MAT.rock[4] : SH_MAT.rock[3]); } }
+}};
 SH3.hides = [];
 SH3.colliders = [...SH3.solids, ...SH3.plats];
 SH3.spawn = {x: 40, y: Y(260) - STAND_H};

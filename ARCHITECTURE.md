@@ -50,7 +50,7 @@ engine's view, written before the design was settled.
 | `abilities.js` | The ability plug-in system: `defineAbility()`, and the list of hooks an ability can have |
 | `save.js` | `SAVE` (localStorage under the game's id), the furthest level reached, and `PROGRESS`: powers held and per-area state |
 | `player.js` | Collisions (`step`), walking, jumping, falling, wading and surface swimming (`movePlayer`), `drawPlayer` |
-| `input.js` | Keys (`K`) and the touch pads |
+| `input.js` | Keys (`K`) and the touch pads. `lockPage` makes the page a game on phones whatever the game's own page says: no selecting or highlighting, no long-press menu, no pinch or double-tap zoom (viewport, styles, and iOS's gesture events). Keys are let go on blur, when no finger is left on the screen (a lost lift), and when a level begins (`beginLevel`, core.js), so nothing is carried over |
 | `water.js` | Drawing a level's water: the dark below the surface, the surface line, reflections, bubbles. A level's `waterLook.back` and `waterLook.front` (if set) paint its own depths behind everything and the light over it |
 
 ### The game: `game/`

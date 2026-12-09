@@ -318,7 +318,7 @@ const PLAY_SH2 = {
     if(!L.end && !L.noScene && P.grnd && P.x > SH2_E2.at && Math.abs(P.y + P.h - SH2_FAR.y) < 1){ L.end = {t: 0}; P.vx = 0; P.runT = 0; P.dir = 1; }
     updateBird(L);
     if(L.auto && !gameover && P.x >= WW - P.w - 1){    // after it, off stage right
-      gameover = true; win = true; overAt = frame; SND.sfx('win'); }
+      gameover = true; win = true; overAt = frame; K.ArrowRight = false; SND.sfx('win'); }   // (he's done running)
   },
   guideNext(){                                       // stuck at the seesaw: the stone that flips it the way he needs
     if(GUIDE.best < 1600) return undefined;

@@ -262,6 +262,11 @@ function drawWellWater(L){                              // the water over him as
       for(let x = W.x; x < W.x + W.w; x++) if(bay(x, y) < t) ctx.fillRect(x, y, 1, 1); } }
 }
 
+// the depths (game/shallows-art.js): haze, far ridges, kelp, shafts of light, caustics, specks, weed on the floor
+// (kept clear of her bed and the blowhole)
+const SH3_SEALIFE = shDeepWater(SH3, {grad: [[0, '#5ab4e0'], [0.3, '#3f98cc'], [0.7, '#2c78b0'], [1, '#1e5c94']], span: 150,
+  haze: ['#3a8cc0', '#2e76ac', '#56a6d4', '#245f84', '#3b84a6'], kelp: [52, 63, 77, 200, 214, 330, 342, 351, 470, 560, 571], clear: [[SH3_DEN - 4, SH3_DEN + 60], [508, 536]]});
+
 const PLAY_SH3 = {
   start(L){
     bigFishReset(SH3_FISH); carryReset(SH3_CARRY); SH3_SPOUTS.forEach(S => S.k = 0);
@@ -308,6 +313,7 @@ const PLAY_SH3 = {
   drawBackground: (cx, cy) => drawShallowsBackground(cx, cy),
   drawWorld(){
     const L = LEVEL;
+    SH3_SEALIFE();
     drawPipes();
     drawThroat(SH3_SPOUTS[2]);
     drawPebble(L);

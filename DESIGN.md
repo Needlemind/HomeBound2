@@ -644,6 +644,7 @@ bedded like real sea cliff (uneven layers, upright cracks, lit from the upper le
 
 | Date | Change |
 |---|---|
+| 2026-12-09 | Art pass, under the water (level 3 first; shared, for the other Shallows levels): colour by depth in smooth bands (no dither), two far ridges in the haze with kelp, slower than the world; shafts of light slanting from the sun; the surface's underside catching the light; caustics on the sand and stone; drifting specks; weed swaying on the floor, kept off her bed. |
 | 2026-12-09 | Art pass, the big fish: redrawn at true pixel size (a grouper's build, a scowl, an underbite) with a face for each mood; in the hold she is drawn over him. |
 | 2026-12-09 | The old voice's rule (the owner's): it speaks when Barnes learns a skill, not Jelly: crawl, carry, a third at the Reef; then once per area for the other three, and it closes the final level. |
 | 2026-12-09 | Level 3's vista lines (the owner's): "I DON'T LIKE THE LOOK OF THIS!", then the old voice: "CAN YOU CARRY THE BURDEN?" |

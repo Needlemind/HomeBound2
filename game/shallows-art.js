@@ -303,3 +303,81 @@ function drawShallowsBackground(cx, cy, onItem){                   // onItem(lay
     }
   }
 }
+
+// ── under the water: depth and life (the art pass). A level opts in with shDeepWater(L, opts), which hangs the
+// back and front layers on L.waterLook (engine/water.js calls them) and returns a world-space drawer for the sea
+// floor's weed, for the level's drawWorld (behind him). Smooth colour by depth, no dither, like the sky:
+//   back   a copper gradient, lighter under the surface and darker with depth; a far ridge and a nearer one in
+//          the haze, slower than the world; kelp swaying on the nearer one
+//   front  the surface's underside catching the light; slanting shafts of light that drift; caustics on the
+//          sand and stone tops; specks drifting; the water darkening a little with depth (him too)
+// opts {grad: [[depth 0..1, '#hex'], ...], span (the depth the gradient covers), haze: [far, near], kelp, grass}
+function shDeepWater(L, o){
+  const span = o.span || 140, cols = [];
+  for(let d = 0; d <= span; d++) cols.push('#' + shGrad(o.grad, d / span).map(v => v.toString(16).padStart(2, '0')).join(''));
+  const ridge = (seed, w, h, lo, hi, col, lit) => {                 // a tiling strip of rock, its top lit
+    const X = new Pix(w, h), N = noise2(seed, w);
+    const top = x => Math.round(h - lo - (hi - lo) * (0.65 * N(x * 0.012 * 1, 1) + 0.35 * N(x * 0.05, 4)));
+    for(let x = 0; x < w; x++){ const t = top(x); for(let y = Math.max(0, t); y < h; y++) X.set(x, y, y === t ? lit : col); }
+    return X.done(); };
+  const far = ridge(41, 512, 70, 18, 62, o.haze[0], o.haze[2] || o.haze[0]), near = ridge(57, 640, 50, 8, 40, o.haze[1], o.haze[0]);
+  const kelp = (o.kelp || []).map((x, i) => ({x, h: 26 + (i * 17) % 38, ph: i * 1.7}));
+  const W = L.waterLook, bed = L.bed || L.water + 100;
+  W.back = (cx, cy, x0, x1, wy) => {
+    for(let y = Math.max(0, wy + 1); y < VH; y++){ ctx.fillStyle = cols[Math.min(span, y - wy)]; ctx.fillRect(x0, y, x1 - x0, 1); }
+    ctx.save(); ctx.beginPath(); ctx.rect(x0, wy + 1, x1 - x0, VH); ctx.clip();
+    const fy = Math.round(wy + (bed - L.water) * 0.72), ny = Math.round(wy + (bed - L.water) * 0.9);
+    const fx = ((-cx * 0.35) % 512 + 512) % 512 - 512;
+    for(let r = 0; fx + r * 512 < VW; r++) ctx.drawImage(far, Math.round(fx + r * 512), fy - 70);
+    const nx = ((-cx * 0.6) % 640 + 640) % 640 - 640;
+    ctx.fillStyle = o.haze[0]; ctx.fillRect(x0, fy, x1 - x0, VH);   // the ridges go on down
+    for(let r = 0; nx + r * 640 < VW; r++) ctx.drawImage(near, Math.round(nx + r * 640), ny - 50);
+    ctx.fillStyle = o.haze[1]; ctx.fillRect(x0, ny, x1 - x0, VH);
+    const kc = o.haze[3] || o.haze[1], kl = o.haze[4] || kc;
+    for(const K of kelp){                                            // kelp on the nearer ridge, swaying: a stalk, blades off it
+      const sx = ((K.x - cx * 0.6) % 640 + 640) % 640 - 20; if(sx < -12 || sx > VW + 12) continue;
+      for(let j = 0; j < K.h; j++){ const u = j / K.h, sway = Math.sin(j * 0.08 + frame * 0.018 + K.ph) * u * 6, x = Math.round(sx + sway), y = ny - 4 - j;
+        ctx.fillStyle = kc; ctx.fillRect(x, y, 2, 1);
+        if(j % 4 === 1 && j > 3){ const side = (j >> 2) & 1 ? 1 : -1, len = Math.round(4 - u * 2);   // blades, drooping with the current
+          for(let q = 1; q <= len; q++){ ctx.fillStyle = q === len ? kl : kc; ctx.fillRect(x + (side > 0 ? 1 + q : -q), y + (q > 2 ? 1 : 0), 1, 2); } } }
+      ctx.fillStyle = kl; ctx.fillRect(Math.round(sx + Math.sin(K.h * 0.08 + frame * 0.018 + K.ph) * 6), ny - 4 - K.h, 2, 2); }
+    ctx.restore(); };
+  const specks = Array.from({length: 26}, (_, i) => ({x: hash2(i, 3) * 400, y: hash2(i, 7) * 200, k: 0.7 + hash2(i, 9) * 0.5, s: 0.05 + hash2(i, 11) * 0.08}));
+  const tops = L.solids.filter(s => s.y > L.water && s.y < bed + 2 && (!L.waterX || (s.x + s.w > L.waterX[0] && s.x < L.waterX[1])));
+  W.front = (cx, cy, x0, x1, wy) => {
+    for(let y = wy + 2; y < VH; y += 2){ const d = y - wy, a = Math.min(0.22, Math.max(0, (d - 30) / 110 * 0.22));   // darker with depth
+      if(a > 0){ ctx.fillStyle = `rgba(8,30,70,${(Math.round(a * 25) / 25).toFixed(2)})`; ctx.fillRect(x0, y, x1 - x0, 2); } }
+    for(let x = x0; x < x1; x++){ const s = Math.sin((x + cx) * 0.21 + frame * 0.06) + Math.sin((x + cx) * 0.09 - frame * 0.04);   // the surface from below
+      if(s > 0.6){ ctx.fillStyle = s > 1.4 ? 'rgba(240,255,255,0.55)' : 'rgba(200,245,255,0.28)'; ctx.fillRect(x, wy + 1 + (s > 1.4 ? 1 : 0), 1, 1); }
+      if(s > 1.1){ ctx.fillStyle = 'rgba(200,245,255,0.14)'; ctx.fillRect(x, wy + 3, 1, 1); } }
+    for(let i = 0; i < 5; i++){                                     // shafts of light, slanting down from the sun
+      const base = ((i * 113 + 40 - cx * 0.85 + Math.sin(frame * 0.004 + i * 2) * 14) % 420 + 420) % 420 - 50, w = 5 + (i * 7) % 9;
+      const flick = 0.75 + 0.25 * Math.sin(frame * 0.013 + i * 1.9);
+      for(let d = 1; d < 120; d += 2){ const a = 0.11 * flick * (1 - d / 120); if(a < 0.015) break;
+        const x = Math.round(base - d * 0.38); if(x + w < x0 || x > x1) continue;
+        ctx.fillStyle = `rgba(210,250,255,${(Math.round(a * 40) / 40).toFixed(3)})`; ctx.fillRect(Math.max(x0, x), wy + d, Math.min(x1, x + w) - Math.max(x0, x), 2); } }
+    for(const s of tops){ const y = s.y - cy; if(y < wy || y > VH) continue;   // caustics on the tops under the water
+      const a = Math.max(0.3, 0.85 - (s.y - L.water) / 300);
+      for(let x = Math.max(s.x, L.waterX ? L.waterX[0] : 0); x < s.x + s.w; x++){ const sx = x - cx; if(sx < 0 || sx >= VW) continue;
+        const c = Math.sin(x * 0.31 + frame * 0.05) + Math.sin(x * 0.13 - frame * 0.035 + s.y) + Math.sin(x * 0.07 + frame * 0.02);
+        if(c > 1.2){ ctx.fillStyle = `rgba(250,255,225,${(c > 1.9 ? a : a * 0.45).toFixed(2)})`; ctx.fillRect(sx, y, 1, c > 1.9 ? 3 : 2); }
+        const c2 = Math.sin(x * 0.23 - frame * 0.04 + 2) + Math.sin(x * 0.11 + frame * 0.03 + s.y);   // a pool of light a little way into the sand
+        if(c2 > 1.6){ ctx.fillStyle = `rgba(220,255,255,${(a * 0.35).toFixed(2)})`; ctx.fillRect(sx, y + 4, 1, 2); } } }
+    for(const p of specks){                                          // specks in the water, drifting
+      const sx = ((p.x - cx * p.k + Math.sin(frame * 0.01 + p.y) * 6) % 400 + 400) % 400 - 40, sy = wy + 4 + ((p.y + frame * p.s) % 160);
+      if(sx < x0 || sx >= x1 || sy >= VH) continue;
+      ctx.fillStyle = p.k > 1 ? 'rgba(230,250,255,0.6)' : 'rgba(200,235,250,0.35)'; ctx.fillRect(Math.round(sx), Math.round(sy), 1, 1); } };
+  // weed on the sea floor and the steps, swaying (world space: drawn behind him)
+  const tufts = [];
+  for(const s of tops) for(let x = s.x + 3; x < s.x + s.w - 3; x += 5 + Math.floor(hash2(x, s.y) * 9)){
+    if(L.waterX && x < L.waterX[0] + 2) continue; if((o.clear || []).some(([a, b]) => x > a && x < b)) continue;
+    tufts.push({x, y: s.y, h: 3 + Math.floor(hash2(x, 5) * 6), n: 2 + Math.floor(hash2(x, 6) * 3), ph: hash2(x, 8) * 6}); }
+  const g = o.grass || ['#2a7c5a', '#46a46c', '#86d088'];
+  return () => { for(const T of tufts){
+    for(let b = 0; b < T.n; b++){ const lean = (b - (T.n - 1) / 2) * 0.35, hh = T.h - (b & 1) * 2;
+      let px = null;
+      for(let j = 0; j < hh; j++){ const sw = Math.sin(frame * 0.03 + T.ph + j * 0.25) * (j / hh) * 1.5, x = Math.round(T.x + b * 2 - T.n + lean * j + sw);
+        ctx.fillStyle = j > hh - 3 ? g[2] : j > hh / 3 ? g[1] : g[0]; ctx.fillRect(x, T.y - 1 - j, 1, 1);
+        if(px !== null && Math.abs(x - px) > 0) ctx.fillRect(Math.min(x, px), T.y - 1 - j, Math.abs(x - px) + 1, 1);   // no gaps in the blade
+        px = x; } } } };
+}

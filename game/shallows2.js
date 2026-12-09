@@ -219,13 +219,16 @@ function sh2Reach(t){                                // her tentacle: out toward
   if(t < SH2_E2.grab) return 0.82 * ease(t / SH2_E2.reach[1]);
   return Math.max(0, 0.82 - (t - SH2_E2.grab) / 10);
 }
-const SH2_CONCH_ROWS = ['...c...', '..chc..', '.chccc.', 'cccchcc', '.ccccch', '..chccc', '....cc.'];
+// the conch: 11 x 9, spire up and left, the lip flared right round a pink mouth (c body, h highlight, d shade, p mouth)
+const SH2_CONCH_ROWS = ['.....c.....', '....chc....', '...cchcd...', '..ccchccd..', '.cccchcccd.',
+                        'cccchhccppd', '.dccccccppd', '..ddcccpdd.', '....dddd...'];
+const SH2_CONCH_PAL = {c: '#ffd84a', h: '#fff6c0', d: '#c8962a', p: '#ffb4a0'};
 function drawConch(x, y){                            // x, y: its foot, the middle
-  visGlow(x, y - 4, 12 + Math.sin(frame * 0.08) * 2, 0.22, '#ffd84a');
-  SH2_CONCH_ROWS.forEach((r, j) => { for(let i = 0; i < 7; i++) if(r[i] !== '.'){
-    ctx.fillStyle = r[i] === 'h' ? '#fff6c0' : '#ffd84a'; ctx.fillRect(Math.round(x - 3 + i), Math.round(y - 7 + j), 1, 1); } });
-  if((frame % 90) < 8){ const k = (frame % 90) < 4 ? 2 : 1; ctx.fillStyle = '#ffffff';     // a glint
-    ctx.fillRect(Math.round(x + 1), Math.round(y - 6 - k), 1, k * 2 + 1); ctx.fillRect(Math.round(x + 1 - k), Math.round(y - 6), k * 2 + 1, 1); }
+  visGlow(x, y - 5, 15 + Math.sin(frame * 0.08) * 2, 0.22, '#ffd84a');
+  SH2_CONCH_ROWS.forEach((r, j) => { for(let i = 0; i < 11; i++) if(r[i] !== '.'){
+    ctx.fillStyle = SH2_CONCH_PAL[r[i]]; ctx.fillRect(Math.round(x - 5 + i), Math.round(y - 9 + j), 1, 1); } });
+  if((frame % 90) < 8){ const k = (frame % 90) < 4 ? 2 : 1; ctx.fillStyle = '#ffffff';     // a glint, on the spire
+    ctx.fillRect(Math.round(x - 1), Math.round(y - 7 - k), 1, k * 2 + 1); ctx.fillRect(Math.round(x - 1 - k), Math.round(y - 7), k * 2 + 1, 1); }
 }
 function drawConchScene(L){
   const E = L.end, t = E ? E.t : 0;
@@ -233,9 +236,9 @@ function drawConchScene(L){
   const b = birdNow(L); if(!b || b.x > WW + 20) return;
   if(b.sit){                                         // waiting, facing back at him, the conch at its feet
     visGlow(b.x, b.y - 8, 9, 0.12, JELLY_COL[1]);
-    drawBirdRows(BIRD_SIT, b.x - 6, b.y - 15, P.x + 5 > b.x); drawConch(b.x + (P.x + 5 > b.x ? 7 : -7), b.y + (L.bird && L.bird.hop > 4 ? 2 : 0));   // (on the ground, as it hops)
+    drawBirdRows(BIRD_SIT, b.x - 6, b.y - 15, P.x + 5 > b.x); drawConch(b.x + (P.x + 5 > b.x ? 9 : -9), b.y + (L.bird && L.bird.hop > 4 ? 2 : 0));   // (on the ground, as it hops)
     return; }
-  if(t >= SH2_E2.grab) drawConch(b.x, b.y + 9);                         // in its feet
+  if(t >= SH2_E2.grab) drawConch(b.x, b.y + 11);                        // in its feet
   visGlow(b.x, b.y - 2, 9, 0.12, JELLY_COL[1]);
   const left = L.bird && L.bird.fly && L.bird.fly.to && L.bird.fly.to.x < L.bird.fly.from.x;
   drawBirdRows(birdFlap(frame), b.x - 7, b.y - 6, left);
@@ -337,7 +340,7 @@ const PLAY_SH2 = {
     drawReach(SH2_PZ);
     const D = L.door; if(D.reach > 0 && D.t < SH2_D.open + 20){
       const [k, arc] = D.reach < 1 ? [D.reach, 10] : sh2Tent(D.t); drawTentacle(SH2_DOOR.x + 6, SH2_DOOR.y + 26, k, arc); }
-    if(L.end){ const k = sh2Reach(L.end.t); if(k > 0) drawTentacle(SH2_CONCH.x, SH2_CONCH.y - 4, k, 8); }
+    if(L.end){ const k = sh2Reach(L.end.t); if(k > 0) drawTentacle(SH2_CONCH.x, SH2_CONCH.y - 5, k, 8); }
   },
 };
 SH2.play = PLAY_SH2;

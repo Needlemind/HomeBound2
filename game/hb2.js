@@ -54,6 +54,7 @@ Object.assign(GAME, {
     px(`PEARLS ${got}/${orbs.length}`, 6, 6, '#8affff');
     px(`SCORE ${score}`, 6, 14, '#c8d0ff');
   },
+  drawBanners(){ const B = levelPlay(); if(!gameover && !(B.hidePauseBtn && B.hidePauseBtn()) && !(B.hold && B.hold())) drawEggTally(); },   // Jelly's eggs, ten dark ones lit as he finds them (game/kit.js)
   guide: () => guideTarget(),
   onReset(){ guideReset(); if(LEVEL.eggs) eggsReset(LEVEL.eggs); },
   drawEnd(t){

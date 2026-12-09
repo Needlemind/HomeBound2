@@ -152,20 +152,25 @@ ingredients together heal Jelly; he needs every one to finish the game.
 
 ### Jelly's eggs (the collectible)
 **Decided** (the owner's). The game's only collectible: Jelly's eggs, scattered across her home world.
-- **A handful per area** (each set of thematically linked levels), never hundreds. Off the main path: a
-  detour, a drop, a dark corner. Never needed to finish the story.
+- **Ten in the whole game**, a handful per area (each set of thematically linked levels): three in the
+  Shallows, the other seven across the Reef, the Deep Run, the Wreck and the Lost City. **None in the final
+  level.** Off the main path: a detour, a look back, a dark corner. Never needed to finish the story.
+- **The tally:** ten small dark teal eggs at the top of the screen, left of the pause button. Each one he
+  gathers lights one of them a little (a soft glow as it lights, then a quiet teal): the player knows how many
+  there are, never what they are for. Hidden in scenes and on end screens.
+- **Jelly's shiver:** as each egg reaches his pack she gives a little shiver and a flash of bright colour,
+  then settles. Never explained.
 - **Never explained until the end.** Nothing in the story mentions them. He picks them up (a soft note, the egg
-  floating into his pack) and they ride in his backpack, unseen and unreferenced, until the main story is
-  over. Players collect them on trust, as the first game taught them to. After the ending they are
+  floating into his pack) and they ride in his backpack, unseen, until the main story is over. Players collect them on trust, as the first game taught them to. After the ending they are
   reframed: she asked him to gather them (lore, section 3).
 - **After the story** they hatch in the landing's bonus area (section 10), as many as he gathered. The
   hatchlings grow up there; Jelly stays their mother. It is for players invested in the story, not part of
   the main plot.
 - **Look:** a small translucent egg, her colour curled inside it, pulsing like her bell, glowing faintly so
   a sharp eye spots it. Kept in the save as soon as it is picked up.
-- **The Shallows so far:** one in the landing (by the bonus door: the nursery it will hatch in), two in level
-  2 (the sea floor under the second climb; the top of the overhang), one in level 3 (the far end of the
-  ledge, in the dark under the overhang). Level 4 adds one: five for the area.
+- **The Shallows' three:** one in the landing (by the bonus door: the nursery it will hatch in), one in level
+  2 (the top of the overhang, seen only by looking back), one in level 3 (the far end of the ledge, in the dark
+  under the overhang). None in level 4.
 
 ### Tiers: what's open when
 
@@ -677,6 +682,7 @@ bedded like real sea cliff (uneven layers, upright cracks, lit from the upper le
 
 | Date | Change |
 |---|---|
+| 2026-12-09 | Jelly's eggs (the owner's): ten in the game, three in the Shallows (level 2's under the second climb taken out; none in level 4), none in the final level. A tally of ten dark teal eggs left of the pause button, each lit softly as he finds one; Jelly shivers and flashes bright as each goes into his pack. |
 | 2026-12-09 | Jelly's eggs (the owner's): the game's collectible, a handful per area, never explained until the ending; they ride unseen in his pack and hatch in the landing's bonus area (the nursery), as many as he gathered, with Jelly their mother. Lore: this is her home world (she is home-bound; for Barnes a stepping stone home), and she asked him for them, telepathically, never shown. Four placed in the Shallows' first three levels; the landing's bonus door carries a carved clutch of eggs. |
 | 2026-12-09 | Art pass, level 3's rock (the shore, the shelf, the throat's rock): rock that touches painted as one mass, no seams; a sea cliff's zones (turf, thrift and trefoil; orange lichen; rain stains; a black band over the water; mussels, barnacles and wrack at the waterline); the deep's far wall going blue under the water, its edge broken up, weed and anemones, its foot curving under the sand (the hard edge gone); the throat darkened and veined by her old water; the overhang ragged, with roots and drips; scree at the walls' feet. The depth stays level 3's own: each level goes deeper. |
 | 2026-12-09 | Music and the end of level 3 (the owner's): level 2's own song, the Landing's theme with more mystery; level 3's, the same again, darker; down the well the screen fades to black, her glow last, and the music falls away to a heartbeat. No win fanfare. |

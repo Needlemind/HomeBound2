@@ -172,15 +172,20 @@ function drawSeal(Z){                                // carved stone, sliding in
 // the story, however many he has hatch in the landing's bonus area. Each sits on the ground: a translucent egg,
 // her colour curled inside it, pulsing like her bell.
 //   L.eggs = newEggs('sh1', [{x, y}…])   x its middle, y the ground it sits on. game/hb2.js picks them up and
-//   draws them for every level (GAME.goal, GAME.drawPickups, GAME.onReset); eggsTaken() counts them all
-const EGG_W = 7, EGG_H = 9;
+//   draws them for every level (GAME.goal, GAME.drawPickups, GAME.onReset); eggsTaken() counts them all.
+// As each reaches his pack, Jelly shivers and flashes bright (JELLY.thrill, game/jelly.js), and one of the ten
+// dark eggs by the pause button lights a little (drawEggTally): how many there are, never what they're for.
+// Ten in the whole game: three in the Shallows, none in the final level
+const EGG_W = 7, EGG_H = 9, EGGS_IN_GAME = 10;
+let eggLitAt = -999;                                 // when the last one lit in the tally (frame)
 function newEggs(id, list){ return {id, list: list.map((e, i) => ({...e, key: id + ':' + i, got: false}))}; }
 function eggsKept(){ const X = loadProgress().extra; return X.eggs || (X.eggs = []); }
 function eggsTaken(){ return eggsKept().length; }
-function eggsReset(E){ const K = eggsKept(); for(const e of E.list){ e.got = K.includes(e.key); e.fly = 0; } }
+function eggsReset(E){ const K = eggsKept(); eggLitAt = -999; JELLY.thrill = 0; for(const e of E.list){ e.got = K.includes(e.key); e.fly = 0; } }
 function updateEggs(E){
+  if(JELLY.thrill > 0) JELLY.thrill--;
   for(const e of E.list){
-    if(e.fly > 0 && ++e.fly > 16) e.fly = 0;
+    if(e.fly > 0 && ++e.fly > 16){ e.fly = 0; JELLY.thrill = 30; eggLitAt = frame; }   // in his pack: she shivers; the tally lights
     if(e.got) continue;
     if(ov(P.x, P.y, P.w, P.h, e.x - 5, e.y - EGG_H - 2, 10, EGG_H + 2)){
       e.got = true; e.fly = 1; const K = eggsKept(); if(!K.includes(e.key)){ K.push(e.key); saveProgress(); }
@@ -200,6 +205,19 @@ function drawEgg(x, y, k = 1){                       // x its middle, y its foot
   ctx.fillStyle = JELLY_COL[2]; ctx.fillRect(X + 2, Y + 6, 1, 1); ctx.fillRect(X + 4, Y + 6, 1, 1);
   ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.fillRect(X + 2, Y + 1, 1, 2);                     // the shine
   visGlow(x, Y + 5, 9, 0.12 + 0.12 * pulse, JELLY_COL[1]);
+}
+// the tally, in screen space, left of the pause button: ten small dark eggs, one lit (softly) for each he has.
+// The newest brightens a little as it lights, then settles
+function drawEggTally(){
+  const n = Math.min(EGGS_IN_GAME, eggsTaken()), x0 = PAUSE_BTN.x - 1 - EGGS_IN_GAME * 5, y = 2;
+  for(let i = 0; i < EGGS_IN_GAME; i++){
+    const x = x0 + i * 5, lit = i < n, fresh = lit && i === n - 1 ? Math.max(0, 1 - (frame - eggLitAt) / 90) : 0;
+    const k = i === n - 1 && frame - eggLitAt < 20 ? (frame - eggLitAt) / 20 : 1;   // fading up as it lights
+    ctx.fillStyle = lit && k >= 1 ? (fresh > 0.3 ? '#7ae8d4' : '#3a9c8e') : lit ? `rgba(58,156,142,${(0.4 + 0.6 * k).toFixed(2)})` : 'rgba(16,58,58,0.75)';
+    ctx.fillRect(x + 1, y, 2, 1); ctx.fillRect(x, y + 1, 4, 3); ctx.fillRect(x + 1, y + 4, 2, 1);   // an egg, 4 by 5
+    if(lit){ ctx.fillStyle = fresh > 0.3 ? '#e8fffa' : '#6ad0c0'; ctx.fillRect(x + 1, y + 1, 1, 1); }   // a glint
+    if(fresh > 0) visGlow(x + 2, y + 2.5, 5, 0.3 * fresh, JELLY_COL[1]);
+  }
 }
 function drawEggs(E){
   for(const e of E.list){

@@ -23,9 +23,20 @@ const GAME = 'file://' + path.resolve(__dirname, '..', 'index.html') + '?nolog';
     beginLevel(1); go(3); const kept = LEVEL.eggs.list.every(e => e.got);
     return { out, saved, kept, total: eggsTaken() }; });
   check('eggs: in each Shallows level he walks into each egg and it goes into his pack, one more each time',
-    r.out.length === 4 && r.out.every(o => o.got && o.plus1), r.out);
-  check('eggs: kept in the save at once, and a level begun again remembers them (four in the Shallows so far)',
-    r.saved.length === 4 && r.kept && r.total === 4, r);
+    r.out.length === 3 && r.out.every(o => o.got && o.plus1), r.out);
+  check('eggs: kept in the save at once, and a level begun again remembers them (three in the Shallows)',
+    r.saved.length === 3 && r.kept && r.total === 3, r);
+  r = await p.evaluate(() => { clearProgress(); beginLevel(1); update(); LEVEL.reach.prepare(LEVEL);
+    const go = (n, keys) => { for (let i = 0; i < n; i++) { for (const k in K) K[k] = false; (keys || []).forEach(k => K[k] = true); update(); } };
+    const e = LEVEL.eggs.list[0]; P.x = e.x + 20; P.y = e.y - P.h; P.vx = 0; P.vy = 0; P.grnd = true; go(2);
+    for (let t = 0; t < 120 && !e.got; t++) go(1, ['ArrowLeft']);
+    go(16); const thrill = JELLY.thrill, bright = GAME.heroSprites() === HERO_JELLY_BRIGHT[0] || GAME.heroSprites() === HERO_JELLY_BRIGHT[1];
+    go(40); const after = JELLY.thrill, calm = HERO_JELLY.includes(GAME.heroSprites());
+    let drawn = 0; const orig = window.drawEggTally; window.drawEggTally = () => { drawn++; orig(); };
+    draw(); const inPlay = drawn; LEVEL.noScene = false; gameover = true; draw(); const atEnd = drawn - inPlay; gameover = false; window.drawEggTally = orig;
+    return { thrill, bright, after, calm, inPlay, atEnd, total: EGGS_IN_GAME }; });
+  check('eggs: as one reaches his pack Jelly shivers, bright, then settles; the tally of ten shows in play, not on the end screen',
+    r.thrill > 0 && r.bright && r.after === 0 && r.calm && r.inPlay === 1 && r.atEnd === 0 && r.total === 10, r);
   r = await p.evaluate(() => { clearProgress(); beginLevel(0); update(); return { total: eggsTaken(), there: LEVEL.eggs.list.every(e => !e.got) }; });
   check('eggs: a cleared save starts with none, and they are all back in place', r.total === 0 && r.there, r);
   r = await p.evaluate(() => { beginLevel(0); update(); const D = SH1_BONUS; D.t = 1; let lit = -1;

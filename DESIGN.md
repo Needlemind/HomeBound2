@@ -347,16 +347,22 @@ from outside its row, closed until after the ending (section 10).
      beats, each adding one idea to the last, then the well. Built on one limit: **carrying a stone, Jelly can't
      open the chute.** The water carries the stone, she carries him, and she can't carry both (the third
      question: at the end he carries her, and there is no chute at all). Deeper water: over his head.
-     *1 THE LIFT:* the bird flies over with the conch, going on ahead. The deep, and the big fish in it: wade in
-     and she holds him on the bottom and shoves him back towards the shore. On the shore a stone, and a socket at
-     the water's edge; set the stone in it and light runs out along the sea bed to a blowhole in the deep, which
-     blows. The fish hates it and sulks on the bottom, eyes shut. He walks the sea floor to the spout and it
-     carries him up to a shelf. *He learns:* stones in sockets make spouts; the fish hates spouts.
-     *2 UP WITH IT:* the shelf has a socket and a spout up to a ridge, and no stone. His stone has to stay below:
-     it keeps the first spout blowing, and the fish sulking. A second stone lies on the sea floor in the fish's
-     water, safe to fetch only while the first spout blows (the stone he left behind protects him). He rides the
-     first spout up *holding* it. Take the first stone out instead and the fish wakes: she knocks the stone from
-     his hands (it washes home) and shoves him away. *He learns:* a spout lifts him while he carries a stone.
+     *THE VISTA* (on the shore, before the socket): the view drifts out over the deep to the big fish, asleep in her
+     bed on the sea floor, lying on a stone, beside the blowhole. "SOMETHING BIG LIVES DOWN THERE" / "ASLEEP ON A
+     STONE". So she is seen before anything can send her to sleep, and the stone under her is shown.
+     *1 THE LIFT:* the bird flies over with the conch, going on ahead. On the shore a stone, and a socket at the
+     water's edge; set the stone in it and light runs out along the sea bed to the blowhole beside her bed, which
+     blows. She hates it: she stays down, sulking. He walks the sea floor past her to the spout and it carries him
+     up to a shelf. (Wade in before setting it and she wakes, comes for him, holds him on the bottom and shoves
+     him back.) *He learns:* stones in sockets make spouts; she hates spouts.
+     *2 UP WITH IT:* the shelf has a socket and a spout up to a ridge, and no stone. The only other stone is the one
+     in her bed, under her. Try to lift it and she opens one eye, grumbles, and stays put. The way uses only what
+     she does: she comes for him, strikes once, and sleeps where she struck. Take the first stone out (the spout
+     dies), wade in and let her catch him near the shore; while she dozes there, put the stone back (now she
+     sulks *there*, away from her bed); fetch the second stone from the empty bed and ride the spout up holding
+     it. (Carry the first stone into the deep instead and she knocks it from his hands: it washes home.) *He
+     learns:* a spout lifts him while he carries a stone; and her rule, strike once and sleep, used as a tool:
+     the planting for level 4.
      *3 THE THROAT* (the tough one): a floor with two stones. A socket beside the throat, a crack in the rock too
      narrow for him, whose thin jet lifts a stone (never him) up to a ledge. On the ledge a second socket, which
      works the big spout from the floor up to the plateau. The two sockets share one pipe: both filled, both
@@ -377,10 +383,10 @@ from outside its row, closed until after the ending (section 10).
      down, arms drifting up, the water dithering to black beneath him. Still holding a stone when the bird's
      scene starts, he sets it down to watch: he goes into the well empty-handed. The level ends down there. The Shallows go deeper.
      *The big fish* is "she", and comes back in level 4, so she has to be memorable: lumpy, grumpy, bright blue,
-     twice his height, with a real performance (the hold, the shove, the sulk). **Grumpy, not relentless** (from play: she was
-     too hard to get past): once she has shoved him she has had her say, swims home to her end of the water and dozes
-     on the bottom, eyes shut, bubbles rising, for about nine seconds, ignoring him; she stirs for the last second,
-     a warning. No stun: stunning is the sting, the Reef's power (Pillar 4). The Reef can pay this off: now he could
+     twice his height, with a real performance (the hold, the shove, the sulk, the grumble). **Grumpy, not
+     relentless** (from play: she was too hard to get past): once she has shoved him she has had her say, and dozes
+     on the bottom where she struck, eyes shut, bubbles rising, for about nine seconds, ignoring him; she stirs for
+     the last second, a warning. Then she goes home to her bed. No stun: stunning is the sting, the Reef's power (Pillar 4). The Reef can pay this off: now he could
      sting her, and chooses not to.
      *Watchers:* one per beat, each facing the next thing to change, turning away from a mistake.
      **Decided:** no restart point between the beats (the level is short).
@@ -627,6 +633,7 @@ bedded like real sea cliff (uneven layers, upright cracks, lit from the upper le
 
 | Date | Change |
 |---|---|
+| 2026-12-09 | Level 3: a vista on the shore shows the big fish asleep in her bed on a stone, before anything can put her to sleep. Beat 2 rebuilt: the second stone is in her bed, under her (she grumbles and won't move); let her catch him near the shore, where she sleeps, put the first stone back, and take the stone from the empty bed. She now dozes where she struck, then goes home. |
 | 2026-12-09 | Level 3's well: no flicker after all (kept for level 4). The well is too narrow for her bell, so she stays on his back; he drops into the water and sinks with her glowing teal. Section 7's exception removed: her powers again never fail before the final level. |
 | 2026-12-09 | Level 3's well, from play: he sets down a stone he's still carrying when the bird's scene starts (one could ride the big spout up and freeze in his hands in the well); the well's water dithers to black; sinking, he floats down with his arms drifting up, and turns to look at her when her colour comes back. |
 | 2026-12-09 | Level 3: an alien door before the well (the landing's door, moved into the kit as `newAlienDoor`). The well has water and two more birds round it; he steps in, she opens, greys and falters, and he drops into the water and sinks with her teal on his back. Section 7 gains its one exception: that falter, a scene at the level's end, out of the player's hands. |

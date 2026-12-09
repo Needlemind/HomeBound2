@@ -15,7 +15,8 @@
 // Heights: everything sits 60px lower than the first blockout (the plateau needs sky above it); Y() adds it.
 
 const Y = v => v + 60;
-const SH3 = newLevel(1600, Y(400), {x: 1560, y: Y(100)});
+const SH3_BOTTOM = Y(440);                           // rock all the way down to here (the camera can see her bed past the vista's bars)
+const SH3 = newLevel(1600, SH3_BOTTOM, {x: 1560, y: Y(100)});
 LEVEL = SH3;
 SH3.noExit = true;                                   // it ends when he jumps into the well
 const SH3_WATER = Y(300), SH3_BED = Y(390);          // over his head: the sea floor 90px down
@@ -26,34 +27,34 @@ SH3.dust = '#e0c070';
 
 // 1 THE LIFT. The shore; steps down into the deep (and back up: the way home from the sea floor); the deep; the
 // first spout against the shelf's wall
-kitSolid(0, Y(260), 200, Y(140), 'rock');           // the shore
-kitSolid(200, Y(280), 30, Y(120), 'stone');         // steps: 20, 36, 36 and 38 down (each climbable from below,
-kitSolid(230, Y(316), 30, Y(84), 'stone');          // on the sea floor he jumps 42)
-kitSolid(260, Y(352), 30, Y(48), 'stone');
-kitSolid(290, SH3_BED, 254, 10, 'sand');            // the sea floor
+kitSolid(0, Y(260), 200, SH3_BOTTOM - Y(260), 'rock');           // the shore
+kitSolid(200, Y(280), 30, SH3_BOTTOM - Y(280), 'stone');         // steps: 20, 36, 36 and 38 down (each climbable from below,
+kitSolid(230, Y(316), 30, SH3_BOTTOM - Y(316), 'stone');          // on the sea floor he jumps 42)
+kitSolid(260, Y(352), 30, SH3_BOTTOM - Y(352), 'stone');
+kitSolid(290, SH3_BED, 254, SH3_BOTTOM - SH3_BED, 'sand');            // the sea floor
 // 2 UP WITH IT. The shelf (only the first spout reaches it); the ridge (only the second)
 const SH3_S = {x: 544, y: Y(180), w: 136};
-kitSolid(SH3_S.x, SH3_S.y, SH3_S.w, Y(400) - SH3_S.y, 'rock');
+kitSolid(SH3_S.x, SH3_S.y, SH3_S.w, SH3_BOTTOM - SH3_S.y, 'rock');
 const SH3_R = {x: 680, y: Y(70), w: 140};
-kitSolid(SH3_R.x, SH3_R.y, SH3_R.w, Y(400) - SH3_R.y, 'rock');
+kitSolid(SH3_R.x, SH3_R.y, SH3_R.w, SH3_BOTTOM - SH3_R.y, 'rock');
 // 3 THE THROAT. The floor; slabs up to the stack (60 up first: he can't climb it carrying, he jumps ~46 then);
 // the throat, a crack 9px wide (a stone is 8, he is 10) down to a pit; the ledge; the plateau, a shelf over the
 // ledge, and the rock beyond with the well in it
 const SH3_F = {x: 820, y: Y(280), w: 410};
-kitSolid(SH3_F.x, SH3_F.y, SH3_F.w, Y(400) - SH3_F.y, 'rock');
+kitSolid(SH3_F.x, SH3_F.y, SH3_F.w, SH3_BOTTOM - SH3_F.y, 'rock');
 plat(1000, Y(220), 40);                             // floating slabs (one-way, as in the landing), so the floor runs on
 plat(1040, Y(165), 35);                             // under them: the first 60 up (carrying, he jumps ~46), then 55
 const SH3_ST = {x: 1075, y: Y(125), w: 45};
 plat(SH3_ST.x, SH3_ST.y, SH3_ST.w);                 // the stack (40 up): the glide to the ledge starts here
 const SH3_CRACK = {x: 1230, w: 9, pit: Y(330)};
-kitSolid(SH3_CRACK.x, SH3_CRACK.pit, SH3_CRACK.w, Y(400) - SH3_CRACK.pit, 'rock');   // the throat's floor
+kitSolid(SH3_CRACK.x, SH3_CRACK.pit, SH3_CRACK.w, SH3_BOTTOM - SH3_CRACK.pit, 'rock');   // the throat's floor
 const SH3_H = {x: 1239, y: Y(200), w: 101};
-kitSolid(SH3_H.x, SH3_H.y, SH3_H.w, Y(400) - SH3_H.y, 'rock');   // the ledge (80 over the floor: no jump reaches it)
+kitSolid(SH3_H.x, SH3_H.y, SH3_H.w, SH3_BOTTOM - SH3_H.y, 'rock');   // the ledge (80 over the floor: no jump reaches it)
 const SH3_T = {x: 1180, y: Y(40)};
 kitSolid(1180, SH3_T.y, 160, 50, 'rock');           // the plateau's near end, a shelf over the ledge
 const SH3_WELL = {x: 1500, w: 24, y: SH3_T.y, water: SH3_T.y + 70};   // water in it, 70 down (far enough for her to open)
-kitSolid(1340, SH3_T.y, 160, Y(400) - SH3_T.y, 'rock');           // the plateau, to the well
-kitSolid(1524, SH3_T.y, 76, Y(400) - SH3_T.y, 'rock');            // and beyond it
+kitSolid(1340, SH3_T.y, 160, SH3_BOTTOM - SH3_T.y, 'rock');           // the plateau, to the well
+kitSolid(1524, SH3_T.y, 76, SH3_BOTTOM - SH3_T.y, 'rock');            // and beyond it
 // the door: an alien door (kit.js) in the foot of a rock arch, up to the sky, so the only way on is through it.
 // Beyond, a short passage under the arch, then the well
 const SH3_ARCH = {x: 1390, w: 56, h: 62};            // the passage under it: 62 high
@@ -73,24 +74,29 @@ const SH3_SPOUTS = [
             on: sh3On(2), sputter: sh3Sput(2)}),                                          // the throat: a stone, never him
   newSpout({x: 1150, base: SH3_F.y, top: Y(20), out: 1, on: sh3On(3), sputter: sh3Sput(3)}),   // the big spout, up to the plateau
 ];
+const SH3_DEN = 455;                                 // the big fish's bed on the sea floor, by the spout: the second stone lies in it
 const sh3InCrack = s => s.x > SH3_CRACK.x - 4 && s.x < SH3_CRACK.x + SH3_CRACK.w && s.y + 9 > SH3_F.y + 4;
 const SH3_CARRY = {
-  stones: [{x: 120, y: Y(260)}, {x: 420, y: SH3_BED}, {x: 850, y: SH3_F.y}, {x: 866, y: SH3_F.y}].map(newCarryStone),
+  stones: [{x: 120, y: Y(260)}, {x: SH3_DEN + 40, y: SH3_BED}, {x: 850, y: SH3_F.y}, {x: 866, y: SH3_F.y}].map(newCarryStone),
   sockets: SH3_K, spouts: SH3_SPOUTS,
   lost: s => sh3InCrack(s) && SH3_SPOUTS[2].k <= 0.6,  // down the throat while it's still: washed home
+  pinned: s => bigFishPins(SH3_FISH, s),             // she's lying on it
+  onPinned: () => bigFishGrumble(SH3_FISH),           // he tries: one eye opens, a grumble, and she stays put
   onSeat(k, ok){ const W = SH3_WATCHERS[k === SH3_K[0] ? 0 : k === SH3_K[1] ? 1 : 2]; watcherReact(W, ok ? 'yes' : 'no'); },
 };
 const sh3Stone = i => SH3_CARRY.stones[i];
 
-// the big fish: she hates the spout in her water; grumpy, not relentless (once she has shoved him she goes home and dozes)
-const SH3_FISH = newBigFish({x0: 290, x1: 518, x: 430, doze: 540, scared: () => SH3_SPOUTS[0].k > 0.6});   // after a shove she dozes ~9s
+// the big fish: she sleeps in her bed, on the second stone. She hates the spout in her water (she sulks where she
+// is), and she's grumpy, not relentless: she strikes once and sleeps where she struck. So: let her catch you, and
+// her bed is empty
+const SH3_FISH = newBigFish({x0: 290, x1: 518, den: SH3_DEN, doze: 540, scared: () => SH3_SPOUTS[0].k > 0.6});
 
 // watchers, each facing the next thing to change (null: nothing waits, it watches him)
 const sh3Free = () => SH3_CARRY.stones.find(s => !s.socket && !s.held);
 const SH3_RIM = [newWatcher({x: SH3_WELL.x - 18, y: SH3_WELL.y, look: () => SH3_WELL.x + 12}),
   newWatcher({x: SH3_WELL.x + 54, y: SH3_WELL.y, look: () => SH3_WELL.x + 12})];   // two of the three round the well
 const SH3_WATCHERS = [
-  newWatcher({x: 560, y: SH3_S.y, look: () => SH3_K[0].stone ? (SH3_K[1].stone ? null : 420) : SH3_K[0].x}),   // on the shelf's lip
+  newWatcher({x: 560, y: SH3_S.y, look: () => SH3_K[0].stone ? (SH3_K[1].stone ? null : SH3_DEN + 40) : SH3_K[0].x}),   // on the shelf's lip
   newWatcher({x: 800, y: SH3_R.y, look: () => SH3_K[1].stone ? null : SH3_K[1].x}),                           // on the ridge
   newWatcher({x: 1196, y: SH3_T.y, look: () => {                                                            // on the plateau's edge
     if(SH3_SPOUTS[3].k > 0.6) return 1162;                                          // solved: the big spout
@@ -99,6 +105,8 @@ const SH3_WATCHERS = [
     return SH3_CRACK.x + 4; }}),                                                    // the throat
 ];
 
+// the vista, on the shore before the socket: out over the deep to her, asleep in her bed on the stone, by the blowhole
+const SH3_VISTAS = [{x: 150, y: Y(260), face: 1, look: [300, 150], lines: ['SOMETHING BIG LIVES DOWN THERE', 'ASLEEP ON A STONE']}];
 SH3.backs = [{x: SH3_ARCH.x, y: SH3_T.y - SH3_ARCH.h, w: SH3_ARCH.w, h: SH3_ARCH.h}];   // the passage's back wall
 SH3.hides = [];
 SH3.colliders = [...SH3.solids, ...SH3.plats];
@@ -106,6 +114,7 @@ SH3.spawn = {x: 40, y: Y(260) - STAND_H};
 SH3.hints = [{x: 70, text: TOUCH ? 'TAP DOWN BY A STONE TO LIFT IT' : 'DOWN BY A STONE TO LIFT IT'}];
 SH3.guides = [
   {x: 180, y: Y(244)},         // the socket at the water's edge
+  {x: SH3_DEN + 40, y: Y(366)},   // her bed, and the stone in it
   {x: 532, y: Y(372)},         // the spout in the deep
   {x: 640, y: Y(164)},         // the shelf
   {x: 740, y: Y(54)},          // the ridge
@@ -308,6 +317,7 @@ const PLAY_SH3 = {
     drawWellScene(L);
     drawCarry(SH3_CARRY);
     drawBigFish(SH3_FISH);
+    for(const st of SH3_CARRY.stones) if(!st.held && bigFishPins(SH3_FISH, st)) drawCarryStone(st, SH3_CARRY);   // peeking out from under her
   },
   drawWorldFront(){
     const L = LEVEL;

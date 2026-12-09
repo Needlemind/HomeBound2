@@ -324,8 +324,12 @@ function drawSpout(S){
 // hide him from it, it comes from either side, and when it reaches him it holds him down on the bottom a
 // moment (he's in his suit: no fear of drowning, just stuck), then shoves him well away. It hates the spouts:
 // while cfg.scared() it sinks to the bottom and sulks, eyes shut, and for a second after. Grumpy, not relentless:
-// with cfg.doze, once it has shoved him it has had its say, swims back to its den (cfg.den, default its far end),
-// settles on the bottom and dozes for that many frames, ignoring him; it stirs for the last second, a warning.
+// with cfg.doze, once it has shoved him it has had its say: it settles on the bottom where it is and dozes that
+// many frames, ignoring him, stirring for the last second (a warning). Strike once, and sleep.
+// With cfg.den (an x) it has a bed there on the sea floor: it starts asleep in it, wakes when he comes into its
+// water, and goes home to it when it's done (dozing, sulking, or he's left the water). Lying on the bottom it pins
+// whatever is under it: bigFishPins(F, stone) (a carried stone can't be lifted from under it: C.pinned), and
+// bigFishGrumble(F) is its answer to being disturbed: one eye open, bubbles, a grumble, and it stays put.
 // {x0, x1, x, once (one shove, then away for good), scared(), doze, den}
 const BIGFISH_PAL = {D: '#163a7a', B: '#2f78d8', L: '#4f9af0', K: '#0c2050', W: '#ffffff', E: '#0c1020', R: '#ff8a6a', P: '#8ad0ff', F: '#1f5ab0'};
 const BIGFISH = ['..........DDDDDDD...........', '.......DDDBBBBBBBDDD........', 'DD...DDBBBBBLBBBBBBBDD......',
@@ -334,35 +338,50 @@ const BIGFISH = ['..........DDDDDDD...........', '.......DDDBBBBBBBDDD........',
   'DD...DDPPPPPPPPPPPPPPDD.....', '.......DDDPPPPPPPDDD........', '..........DDFFDDD...........'];
 const BIGFISH_SC = 2;                                // drawn at twice the pixel size: big beside him
 function newBigFish(o){ return {cfg: o, w: 28 * BIGFISH_SC, h: 14 * BIGFISH_SC}; }
-function bigFishReset(F){ Object.assign(F, {x: F.cfg.x, y: LEVEL.water + 20, dir: -1, mode: 'patrol', t: 0, cool: 0, sulk: 0, a: 1}); }
+function bigFishReset(F){
+  const den = F.cfg.den !== undefined;
+  Object.assign(F, {x: den ? F.cfg.den : F.cfg.x, y: den ? LEVEL.bed - F.h - 1 : LEVEL.water + 20, dir: -1, mode: den ? 'den' : 'patrol',
+    t: 0, cool: 0, sulk: 0, a: 1, grum: 0}); }
+const bigFishDown = F => F.y + F.h >= LEVEL.bed - 4 && (F.mode === 'den' || F.mode === 'sulk' || F.mode === 'doze');
+const bigFishPins = (F, s) => F.a > 0 && bigFishDown(F) && s.x + 8 > F.x + 6 && s.x < F.x + F.w - 6;
+function bigFishGrumble(F){ if(F.grum > 20) return; F.grum = 50; SND.sfx('grind', 0.4, kitPan(F.x + F.w / 2), 0.6);
+  for(let k = 0; k < 3; k++) burst(F.x + (F.dir > 0 ? F.w - 4 : 4), F.y + 8, '#c8f4ff', 1); }
 function updateBigFish(F){
   if(F.mode === 'gone'){ F.a = Math.max(0, F.a - 0.01); F.x += F.dir * 1.2; F.y = Math.min(LEVEL.bed - 8, F.y + 0.4); return; }
   const W = LEVEL.water, Bd = LEVEL.bed, inW = P.y + P.h > W + 6 && P.x + 5 > F.cfg.x0 && P.x + 5 < F.cfg.x1;
-  const cx = F.x + F.w / 2, cy = F.y + F.h / 2, px = P.x + P.w / 2, py = P.y + P.h / 2;
+  const cx = F.x + F.w / 2, cy = F.y + F.h / 2, px = P.x + P.w / 2, py = P.y + P.h / 2, hasDen = F.cfg.den !== undefined;
+  const settle = k => { F.y += (Bd - F.h - 1 - F.y) * k; };
+  const snore = () => { if(frame % 50 === 25) burst(F.x + (F.dir > 0 ? F.w - 6 : 6), F.y + 6, '#c8f4ff', 1); };   // slow bubbles: asleep
   if(F.cool > 0) F.cool--;
-  if(F.mode === 'doze'){                                     // had its say: home to its den, down to the bottom, asleep
-    F.t++; const den = F.cfg.den !== undefined ? F.cfg.den : F.cfg.x1 - F.w;
-    if(Math.abs(F.x - den) > 1){ F.dir = Math.sign(den - F.x); F.x += F.dir * 0.8; }
-    F.y += (Bd - F.h - 1 - F.y) * 0.04;
-    if(F.t % 50 === 25) burst(F.x + (F.dir > 0 ? F.w - 6 : 6), F.y + 6, '#c8f4ff', 1);   // slow bubbles: asleep
-    if(F.t >= F.cfg.doze){ F.mode = 'patrol'; F.cool = 40; SND.sfx('grind', 0.45, kitPan(cx), 0.4); }
+  if(F.grum > 0) F.grum--;
+  const scared = !!(F.cfg.scared && F.cfg.scared());
+  const wants = inW && F.cool <= 0 && !JELLY.away && !scared && Math.abs(px - cx) < 150;   // she's coming for him
+  if(F.mode === 'doze'){                                     // had her say: asleep where she struck
+    F.t++; settle(0.04); snore();
+    if(F.t >= F.cfg.doze){ F.mode = hasDen ? 'home' : 'patrol'; F.cool = 40; SND.sfx('grind', 0.45, kitPan(cx), 0.4); }
     return; }
-  if(F.cfg.scared && F.cfg.scared()) F.sulk = 60; else if(F.sulk > 0) F.sulk--;
-  if(F.sulk > 0 && F.mode !== 'hold'){                       // sulking on the bottom, turned away
+  if(F.mode === 'den'){                                      // asleep in her bed (on whatever lies there)
+    settle(0.05); snore(); F.sulk = 0;
+    if(!wants) return; }
+  if(scared) F.sulk = 60; else if(F.sulk > 0) F.sulk--;
+  if(F.sulk > 0 && F.mode !== 'hold' && F.mode !== 'den'){   // sulking on the bottom, turned away
     if(F.mode !== 'sulk'){ F.mode = 'sulk'; SND.sfx('drop', 0.5, kitPan(cx), 0.6); }
-    F.y += (Bd - F.h - 1 - F.y) * 0.05; return; }
-  if(F.mode === 'sulk') F.mode = 'patrol';
+    settle(0.05); return; }
+  if(F.mode === 'sulk') F.mode = hasDen ? 'home' : 'patrol';
   if(F.mode === 'hold'){                                     // on top of him, pressing him to the bottom
     F.t++; P.push = 2; P.pushV = 0; P.y = Math.max(P.y, Math.min(Bd - P.h, F.holdY + F.t * 0.8)); P.vy = Math.max(P.vy, 0);
     F.x = P.x + P.w / 2 - F.w / 2 + Math.sin(F.t * 0.5) * 2; F.y = P.y - F.h + 14;   // its belly on him
     if(F.t % 12 === 0) burst(F.x + (F.dir > 0 ? F.w : 0), F.y + 8, '#c8f4ff', 1);       // grumbling bubbles, from it
-    if(F.t >= 46){ F.mode = F.cfg.once ? 'gone' : F.cfg.doze ? 'doze' : 'patrol'; F.cool = 150; F.t = 0; P.push = 34; P.pushV = F.dir * 2.6; P.vy = -2;
+    if(F.t >= 46){ F.mode = F.cfg.once ? 'gone' : F.cfg.doze ? 'doze' : hasDen ? 'home' : 'patrol'; F.cool = 150; F.t = 0; P.push = 34; P.pushV = F.dir * 2.6; P.vy = -2;
       SND.sfx('drop', 0.7); for(let k = 0; k < 6; k++) burst(px, py, '#c8f4ff', 1); if(F.cfg.once) F.dir = -1; }
     return; }
-  const hunt = inW && F.cool <= 0 && !JELLY.away && Math.abs(px - cx) < 150;
-  F.mode = hunt ? 'hunt' : 'patrol';
-  if(hunt){ F.dir = Math.sign(px - cx) || F.dir; F.x += F.dir * 1.05; F.y += Math.max(-0.8, Math.min(0.8, py - cy)); }
-  else { F.x += F.dir * 0.45; if(F.x < F.cfg.x0){ F.x = F.cfg.x0; F.dir = 1; } if(F.x + F.w > F.cfg.x1){ F.x = F.cfg.x1 - F.w; F.dir = -1; }
+  const hunt = wants;
+  if(hunt){ F.mode = 'hunt'; F.dir = Math.sign(px - cx) || F.dir; F.x += F.dir * 1.05; F.y += Math.max(-0.8, Math.min(0.8, py - cy)); }
+  else if(hasDen){                                           // home to bed
+    F.mode = 'home';
+    if(Math.abs(F.x - F.cfg.den) > 1){ F.dir = Math.sign(F.cfg.den - F.x); F.x += F.dir * 0.7; F.y += (W + 30 - F.y) * 0.02; }
+    else { F.x = F.cfg.den; F.mode = 'den'; } }
+  else { F.mode = 'patrol'; F.x += F.dir * 0.45; if(F.x < F.cfg.x0){ F.x = F.cfg.x0; F.dir = 1; } if(F.x + F.w > F.cfg.x1){ F.x = F.cfg.x1 - F.w; F.dir = -1; }
     F.y += (W + 14 + Math.sin(frame * 0.02) * 6 - F.y) * 0.02; }
   F.y = Math.max(W + 2, Math.min(Bd - F.h - 1, F.y));
   if(hunt && ov(P.x, P.y, P.w, P.h, F.x + 2, F.y + 2, F.w - 4, F.h - 4) && P.push <= 0){
@@ -371,7 +390,7 @@ function updateBigFish(F){
 function drawBigFish(F){
   if(F.a <= 0) return;
   const stir = F.mode === 'doze' && F.t > F.cfg.doze - 60 && ((F.t >> 3) & 1);   // waking: an eye flickers open
-  const shut = F.mode === 'sulk' || (F.mode === 'doze' && !stir), d = F.dir, bob = F.mode === 'hold' ? 0 : Math.round(Math.sin(frame * 0.06));
+  const shut = (F.mode === 'sulk' || F.mode === 'den' || (F.mode === 'doze' && !stir)) && F.grum <= 0, d = F.dir, bob = F.mode === 'hold' ? 0 : Math.round(Math.sin(frame * 0.06));
   ctx.globalAlpha = F.a;
   BIGFISH.forEach((r, j) => { for(let i = 0; i < r.length; i++){ let c = r[i]; if(c === '.') continue;
     if(shut && (c === 'W' || c === 'E')) c = j === 5 ? 'K' : 'B';                     // eyes shut, sulking
@@ -389,7 +408,8 @@ function drawBigFish(F){
 // A socket makes its spout blow while a stone sits in it. Sockets on one pipe share their water: two stones on a
 // pipe and every spout on it sputters (a clear "no", no harm: lift one out). A stone can never be lost: one
 // that falls out of reach (C.lost(stone), or out of the level) is washed back home.
-// C = {stones: [newCarryStone], sockets: [newSocket], spouts, lost(stone), onSeat(socket, ok), onSputter(pipe)}
+// C = {stones: [newCarryStone], sockets: [newSocket], spouts, lost(stone), onSeat(socket, ok), onSputter(pipe),
+//      pinned(stone) (it can't be lifted now), onPinned(stone) (he tried)}
 function newCarryStone(o){ return {home: {x: o.x, y: o.y}, w: 8, h: 9, at: o.socket}; }
 function newSocket(o){ return {...o}; }               // {x, y (the ground), pipe}
 const CARRY = defineAbility({
@@ -408,15 +428,16 @@ function carryReset(C){
 }
 const socketSputters = (C, k) => k.pipe !== undefined && C.sockets.filter(o => o.pipe === k.pipe && o.stone).length > 1;
 const socketOn = (C, k) => !!k.stone && !socketSputters(C, k);
-function stoneNear(C){
+function stoneNear(C, pinned){                        // (pinned: the nearest one he can't lift, e.g. a fish lying on it)
   if(!P.grnd || P.carry) return null;
   const cx = P.x + P.w / 2, feet = P.y + P.h;
   let best = null, bd = 13;
   for(const s of C.stones){ if(s.held || s.wash) continue;
+    if(!!(C.pinned && C.pinned(s)) !== !!pinned) continue;
     const d = Math.abs(s.x + 4 - cx); if(d < bd && Math.abs(s.y + 9 - feet) < 4){ best = s; bd = d; } }
   return best;
 }
-const carryTakesDown = C => !!P.carry || !!stoneNear(C);    // (a level's downTaken: Down lifts, not crouches)
+const carryTakesDown = C => !!P.carry || !!stoneNear(C) || !!stoneNear(C, true);    // (a level's downTaken: Down lifts, not crouches)
 function carrySeat(C, s, k){ k.stone = s; s.socket = k; s.x = k.x - 4; s.y = k.y - 9;
   const ok = !socketSputters(C, k); SND.sfx(ok ? 'chime' : 'hum', ok ? 1.1 : 0.5, kitPan(k.x), 0.7);
   if(C.onSeat) C.onSeat(k, ok); }
@@ -432,8 +453,9 @@ function carryPutDown(C){                            // set it down: into a sock
 }
 function updateCarry(C){
   const d = !!(K['ArrowDown'] || K['KeyS'] || touchCrouch), edge = d && !C.prev; C.prev = d;
-  if(edge && P.grnd && (P.carry || stoneNear(C))){     // (only then: away from stones, Down crouches as ever)
+  if(edge && P.grnd && carryTakesDown(C)){            // (only then: away from stones, Down crouches as ever)
     if(P.carry) carryPutDown(C);
+    else if(!stoneNear(C)){ const s = stoneNear(C, true); if(s && C.onPinned) C.onPinned(s); }   // he tries, and it won't come
     else { const s = stoneNear(C);
       if(s){ if(s.socket){ s.socket.stone = null; s.socket = null; } s.held = true; P.carry = s; P.vx = 0; SND.sfx('grind', 1.6, kitPan(s.x), 0.4); } }
     if(touchCrouch) setTouchCrouch(false);            // a touch screen's Down is a toggle: let it go after the lift

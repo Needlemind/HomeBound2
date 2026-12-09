@@ -76,8 +76,8 @@ const SH3_CARRY = {
 };
 const sh3Stone = i => SH3_CARRY.stones[i];
 
-// the big fish: she hates the spout in her water
-const SH3_FISH = newBigFish({x0: 290, x1: 518, x: 430, scared: () => SH3_SPOUTS[0].k > 0.6});
+// the big fish: she hates the spout in her water; grumpy, not relentless (once she has shoved him she goes home and dozes)
+const SH3_FISH = newBigFish({x0: 290, x1: 518, x: 430, doze: 540, scared: () => SH3_SPOUTS[0].k > 0.6});   // after a shove she dozes ~9s
 
 // watchers, each facing the next thing to change (null: nothing waits, it watches him)
 const sh3Free = () => SH3_CARRY.stones.find(s => !s.socket && !s.held);

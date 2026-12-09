@@ -370,7 +370,11 @@ from outside its row, closed until after the ending (section 10).
      and himself to her: she greys mid-glide, the chute sags, and she holds.
      *4 THE WELL:* on the plateau, the bird waits with the conch by a well (see below).
      *The big fish* is "she", and comes back in level 4, so she has to be memorable: lumpy, grumpy, bright blue,
-     twice his height, with a real performance (the hold, the shove, the sulk).
+     twice his height, with a real performance (the hold, the shove, the sulk). **Grumpy, not relentless** (from play: she was
+     too hard to get past): once she has shoved him she has had her say, swims home to her end of the water and dozes
+     on the bottom, eyes shut, bubbles rising, for about nine seconds, ignoring him; she stirs for the last second,
+     a warning. No stun: stunning is the sting, the Reef's power (Pillar 4). The Reef can pay this off: now he could
+     sting her, and chooses not to.
      *Watchers:* one per beat, each facing the next thing to change, turning away from a mistake.
      **Decided:** no restart point between the beats (the level is short).
      (Replaced: the blockout's ring of three lids, the pool under a roof, and the shoals' part in the puzzle.)
@@ -615,6 +619,7 @@ bedded like real sea cliff (uneven layers, upright cracks, lit from the upper le
 
 | Date | Change |
 |---|---|
+| 2026-12-09 | Level 3's big fish is grumpy, not relentless (from play: too hard to get past): after a shove she goes home and dozes about nine seconds, stirring before she wakes. No stun (the sting is the Reef's). |
 | 2026-12-09 | Level 3 rebuilt around moving stones: the lift, up with it, the throat (a jet that lifts a stone and never him; two sockets on one pipe), the well. Carrying, Jelly can't open the chute: the water carries the stone, she carries him. The second flicker on the glide to the throat's ledge. The big fish is "she", knocks a carried stone loose, and returns in level 4. The ring and the pool are gone. Watchers face the next thing to change and turn away from a mistake (Decided). No restart point in level 3. |
 | 2026-12-09 | Carrying: held in both hands (carrying poses); a tenth slower; Down on touch screens a tap each. Carrying stones, tried in the workbench (THE STONES: four stations; password BENCH). Level 3 to be rebuilt around moving stones; shoals decorative; the water to get depth; the well to get water and three birds. No traps, game-wide. |
 | 2026-12-09 | Level 3, the spouts, blocked out: spouts (a kit part); the big fish (holds him down, shoves him away, sulks while a spout blows under it); the ring of three lids; the second flicker on the glide into the basin; the pool; the well (the bird drops the conch in, he jumps in after it). Password SPOUT. |

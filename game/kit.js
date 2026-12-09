@@ -322,8 +322,10 @@ function drawSpout(S){
 // ── the big fish: lumpy, grumpy, bright blue (DESIGN.md). Comes for her glow like the shoals, but weed doesn't
 // hide him from it, it comes from either side, and when it reaches him it holds him down on the bottom a
 // moment (he's in his suit: no fear of drowning, just stuck), then shoves him well away. It hates the spouts:
-// while cfg.scared() it sinks to the bottom and sulks, eyes shut, and for a second after.
-// {x0, x1, x, once (one shove, then away for good), scared()}
+// while cfg.scared() it sinks to the bottom and sulks, eyes shut, and for a second after. Grumpy, not relentless:
+// with cfg.doze, once it has shoved him it has had its say, swims back to its den (cfg.den, default its far end),
+// settles on the bottom and dozes for that many frames, ignoring him; it stirs for the last second, a warning.
+// {x0, x1, x, once (one shove, then away for good), scared(), doze, den}
 const BIGFISH_PAL = {D: '#163a7a', B: '#2f78d8', L: '#4f9af0', K: '#0c2050', W: '#ffffff', E: '#0c1020', R: '#ff8a6a', P: '#8ad0ff', F: '#1f5ab0'};
 const BIGFISH = ['..........DDDDDDD...........', '.......DDDBBBBBBBDDD........', 'DD...DDBBBBBLBBBBBBBDD......',
   'DBD.DBBBBBBBBBBBBBKKKKD.....', 'DBBDBBBBLLBBBBBBBBWEWBBD....', 'DBBBBBBBBBBBBBBBBBWWWBBBD...', 'DBBBBBBBBBBBBLLBBBBBBBBBBD..',
@@ -337,6 +339,13 @@ function updateBigFish(F){
   const W = LEVEL.water, Bd = LEVEL.bed, inW = P.y + P.h > W + 6 && P.x + 5 > F.cfg.x0 && P.x + 5 < F.cfg.x1;
   const cx = F.x + F.w / 2, cy = F.y + F.h / 2, px = P.x + P.w / 2, py = P.y + P.h / 2;
   if(F.cool > 0) F.cool--;
+  if(F.mode === 'doze'){                                     // had its say: home to its den, down to the bottom, asleep
+    F.t++; const den = F.cfg.den !== undefined ? F.cfg.den : F.cfg.x1 - F.w;
+    if(Math.abs(F.x - den) > 1){ F.dir = Math.sign(den - F.x); F.x += F.dir * 0.8; }
+    F.y += (Bd - F.h - 1 - F.y) * 0.04;
+    if(F.t % 50 === 25) burst(F.x + (F.dir > 0 ? F.w - 6 : 6), F.y + 6, '#c8f4ff', 1);   // slow bubbles: asleep
+    if(F.t >= F.cfg.doze){ F.mode = 'patrol'; F.cool = 40; SND.sfx('grind', 0.45, kitPan(cx), 0.4); }
+    return; }
   if(F.cfg.scared && F.cfg.scared()) F.sulk = 60; else if(F.sulk > 0) F.sulk--;
   if(F.sulk > 0 && F.mode !== 'hold'){                       // sulking on the bottom, turned away
     if(F.mode !== 'sulk'){ F.mode = 'sulk'; SND.sfx('drop', 0.5, kitPan(cx), 0.6); }
@@ -346,7 +355,7 @@ function updateBigFish(F){
     F.t++; P.push = 2; P.pushV = 0; P.y = Math.max(P.y, Math.min(Bd - P.h, F.holdY + F.t * 0.8)); P.vy = Math.max(P.vy, 0);
     F.x = P.x + P.w / 2 - F.w / 2 + Math.sin(F.t * 0.5) * 2; F.y = P.y - F.h + 14;   // its belly on him
     if(F.t % 12 === 0) burst(F.x + (F.dir > 0 ? F.w : 0), F.y + 8, '#c8f4ff', 1);       // grumbling bubbles, from it
-    if(F.t >= 46){ F.mode = F.cfg.once ? 'gone' : 'patrol'; F.cool = 150; P.push = 34; P.pushV = F.dir * 2.6; P.vy = -2;
+    if(F.t >= 46){ F.mode = F.cfg.once ? 'gone' : F.cfg.doze ? 'doze' : 'patrol'; F.cool = 150; F.t = 0; P.push = 34; P.pushV = F.dir * 2.6; P.vy = -2;
       SND.sfx('drop', 0.7); for(let k = 0; k < 6; k++) burst(px, py, '#c8f4ff', 1); if(F.cfg.once) F.dir = -1; }
     return; }
   const hunt = inW && F.cool <= 0 && !JELLY.away && Math.abs(px - cx) < 150;
@@ -360,7 +369,8 @@ function updateBigFish(F){
 }
 function drawBigFish(F){
   if(F.a <= 0) return;
-  const shut = F.mode === 'sulk', d = F.dir, bob = F.mode === 'hold' ? 0 : Math.round(Math.sin(frame * 0.06));
+  const stir = F.mode === 'doze' && F.t > F.cfg.doze - 60 && ((F.t >> 3) & 1);   // waking: an eye flickers open
+  const shut = F.mode === 'sulk' || (F.mode === 'doze' && !stir), d = F.dir, bob = F.mode === 'hold' ? 0 : Math.round(Math.sin(frame * 0.06));
   ctx.globalAlpha = F.a;
   BIGFISH.forEach((r, j) => { for(let i = 0; i < r.length; i++){ let c = r[i]; if(c === '.') continue;
     if(shut && (c === 'W' || c === 'E')) c = j === 5 ? 'K' : 'B';                     // eyes shut, sulking

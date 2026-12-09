@@ -37,6 +37,14 @@ let r; const Yv = v => v + 60;
     return { held, caughtX: Math.round(caughtX), sentBack: Math.round(caughtX - minX), bottom }; });
   check('lift: into the deep with no spout, the big fish holds him on the bottom and shoves him back',
     r.held >= 40 && r.sentBack >= 5 && r.bottom === Yv(390), r);
+  // grumpy, not relentless: after the shove she goes home and dozes; he walks the sea floor right past her
+  r = await p.evaluate(() => { fresh(); for (let t = 0; t < 1500 && SH3_FISH.mode !== 'doze'; t++) go(1, ['ArrowRight']);
+    const dozing = SH3_FISH.mode === 'doze'; let again = false, t = 0;
+    for (; t < 400; t++) { go(1, ['ArrowRight']); if (SH3_FISH.mode === 'hold') again = true; }
+    const far = Math.round(P.x); let woke = 0; for (let u = 0; u < 400 && SH3_FISH.mode === 'doze'; u++) { go(1); woke = u; }
+    return { dozing, again, far, wokeAfter: t + woke, mode: SH3_FISH.mode }; });
+  check('fish: after the shove she swims home and dozes, and he can walk the sea floor past her; she wakes again after about nine seconds',
+    r.dozing && !r.again && r.far > 480 && r.wokeAfter > 450 && r.mode !== 'doze', r);
   await p.evaluate(() => { fresh(); at(400, Yv(390)); go(1); SH3_FISH.x = 410; SH3_FISH.y = Yv(340); for (let t = 0; t < 90 && SH3_FISH.mode !== 'hold'; t++) go(1); go(20); });
   await shot('fish');
   // the first stone into the shore's socket: the spout in the deep blows, she sulks, he walks out and rides up

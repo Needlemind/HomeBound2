@@ -132,13 +132,6 @@ function drawWall(){ const W = SH1_WALL; if(W.h > 0) ctx.drawImage(SH1_WALL_IMG,
 // five natural things around a jellyfish, carved, and a sixth picture cracked away (the device that combines them). t: frames since he reached it (0: not
 // yet). She lights first; then each ingredient flashes in its own colour, in turn, and then all of them drain to
 // colourless: none has been found yet.
-const MURAL_INGR = [                                         // [colour, highlight] each, in the order he finds them
-  ['#ffd84a', '#fff6c0'],   // the Shallows: a conch shell, yellow
-  ['#ff7a3a', '#ffc08a'],   // the Reef: coral, orange
-  ['#5ad07a', '#b4f0a0'],   // the Deep Run: kelp, green
-  ['#b48aff', '#f4eeff'],   // the Wreck: a pearl, violet sheen
-  ['#ff8ad0', '#fff0a0'],   // the Lost City: a flower, pink
-];
 const MURAL_STONE = '#6a625a', MURAL_EMPTY = '#958e84';
 function mixHex(a, b, u){
   const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
@@ -162,26 +155,7 @@ function drawMural(t){
   for(const dx of [-3, -1, 1, 3]) for(let k2 = 0; k2 < 6; k2++) plot(cx + dx + Math.round(Math.sin(k2 + dx) * 0.6), cy + 1 + k2, her(JELLY_COL[0]));
   // the six around her
   const spots = [[-26, -12], [0, -16], [26, -12], [-26, 12], [0, 18], [26, 12]];
-  const px1 = (x, y, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, 1, 1); };
-  const icons = [
-    (x, y, c, h) => {                                                                   // a conch: pointed spire, wide body, flared lip
-      ['...c...', '..chc..', '.chccc.', 'cccchcc', '.ccccch', '..chccc', '....cc.'].forEach((row, r) => {
-        for(let k = 0; k < 7; k++) if(row[k] !== '.') px1(x - 3 + k, y - 3 + r, row[k] === 'h' ? h : c); }); },
-    (x, y, c, h) => {                                                                   // coral: sharp branches
-      ctx.fillStyle = c; ctx.fillRect(x, y - 1, 1, 5);
-      for(let k = 1; k <= 3; k++){ px1(x - k, y + 1 - k, c); px1(x + k, y - k, c); }
-      px1(x - 1, y - 3, c); px1(x - 1, y - 4, c); px1(x, y - 2, c);
-      px1(x - 3, y - 2, h); px1(x + 3, y - 3, h); px1(x - 1, y - 4, h); },
-    (x, y, c, h) => {                                                                   // kelp: one long wavy strand
-      for(let i = 0; i < 10; i++) px1(x + Math.round(Math.sin(i * 0.8) * 1.5), y + 4 - i, i > 7 ? h : c);
-      px1(x + 2, y, c); px1(x - 2, y - 3, c); },
-    (x, y, c, h) => {                                                                   // a pearl: big and round, with a shine
-      ctx.fillStyle = c; ctx.fillRect(x - 2, y - 3, 5, 7); ctx.fillRect(x - 3, y - 2, 7, 5);
-      ctx.fillStyle = h; ctx.fillRect(x - 1, y - 2, 2, 1); px1(x - 2, y - 1, h); },
-    (x, y, c, h) => { ctx.fillStyle = c; ctx.fillRect(x - 2, y - 1, 5, 3); ctx.fillRect(x - 1, y - 2, 3, 5); px1(x, y, h); },      // a flower
-    (x, y) => { ctx.fillStyle = '#3a3634'; ctx.fillRect(x - 3, y - 3, 7, 7); ctx.fillStyle = '#5a524c'; ctx.fillRect(x - 2, y - 1, 2, 1); ctx.fillRect(x + 1, y + 1, 2, 1); },   // cracked away: what combines them
-  ];
-  spots.forEach(([dx, dy], i) => icons[i](Math.round(cx + dx), Math.round(cy + dy), i < 5 ? muralColour(i, t, 0) : 0, i < 5 ? muralColour(i, t, 1) : 0));
+  spots.forEach(([dx, dy], i) => drawMuralIcon(i, Math.round(cx + dx), Math.round(cy + dy), i < 5 ? muralColour(i, t, 0) : 0, i < 5 ? muralColour(i, t, 1) : 0));
   if(k > 0){ ctx.fillStyle = `rgba(120,255,230,${(0.15 * k * (0.7 + 0.3 * Math.sin(frame * 0.1))).toFixed(2)})`; ctx.fillRect(M.x - 6, M.y - 6, M.w + 12, M.h + 12); }
 }
 

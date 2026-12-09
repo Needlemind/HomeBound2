@@ -12,6 +12,8 @@
 //   doors        newAlienDoor: an alien door in rock; stop near it and Jelly reaches out and it slides up
 //   bonus        newBonusDoor: the sealed door every area has, for after the story (all her powers)
 //   eggs         newEggs: Jelly's eggs, a handful in each area; picked up and kept (the engine's GAME hooks run them)
+//   the well     makersShaftImg, drawShaftRings: the makers' shaft (level 3 looks down it; level 4 falls out of its foot)
+//   the board    MURAL_INGR, drawMuralIcon: the ingredients as the makers carved them (the landing's mural, level 4's board)
 //
 // A level sets L.water (the surface) and L.bed (the sea floor) if it has water.
 
@@ -769,4 +771,64 @@ function drawAlienDoor(D){
 }
 function drawAlienDoorReach(D){
   if(D.reach > 0 && D.h > 0 && (D.reach < 1 || D.open < 40)) drawTentacle(D.x + 6, D.y + D.h - 32, D.reach);
+}
+
+// ── the makers' well (level 3's well; level 4 begins falling out of its foot). One drawing, so the two can't drift apart.
+// A shaft lined with the dark stone of her doors, cracked and stained, rings of faint light set into it going down
+// into the dark. makersShaftImg(w, h, lip): its walls, painted once (lip: its top, with the moss and the cracks; level
+// 4 sees only the deep, where it is all the same). drawShaftRings(x, w, top, bottom, per): the rings, a pulse running
+// down them every per frames (faster once the conch has fallen: it's calling)
+function makersShaftImg(w, h, lip){
+  const T = new Pix(w, h);
+  for(let y = 0; y < h; y++) for(let x = 0; x < w; x++){
+    const deep = lip ? Math.min(1, y / 140) : 1, panel = x % 8 === 0, ring = (y - 6) % 14 === 0 || (y - 6) % 14 === 1;
+    let c = shBand(['#0c1218', '#121a22', '#18242e', '#1e2e38'], 0.85 - deep * 0.7 - (x < 2 || x > w - 3 ? 0.3 : 0) + (x === 2 ? 0.2 : 0));
+    if(panel && !ring) c = '#0a0e14';                                                     // the seams between its panels
+    if(ring) c = (y - 6) % 14 === 0 ? '#1c3a40' : '#0e1a20';                              // a ring channel (lit per frame)
+    if(hash2(x, y * 3) < 0.05 && deep < 0.6) c = '#26302e';                               // stains, dripping from the rim
+    T.set(x, y, c); }
+  if(lip){
+    for(const [x0, y0, len] of [[5, 3, 9], [17, 22, 7], [10, 40, 8], [3, 52, 5]]){        // cracks, wandering down
+      let x = x0; for(let j = 0; j < len; j++){ T.set(x, y0 + j, '#05080c'); if(hash2(x0, j) < 0.4) x += hash2(j, x0) < 0.5 ? -1 : 1; } }
+    for(let x = 0; x < w; x++) for(let j = 0; j < 1 + Math.floor(hash2(x, 99) * 5); j++) T.set(x, j, hash2(x, j) < 0.5 ? '#2e4a30' : '#1e3424'); }   // moss over the lip
+  return T.done();
+}
+function drawShaftRings(x, w, top, bottom, per, a0 = 0.18){
+  const run = (frame % per) / per;
+  for(let ry = top + 6, i = 0; ry < bottom; ry += 14, i++){
+    const u = i / 12, near = Math.max(0, 1 - Math.abs(run * 1.4 - u) * 4), a = a0 + near * 0.7;
+    ctx.fillStyle = `rgba(120,255,230,${a.toFixed(2)})`; ctx.fillRect(x + 2, ry, w - 4, 1);
+    if(near > 0.3) visGlow(x + w / 2, ry, 8, 0.2 * near, JELLY_COL[1]); }
+}
+
+// ── the board: the ingredients as the makers carved them, round a jellyfish (the landing's mural; level 4's board,
+// the first of the makers' boards that end each area). In the order he finds them: [colour, highlight]
+const MURAL_INGR = [
+  ['#ffd84a', '#fff6c0'],   // the Shallows: a conch shell, yellow
+  ['#ff7a3a', '#ffc08a'],   // the Reef: coral, orange
+  ['#5ad07a', '#b4f0a0'],   // the Deep Run: kelp, green
+  ['#b48aff', '#f4eeff'],   // the Wreck: a pearl, violet sheen
+  ['#ff8ad0', '#fff0a0'],   // the Lost City: a flower, pink
+];
+function drawMuralIcon(i, x, y, c, h){                 // i: 0 the conch .. 4 the flower, 5 cracked away (what combines them)
+  const px1 = (x, y, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, 1, 1); };
+  const icons = [
+    (x, y, c, h) => {                                                                   // a conch: pointed spire, wide body, flared lip
+      ['...c...', '..chc..', '.chccc.', 'cccchcc', '.ccccch', '..chccc', '....cc.'].forEach((row, r) => {
+        for(let k = 0; k < 7; k++) if(row[k] !== '.') px1(x - 3 + k, y - 3 + r, row[k] === 'h' ? h : c); }); },
+    (x, y, c, h) => {                                                                   // coral: sharp branches
+      ctx.fillStyle = c; ctx.fillRect(x, y - 1, 1, 5);
+      for(let k = 1; k <= 3; k++){ px1(x - k, y + 1 - k, c); px1(x + k, y - k, c); }
+      px1(x - 1, y - 3, c); px1(x - 1, y - 4, c); px1(x, y - 2, c);
+      px1(x - 3, y - 2, h); px1(x + 3, y - 3, h); px1(x - 1, y - 4, h); },
+    (x, y, c, h) => {                                                                   // kelp: one long wavy strand
+      for(let i = 0; i < 10; i++) px1(x + Math.round(Math.sin(i * 0.8) * 1.5), y + 4 - i, i > 7 ? h : c);
+      px1(x + 2, y, c); px1(x - 2, y - 3, c); },
+    (x, y, c, h) => {                                                                   // a pearl: big and round, with a shine
+      ctx.fillStyle = c; ctx.fillRect(x - 2, y - 3, 5, 7); ctx.fillRect(x - 3, y - 2, 7, 5);
+      ctx.fillStyle = h; ctx.fillRect(x - 1, y - 2, 2, 1); px1(x - 2, y - 1, h); },
+    (x, y, c, h) => { ctx.fillStyle = c; ctx.fillRect(x - 2, y - 1, 5, 3); ctx.fillRect(x - 1, y - 2, 3, 5); px1(x, y, h); },      // a flower
+    (x, y) => { ctx.fillStyle = '#3a3634'; ctx.fillRect(x - 3, y - 3, 7, 7); ctx.fillStyle = '#5a524c'; ctx.fillRect(x - 2, y - 1, 2, 1); ctx.fillRect(x + 1, y + 1, 2, 1); },   // cracked away: what combines them
+  ];
+  icons[i](x, y, c, h);
 }

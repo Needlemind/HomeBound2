@@ -296,23 +296,9 @@ function sh3BirdAt(t){
 // the well (the art pass: sci-fi, but ancient). The makers' work, older than anything here: a shaft lined with the
 // dark stone of her doors, cracked and stained, rings of faint light set into it going down into the dark, a
 // pulse running down them now and then (faster once the conch falls: it's calling). Round its mouth worn paving,
-// a weathered lip, and two standing stones with lit bands, one broken off. Light rises from the water.
+// a weathered lip, and two standing stones with lit bands, one broken off. Below, only the dark.
 let SH3_SHAFT_IMG = null;
-function shaftImg(){
-  if(SH3_SHAFT_IMG) return SH3_SHAFT_IMG;
-  const W = SH3_WELL, h = SH3.h - W.y, T = new Pix(W.w, h);
-  for(let y = 0; y < h; y++) for(let x = 0; x < W.w; x++){
-    const deep = Math.min(1, y / 140), panel = x % 8 === 0, ring = (y - 6) % 14 === 0 || (y - 6) % 14 === 1;
-    let c = shBand(['#0c1218', '#121a22', '#18242e', '#1e2e38'], 0.85 - deep * 0.7 - (x < 2 || x > W.w - 3 ? 0.3 : 0) + (x === 2 ? 0.2 : 0));
-    if(panel && !ring) c = '#0a0e14';                                                     // the seams between its panels
-    if(ring) c = (y - 6) % 14 === 0 ? '#1c3a40' : '#0e1a20';                              // a ring channel (lit per frame)
-    if(hash2(x, y * 3) < 0.05 && deep < 0.6) c = '#26302e';                               // stains, dripping from the rim
-    T.set(x, y, c); }
-  for(const [x0, y0, len] of [[5, 3, 9], [17, 22, 7], [10, 40, 8], [3, 52, 5]]){          // cracks, wandering down
-    let x = x0; for(let j = 0; j < len; j++){ T.set(x, y0 + j, '#05080c'); if(hash2(x0, j) < 0.4) x += hash2(j, x0) < 0.5 ? -1 : 1; } }
-  for(let x = 0; x < W.w; x++) for(let j = 0; j < 1 + Math.floor(hash2(x, 99) * 5); j++) T.set(x, j, hash2(x, j) < 0.5 ? '#2e4a30' : '#1e3424');   // moss over the lip
-  return SH3_SHAFT_IMG = T.done();
-}
+const shaftImg = () => SH3_SHAFT_IMG || (SH3_SHAFT_IMG = makersShaftImg(SH3_WELL.w, SH3.h - SH3_WELL.y, true));   // (game/kit.js: level 4 falls out of its foot)
 function drawWellStones(t){                             // the paving, the lip and the standing stones round its mouth
   const W = SH3_WELL, y = W.y, lit = 0.35 + 0.25 * Math.sin(frame * 0.04) + (t > 0 ? 0.4 : 0);
   for(let x = W.x - 16; x < W.x + W.w + 16; x++){ if(x >= W.x && x < W.x + W.w) continue;   // worn paving, flush with the rock
@@ -340,11 +326,8 @@ function drawWellStones(t){                             // the paving, the lip a
 function drawWellScene(L){
   const W = SH3_WELL, E0 = L.end, t0 = E0 ? E0.t : 0;
   ctx.drawImage(shaftImg(), W.x, W.y);                                                // the shaft
-  const fast = (E0 && t0 >= SH3_E.drop) || L.dive, per = fast ? 40 : 200, run = (frame % per) / per;   // a pulse running down the rings
-  for(let ry = W.y + 6, i = 0; ry < SH3.h; ry += 14, i++){
-    const u = i / 12, near = Math.max(0, 1 - Math.abs(run * 1.4 - u) * 4), a = 0.18 + near * 0.7;
-    ctx.fillStyle = `rgba(120,255,230,${a.toFixed(2)})`; ctx.fillRect(W.x + 2, ry, W.w - 4, 1);
-    if(near > 0.3) visGlow(W.x + W.w / 2, ry, 8, 0.2 * near, JELLY_COL[1]); }
+  const fast = (E0 && t0 >= SH3_E.drop) || L.dive;                                  // a pulse running down the rings
+  drawShaftRings(W.x, W.w, W.y, SH3.h, fast ? 40 : 200);
   ctx.drawImage(wellImg(), W.x, W.y + 60);                                            // the dark, deepening to black
   const E = L.end, t = E ? E.t : 0, b = sh3BirdAt(Math.max(0, t));
   if(E && E.cy !== undefined && E.cy < SH3.h){ const k = Math.max(0, 1 - Math.max(0, E.cy - W.y - 50) / 110);   // falling, into the dark

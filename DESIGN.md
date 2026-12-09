@@ -373,6 +373,22 @@ from outside its row, closed until after the ending (section 10).
      it, and the level ends. The Shallows go deeper.
      *Watchers:* two, each near the next thing to change (by the first stone; at the top of the way out).
      **Open:** a restart point between the puzzles (try it without first).
+   - **Rethinking level 3** (after playing the blockout). Kept: the spouts; stones that work them; the big fish
+     as an idea (its art to redo at true pixel size, with detail and a grumpy performance). Changing: the shoals
+     become decoration only (life and colour; the big fish is the one thing in the water that bothers him); the
+     water needs depth (underwater parallax: far rock in haze, kelp, light shafts, caustics, colour by depth,
+     drifting specks, the surface from below); and it must be a short, *tough* puzzle that makes players think.
+     **Decided: he moves the stones.** The landing lit fixed stones, the stacks pressed them; level 3 carries
+     them. He learns he can pick things up, which pays off when he carries Jelly at the end. Stones in the right
+     places get the right response; in the wrong places a negative one, never a punishment. Being tried in the
+     workbench first (the STONES stations): Down lifts and sets down; carrying he is slower, jumps lower, and
+     Jelly can't open the chute (too weak to hold both); spouts lift him carrying, and a stone dropped in a
+     spout rides up alone; a stone in a socket works its spout; sockets on one pipe sputter if two are filled
+     (the "no": coughing spray, rattling stones, a low note, a watcher turning away); nothing is lost (a stone
+     out of reach washes home; one set down over an edge topples off it).
+     **Decided: no traps, in this level and the whole game** (stones included).
+     **Decided: the well** gets water, a better look, and three birds standing round it (level 4's ending builds
+     on this). He sinks below the surface and off screen to end the level.
    - **Decided: passwords** (five letters, as HOMEBOUND): the landing BEACH, the stacks WATCH, level 3
      SPOUT, level 4 CONCH. Each hints at its level without giving it away. Progress saves anyway; passwords
      are for charm and sharing.
@@ -596,6 +612,7 @@ bedded like real sea cliff (uneven layers, upright cracks, lit from the upper le
 
 | Date | Change |
 |---|---|
+| 2026-12-09 | Carrying stones, tried in the workbench (THE STONES: four stations). Level 3 to be rebuilt around moving stones; shoals decorative; the water to get depth; the well to get water and three birds. No traps, game-wide. |
 | 2026-12-09 | Level 3, the spouts, blocked out: spouts (a kit part); the big fish (holds him down, shoves him away, sulks while a spout blows under it); the ring of three lids; the second flicker on the glide into the basin; the pool; the well (the bird drops the conch in, he jumps in after it). Password SPOUT. |
 | 2026-12-09 | The conch drawn larger (11 by 9). Level 4's last moment decided: the birds gather at his feet and follow him, never in the way. Level 3 proposed: spouts, the ring of three gates, the big fish and its pool, the second flicker mid-glide. |
 | 2026-12-09 | What the creatures are: the planet's, guiding Barnes without words, part guide and part trickster; the universe working with him. Level 2's chase: the bird with the conch waits ahead and moves on as he catches up (a glide, the columns with timing, a tall stack, a glide); on the last shore it goes, and he runs after it by himself, off stage right. |

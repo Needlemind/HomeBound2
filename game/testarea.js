@@ -2,9 +2,10 @@
 // Not part of the story. It exists so the game runs from day one, and so new engine pieces (swimming,
 // currents, the jelly, puzzle parts, the sonar map) have somewhere to be tried before a real area uses them.
 // Left: the rocks where the Kestrel came down. Middle: a sheltered pool, deep enough to swim.
-// Right: a reef of ledges stepping up out of the water to the way on.
+// Right: a reef of ledges stepping up out of the water. Beyond it, THE STONES: stations for carrying stones and
+// setting them in sockets that work spouts (kit.js; for the Shallows' level 3), one rule each, then the way on.
 
-const TA = newLevel(1600, 400, {x:1540, y:228});
+const TA = newLevel(2900, 400, {x:2860, y:260});
 LEVEL = TA;
 TA.water = 300;                     // the surface line (engine/water.js and inLevelWater in engine/player.js)
 TA.waterX = [520, 1300];            // the pool spans these x
@@ -37,6 +38,37 @@ orbRow(400, 190, 4, 10);
 orbRow(730, 332, 6, 12);            // on the pool floor: swim down for them
 orbRow(1110, 286, 4, 12);
 orbRow(1470, 228, 4, 14);
+
+
+// ── THE STONES ── (each station's rule is written over it)
+// 1 CARRY: a stone, a socket, its spout up to a ledge
+solid(1600, 260, 180, 140);
+solid(1780, 150, 120, 250);                         // the ledge: no jump reaches it
+// 2 UP WITH IT: two stones, two sockets, a spout to a step and one from the step to a high ledge. The stone that
+// works the first spout stays below; take the other up with you (or drop it in the spout: it rides up alone)
+solid(1900, 260, 160, 140);
+solid(2060, 170, 60, 230);                          // the step
+solid(2120, 60, 130, 340);                          // the high ledge
+// 3 ONE PIPE: two sockets on one pipe; stones in both and both spouts sputter
+solid(2250, 260, 190, 140);
+plat(2324, 190, 30);                                // where the first spout leads: nowhere much
+solid(2440, 120, 160, 280);                         // where the second leads
+// 4 NOTHING IS LOST: a crack a stone fits down and he doesn't; drop it in and it's washed back home
+solid(2600, 260, 60, 140);
+solid(2669, 260, 231, 140);                         // (the crack: 2660 to 2669)
+const TA_SOCKETS = [newSocket({x: 1740, y: 260}), newSocket({x: 2020, y: 260}), newSocket({x: 2080, y: 170}),
+  newSocket({x: 2288, y: 260, pipe: 'a'}), newSocket({x: 2400, y: 260, pipe: 'a'})];
+const TA_SPOUTS = [[1756, 260, 130], [2036, 260, 150], [2096, 170, 40], [2300, 260, 170], [2416, 260, 100]].map(([x, base, top], i) =>
+  newSpout({x, base, top, out: 1, on: () => socketOn(TA_CARRY, TA_SOCKETS[i]), sputter: () => !!TA_SOCKETS[i].stone && socketSputters(TA_CARRY, TA_SOCKETS[i])}));
+const TA_CARRY = {
+  stones: [{x: 1650, y: 260}, {x: 1925, y: 260}, {x: 1950, y: 260}, {x: 2260, y: 260}, {x: 2272, y: 260}, {x: 2630, y: 260}].map(newCarryStone),
+  sockets: TA_SOCKETS, spouts: TA_SPOUTS,
+  lost: s => s.x > 2652 && s.x < 2672 && s.y > 262,
+  onSeat(k, ok){ if(k.pipe) watcherReact(TA_WATCHER, ok ? 'yes' : 'no'); },
+};
+const TA_WATCHER = newWatcher({x: 2372, y: 214});
+TA.backs = [];
+const TA_SIGNS = [[1606, 'CARRY: DOWN BY A STONE'], [1906, 'UP WITH IT'], [2256, 'ONE PIPE'], [2606, 'NOTHING IS LOST']];
 
 TA.colliders = [...TA.solids, ...TA.plats];
 TA.spawn = {x:60, y:230};
@@ -71,6 +103,17 @@ function drawTestBackground(cx, cy){
 }
 
 const PLAY_TEST = {
+  start(){ carryReset(TA_CARRY); TA_SPOUTS.forEach(S => S.k = 0); },
   drawBackground: (cx, cy) => drawTestBackground(cx, cy),
+  downTaken: () => carryTakesDown(TA_CARRY),
+  speed: () => spoutSlows(TA_SPOUTS),
+  update(){ updateCarry(TA_CARRY); for(const S of TA_SPOUTS) updateSpout(S); },
+  drawWorld(){
+    for(const [x, t] of TA_SIGNS) px(t, x, 236, '#7ac4b0');
+    ctx.fillStyle = '#12303a'; ctx.fillRect(2365, 214, 14, 46);               // the watcher's post (in view of both sockets)
+    drawWatcher(TA_WATCHER);
+    drawCarry(TA_CARRY);
+  },
+  drawWorldFront(){ for(const S of TA_SPOUTS) drawSpout(S); if(P.carry) drawCarryStone(P.carry, TA_CARRY); },
 };
 TA.play = PLAY_TEST;

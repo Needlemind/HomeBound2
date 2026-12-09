@@ -301,6 +301,11 @@ function updateSpout(S){
 const spoutSlows = (spouts) => spouts.some(S => inSpout(S) && P.y + P.h > S.top + 10) ? 0.35 : 1;   // (a level's speed())
 function drawSpout(S){
   const h = S.base - S.top;
+  if(S.sputter && S.sputter()){                      // coughing: short, broken spurts
+    ctx.fillStyle = '#1e2430'; ctx.fillRect(S.x + 4, S.base - 1, S.w - 8, 2);
+    const u = (frame % 34) / 34, hh = u < 0.3 ? Math.sin(u / 0.3 * Math.PI) * 14 : 0;
+    for(let i = 0; i < 8; i++){ const y = S.base - 2 - ((i * 5 + frame) % Math.max(2, hh + 2)); plot(S.x + 6 + ((i * 7) % (S.w - 12)), y, 'rgba(220,250,255,0.7)'); }
+    return; }
   ctx.fillStyle = '#1e2430'; ctx.fillRect(S.x + 4, S.base - 1, S.w - 8, 2);                       // the hole
   if(!S.on() && S.k <= 0){ if(S.warn && S.warn()) for(let i = 0; i < 3; i++) plot(S.x + 6 + ((frame * 3 + i * 7) % (S.w - 12)), S.base - 2 - ((frame + i * 5) % 4), '#c8f4ff'); return; }
   const top = S.base - h * S.k;
@@ -363,4 +368,98 @@ function drawBigFish(F){
   const tx = d > 0 ? F.x - 1 : F.x + F.w, w = ((frame >> 3) & 1) ? 1 : 0;            // the tail flicking
   ctx.fillStyle = BIGFISH_PAL.D; ctx.fillRect(Math.round(d > 0 ? tx - BIGFISH_SC : tx), Math.round(F.y + (3 + w) * BIGFISH_SC + bob), BIGFISH_SC, 7 * BIGFISH_SC);
   ctx.globalAlpha = 1;
+}
+
+// ── stones he carries, and the sockets they fit (DESIGN.md: the Shallows' level 3; tried in the workbench) ──
+// Down beside a stone picks it up; Down again sets it down in front of him, or into a socket there. Carrying, he
+// walks slower and jumps lower, and Jelly can't open the chute (she can't hold him and it: jelly.js). A spout
+// still lifts him; a stone dropped into a blowing spout rides it up and is tipped off at the top (spout.out).
+// A socket makes its spout blow while a stone sits in it. Sockets on one pipe share their water: two stones on a
+// pipe and every spout on it sputters (a clear "no", no harm: lift one out). A stone can never be lost: one
+// that falls out of reach (C.lost(stone), or out of the level) is washed back home.
+// C = {stones: [newCarryStone], sockets: [newSocket], spouts, lost(stone), onSeat(socket, ok), onSputter(pipe)}
+function newCarryStone(o){ return {home: {x: o.x, y: o.y}, w: 8, h: 9, at: o.socket}; }
+function newSocket(o){ return {...o}; }               // {x, y (the ground), pipe}
+const CARRY = defineAbility({
+  id: 'carry', fields: {carry: null},
+  reset(){ P.carry = null; },
+  walk: spd => P.carry ? spd * 0.75 : spd,
+  onInput(){ if(P.carry && (P.vy === JUMP || P.vy === -6.5)) P.vy *= 0.8; },   // a lower jump with it
+});
+function carryReset(C){
+  for(const k of C.sockets){ k.stone = null; k.sput = 0; }
+  for(const s of C.stones){ Object.assign(s, {x: s.home.x - 4, y: s.home.y - 9, vx: 0, vy: 0, held: false, socket: null, wash: 0});
+    if(s.at !== undefined){ const k = C.sockets[s.at]; k.stone = s; s.socket = k; } }
+  C.prev = false; P.carry = null;
+}
+const socketSputters = (C, k) => k.pipe !== undefined && C.sockets.filter(o => o.pipe === k.pipe && o.stone).length > 1;
+const socketOn = (C, k) => !!k.stone && !socketSputters(C, k);
+function stoneNear(C){
+  if(!P.grnd || P.carry) return null;
+  const cx = P.x + P.w / 2, feet = P.y + P.h;
+  let best = null, bd = 13;
+  for(const s of C.stones){ if(s.held || s.wash) continue;
+    const d = Math.abs(s.x + 4 - cx); if(d < bd && Math.abs(s.y + 9 - feet) < 4){ best = s; bd = d; } }
+  return best;
+}
+const carryTakesDown = C => !!P.carry || !!stoneNear(C);    // (a level's downTaken: Down lifts, not crouches)
+function carrySeat(C, s, k){ k.stone = s; s.socket = k; s.x = k.x - 4; s.y = k.y - 9;
+  const ok = !socketSputters(C, k); SND.sfx(ok ? 'chime' : 'hum', ok ? 1.1 : 0.5, kitPan(k.x), 0.7);
+  if(C.onSeat) C.onSeat(k, ok); }
+function updateCarry(C){
+  const d = !!(K['ArrowDown'] || K['KeyS'] || touchCrouch), edge = d && !C.prev; C.prev = d;
+  if(edge && P.grnd){
+    if(P.carry){                                      // set it down: into a socket in front of him, or on the ground
+      const s = P.carry, fx = P.x + P.w / 2 + P.dir * 9, feet = P.y + P.h;
+      const k = C.sockets.find(k => !k.stone && Math.abs(k.x - fx) < 11 && Math.abs(k.y - feet) < 3);
+      s.held = false; P.carry = null; s.vx = 0; s.vy = 0;
+      if(k) carrySeat(C, s, k);
+      else { s.x = P.dir > 0 ? P.x + P.w + 1 : P.x - 9; s.y = feet - 9;
+        if(LEVEL.colliders.some(c => c.t === 'g' && ov(s.x, s.y, 8, 8, c.x, c.y, c.w, c.h))) s.x = P.x + 1;   // against a wall: at his feet
+        SND.sfx('land', 1.3, kitPan(s.x), 0.5); }
+    } else { const s = stoneNear(C);
+      if(s){ if(s.socket){ s.socket.stone = null; s.socket = null; } s.held = true; P.carry = s; P.vx = 0; SND.sfx('grind', 1.6, kitPan(s.x), 0.4); } }
+    if(touchCrouch) setTouchCrouch(false);
+  }
+  for(const s of C.stones){
+    if(s.held){ s.x = P.x + P.w / 2 - 4 + P.dir * 4; s.y = P.y + 5; continue; }
+    if(s.socket) continue;
+    if(s.wash){ if(++s.wash === 30){ s.x = s.home.x - 4; s.y = s.home.y - 9; s.vx = s.vy = 0; SND.sfx('splash', 1.2, kitPan(s.x), 0.4); }
+      if(s.wash >= 60) s.wash = 0; continue; }
+    const wet = LEVEL.water && s.y + 9 > LEVEL.water && (!LEVEL.waterX || (s.x > LEVEL.waterX[0] && s.x < LEVEL.waterX[1]));
+    s.vy = Math.min(s.vy + G, wet ? 1.6 : MAXFALL);
+    for(const S of C.spouts || []) if(S.k > 0.6 && s.x + 8 > S.x + 3 && s.x < S.x + S.w - 3 && s.y + 9 > S.top - 6 && s.y < S.base){
+      if(s.y + 9 > S.top + 4) s.vy = -2.6; else { s.vy = Math.min(s.vy, 0); s.vx = (S.out || 1) * 1.2; } }   // up, and tipped off at the top
+    const r = step({x: s.x, y: s.y, w: 8, h: 9, vx: s.vx, vy: s.vy});
+    s.x = r.x; s.y = r.y; s.vy = r.vy; s.vx = r.grnd ? 0 : r.vx;
+    if(r.grnd){ const mid = s.x + 4, c = LEVEL.colliders.find(c => Math.abs(c.y - (s.y + 9)) < 1 && s.x + 8 > c.x && s.x < c.x + c.w);   // over an edge, its
+      if(c && (mid < c.x || mid > c.x + c.w)) s.x += mid < c.x ? -0.6 : 0.6; }                                                    // middle unheld: it topples off
+    if(s.y > LEVEL.h || (C.lost && C.lost(s))){ s.wash = 1; SND.sfx('drop', 0.8, kitPan(s.x), 0.4); }
+  }
+  for(const k of C.sockets) if(k.stone && socketSputters(C, k)){ if(k.sput++ % 34 === 0) SND.sfx('drop', 0.55, kitPan(k.x), 0.5); } else k.sput = 0;
+}
+function drawCarryStone(s, C){
+  if(s.wash){ ctx.globalAlpha = s.wash < 30 ? 1 - s.wash / 30 : (s.wash - 30) / 30; }
+  const jit = s.socket && socketSputters(C, s.socket) ? ((frame >> 1) & 1) : 0;           // rattling, on a sputtering pipe
+  STONE_ROWS.forEach((r, j) => { for(let k = 0; k < 7; k++){ const c = r[k]; if(c === '.') continue;
+    ctx.fillStyle = c === 'd' ? '#3a3a44' : (k < 3 ? '#8a8694' : '#6a6674'); ctx.fillRect(Math.round(s.x) + k, Math.round(s.y) + j - jit, 1, 1); } });
+  const lit = s.socket && !socketSputters(C, s.socket);
+  for(const [gx, gy] of STONE_GLYPH){ ctx.fillStyle = lit ? JELLY_COL[0] : '#4a4a56'; ctx.fillRect(Math.round(s.x) + gx, Math.round(s.y) + gy - jit, 1, 1); }
+  if(lit) visGlow(s.x + 3, s.y + 4, 8, 0.25, JELLY_COL[1]);
+  ctx.globalAlpha = 1;
+}
+function drawCarry(C){                                // sockets, pipes, homes, and the stones not in his hands
+  const byPipe = {};
+  for(const k of C.sockets) if(k.pipe !== undefined) (byPipe[k.pipe] = byPipe[k.pipe] || []).push(k);
+  for(const p in byPipe){ const ks = byPipe[p], bad = ks.filter(k => k.stone).length > 1;    // the pipe: a lit crack under the ground
+    for(let i = 1; i < ks.length; i++){ const a = ks[i - 1], b = ks[i];
+      for(let x = a.x; x <= b.x; x += 2){ const on = bad ? ((frame >> 2) & 1) : ks.some(k => k.stone);
+        ctx.fillStyle = on ? (bad ? '#ff9a7a' : JELLY_COL[1]) : '#2e4a52'; ctx.fillRect(x, a.y + 3 + ((x >> 3) & 1), 1, 1); } } }
+  for(const k of C.sockets){ const on = socketOn(C, k);
+    ctx.fillStyle = '#22202a'; ctx.fillRect(k.x - 5, k.y - 1, 10, 2);
+    ctx.fillStyle = on ? JELLY_COL[0] : socketSputters(C, k) ? '#ff9a7a' : '#4a6a72'; ctx.fillRect(k.x - 6, k.y - 1, 1, 1); ctx.fillRect(k.x + 5, k.y - 1, 1, 1); }
+  for(const s of C.stones){ if(s.held) continue;
+    const away = s.socket || Math.abs(s.x + 4 - s.home.x) > 2 || Math.abs(s.y + 9 - s.home.y) > 2;
+    if(away){ ctx.fillStyle = 'rgba(138,255,232,0.25)'; ctx.fillRect(s.home.x - 4, s.home.y, 8, 1); }   // where it came from
+    drawCarryStone(s, C); }
 }

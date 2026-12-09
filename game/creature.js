@@ -103,10 +103,16 @@ function drawCreature(B){
 // something to use, until the Shallows' fourth level, where they're part of the puzzle.
 //   const W = newWatcher({x, y})   x, y: its feet. drawWatcher(W) in play.drawWorld (no update needed)
 function newWatcher(o){ return {...o, ph: Math.floor(Math.random() * 300)}; }
+// W.react = {kind: 'yes' | 'no', t: 0}: a stone set right, it looks up, bright; set wrong, it ruffles and turns
+// away a moment (watcherReact(W, kind)). Not help: a reaction, for the player who watches them
+function watcherReact(W, kind){ W.react = {kind, t: 0}; }
 function drawWatcher(W){
   if(W.gone) return;                                            // flown (a level's own scene draws it)
-  const t = frame + W.ph, flip = P.x + 5 > W.x;                  // it faces him (it looks left unflipped)
-  const rows = (t % 260) < 6 ? BIRD_BLINK : BIRD_SIT, bob = (t % 420) < 24 ? -1 : 0;   // a blink; a shuffle
-  visGlow(W.x, W.y - 8, 7, 0.08, JELLY_COL[1]);
+  const t = frame + W.ph, R = W.react && W.react.t < 70 ? W.react : null; if(R) R.t++;
+  let flip = P.x + 5 > W.x;                                     // it faces him (it looks left unflipped)
+  let rows = (t % 260) < 6 ? BIRD_BLINK : BIRD_SIT, bob = (t % 420) < 24 ? -1 : 0, glow = 0.08;
+  if(R && R.kind === 'yes'){ bob = R.t < 30 ? -2 : -1; glow = 0.08 + 0.3 * Math.max(0, 1 - R.t / 50); rows = BIRD_SIT; }
+  if(R && R.kind === 'no'){ if(R.t < 24) flip = ((R.t >> 2) & 1) ? !flip : flip; else flip = !flip; }   // a ruffle, then its back to him
+  visGlow(W.x, W.y - 8, 7, glow, JELLY_COL[1]);
   drawBirdRows(rows, W.x - 6, W.y - 15 + bob, flip);
 }

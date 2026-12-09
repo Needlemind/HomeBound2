@@ -68,6 +68,8 @@ Object.assign(GAME, {
     pxc('THE CALL OF THE OCEAN', 98, '#8affff');
     pxc('WORK IN PROGRESS', 112, '#4a5478');
     if((t >> 5) & 1) pxc(TOUCH ? 'TAP TO START' : 'PRESS FIRE TO START', 150, '#ffc060');
+    if(TOUCH) drawBox(PASS_BTN, 'PASSWORD', false, t);                     // the way to a level's password (engine/menus.js)
+    else pxc('P FOR PASSWORD', 164, '#8a94c8');
   },
 });
 

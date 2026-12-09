@@ -289,10 +289,11 @@ function drawSeesaw(Z){
 // ── spouts: blowholes in the rock (DESIGN.md, the Shallows' level 3). A column of spray from its base up to its
 // top; while it blows, anything in it is carried up (her chute folds; she opens again after he drops out of it),
 // and his steering is weak in it, so walking or gliding in he's lifted before he's through. The top: he bobs
-// there and can steer off. A spout's on() says whether it blows (a beat, a ring's lid, always).
-// {x, w, base, top, on}
+// there and can steer off. A spout's on() says whether it blows (a beat, a ring's lid, always). stonesOnly: a
+// thin jet that lifts a stone and never him (the throat, the Shallows' level 3).
+// {x, w, base, top, on, out, stonesOnly, sputter}
 function newSpout(o){ return {w: 24, ...o, k: 0}; }
-const inSpout = (S) => S.k > 0.6 && P.x + P.w > S.x + 3 && P.x < S.x + S.w - 3 && P.y + P.h > S.top && P.y < S.base;
+const inSpout = (S) => !S.stonesOnly && S.k > 0.6 && P.x + P.w > S.x + 3 && P.x < S.x + S.w - 3 && P.y + P.h > S.top && P.y < S.base;
 function updateSpout(S){
   const was = S.k; S.k = Math.max(0, Math.min(1, S.k + (S.on() ? 0.08 : -0.06)));
   if(was <= 0 && S.k > 0) SND.sfx('splash', 0.7 + Math.random() * 0.1, kitPan(S.x), 0.5 * kitNear(S.x));

@@ -343,36 +343,37 @@ from outside its row, closed until after the ending (section 10).
    - **Decided: level 4's last moment** (kept for level 4). When Barnes lifts the conch, every bird used so
      far comes down and stands with him, at his feet, watching him. When he moves they follow, but they never
      get in his way or bother him (unlike the fish). Almost adoring. This pays off "trust us, follow".
-   - **Decided: level 3, the spouts** (blocked out, `game/shallows3.js`). Shorter than level 2 and harder: two
-     puzzles, the second built on the first. Deeper water: over his head (he walks the bottom at half speed and
-     jumps 42px from it). More fish, and one big one.
-     *The spouts:* blowholes in the rock. While one blows, it carries him up its column whether he walks or
-     glides in (her chute folds in the spray and opens again once he drops out of it). His steering is weak in
-     the spray, so he's lifted before he's through. At the top he bobs and can steer off.
-     *The big fish:* lumpy, grumpy, bright blue (the shoals' colours, a different temper), twice his height.
-     It comes for her glow like the shoals, but weed doesn't hide him from it, and it comes from either side.
-     When it reaches him it settles on him and holds him on the bottom a moment, grumbling bubbles from its
-     own mouth, not his (he's in his suit: stuck, never drowning), then shoves him well away. It hates the
-     spouts: while one blows under it, it sulks on the bottom with its eyes shut, and for a second after.
-     *1 THE OPENING:* the bird flies over carrying the conch, going on ahead. Into the deep: the big fish holds
-     him down and sends him back the way he came, then swims off for good (this one is different). Two shoals,
-     each with weed inside its patrol. Steps out; one spout on a beat (it gurgles before it blows) up to a ledge.
-     *2 THE RING:* lids A, B, C over the spouts, one open at a time. A has two spouts, one each side of the
-     pool. Each stone turns the ring one step on (A to B to C to A), never back; pips on the stones show which
-     is open, and a marker by each spout shows its letter. As he finds it, C (far off in the pool). The floor
-     stone to A; A carries him onto the middle pillar; its stone to B; B carries him onto the high shelf. One
-     turn too many and he goes round again. The second flicker is on the glide down into the basin: she drains
-     to grey, the chute sags and drops him fast, and she comes back just above the floor.
-     *3 THE POOL:* down a shaft from the high shelf into the big fish's pool, under a roof. The first stone sits
-     on a step the fish can't reach (he can always stand there and turn the ring). Turn to C: C blows in the
-     pool and the fish sulks. Cross to the far stone. The way out is A's second spout, so he has to turn the ring
-     off C, and the fish wakes a second later and comes for him while A's lid opens. It's a narrow margin, but
-     fair. (Turning straight to A from the first stone opens the way out but wakes the fish before he's across.)
-     *4 THE WELL:* on the plateau the bird waits with the conch by a well. It flies up over the well and lets
-     the conch fall; a faint splash far below. It lands on the rim and looks at him. He walks or jumps in after
-     it, and the level ends. The Shallows go deeper.
-     *Watchers:* two, each near the next thing to change (by the first stone; at the top of the way out).
-     **Open:** a restart point between the puzzles (try it without first).
+   - **Decided: level 3, the spouts** (rebuilt around moving stones, `game/shallows3.js`). Short and tough: three
+     beats, each adding one idea to the last, then the well. Built on one limit: **carrying a stone, Jelly can't
+     open the chute.** The water carries the stone, she carries him, and she can't carry both (the third
+     question: at the end he carries her, and there is no chute at all). Deeper water: over his head.
+     *1 THE LIFT:* the bird flies over with the conch, going on ahead. The deep, and the big fish in it: wade in
+     and she holds him on the bottom and shoves him back towards the shore. On the shore a stone, and a socket at
+     the water's edge; set the stone in it and light runs out along the sea bed to a blowhole in the deep, which
+     blows. The fish hates it and sulks on the bottom, eyes shut. He walks the sea floor to the spout and it
+     carries him up to a shelf. *He learns:* stones in sockets make spouts; the fish hates spouts.
+     *2 UP WITH IT:* the shelf has a socket and a spout up to a ridge, and no stone. His stone has to stay below:
+     it keeps the first spout blowing, and the fish sulking. A second stone lies on the sea floor in the fish's
+     water, safe to fetch only while the first spout blows (the stone he left behind protects him). He rides the
+     first spout up *holding* it. Take the first stone out instead and the fish wakes: she knocks the stone from
+     his hands (it washes home) and shoves him away. *He learns:* a spout lifts him while he carries a stone.
+     *3 THE THROAT* (the tough one): a floor with two stones. A socket beside the throat, a crack in the rock too
+     narrow for him, whose thin jet lifts a stone (never him) up to a ledge. On the ledge a second socket, which
+     works the big spout from the floor up to the plateau. The two sockets share one pipe: both filled, both
+     sputter. The only way up to the ledge is a climb and a glide, which he can't make carrying. *The way:* a
+     stone in the throat's socket; drop the other into the throat and it rides up alone; climb and glide to the
+     ledge; set it in the ledge's socket (both sputter: the watcher turns away); drop down, take the first stone
+     *out*, and the big spout blows. Two "oh"s: send the stone without me; undo what got me here. A player who
+     thinks ahead takes it out before gliding and never sees the sputter. The throat is planted without words:
+     the first time it blows it spits up a pebble that was lying in its mouth, and he sees it land on the ledge.
+     *The second flicker* is on the glide up to the ledge, the one moment he has trusted the stone to the water
+     and himself to her: she greys mid-glide, the chute sags, and she holds.
+     *4 THE WELL:* on the plateau, the bird waits with the conch by a well (see below).
+     *The big fish* is "she", and comes back in level 4, so she has to be memorable: lumpy, grumpy, bright blue,
+     twice his height, with a real performance (the hold, the shove, the sulk).
+     *Watchers:* one per beat, each facing the next thing to change, turning away from a mistake.
+     **Decided:** no restart point between the beats (the level is short).
+     (Replaced: the blockout's ring of three lids, the pool under a roof, and the shoals' part in the puzzle.)
    - **Rethinking level 3** (after playing the blockout). Kept: the spouts; stones that work them; the big fish
      as an idea (its art to redo at true pixel size, with detail and a grumpy performance). Changing: the shoals
      become decoration only (life and colour; the big fish is the one thing in the water that bothers him); the
@@ -407,9 +408,9 @@ from outside its row, closed until after the ending (section 10).
      him. They never startle him. They don't help directly either: they show and lead (see above), and
      he has to read them. The player should notice them, and in level 4 they become
      part of the puzzle. Other areas have their own watchers.
-   - **Proposed: what level 4 asks of them.** Whatever the watchers do in level 4 has to be something they
-     have been doing quietly in levels 2 and 3, so the player can read it. For example, they always face the
-     next thing to change. Decide this before level 3 is built, so level 3 can plant it.
+   - **Decided: what level 4 asks of them.** Whatever the watchers do in level 4 has to be something they
+     have been doing quietly in levels 2 and 3, so the player can read it: **they face the next thing to
+     change, and turn away from a mistake.** Level 3 plants it (a watcher in each beat).
 
 **What's in it**
 - **Decided: the pillars and the water.** He can jump up to the first pillar and along the rest, or
@@ -614,6 +615,7 @@ bedded like real sea cliff (uneven layers, upright cracks, lit from the upper le
 
 | Date | Change |
 |---|---|
+| 2026-12-09 | Level 3 rebuilt around moving stones: the lift, up with it, the throat (a jet that lifts a stone and never him; two sockets on one pipe), the well. Carrying, Jelly can't open the chute: the water carries the stone, she carries him. The second flicker on the glide to the throat's ledge. The big fish is "she", knocks a carried stone loose, and returns in level 4. The ring and the pool are gone. Watchers face the next thing to change and turn away from a mistake (Decided). No restart point in level 3. |
 | 2026-12-09 | Carrying: held in both hands (carrying poses); a tenth slower; Down on touch screens a tap each. Carrying stones, tried in the workbench (THE STONES: four stations; password BENCH). Level 3 to be rebuilt around moving stones; shoals decorative; the water to get depth; the well to get water and three birds. No traps, game-wide. |
 | 2026-12-09 | Level 3, the spouts, blocked out: spouts (a kit part); the big fish (holds him down, shoves him away, sulks while a spout blows under it); the ring of three lids; the second flicker on the glide into the basin; the pool; the well (the bird drops the conch in, he jumps in after it). Password SPOUT. |
 | 2026-12-09 | The conch drawn larger (11 by 9). Level 4's last moment decided: the birds gather at his feet and follow him, never in the way. Level 3 proposed: spouts, the ring of three gates, the big fish and its pool, the second flicker mid-glide. |

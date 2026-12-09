@@ -81,17 +81,18 @@ const SH3_CARRY = {
   sockets: SH3_K, spouts: SH3_SPOUTS,
   lost: s => sh3InCrack(s) && SH3_SPOUTS[2].k <= 0.6,  // down the throat while it's still: washed home
   pinned: s => bigFishPins(SH3_FISH, s),             // she's lying on it
-  onPinned: () => bigFishGrumble(SH3_FISH),           // he tries while she sleeps on it: one eye opens, a grumble, she stays put
+  onPinned: () => bigFishGrumble(SH3_FISH),           // he tries while she lies on it: one eye opens, a grumble, she stays put
   onSeat(k, ok){ const W = SH3_WATCHERS[k === SH3_K[0] ? 0 : k === SH3_K[1] ? 1 : 2]; watcherReact(W, ok ? 'yes' : 'no'); },
 };
 const sh3Stone = i => SH3_CARRY.stones[i];
 
 // the big fish: awake from the start, swimming to and fro over the deep and the second stone on the sea floor.
-// Step into her water and she comes for him, whatever the spout is doing. She's grumpy, not relentless: she strikes
-// once and sleeps where she struck (only then: she is never asleep before she has struck), and while she sleeps he
-// walks past her, and can carry the stone (awake, she knocks it from his hands). If she caught him by the stone she
-// sleeps on it: lead her away. She won't follow him into the spout. When she wakes she swims again
-const SH3_FISH = newBigFish({x0: 290, x1: 518, x: 420, doze: 540,
+// Step into her water and she comes for him, whatever the spout is doing, and gulps him; he's too big to swallow,
+// so she spits him out, and sinks to the bottom where she is to get over it (about six seconds, coughing; a
+// head-shake and a snap at the end). While she recovers he walks past her, and can carry the stone (catch him
+// carrying it and she gulps that too, and spits it out after him: it washes home). If she spat him out by the
+// stone she recovers lying on it: lead her away. She won't follow him into the spout
+const SH3_FISH = newBigFish({x0: 290, x1: 518, x: 420, recover: 360,
   shy: () => inSpout(SH3_SPOUTS[0]) || (SH3_SPOUTS[0].k > 0.6 && Math.abs(P.x + P.w / 2 - 532) < 16)});
 
 // watchers, each facing the next thing to change (null: nothing waits, it watches him)
@@ -358,8 +359,13 @@ const PLAY_SH3 = {
     const L = LEVEL; L.t++;
     for(const S of L.shoals) updateShoal(S);
     updateBigFish(SH3_FISH);
-    if(SH3_FISH.mode === 'hold' && P.carry){                    // she knocks it from his hands: it washes home
-      const s = P.carry; s.held = false; P.carry = null; s.wash = 1; SND.sfx('drop', 0.8, kitPan(s.x), 0.5); }
+    if(SH3_FISH.mode === 'gulp' && P.carry){                    // she gulps the stone with him
+      const s = P.carry; s.held = false; P.carry = null; s.gulp = true; }
+    const gs = SH3_CARRY.stones.find(s => s.gulp);
+    if(gs && SH3_FISH.spat > 0 && SH3_FISH.spat < 12){           // and spits it out after him, ptoo: it washes home
+      const m = bigFishMouth(SH3_FISH); Object.assign(gs, {gulp: false, x: m.x - 4, y: m.y - 4, vx: SH3_FISH.dir * 2.2, vy: -1.5, spatT: 40});
+      SND.sfx('drop', 1.2, kitPan(m.x), 0.5); }
+    for(const s of SH3_CARRY.stones) if(s.spatT > 0 && --s.spatT === 0 && !s.held && !s.socket) s.wash = 1;
     updateCarry(SH3_CARRY);
     if(L.reachCarry && !P.carry){ const s = sh3Free(); if(s){ s.held = true; P.carry = s; } }   // (the reach checker: always carrying)
     for(const S of SH3_SPOUTS) updateSpout(S);
@@ -385,12 +391,12 @@ const PLAY_SH3 = {
     drawWellScene(L);
     drawCarry(SH3_CARRY);
     for(const S of L.shoals) drawShoal(S);
-    if(SH3_FISH.mode !== 'hold') drawBigFish(SH3_FISH);
+    if(SH3_FISH.mode !== 'gulp') drawBigFish(SH3_FISH);
     for(const st of SH3_CARRY.stones) if(!st.held && bigFishPins(SH3_FISH, st)) drawCarryStone(st, SH3_CARRY);   // peeking out from under her
   },
   drawWorldFront(){
     const L = LEVEL;
-    if(SH3_FISH.mode === 'hold') drawBigFish(SH3_FISH);        // on top of him, pressing him down
+    if(SH3_FISH.mode === 'gulp') drawBigFish(SH3_FISH);        // her snout shut round him, the rest of him sticking out
     drawWellWater(L);
     for(const S of SH3_SPOUTS) if(!S.thin) drawSpout(S);
     drawAlienDoorReach(SH3_DOOR);

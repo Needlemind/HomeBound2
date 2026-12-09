@@ -362,26 +362,26 @@ function drawSpout(S){
   visGlow(cx, top + 2, 10, 0.25 * S.k, JELLY_COL[0]);
 }
 
-// ── the big fish: lumpy, grumpy, bright blue (DESIGN.md). Comes for her glow like the shoals, but weed doesn't
-// hide him from it, it comes from either side, and when it reaches him it holds him down on the bottom a
-// moment (he's in his suit: no fear of drowning, just stuck), then shoves him well away. It hates the spouts:
-// while cfg.scared() it sinks to the bottom and sulks, eyes shut, and for a second after. Grumpy, not relentless:
-// with cfg.doze, once it has shoved him it has had its say: it settles on the bottom where it is and dozes that
-// many frames, ignoring him, stirring for the last second (a warning). Strike once, and sleep.
-// With cfg.den (an x) it has a bed there on the sea floor: it starts asleep in it, wakes when he comes into its
-// water, and goes home to it when it's done (dozing, sulking, or he's left the water). Lying on the bottom it pins
-// whatever is under it: bigFishPins(F, stone) (a carried stone can't be lifted from under it: C.pinned), and
-// bigFishGrumble(F) is its answer to being disturbed: one eye open, bubbles, a grumble, and it stays put.
+// ── the big fish: lumpy, grumpy, bright blue (DESIGN.md). She swims to and fro over her stretch of the deep; when
+// he comes into her water she comes for him (weed doesn't hide him; she comes from either side), lunging with her
+// mouth wide, and gulps him: her lips shut round the middle of him, the rest of him sticking out, kicking (he's in his suit:
+// no fear, just stuck). He's too big to swallow: she spits him out, ptoo, and he shoots away. Then she sinks to
+// the bottom where she is to get over it, coughing and gaping, ignoring him, for cfg.recover frames; a head-shake
+// and a snap of her jaw near the end are the warning; then she swims again. Lying on the bottom she pins whatever is
+// under her: bigFishPins(F, stone) (a stone can't be lifted from under her: C.pinned), and bigFishGrumble(F) is her
+// answer to being disturbed: one eye open, bubbles, a grumble, and she stays put. F.spat is set (frames) the moment
+// she spits, so a level can spit out a stone she caught him carrying, too.
 // cfg.shy(): while true she won't come for him (e.g. he's in a spout: she won't go into it).
-// {x0, x1, x, once (one shove, then away for good), scared(), shy(), doze, den}
+// {x0, x1, x, recover, shy(), once (one gulp, then away for good)}
 // ── the big fish, painted at true pixel size: one canvas per pose, cached (DESIGN.md: lumpy, grumpy, bright blue) ──
 // Built like a grouper: a huge blunt head with a bulging brow, a heavy-lidded eye, thick lips turned down at the
 // corner and an underbite; a fat body tapering to a ragged tail; mottled, warty back, pale belly. Clean bands, no
 // dither (the Shallows' rule). Faces right; drawBigFish mirrors it. Canvas BF_W by BF_H, the body box (F.w by F.h)
 // at BF_OX, BF_OY inside it.
-// pose {eye: open|narrow|wide|squeeze|shut|one, mouth: frown|open|grit|slack|grumble, tail: 0..3, fin: 0|1,
+// pose {eye: open|narrow|wide|squeeze|shut|one, mouth: frown|open|grit|slack|grumble|gape (the lunge, the spit)|full
+//       (lips tight round him)|cough, cheeks: 0|1 (bulging), tail: 0..3, fin: 0|1,
 //       squash: -1 (stretched: the shove) .. 1 (pressed flat: the hold), breath: 0|1 (asleep, breathing)}
-const BF_W = 72, BF_H = 40, BF_OX = 10, BF_OY = 6;
+const BF_W = 72, BF_H = 48, BF_OX = 10, BF_OY = 6;
 const BF_COL = {
   ink: '#08142e', deep: '#10306c', body: ['#173f8c', '#2056b4', '#2d70d4', '#3f8ae8', '#62a8f6', '#8cc4fa'],
   belly: ['#6aa6dc', '#8cc4ec', '#b2e0f6'], lip: ['#9c3c52', '#d8686a', '#ff9a84'], eye: '#ffffff', pupil: '#0a0e1c',
@@ -390,7 +390,7 @@ const bfBand = (pal, t) => pal[Math.max(0, Math.min(pal.length - 1, Math.floor(t
 const bfBump = (s, at, w) => Math.exp(-((s - at) ** 2) / (w * w));
 const BF_CACHE = {};
 function bigFishArt(p){
-  const key = [p.eye, p.mouth, p.tail, p.fin, p.squash || 0, p.breath || 0].join();
+  const key = [p.eye, p.mouth, p.tail, p.fin, p.squash || 0, p.breath || 0, p.cheeks || 0].join();
   if(BF_CACHE[key]) return BF_CACHE[key];
   const X = new Pix(BF_W, BF_H), C = BF_COL, sq = p.squash || 0, br = p.breath ? 1 : 0;
   const hk = 1 - sq * 0.2 + br * 0.04, len = 54 * (1 + sq * 0.08), x0 = BF_OX + 56 - len, cy = BF_OY + 16 + sq * 2;
@@ -399,9 +399,12 @@ function bigFishArt(p){
   const topH = s => { let h = 3.5 + 9.5 * Math.min(1, s / 0.5) ** 0.7;
     h += 1.6 * bfBump(s, 0.5, 0.14) + 2.2 * bfBump(s, 0.8, 0.07);         // the hump, the bulging brow
     if(s > 0.25 && s < 0.75) h += 0.7 * Math.sin(s * 40);                  // lumps along the back
+    h += (p.cheeks || 0) * 2.6 * bfBump(s, 0.78, 0.11);                       // cheeks full
     if(s > 0.86) h *= Math.sqrt(Math.max(0, 1 - ((s - 0.86) / 0.14) ** 2)); // blunt forehead
     return h * hk; };
   const botH = s => { let h = 3.5 + 8.5 * Math.min(1, s / 0.55) ** 0.8 + 1.2 * bfBump(s, 0.72, 0.12);   // a heavy jowl
+    h += (p.cheeks || 0) * 5 * bfBump(s, 0.82, 0.11);                         // cheeks full of him
+    if(p.mouth === 'gape') h += 10 * Math.max(0, Math.min(1, (s - 0.64) / 0.32)) ** 0.8;   // the jaw dropped
     if(s > 0.9) h *= Math.sqrt(Math.max(0, 1 - ((s - 0.9) / 0.135) ** 2)); // the lower jaw juts past the snout
     return h * hk; };
   const body = new Uint8Array(BF_W * BF_H), top = [], bot = [];
@@ -469,19 +472,21 @@ function bigFishArt(p){
   // the mouth: thick lips, a line drooping hard at the corner (the frown), the lower jaw jutting with two teeth
   const mx1 = (() => { let x = BF_W - 1; while(x > 0 && (top[x] === null || bot[x] - cy < 2)) x--; return x; })();
   const mx0 = Math.round(x0 + len * 0.7), my1 = Math.round(cy + 2.5 * hk);
-  const droop = p.mouth === 'slack' ? 1.5 : p.mouth === 'open' ? 3 : 5;
+  const droop = p.mouth === 'slack' ? 1.5 : p.mouth === 'open' || p.mouth === 'cough' ? 3 : p.mouth === 'gape' || p.mouth === 'full' ? 2 : 5;
   const mY = x => { const t = (mx1 - x) / (mx1 - mx0); let y = my1 + t * 1.2 + droop * t ** 3;
     if(p.mouth === 'grumble' && t > 0.3 && t < 0.7) y -= 1; return Math.round(y); };
-  const gap = p.mouth === 'open' ? 3 : p.mouth === 'grit' ? 2 : p.mouth === 'slack' ? 1 : 0;
-  for(let x = mx0; x <= mx1; x++){ const t = (mx1 - x) / (mx1 - mx0), y = mY(x), g = Math.round(gap * (1 - t * 0.8));
+  const gap = p.mouth === 'gape' ? 12 : p.mouth === 'open' ? 3 : p.mouth === 'grit' ? 2 : p.mouth === 'slack' ? 1 : 0;
+  const gapAt = t => p.mouth === 'cough' ? (t < 0.35 ? 2 : 0) : p.mouth === 'gape' ? Math.round(gap * Math.pow(1 - t, 0.55)) : Math.round(gap * (1 - t * 0.8));
+  for(let x = mx0; x <= mx1; x++){ const t = (mx1 - x) / (mx1 - mx0), y = mY(x), g = gapAt(t);
     if(top[x] === null) continue;
-    X.set(x, y - 1, bfBand(C.lip, 0.7)); X.set(x, y, C.ink);
-    for(let k = 1; k <= g; k++) X.set(x, y + k, k === g ? C.ink : (p.mouth === 'grit' ? C.tooth : C.ink));
+    X.set(x, y - 1, bfBand(C.lip, p.mouth === 'full' ? 0.95 : 0.7)); X.set(x, y, C.ink);
+    for(let k = 1; k <= g; k++) X.set(x, y + k, k === g ? C.ink : p.mouth === 'grit' ? C.tooth : p.mouth === 'gape' ? (k >= g - 2 ? '#c0606a' : k === 1 ? '#5a1a2a' : '#24081a') : C.ink);   // gaping: down her throat, her tongue
+    if(p.mouth === 'gape' && g > 3 && (mx1 - x) % 3 === 1){ X.set(x, y + 1, C.tooth); if(g > 5) X.set(x, y + g - 3, C.tooth); }   // teeth, top and bottom
     X.set(x, y + g + 1, bfBand(C.lip, 0.95)); X.set(x, y + g + 2, bfBand(C.lip, 0.55)); if(t < 0.6) X.set(x, y + g + 3, bfBand(C.lip, 0.1)); }
   for(let k = 0; k < 2; k++){ const x = mx0 - k; X.set(x, mY(mx0) + 1 + k, C.deep); }   // the crease at the corner: a jowl
-  const jy = mY(mx1 - 2) + Math.round(gap * 0.9);                                       // the underbite's teeth
-  if(p.mouth !== 'slack'){ X.set(mx1 - 1, jy, C.tooth); X.set(mx1 - 4, jy, C.tooth); if(p.mouth !== 'frown'){ X.set(mx1 - 1, jy - 1, C.tooth); X.set(mx1 - 4, jy - 1, C.tooth); } }
-  X.set(mx1 + 1, mY(mx1) + gap + 1, bfBand(C.lip, 0.6));                                 // the lower lip, out past the snout
+  const jy = mY(mx1 - 2) + gapAt(2 / (mx1 - mx0));                                    // the underbite's teeth
+  if(p.mouth !== 'slack' && p.mouth !== 'gape'){ X.set(mx1 - 1, jy, C.tooth); X.set(mx1 - 4, jy, C.tooth); if(p.mouth !== 'frown'){ X.set(mx1 - 1, jy - 1, C.tooth); X.set(mx1 - 4, jy - 1, C.tooth); } }
+  X.set(mx1 + 1, mY(mx1) + gapAt(0) + 1, bfBand(C.lip, 0.6));                            // the lower lip, out past the snout
   // the outline: ink all round
   const has = (x, y) => x >= 0 && y >= 0 && x < BF_W && y < BF_H && (X.d[y * BF_W + x] >>> 24) > 0;
   const rim = [];
@@ -491,70 +496,64 @@ function bigFishArt(p){
 }
 function newBigFish(o){ return {cfg: o, w: 56, h: 28}; }
 function bigFishReset(F){
-  const den = F.cfg.den !== undefined;
-  Object.assign(F, {x: den ? F.cfg.den : F.cfg.x, y: den ? LEVEL.bed - F.h - 1 : LEVEL.water + 20, dir: -1, mode: den ? 'den' : 'patrol',
-    t: 0, cool: 0, sulk: 0, a: 1, grum: 0, shove: 0}); }
-const bigFishDown = F => F.y + F.h >= LEVEL.bed - 4 && (F.mode === 'den' || F.mode === 'sulk' || F.mode === 'doze');
+  Object.assign(F, {x: F.cfg.x, y: LEVEL.water + 20, dir: -1, mode: 'patrol', t: 0, cool: 0, a: 1, grum: 0, spat: 0, cough: 0}); }
+const bigFishDown = F => F.y + F.h >= LEVEL.bed - 4 && F.mode === 'recover';
 const bigFishPins = (F, s) => F.a > 0 && bigFishDown(F) && s.x + 8 > F.x + 6 && s.x < F.x + F.w - 6 && s.y + 9 > LEVEL.bed - 4;
+const bigFishMouth = F => ({x: F.dir > 0 ? F.x + F.w - 2 : F.x + 2, y: F.y + 18});
 function bigFishGrumble(F){ if(F.grum > 20) return; F.grum = 50; SND.sfx('grind', 0.4, kitPan(F.x + F.w / 2), 0.6);
-  for(let k = 0; k < 3; k++) burst(F.x + (F.dir > 0 ? F.w - 4 : 4), F.y + 8, '#c8f4ff', 1); }
+  const m = bigFishMouth(F); for(let k = 0; k < 3; k++) burst(m.x, m.y - 4, '#c8f4ff', 1); }
+const BIGFISH_GULP = 44, BIGFISH_TELL = 50;           // frames in her mouth; frames of warning before she's over it
 function updateBigFish(F){
   if(F.mode === 'gone'){ F.a = Math.max(0, F.a - 0.01); F.x += F.dir * 1.2; F.y = Math.min(LEVEL.bed - 8, F.y + 0.4); return; }
   const W = LEVEL.water, Bd = LEVEL.bed, inW = P.y + P.h > W + 6 && P.x + 5 > F.cfg.x0 && P.x + 5 < F.cfg.x1;
-  const cx = F.x + F.w / 2, cy = F.y + F.h / 2, px = P.x + P.w / 2, py = P.y + P.h / 2, hasDen = F.cfg.den !== undefined;
-  const settle = k => { F.y += (Bd - F.h - 1 - F.y) * k; };
-  const snore = () => { if(frame % 50 === 25) burst(F.x + (F.dir > 0 ? F.w - 6 : 6), F.y + 6, '#c8f4ff', 1); };   // slow bubbles: asleep
+  const cx = F.x + F.w / 2, cy = F.y + F.h / 2, px = P.x + P.w / 2, py = P.y + P.h / 2;
   if(F.cool > 0) F.cool--;
   if(F.grum > 0) F.grum--;
-  if(F.shove > 0) F.shove--;
-  const scared = !!(F.cfg.scared && F.cfg.scared());
-  const wants = inW && F.cool <= 0 && !JELLY.away && !scared && !(F.cfg.shy && F.cfg.shy()) && Math.abs(px - cx) < 150;   // she's coming for him
-  if(F.mode === 'doze'){                                     // had her say: asleep where she struck
-    F.t++; settle(0.04); snore();
-    if(F.t >= F.cfg.doze){ F.mode = hasDen ? 'home' : 'patrol'; F.cool = 40; SND.sfx('grind', 0.45, kitPan(cx), 0.4); }
+  if(F.spat > 0) F.spat--;
+  if(F.cough > 0) F.cough--;
+  if(F.mode === 'recover'){                                  // too big to swallow: on the bottom, getting over it
+    F.t++; F.y += (Bd - F.h - 1 - F.y) * 0.05;
+    const m = bigFishMouth(F), end = F.cfg.recover || 360;
+    if(F.t % 46 === 30 && F.t < end - BIGFISH_TELL){ F.cough = 10; SND.sfx('drop', 1.4, kitPan(cx), 0.35); for(let k = 0; k < 3; k++) burst(m.x, m.y, '#c8f4ff', 1); }   // coughing
+    if(F.t === end - BIGFISH_TELL) SND.sfx('grind', 0.6, kitPan(cx), 0.5);                       // the warning: a shake, a snap
+    if(F.t >= end){ F.mode = 'patrol'; F.cool = 40; SND.sfx('grind', 0.45, kitPan(cx), 0.4); }
     return; }
-  if(F.mode === 'den'){                                      // asleep in her bed (on whatever lies there)
-    settle(0.05); snore(); F.sulk = 0;
-    if(!wants) return; }
-  if(scared) F.sulk = 60; else if(F.sulk > 0) F.sulk--;
-  if(F.sulk > 0 && F.mode !== 'hold' && F.mode !== 'den'){   // sulking on the bottom, turned away
-    if(F.mode !== 'sulk'){ F.mode = 'sulk'; SND.sfx('drop', 0.5, kitPan(cx), 0.6); }
-    settle(0.05); return; }
-  if(F.mode === 'sulk') F.mode = hasDen ? 'home' : 'patrol';
-  if(F.mode === 'hold'){                                     // on top of him, pressing him to the bottom
+  if(F.mode === 'gulp'){                                     // half of him in her mouth, the rest sticking out, kicking
     F.t++; P.push = 2; P.pushV = 0; P.y = Math.max(P.y, Math.min(Bd - P.h, F.holdY + F.t * 0.8)); P.vy = Math.max(P.vy, 0);
-    F.x = P.x + P.w / 2 - F.w / 2 + Math.sin(F.t * 0.5) * 2; F.y = P.y - F.h + 14;   // its belly on him
-    if(F.t % 12 === 0) burst(F.x + (F.dir > 0 ? F.w : 0), F.y + 8, '#c8f4ff', 1);       // grumbling bubbles, from it
-    if(F.t >= 46){ F.mode = F.cfg.once ? 'gone' : F.cfg.doze ? 'doze' : hasDen ? 'home' : 'patrol'; F.cool = 150; F.t = 0; F.shove = 14; P.push = 34; P.pushV = F.dir * 2.6; P.vy = -2;
-      SND.sfx('drop', 0.7); for(let k = 0; k < 6; k++) burst(px, py, '#c8f4ff', 1); if(F.cfg.once) F.dir = -1; }
+    const shake = Math.sin(F.t * 0.6) * (F.t > BIGFISH_GULP - 14 ? 2.5 : 1);                   // she tries; he won't go down
+    F.x = (F.dir > 0 ? P.x + 3 - F.w : P.x + 7) + shake; F.y = Math.min(Bd - F.h - 1, P.y - 7);   // her snout shut round the middle of him
+    if(F.t % 14 === 0) burst(bigFishMouth(F).x, F.y + 10, '#c8f4ff', 1);
+    if(F.t >= BIGFISH_GULP){                                 // ptoo: he shoots out of her mouth
+      F.mode = F.cfg.once ? 'gone' : 'recover'; F.cool = 150; F.t = 0; F.spat = 16; P.push = 34; P.pushV = F.dir * 2.8; P.vy = -2;
+      SND.sfx('splash', 1.5, kitPan(cx), 0.7); SND.sfx('drop', 0.7);
+      const m = bigFishMouth(F); for(let k = 0; k < 8; k++) burst(m.x, m.y, '#c8f4ff', 1); if(F.cfg.once) F.dir = -1; }
     return; }
-  const hunt = wants;
-  if(hunt){ F.mode = 'hunt'; F.dir = Math.sign(px - cx) || F.dir; F.x += F.dir * 1.05; F.y += Math.max(-0.8, Math.min(0.8, py - cy)); }
-  else if(hasDen){                                           // home to bed
-    F.mode = 'home';
-    if(Math.abs(F.x - F.cfg.den) > 1){ F.dir = Math.sign(F.cfg.den - F.x); F.x += F.dir * 0.7; F.y += (W + 30 - F.y) * 0.02; }
-    else { F.x = F.cfg.den; F.mode = 'den'; } }
+  const wants = inW && F.cool <= 0 && !JELLY.away && !(F.cfg.shy && F.cfg.shy()) && Math.abs(px - cx) < 150;   // she's coming for him
+  if(wants){ F.mode = 'hunt'; F.dir = Math.sign(px - cx) || F.dir; F.x += F.dir * 1.05; F.y += Math.max(-0.8, Math.min(0.8, py - 6 - cy)); }
   else { F.mode = 'patrol'; F.x += F.dir * 0.45; if(F.x < F.cfg.x0){ F.x = F.cfg.x0; F.dir = 1; } if(F.x + F.w > F.cfg.x1){ F.x = F.cfg.x1 - F.w; F.dir = -1; }
     F.y += (W + 14 + Math.sin(frame * 0.02) * 6 - F.y) * 0.02; }
   F.y = Math.max(W + 2, Math.min(Bd - F.h - 1, F.y));
-  if(hunt && ov(P.x, P.y, P.w, P.h, F.x + 2, F.y + 2, F.w - 4, F.h - 4) && P.push <= 0){
-    F.mode = 'hold'; F.t = 0; F.holdY = P.y; SND.sfx('land', 0.6, kitPan(cx)); SND.sfx('grind', 0.5, kitPan(cx), 0.5); }
+  if(wants && ov(P.x, P.y, P.w, P.h, F.x + 2, F.y + 2, F.w - 4, F.h - 4) && P.push <= 0){
+    F.mode = 'gulp'; F.t = 0; F.holdY = P.y; SND.sfx('land', 0.6, kitPan(cx)); SND.sfx('grind', 0.5, kitPan(cx), 0.5); }
 }
 function bigFishPose(F){                             // her performance: which face for what she's doing
-  const tail = (frame >> 3) & 3, fin = (frame >> 4) & 1, asleep = {eye: 'shut', mouth: 'slack', tail: 0, fin: 0, breath: (frame >> 5) & 1};
-  if(F.shove > 0) return {eye: 'wide', mouth: 'open', tail: (frame >> 1) & 3, fin: 1, squash: F.shove > 7 ? -1 : 0};   // the shove: a flash of white, a whip of the tail
-  if(F.mode === 'hold') return {eye: 'squeeze', mouth: 'grit', tail: (frame >> 2) & 3, fin: (frame >> 2) & 1, squash: F.t > 34 || (F.t >> 3) & 1 ? 1 : 0};   // pressing down, harder at the end
+  const tail = (frame >> 3) & 3, fin = (frame >> 4) & 1;
+  if(F.spat > 0) return {eye: 'wide', mouth: 'gape', tail: (frame >> 1) & 3, fin: 1, squash: F.spat > 8 ? -1 : 0};   // ptoo
+  if(F.mode === 'gulp') return {eye: 'squeeze', mouth: 'full', tail: (frame >> 2) & 3, fin: (frame >> 2) & 1, cheeks: 1, squash: (F.t >> 3) & 1 ? 1 : 0};   // cheeks full of him
   if(F.grum > 0) return {eye: 'one', mouth: 'grumble', tail: 0, fin: (frame >> 3) & 1};          // one eye open: go away
-  if(F.mode === 'doze' && F.t > F.cfg.doze - 60) return (F.t >> 3) & 1 ? {eye: 'narrow', mouth: 'frown', tail: 0, fin: 0} : asleep;   // stirring
-  if(F.mode === 'doze' || F.mode === 'den') return asleep;
-  if(F.mode === 'sulk') return {eye: 'shut', mouth: 'frown', tail: 0, fin: 0};                  // awake, eyes shut, refusing
-  if(F.mode === 'hunt') return {eye: 'narrow', mouth: 'open', tail: (frame >> 2) & 3, fin: (frame >> 3) & 1};
+  if(F.mode === 'recover'){
+    if(F.t > (F.cfg.recover || 360) - BIGFISH_TELL) return {eye: 'narrow', mouth: (F.t >> 3) & 1 ? 'grit' : 'frown', tail: (frame >> 2) & 3, fin: 1};   // a shake, a snap: nearly ready
+    return {eye: F.cough > 0 ? 'squeeze' : 'shut', mouth: F.cough > 0 ? 'cough' : (F.t >> 4) & 1 ? 'slack' : 'frown', tail: 0, fin: 0, breath: (frame >> 5) & 1}; }   // coughing, gaping
+  if(F.mode === 'hunt'){ const near = Math.abs(P.x + 5 - (F.dir > 0 ? F.x + F.w : F.x)) < 34;
+    return {eye: near ? 'wide' : 'narrow', mouth: near ? 'gape' : 'open', tail: (frame >> 2) & 3, fin: (frame >> 3) & 1}; }   // the lunge: mouth wide
   return {eye: 'open', mouth: 'frown', tail, fin};
 }
 function drawBigFish(F){
   if(F.a <= 0) return;
-  const img = bigFishArt(bigFishPose(F)), still = F.mode === 'hold' || F.mode === 'den' || F.mode === 'doze' || F.mode === 'sulk';
+  const img = bigFishArt(bigFishPose(F)), still = F.mode === 'gulp' || F.mode === 'recover';
+  const shake = F.mode === 'recover' && F.t > (F.cfg.recover || 360) - BIGFISH_TELL ? ((F.t >> 2) & 1 ? 1 : -1) : 0;   // the head-shake
   const y = Math.round(F.y - BF_OY + (still ? 0 : Math.sin(frame * 0.06)));
+  F = {...F, x: F.x + shake};
   ctx.globalAlpha = F.a;
   if(F.dir > 0) ctx.drawImage(img, Math.round(F.x) - BF_OX, y);
   else { ctx.save(); ctx.translate(Math.round(F.x) + F.w + BF_OX, y); ctx.scale(-1, 1); ctx.drawImage(img, 0, 0); ctx.restore(); }
@@ -582,7 +581,7 @@ const CARRY = defineAbility({
 });
 function carryReset(C){
   for(const k of C.sockets){ k.stone = null; k.sput = 0; }
-  for(const s of C.stones){ Object.assign(s, {x: s.home.x - 4, y: s.home.y - 9, vx: 0, vy: 0, held: false, socket: null, wash: 0});
+  for(const s of C.stones){ Object.assign(s, {x: s.home.x - 4, y: s.home.y - 9, vx: 0, vy: 0, held: false, socket: null, wash: 0, gulp: false, spatT: 0});
     if(s.at !== undefined){ const k = C.sockets[s.at]; k.stone = s; s.socket = k; } }
   C.prev = false; P.carry = null;
 }
@@ -622,7 +621,7 @@ function updateCarry(C){
   }
   for(const s of C.stones){
     if(s.held){ s.x = P.x + P.w / 2 - 4 + P.dir * 7; s.y = P.y + 2; continue; }   // in his hands, in front of his chest
-    if(s.socket) continue;
+    if(s.socket || s.gulp) continue;                  // (gulp: inside something, e.g. a fish's mouth: a level handles it)
     if(s.wash){ if(++s.wash === 30){ s.x = s.home.x - 4; s.y = s.home.y - 9; s.vx = s.vy = 0; SND.sfx('splash', 1.2, kitPan(s.x), 0.4); }
       if(s.wash >= 60) s.wash = 0; continue; }
     const wet = LEVEL.water && s.y + 9 > LEVEL.water && (!LEVEL.waterX || (s.x > LEVEL.waterX[0] && s.x < LEVEL.waterX[1]));
@@ -662,7 +661,7 @@ function drawCarry(C){                                // sockets, pipes, homes, 
   for(const k of C.sockets){ const on = socketOn(C, k);
     ctx.fillStyle = '#22202a'; ctx.fillRect(k.x - 5, k.y - 1, 10, 2);
     ctx.fillStyle = on ? JELLY_COL[0] : socketSputters(C, k) ? '#ff9a7a' : '#4a6a72'; ctx.fillRect(k.x - 6, k.y - 1, 1, 1); ctx.fillRect(k.x + 5, k.y - 1, 1, 1); }
-  for(const s of C.stones){ if(s.held) continue;
+  for(const s of C.stones){ if(s.held || s.gulp) continue;
     const away = s.socket || Math.abs(s.x + 4 - s.home.x) > 2 || Math.abs(s.y + 9 - s.home.y) > 2;
     if(away){ ctx.fillStyle = 'rgba(138,255,232,0.25)'; ctx.fillRect(s.home.x - 4, s.home.y, 8, 1); }   // where it came from
     drawCarryStone(s, C); }

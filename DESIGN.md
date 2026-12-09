@@ -353,20 +353,21 @@ from outside its row, closed until after the ending (section 10).
      skill, carry: the stone, Jelly at the end, and what it will cost him). So she is seen before she can strike, and the stone she swims over is shown.
      *1 THE LIFT:* the bird flies over with the conch, going on ahead. On the shore a stone, and a socket at the
      water's edge; set the stone in it and light runs out along the sea bed to the blowhole, which
-     blows. Wade in, spout or no spout, and she comes for him, holds him on the bottom and shoves him back;
-     then she has had her say, and sleeps where she struck. He walks the sea floor past her to the spout and it
-     carries him up to a shelf. She won't follow him into the spout. *He learns:* stones in sockets make spouts;
-     there's no getting past her but one: let her strike, and walk past while she sleeps.
+     blows. Wade in, spout or no spout, and she comes for him, lunges and gulps him; he's too big to swallow, so
+     she spits him out, and sinks to the bottom where she is to get over it. He walks the sea floor past her to
+     the spout and it carries him up to a shelf. She won't follow him into the spout. *He learns:* stones in
+     sockets make spouts; there's no getting past her but one: let her try, and walk past while she recovers.
      *2 UP WITH IT:* the shelf has a socket and a spout up to a ridge, and no stone. The only other stone is the one
-     on the sea floor that the vista showed her swimming over. Carry it while she's awake and she knocks it from
-     his hands; so let her strike, and while she sleeps where she caught him, take it and ride the spout up holding
-     it. If she caught him beside the stone, she sleeps on it (try to lift it: one eye opens, a grumble, she stays
-     put): wait for her to wake and lead her away. (Carry a stone through her water while she's awake and
-     she knocks it from his hands: it washes home.) *He learns:* a spout lifts him while he carries a stone; and
-     her rule, strike once and sleep, used as a tool: the planting for level 4.
+     on the sea floor that the vista showed her swimming over. Carry it while she's hunting and she gulps it
+     with him, and spits it out after him (ptoo: it washes home); so let her try for him, and while she recovers
+     where she spat him out, take it and ride the spout up holding it. If she spat him out beside the stone, she
+     recovers lying on it (try to lift it: one eye opens, a grumble, she stays put): wait for her to swim, and lead
+     her away. *He learns:* a spout lifts him while he carries a stone; and her rule, she grabs once and then needs
+     a moment, used as a tool: the planting for level 4.
      (Changed from play: she used to sulk while the spout blew and stay in her bed, so setting the first stone
      before wading in left the second stone under her for good, with nothing to tell the player why. Then, from
-     the owner: she starts awake, swimming, and is never asleep until she has struck.)
+     the owner: she starts awake, swimming; then she doesn't sleep at all: she gulps him, spits him out because he's
+     too big to swallow, and needs a moment to recover. Real predator behaviour, and a reason the player can see.)
      *The little fish:* two shoals near the surface, bright, darting out of his way: life and colour, never a threat.
      *3 THE THROAT* (the tough one): a floor with two stones. A socket beside the throat, a crack in the rock too
      narrow for him, whose thin jet lifts a stone (never him) up to a ledge. On the ledge a second socket, which
@@ -388,15 +389,18 @@ from outside its row, closed until after the ending (section 10).
      down, arms drifting up, the water dithering to black beneath him. Still holding a stone when the bird's
      scene starts, he sets it down to watch: he goes into the well empty-handed. The level ends down there. The Shallows go deeper.
      *The big fish* is "she", and comes back in level 4, so she has to be memorable: lumpy, grumpy, bright blue,
-     twice his height, with a real performance (the hold, the shove, the sulk, the grumble). Drawn at true pixel
+     twice his height, with a real performance (the lunge, the gulp, the spit, the recovery, the grumble). Drawn at true pixel
      size, built like a grouper: a huge blunt head, a bulging brow, one heavy-lidded eye, thick salmon lips turned
      down hard at the corner, an underbite with two stubby teeth, a warty mottled back, a pale belly. Her faces:
-     fed up (half-lidded) as she swims; eye narrowed and mouth open as she comes; eyes squeezed and teeth gritted,
-     pressed flat, on top of him in the hold (only his boots showing); a flash of white and a stretch for the
-     shove; mouth slack, breathing, asleep; eyes shut and frowning in a sulk; one eye open for the grumble. **Grumpy, not
-     relentless** (from play: she was too hard to get past): once she has shoved him she has had her say, and dozes
-     on the bottom where she struck, eyes shut, bubbles rising, for about nine seconds, ignoring him; she stirs for
-     the last second, a warning. Then she swims again. She is never asleep before she has struck. No stun: stunning is the sting, the Reef's power (Pillar 4). The Reef can pay this off: now he could
+     fed up (half-lidded) as she swims; eye narrowed and mouth open as she comes; the lunge, eye wide and jaw dropped
+     in a toothy maw; the gulp, eyes squeezed, cheeks bulging, lips shut round the middle of him, his helmet, back
+     and Jelly sticking out; the spit, a flash of white and a stretch as he shoots out; recovering, eyes shut, mouth
+     working, coughing bubbles; one eye open for the grumble. **Grumpy, not relentless** (from play: she was too
+     hard to get past): he's too big to swallow, so she spits him out, and sinks to the bottom where she is to get
+     over it, for about six seconds, ignoring him; a head-shake and a snap of her jaw are the warning. Then she
+     swims again. A stone in his hands she gulps too, and spits out after him. (Before: she held him down, shoved
+     him, and dozed nine seconds; sleep was a game rule with no reason the player could see.) The level 4 seed:
+     she can't swallow him, but something she *can* swallow might keep her busy. No stun: stunning is the sting, the Reef's power (Pillar 4). The Reef can pay this off: now he could
      sting her, and chooses not to.
      *Watchers:* one per beat, each facing the next thing to change, turning away from a mistake.
      **Decided:** no restart point between the beats (the level is short).
@@ -649,6 +653,7 @@ bedded like real sea cliff (uneven layers, upright cracks, lit from the upper le
 | Date | Change |
 |---|---|
 | 2026-12-09 | Level 3 (the owner's): the big fish starts awake, swimming over the second stone, and only sleeps after she has struck (then swims again); two shoals of little fish near the surface, decoration only (calm shoals, a kit option). |
+| 2026-12-09 | Level 3's big fish (the owner's): no sleep. She lunges and gulps him, spits him out (too big to swallow), and recovers on the bottom where she is, coughing, about six seconds, with a head-shake and a jaw-snap as the warning; a carried stone she gulps and spits out after him. New faces: the gape, the full cheeks, the spit, the cough. |
 | 2026-12-09 | Art pass, the spouts (slightly mythic) and the well (sci-fi, but ancient). Spouts: a carved stone mouth with her glyph, breathing while it waits, bubbles rising; on, spray with a braided core of her light, her glyph rising in motes, a plume at the crown; coughing, the glyph red. The throat drawn the same, tight. The well: a shaft lined with the dark stone of her doors, cracked and stained, rings of light with a pulse running down them (faster once the conch falls), worn paving, two standing stones with lit bands, one broken off; light rising from the water. |
 | 2026-12-09 | Level 3's big fish, from play (the second stone could be stuck under her for good): the spout no longer scares her. Wade in and she always wakes, strikes once, and sleeps where she struck, leaving her bed and the stone in it free; she won't follow him into the spout. |
 | 2026-12-09 | Art pass, under the water (level 3 first; shared, for the other Shallows levels): colour by depth in smooth bands (no dither), two far ridges in the haze with kelp, slower than the world; shafts of light slanting from the sun; the surface's underside catching the light; caustics on the sand and stone; drifting specks; weed swaying on the floor, kept clear round the stone. |

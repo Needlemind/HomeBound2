@@ -332,18 +332,29 @@ from outside its row, closed until after the ending (section 10).
      the far gate grinding shut: the link, seen. Both gates' signs flash after every flip. Through, up the pillar: the way ahead is shut. The second
      stone, on top, flips them again, and the camera shows the high gate sinking open. Glide. A logic puzzle, the simplest form of the ones to come: a rule to
      work out by watching, not a sequence to remember. *The conch:* on the far shore it lies glowing, the
-     thing they came for. Jelly reaches for it; the last watcher drops off its rock, takes it, and flies off
-     stage right. He walks off after it: the level ends, and level 3 is the chase.
-   - **Open: the far shore.** After the glide it is a flat walk to the conch: no challenge, nothing learnt.
-     Options put to the writer (a seesaw test with a twist; the columns again, with timing; the bird
-     leading him on in hops; a first taste of level 4's mid-glide flip).
+     thing they came for. Jelly reaches for it; the last watcher drops off its rock and takes it, just ahead of her tentacle.
+     *The chase:* it waits at the lip of the shore, the conch at its feet, facing him, hopping and calling
+     ("come on"), and the camera leans ahead to keep it in view. When he catches up it moves on, each time to
+     the next place he has to reach: over water to a stack (a running jump and glide), up the moving columns
+     again (neighbours now half a wave apart, one rising as the next sinks: timing), to a tall stack, then a
+     glide down to the last shore. There it goes for good, off stage right, and he runs after it by himself
+     (the keys let go) off the edge: the level ends. Level 3 picks up the chase. What the player learns:
+     follow the watchers.
    - **Decided: passwords** (five letters, as HOMEBOUND): the landing BEACH, the stacks WATCH, level 3
      SPOUT, level 4 CONCH. Each hints at its level without giving it away. Progress saves anyway; passwords
      are for charm and sharing.
+   - **Decided: what the creatures are.** The planet was made to support Jelly's kind. Something has gone
+     wrong (it is why she is sick), and its creatures are guiding Barnes to the answer. They can't tell him
+     (language, species, something stranger), so they show him and lead him: part guide, part trickster. The
+     bird in the landing showed him what to do; in level 2 a bird takes the conch and asks him to trust it
+     and follow, and he does. Level 4 pays this off. The feeling under every HOMEBOUND game: the universe is
+     working with Barnes, helping him, even though he mostly doesn't realise it. Not everything is friendly
+     (the crabs in game 1). This support grows as the game goes on (as the giant robot did in game 1); the
+     birds are only the first hint.
    - **Decided: the watchers.** In every level from here, something watches him: the planet, looking on.
      In the Shallows, the Jelly-coloured birds (three in level 2), perched on far rock, turning to follow
-     him. They never startle and never help (**open:** the level 2 conch swipe breaks this; either they are
-     not neutral after all, or this one is different). The player should notice them, and in level 4 they become
+     him. They never startle him. They don't help directly either: they show and lead (see above), and
+     he has to read them. The player should notice them, and in level 4 they become
      part of the puzzle. Other areas have their own watchers.
    - **Proposed: what level 4 asks of them.** Whatever the watchers do in level 4 has to be something they
      have been doing quietly in levels 2 and 3, so the player can read it. For example, they always face the
@@ -552,6 +563,7 @@ bedded like real sea cliff (uneven layers, upright cracks, lit from the upper le
 
 | Date | Change |
 |---|---|
+| 2026-12-09 | What the creatures are: the planet's, guiding Barnes without words, part guide and part trickster; the universe working with him. Level 2's chase: the bird with the conch waits ahead and moves on as he catches up (a glide, the columns with timing, a tall stack, a glide); on the last shore it goes, and he runs after it by himself, off stage right. |
 | 2026-12-09 | Level 2's ending: the conch on the far shore; Jelly reaches, the last watcher swoops, takes it and flies off stage right; he walks off after it (no exit post). |
 | 2026-12-09 | Level 2 tightened: the first door is a struggle (lifts, slams, she greys and fails, then succeeds); moving columns lit from within replace the opening slabs; the gates flash after each flip, and the camera shows the high gate open as well as shut, waiting for it to arrive before the gate moves. |
 | 2026-12-09 | Passwords for the Shallows: BEACH, WATCH, SPOUT, CONCH (the last two for levels 3 and 4, when they exist). |

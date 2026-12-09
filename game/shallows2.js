@@ -11,18 +11,22 @@
 //                sight. Through, up the pillar, and the way ahead is shut. The second stone, on top, flips them
 //                again: the low shuts behind him, the high opens ahead. Glide
 //   4 THE CONCH  on the far shore, the thing they came for, glowing. Jelly reaches for it; the last watcher
-//                drops off its rock, takes it, and flies off stage right: on to the next level, and after it
+//                drops off its rock and takes it. Not a theft: the planet's creatures guide him (DESIGN.md)
+//   5 THE CHASE  it waits ahead, the conch in its feet, where he can see it; when he catches up it goes on. A
+//                glide over water to a stack, the moving columns again (alternate ones rising as the next sink), a
+//                tall stack, a glide down to the last shore; there it goes for good, and he runs after it, off
+//                stage right, by himself (the keys let go: the level is over)
 // Watchers (game/creature.js, newWatcher) sit on far rock all the way: the planet, watching him. Three here.
 //
 // The rule for anything in the water (as the landing): from the sea floor he jumps 42px, so a top more than
 // ~38px above the floor is a wall; every stretch of water has a way out (a low slab, a slope, a step).
 
-const SH2 = newLevel(2700, 400, {x: 2640, y: 262});
+const SH2 = newLevel(3300, 400, {x: 3260, y: 300});
 LEVEL = SH2;
-SH2.noExit = true;                                   // it ends when he walks off right, after the conch, not at a post
+SH2.noExit = true;                                   // it ends when he runs off right, after the bird, not at a post
 const SH2_WATER = 349, SH2_BED = 366;                // the surface, and the sea floor: chest-deep on Barnes
 SH2.water = SH2_WATER; SH2.bed = SH2_BED;
-SH2.waterX = [330, 2240];
+SH2.waterX = [330, 2950];                            // (under the far shore too: its gaps are water)
 SH2.waterLook = {deep: '#3592c4', tint: 'rgba(60,170,210,0.34)', surf: ['#f4ffff', '#a8e8f4', '#5ac4e0']};
 SH2.dust = '#e0c070';
 
@@ -41,6 +45,8 @@ kitSolid(330, SH2_BED, 1910, 34, 'sand');            // the sea floor
 const SH2_COLS = [...Array(8).keys()].map(i => ({x: 360 + i * 30, w: 30, base: 330 - i * 14, y: 330 - i * 14,
   h: 40, t: 'g', mat: 'live', i}));
 const SH2_COL_AMP = 18, SH2_COL_SPD = 0.03;
+// three more in the chase, between the stacks: neighbours half a wave apart (one rises as the next sinks)
+[[2740, 304, 0], [2770, 284, 4], [2800, 266, 8]].forEach(([x, base, i]) => SH2_COLS.push({x, w: 30, base, y: base, h: 40, t: 'g', mat: 'live', i}));
 SH2_COLS.forEach(c => SH2.solids.push(c));
 const SH2_P1 = {x: 600, y: 220, w: 36};             // the first tall pillar
 kitPillar(SH2_P1.x, SH2_P1.y, SH2_P1.w, 'rock');
@@ -65,7 +71,18 @@ kitPillar(SH2_T.x, SH2_T.y, SH2_T.w, 'rock');
 [336, 310, 284, 258, 232, 206].forEach(y => plat(2004, y, 30));          // and its far side, out of the water (the top
                                                     // rung well below the pillar's: walking off, he glides over it)
 const SH2_FAR = {x: 2240, y: 262};
-kitSolid(SH2_FAR.x, SH2_FAR.y, 460, 138, 'rock');   // the far shore, to the end
+kitSolid(SH2_FAR.x, SH2_FAR.y, 320, 138, 'rock');   // the far shore, where the conch lies
+
+// ACT 5, THE CHASE. Water again; a stack; columns; a tall stack; water; the last shore, and off the edge
+kitSolid(2560, SH2_BED, 740, 34, 'sand');           // the sea floor
+kitSolid(2650, 336, 30, 30, 'stone');               // out of the water, onto the stack
+const SH2_S1 = {x: 2680, y: 318, w: 60};            // the stack: the glide off the far shore comes down on it
+kitPillar(SH2_S1.x, SH2_S1.y, SH2_S1.w, 'rock');
+const SH2_S2 = {x: 2830, y: 236, w: 40};            // the tall stack, past the columns
+kitPillar(SH2_S2.x, SH2_S2.y, SH2_S2.w, 'rock');
+kitSolid(2924, 336, 26, 30, 'stone');               // out of the water, onto the last shore
+const SH2_END = {x: 2950, y: 300};
+kitSolid(SH2_END.x, SH2_END.y, 350, 100, 'rock');   // the last shore, to the edge
 const SH2_PZ = newSeesaw(SH2, {
   gates: [{x: 1800, y: 296, w: 10, h: 24},          // 0, the low gate: the passage to the pillar
           {x: 2240, y: 180, w: 10, h: 82}],         // 1, the high gate: on the far shore's lip, where the glide lands
@@ -93,6 +110,9 @@ SH2.guides = [
   {x: 1480, y: 298},           // the island
   {x: 1660, y: 298},           // the first stone (then PLAY_SH2.guideNext)
   {x: 2400, y: 240},           // the far shore
+  {x: 2710, y: 296},           // the stack, in the chase
+  {x: 2850, y: 214},           // the tall stack
+  {x: 3000, y: 278},           // the last shore
 ];
 
 // ── the door: she reaches, and flickers (grey, back, grey longer); he turns to look at her; then it opens ──
@@ -157,15 +177,43 @@ function drawDoor2(){
 }
 
 // THE CONCH: the scene (frames, held): she reaches; the watcher lifts, swoops, takes it, and is gone right
-const SH2_CONCH = {x: 2560, y: 262};
-const SH2_E2 = {at: 2490, reach: [1, 46], lift: 18, grab: 74, gone: 140, end: 172};
+const SH2_CONCH = {x: 2470, y: 262};
+const SH2_E2 = {at: 2400, reach: [1, 46], lift: 18, grab: 74, land: 112, end: 146};
+const SH2_PERCH = [{x: 2550, y: 262}, {x: 2724, y: 318}, {x: 2852, y: 236}, {x: 3110, y: 300}];   // where it waits, in turn: first at the lip,
+                                                    // where he must jump, then on each place he's to reach next
+const SH2_FLY = 54;                                  // frames from perch to perch
 const sh2Bez = (a, c, b, u) => ({x: (1-u)*(1-u)*a.x + 2*(1-u)*u*c.x + u*u*b.x, y: (1-u)*(1-u)*a.y + 2*(1-u)*u*c.y + u*u*b.y});
 function sh2BirdAt(t){                               // where the bird is, t frames into the scene (null: not flying)
   const W = SH2_WATCHERS[2], from = {x: W.x, y: W.y - 8}, C = {x: SH2_CONCH.x, y: SH2_CONCH.y - 9};
   if(t < SH2_E2.lift) return null;
   if(t < SH2_E2.grab) return sh2Bez(from, {x: 2440, y: 120}, C, ease((t - SH2_E2.lift) / (SH2_E2.grab - SH2_E2.lift)));
-  const u = (t - SH2_E2.grab) / (SH2_E2.gone - SH2_E2.grab);           // away: low and quick, then up, past the edge
-  return sh2Bez(C, {x: 2650, y: 262}, {x: 2790, y: 150}, Math.min(1.3, u * u * 0.4 + u * 0.6));
+  const Pc = SH2_PERCH[0], u = Math.min(1, (t - SH2_E2.grab) / (SH2_E2.land - SH2_E2.grab));   // away: low, then up and over
+  return u >= 1 ? null : sh2Bez(C, {x: 2505, y: 205}, {x: Pc.x, y: Pc.y - 8}, ease(u));             // to its first perch
+}
+// the chase: it waits on a perch until he reaches the one before it (or, at the last, the last shore), then goes on
+function sh2Flight(a, b, t){ const k = ease(t / SH2_FLY), m = {x: (a.x + b.x) / 2, y: Math.min(a.y, b.y) - 70};
+  return sh2Bez({x: a.x, y: a.y - 8}, m, {x: b.x, y: b.y - 8}, k); }
+const sh2On = (o) => P.grnd && Math.abs(P.y + P.h - o.y) < 1.5 && P.x + P.w > o.x && P.x < o.x + (o.w || 400);
+function updateBird(L){
+  const B = L.bird; if(!B) return;
+  if(B.fly){ if(++B.fly.t >= (B.fly.to ? SH2_FLY : 90)){ if(B.fly.to) B.perch = SH2_PERCH.indexOf(B.fly.to); else B.gone = true; B.fly = null; } return; }
+  if(B.gone) return;
+  const go = (to) => { B.fly = {from: SH2_PERCH[B.perch], to, t: 0}; SND.sfx('call', 1.05, kitPan(SH2_PERCH[B.perch].x), 0.6); };
+  if(B.perch === 0 && P.x > SH2_PERCH[0].x - 50) go(SH2_PERCH[1]);             // he's close: on, over the water
+  else if(B.perch === 1 && sh2On(SH2_S1)) go(SH2_PERCH[2]);
+  else if(B.perch === 2 && sh2On(SH2_S2)) go(SH2_PERCH[3]);
+  else if(B.perch === 3 && sh2On(SH2_END)){ go(null); L.auto = true; }                 // gone for good: after it
+  else if((frame % 110) === 0 && Math.abs(SH2_PERCH[B.perch].x - (camX + VW / 2)) < VW / 2){ B.hop = 8; SND.sfx('call2', 1.15, kitPan(SH2_PERCH[B.perch].x), 0.35); }   // come on
+  if(B.hop > 0) B.hop--;
+}
+function birdNow(L){                                 // where it is: {x, y, sit}
+  const E = L.end; if(!E) return null;
+  if(E.t < SH2_E2.end){ const b = sh2BirdAt(E.t); return b ? {...b} : E.t >= SH2_E2.land ? {...SH2_PERCH[0], sit: true} : null; }
+  const B = L.bird; if(!B || B.gone) return null;
+  if(B.fly){ const a = B.fly.from, t = B.fly.t;
+    if(B.fly.to) return sh2Flight(a, B.fly.to, t);
+    return {x: a.x + t * 4.2, y: a.y - 8 - t * 1.4 - t * t * 0.01}; }                  // off, up and right, past the edge
+  const p = SH2_PERCH[B.perch]; return {x: p.x, y: p.y - (B.hop > 4 ? 2 : 0), sit: true};
 }
 function sh2Reach(t){                                // her tentacle: out towards it, slowly; snapped back when it's taken
   if(t < SH2_E2.grab) return 0.82 * ease(t / SH2_E2.reach[1]);
@@ -182,10 +230,15 @@ function drawConch(x, y){                            // x, y: its foot, the midd
 function drawConchScene(L){
   const E = L.end, t = E ? E.t : 0;
   if(!E || t < SH2_E2.grab){ drawConch(SH2_CONCH.x, SH2_CONCH.y); }
-  const b = E && sh2BirdAt(t); if(!b || b.x > WW + 20) return;
+  const b = birdNow(L); if(!b || b.x > WW + 20) return;
+  if(b.sit){                                         // waiting, facing back at him, the conch at its feet
+    visGlow(b.x, b.y - 8, 9, 0.12, JELLY_COL[1]);
+    drawBirdRows(BIRD_SIT, b.x - 6, b.y - 15, P.x + 5 > b.x); drawConch(b.x + (P.x + 5 > b.x ? 7 : -7), b.y + (L.bird && L.bird.hop > 4 ? 2 : 0));   // (on the ground, as it hops)
+    return; }
   if(t >= SH2_E2.grab) drawConch(b.x, b.y + 9);                         // in its feet
   visGlow(b.x, b.y - 2, 9, 0.12, JELLY_COL[1]);
-  drawBirdRows(birdFlap(frame), b.x - 7, b.y - 6, false);
+  const left = L.bird && L.bird.fly && L.bird.fly.to && L.bird.fly.to.x < L.bird.fly.from.x;
+  drawBirdRows(birdFlap(frame), b.x - 7, b.y - 6, left);
 }
 
 const SH2_PAN = 170;                                 // the camera's trip to a far gate: out (40), watching it move (90), back (40)
@@ -198,12 +251,14 @@ const PLAY_SH2 = {
     L.colT = 0; L.frozenCols = false; SH2_COLS.forEach(c => { c.y = Math.round(sh2ColTop(c, 0)); c.dy = 0; c.h = SH2_BED - c.y + 2; });
     L.steps = {d: 6};
     seesawReset(SH2_PZ); L.pan = null; L.shown = {};
-    L.end = null; L.noScene = false; SH2_WATCHERS[2].gone = false;
+    L.end = null; L.noScene = false; L.bird = null; L.auto = false; SH2_WATCHERS[2].gone = false;
   },
   hideHUD: () => true,
   hold(){ const L = LEVEL, D = L.door; return (D.reach > 0 && D.t < SH2_FREE) || !!L.pan || (!!L.end && L.end.t < SH2_E2.end); },
   // the camera: on him, as usual; showing a far gate move (out, a hold, back); looking ahead from the pillar's top
-  camX(){ const L = LEVEL, me = P.x - VW / 2 + P.w / 2 + VIS.cx + (sh2OnPillar() ? 120 : 0);
+  camX(){ const L = LEVEL, b = birdNow(L);
+    let me = P.x - VW / 2 + P.w / 2 + VIS.cx + (sh2OnPillar() ? 120 : 0);
+    if(b && b.x > P.x && !L.auto) me += Math.max(0, Math.min(120, b.x + 24 - (me + VW)));   // the bird ahead, kept in view
     if(!L.pan) return me; const k = sh2PanK(L.pan.t); return me + (L.pan.x - VW / 2 - me) * k; },
   camY(){ const L = LEVEL, me = P.y - VH * 0.55 + VIS.cy;
     if(!L.pan) return me; const k = sh2PanK(L.pan.t); return me + (L.pan.y - VH * 0.5 - me) * k; },
@@ -222,9 +277,12 @@ const PLAY_SH2 = {
       if(t === SH2_E2.lift){ W.gone = true; SND.sfx('call', 1, kitPan(W.x), 0.7); }
       if(t === SH2_E2.grab){ SND.sfx('call2', 1.1, kitPan(SH2_CONCH.x), 0.9); SND.sfx('glint', 1.3, kitPan(SH2_CONCH.x), 0.6);
         for(let k = 0; k < 6; k++) burst(SH2_CONCH.x, SH2_CONCH.y - 4, '#ffd84a', 1); }
-      if(t === SH2_E2.gone) SND.sfx('call', 0.9, 1, 0.35, 0.8);         // off stage, right: far, echoing
+      if(t === SH2_E2.land + 12) SND.sfx('call2', 1.15, kitPan(SH2_PERCH[0].x), 0.6);   // there, and calling back
+      camX += (this.camX() - camX) * 0.08; camX = Math.max(0, Math.min(WW - VW, camX));   // the camera goes with it, a little
+      if(t === SH2_E2.end) L.bird = {perch: 0, fly: null, hop: 0, gone: false};
       P.dir = 1; return;
     }
+    if(L.auto && !gameover){ for(const k in K) K[k] = false; K.ArrowRight = true; }   // after it: running, by himself
     if(D.reach > 0 && D.reach < 1){ D.reach = Math.min(1, D.reach + 0.025); return; }
     if(D.reach >= 1 && D.t < SH2_FREE){
       const t = ++D.t, Dr = SH2_DOOR, px = kitPan(Dr.x);
@@ -252,7 +310,8 @@ const PLAY_SH2 = {
     updateColumns(L);
     kitSteps(L.steps, false);
     if(!L.end && !L.noScene && P.grnd && P.x > SH2_E2.at && Math.abs(P.y + P.h - SH2_FAR.y) < 1){ L.end = {t: 0}; P.vx = 0; P.runT = 0; P.dir = 1; }
-    if(L.end && L.end.t >= SH2_E2.end && !gameover && P.x >= WW - P.w - 1){    // after it, off stage right
+    updateBird(L);
+    if(L.auto && !gameover && P.x >= WW - P.w - 1){    // after it, off stage right
       gameover = true; win = true; overAt = frame; SND.sfx('win'); }
   },
   guideNext(){                                       // stuck at the seesaw: the stone that flips it the way he needs
@@ -294,15 +353,16 @@ SH2.reach = {
   // held at their middles; the conch scene off, as it holds him: the checker's map is of places that stay put; tests/stacks.js climbs them moving)
   goals: [{name: 'the first stone', x0: 1600, x1: 1760, y: 320},
           {name: 'the top of the tall pillar', x0: 1960, x1: 2000, y: 150},
-          {name: 'the far shore', x0: 2250, x1: 2700, y: 262}],
+          {name: 'the far shore', x0: 2250, x1: 2560, y: 262},
+          {name: 'the last shore', x0: 2960, x1: 3300, y: 300}],
   states: [
     {name: 'as he finds it: the high gate open, the low shut', set: sh2Set(1),
-     expect: {'the first stone': true, 'the top of the tall pillar': false, 'the far shore': false}},
+     expect: {'the first stone': true, 'the top of the tall pillar': false, 'the far shore': false, 'the last shore': false}},
     {name: 'flipped at the first stone: the low gate open, the high shut', set: sh2Set(0),
-     expect: {'the first stone': true, 'the top of the tall pillar': true, 'the far shore': false}},
+     expect: {'the first stone': true, 'the top of the tall pillar': true, 'the far shore': false, 'the last shore': false}},
     {name: 'flipped again on the pillar: the high gate open (from its top)', set: sh2Set(1), start: {x: 1975, y: 150},
-     expect: {'the far shore': true}},
+     expect: {'the far shore': true, 'the last shore': true}},
     {name: 'both gates open, from the start (traps anywhere)', set: sh2Set('both'),
-     expect: {'the first stone': true, 'the top of the tall pillar': true, 'the far shore': true}},
+     expect: {'the first stone': true, 'the top of the tall pillar': true, 'the far shore': true, 'the last shore': true}},
   ],
 };

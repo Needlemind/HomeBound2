@@ -6,7 +6,7 @@ const { chromium } = require('playwright');
 const GAME = 'file://' + path.resolve(__dirname, '..', 'index.html') + '?nolog';
 const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
 
-let r, r2, r3;
+let r, r2, r3, r4, r5;
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 960, height: 600 } });
   const errs = []; p.on('pageerror', e => errs.push(e.message));
@@ -63,16 +63,30 @@ let r, r2, r3;
     for (let t = 0; t < 80; t++) { go(1, ['ArrowLeft', ...(t < 14 ? ['Space'] : [])]); if (P.grnd && t > 4) break; }   // and onto the top
     return { fell, back: Math.round(P.y + P.h) }; });
   check('seesaw: gliding with the high gate shut, he hits it and drops into the water, and can climb back up the pillar', r.fell === 366 && r.back === 150, r);
-  r = await p.evaluate(() => { at(2300, 262); go(3); walkTo(2480); const before = !LEVEL.end;
-    go(1, ['ArrowRight']); for (let t = 0; t < 30 && !LEVEL.end; t++) go(1, ['ArrowRight']);
+  r = await p.evaluate(() => { at(2300, 262); go(3); walkTo(2390); const before = !LEVEL.end;
+    for (let t = 0; t < 30 && !LEVEL.end; t++) go(1, ['ArrowRight']);
     const held = !!LEVEL.end, x0 = P.x; go(SH2_E2.grab - 4, ['ArrowRight']); const still = Math.abs(P.x - x0) < 0.5, reaching = sh2Reach(LEVEL.end.t);
-    return { before, held, still, reaching, bird: !!sh2BirdAt(LEVEL.end.t), perched: !SH2_WATCHERS[2].gone }; });
+    return { before, held, still, reaching, bird: !!birdNow(LEVEL), perched: !SH2_WATCHERS[2].gone }; });
   await shot('reach');
   r2 = await p.evaluate(() => { go(10, ['ArrowRight']); return { taken: LEVEL.end.t >= SH2_E2.grab, recoil: sh2Reach(LEVEL.end.t) < 0.82 }; });
   await shot('swipe');
-  r3 = await p.evaluate(() => { go(SH2_E2.end, ['ArrowRight']); const b = sh2BirdAt(LEVEL.end.t); const out = b.x > camX + VW + 8;
-    const notYet = !gameover; walkTo(2700, 400); go(3); return { out, notYet, won: win, over: gameover }; });
-  check('end: the conch glows on the far shore; walking up holds him while Jelly reaches; the last watcher swoops, takes it, flies off stage right; then he walks off after it, and the level is won',
-    r.before && r.held && r.still && r.reaching > 0.5 && r.bird && !r.perched && r2.taken && r2.recoil && r3.out && r3.notYet && r3.won && r3.over, { r, r2, r3 });
+  r3 = await p.evaluate(() => { go(SH2_E2.end - SH2_E2.grab + 10); const b = birdNow(LEVEL);
+    return { waiting: !!b && b.sit && LEVEL.bird && LEVEL.bird.perch === 0, seen: b && b.x > camX && b.x < camX + VW, free: !LEVEL.play.hold() }; });
+  await shot('waits');
+  // THE CHASE: off the far shore onto the stack; up the moving columns to the tall stack; down to the last shore
+  r4 = await p.evaluate(() => { walkTo(2520); go(60); const b = birdNow(LEVEL), ahead = LEVEL.bird.perch === 1 && b.x > camX && b.x < camX + VW;
+    walkTo(2553); for (let t = 0; t < 900; t++) { go(1, t < 12 ? ['ArrowRight', 'Space'] : ['ArrowRight']); if (P.grnd && t > 20) break; }
+    const s1 = [Math.round(P.x), Math.round(P.y + P.h)], moved = !!(LEVEL.bird.fly || LEVEL.bird.perch === 2);
+    for (let t = 0; t < 1500; t++) { go(1, P.grnd && t % 30 < 2 ? ['ArrowRight', 'Space'] : ['ArrowRight']); if (P.grnd && Math.abs(P.y + P.h - SH2_S2.y) < 1.5 && P.x > SH2_S2.x) break; }
+    const s2 = [Math.round(P.x), Math.round(P.y + P.h)]; go(70); const perch2 = LEVEL.bird.perch === 3;
+    walkTo(SH2_S2.x + 28); offRight(); const last = [Math.round(P.x), Math.round(P.y + P.h)], auto = LEVEL.auto;
+    return { ahead, s1, moved, s2, perch2, last, auto }; });
+  await shot('chase');
+  r5 = await p.evaluate(() => { let t = 0; for (; t < 600 && !gameover; t++) go(1, ['ArrowLeft']); return { won: win, over: gameover, t }; });   // (keys ignored: he runs)
+  check('end: the conch glows on the far shore; walking up holds him while Jelly reaches; the last watcher swoops, takes it, and waits at the lip ahead, in view',
+    r.before && r.held && r.still && r.reaching > 0.5 && r.bird && !r.perched && r2.taken && r2.recoil && r3.waiting && r3.seen && r3.free, { r, r2, r3 });
+  check('chase: near the lip it flies on to the stack (still in view); a running jump and glide to the stack (it moves on); up the moving columns to the tall stack (it moves on); the glide down to the last shore, where it goes for good',
+    r4.ahead && r4.s1[1] === 318 && r4.moved && r4.s2[1] === 236 && r4.perch2 && r4.last[1] === 300 && r4.auto, r4);
+  check('end: he runs after it by himself (holding Left does nothing) and off stage right; the level is won', r5.won && r5.over, r5);
   console.log(errs); await b.close();
 })();

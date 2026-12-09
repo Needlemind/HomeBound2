@@ -387,7 +387,10 @@ from outside its row, closed until after the ending (section 10).
      wrapped on his back, and he drops into the water (a short fall into deep water: safe). He hits the water with his arms flung up; under it she glows teal on his back in
      the dark, and he turns to look over his shoulder at her (as at level 2's door); then he floats slowly
      down, arms drifting up, the water dithering to black beneath him. Still holding a stone when the bird's
-     scene starts, he sets it down to watch: he goes into the well empty-handed. The level ends down there. The Shallows go deeper.
+     scene starts, he sets it down to watch: he goes into the well empty-handed. As he sinks the whole screen fades to black, her glow the
+     last thing seen, and the music falls away to silence and a heartbeat. No fanfare. The level ends down there. The Shallows go deeper.
+     *The music* (the owner's): level 2's song is the Landing's theme with more mystery (a borrowed chord, a far-off pulse, echoes); level 3's
+     is the same again, darker (D minor, lower, heavier), until the well.
      *The big fish* is "she", and comes back in level 4, so she has to be memorable: lumpy, grumpy, bright blue,
      twice his height, with a real performance (the lunge, the gulp, the spit, the recovery, the grumble). Drawn at true pixel
      size, built like a grouper: a huge blunt head, a bulging brow, one heavy-lidded eye, thick salmon lips turned
@@ -652,6 +655,7 @@ bedded like real sea cliff (uneven layers, upright cracks, lit from the upper le
 
 | Date | Change |
 |---|---|
+| 2026-12-09 | Music and the end of level 3 (the owner's): level 2's own song, the Landing's theme with more mystery; level 3's, the same again, darker; down the well the screen fades to black, her glow last, and the music falls away to a heartbeat. No win fanfare. |
 | 2026-12-09 | Level 3 (the owner's): the big fish starts awake, swimming over the second stone, and only sleeps after she has struck (then swims again); two shoals of little fish near the surface, decoration only (calm shoals, a kit option). |
 | 2026-12-09 | Level 3's big fish (the owner's): no sleep. She lunges and gulps him, spits him out (too big to swallow), and recovers on the bottom where she is, coughing, about six seconds, with a head-shake and a jaw-snap as the warning; a carried stone she gulps and spits out after him. New faces: the gape, the full cheeks, the spit, the cough. |
 | 2026-12-09 | Art pass, the spouts (slightly mythic) and the well (sci-fi, but ancient). Spouts: a carved stone mouth with her glyph, breathing while it waits, bubbles rising; on, spray with a braided core of her light, her glyph rising in motes, a plume at the crown; coughing, the glyph red. The throat drawn the same, tight. The well: a shaft lined with the dark stone of her doors, cracked and stained, rings of light with a pulse running down them (faster once the conch falls), worn paving, two standing stones with lit bands, one broken off; light rising from the water. |

@@ -271,11 +271,12 @@ function updateFlicker(L){
   if(F.t > 46 || !P.chute){ JELLY.grey = false; F.t = -1; SND.sfx('chime', 0.9, 0, 0.6); }
 }
 
-// INTO THE WELL. He steps in after the conch. The well is too narrow for her bell: she stays wrapped on his back,
+// INTO THE WELL. (Then it all fades to black, her glow last, and the music to silence and a heartbeat.)
+// He steps in after the conch. The well is too narrow for her bell: she stays wrapped on his back,
 // and he drops into the water (a short fall into deep water: safe). Under it she glows teal in the dark, he turns
 // to look at her, and he floats slowly down into the depths. The level ends down there. (No flicker here: her
 // next is kept for level 4.)
-const SH3_DIVE = {back: 40, end: 220};
+const SH3_DIVE = {back: 40, hush: 60, dark: [90, 290], glow: [250, 340], end: 400};   // (frames into the sink)
 const inWell = () => P.x + P.w / 2 > SH3_WELL.x && P.x + P.w / 2 < SH3_WELL.x + SH3_WELL.w && P.y + P.h > SH3_WELL.y + 4;
 function updateDive(L){
   if(L.noScene || gameover) return;
@@ -294,9 +295,10 @@ function sinkTick(L){                                   // (held: run from play.
   P.x = SH3_WELL.x + (SH3_WELL.w - P.w) / 2 + Math.sin(t * 0.045) * 1.5;          // drifting, a little side to side
   P.dir = t >= SH3_DIVE.back + 6 && t < SH3_DIVE.back + 60 ? -1 : 1;               // he turns to look at her, glowing
   if(t === SH3_DIVE.back) SND.sfx('chime', 0.8, kitPan(P.x), 0.6, 0.6);           // under, she glows
+  if(t === SH3_DIVE.hush) SND.wellMood(true);                                       // the music falls away: only a heartbeat
   if(t % 26 === 0) burst(P.x + 4, P.y + 2, '#c8f4ff', 1);                              // his bubbles, rising
   camY = Math.max(0, Math.min(CAM_MAXY, Math.round(P.y - VH * 0.45)));
-  if(t >= SH3_DIVE.end){ gameover = true; win = true; overAt = frame; SND.sfx('win'); }
+  if(t >= SH3_DIVE.end){ gameover = true; win = true; overAt = frame; }            // (no fanfare: the heartbeat goes on, in the dark)
 }
 // his pose sinking: a moment's start (the jump pose, arms flung up), then floating down, swaying between two frames
 defineAbility({id: 'sh3sink', pose: () => {
@@ -332,7 +334,7 @@ const PLAY_SH3 = {
     bigFishReset(SH3_FISH); carryReset(SH3_CARRY); SH3_SPOUTS.forEach(S => S.k = 0);
     L.t = 0; L.fly = 0; L.end = null; L.noScene = false; L.flick = {t: 0}; JELLY.grey = false; L.reachCarry = false;
     L.pebble = {x: SH3_CRACK.x + 3, y: SH3_CRACK.pit - 2, mode: 'rest', vy: 0};
-    L.steps = {d: 6}; L.dive = null; L.noChute = false; alienDoorReset(SH3_DOOR);
+    L.steps = {d: 6}; L.dive = null; L.noChute = false; alienDoorReset(SH3_DOOR); SND.wellMood(false);
     L.shoals = [newShoal(214, 330, 6, 31, 0, true, 5), newShoal(360, 520, 7, 32, 0, true, 13)];   // little fish near the surface: life only
   },
   hideHUD: () => true,
@@ -378,6 +380,14 @@ const PLAY_SH3 = {
     updateDive(L);
   },
   drawBackground: (cx, cy) => drawShallowsBackground(cx, cy),
+  drawFG(cx, cy){                                         // sinking: everything fades to black, her glow the last to go
+    const D = LEVEL.dive; if(!D || !D.sink) return;
+    const t = D.sink.t, [d0, d1] = SH3_DIVE.dark, k = Math.max(0, Math.min(1, (t - d0) / (d1 - d0)));
+    if(k <= 0) return;
+    ctx.fillStyle = `rgba(0,0,0,${(k * k * (3 - 2 * k)).toFixed(3)})`; ctx.fillRect(0, 0, VW, VH);
+    const [g0, g1] = SH3_DIVE.glow, ga = k * Math.max(0, Math.min(1, 1 - (t - g0) / (g1 - g0)));
+    if(ga > 0) visGlow(P.x - cx + (P.dir > 0 ? 0 : 10), P.y - cy + P.h - STAND_H + 8, 12, 0.5 * ga, JELLY_COL[1]);
+  },
   drawWorld(){
     const L = LEVEL;
     SH3_SEALIFE();

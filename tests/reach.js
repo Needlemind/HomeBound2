@@ -15,7 +15,8 @@
 //   start:   {x, y}            where he begins (default: the level's spawn)
 //   prepare(L)                 called before every move tried: put the level as it is mid-play (Jelly awake…)
 //   goals:   [{name, x0, x1, y}]   ground to reach (y: its top)
-//   states:  [{name, set(L), expect: {goal name: true/false}}]   e.g. the seal shut, then open
+//   states:  [{name, set(L), start, expect: {goal name: true/false}}]   e.g. the seal shut, then open; start
+//            ({x, y}: ground) begins that state somewhere else, e.g. past the first step of a puzzle
 const path = require('path'), fs = require('fs');
 const { chromium } = require('playwright');
 const GAME = 'file://' + path.resolve(__dirname, '..', 'index.html') + '?nolog';
@@ -91,11 +92,12 @@ const LV = +(process.argv[2] || 0);
 
     // 3. what each state reaches; goals; traps (reached, but no way on to the last goal or back to the start).
     //    Traps are judged in the last state only, with everything open: shut in behind a gate mid-puzzle is the puzzle.
-    const start = R.start || L.spawn, s0 = nearest(start.x, start.y + (R.start ? 0 : P.h));
+    const start = R.start || L.spawn, S0 = nearest(start.x, start.y + (R.start ? 0 : P.h));
     const bfs = (adj, from) => { const seen = new Set([from]), q = [from]; seen.from = {}; while (q.length) { const a = q.shift(); for (const c of adj[a]) if (!seen.has(c)) { seen.add(c); seen.from[c] = a; q.push(c); } } return seen; };
-    const route = (reach, how, to) => { const r = []; for (let c = to; c !== s0.id; c = reach.from[c]) { const a = reach.from[c]; r.unshift(`${how[a + '>' + c]} to ${nodes[c].x},${nodes[c].y}`); } return r; };
+    const route = (reach, how, to, s0) => { const r = []; for (let c = to; c !== s0.id; c = reach.from[c]) { const a = reach.from[c]; r.unshift(`${how[a + '>' + c]} to ${nodes[c].x},${nodes[c].y}`); } return r; };
     const onGoal = (n, g) => Math.abs(n.y - g.y) < 2 && n.x + P.w > g.x0 && n.x < g.x1;
     const out = states.map(({ st, adj, how }) => {
+      const s0 = st.start ? nearest(st.start.x, st.start.y) : S0;   // a state can start somewhere else (past a step of a puzzle)
       const reach = bfs(adj, s0.id), goals = {};
       for (const g of R.goals) goals[g.name] = [...reach].some(i => onGoal(nodes[i], g));
       const rev = nodes.map(() => []); adj.forEach((s, a) => s.forEach(c => rev[c].push(a)));
@@ -105,7 +107,7 @@ const LV = +(process.argv[2] || 0);
       const traps = st !== R.states[R.states.length - 1] ? [] : [...reach].filter(i => !back.has(i)).map(i => [nodes[i].x, nodes[i].y]);
       const fails = Object.entries(st.expect || {}).filter(([k, v]) => goals[k] !== v).map(([k, v]) => { const g = R.goals.find(q => q.name === k);
         const at = !v && [...reach].find(i => onGoal(nodes[i], g));   // reached when it shouldn't be: show the way, from the drop-off onward
-        return `${k}: expected ${v ? 'reachable' : 'unreachable'}` + (at !== false && at !== undefined ? '\n        the way: ' + route(reach, how, at).slice(-8).join('\n                 ') : ''); });
+        return `${k}: expected ${v ? 'reachable' : 'unreachable'}` + (at !== false && at !== undefined ? '\n        the way: ' + route(reach, how, at, s0).slice(-8).join('\n                 ') : ''); });
       return { name: st.name, reach: [...reach], goals, traps, fails };
     });
 
@@ -117,7 +119,7 @@ const LV = +(process.argv[2] || 0);
     for (const gl of R.goals) { g.strokeStyle = '#ffd84a'; g.strokeRect(gl.x0 * S, (gl.y - 30) * S, (gl.x1 - gl.x0) * S, 30 * S); g.fillStyle = '#ffd84a'; g.font = '10px monospace'; g.fillText(gl.name, gl.x0 * S, (gl.y - 33) * S); }
     const first = new Set(out[0].reach), any = new Set(out.flatMap(o => o.reach)), trap = new Set(out.flatMap(o => o.traps.map(([x, y]) => x + ',' + y)));
     for (const n of nodes) { g.fillStyle = trap.has(n.x + ',' + n.y) ? '#ff3a3a' : first.has(n.id) ? '#4ae07a' : any.has(n.id) ? '#4aa8ff' : '#6a6a72'; g.fillRect(n.x * S + 2, (n.y - 4) * S, 3, 3); }
-    g.fillStyle = '#ffffff'; g.fillRect(s0.x * S, (s0.y - 10) * S, 4, 6);
+    g.fillStyle = '#ffffff'; g.fillRect(S0.x * S, (S0.y - 10) * S, 4, 6);
     return { n: nodes.length, out: out.map(o => ({ name: o.name, reached: o.reach.length, goals: o.goals, traps: o.traps.slice(0, 20), nTraps: o.traps.length, fails: o.fails })), png: cv.toDataURL('image/png') };
   }, LV);
   if (res.error) { console.log(res.error); process.exit(1); }

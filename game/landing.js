@@ -319,7 +319,7 @@ const PLAY_LANDING = {
                 newShoal(2050, 2280, 10, 3, 40)];    // the lagoon: relentless (back soon after each shove), so wading never gets
                                                      // across; it ends at the sea stack (solid to the floor): beyond is calm
     L.reunited = false;
-    L.door = {reach: 0, open: 0}; L.mural = 0; L.ping = 0; creatureReset(SH1_BIRD); bonusReset(SH1_BONUS);
+    L.door = {reach: 0, open: 0}; L.mural = 0; L.ping = 0; creatureReset(SH1_BIRD); bonusReset(SH1_BONUS); JELLY.grey = false;
     L.steps = {d: 6}; L.sparks = [];
     sealReset(SH1_PZ); L.top = false; L.shake = 0;
     L.wake = 0; L.jelly = {x: 0, y: 0, t: 0, s: 0}; JELLY.away = false; L.speck = 0; L.flyT = 0; L.flyX = 0;

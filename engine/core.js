@@ -147,7 +147,7 @@ function startEngine(){ requestAnimationFrame(loop); }
 //   warm line   the story: what's happening (marked with a leading ~)
 //   yellow arrow  where to go next (the game says where: GAME.guide)
 let toastStory=false;
-function showToast(t,dur){ toastStory=t[0]==='~'; toast=toastStory?t.slice(1):t; toastT=dur||100; }
+function showToast(t,dur){ if(!t){ toastT=0; return; } toastStory=t[0]==='~'; toast=toastStory?t.slice(1):t; toastT=dur||100; }
 
 function burst(x,y,col,n){
   for(let i=0;i<n;i++) parts.push({x,y,vx:(Math.random()-0.5)*2.8,vy:(Math.random()-0.5)*2.8-0.8,life:14+Math.random()*22|0,col});

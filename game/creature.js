@@ -96,3 +96,16 @@ function drawCreature(B){
   visGlow(x + 7, y + 4, 9, 0.16, JELLY_COL[1]);
   drawBirdRows(birdFlap(t), x, y, true);
 }
+
+// ── watchers: the planet, watching him (DESIGN.md: the Shallows' level 2 on) ──
+// Quieter than the landing's creature: they never startle and never show him anything. They sit on far rock,
+// turn to follow him as he passes, blink, and now and then settle their wings. Something to notice, not
+// something to use, until the Shallows' fourth level, where they're part of the puzzle.
+//   const W = newWatcher({x, y})   x, y: its feet. drawWatcher(W) in play.drawWorld (no update needed)
+function newWatcher(o){ return {...o, ph: Math.floor(Math.random() * 300)}; }
+function drawWatcher(W){
+  const t = frame + W.ph, flip = P.x + 5 > W.x;                  // it faces him (it looks left unflipped)
+  const rows = (t % 260) < 6 ? BIRD_BLINK : BIRD_SIT, bob = (t % 420) < 24 ? -1 : 0;   // a blink; a shuffle
+  visGlow(W.x, W.y - 8, 7, 0.08, JELLY_COL[1]);
+  drawBirdRows(rows, W.x - 6, W.y - 15 + bob, flip);
+}

@@ -176,10 +176,10 @@ function buildShallowsTerrain(L){
     if(s.mat !== 'rock' && s.mat !== 'stone' && s.mat) continue;
     for(const side of [-1, 1]){
       const out = side < 0 ? s.x - 1 : s.x + s.w, g = ground[out];
-      if(out < 0 || out >= L.w || g >= 32767 || g >= s.y + s.h || g <= s.y) continue;
+      if(out < 0 || out >= L.w || g >= 32767 || g >= s.y + s.h || g < s.y) continue;   // (sand level with its top too)
       for(let k = 0; k < 14; k++){
-        const x = side < 0 ? s.x + k : s.x + s.w - 1 - k; if(ground[x] < 32767) break;        // sand under it here already
-        const from = g + Math.round(k * 1.7 + N(x * 0.15, s.y * 0.1 + side) * 4 + hash2(x, 11) * 1.5);
+        const x = side < 0 ? s.x + k : s.x + s.w - 1 - k; if(ground[x] < 32767 && ground[x] > s.y + 3) break;   // buried here already (sand over it shows)
+        const from = g + (g === s.y ? 2 : 0) + Math.round(k * 1.7 + N(x * 0.15, s.y * 0.1 + side) * 4 + hash2(x, 11) * 1.5);   // level: its top stays rock
         for(let y = Math.max(g, from); y < L.h; y++) shSand(T, x, y, y - g, g, W, N, 0);
       }
     }

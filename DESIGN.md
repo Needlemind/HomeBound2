@@ -250,8 +250,11 @@ It may *hint at* others, through doors and places marked on the map for later.
 - **Decided:** her powers work fully, with no weakening in play, right up to the final level. Her decline
   before then is in how she looks, never in what the player can do. The final level is the only place her
   powers actually fail, and that is the reveal.
-- **Decided:** while sick, flickers of her old colour, coming less and less often. (The first brief had
-  her changing colour rapidly when sick; this keeps both ideas.)
+- **Decided (changed):** while sick she stays in full colour, and flickers: drained to grey for a moment,
+  then back. The flickers come more often, and last longer, as the game goes on. Grey, never purple: purple
+  is kept for the warning. The first is at the door that opens the Shallows' level 2; the door always
+  opens. (Earlier: she was dull and flickered back to her old colour. Flickering away from her colour keeps
+  her colour something to lose.)
 - **Proposed:** the warning colour becomes her signal that something is about to give. In the final level it
   flashes just before each power fails, so the player is warned, never ambushed (Pillar 6), and dreads it.
 - **Decided:** in the Grey stage her powers may *look* unsteady, so the player starts to doubt her, but they
@@ -308,6 +311,31 @@ from outside its row, closed until after the ending (section 10).
      climb back onto from its low end, as in HOMEBOUND's first level.
    - After it, the sonar map opens, and the player chooses the rest of the Shallows or the Reef.
 2. **–4. Three Shallows levels,** escalating to the ingredient, found at the very, very end.
+   - **Decided: how they escalate.** Level 2, *trust*: deeper water, the chute used often, the first
+     flicker, the seesaw. Level 3, *altitude* (proposed): blowholes that throw him upward while gliding, so
+     the chute climbs as well as falls; three gates in a ring; a second, longer flicker, perhaps mid-glide
+     (frightening, but she holds). Level 4, *everything at once*: the longest routes, a seesaw flipped
+     mid-glide by passing a stone on a ledge, the watchers part of the puzzle, and at the very end the clear
+     blue pool and the conch. When he lifts it, she should flare bright for a moment: the ingredients work,
+     so there's hope.
+   - **Decided: level 2, the stacks.** Chest-deep water (still the Shallows). *The door:* an alien door
+     straight away. Jelly reaches for it, and for the first time she flickers: drained to grey, back, then
+     grey for longer. Barnes turns to look at her. Then the door opens and she's herself again. The player
+     learns she's ill here, before any intro says so. *The climbs:* two runs of slabs up to tall pillars,
+     each ending in a long glide over fish. *The seesaw:* two gates, linked: whenever one opens, the other
+     shuts, and every stone flips them both (the gates and stones carry the same sign, a circle half lit).
+     The high gate, on the far shore where the last glide lands, stands open; the low gate, the way to the
+     tall pillar, is shut. The first stone opens the low and shuts the high, and the camera goes out to show
+     the far gate grinding shut: the link, seen. Through, up the pillar: the way ahead is shut. The second
+     stone, on top, flips them again. Glide. A logic puzzle, the simplest form of the ones to come: a rule to
+     work out by watching, not a sequence to remember.
+   - **Decided: the watchers.** In every level from here, something watches him: the planet, looking on.
+     In the Shallows, the Jelly-coloured birds (three in level 2), perched on far rock, turning to follow
+     him. They never startle and never help. The player should notice them, and in level 4 they become
+     part of the puzzle. Other areas have their own watchers.
+   - **Proposed: what level 4 asks of them.** Whatever the watchers do in level 4 has to be something they
+     have been doing quietly in levels 2 and 3, so the player can read it. For example, they always face the
+     next thing to change. Decide this before level 3 is built, so level 3 can plant it.
 
 **What's in it**
 - **Decided: the pillars and the water.** He can jump up to the first pillar and along the rest, or
@@ -512,6 +540,7 @@ bedded like real sea cliff (uneven layers, upright cracks, lit from the upper le
 
 | Date | Change |
 |---|---|
+| 2026-12-09 | The Shallows' level 2, the stacks, blocked out: chest-deep water; an alien door where Jelly flickers grey for the first time and Barnes turns to look at her; two climbs, each ending in a long glide over fish; the seesaw (two gates, linked, every stone flips both), with the camera showing the far gate shut on the first flip. Three watchers. How levels 2-4 escalate. Jelly's sickness: she flickers to grey and back (was: dull, flickering to her old colour). |
 | 2026-12-08 | The landing's bonus door: sealed, in the calm water behind the sea stack, at the foot of a split rock lit from within; five power signs light and die when he stops beside it ("not yet"). Bonus areas: one will hold baby Jellies to gather; Barnes gets something of his own (open; a star chart proposed). Sand now banks up against rock where the sea floor meets the shore cliff, instead of stopping at a hard edge. |
 | 2026-12-08 | A level kit (`game/kit.js`, `game/creature.js`): the landing's ground, shoals, weed, sounds, seal puzzle and creature as parts the next levels reuse. A reach checker (`tests/reach.js`) maps what he can get to in a level, with each puzzle shut and open. Its first run found a way round the landing's puzzle: a glide from the slabs dropped him by the sea stack and he waded under it, past the shoal. The stack is now solid to the sea floor; the shoal ends at it, and the water beyond is calm. |
 | 2026-12-08 | The creature's call: clear and close when it's on screen; off screen a little quieter and echoing, as if from across the water. (And the far speck flies away again: a slip had frozen it.) |

@@ -4,7 +4,8 @@
 // backpack (his sprites, dressed), and her tentacle reaching out (used for doors). Her colour will carry her health; for now she is
 // at full colour.
 
-const JELLY = { health: 1 };                          // 1 = full colour; falls as the story goes on (not yet used)
+const JELLY = { health: 1, grey: false };            // health: 1 = full colour; falls as the story goes on (not yet used)
+// grey: true for the frames she flickers (her sickness showing: drained to grey, then back), set by a level
 
 // her colours: bright edge, body, deep
 const JELLY_COL = ['#a8fff0', '#4ae0c4', '#1a8a80'];
@@ -57,7 +58,12 @@ const JELLY_PACK = [
   {r0: 8, rows: ['..hh', '.hjjh', 'hjjGj', 'hjjjJ', 'hjjjJ', 'hjjJJ', '.jJJ', '.t.t', '..t.t', '.t']},
 ];
 const HERO_JELLY = JELLY_PACK.map(buildHeroSprites);
-GAME.heroSprites = () => (P.chute || P.fold > 0 || JELLY.away) ? HERO : HERO_JELLY[(frame >> 4) & 1];
+// and drained to grey, for her flicker (DESIGN.md section 7: grey, never her warning purple)
+const JELLY_GREY = ['#c4c8cc', '#868c92', '#4a5056'];
+const HERO_JELLY_GREY = (() => { const keep = {...HERO_PAL};
+  Object.assign(HERO_PAL, {h: JELLY_GREY[0], j: JELLY_GREY[1], J: JELLY_GREY[2], t: '#62686e', g: '#dcdee0', G: '#a4a8ac'});
+  const out = JELLY_PACK.map(buildHeroSprites); Object.assign(HERO_PAL, keep); return out; })();
+GAME.heroSprites = () => (P.chute || P.fold > 0 || JELLY.away) ? HERO : (JELLY.grey ? HERO_JELLY_GREY : HERO_JELLY)[(frame >> 4) & 1];
 
 // ── Her tentacle reaching from his back to a point (0 ≤ t ≤ 1: how far it has reached; arc: how high it
 // curves up on the way, so a reach to something close beside him still shows) ──
@@ -68,7 +74,7 @@ function drawTentacle(tx, ty, t, arc = 10){
   for(let i = 1; i <= n; i++){
     const u = i / n, wave = Math.sin(u * 7 - frame * 0.25) * 3 * (1 - u) * t;
     const x = sx + (ex - sx) * u, y = sy + (ey - sy) * u + wave - Math.sin(u * Math.PI) * arc * t;
-    line(px0, py0, x, y, i > n - 3 ? JELLY_COL[0] : JELLY_COL[1]);
+    const C = JELLY.grey ? JELLY_GREY : JELLY_COL; line(px0, py0, x, y, i > n - 3 ? C[0] : C[1]);
     px0 = x; py0 = y;
   }
   if(t >= 1 && (frame >> 2) & 1) plot(ex, ey, '#ffffff');

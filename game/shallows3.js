@@ -106,7 +106,7 @@ const SH3_WATCHERS = [
 ];
 
 // the vista, on the shore before the socket: out over the deep to her, asleep in her bed on the stone, by the blowhole
-const SH3_VISTAS = [{x: 150, y: Y(260), face: 1, look: [300, 150], lines: ['SOMETHING BIG LIVES DOWN THERE', 'ASLEEP ON A STONE']}];
+const SH3_VISTAS = [{x: 150, y: Y(260), face: 1, look: [300, 150], lines: ["I DON'T LIKE THE LOOK OF THIS!", {text: 'CAN YOU CARRY THE BURDEN?', voice: 'old'}]}];
 SH3.backs = [{x: SH3_ARCH.x, y: SH3_T.y - SH3_ARCH.h, w: SH3_ARCH.w, h: SH3_ARCH.h}];   // the passage's back wall
 SH3.hides = [];
 SH3.colliders = [...SH3.solids, ...SH3.plats];

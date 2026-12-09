@@ -348,8 +348,9 @@ from outside its row, closed until after the ending (section 10).
      open the chute.** The water carries the stone, she carries him, and she can't carry both (the third
      question: at the end he carries her, and there is no chute at all). Deeper water: over his head.
      *THE VISTA* (on the shore, before the socket): the view drifts out over the deep to the big fish, asleep in her
-     bed on the sea floor, lying on a stone, beside the blowhole. "SOMETHING BIG LIVES DOWN THERE" / "ASLEEP ON A
-     STONE". So she is seen before anything can send her to sleep, and the stone under her is shown.
+     bed on the sea floor, lying on a stone, beside the blowhole. Barnes: "I DON'T LIKE THE LOOK OF
+     THIS!"; then the old voice, pale and flickering: "CAN YOU CARRY THE BURDEN?" (its second time: the stone,
+     Jelly at the end, and what it will cost him). So she is seen before anything can send her to sleep, and the stone under her is shown.
      *1 THE LIFT:* the bird flies over with the conch, going on ahead. On the shore a stone, and a socket at the
      water's edge; set the stone in it and light runs out along the sea bed to the blowhole beside her bed, which
      blows. She hates it: she stays down, sulking. He walks the sea floor past her to the spout and it carries him
@@ -633,6 +634,7 @@ bedded like real sea cliff (uneven layers, upright cracks, lit from the upper le
 
 | Date | Change |
 |---|---|
+| 2026-12-09 | Level 3's vista lines (the owner's): "I DON'T LIKE THE LOOK OF THIS!", then the old voice: "CAN YOU CARRY THE BURDEN?" |
 | 2026-12-09 | Level 3: a vista on the shore shows the big fish asleep in her bed on a stone, before anything can put her to sleep. Beat 2 rebuilt: the second stone is in her bed, under her (she grumbles and won't move); let her catch him near the shore, where she sleeps, put the first stone back, and take the stone from the empty bed. She now dozes where she struck, then goes home. |
 | 2026-12-09 | Level 3's well: no flicker after all (kept for level 4). The well is too narrow for her bell, so she stays on his back; he drops into the water and sinks with her glowing teal. Section 7's exception removed: her powers again never fail before the final level. |
 | 2026-12-09 | Level 3's well, from play: he sets down a stone he's still carrying when the bird's scene starts (one could ride the big spout up and freeze in his hands in the well); the well's water dithers to black; sinking, he floats down with his arms drifting up, and turns to look at her when her colour comes back. |

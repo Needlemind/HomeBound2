@@ -1,6 +1,6 @@
 // ═══ HOMEBOUND 2: the game's wiring ═══
 // The list of areas, and GAME: the game-wide hooks the engine calls (see ARCHITECTURE.md).
-// For now: the Shallows' first two levels (the landing, the stacks), then the test area; placeholder pickups, HUD and title.
+// For now: the Shallows' four levels (the landing, the stacks, the spouts, the conch), then the test area; placeholder pickups, HUD and title.
 // Everything here is the sequel's to change; nothing in engine/ needs to.
 
 LEVELS.push(
@@ -10,7 +10,9 @@ LEVELS.push(
    build(){ this.terrain = buildShallowsTerrain(SH2); }},
   {L:SH3, num:3, name:'THE SPOUTS', password:'SPOUT', hint:'', song:'spouts', vistas: SH3_VISTAS,
    build(){ this.terrain = buildShallowsTerrain(SH3); }},
-  {L:TA, num:4, name:'TEST AREA', password:'BENCH', hint:'THE WORKBENCH: A PLACE TO TRY THINGS', song:'deep',
+  {L:SH4, num:4, name:'THE CONCH', password:'CONCH', hint:'', song:'conch', drawEnd: t => drawConchEnd(t),
+   build(){ this.terrain = buildShallowsTerrain(SH4); }},
+  {L:TA, num:5, name:'TEST AREA', password:'BENCH', hint:'THE WORKBENCH: A PLACE TO TRY THINGS', song:'deep',
    build(){ this.terrain = buildTestTerrain(TA); }},
 );
 

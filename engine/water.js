@@ -1,5 +1,6 @@
 // ── Water: the surface line, the dark below it, and the light on it ──
 // A level has water if LEVEL.water is set (the surface's height). LEVEL.waterX=[left,right] limits it to a span;
+// LEVEL.surfX=[[left,right],…] draws the surface line only in those spans (a flooded cave, open only in its air pockets);
 // LEVEL.lights (neon signs and lamps) are reflected in it; LEVEL.waterBubbles sends bubbles up from the depths.
 // Wading and swimming at the surface are in player.js (inLevelWater).
 // LEVEL.waterLook={deep, tint, surf:[bright,mid,dark], back(cx,cy,x0,x1,wy), front(...)} sets its colours (dark night
@@ -26,7 +27,9 @@ function drawWaterFront(cx,cy){
       const w=Math.round(6+f*10), ox=Math.round(Math.sin(y*0.9+frame*0.07)*2.5);
       ctx.fillStyle=`rgba(${r},${g},${b},${(f*0.55).toFixed(2)})`; ctx.fillRect(Math.round(sx-w/2+ox),wy+y,w,1); } }
   if(W.front) W.front(cx,cy,x0,x1,wy);              // light and life in the water
-  for(let x=0;x<VW;x++){ const s=Math.sin((x+cx)*0.15+frame*0.05)+Math.sin((x+cx)*0.07-frame*0.03);
+  const SX=LEVEL.surfX;                              // (spans where the surface is open: a cave's air pockets; unset, everywhere)
+  for(let x=0;x<VW;x++){ if(SX&&!SX.some(([a,b])=>x+cx>=a&&x+cx<b)) continue;
+    const s=Math.sin((x+cx)*0.15+frame*0.05)+Math.sin((x+cx)*0.07-frame*0.03);
     ctx.fillStyle=s>1.2?W.surf[0]:s>0.2?W.surf[1]:W.surf[2]; ctx.fillRect(x,wy+(s>1.4?-1:0),1,1); }
   if(LEVEL.waterBubbles) for(let k=0;k<10;k++){ const bx=LEVEL.waterX[0]+20+((k*53)%180)-cx, by=wy+VH-((frame*0.4+k*37)%(VH));   // bubbles rising from the deep
     if(by>wy+2){ ctx.fillStyle=k&1?'#8adfff':'#4a8ab8'; ctx.fillRect(Math.round(bx+Math.sin(frame*0.05+k)*2),Math.round(by),1,1); } }

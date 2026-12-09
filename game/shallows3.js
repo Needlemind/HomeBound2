@@ -52,7 +52,7 @@ const SH3_H = {x: 1239, y: Y(200), w: 101};
 kitSolid(SH3_H.x, SH3_H.y, SH3_H.w, SH3_BOTTOM - SH3_H.y, 'rock');   // the ledge (80 over the floor: no jump reaches it)
 const SH3_T = {x: 1180, y: Y(40)};
 kitSolid(1180, SH3_T.y, 160, 50, 'rock');           // the plateau's near end, a shelf over the ledge
-const SH3_WELL = {x: 1500, w: 24, y: SH3_T.y, water: SH3_T.y + 70};   // water in it, 70 down (far enough for her to open)
+const SH3_WELL = {x: 1500, w: 24, y: SH3_T.y, fall: SH3_T.y + 40};   // dry, and deep: a fall into the dark (from fall, the held scene)
 kitSolid(1340, SH3_T.y, 160, SH3_BOTTOM - SH3_T.y, 'rock');           // the plateau, to the well
 kitSolid(1524, SH3_T.y, 76, SH3_BOTTOM - SH3_T.y, 'rock');            // and beyond it
 // the door: an alien door (kit.js) in the foot of a rock arch, up to the sky, so the only way on is through it.
@@ -300,9 +300,9 @@ function sh3BirdAt(t){
 let SH3_SHAFT_IMG = null;
 function shaftImg(){
   if(SH3_SHAFT_IMG) return SH3_SHAFT_IMG;
-  const W = SH3_WELL, h = W.water - W.y, T = new Pix(W.w, h);
+  const W = SH3_WELL, h = SH3.h - W.y, T = new Pix(W.w, h);
   for(let y = 0; y < h; y++) for(let x = 0; x < W.w; x++){
-    const deep = y / h, panel = x % 8 === 0, ring = (y - 6) % 14 === 0 || (y - 6) % 14 === 1;
+    const deep = Math.min(1, y / 140), panel = x % 8 === 0, ring = (y - 6) % 14 === 0 || (y - 6) % 14 === 1;
     let c = shBand(['#0c1218', '#121a22', '#18242e', '#1e2e38'], 0.85 - deep * 0.7 - (x < 2 || x > W.w - 3 ? 0.3 : 0) + (x === 2 ? 0.2 : 0));
     if(panel && !ring) c = '#0a0e14';                                                     // the seams between its panels
     if(ring) c = (y - 6) % 14 === 0 ? '#1c3a40' : '#0e1a20';                              // a ring channel (lit per frame)
@@ -341,15 +341,13 @@ function drawWellScene(L){
   const W = SH3_WELL, E0 = L.end, t0 = E0 ? E0.t : 0;
   ctx.drawImage(shaftImg(), W.x, W.y);                                                // the shaft
   const fast = (E0 && t0 >= SH3_E.drop) || L.dive, per = fast ? 40 : 200, run = (frame % per) / per;   // a pulse running down the rings
-  for(let ry = W.y + 6, i = 0; ry < W.water; ry += 14, i++){
-    const u = i / 5, near = Math.max(0, 1 - Math.abs(run * 1.4 - u) * 4), a = 0.18 + near * 0.7;
+  for(let ry = W.y + 6, i = 0; ry < SH3.h; ry += 14, i++){
+    const u = i / 12, near = Math.max(0, 1 - Math.abs(run * 1.4 - u) * 4), a = 0.18 + near * 0.7;
     ctx.fillStyle = `rgba(120,255,230,${a.toFixed(2)})`; ctx.fillRect(W.x + 2, ry, W.w - 4, 1);
     if(near > 0.3) visGlow(W.x + W.w / 2, ry, 8, 0.2 * near, JELLY_COL[1]); }
-  ctx.drawImage(wellImg(), W.x, W.water + 1);                                         // the water, dithered to black
-  for(let x = W.x; x < W.x + W.w; x++) plot(x, W.water + (((x + (frame >> 3)) % 5) === 0 ? 1 : 0), '#9ae8f4');   // the surface, catching the light
-  visGlow(W.x + W.w / 2, W.water + 2, 12, 0.18 + 0.06 * Math.sin(frame * 0.03), JELLY_COL[1]);   // light rising from the water
+  ctx.drawImage(wellImg(), W.x, W.y + 60);                                            // the dark, deepening to black
   const E = L.end, t = E ? E.t : 0, b = sh3BirdAt(Math.max(0, t));
-  if(E && E.cy !== undefined && E.cy < SH3.h){ const k = Math.max(0, 1 - Math.max(0, E.cy - W.water) / 80);   // falling in, sinking, fading
+  if(E && E.cy !== undefined && E.cy < SH3.h){ const k = Math.max(0, 1 - Math.max(0, E.cy - W.y - 50) / 110);   // falling, into the dark
     ctx.globalAlpha = Math.min(1, k + 0.15); drawConch(W.x + 12, E.cy); ctx.globalAlpha = 1; }
   if(b.sit){ visGlow(b.x, b.y - 8, 9, 0.12, JELLY_COL[1]); drawBirdRows(BIRD_SIT, b.x - 6, b.y - 15, P.x + 5 > b.x);
     if(!E || t < SH3_E.lift) drawConch(b.x - 9, b.y); return; }
@@ -371,10 +369,10 @@ function updateFlicker(L){
 }
 
 // INTO THE WELL. (Then it all fades to black, her glow last, and the music to silence and a heartbeat.)
-// He steps in after the conch. The well is too narrow for her bell: she stays wrapped on his back,
-// and he drops into the water (a short fall into deep water: safe). Under it she glows teal in the dark, he turns
-// to look at her, and he floats slowly down into the depths. The level ends down there. (No flicker here: her
-// next is kept for level 4.)
+// He steps in after the conch. The well is dry, and deep, and too narrow for her bell: she stays wrapped on his
+// back, and he falls. In the dark of the shaft she glows teal, he turns to look at her, and he falls on, arms up,
+// into the black. The level ends in the fall; level 4 begins with its end, a splash far below. (No flicker here:
+// her next is kept for level 4.)
 const SH3_DIVE = {back: 40, hush: 60, dark: [90, 290], glow: [250, 340], end: 400};   // (frames into the sink)
 const inWell = () => P.x + P.w / 2 > SH3_WELL.x && P.x + P.w / 2 < SH3_WELL.x + SH3_WELL.w && P.y + P.h > SH3_WELL.y + 4;
 function updateDive(L){
@@ -384,18 +382,16 @@ function updateDive(L){
   const D = L.dive; D.t++;
   L.noChute = true; P.chute = false; P.fold = 0;                                      // no room for her bell in the shaft
   P.x += (SH3_WELL.x + (SH3_WELL.w - P.w) / 2 - P.x) * 0.2;                         // down the middle of the shaft
-  if(!D.sink && P.y + P.h > SH3_WELL.water){ D.sink = {t: 0}; P.vx = 0; P.vy = 0;
-    SND.sfx('splash', 0.8, kitPan(P.x), 0.8); for(let k = 0; k < 8; k++) burst(P.x + 5, SH3_WELL.water, '#c8f4ff', 1); }
+  if(!D.sink && P.y + P.h > SH3_WELL.fall){ D.sink = {t: 0, v: Math.min(1.4, Math.max(0.8, P.vy))}; P.vx = 0; P.vy = 0; }
 }
 function sinkTick(L){                                   // (held: run from play.tick)
   const D = L.dive; if(!D || !D.sink || gameover) return;
   const t = ++D.sink.t;
-  P.y += Math.max(0.3, 1.4 - t * 0.02); P.vx = 0; P.grnd = false;
+  D.sink.v = Math.min(1.4, D.sink.v + 0.012); P.y += D.sink.v; P.vx = 0; P.grnd = false;   // falling, arms up, into the dark
   P.x = SH3_WELL.x + (SH3_WELL.w - P.w) / 2 + Math.sin(t * 0.045) * 1.5;          // drifting, a little side to side
   P.dir = t >= SH3_DIVE.back + 6 && t < SH3_DIVE.back + 60 ? -1 : 1;               // he turns to look at her, glowing
   if(t === SH3_DIVE.back) SND.sfx('chime', 0.8, kitPan(P.x), 0.6, 0.6);           // under, she glows
   if(t === SH3_DIVE.hush) SND.wellMood(true);                                       // the music falls away: only a heartbeat
-  if(t % 26 === 0) burst(P.x + 4, P.y + 2, '#c8f4ff', 1);                              // his bubbles, rising
   camY = Math.max(0, Math.min(CAM_MAXY, Math.round(P.y - VH * 0.45)));
   if(t >= SH3_DIVE.end){ gameover = true; win = true; overAt = frame; }            // (no fanfare: the heartbeat goes on, in the dark)
 }
@@ -403,18 +399,17 @@ function sinkTick(L){                                   // (held: run from play.
 defineAbility({id: 'sh3sink', pose: () => {
   const D = LEVEL === SH3 && LEVEL.dive; if(!D || !D.sink) return null;
   return D.sink.t < 18 ? 'jump' : 'sink' + ((D.sink.t >> 5) & 1); }});
-// the well's water, painted once: teal at the top, dithered down through the blues to black (BAYER, as the art)
-const SH3_WELL_PAL = ['#2a8aa4', '#1e6e8c', '#185a76', '#12465e', '#0c3246', '#081e2e', '#040e18', '#02060c'];
+// the dark down the well, painted once: dithered thicker and blacker with depth (BAYER, as the art)
+const SH3_WELL_PAL = ['#141c24', '#0e161e', '#0a1018', '#060a10', '#04070c', '#030509', '#020306', '#010203'];
 let SH3_WELL_IMG = null;
 function wellImg(){
   if(SH3_WELL_IMG) return SH3_WELL_IMG;
-  const W = SH3_WELL, h = SH3.h - W.water, T = new Pix(W.w, h);
-  for(let y = 0; y < h; y++) for(let x = 0; x < W.w; x++) T.set(x, y, ramp(SH3_WELL_PAL, y / 170, x + W.x, y + W.water));
+  const W = SH3_WELL, y0 = W.y + 60, h = SH3.h - y0, T = new Pix(W.w, h);   // over the shaft's lower walls: the dark, dithered thicker
+  for(let y = 0; y < h; y++) for(let x = 0; x < W.w; x++){ const u = y / 170; if(bay(x + W.x, y + y0) < u) T.set(x, y, ramp(SH3_WELL_PAL, u, x + W.x, y + y0)); }
   return SH3_WELL_IMG = T.done();
 }
-function drawWellWater(L){                              // the water over him as he sinks; her glow, teal, on his back
+function drawWellWater(L){                              // falling: her glow, teal, on his back; the dark below him
   const W = SH3_WELL, D = L.dive;
-  if(D && D.sink){ ctx.fillStyle = 'rgba(20,90,120,0.35)'; ctx.fillRect(W.x, W.water + 1, W.w, SH3.h - W.water); }   // over him, once he's in
   if(D && D.sink && D.sink.t >= SH3_DIVE.back){ const k = Math.min(1, (D.sink.t - SH3_DIVE.back) / 30);
     visGlow(P.x + (P.dir > 0 ? 0 : 10), P.y + P.h - STAND_H + 8, 16, 0.4 * k, JELLY_COL[1]); }
   if(D && D.sink){ const k = Math.min(0.9, D.sink.t / SH3_DIVE.end), y0 = Math.round(P.y + P.h + 2);   // the deep below him, closing in:
@@ -446,9 +441,7 @@ const PLAY_SH3 = {
     sinkTick(L);
     const E = L.end; if(!E) return;
     if(E.cy !== undefined && E.cy < SH3.h + 20){ E.cv = (E.cv || 0) + 0.15; E.cy += E.cv;
-      if(E.cy > SH3_WELL.water && !E.plop){ E.plop = true; E.cv = 0.4; SND.sfx('splash', 0.7, kitPan(SH3_WELL.x), 0.4, 0.8);
-        for(let k = 0; k < 4; k++) burst(SH3_WELL.x + 12, SH3_WELL.water, '#c8f4ff', 1); }
-      if(E.plop) E.cv = Math.min(E.cv, 0.4); }                  // sinking slowly once it's in
+      E.cv = Math.min(E.cv, 3); }                                // falling away down the shaft, no sound of it landing
     if(E.t >= SH3_E.end) return;
     const t = ++E.t;
     if(t === SH3_E.lift) SND.sfx('call', 1, kitPan(SH3_BIRD.x), 0.7);

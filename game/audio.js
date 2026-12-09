@@ -932,7 +932,23 @@ const SND = (() => {
   function wellMood(on) { SPS.want = on ? 1 : 0;           // the music to silence, the sea too; only the heartbeat
     if (ac && ambGains.shallows) ambGains.shallows.gain.setTargetAtTime(on ? 0 : ambGains.shallows.level, ac.currentTime, 1.2);
     if (ac && lapG && on) lapG.gain.setTargetAtTime(0, ac.currentTime, 0.8); }
-  const SONGS = { shallows: SHALLOWS_SONG, stacks: STACKS_SONG, spouts: SPOUTS_SONG, jungle: JUNGLE, city: CITY, palace: PALACE, deep: DEEP, shore: SHORE_SONG, mountain: MOUNTAIN_SONG, belly: BELLY, chase: CHASE_SONG, foot: FOOT_SONG, queen: QUEEN_SONG, finale: FINALE_SONG,
+  // ── The Shallows, level 4 (the conch): no song at the bottom of the well. Level 3's heartbeat goes on alone as
+  // the level's pulse, and races when his air runs short (conchAir, the game telling it how much he has: HOMEBOUND's
+  // mountain did the same). conchAir(a, hush): hush 1 drops it to a faint, slow beat (inside her, in the dark).
+  const CNS = { air: 1, hush: 0 };
+  const CONCH_SONG = {
+    bpm: 62,
+    sec: { A: { ch: ['Dm9','Dm9','Dm9','Dm9'] } }, order: ['A'],
+    row(t, S, bar, row) {
+      const v = 0.36 * (1 - CNS.hush * 0.5), race = CNS.air < 0.3 && !CNS.hush, q = row % 4;
+      if (q === 0) play(B.heart, 0.9, t, v, 0, 0, musicBus);
+      if (q === 1) play(B.heart, 1.08, t + ROW * 0.4, v * 0.6, 0, 0, musicBus);
+      if (race && q === 2) play(B.heart, 0.9, t, v * (CNS.air < 0.1 ? 1.15 : 0.9), 0, 0, musicBus);   // racing: twice as fast
+      if (race && q === 3) play(B.heart, 1.08, t + ROW * 0.4, v * 0.55, 0, 0, musicBus);
+    },
+  };
+  function conchAir(a, hush) { CNS.air = a; CNS.hush = hush ? 1 : 0; }
+  const SONGS = { shallows: SHALLOWS_SONG, stacks: STACKS_SONG, spouts: SPOUTS_SONG, conch: CONCH_SONG, jungle: JUNGLE, city: CITY, palace: PALACE, deep: DEEP, shore: SHORE_SONG, mountain: MOUNTAIN_SONG, belly: BELLY, chase: CHASE_SONG, foot: FOOT_SONG, queen: QUEEN_SONG, finale: FINALE_SONG,
     intro: INTRO_SONG, heart: HEART_SONG, grab: GRAB_SONG };
   let song = JUNGLE, want = 'jungle', sec = 0, bar = 0, row = 0, next = 0;
   function scheduleRow(t) { song.row(t, song.sec[song.order[sec]], bar, row); }
@@ -1091,5 +1107,5 @@ const SND = (() => {
     return musicOn;
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden && ac && ac.state !== 'running') ac.resume().catch(() => {}); });
-  return { start, sfx, lap, toggleMusic, duck, rain, setSong, wellMood, mountainAir, chaseMood, queenMood, finaleMood, introMood, heartMood, footMood, grabMood, get running() { return !!ac && ac.state === 'running'; } };
+  return { start, sfx, lap, toggleMusic, duck, rain, setSong, wellMood, conchAir, mountainAir, chaseMood, queenMood, finaleMood, introMood, heartMood, footMood, grabMood, get running() { return !!ac && ac.state === 'running'; } };
 })();

@@ -159,17 +159,20 @@ let r; const Yv = v => v + 60;
   check('door: an alien door in the arch stops him; Jelly reaches out to it, it slides up into the rock, and he goes through to the well', r.stopped && r.reach === 1 && r.open === 0 && r.through, r);
   await p.evaluate(() => { fresh(); at(1330, Yv(40)); go(2); for (let t = 0; t < 90; t++) go(1, ['ArrowRight']); });
   await shot('door');
-  // 4 THE WELL: the bird drops the conch into the water; he steps in after it; she opens, greys, falters; he drops
-  // into the water and sinks, and under it she comes back, teal; the level ends down there
+  // 4 THE WELL: the bird drops the conch into the well, dry and deep; it falls away into the dark without a sound;
+  // he steps in after it and falls, her teal on his back; the level ends in the fall
   r = await p.evaluate(() => { fresh(); SH3_DOOR.h = 0; SH3_DOOR.reach = 1; at(1450, Yv(40)); go(2);
     for (let t = 0; t < 300 && !LEVEL.end; t++) go(1, ['ArrowRight']); const held = LEVEL.play.hold();
-    go(SH3_E.drop + 40); const splashed = LEVEL.end.plop; return { held, splashed }; });
+    const sfx = SND.sfx, heard = []; SND.sfx = (n, ...a) => { heard.push(n); return sfx(n, ...a); };
+    go(SH3_E.drop + 40); SND.sfx = sfx; const fell = LEVEL.end.cy > SH3_WELL.y + 30, silent = !heard.includes('splash');
+    return { held, fell, silent }; });
   await shot('well');
   r = Object.assign(r, await p.evaluate(() => { go(SH3_E.end); const free = !LEVEL.play.hold();
     let chute = false, grey = false, under = false, teal = false, hush = false, lit = -1, dark = -1, glowLast = false;
     const wm = SND.wellMood; SND.wellMood = on => { if (on) hush = true; wm(on); };
     const bright = () => { draw(); const d = ctx.getImageData(0, 0, ctx.canvas.width, ctx.canvas.height).data; let sum = 0, tealPx = 0;
       for (let i = 0; i < d.length; i += 16) { sum += d[i] + d[i + 1] + d[i + 2]; if (d[i + 1] > d[i] + 20 && d[i + 2] > d[i] + 10) tealPx++; } return [sum / (d.length / 16) / 3, tealPx]; };
+    const sfx = SND.sfx; let splash = false; SND.sfx = (n, ...a) => { if (n === 'splash') splash = true; return sfx(n, ...a); };
     for (let t = 0; t < 900 && !gameover; t++) { go(1, ['ArrowRight']);
       const st = LEVEL.dive && LEVEL.dive.sink ? LEVEL.dive.sink.t : 0;
       if (st === 50) lit = bright()[0];
@@ -178,12 +181,12 @@ let r; const Yv = v => v + 60;
       if (P.chute) chute = true; if (JELLY.grey) grey = true;
       if (LEVEL.dive && LEVEL.dive.sink) { under = true; if (LEVEL.dive.sink.t > SH3_DIVE.back + 5 && !JELLY.grey) teal = true; }
       if (LEVEL.dive && LEVEL.dive.sink && LEVEL.dive.sink.t > 40 && /^sink/.test(abilityFirst('pose') || '')) window.__sinkPose = true; }
-    SND.wellMood = wm;
-    return { free, chute, grey, under, teal, pose: !!window.__sinkPose, won: win && gameover, deep: Math.round(P.y - SH3_WELL.water), hush, lit: Math.round(lit), dark: Math.round(dark), glowLast }; }));
-  check('well: the bird lets the conch fall into the water in the well; he steps in after it; the well is too narrow for her bell, so she stays on his back (no chute, no flicker), and he drops into the water',
-    r.held && r.splashed && r.free && !r.chute && !r.grey && r.under, r);
-  check('well: under the water she glows teal on his back, and he floats down into the depths (arms drifting up); the level is won', r.teal && r.pose && r.won && r.deep > 60, r);
-  check('well: as he sinks it all fades to black, her glow the last thing seen, and the music falls away to a heartbeat', r.hush && r.lit > 20 && r.dark < 3 && r.glowLast, r);
+    SND.wellMood = wm; SND.sfx = sfx;
+    return { splashed: splash, free, chute, grey, under, teal, pose: !!window.__sinkPose, won: win && gameover, deep: Math.round(P.y - SH3_WELL.y), splash: false, hush, lit: Math.round(lit), dark: Math.round(dark), glowLast }; }));
+  check('well: the bird lets the conch fall into the well: dry, it falls away into the dark, no splash; he steps in after it; the well is too narrow for her bell, so she stays on his back (no chute, no flicker), and he falls, no water anywhere',
+    r.held && r.fell && r.silent && r.free && !r.chute && !r.grey && r.under && !r.splashed, r);
+  check('well: falling in the dark of the shaft she glows teal on his back, and he falls on, arms up, into the black; the level is won', r.teal && r.pose && r.won && r.deep > 200, r);
+  check('well: as he falls it all fades to black, her glow the last thing seen, and the music falls away to a heartbeat', r.hush && r.lit > 20 && r.dark < 3 && r.glowLast, r);
   await p.evaluate(() => { fresh(); SH3_DOOR.h = 0; SH3_DOOR.reach = 1; LEVEL.end = {t: SH3_E.end}; at(1503, Yv(40) + 2); P.grnd = false;
     for (let t = 0; t < 600 && !(LEVEL.dive && LEVEL.dive.sink && LEVEL.dive.sink.t >= 110); t++) go(1); });
   await shot('sink');

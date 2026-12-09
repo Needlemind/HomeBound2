@@ -384,8 +384,50 @@ from outside its row, closed until after the ending (section 10).
      helping him without his knowing. He lands on the ground, conch in hand, surrounded by the birds (the last
      moment, above). Jelly floats off his back, takes the conch, flares bright (hope), and puts it in his
      backpack: she carries the ingredients this way to the device at the end, where they are given up.
-     **Open:** who the Even Bigger Fish is to the big fish, and whether the big fish appears; what the search
-     at the bottom involves (the watchers, stones, the air); the music; what follows (the area's end, the sonar map).
+     **Decided (the owner agreed the beat outline, 2026-12-09):**
+     *The idea under it:* down here Jelly can do nothing for him but light the way. Her chute won't open under water,
+     and breath is the Deep Run's (Pillar 4), so for the first time since the landing he is on his own, and she is the
+     light on his back (it rhymes with the final level). **No swimming:** he walks the bottom and jumps, as on level 3's
+     sea floor, so he can't swim back up the well. The Even Bigger Fish is the only way out.
+     *The well is dry:* a long fall down a dark shaft (level 3 ends in it), into the grotto's water far below.
+     *The bottom:* a broad, low, flooded grotto under the ground. Shallows by nature: where light falls through cracks in
+     the roof there is air. Under each skylight the floor rises into a dome where his head is out of the water. The ground
+     over the skylights lies in a hollow below the rise the well opens in, so from a dome he can see the bird at its rim.
+     *The air* (HOMEBOUND's, rebuilt; the owner's answers): **an AIR bar** on screen, top left (it is his suit's, not
+     Jelly's health, and a timed thing must be readable to be fair); **25 seconds a breath**; it fills where his head is
+     out of the water or in a vent's bubbles, and that place is remembered; **blacking out** at nothing ("YOU BLACK
+     OUT..."), waking at the last air he breathed, the world as he left it (a stone he carried lies where he fell);
+     **the `o2` chirp** under a quarter, faster under a tenth. The first time it runs low Jelly reaches a tentacle for
+     his helmet, and draws back: she can't, not yet (a hint of breath, never needed). One hint: WHERE THE LIGHT FALLS
+     THERE IS AIR.
+     *The search:* the birds look down through the skylights, one at each rim, facing the next thing to change (what
+     they did quietly in levels 2 and 3: "follow the watchers" pays off). East of the start, in the long dark stretch
+     towards the conch (longer than one breath), a dead vent: level 3's carved mouth, breathing bubbles instead of
+     spray, with an empty socket. The stone is west, where the first bird looks. Carrying is slower, so the trip takes
+     planning: breathe at the start dome on the way back, set the stone, and the vent breathes (air, and a place
+     remembered). Then east: a low roof to crawl under (after the vent, so he never carries through it), and the hole.
+     The bird over the start turns away if he heads east into the dark with the vent dead and no stone. No fish, no
+     glide, no seesaw: the old "everything at once" notes for level 4 are replaced.
+     *The conch:* on a tongue of rock in a hole in the floor (the floor there a thin shelf over a vast dark, seen, never
+     reached), in one beam of sun from a crack too narrow to breathe at: the "clear blue pool" folded in, bright conch,
+     black beneath. He drops onto the tongue and she flickers: her light goes out, and the beam is the only light. The air
+     stops from here (the scene never races the clock).
+     *Her:* the camera sinks past him; **the big fish bolts by beneath him, fleeing** (the thing the player feared in
+     level 3 is running); then a pale mouth rises out of the black, snout up, the poster, and stops just under him. No
+     music: the heartbeat. Then control comes back and **the player takes the conch** (Down, level 3's verb): the grab
+     is consent, level 2's "trust us" once more. Step back out of the hole and she sinks; come back and she rises.
+     **The Even Bigger Fish is the big fish's mother:** the same lumpy brow and down-turned salmon lips, huge, pale from
+     the deep, barnacled. Never said; seen when the daughter flees past her. The big fish appears only in that flight.
+     Level 3's seed ("something she can swallow") is paid off by the mother: she *can* swallow him, and it is rescue.
+     *Out:* she swallows him: the dark, her glow (level 3's ending again), the heartbeat; then she spits him up the well,
+     too big for it herself: **she is the last spout.** *Home:* high over the ground, falling, **Jelly opens** (as on the
+     headland); played, he steers down. Every bird comes down round his feet; she floats off his back, takes the conch,
+     flares, and puts it in his pack.
+     *Music:* no song at the bottom; level 3's heartbeat goes on as the level's pulse and races when air runs low.
+     Proposed for the sound pass: a muffled echo of the Shallows theme in each dome, drifting down through the crack. At
+     the reveal, silence and the heartbeat. When she opens in the sky, the Shallows' own song, bright.
+     *What follows:* an end-of-area screen: the mural's ring of six with the conch lit yellow, the first colour back. The
+     sonar map, when it exists, marks the Shallows completed here. No eggs in this level.
    - **Decided: level 3, the spouts** (rebuilt around moving stones, `game/shallows3.js`). Short and tough: three
      beats, each adding one idea to the last, then the well. Built on one limit: **carrying a stone, Jelly can't
      open the chute.** The water carries the stone, she carries him, and she can't carry both (the third
@@ -426,10 +468,10 @@ from outside its row, closed until after the ending (section 10).
      *THE DOOR:* on the plateau, before the well, an alien door in the foot of a rock arch that runs up to the sky.
      She reaches out and it slides up (the landing's door, now a kit part): her keys, in this level too.
      *4 THE WELL:* beyond it the bird waits with the conch by the well, two more birds standing round it. It drops
-     the conch in; a splash, far down, in water. He steps in after it. The well is too narrow for her bell: she stays
-     wrapped on his back, and he drops into the water (a short fall into deep water: safe). He hits the water with his arms flung up; under it she glows teal on his back in
-     the dark, and he turns to look over his shoulder at her (as at level 2's door); then he floats slowly
-     down, arms drifting up, the water dithering to black beneath him. Still holding a stone when the bird's
+     the conch in; it falls away into the dark, no sound of it landing. He steps in after it. **The well is dry and
+     deep** (changed: it held water), and too narrow for her bell: she stays wrapped on his back, and he falls, arms
+     flung up; in the dark of the shaft she glows teal on his back, and he turns to look over his shoulder at her (as at
+     level 2's door); then he falls on, arms up, the dark thickening beneath him. Level 4 begins where the fall ends. Still holding a stone when the bird's
      scene starts, he sets it down to watch: he goes into the well empty-handed. As he sinks the whole screen fades to black, her glow the
      last thing seen, and the music falls away to silence and a heartbeat. No fanfare. The level ends down there. The Shallows go deeper.
      *The music* (the owner's): level 2's song is the Landing's theme with more mystery (a borrowed chord, a far-off pulse, echoes); level 3's
@@ -467,8 +509,8 @@ from outside its row, closed until after the ending (section 10).
      (the "no": coughing spray, rattling stones, a low note, a watcher turning away); nothing is lost (a stone
      out of reach washes home; one set down over an edge topples off it).
      **Decided: no traps, in this level and the whole game** (stones included).
-     **Decided: the well** gets water, a better look, and three birds standing round it (level 4's ending builds
-     on this). He sinks below the surface and off screen to end the level. **Decided (changed):** no flicker at the
+     **Decided: the well** gets a better look and three birds standing round it (level 4's ending builds on this). It
+     is dry (changed: it had water): he falls down it, off screen, to end the level. **Decided (changed):** no flicker at the
      well: her next is kept for level 4. (Tried: she opened, greyed and faltered as he dropped in.)
    - **Decided: passwords** (five letters, as HOMEBOUND): the landing BEACH, the stacks WATCH, level 3
      SPOUT, level 4 CONCH. Each hints at its level without giving it away. Progress saves anyway; passwords
@@ -699,6 +741,8 @@ bedded like real sea cliff (uneven layers, upright cracks, lit from the upper le
 
 | Date | Change |
 |---|---|
+| 2026-12-09 | Level 4, the conch, blocked out (`game/shallows4.js`): the outline settled with the owner. Jelly can only light the way down here; no swimming, so the Even Bigger Fish is the only way out. A low flooded grotto with air under the skylights; HOMEBOUND's air rebuilt (a bar, 25 seconds, the chirp, blacking out to the last air, nothing lost); the birds at the skylights' rims face the next thing; a dead vent woken by a stone carried from the west; the conch on a tongue of rock over the dark, in a beam; her flicker; the big fish flees; her mother rises (the Even Bigger Fish is the big fish's mother) and waits; the player takes the conch; swallowed, spat up the well (the last spout); Jelly opens in the sky; the birds; the conch into his pack; the mural's ring with the conch lit. The heartbeat as the level's music, racing on low air. |
+| 2026-12-09 | Level 3's well is dry (the owner's): the conch and Barnes fall through air into the dark, the heartbeat and the fade as before. Level 4 begins with the end of that fall, a splash into the grotto far below. |
 | 2026-12-09 | Level 4 outlined (the owner's): it begins at the bottom of the well, broad, to search for the conch with air tight (HOMEBOUND's air, to rebuild); Jelly's flicker as he sinks to it; the Even Bigger Fish rises from the dark like the Jaws poster, swallows him and spits him up out of the well; he lands among the birds and Jelly puts the conch in his backpack (how she carries the ingredients to the device). Not a deep-water level. |
 | 2026-12-09 | Fixed (found by the owner on a phone): the page could be selected, highlighted and pinch-zoomed (HOMEBOUND's old bug, now fixed in the engine so later games keep the fix); Barnes ran on by himself after the landing (a held key carried into the next level: a long press's lift lost to the phone, and level 2's run off stage). |
 | 2026-12-09 | Jelly's eggs (the owner's): ten in the game, three in the Shallows (level 2's under the second climb taken out; none in level 4), none in the final level. A tally of ten dark teal eggs left of the pause button, each lit softly as he finds one; Jelly shivers and flashes bright as each goes into his pack. |

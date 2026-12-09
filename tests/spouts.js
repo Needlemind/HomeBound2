@@ -136,16 +136,15 @@ let r; const Yv = v => v + 60;
     go(SH3_E.drop + 40); const splashed = LEVEL.end.plop; return { held, splashed }; });
   await shot('well');
   r = Object.assign(r, await p.evaluate(() => { go(SH3_E.end); const free = !LEVEL.play.hold();
-    let chute = false, grey = false, failed = false, under = false, back = false, teal = false;
+    let chute = false, grey = false, under = false, teal = false;
     for (let t = 0; t < 900 && !gameover; t++) { go(1, ['ArrowRight']);
       if (P.chute) chute = true; if (JELLY.grey) grey = true;
-      if (LEVEL.dive && LEVEL.dive.failed && !P.chute) failed = true;
       if (LEVEL.dive && LEVEL.dive.sink) { under = true; if (LEVEL.dive.sink.t > SH3_DIVE.back + 5 && !JELLY.grey) teal = true; }
       if (LEVEL.dive && LEVEL.dive.sink && LEVEL.dive.sink.t > 40 && /^sink/.test(abilityFirst('pose') || '')) window.__sinkPose = true; }
-    return { free, chute, grey, failed, under, teal, pose: !!window.__sinkPose, won: win && gameover, deep: Math.round(P.y - SH3_WELL.water) }; }));
-  check('well: the bird lets the conch fall into the water in the well; he steps in after it; she opens, greys and falters, the chute crumples, and he drops into the water',
-    r.held && r.splashed && r.free && r.chute && r.grey && r.failed && r.under, r);
-  check('well: under the water she comes back, teal on his back, and he floats down into the depths (arms drifting up); the level is won', r.teal && r.pose && r.won && r.deep > 60, r);
+    return { free, chute, grey, under, teal, pose: !!window.__sinkPose, won: win && gameover, deep: Math.round(P.y - SH3_WELL.water) }; }));
+  check('well: the bird lets the conch fall into the water in the well; he steps in after it; the well is too narrow for her bell, so she stays on his back (no chute, no flicker), and he drops into the water',
+    r.held && r.splashed && r.free && !r.chute && !r.grey && r.under, r);
+  check('well: under the water she glows teal on his back, and he floats down into the depths (arms drifting up); the level is won', r.teal && r.pose && r.won && r.deep > 60, r);
   await p.evaluate(() => { fresh(); SH3_DOOR.h = 0; SH3_DOOR.reach = 1; LEVEL.end = {t: SH3_E.end}; at(1503, Yv(40) + 2); P.grnd = false;
     for (let t = 0; t < 600 && !(LEVEL.dive && LEVEL.dive.sink && LEVEL.dive.sink.t >= 110); t++) go(1); });
   await shot('sink');

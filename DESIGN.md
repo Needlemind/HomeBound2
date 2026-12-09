@@ -248,9 +248,7 @@ It may *hint at* others, through doors and places marked on the map for later.
 | **Restored** | After the ending | Full colour | All, at once, for the first time | Decided |
 
 - **Decided:** her powers work fully, with no weakening in play, right up to the final level. Her decline
-  before then is in how she looks, never in what the player can do. (One exception, decided by the owner: the
-  end of the Shallows' level 3, where she falters over the well in a scene the player doesn't control, into
-  deep water. Nothing the player does ever fails because of her before the final level.) The final level is the only place her
+  before then is in how she looks, never in what the player can do. The final level is the only place her
   powers actually fail, and that is the reveal.
 - **Decided (changed):** while sick she stays in full colour, and flickers: drained to grey for a moment,
   then back. The flickers come more often, and last longer, as the game goes on. Grey, never purple: purple
@@ -373,10 +371,9 @@ from outside its row, closed until after the ending (section 10).
      *THE DOOR:* on the plateau, before the well, an alien door in the foot of a rock arch that runs up to the sky.
      She reaches out and it slides up (the landing's door, now a kit part): her keys, in this level too.
      *4 THE WELL:* beyond it the bird waits with the conch by the well, two more birds standing round it. It drops
-     the conch in; a splash, far down, in water. He steps in after it. She opens over the dark, then flickers grey
-     and falters: the chute sags and crumples, and he drops into the water (a short fall into deep water: safe,
-     and out of the player's hands). He hits the water with his arms flung up; under it she comes back, teal on his
-     back, glowing, and he turns to look over his shoulder at her (as at level 2's door); then he floats slowly
+     the conch in; a splash, far down, in water. He steps in after it. The well is too narrow for her bell: she stays
+     wrapped on his back, and he drops into the water (a short fall into deep water: safe). He hits the water with his arms flung up; under it she glows teal on his back in
+     the dark, and he turns to look over his shoulder at her (as at level 2's door); then he floats slowly
      down, arms drifting up, the water dithering to black beneath him. Still holding a stone when the bird's
      scene starts, he sets it down to watch: he goes into the well empty-handed. The level ends down there. The Shallows go deeper.
      *The big fish* is "she", and comes back in level 4, so she has to be memorable: lumpy, grumpy, bright blue,
@@ -405,10 +402,8 @@ from outside its row, closed until after the ending (section 10).
      out of reach washes home; one set down over an edge topples off it).
      **Decided: no traps, in this level and the whole game** (stones included).
      **Decided: the well** gets water, a better look, and three birds standing round it (level 4's ending builds
-     on this). He sinks below the surface and off screen to end the level. **Decided:** she falters as he drops
-     in (see level 3 above): the one place before the final level where her power gives way. It is allowed as a
-     scripted moment at the level's end, with no control and no cost: a fall into deep water. It is the first
-     time the player sees that she *can* fail, so the third flicker is no longer only a look.
+     on this). He sinks below the surface and off screen to end the level. **Decided (changed):** no flicker at the
+     well: her next is kept for level 4. (Tried: she opened, greyed and faltered as he dropped in.)
    - **Decided: passwords** (five letters, as HOMEBOUND): the landing BEACH, the stacks WATCH, level 3
      SPOUT, level 4 CONCH. Each hints at its level without giving it away. Progress saves anyway; passwords
      are for charm and sharing.
@@ -632,6 +627,7 @@ bedded like real sea cliff (uneven layers, upright cracks, lit from the upper le
 
 | Date | Change |
 |---|---|
+| 2026-12-09 | Level 3's well: no flicker after all (kept for level 4). The well is too narrow for her bell, so she stays on his back; he drops into the water and sinks with her glowing teal. Section 7's exception removed: her powers again never fail before the final level. |
 | 2026-12-09 | Level 3's well, from play: he sets down a stone he's still carrying when the bird's scene starts (one could ride the big spout up and freeze in his hands in the well); the well's water dithers to black; sinking, he floats down with his arms drifting up, and turns to look at her when her colour comes back. |
 | 2026-12-09 | Level 3: an alien door before the well (the landing's door, moved into the kit as `newAlienDoor`). The well has water and two more birds round it; he steps in, she opens, greys and falters, and he drops into the water and sinks with her teal on his back. Section 7 gains its one exception: that falter, a scene at the level's end, out of the player's hands. |
 | 2026-12-09 | Level 3's big fish is grumpy, not relentless (from play: too hard to get past): after a shove she goes home and dozes about nine seconds, stirring before she wakes. No stun (the sting is the Reef's). |

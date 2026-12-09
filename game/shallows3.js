@@ -202,23 +202,20 @@ function updateFlicker(L){
   if(F.t > 46 || !P.chute){ JELLY.grey = false; F.t = -1; SND.sfx('chime', 0.9, 0, 0.6); }
 }
 
-// INTO THE WELL. He steps in after the conch; she opens over the dark, then flickers grey and falters: the chute
-// sags and crumples, and he drops into the water (a short fall into deep water: safe). Under, she comes back,
-// teal on his back, and he sinks, slowly, into the depths. The level ends down there
-const SH3_DIVE = {grey: SH3_WELL.y + 26, fail: SH3_WELL.y + 40, back: 40, end: 220};
+// INTO THE WELL. He steps in after the conch. The well is too narrow for her bell: she stays wrapped on his back,
+// and he drops into the water (a short fall into deep water: safe). Under it she glows teal in the dark, he turns
+// to look at her, and he floats slowly down into the depths. The level ends down there. (No flicker here: her
+// next is kept for level 4.)
+const SH3_DIVE = {back: 40, end: 220};
 const inWell = () => P.x + P.w / 2 > SH3_WELL.x && P.x + P.w / 2 < SH3_WELL.x + SH3_WELL.w && P.y + P.h > SH3_WELL.y + 4;
 function updateDive(L){
   if(L.noScene || gameover) return;
   if(!L.dive){ if(inWell()) L.dive = {t: 0}; else return;
     if(P.carry){ const s = P.carry; s.held = false; P.carry = null; s.wash = 1; } }   // (a stone with him: washed home)
-  const D = L.dive, feet = P.y + P.h; D.t++;
-  if(!D.grey && feet > SH3_DIVE.grey && P.chute){ D.grey = true; JELLY.grey = true; SND.sfx('hum', 0.35, kitPan(P.x), 0.6, 0.5); }
-  if(D.grey && !D.failed){ if(P.chute) P.vy = Math.max(P.vy, 1.3);                  // sagging
-    if(feet > SH3_DIVE.fail || !P.chute){ D.failed = true; L.noChute = true;          // crumpling: she can't hold him
-      if(P.chute){ P.chute = false; P.fold = 12; P.foldX = P.x; P.foldY = P.y; } SND.sfx('drop', 0.7, kitPan(P.x), 0.7); } }
-  if(!D.grey && feet > SH3_DIVE.fail){ D.grey = D.failed = true; JELLY.grey = true; L.noChute = true; }   // (dropped in too fast to open: the same)
+  const D = L.dive; D.t++;
+  L.noChute = true; P.chute = false; P.fold = 0;                                      // no room for her bell in the shaft
   P.x += (SH3_WELL.x + (SH3_WELL.w - P.w) / 2 - P.x) * 0.2;                         // down the middle of the shaft
-  if(!D.sink && feet > SH3_WELL.water){ D.sink = {t: 0}; P.vx = 0; P.vy = 0; P.chute = false;
+  if(!D.sink && P.y + P.h > SH3_WELL.water){ D.sink = {t: 0}; P.vx = 0; P.vy = 0;
     SND.sfx('splash', 0.8, kitPan(P.x), 0.8); for(let k = 0; k < 8; k++) burst(P.x + 5, SH3_WELL.water, '#c8f4ff', 1); }
 }
 function sinkTick(L){                                   // (held: run from play.tick)
@@ -226,8 +223,8 @@ function sinkTick(L){                                   // (held: run from play.
   const t = ++D.sink.t;
   P.y += Math.max(0.3, 1.4 - t * 0.02); P.vx = 0; P.grnd = false;
   P.x = SH3_WELL.x + (SH3_WELL.w - P.w) / 2 + Math.sin(t * 0.045) * 1.5;          // drifting, a little side to side
-  P.dir = t >= SH3_DIVE.back + 6 && t < SH3_DIVE.back + 60 ? -1 : 1;               // he turns to look at her, back in colour
-  if(t === SH3_DIVE.back){ JELLY.grey = false; SND.sfx('chime', 0.8, kitPan(P.x), 0.6, 0.6); }   // under, she comes back
+  P.dir = t >= SH3_DIVE.back + 6 && t < SH3_DIVE.back + 60 ? -1 : 1;               // he turns to look at her, glowing
+  if(t === SH3_DIVE.back) SND.sfx('chime', 0.8, kitPan(P.x), 0.6, 0.6);           // under, she glows
   if(t % 26 === 0) burst(P.x + 4, P.y + 2, '#c8f4ff', 1);                              // his bubbles, rising
   camY = Math.max(0, Math.min(CAM_MAXY, Math.round(P.y - VH * 0.45)));
   if(t >= SH3_DIVE.end){ gameover = true; win = true; overAt = frame; SND.sfx('win'); }

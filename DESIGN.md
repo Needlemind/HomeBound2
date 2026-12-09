@@ -612,7 +612,7 @@ bedded like real sea cliff (uneven layers, upright cracks, lit from the upper le
 
 | Date | Change |
 |---|---|
-| 2026-12-09 | Carrying stones, tried in the workbench (THE STONES: four stations). Level 3 to be rebuilt around moving stones; shoals decorative; the water to get depth; the well to get water and three birds. No traps, game-wide. |
+| 2026-12-09 | Carrying stones, tried in the workbench (THE STONES: four stations; password BENCH). Level 3 to be rebuilt around moving stones; shoals decorative; the water to get depth; the well to get water and three birds. No traps, game-wide. |
 | 2026-12-09 | Level 3, the spouts, blocked out: spouts (a kit part); the big fish (holds him down, shoves him away, sulks while a spout blows under it); the ring of three lids; the second flicker on the glide into the basin; the pool; the well (the bird drops the conch in, he jumps in after it). Password SPOUT. |
 | 2026-12-09 | The conch drawn larger (11 by 9). Level 4's last moment decided: the birds gather at his feet and follow him, never in the way. Level 3 proposed: spouts, the ring of three gates, the big fish and its pool, the second flicker mid-glide. |
 | 2026-12-09 | What the creatures are: the planet's, guiding Barnes without words, part guide and part trickster; the universe working with him. Level 2's chase: the bird with the conch waits ahead and moves on as he catches up (a glide, the columns with timing, a tall stack, a glide); on the last shore it goes, and he runs after it by himself, off stage right. |

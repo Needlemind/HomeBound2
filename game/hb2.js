@@ -10,7 +10,7 @@ LEVELS.push(
    build(){ this.terrain = buildShallowsTerrain(SH2); }},
   {L:SH3, num:3, name:'THE SPOUTS', password:'SPOUT', hint:'', song:'shallows',
    build(){ this.terrain = buildShallowsTerrain(SH3); }},
-  {L:TA, num:4, name:'TEST AREA', hint:'THE WORKBENCH: A PLACE TO TRY THINGS', song:'deep',
+  {L:TA, num:4, name:'TEST AREA', password:'BENCH', hint:'THE WORKBENCH: A PLACE TO TRY THINGS', song:'deep',
    build(){ this.terrain = buildTestTerrain(TA); }},
 );
 

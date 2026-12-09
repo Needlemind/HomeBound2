@@ -331,17 +331,126 @@ function drawSpout(S){
 // whatever is under it: bigFishPins(F, stone) (a carried stone can't be lifted from under it: C.pinned), and
 // bigFishGrumble(F) is its answer to being disturbed: one eye open, bubbles, a grumble, and it stays put.
 // {x0, x1, x, once (one shove, then away for good), scared(), doze, den}
-const BIGFISH_PAL = {D: '#163a7a', B: '#2f78d8', L: '#4f9af0', K: '#0c2050', W: '#ffffff', E: '#0c1020', R: '#ff8a6a', P: '#8ad0ff', F: '#1f5ab0'};
-const BIGFISH = ['..........DDDDDDD...........', '.......DDDBBBBBBBDDD........', 'DD...DDBBBBBLBBBBBBBDD......',
-  'DBD.DBBBBBBBBBBBBBKKKKD.....', 'DBBDBBBBLLBBBBBBBBWEWBBD....', 'DBBBBBBBBBBBBBBBBBWWWBBBD...', 'DBBBBBBBBBBBBLLBBBBBBBBBBD..',
-  'DBBBBBBBBBBBBBBBBBBBBBBRRRD.', 'DBBBBPPPPPPPPPPPPPPPPPRRRRRD', 'DBBDPPPPPPPPPPPPPPPPPPPRRRD.', 'DBD.DPPPPPPPPPPPPPPPPPPPD...',
-  'DD...DDPPPPPPPPPPPPPPDD.....', '.......DDDPPPPPPPDDD........', '..........DDFFDDD...........'];
-const BIGFISH_SC = 2;                                // drawn at twice the pixel size: big beside him
-function newBigFish(o){ return {cfg: o, w: 28 * BIGFISH_SC, h: 14 * BIGFISH_SC}; }
+// ── the big fish, painted at true pixel size: one canvas per pose, cached (DESIGN.md: lumpy, grumpy, bright blue) ──
+// Built like a grouper: a huge blunt head with a bulging brow, a heavy-lidded eye, thick lips turned down at the
+// corner and an underbite; a fat body tapering to a ragged tail; mottled, warty back, pale belly. Clean bands, no
+// dither (the Shallows' rule). Faces right; drawBigFish mirrors it. Canvas BF_W by BF_H, the body box (F.w by F.h)
+// at BF_OX, BF_OY inside it.
+// pose {eye: open|narrow|wide|squeeze|shut|one, mouth: frown|open|grit|slack|grumble, tail: 0..3, fin: 0|1,
+//       squash: -1 (stretched: the shove) .. 1 (pressed flat: the hold), breath: 0|1 (asleep, breathing)}
+const BF_W = 72, BF_H = 40, BF_OX = 10, BF_OY = 6;
+const BF_COL = {
+  ink: '#08142e', deep: '#10306c', body: ['#173f8c', '#2056b4', '#2d70d4', '#3f8ae8', '#62a8f6', '#8cc4fa'],
+  belly: ['#6aa6dc', '#8cc4ec', '#b2e0f6'], lip: ['#9c3c52', '#d8686a', '#ff9a84'], eye: '#ffffff', pupil: '#0a0e1c',
+  lid: ['#1c4c9e', '#2c66c4'], fin: ['#10306c', '#1a4a9c', '#2c66c4', '#4a8ee6'], tooth: '#f4f0dc'};
+const bfBand = (pal, t) => pal[Math.max(0, Math.min(pal.length - 1, Math.floor(t * pal.length)))];
+const bfBump = (s, at, w) => Math.exp(-((s - at) ** 2) / (w * w));
+const BF_CACHE = {};
+function bigFishArt(p){
+  const key = [p.eye, p.mouth, p.tail, p.fin, p.squash || 0, p.breath || 0].join();
+  if(BF_CACHE[key]) return BF_CACHE[key];
+  const X = new Pix(BF_W, BF_H), C = BF_COL, sq = p.squash || 0, br = p.breath ? 1 : 0;
+  const hk = 1 - sq * 0.2 + br * 0.04, len = 54 * (1 + sq * 0.08), x0 = BF_OX + 56 - len, cy = BF_OY + 16 + sq * 2;
+  const S = x => (x + 0.5 - x0) / len;                                     // 0 at the tail's root, 1 at the snout
+  // the outline: top and bottom of each column
+  const topH = s => { let h = 3.5 + 9.5 * Math.min(1, s / 0.5) ** 0.7;
+    h += 1.6 * bfBump(s, 0.5, 0.14) + 2.2 * bfBump(s, 0.8, 0.07);         // the hump, the bulging brow
+    if(s > 0.25 && s < 0.75) h += 0.7 * Math.sin(s * 40);                  // lumps along the back
+    if(s > 0.86) h *= Math.sqrt(Math.max(0, 1 - ((s - 0.86) / 0.14) ** 2)); // blunt forehead
+    return h * hk; };
+  const botH = s => { let h = 3.5 + 8.5 * Math.min(1, s / 0.55) ** 0.8 + 1.2 * bfBump(s, 0.72, 0.12);   // a heavy jowl
+    if(s > 0.9) h *= Math.sqrt(Math.max(0, 1 - ((s - 0.9) / 0.135) ** 2)); // the lower jaw juts past the snout
+    return h * hk; };
+  const body = new Uint8Array(BF_W * BF_H), top = [], bot = [];
+  for(let x = 0; x < BF_W; x++){ const s = S(x); if(s < 0 || s > 1.035){ top[x] = bot[x] = null; continue; }
+    const t = Math.round(cy - topH(s)), b = Math.round(cy + botH(s)); if(b - t < 1){ top[x] = bot[x] = null; continue; }
+    top[x] = t; bot[x] = b; for(let y = Math.max(0, t); y <= Math.min(BF_H - 1, b); y++) body[y * BF_W + x] = 1; }
+  const B = (x, y) => x >= 0 && y >= 0 && x < BF_W && y < BF_H && body[y * BF_W + x];
+  // behind: the tail (a ragged fan, flicking) and the dorsal spines
+  const tl = [0, 2.5, 0, -2.5][p.tail & 3] * (sq < 0 ? 1.6 : 1), troot = Math.round(x0) + 1;
+  const back = (x, y, c) => { if(!B(x, y)) X.set(x, y, c); };
+  for(let d = 0; d <= 11; d++){ const x = troot - d, mid = cy + tl * d / 11, half = 2.5 + d * 0.9;
+    for(let y = Math.floor(mid - half); y <= Math.ceil(mid + half); y++){ const o = Math.abs(y - mid);
+      if(o > half || (d > 7 && o < (d - 7) * 1.1) ) continue;   // forked, ragged edge
+      back(x, y, bfBand(C.fin, 0.9 - d * 0.06 - (o > half - 1.5 ? 0.3 : 0))); } }
+  for(let x = Math.round(x0 + len * 0.3); x < Math.round(x0 + len * 0.66); x++){ const k = x - Math.round(x0 + len * 0.3); if(top[x] === null) continue;
+    const h = k % 4 === 3 ? 1 : 3 + ((k * 7) % 3) - (k > 14 ? 1 : 0);      // spines, uneven
+    for(let y = top[x] - h; y < top[x]; y++) back(x, y, bfBand(C.fin, 0.55 + (y - top[x]) * 0.08)); }
+  // the far pectoral, a sliver under the belly
+  // the body, lit from above in clean bands: back, flank, pale belly, shade at the rim
+  const mott = noise2(7, 64);
+  for(let x = 0; x < BF_W; x++){ if(top[x] === null) continue; const s = S(x);
+    for(let y = top[x]; y <= bot[x]; y++){ if(!B(x, y)) continue;
+      const v = (y - top[x]) / Math.max(1, bot[x] - top[x]);
+      const belly = 0.6 + 0.07 * Math.sin(s * 9) - (s > 0.7 ? (s - 0.7) * 0.35 : 0);
+      let c;
+      if(v > belly) c = bfBand(C.belly, 1 - (v - belly) / (1 - belly) * 0.9 - (y >= bot[x] - 1 ? 0.6 : 0));
+      else { let t = 0.82 - v * 0.75 - (s < 0.18 ? (0.18 - s) * 1.6 : 0);
+        if(y <= top[x]) t += 0.3;                                             // the lit back
+        else if(y === top[x] + 1) t += 0.12;
+        if(mott(x * 0.22, y * 0.3) > 0.62 && v < belly - 0.06) t -= 0.22;     // mottled
+        c = bfBand(C.body, t); }
+      X.set(x, y, c); } }
+  // warts and lumps on the head and back: a dark pit with a lit rim on top
+  const wart = (s, v, big) => { const x = Math.round(x0 + s * len); if(top[x] === null) return; const y = Math.round(top[x] + v * (bot[x] - top[x]));
+    if(!B(x, y) || !B(x + big, y + 1)) return;
+    for(let i = 0; i <= big; i++){ X.set(x + i, y - 1, C.body[5]); X.set(x + i, y, C.body[1]); } X.set(x, y + 1, C.deep); if(big) X.set(x + 1, y + 1, C.body[0]); };
+  [[0.38, 0.18, 1], [0.47, 0.32, 0], [0.56, 0.14, 1], [0.62, 0.36, 0], [0.71, 0.12, 0], [0.27, 0.3, 0], [0.86, 0.1, 0], [0.5, 0.48, 0]].forEach(w => wart(...w));
+  // the gill cover: a curved flap behind the head, lit on its edge
+  const gs = 0.66;
+  for(let y = -8; y <= 9; y++){ const yy = Math.round(cy + y * hk); const x = Math.round(x0 + len * gs + 2.2 - (y / 9) ** 2 * 3 + (y > 0 ? 0.6 : 0));
+    if(B(x, yy) && B(x + 1, yy)){ X.set(x, yy, C.deep); X.set(x + 1, yy, y < 3 ? C.body[4] : C.belly[2]); } }
+  // the pectoral fin, a rounded fan behind the gill, flapping
+  const px = Math.round(x0 + len * 0.6), py = Math.round(cy + 4 * hk);
+  for(let d = 0; d <= 6; d++){ const ang = p.fin ? 0.75 : 0.25, m = py + d * ang, half = 0.6 + Math.sin(d / 6 * 2.6) * 1.8;
+    for(let y = Math.round(m - half); y <= Math.round(m + half); y++){ const x = px - d; const edge = Math.abs(y - m) > half - 1 || d === 6;
+      X.set(x, y, edge ? C.fin[0] : bfBand(C.fin, 0.95 - d * 0.07)); } }
+  // the face: one big eye high on the head, under a heavy lid and a scowling brow
+  const es = 0.82, exx = Math.round(x0 + len * es), ey = Math.round(top[exx] + 6 * hk + (sq > 0 ? 1 : 0));
+  const inEye = (i, j) => i * i + j * j <= 8.5;
+  const ball = () => { for(let j = -3; j <= 3; j++) for(let i = -3; i <= 3; i++) if(inEye(i, j)) X.set(exx + i, ey + j, inEye(i, j) && i * i + j * j > 6 ? C.ink : C.eye); };
+  const lid = row => { for(let j = -3; j <= row; j++) for(let i = -3; i <= 3; i++) if(inEye(i, j)) X.set(exx + i, ey + j, j === row ? C.ink : bfBand(C.lid, (j + 3) / 4)); };
+  const pupil = (dx, dy) => { for(const [i, j] of [[0, 0], [1, 0], [0, 1], [1, 1]]) X.set(exx + dx + i, ey + dy + j, C.pupil); };
+  const slit = (sag) => { for(let i = -3; i <= 3; i++) X.set(exx + i, ey + Math.round(sag * (1 - (i * i) / 9)), C.ink);
+    for(let i = -2; i <= 2; i++) for(let j = -2; j <= 0; j++) X.set(exx + i, ey + j + Math.round(sag * (1 - (i * i) / 9)) - 1, bfBand(C.lid, 0.7)); };
+  if(p.eye === 'open' || p.eye === 'one'){ ball(); pupil(0, 0); lid(-1); }       // half-lidded: always fed up
+  else if(p.eye === 'narrow'){ ball(); pupil(1, 0); lid(0); }                    // fixed on him
+  else if(p.eye === 'wide'){ ball(); pupil(1, -1); lid(-3); }                    // the shove: a flash of white
+  else if(p.eye === 'squeeze'){ for(let i = -3; i <= 3; i++){ X.set(exx + i, ey + Math.round(Math.abs(i) * 0.4), C.ink); X.set(exx + i, ey - 1 + Math.round(Math.abs(i) * 0.4), bfBand(C.lid, 0.6)); } }
+  else slit(1.4);                                                                 // shut: a curve, lids heavy
+  // the brow: a thick fold sloping down towards the snout, the scowl (raised for the shove's flash)
+  const bd = p.eye === 'wide' ? -1.5 : p.eye === 'shut' ? 0.3 : 1;
+  for(let i = -5; i <= 4; i++){ const y = Math.round(ey - 3 - (4 - i) * 0.22 + (i > -2 ? bd * (i + 2) * 0.3 : 0));
+    const put = (yy, c) => { if(B(exx + i, yy)) X.set(exx + i, yy, c); };
+    put(y + 1, C.ink); put(y, C.deep); put(y - 1, C.body[5]); }
+  // the mouth: thick lips, a line drooping hard at the corner (the frown), the lower jaw jutting with two teeth
+  const mx1 = (() => { let x = BF_W - 1; while(x > 0 && (top[x] === null || bot[x] - cy < 2)) x--; return x; })();
+  const mx0 = Math.round(x0 + len * 0.7), my1 = Math.round(cy + 2.5 * hk);
+  const droop = p.mouth === 'slack' ? 1.5 : p.mouth === 'open' ? 3 : 5;
+  const mY = x => { const t = (mx1 - x) / (mx1 - mx0); let y = my1 + t * 1.2 + droop * t ** 3;
+    if(p.mouth === 'grumble' && t > 0.3 && t < 0.7) y -= 1; return Math.round(y); };
+  const gap = p.mouth === 'open' ? 3 : p.mouth === 'grit' ? 2 : p.mouth === 'slack' ? 1 : 0;
+  for(let x = mx0; x <= mx1; x++){ const t = (mx1 - x) / (mx1 - mx0), y = mY(x), g = Math.round(gap * (1 - t * 0.8));
+    if(top[x] === null) continue;
+    X.set(x, y - 1, bfBand(C.lip, 0.7)); X.set(x, y, C.ink);
+    for(let k = 1; k <= g; k++) X.set(x, y + k, k === g ? C.ink : (p.mouth === 'grit' ? C.tooth : C.ink));
+    X.set(x, y + g + 1, bfBand(C.lip, 0.95)); X.set(x, y + g + 2, bfBand(C.lip, 0.55)); if(t < 0.6) X.set(x, y + g + 3, bfBand(C.lip, 0.1)); }
+  for(let k = 0; k < 2; k++){ const x = mx0 - k; X.set(x, mY(mx0) + 1 + k, C.deep); }   // the crease at the corner: a jowl
+  const jy = mY(mx1 - 2) + Math.round(gap * 0.9);                                       // the underbite's teeth
+  if(p.mouth !== 'slack'){ X.set(mx1 - 1, jy, C.tooth); X.set(mx1 - 4, jy, C.tooth); if(p.mouth !== 'frown'){ X.set(mx1 - 1, jy - 1, C.tooth); X.set(mx1 - 4, jy - 1, C.tooth); } }
+  X.set(mx1 + 1, mY(mx1) + gap + 1, bfBand(C.lip, 0.6));                                 // the lower lip, out past the snout
+  // the outline: ink all round
+  const has = (x, y) => x >= 0 && y >= 0 && x < BF_W && y < BF_H && (X.d[y * BF_W + x] >>> 24) > 0;
+  const rim = [];
+  for(let y = 0; y < BF_H; y++) for(let x = 0; x < BF_W; x++) if(!has(x, y) && (has(x + 1, y) || has(x - 1, y) || has(x, y + 1) || has(x, y - 1))) rim.push([x, y]);
+  for(const [x, y] of rim) X.set(x, y, C.ink);
+  return BF_CACHE[key] = X.done();
+}
+function newBigFish(o){ return {cfg: o, w: 56, h: 28}; }
 function bigFishReset(F){
   const den = F.cfg.den !== undefined;
   Object.assign(F, {x: den ? F.cfg.den : F.cfg.x, y: den ? LEVEL.bed - F.h - 1 : LEVEL.water + 20, dir: -1, mode: den ? 'den' : 'patrol',
-    t: 0, cool: 0, sulk: 0, a: 1, grum: 0}); }
+    t: 0, cool: 0, sulk: 0, a: 1, grum: 0, shove: 0}); }
 const bigFishDown = F => F.y + F.h >= LEVEL.bed - 4 && (F.mode === 'den' || F.mode === 'sulk' || F.mode === 'doze');
 const bigFishPins = (F, s) => F.a > 0 && bigFishDown(F) && s.x + 8 > F.x + 6 && s.x < F.x + F.w - 6;
 function bigFishGrumble(F){ if(F.grum > 20) return; F.grum = 50; SND.sfx('grind', 0.4, kitPan(F.x + F.w / 2), 0.6);
@@ -354,6 +463,7 @@ function updateBigFish(F){
   const snore = () => { if(frame % 50 === 25) burst(F.x + (F.dir > 0 ? F.w - 6 : 6), F.y + 6, '#c8f4ff', 1); };   // slow bubbles: asleep
   if(F.cool > 0) F.cool--;
   if(F.grum > 0) F.grum--;
+  if(F.shove > 0) F.shove--;
   const scared = !!(F.cfg.scared && F.cfg.scared());
   const wants = inW && F.cool <= 0 && !JELLY.away && !scared && Math.abs(px - cx) < 150;   // she's coming for him
   if(F.mode === 'doze'){                                     // had her say: asleep where she struck
@@ -372,7 +482,7 @@ function updateBigFish(F){
     F.t++; P.push = 2; P.pushV = 0; P.y = Math.max(P.y, Math.min(Bd - P.h, F.holdY + F.t * 0.8)); P.vy = Math.max(P.vy, 0);
     F.x = P.x + P.w / 2 - F.w / 2 + Math.sin(F.t * 0.5) * 2; F.y = P.y - F.h + 14;   // its belly on him
     if(F.t % 12 === 0) burst(F.x + (F.dir > 0 ? F.w : 0), F.y + 8, '#c8f4ff', 1);       // grumbling bubbles, from it
-    if(F.t >= 46){ F.mode = F.cfg.once ? 'gone' : F.cfg.doze ? 'doze' : hasDen ? 'home' : 'patrol'; F.cool = 150; F.t = 0; P.push = 34; P.pushV = F.dir * 2.6; P.vy = -2;
+    if(F.t >= 46){ F.mode = F.cfg.once ? 'gone' : F.cfg.doze ? 'doze' : hasDen ? 'home' : 'patrol'; F.cool = 150; F.t = 0; F.shove = 14; P.push = 34; P.pushV = F.dir * 2.6; P.vy = -2;
       SND.sfx('drop', 0.7); for(let k = 0; k < 6; k++) burst(px, py, '#c8f4ff', 1); if(F.cfg.once) F.dir = -1; }
     return; }
   const hunt = wants;
@@ -387,17 +497,24 @@ function updateBigFish(F){
   if(hunt && ov(P.x, P.y, P.w, P.h, F.x + 2, F.y + 2, F.w - 4, F.h - 4) && P.push <= 0){
     F.mode = 'hold'; F.t = 0; F.holdY = P.y; SND.sfx('land', 0.6, kitPan(cx)); SND.sfx('grind', 0.5, kitPan(cx), 0.5); }
 }
+function bigFishPose(F){                             // her performance: which face for what she's doing
+  const tail = (frame >> 3) & 3, fin = (frame >> 4) & 1, asleep = {eye: 'shut', mouth: 'slack', tail: 0, fin: 0, breath: (frame >> 5) & 1};
+  if(F.shove > 0) return {eye: 'wide', mouth: 'open', tail: (frame >> 1) & 3, fin: 1, squash: F.shove > 7 ? -1 : 0};   // the shove: a flash of white, a whip of the tail
+  if(F.mode === 'hold') return {eye: 'squeeze', mouth: 'grit', tail: (frame >> 2) & 3, fin: (frame >> 2) & 1, squash: F.t > 34 || (F.t >> 3) & 1 ? 1 : 0};   // pressing down, harder at the end
+  if(F.grum > 0) return {eye: 'one', mouth: 'grumble', tail: 0, fin: (frame >> 3) & 1};          // one eye open: go away
+  if(F.mode === 'doze' && F.t > F.cfg.doze - 60) return (F.t >> 3) & 1 ? {eye: 'narrow', mouth: 'frown', tail: 0, fin: 0} : asleep;   // stirring
+  if(F.mode === 'doze' || F.mode === 'den') return asleep;
+  if(F.mode === 'sulk') return {eye: 'shut', mouth: 'frown', tail: 0, fin: 0};                  // awake, eyes shut, refusing
+  if(F.mode === 'hunt') return {eye: 'narrow', mouth: 'open', tail: (frame >> 2) & 3, fin: (frame >> 3) & 1};
+  return {eye: 'open', mouth: 'frown', tail, fin};
+}
 function drawBigFish(F){
   if(F.a <= 0) return;
-  const stir = F.mode === 'doze' && F.t > F.cfg.doze - 60 && ((F.t >> 3) & 1);   // waking: an eye flickers open
-  const shut = (F.mode === 'sulk' || F.mode === 'den' || (F.mode === 'doze' && !stir)) && F.grum <= 0, d = F.dir, bob = F.mode === 'hold' ? 0 : Math.round(Math.sin(frame * 0.06));
+  const img = bigFishArt(bigFishPose(F)), still = F.mode === 'hold' || F.mode === 'den' || F.mode === 'doze' || F.mode === 'sulk';
+  const y = Math.round(F.y - BF_OY + (still ? 0 : Math.sin(frame * 0.06)));
   ctx.globalAlpha = F.a;
-  BIGFISH.forEach((r, j) => { for(let i = 0; i < r.length; i++){ let c = r[i]; if(c === '.') continue;
-    if(shut && (c === 'W' || c === 'E')) c = j === 5 ? 'K' : 'B';                     // eyes shut, sulking
-    if(c === 'F' && (frame >> 3) & 1) continue;
-    ctx.fillStyle = BIGFISH_PAL[c]; ctx.fillRect(Math.round(F.x + (d > 0 ? i : r.length - 1 - i) * BIGFISH_SC), Math.round(F.y + j * BIGFISH_SC + bob), BIGFISH_SC, BIGFISH_SC); } });
-  const tx = d > 0 ? F.x - 1 : F.x + F.w, w = ((frame >> 3) & 1) ? 1 : 0;            // the tail flicking
-  ctx.fillStyle = BIGFISH_PAL.D; ctx.fillRect(Math.round(d > 0 ? tx - BIGFISH_SC : tx), Math.round(F.y + (3 + w) * BIGFISH_SC + bob), BIGFISH_SC, 7 * BIGFISH_SC);
+  if(F.dir > 0) ctx.drawImage(img, Math.round(F.x) - BF_OX, y);
+  else { ctx.save(); ctx.translate(Math.round(F.x) + F.w + BF_OX, y); ctx.scale(-1, 1); ctx.drawImage(img, 0, 0); ctx.restore(); }
   ctx.globalAlpha = 1;
 }
 

@@ -384,7 +384,12 @@ from outside its row, closed until after the ending (section 10).
      down, arms drifting up, the water dithering to black beneath him. Still holding a stone when the bird's
      scene starts, he sets it down to watch: he goes into the well empty-handed. The level ends down there. The Shallows go deeper.
      *The big fish* is "she", and comes back in level 4, so she has to be memorable: lumpy, grumpy, bright blue,
-     twice his height, with a real performance (the hold, the shove, the sulk, the grumble). **Grumpy, not
+     twice his height, with a real performance (the hold, the shove, the sulk, the grumble). Drawn at true pixel
+     size, built like a grouper: a huge blunt head, a bulging brow, one heavy-lidded eye, thick salmon lips turned
+     down hard at the corner, an underbite with two stubby teeth, a warty mottled back, a pale belly. Her faces:
+     fed up (half-lidded) as she swims; eye narrowed and mouth open as she comes; eyes squeezed and teeth gritted,
+     pressed flat, on top of him in the hold (only his boots showing); a flash of white and a stretch for the
+     shove; mouth slack, breathing, asleep; eyes shut and frowning in a sulk; one eye open for the grumble. **Grumpy, not
      relentless** (from play: she was too hard to get past): once she has shoved him she has had her say, and dozes
      on the bottom where she struck, eyes shut, bubbles rising, for about nine seconds, ignoring him; she stirs for
      the last second, a warning. Then she goes home to her bed. No stun: stunning is the sting, the Reef's power (Pillar 4). The Reef can pay this off: now he could
@@ -393,7 +398,7 @@ from outside its row, closed until after the ending (section 10).
      **Decided:** no restart point between the beats (the level is short).
      (Replaced: the blockout's ring of three lids, the pool under a roof, and the shoals' part in the puzzle.)
    - **Rethinking level 3** (after playing the blockout). Kept: the spouts; stones that work them; the big fish
-     as an idea (its art to redo at true pixel size, with detail and a grumpy performance). Changing: the shoals
+     as an idea (its art redone at true pixel size, with detail and a grumpy performance: done). Changing: the shoals
      become decoration only (life and colour; the big fish is the one thing in the water that bothers him); the
      water needs depth (underwater parallax: far rock in haze, kelp, light shafts, caustics, colour by depth,
      drifting specks, the surface from below); and it must be a short, *tough* puzzle that makes players think.
@@ -639,6 +644,7 @@ bedded like real sea cliff (uneven layers, upright cracks, lit from the upper le
 
 | Date | Change |
 |---|---|
+| 2026-12-09 | Art pass, the big fish: redrawn at true pixel size (a grouper's build, a scowl, an underbite) with a face for each mood; in the hold she is drawn over him. |
 | 2026-12-09 | The old voice's rule (the owner's): it speaks when Barnes learns a skill, not Jelly: crawl, carry, a third at the Reef; then once per area for the other three, and it closes the final level. |
 | 2026-12-09 | Level 3's vista lines (the owner's): "I DON'T LIKE THE LOOK OF THIS!", then the old voice: "CAN YOU CARRY THE BURDEN?" |
 | 2026-12-09 | Level 3: a vista on the shore shows the big fish asleep in her bed on a stone, before anything can put her to sleep. Beat 2 rebuilt: the second stone is in her bed, under her (she grumbles and won't move); let her catch him near the shore, where she sleeps, put the first stone back, and take the stone from the empty bed. She now dozes where she struck, then goes home. |

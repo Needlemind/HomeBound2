@@ -316,11 +316,12 @@ const PLAY_SH3 = {
     for(const W of SH3_RIM) drawWatcher(W);
     drawWellScene(L);
     drawCarry(SH3_CARRY);
-    drawBigFish(SH3_FISH);
+    if(SH3_FISH.mode !== 'hold') drawBigFish(SH3_FISH);
     for(const st of SH3_CARRY.stones) if(!st.held && bigFishPins(SH3_FISH, st)) drawCarryStone(st, SH3_CARRY);   // peeking out from under her
   },
   drawWorldFront(){
     const L = LEVEL;
+    if(SH3_FISH.mode === 'hold') drawBigFish(SH3_FISH);        // on top of him, pressing him down
     drawWellWater(L);
     for(const S of SH3_SPOUTS) if(!S.thin) drawSpout(S);
     drawAlienDoorReach(SH3_DOOR);

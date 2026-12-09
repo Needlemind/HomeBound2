@@ -369,6 +369,23 @@ from outside its row, closed until after the ending (section 10).
    - **Decided: level 4's last moment** (kept for level 4). When Barnes lifts the conch, every bird used so
      far comes down and stands with him, at his feet, watching him. When he moves they follow, but they never
      get in his way or bother him (unlike the fish). Almost adoring. This pays off "trust us, follow".
+   - **Decided: level 4, the conch** (the owner's outline; it replaces the older "everything at once" notes
+     where they clash). *Shallows by name and by nature:* not a deep-water level.
+     *1 THE BOTTOM OF THE WELL:* it begins where level 3 left him, under the water at the foot of the well. The
+     bottom is broad, a place to search: the conch is down here somewhere, and he has to find it. Air is tight
+     (HOMEBOUND's air mechanic, rebuilt: it isn't in this engine; only its warning sound, `o2`, came across).
+     *2 THE CONCH:* he sees it and sinks to it; Jelly flickers to grey and back (her flicker, kept for this level).
+     He reaches for it and the **Even Bigger Fish** rises out of the dark beneath him, as on the Jaws poster: a
+     camera move, not a fight. The camera tilts down past him, a pale open mouth grows up out of the black until
+     her teeth fill the screen; short and silent, level 3's heartbeat back under it. The player gets a beat to
+     fear her.
+     *3 OUT:* he grabs the conch; she swallows him (the big fish couldn't: she can, the payoff of "too big to
+     swallow"), swims up and spits him out through the well. The threat turns out to be rescue: the planet
+     helping him without his knowing. He lands on the ground, conch in hand, surrounded by the birds (the last
+     moment, above). Jelly floats off his back, takes the conch, flares bright (hope), and puts it in his
+     backpack: she carries the ingredients this way to the device at the end, where they are given up.
+     **Open:** who the Even Bigger Fish is to the big fish, and whether the big fish appears; what the search
+     at the bottom involves (the watchers, stones, the air); the music; what follows (the area's end, the sonar map).
    - **Decided: level 3, the spouts** (rebuilt around moving stones, `game/shallows3.js`). Short and tough: three
      beats, each adding one idea to the last, then the well. Built on one limit: **carrying a stone, Jelly can't
      open the chute.** The water carries the stone, she carries him, and she can't carry both (the third
@@ -682,6 +699,7 @@ bedded like real sea cliff (uneven layers, upright cracks, lit from the upper le
 
 | Date | Change |
 |---|---|
+| 2026-12-09 | Level 4 outlined (the owner's): it begins at the bottom of the well, broad, to search for the conch with air tight (HOMEBOUND's air, to rebuild); Jelly's flicker as he sinks to it; the Even Bigger Fish rises from the dark like the Jaws poster, swallows him and spits him up out of the well; he lands among the birds and Jelly puts the conch in his backpack (how she carries the ingredients to the device). Not a deep-water level. |
 | 2026-12-09 | Fixed (found by the owner on a phone): the page could be selected, highlighted and pinch-zoomed (HOMEBOUND's old bug, now fixed in the engine so later games keep the fix); Barnes ran on by himself after the landing (a held key carried into the next level: a long press's lift lost to the phone, and level 2's run off stage). |
 | 2026-12-09 | Jelly's eggs (the owner's): ten in the game, three in the Shallows (level 2's under the second climb taken out; none in level 4), none in the final level. A tally of ten dark teal eggs left of the pause button, each lit softly as he finds one; Jelly shivers and flashes bright as each goes into his pack. |
 | 2026-12-09 | Jelly's eggs (the owner's): the game's collectible, a handful per area, never explained until the ending; they ride unseen in his pack and hatch in the landing's bonus area (the nursery), as many as he gathered, with Jelly their mother. Lore: this is her home world (she is home-bound; for Barnes a stepping stone home), and she asked him for them, telepathically, never shown. Four placed in the Shallows' first three levels; the landing's bonus door carries a carved clutch of eggs. |

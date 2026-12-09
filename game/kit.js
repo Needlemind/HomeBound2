@@ -301,23 +301,62 @@ function updateSpout(S){
   if(inSpout(S) && P.y + P.h > S.top + 2){ P.chute = false; P.vy = -3.2 * S.k; P.grnd = false; P.leaveB = P.y + P.h; }
 }
 const spoutSlows = (spouts) => spouts.some(S => inSpout(S) && P.y + P.h > S.top + 10) ? 0.35 : 1;   // (a level's speed())
+// how a spout looks (the art pass: slightly mythic). The makers' work, like her keys: a carved stone mouth with her
+// glyph on it (a bell over three strands), breathing faintly while it waits, a few lazy bubbles rising from it. On,
+// a column of spray with a braided core of her light twisting up through it, her glyph rising inside in motes, and
+// a plume at the crown throwing droplets out and back down. Coughing (a shared pipe), short spurts, the glyph red.
+const SPOUT_MOUTH = ['....dddddddddd....', '..ddllllmmmmmmdd..', '.dlmmmmmmmmmmmmmd.', 'dlmmmhhhhhhhhmmmmd', 'dmmmhhhhhhhhhhmmmd', 'dddddddddddddddddd'];   // h: the hole
+function spoutWet(S){ return LEVEL.water && S.base > LEVEL.water + 4 && (!LEVEL.waterX || (S.x + S.w / 2 > LEVEL.waterX[0] && S.x + S.w / 2 < LEVEL.waterX[1])); }
+function drawSpoutMouth(S, glow, bad){
+  const cx = Math.round(S.x + S.w / 2), x0 = cx - 9, y0 = S.base - 5;
+  SPOUT_MOUTH.forEach((r, j) => { for(let i = 0; i < r.length; i++){ const c = r[i]; if(c === '.') continue;
+    ctx.fillStyle = c === 'd' ? '#2a2630' : c === 'l' ? '#a29eac' : c === 'h' ? '#06080c' : (i < 8 ? '#7e7a88' : '#625e6c'); ctx.fillRect(x0 + i, y0 + j, 1, 1); } });
+  const col = bad ? (((frame >> 2) & 1) ? '#ff9a7a' : '#5a2a2a') : glow > 0.5 ? JELLY_COL[0] : glow > 0.25 ? JELLY_COL[1] : glow > 0.12 ? JELLY_COL[2] : '#34484e';
+  ctx.fillStyle = col;                                                           // her glyph, carved on its face, both sides
+  for(const sx of [x0 + 2, x0 + 14]){ ctx.fillRect(sx, y0 + 2, 2, 1); ctx.fillRect(sx - 1, y0 + 3, 1, 2); ctx.fillRect(sx + 1, y0 + 3, 1, 2); ctx.fillRect(sx + 2, y0 + 3, 1, 1); }
+  if(glow > 0.12 && !bad){ ctx.fillStyle = col; ctx.globalAlpha = Math.min(1, glow * 1.5); ctx.fillRect(cx - 4, y0 + 3, 8, 1); ctx.globalAlpha = 1; }   // light down in the hole
+  if(glow > 0.15 && !bad) visGlow(cx, S.base - 2, 8 + glow * 6, 0.18 + glow * 0.2, JELLY_COL[1]);
+}
 function drawSpout(S){
-  const h = S.base - S.top;
+  const h = S.base - S.top, cx = S.x + S.w / 2, wet = spoutWet(S);
   if(S.sputter && S.sputter()){                      // coughing: short, broken spurts
-    ctx.fillStyle = '#1e2430'; ctx.fillRect(S.x + 4, S.base - 1, S.w - 8, 2);
-    const u = (frame % 34) / 34, hh = u < 0.3 ? Math.sin(u / 0.3 * Math.PI) * 14 : 0;
-    for(let i = 0; i < 8; i++){ const y = S.base - 2 - ((i * 5 + frame) % Math.max(2, hh + 2)); plot(S.x + 6 + ((i * 7) % (S.w - 12)), y, 'rgba(220,250,255,0.7)'); }
+    drawSpoutMouth(S, 0, true);
+    const u = (frame % 34) / 34, hh = u < 0.3 ? Math.sin(u / 0.3 * Math.PI) * 16 : 0;
+    for(let i = 0; i < 9; i++){ const y = S.base - 4 - ((i * 5 + frame) % Math.max(2, hh + 2)); plot(cx - 4 + ((i * 7) % 9), y, i % 3 ? 'rgba(220,250,255,0.75)' : 'rgba(255,170,150,0.6)'); }
     return; }
-  ctx.fillStyle = '#1e2430'; ctx.fillRect(S.x + 4, S.base - 1, S.w - 8, 2);                       // the hole
-  if(!S.on() && S.k <= 0){ if(S.warn && S.warn()) for(let i = 0; i < 3; i++) plot(S.x + 6 + ((frame * 3 + i * 7) % (S.w - 12)), S.base - 2 - ((frame + i * 5) % 4), '#c8f4ff'); return; }
-  const top = S.base - h * S.k;
-  for(let i = 0; i < 40; i++){                                                                      // spray, rising
-    const u = ((frame * 2.4 + i * 37) % h) / h, y = S.base - u * h; if(y < top) continue;
-    const wob = Math.sin(i * 1.7 + frame * 0.2) * (S.w / 2 - 4) * (0.5 + u * 0.5);
-    ctx.fillStyle = i % 3 ? 'rgba(220,250,255,0.75)' : 'rgba(120,220,255,0.6)'; ctx.fillRect(Math.round(S.x + S.w / 2 + wob), Math.round(y), i % 2 + 1, 3);
-  }
-  ctx.fillStyle = 'rgba(200,245,255,0.14)'; ctx.fillRect(S.x + 4, top, S.w - 8, S.base - top);
-  for(let i = 0; i < 6; i++){ const a = frame * 0.15 + i; plot(S.x + S.w / 2 + Math.cos(a) * (S.w / 2), top + Math.sin(a * 1.3) * 3, '#ffffff'); }   // the crown
+  if(!S.on() && S.k <= 0){                           // waiting: the glyph breathes, a few bubbles (or a wisp) rise
+    const br = 0.5 + 0.5 * Math.sin(frame * 0.05 + S.x);
+    drawSpoutMouth(S, 0.1 + br * 0.3, false);
+    for(let i = 0; i < 3; i++){ const u = ((frame * 0.5 + i * 23) % 40) / 40;
+      plot(cx - 1 + Math.round(Math.sin(frame * 0.06 + i * 2) * 1.5), S.base - 5 - u * (wet ? 26 : 8), wet ? 'rgba(200,245,255,0.7)' : `rgba(220,250,255,${(0.5 * (1 - u)).toFixed(2)})`); }
+    if(S.warn && S.warn()) for(let i = 0; i < 3; i++) plot(S.x + 6 + ((frame * 3 + i * 7) % (S.w - 12)), S.base - 5 - ((frame + i * 5) % 4), '#c8f4ff');
+    return; }
+  const top = S.base - h * S.k, H = S.base - 3 - top;
+  drawSpoutMouth(S, S.k, false);
+  for(let y = Math.round(top) + 2; y < S.base - 3; y += 2){                       // the sheath: spray, shimmering at its edges
+    const e = Math.sin(y * 0.17 + frame * 0.22) * 1.5, f = Math.sin(y * 0.11 - frame * 0.17) * 1.2;
+    const l = Math.round(S.x + 4 + e), w = Math.round(S.w - 8 - e + f);
+    ctx.fillStyle = 'rgba(170,235,255,0.22)'; ctx.fillRect(l, y, w, 2);
+    ctx.fillStyle = 'rgba(225,252,255,0.22)'; ctx.fillRect(Math.round(cx - 4 + f), y, 8, 2);
+    if((y + (frame >> 1)) % 6 < 4){ ctx.fillStyle = 'rgba(240,255,255,0.7)'; ctx.fillRect(l, y, 1, 2); }          // its bright edges, running
+    if((y + 3 + (frame >> 1)) % 6 < 4){ ctx.fillStyle = 'rgba(200,245,255,0.5)'; ctx.fillRect(l + w - 1, y, 1, 2); } }
+  for(const ph of [0, Math.PI]){                                                  // the core: two strands of her light, braided
+    for(let y = Math.round(top) + 3; y < S.base - 3; y++){ const a = y * 0.13 - frame * 0.24 + ph, x = Math.round(cx + Math.sin(a) * 3.5 - 0.5);
+      const front = Math.cos(a) > 0; ctx.fillStyle = front ? (ph ? 'rgba(255,255,255,0.7)' : 'rgba(168,255,240,0.75)') : 'rgba(74,224,196,0.35)';
+      ctx.fillRect(x, y, 1, 1); } }
+  for(let i = 0; i < 22; i++){                                                    // droplets, rising
+    const u = ((frame * 2.2 + i * 37) % h) / h, y = S.base - 4 - u * h; if(y < top + 2) continue;
+    const wob = Math.sin(i * 1.7 + frame * 0.2) * (S.w / 2 - 4) * (0.4 + u * 0.6);
+    ctx.fillStyle = i % 3 ? 'rgba(230,252,255,0.7)' : 'rgba(140,225,255,0.55)'; ctx.fillRect(Math.round(cx + wob), Math.round(y), 1, 2); }
+  for(let i = 0; i < 4; i++){                                                     // her glyph, rising in motes
+    const u = ((frame * 0.9 + i * 61) % H) / H, y = Math.round(S.base - 6 - u * H), x = Math.round(cx + Math.sin(frame * 0.05 + i * 2.1) * 5);
+    ctx.globalAlpha = Math.min(1, (1 - u) * 1.6) * S.k; ctx.fillStyle = JELLY_COL[0];
+    ctx.fillRect(x, y, 2, 1); ctx.fillRect(x - 1, y + 1, 1, 1); ctx.fillRect(x + 2, y + 1, 1, 1); ctx.fillRect(x + 1, y + 1, 1, 1); ctx.globalAlpha = 1; }
+  for(let i = 0; i < 20; i++){                                                    // the crown: a plume, droplets thrown out and falling back
+    const u = ((frame * 0.022 + i / 20) % 1), d = i & 1 ? 1 : -1, sp = 8 + (i * 5) % 11;
+    const x = cx + d * u * sp, y = top + 1 - Math.sin(Math.min(1, u * 1.6) * Math.PI * 0.5) * 9 + Math.max(0, u - 0.6) * 36;
+    ctx.fillStyle = u < 0.5 ? 'rgba(255,255,255,0.9)' : 'rgba(200,245,255,0.6)'; ctx.fillRect(Math.round(x), Math.round(y), 1, 1); }
+  visGlow(cx, top + 2, 10, 0.25 * S.k, JELLY_COL[0]);
 }
 
 // ── the big fish: lumpy, grumpy, bright blue (DESIGN.md). Comes for her glow like the shoals, but weed doesn't

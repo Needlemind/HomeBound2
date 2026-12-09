@@ -143,15 +143,23 @@ function drawPipes(){
   drawSeam([[1300, Y(202)], [1242, Y(202)], [1242, Y(300)], [1228, Y(300)]], on(3), bad);       // the ledge's, down to the pipe
   drawSeam([[1206, Y(282)], [1162, Y(282)]], on(3), bad);                                       // and on to the big spout
 }
-// the throat's jet: thin and hard, a stone's width
+// the throat's jet: thin and hard, a stone's width (the spouts' look, drawn tight: one strand of her light,
+// a sheath of spray, her glyph rising; red motes when it coughs)
 function drawThroat(S){
   ctx.fillStyle = '#141820'; ctx.fillRect(S.x, SH3_F.y, S.w, S.base - SH3_F.y);                 // the crack, dark
-  if(S.sputter()){ for(let i = 0; i < 4; i++) plot(S.x + 2 + (i * 3) % 6, S.base - 2 - ((frame + i * 5) % 12), 'rgba(220,250,255,0.7)'); return; }
-  if(S.k <= 0) return;
+  const cx = S.x + S.w / 2;
+  ctx.fillStyle = S.k > 0.5 ? JELLY_COL[2] : '#24343a'; for(const y of [SH3_F.y + 6, SH3_F.y + 18, SH3_F.y + 30]){ ctx.fillRect(S.x, y, 1, 2); ctx.fillRect(S.x + S.w - 1, y, 1, 2); }   // old marks down its sides
+  if(S.sputter()){ for(let i = 0; i < 5; i++) plot(S.x + 2 + (i * 3) % 6, S.base - 2 - ((frame + i * 5) % 12), i % 2 ? 'rgba(220,250,255,0.7)' : 'rgba(255,170,150,0.7)'); return; }
+  if(S.k <= 0){ for(let i = 0; i < 2; i++) plot(cx + Math.sin(frame * 0.05 + i) * 1, S.base - 3 - ((frame * 0.4 + i * 9) % 14), 'rgba(200,245,255,0.5)'); return; }
   const top = S.base - (S.base - S.top) * S.k;
   for(let y = Math.round(top); y < S.base; y++){ const w = (y + frame * 3) % 7 < 3;
-    ctx.fillStyle = w ? 'rgba(230,252,255,0.9)' : 'rgba(140,225,255,0.7)'; ctx.fillRect(S.x + 3 + ((y * 5 + frame) % 3 === 0 ? 1 : 0), y, 2, 1); }
-  for(let i = 0; i < 4; i++){ const a = frame * 0.3 + i * 1.6; plot(S.x + 4 + Math.cos(a) * 4, top + Math.sin(a) * 2, '#ffffff'); }
+    ctx.fillStyle = w ? 'rgba(230,252,255,0.55)' : 'rgba(140,225,255,0.4)'; ctx.fillRect(S.x + 2, y, S.w - 4, 1);
+    const x = Math.round(cx + Math.sin(y * 0.2 - frame * 0.3) * 1.5 - 0.5);
+    ctx.fillStyle = 'rgba(168,255,240,0.9)'; ctx.fillRect(x, y, 1, 1); }
+  for(let i = 0; i < 2; i++){ const H = S.base - top, u = ((frame * 1.2 + i * 40) % H) / H, y = Math.round(S.base - u * H);
+    ctx.globalAlpha = 1 - u; ctx.fillStyle = JELLY_COL[0]; ctx.fillRect(Math.round(cx) - 1, y, 2, 1); ctx.fillRect(Math.round(cx) - 2, y + 1, 1, 1); ctx.fillRect(Math.round(cx) + 1, y + 1, 1, 1); ctx.globalAlpha = 1; }
+  for(let i = 0; i < 6; i++){ const a = frame * 0.3 + i * 1.05; plot(cx + Math.cos(a) * 5, top + Math.sin(a) * 2, '#ffffff'); }
+  visGlow(cx, top + 1, 7, 0.22 * S.k, JELLY_COL[0]);
 }
 // the pebble lying in the throat's mouth: the first time it blows, it spits it up and onto the ledge (the planet
 // showing him, as the birds do)
@@ -184,13 +192,61 @@ function sh3BirdAt(t){
   if(t < SH3_E.sit) return sh2Bez(over, {x: W.x + 40, y: W.y - 54}, {x: rim.x, y: rim.y - 8}, ease((t - SH3_E.drop - 8) / (SH3_E.sit - SH3_E.drop - 8)));
   return {...rim, sit: true};
 }
+// the well (the art pass: sci-fi, but ancient). The makers' work, older than anything here: a shaft lined with the
+// dark stone of her doors, cracked and stained, rings of faint light set into it going down into the dark, a
+// pulse running down them now and then (faster once the conch falls: it's calling). Round its mouth worn paving,
+// a weathered lip, and two standing stones with lit bands, one broken off. Light rises from the water.
+let SH3_SHAFT_IMG = null;
+function shaftImg(){
+  if(SH3_SHAFT_IMG) return SH3_SHAFT_IMG;
+  const W = SH3_WELL, h = W.water - W.y, T = new Pix(W.w, h);
+  for(let y = 0; y < h; y++) for(let x = 0; x < W.w; x++){
+    const deep = y / h, panel = x % 8 === 0, ring = (y - 6) % 14 === 0 || (y - 6) % 14 === 1;
+    let c = shBand(['#0c1218', '#121a22', '#18242e', '#1e2e38'], 0.85 - deep * 0.7 - (x < 2 || x > W.w - 3 ? 0.3 : 0) + (x === 2 ? 0.2 : 0));
+    if(panel && !ring) c = '#0a0e14';                                                     // the seams between its panels
+    if(ring) c = (y - 6) % 14 === 0 ? '#1c3a40' : '#0e1a20';                              // a ring channel (lit per frame)
+    if(hash2(x, y * 3) < 0.05 && deep < 0.6) c = '#26302e';                               // stains, dripping from the rim
+    T.set(x, y, c); }
+  for(const [x0, y0, len] of [[5, 3, 9], [17, 22, 7], [10, 40, 8], [3, 52, 5]]){          // cracks, wandering down
+    let x = x0; for(let j = 0; j < len; j++){ T.set(x, y0 + j, '#05080c'); if(hash2(x0, j) < 0.4) x += hash2(j, x0) < 0.5 ? -1 : 1; } }
+  for(let x = 0; x < W.w; x++) for(let j = 0; j < 1 + Math.floor(hash2(x, 99) * 5); j++) T.set(x, j, hash2(x, j) < 0.5 ? '#2e4a30' : '#1e3424');   // moss over the lip
+  return SH3_SHAFT_IMG = T.done();
+}
+function drawWellStones(t){                             // the paving, the lip and the standing stones round its mouth
+  const W = SH3_WELL, y = W.y, lit = 0.35 + 0.25 * Math.sin(frame * 0.04) + (t > 0 ? 0.4 : 0);
+  for(let x = W.x - 16; x < W.x + W.w + 16; x++){ if(x >= W.x && x < W.x + W.w) continue;   // worn paving, flush with the rock
+    const seam = (x - W.x + 64) % 8 === 0, wear = hash2(x, 7);
+    ctx.fillStyle = seam ? '#2a2630' : wear < 0.2 ? '#5a5662' : x < W.x ? '#76727e' : '#6a6672'; ctx.fillRect(x, y, 1, 2);
+    if(!seam && wear > 0.85){ ctx.fillStyle = '#3a8a7a'; ctx.fillRect(x, y + 1, 1, 1); } }   // a fleck of old inlay
+  for(const x of [W.x - 3, W.x + W.w]){ ctx.fillStyle = '#8a8694'; ctx.fillRect(x, y - 2, 3, 2); ctx.fillStyle = '#4a4652'; ctx.fillRect(x, y - 1, 3, 1);   // the lip
+    ctx.fillStyle = `rgba(120,255,230,${(lit * 0.7).toFixed(2)})`; ctx.fillRect(x + 1, y - 2, 1, 1); }
+  const pylon = (px, h, broken) => {                     // dark stone of her doors on a weathered plinth, a carved cap, bands of light
+    const top = y - h;
+    ctx.fillStyle = '#5e5a68'; ctx.fillRect(px - 1, y - 3, 8, 3); ctx.fillStyle = '#7a7684'; ctx.fillRect(px - 1, y - 3, 8, 1);   // the plinth
+    for(let j = top; j < y - 3; j++){ const jag = broken && j < top + 3 ? Math.floor(hash2(px, j) * 3) : 0;
+      ctx.fillStyle = '#0c1218'; ctx.fillRect(px + jag, j, 6 - jag, 1);
+      ctx.fillStyle = '#22323c'; if(!jag) ctx.fillRect(px + 1, j, 1, 1);                     // lit down its left side
+      if(hash2(px + 3, j) < 0.08){ ctx.fillStyle = '#26302e'; ctx.fillRect(px + 3, j, 1, 1); } }   // stains
+    for(let j = top + (broken ? 5 : 6); j < y - 5; j += 5){ ctx.fillStyle = `rgba(120,255,230,${lit.toFixed(2)})`; ctx.fillRect(px + 2, j, 3, 1); ctx.fillStyle = '#1c3a40'; ctx.fillRect(px + 2, j + 1, 3, 1); }
+    if(!broken){ ctx.fillStyle = '#6a6674'; ctx.fillRect(px - 1, top - 2, 8, 2); ctx.fillStyle = '#8a8694'; ctx.fillRect(px, top - 3, 6, 1); ctx.fillRect(px - 1, top - 2, 3, 1);   // the cap
+      ctx.fillStyle = `rgba(120,255,230,${(lit * 0.9).toFixed(2)})`; ctx.fillRect(px + 2, top + 2, 2, 2); }                                    // her glyph's bell, lit
+    else { ctx.fillStyle = '#6a6674'; ctx.fillRect(px + 9, y - 3, 7, 3); ctx.fillStyle = '#8a8694'; ctx.fillRect(px + 9, y - 3, 7, 1);   // the cap, fallen beside it
+      ctx.fillStyle = '#0c1218'; ctx.fillRect(px + 10, y - 5, 4, 2); } };
+  pylon(W.x - 14, 26, false);                                                            // whole
+  pylon(W.x + W.w + 7, 16, true);                                                        // broken off, long ago
+  visGlow(W.x - 11, y - 22, 7, 0.16 * lit, JELLY_COL[1]); visGlow(W.x + W.w + 10, y - 10, 5, 0.1 * lit, JELLY_COL[1]);
+}
 function drawWellScene(L){
-  const W = SH3_WELL;
-  ctx.fillStyle = '#10141c'; ctx.fillRect(W.x, W.y, W.w, W.water - W.y);            // the well: dark stone, down to water
-  ctx.fillStyle = '#1a2030'; ctx.fillRect(W.x, W.y, W.w, 3);
+  const W = SH3_WELL, E0 = L.end, t0 = E0 ? E0.t : 0;
+  ctx.drawImage(shaftImg(), W.x, W.y);                                                // the shaft
+  const fast = (E0 && t0 >= SH3_E.drop) || L.dive, per = fast ? 40 : 200, run = (frame % per) / per;   // a pulse running down the rings
+  for(let ry = W.y + 6, i = 0; ry < W.water; ry += 14, i++){
+    const u = i / 5, near = Math.max(0, 1 - Math.abs(run * 1.4 - u) * 4), a = 0.18 + near * 0.7;
+    ctx.fillStyle = `rgba(120,255,230,${a.toFixed(2)})`; ctx.fillRect(W.x + 2, ry, W.w - 4, 1);
+    if(near > 0.3) visGlow(W.x + W.w / 2, ry, 8, 0.2 * near, JELLY_COL[1]); }
   ctx.drawImage(wellImg(), W.x, W.water + 1);                                         // the water, dithered to black
   for(let x = W.x; x < W.x + W.w; x++) plot(x, W.water + (((x + (frame >> 3)) % 5) === 0 ? 1 : 0), '#9ae8f4');   // the surface, catching the light
-  for(const x of [W.x - 6, W.x + W.w]){ ctx.fillStyle = '#7a7684'; ctx.fillRect(x, W.y - 4, 6, 4); ctx.fillStyle = '#5e5a68'; ctx.fillRect(x, W.y - 1, 6, 1); }   // its rim (low: he walks over the edge)
+  visGlow(W.x + W.w / 2, W.water + 2, 12, 0.18 + 0.06 * Math.sin(frame * 0.03), JELLY_COL[1]);   // light rising from the water
   const E = L.end, t = E ? E.t : 0, b = sh3BirdAt(Math.max(0, t));
   if(E && E.cy !== undefined && E.cy < SH3.h){ const k = Math.max(0, 1 - Math.max(0, E.cy - W.water) / 80);   // falling in, sinking, fading
     ctx.globalAlpha = Math.min(1, k + 0.15); drawConch(W.x + 12, E.cy); ctx.globalAlpha = 1; }
@@ -321,6 +377,7 @@ const PLAY_SH3 = {
     drawPebble(L);
     for(const W of SH3_WATCHERS) drawWatcher(W);
     drawAlienDoor(SH3_DOOR);
+    drawWellStones(L.end ? L.end.t : 0);
     for(const W of SH3_RIM) drawWatcher(W);
     drawWellScene(L);
     drawCarry(SH3_CARRY);

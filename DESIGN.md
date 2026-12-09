@@ -646,6 +646,7 @@ bedded like real sea cliff (uneven layers, upright cracks, lit from the upper le
 
 | Date | Change |
 |---|---|
+| 2026-12-09 | Art pass, the spouts (slightly mythic) and the well (sci-fi, but ancient). Spouts: a carved stone mouth with her glyph, breathing while it waits, bubbles rising; on, spray with a braided core of her light, her glyph rising in motes, a plume at the crown; coughing, the glyph red. The throat drawn the same, tight. The well: a shaft lined with the dark stone of her doors, cracked and stained, rings of light with a pulse running down them (faster once the conch falls), worn paving, two standing stones with lit bands, one broken off; light rising from the water. |
 | 2026-12-09 | Level 3's big fish, from play (the second stone could be stuck under her for good): the spout no longer scares her. Wade in and she always wakes, strikes once, and sleeps where she struck, leaving her bed and the stone in it free; she won't follow him into the spout. |
 | 2026-12-09 | Art pass, under the water (level 3 first; shared, for the other Shallows levels): colour by depth in smooth bands (no dither), two far ridges in the haze with kelp, slower than the world; shafts of light slanting from the sun; the surface's underside catching the light; caustics on the sand and stone; drifting specks; weed swaying on the floor, kept off her bed. |
 | 2026-12-09 | Art pass, the big fish: redrawn at true pixel size (a grouper's build, a scowl, an underbite) with a face for each mood; in the hold she is drawn over him. |

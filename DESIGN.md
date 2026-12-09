@@ -343,33 +343,37 @@ from outside its row, closed until after the ending (section 10).
    - **Decided: level 4's last moment** (kept for level 4). When Barnes lifts the conch, every bird used so
      far comes down and stands with him, at his feet, watching him. When he moves they follow, but they never
      get in his way or bother him (unlike the fish). Almost adoring. This pays off "trust us, follow".
-   - **Proposed: level 3, the spouts.** Shorter than level 2 and harder: two puzzles, the second built on
-     the first, so reaching level 4 is earned. Deeper water: over his head in the channels, so he swims there,
-     slowly. More fish, and one big one.
-     *New: the spouts.* Blowholes in the rock floor: a column of spray, rising on a beat. Gliding into one
-     lifts the chute, so for the first time the chute climbs as well as falls.
-     *New: the big fish.* Slow, heavy, a deep-water fish several times his size. Like the shoals, it comes
-     for Jelly's glow. Unlike them, weed doesn't hide him from it: it shoves him much further, and it comes
-     from either side. It never hurts him. It hates the spouts: when one goes off under it, it drops away to
-     the bottom and sulks for a few seconds.
-     *1 THE OPENING:* the bird with the conch, seen ahead. The first swim. The big fish rises under him and
-     sends him back the way he came, then sinks out of sight: this one is different. One spout, timed on its
-     own: glide into it and climb onto a high ledge.
-     *2 THE RING:* three spouts in a basin, under three gates set in a ring. One gate is open at a time, and
-     only the spout under the open gate blows. Each stone moves the open gate one step round the ring
-     (A to B, B to C, C to A), never back. The high ledge needs two spouts, one after the other, so he works
-     out how many steps to take, and where to stand when he takes them. The seesaw had two states; the ring
-     has three and only turns one way.
-     *3 THE POOL:* the big fish lives in a deep channel, guarding a way through. The third spout of the ring
-     is in its pool. Turn the ring to that spout and the fish is driven off, so he can swim through. But that
-     shuts the spout he needs to climb out on the other side, and the only stone left is past the fish. So
-     he has to turn the ring there and back, in the right order, inside the time the fish sulks.
-     *The second flicker:* during a spout lift in the ring, Jelly drains to grey mid-glide, longer than in
-     level 2. The chute sags and he drops, then she comes back just above the water and holds. It's frightening,
-     and nothing is lost.
-     *The end:* the bird with the conch, and others gathering. In the clear blue water beyond, level 4.
-     *Watchers:* one sits near whatever is about to change, if the player looks. That plants level 4's rule
-     without saying it., as HOMEBOUND): the landing BEACH, the stacks WATCH, level 3
+   - **Decided: level 3, the spouts** (blocked out, `game/shallows3.js`). Shorter than level 2 and harder: two
+     puzzles, the second built on the first. Deeper water: over his head (he walks the bottom at half speed and
+     jumps 42px from it). More fish, and one big one.
+     *The spouts:* blowholes in the rock. While one blows, it carries him up its column whether he walks or
+     glides in (her chute folds in the spray and opens again once he drops out of it). His steering is weak in
+     the spray, so he's lifted before he's through. At the top he bobs and can steer off.
+     *The big fish:* lumpy, grumpy, bright blue (the shoals' colours, a different temper), twice his height.
+     It comes for her glow like the shoals, but weed doesn't hide him from it, and it comes from either side.
+     When it reaches him it settles on him and holds him on the bottom a moment, grumbling bubbles from its
+     own mouth, not his (he's in his suit: stuck, never drowning), then shoves him well away. It hates the
+     spouts: while one blows under it, it sulks on the bottom with its eyes shut, and for a second after.
+     *1 THE OPENING:* the bird flies over carrying the conch, going on ahead. Into the deep: the big fish holds
+     him down and sends him back the way he came, then swims off for good (this one is different). Two shoals,
+     each with weed inside its patrol. Steps out; one spout on a beat (it gurgles before it blows) up to a ledge.
+     *2 THE RING:* lids A, B, C over the spouts, one open at a time. A has two spouts, one each side of the
+     pool. Each stone turns the ring one step on (A to B to C to A), never back; pips on the stones show which
+     is open, and a marker by each spout shows its letter. As he finds it, C (far off in the pool). The floor
+     stone to A; A carries him onto the middle pillar; its stone to B; B carries him onto the high shelf. One
+     turn too many and he goes round again. The second flicker is on the glide down into the basin: she drains
+     to grey, the chute sags and drops him fast, and she comes back just above the floor.
+     *3 THE POOL:* down a shaft from the high shelf into the big fish's pool, under a roof. The first stone sits
+     on a step the fish can't reach (he can always stand there and turn the ring). Turn to C: C blows in the
+     pool and the fish sulks. Cross to the far stone. The way out is A's second spout, so he has to turn the ring
+     off C, and the fish wakes a second later and comes for him while A's lid opens. It's a narrow margin, but
+     fair. (Turning straight to A from the first stone opens the way out but wakes the fish before he's across.)
+     *4 THE WELL:* on the plateau the bird waits with the conch by a well. It flies up over the well and lets
+     the conch fall; a faint splash far below. It lands on the rim and looks at him. He walks or jumps in after
+     it, and the level ends. The Shallows go deeper.
+     *Watchers:* two, each near the next thing to change (by the first stone; at the top of the way out).
+     **Open:** a restart point between the puzzles (try it without first).
+   - **Decided: passwords** (five letters, as HOMEBOUND): the landing BEACH, the stacks WATCH, level 3
      SPOUT, level 4 CONCH. Each hints at its level without giving it away. Progress saves anyway; passwords
      are for charm and sharing.
    - **Decided: what the creatures are.** The planet was made to support Jelly's kind. Something has gone
@@ -592,6 +596,7 @@ bedded like real sea cliff (uneven layers, upright cracks, lit from the upper le
 
 | Date | Change |
 |---|---|
+| 2026-12-09 | Level 3, the spouts, blocked out: spouts (a kit part); the big fish (holds him down, shoves him away, sulks while a spout blows under it); the ring of three lids; the second flicker on the glide into the basin; the pool; the well (the bird drops the conch in, he jumps in after it). Password SPOUT. |
 | 2026-12-09 | The conch drawn larger (11 by 9). Level 4's last moment decided: the birds gather at his feet and follow him, never in the way. Level 3 proposed: spouts, the ring of three gates, the big fish and its pool, the second flicker mid-glide. |
 | 2026-12-09 | What the creatures are: the planet's, guiding Barnes without words, part guide and part trickster; the universe working with him. Level 2's chase: the bird with the conch waits ahead and moves on as he catches up (a glide, the columns with timing, a tall stack, a glide); on the last shore it goes, and he runs after it by himself, off stage right. |
 | 2026-12-09 | Level 2's ending: the conch on the far shore; Jelly reaches, the last watcher swoops, takes it and flies off stage right; he walks off after it (no exit post). |

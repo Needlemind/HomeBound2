@@ -8,7 +8,9 @@ LEVELS.push(
    build(){ this.terrain = buildShallowsTerrain(SH1); }, drawEnd: t => drawLandingEnd(t), vistas: SH1_VISTAS},
   {L:SH2, num:2, name:'THE STACKS', password:'WATCH', hint:'', song:'shallows',
    build(){ this.terrain = buildShallowsTerrain(SH2); }},
-  {L:TA, num:3, name:'TEST AREA', hint:'THE WORKBENCH: A PLACE TO TRY THINGS', song:'deep',
+  {L:SH3, num:3, name:'THE SPOUTS', password:'SPOUT', hint:'', song:'shallows',
+   build(){ this.terrain = buildShallowsTerrain(SH3); }},
+  {L:TA, num:4, name:'TEST AREA', hint:'THE WORKBENCH: A PLACE TO TRY THINGS', song:'deep',
    build(){ this.terrain = buildTestTerrain(TA); }},
 );
 

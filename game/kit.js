@@ -235,7 +235,7 @@ function newSeesaw(L, cfg){
 }
 function seesawReset(Z){
   Z.open = Z.cfg.open || 0; Z.reach = {i: -1, t: 0}; Z.flips = 0; Z.flash = 0; Z.frozen = false; Z.wait = 0;
-  Z.gates.forEach((g, i) => { g.k = i === Z.open ? 1 : 0; seesawPlace(g); });
+  Z.gates.forEach((g, i) => { g.k = (g.group ?? i) === Z.open ? 1 : 0; seesawPlace(g); });
 }
 function seesawPlace(g){ const o = Math.round(g.h * g.k); g.solid.y = g.y + o; g.solid.h = g.h - o; }
 function updateSeesaw(Z){
@@ -243,7 +243,7 @@ function updateSeesaw(Z){
   const R = Z.reach, i = stoneBeside(Z);
   if(i !== R.i){ R.i = i; R.t = 0; } else if(i >= 0) R.t++;
   if(i >= 0 && R.t === REACH_WAIT + REACH_GROW){                 // her tentacle touches it: flip
-    Z.open = 1 - Z.open; Z.flips++; Z.flash = 90; stoneBurst(Z, i); GUIDE.still = 0;
+    Z.open = (Z.open + 1) % (Z.cfg.states || 2); Z.flips++;   // (a ring of three: on round, one way) Z.flash = 90; stoneBurst(Z, i); GUIDE.still = 0;
     SND.sfx('chime', 0.9 + Z.open * 0.2); SND.sfx('grind', 1.3, 0, 0.7);
     if(Z.cfg.onFlip) Z.cfg.onFlip(Z.open);
   }
@@ -253,7 +253,7 @@ function seesawGates(Z){                             // the gates moving (a leve
   if(Z.flash > 0) Z.flash--;
   if(Z.wait > 0){ Z.wait--; return; }                // held (a level's camera on its way to show one move)
   Z.gates.forEach((g, gi) => {
-    const want = gi === Z.open ? 1 : 0;
+    const want = (g.group ?? gi) === Z.open ? 1 : 0;   // (a gate in a group opens with the group)
     if(want > g.k) g.k = Math.min(1, g.k + 1 / 48);
     else if(want < g.k && !ov(P.x, P.y, P.w, P.h, g.x, g.y, g.w, g.h)) g.k = Math.max(0, g.k - 1 / 48);   // never onto him
     seesawPlace(g);
@@ -284,4 +284,83 @@ function drawSeesaw(Z){
     drawSeesawSign(st.x, st.y - 5, Z.open, false);
     if(Z.flash > 60) visGlow(st.x, st.y - 5, 12, 0.4 * (Z.flash - 60) / 30, JELLY_COL[1]);
   });
+}
+
+// ── spouts: blowholes in the rock (DESIGN.md, the Shallows' level 3). A column of spray from its base up to its
+// top; while it blows, anything in it is carried up (her chute folds; she opens again after he drops out of it),
+// and his steering is weak in it, so walking or gliding in he's lifted before he's through. The top: he bobs
+// there and can steer off. A spout's on() says whether it blows (a beat, a ring's lid, always).
+// {x, w, base, top, on}
+function newSpout(o){ return {w: 24, ...o, k: 0}; }
+const inSpout = (S) => S.k > 0.6 && P.x + P.w > S.x + 3 && P.x < S.x + S.w - 3 && P.y + P.h > S.top && P.y < S.base;
+function updateSpout(S){
+  const was = S.k; S.k = Math.max(0, Math.min(1, S.k + (S.on() ? 0.08 : -0.06)));
+  if(was <= 0 && S.k > 0) SND.sfx('splash', 0.7 + Math.random() * 0.1, kitPan(S.x), 0.5 * kitNear(S.x));
+  if(inSpout(S) && P.y + P.h > S.top + 2){ P.chute = false; P.vy = -3.2 * S.k; P.grnd = false; P.leaveB = P.y + P.h; }
+}
+const spoutSlows = (spouts) => spouts.some(S => inSpout(S) && P.y + P.h > S.top + 10) ? 0.35 : 1;   // (a level's speed())
+function drawSpout(S){
+  const h = S.base - S.top;
+  ctx.fillStyle = '#1e2430'; ctx.fillRect(S.x + 4, S.base - 1, S.w - 8, 2);                       // the hole
+  if(!S.on() && S.k <= 0){ if(S.warn && S.warn()) for(let i = 0; i < 3; i++) plot(S.x + 6 + ((frame * 3 + i * 7) % (S.w - 12)), S.base - 2 - ((frame + i * 5) % 4), '#c8f4ff'); return; }
+  const top = S.base - h * S.k;
+  for(let i = 0; i < 40; i++){                                                                      // spray, rising
+    const u = ((frame * 2.4 + i * 37) % h) / h, y = S.base - u * h; if(y < top) continue;
+    const wob = Math.sin(i * 1.7 + frame * 0.2) * (S.w / 2 - 4) * (0.5 + u * 0.5);
+    ctx.fillStyle = i % 3 ? 'rgba(220,250,255,0.75)' : 'rgba(120,220,255,0.6)'; ctx.fillRect(Math.round(S.x + S.w / 2 + wob), Math.round(y), i % 2 + 1, 3);
+  }
+  ctx.fillStyle = 'rgba(200,245,255,0.14)'; ctx.fillRect(S.x + 4, top, S.w - 8, S.base - top);
+  for(let i = 0; i < 6; i++){ const a = frame * 0.15 + i; plot(S.x + S.w / 2 + Math.cos(a) * (S.w / 2), top + Math.sin(a * 1.3) * 3, '#ffffff'); }   // the crown
+}
+
+// ── the big fish: lumpy, grumpy, bright blue (DESIGN.md). Comes for her glow like the shoals, but weed doesn't
+// hide him from it, it comes from either side, and when it reaches him it holds him down on the bottom a
+// moment (he's in his suit: no fear of drowning, just stuck), then shoves him well away. It hates the spouts:
+// while cfg.scared() it sinks to the bottom and sulks, eyes shut, and for a second after.
+// {x0, x1, x, once (one shove, then away for good), scared()}
+const BIGFISH_PAL = {D: '#163a7a', B: '#2f78d8', L: '#4f9af0', K: '#0c2050', W: '#ffffff', E: '#0c1020', R: '#ff8a6a', P: '#8ad0ff', F: '#1f5ab0'};
+const BIGFISH = ['..........DDDDDDD...........', '.......DDDBBBBBBBDDD........', 'DD...DDBBBBBLBBBBBBBDD......',
+  'DBD.DBBBBBBBBBBBBBKKKKD.....', 'DBBDBBBBLLBBBBBBBBWEWBBD....', 'DBBBBBBBBBBBBBBBBBWWWBBBD...', 'DBBBBBBBBBBBBLLBBBBBBBBBBD..',
+  'DBBBBBBBBBBBBBBBBBBBBBBRRRD.', 'DBBBBPPPPPPPPPPPPPPPPPRRRRRD', 'DBBDPPPPPPPPPPPPPPPPPPPRRRD.', 'DBD.DPPPPPPPPPPPPPPPPPPPD...',
+  'DD...DDPPPPPPPPPPPPPPDD.....', '.......DDDPPPPPPPDDD........', '..........DDFFDDD...........'];
+const BIGFISH_SC = 2;                                // drawn at twice the pixel size: big beside him
+function newBigFish(o){ return {cfg: o, w: 28 * BIGFISH_SC, h: 14 * BIGFISH_SC}; }
+function bigFishReset(F){ Object.assign(F, {x: F.cfg.x, y: LEVEL.water + 20, dir: -1, mode: 'patrol', t: 0, cool: 0, sulk: 0, a: 1}); }
+function updateBigFish(F){
+  if(F.mode === 'gone'){ F.a = Math.max(0, F.a - 0.01); F.x += F.dir * 1.2; F.y = Math.min(LEVEL.bed - 8, F.y + 0.4); return; }
+  const W = LEVEL.water, Bd = LEVEL.bed, inW = P.y + P.h > W + 6 && P.x + 5 > F.cfg.x0 && P.x + 5 < F.cfg.x1;
+  const cx = F.x + F.w / 2, cy = F.y + F.h / 2, px = P.x + P.w / 2, py = P.y + P.h / 2;
+  if(F.cool > 0) F.cool--;
+  if(F.cfg.scared && F.cfg.scared()) F.sulk = 60; else if(F.sulk > 0) F.sulk--;
+  if(F.sulk > 0 && F.mode !== 'hold'){                       // sulking on the bottom, turned away
+    if(F.mode !== 'sulk'){ F.mode = 'sulk'; SND.sfx('drop', 0.5, kitPan(cx), 0.6); }
+    F.y += (Bd - F.h - 1 - F.y) * 0.05; return; }
+  if(F.mode === 'sulk') F.mode = 'patrol';
+  if(F.mode === 'hold'){                                     // on top of him, pressing him to the bottom
+    F.t++; P.push = 2; P.pushV = 0; P.y = Math.max(P.y, Math.min(Bd - P.h, F.holdY + F.t * 0.8)); P.vy = Math.max(P.vy, 0);
+    F.x = P.x + P.w / 2 - F.w / 2 + Math.sin(F.t * 0.5) * 2; F.y = P.y - F.h + 14;   // its belly on him
+    if(F.t % 12 === 0) burst(F.x + (F.dir > 0 ? F.w : 0), F.y + 8, '#c8f4ff', 1);       // grumbling bubbles, from it
+    if(F.t >= 46){ F.mode = F.cfg.once ? 'gone' : 'patrol'; F.cool = 150; P.push = 34; P.pushV = F.dir * 2.6; P.vy = -2;
+      SND.sfx('drop', 0.7); for(let k = 0; k < 6; k++) burst(px, py, '#c8f4ff', 1); if(F.cfg.once) F.dir = -1; }
+    return; }
+  const hunt = inW && F.cool <= 0 && !JELLY.away && Math.abs(px - cx) < 150;
+  F.mode = hunt ? 'hunt' : 'patrol';
+  if(hunt){ F.dir = Math.sign(px - cx) || F.dir; F.x += F.dir * 1.05; F.y += Math.max(-0.8, Math.min(0.8, py - cy)); }
+  else { F.x += F.dir * 0.45; if(F.x < F.cfg.x0){ F.x = F.cfg.x0; F.dir = 1; } if(F.x + F.w > F.cfg.x1){ F.x = F.cfg.x1 - F.w; F.dir = -1; }
+    F.y += (W + 14 + Math.sin(frame * 0.02) * 6 - F.y) * 0.02; }
+  F.y = Math.max(W + 2, Math.min(Bd - F.h - 1, F.y));
+  if(hunt && ov(P.x, P.y, P.w, P.h, F.x + 2, F.y + 2, F.w - 4, F.h - 4) && P.push <= 0){
+    F.mode = 'hold'; F.t = 0; F.holdY = P.y; SND.sfx('land', 0.6, kitPan(cx)); SND.sfx('grind', 0.5, kitPan(cx), 0.5); }
+}
+function drawBigFish(F){
+  if(F.a <= 0) return;
+  const shut = F.mode === 'sulk', d = F.dir, bob = F.mode === 'hold' ? 0 : Math.round(Math.sin(frame * 0.06));
+  ctx.globalAlpha = F.a;
+  BIGFISH.forEach((r, j) => { for(let i = 0; i < r.length; i++){ let c = r[i]; if(c === '.') continue;
+    if(shut && (c === 'W' || c === 'E')) c = j === 5 ? 'K' : 'B';                     // eyes shut, sulking
+    if(c === 'F' && (frame >> 3) & 1) continue;
+    ctx.fillStyle = BIGFISH_PAL[c]; ctx.fillRect(Math.round(F.x + (d > 0 ? i : r.length - 1 - i) * BIGFISH_SC), Math.round(F.y + j * BIGFISH_SC + bob), BIGFISH_SC, BIGFISH_SC); } });
+  const tx = d > 0 ? F.x - 1 : F.x + F.w, w = ((frame >> 3) & 1) ? 1 : 0;            // the tail flicking
+  ctx.fillStyle = BIGFISH_PAL.D; ctx.fillRect(Math.round(d > 0 ? tx - BIGFISH_SC : tx), Math.round(F.y + (3 + w) * BIGFISH_SC + bob), BIGFISH_SC, 7 * BIGFISH_SC);
+  ctx.globalAlpha = 1;
 }

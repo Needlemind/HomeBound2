@@ -353,17 +353,19 @@ from outside its row, closed until after the ending (section 10).
      skill, carry: the stone, Jelly at the end, and what it will cost him). So she is seen before anything can send her to sleep, and the stone under her is shown.
      *1 THE LIFT:* the bird flies over with the conch, going on ahead. On the shore a stone, and a socket at the
      water's edge; set the stone in it and light runs out along the sea bed to the blowhole beside her bed, which
-     blows. She hates it: she stays down, sulking. He walks the sea floor past her to the spout and it carries him
-     up to a shelf. (Wade in before setting it and she wakes, comes for him, holds him on the bottom and shoves
-     him back.) *He learns:* stones in sockets make spouts; she hates spouts.
+     blows. Wade in, spout or no spout, and she wakes, comes for him, holds him on the bottom and shoves him back;
+     then she has had her say, and sleeps where she struck. He walks the sea floor past her to the spout and it
+     carries him up to a shelf. She won't follow him into the spout. *He learns:* stones in sockets make spouts;
+     there's no getting past her but one: let her strike, and walk past while she sleeps.
      *2 UP WITH IT:* the shelf has a socket and a spout up to a ridge, and no stone. The only other stone is the one
-     in her bed, under her. Try to lift it and she opens one eye, grumbles, and stays put. The way uses only what
-     she does: she comes for him, strikes once, and sleeps where she struck. Take the first stone out (the spout
-     dies), wade in and let her catch him near the shore; while she dozes there, put the stone back (now she
-     sulks *there*, away from her bed); fetch the second stone from the empty bed and ride the spout up holding
-     it. (Carry the first stone into the deep instead and she knocks it from his hands: it washes home.) *He
-     learns:* a spout lifts him while he carries a stone; and her rule, strike once and sleep, used as a tool:
-     the planting for level 4.
+     in her bed, the one the vista showed her lying on. Wading in woke her and she left her bed to strike, so it
+     lies there in the open while she sleeps where she caught him: take it and ride the spout up holding it. If
+     she caught him beside her bed, she sleeps on the stone again (try to lift it: one eye opens, a grumble, she
+     stays put): wait for her to wake and lead her away. (Carry a stone through her water while she's awake and
+     she knocks it from his hands: it washes home.) *He learns:* a spout lifts him while he carries a stone; and
+     her rule, strike once and sleep, used as a tool: the planting for level 4.
+     (Changed from play: she used to sulk while the spout blew and stay in her bed, so setting the first stone
+     before wading in left the second stone under her for good, with nothing to tell the player why.)
      *3 THE THROAT* (the tough one): a floor with two stones. A socket beside the throat, a crack in the rock too
      narrow for him, whose thin jet lifts a stone (never him) up to a ledge. On the ledge a second socket, which
      works the big spout from the floor up to the plateau. The two sockets share one pipe: both filled, both
@@ -644,6 +646,7 @@ bedded like real sea cliff (uneven layers, upright cracks, lit from the upper le
 
 | Date | Change |
 |---|---|
+| 2026-12-09 | Level 3's big fish, from play (the second stone could be stuck under her for good): the spout no longer scares her. Wade in and she always wakes, strikes once, and sleeps where she struck, leaving her bed and the stone in it free; she won't follow him into the spout. |
 | 2026-12-09 | Art pass, under the water (level 3 first; shared, for the other Shallows levels): colour by depth in smooth bands (no dither), two far ridges in the haze with kelp, slower than the world; shafts of light slanting from the sun; the surface's underside catching the light; caustics on the sand and stone; drifting specks; weed swaying on the floor, kept off her bed. |
 | 2026-12-09 | Art pass, the big fish: redrawn at true pixel size (a grouper's build, a scowl, an underbite) with a face for each mood; in the hold she is drawn over him. |
 | 2026-12-09 | The old voice's rule (the owner's): it speaks when Barnes learns a skill, not Jelly: crawl, carry, a third at the Reef; then once per area for the other three, and it closes the final level. |

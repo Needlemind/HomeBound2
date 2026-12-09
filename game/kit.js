@@ -330,7 +330,8 @@ function drawSpout(S){
 // water, and goes home to it when it's done (dozing, sulking, or he's left the water). Lying on the bottom it pins
 // whatever is under it: bigFishPins(F, stone) (a carried stone can't be lifted from under it: C.pinned), and
 // bigFishGrumble(F) is its answer to being disturbed: one eye open, bubbles, a grumble, and it stays put.
-// {x0, x1, x, once (one shove, then away for good), scared(), doze, den}
+// cfg.shy(): while true she won't come for him (e.g. he's in a spout: she won't go into it).
+// {x0, x1, x, once (one shove, then away for good), scared(), shy(), doze, den}
 // ── the big fish, painted at true pixel size: one canvas per pose, cached (DESIGN.md: lumpy, grumpy, bright blue) ──
 // Built like a grouper: a huge blunt head with a bulging brow, a heavy-lidded eye, thick lips turned down at the
 // corner and an underbite; a fat body tapering to a ragged tail; mottled, warty back, pale belly. Clean bands, no
@@ -452,7 +453,7 @@ function bigFishReset(F){
   Object.assign(F, {x: den ? F.cfg.den : F.cfg.x, y: den ? LEVEL.bed - F.h - 1 : LEVEL.water + 20, dir: -1, mode: den ? 'den' : 'patrol',
     t: 0, cool: 0, sulk: 0, a: 1, grum: 0, shove: 0}); }
 const bigFishDown = F => F.y + F.h >= LEVEL.bed - 4 && (F.mode === 'den' || F.mode === 'sulk' || F.mode === 'doze');
-const bigFishPins = (F, s) => F.a > 0 && bigFishDown(F) && s.x + 8 > F.x + 6 && s.x < F.x + F.w - 6;
+const bigFishPins = (F, s) => F.a > 0 && bigFishDown(F) && s.x + 8 > F.x + 6 && s.x < F.x + F.w - 6 && s.y + 9 > LEVEL.bed - 4;
 function bigFishGrumble(F){ if(F.grum > 20) return; F.grum = 50; SND.sfx('grind', 0.4, kitPan(F.x + F.w / 2), 0.6);
   for(let k = 0; k < 3; k++) burst(F.x + (F.dir > 0 ? F.w - 4 : 4), F.y + 8, '#c8f4ff', 1); }
 function updateBigFish(F){
@@ -465,7 +466,7 @@ function updateBigFish(F){
   if(F.grum > 0) F.grum--;
   if(F.shove > 0) F.shove--;
   const scared = !!(F.cfg.scared && F.cfg.scared());
-  const wants = inW && F.cool <= 0 && !JELLY.away && !scared && Math.abs(px - cx) < 150;   // she's coming for him
+  const wants = inW && F.cool <= 0 && !JELLY.away && !scared && !(F.cfg.shy && F.cfg.shy()) && Math.abs(px - cx) < 150;   // she's coming for him
   if(F.mode === 'doze'){                                     // had her say: asleep where she struck
     F.t++; settle(0.04); snore();
     if(F.t >= F.cfg.doze){ F.mode = hasDen ? 'home' : 'patrol'; F.cool = 40; SND.sfx('grind', 0.45, kitPan(cx), 0.4); }

@@ -81,15 +81,17 @@ const SH3_CARRY = {
   sockets: SH3_K, spouts: SH3_SPOUTS,
   lost: s => sh3InCrack(s) && SH3_SPOUTS[2].k <= 0.6,  // down the throat while it's still: washed home
   pinned: s => bigFishPins(SH3_FISH, s),             // she's lying on it
-  onPinned: () => bigFishGrumble(SH3_FISH),           // he tries: one eye opens, a grumble, and she stays put
+  onPinned: () => bigFishGrumble(SH3_FISH),           // he tries while she sleeps on it: one eye opens, a grumble, she stays put
   onSeat(k, ok){ const W = SH3_WATCHERS[k === SH3_K[0] ? 0 : k === SH3_K[1] ? 1 : 2]; watcherReact(W, ok ? 'yes' : 'no'); },
 };
 const sh3Stone = i => SH3_CARRY.stones[i];
 
-// the big fish: she sleeps in her bed, on the second stone. She hates the spout in her water (she sulks where she
-// is), and she's grumpy, not relentless: she strikes once and sleeps where she struck. So: let her catch you, and
-// her bed is empty
-const SH3_FISH = newBigFish({x0: 290, x1: 518, den: SH3_DEN, doze: 540, scared: () => SH3_SPOUTS[0].k > 0.6});
+// the big fish: she sleeps in her bed, on the second stone. Step into her water and she wakes and comes for him,
+// whatever the spout is doing: there's no getting past her but one. She's grumpy, not relentless: she strikes once
+// and sleeps where she struck, and while she sleeps he walks past her. Her bed is empty, the stone in it free (if
+// she caught him by her bed she sleeps on it again: lead her away). She won't follow him into the spout
+const SH3_FISH = newBigFish({x0: 290, x1: 518, den: SH3_DEN, doze: 540,
+  shy: () => inSpout(SH3_SPOUTS[0]) || (SH3_SPOUTS[0].k > 0.6 && Math.abs(P.x + P.w / 2 - 532) < 16)});
 
 // watchers, each facing the next thing to change (null: nothing waits, it watches him)
 const sh3Free = () => SH3_CARRY.stones.find(s => !s.socket && !s.held);

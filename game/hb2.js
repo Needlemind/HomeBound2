@@ -4,9 +4,9 @@
 // Everything here is the sequel's to change; nothing in engine/ needs to.
 
 LEVELS.push(
-  {L:SH1, num:1, name:'THE LANDING', hint:'ARROWS MOVE. UP OR SPACE JUMPS', song:'shallows',
+  {L:SH1, num:1, name:'THE LANDING', password:'BEACH', hint:'ARROWS MOVE. UP OR SPACE JUMPS', song:'shallows',
    build(){ this.terrain = buildShallowsTerrain(SH1); }, drawEnd: t => drawLandingEnd(t), vistas: SH1_VISTAS},
-  {L:SH2, num:2, name:'THE STACKS', hint:'', song:'shallows',
+  {L:SH2, num:2, name:'THE STACKS', password:'WATCH', hint:'', song:'shallows',
    build(){ this.terrain = buildShallowsTerrain(SH2); }},
   {L:TA, num:3, name:'TEST AREA', hint:'THE WORKBENCH: A PLACE TO TRY THINGS', song:'deep',
    build(){ this.terrain = buildTestTerrain(TA); }},

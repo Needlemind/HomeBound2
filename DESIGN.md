@@ -329,6 +329,9 @@ from outside its row, closed until after the ending (section 10).
      the far gate grinding shut: the link, seen. Through, up the pillar: the way ahead is shut. The second
      stone, on top, flips them again. Glide. A logic puzzle, the simplest form of the ones to come: a rule to
      work out by watching, not a sequence to remember.
+   - **Decided: passwords** (five letters, as HOMEBOUND): the landing BEACH, the stacks WATCH, level 3
+     SPOUT, level 4 CONCH. Each hints at its level without giving it away. Progress saves anyway; passwords
+     are for charm and sharing.
    - **Decided: the watchers.** In every level from here, something watches him: the planet, looking on.
      In the Shallows, the Jelly-coloured birds (three in level 2), perched on far rock, turning to follow
      him. They never startle and never help. The player should notice them, and in level 4 they become
@@ -540,6 +543,7 @@ bedded like real sea cliff (uneven layers, upright cracks, lit from the upper le
 
 | Date | Change |
 |---|---|
+| 2026-12-09 | Passwords for the Shallows: BEACH, WATCH, SPOUT, CONCH (the last two for levels 3 and 4, when they exist). |
 | 2026-12-09 | The Shallows' level 2, the stacks, blocked out: chest-deep water; an alien door where Jelly flickers grey for the first time and Barnes turns to look at her; two climbs, each ending in a long glide over fish; the seesaw (two gates, linked, every stone flips both), with the camera showing the far gate shut on the first flip. Three watchers. How levels 2-4 escalate. Jelly's sickness: she flickers to grey and back (was: dull, flickering to her old colour). |
 | 2026-12-08 | The landing's bonus door: sealed, in the calm water behind the sea stack, at the foot of a split rock lit from within; five power signs light and die when he stops beside it ("not yet"). Bonus areas: one will hold baby Jellies to gather; Barnes gets something of his own (open; a star chart proposed). Sand now banks up against rock where the sea floor meets the shore cliff, instead of stopping at a hard edge. |
 | 2026-12-08 | A level kit (`game/kit.js`, `game/creature.js`): the landing's ground, shoals, weed, sounds, seal puzzle and creature as parts the next levels reuse. A reach checker (`tests/reach.js`) maps what he can get to in a level, with each puzzle shut and open. Its first run found a way round the landing's puzzle: a glide from the slabs dropped him by the sea stack and he waded under it, past the shoal. The stack is now solid to the sea floor; the shoal ends at it, and the water beyond is calm. |

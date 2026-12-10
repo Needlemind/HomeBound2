@@ -273,6 +273,11 @@ area that needs it, and moves into the engine once a second place needs it too.
   the sequel doesn't keep can then go.
 - **Pickups and score**: the engine still keeps `orbs`, `score`, `unlocked` and `nagAt`. What pickups
   are for is the game's (`GAME.goal`).
+- **Level 4's vents** (`SH4_VENTS`, `updatePockets`, breathing over one, `drawVent`'s drinking water down) are
+  level 4's own, though their mouth, socket and stone are already the kit's. The owner will use vents again:
+  move them into `game/kit.js` when the second level that needs one is built (not before: that use will show
+  what is shared). The vent, its waking and its drawing go as they are; what it drains (here a dome's water,
+  via `sh4Pocket`, `sh4Vault`, `sh4SurfY`) becomes the level's to say.
 
 ## Saving
 

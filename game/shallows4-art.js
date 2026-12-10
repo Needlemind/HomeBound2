@@ -589,7 +589,10 @@ function drawSh4Mural(L){
   // the mural itself: the landing's, exactly (the kit's panel). Her touch lights her jellyfish, then the conch,
   // flashing, then yellow, the first colour back; the others stay stone
   const on = t >= SH4_END.lit, fl = on && t < SH4_END.lit + 28 && ((t - SH4_END.lit) >> 2) & 1;
-  drawMuralPanel(M, her, (i, hi) => i === 0 && on && !fl ? MURAL_INGR[0][hi] : i < 5 ? MURAL_STONE : 0, hk);
+  drawMuralPanel(M, her, (i, hi) => i === 0 && on && !fl ? MURAL_INGR[0][hi] : i === 1 ? sh4CoralCol(t, hi) : i < 5 ? MURAL_STONE : 0, hk);
+  { const s = t - SH4_END.coral; if(s >= 0 && s < 126){                          // the coral: where next (the Reef), a flare round it
+      const k = s < 8 ? 1 : s < 76 ? 0.5 + 0.15 * Math.sin(s * 0.2) : 0.5 * (1 - (s - 76) / 50);
+      visGlow(M.x + M.w / 2, M.y + M.h / 2 - 16, 10 + (s < 12 ? 14 - s : 0), 0.5 * k, '#ff9a5a'); } }
   if(her){
     visGlow(M.x0 + 5, y0 - 50, 20, 0.15 * hk, JELLY_COL[1]); }
 }

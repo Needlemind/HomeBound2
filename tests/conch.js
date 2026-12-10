@@ -194,10 +194,14 @@ let r; const M = {S: 146, N: 504, P1: 930, P2: 1546}; let SH4_GRAB_BURST;
   // THE BOARD: he walks to it, the birds following behind him; she reaches out; the conch lights; the ping; the end
   r = await p.evaluate(() => { let behind = 0, frames = 0, inWay = 0; const sfx = SND.sfx, heard = []; SND.sfx = (n, ...a) => { heard.push(n); return sfx(n, ...a); };
     for (let t = 0; t < 3000 && !LEVEL.mural; t++) { go(1, ['ArrowRight']); if (t > 60) { frames++; const cx = P.x + 5; if (LEVEL.follow.every(b => b.x < cx && cx - b.x < 70)) behind++; if (LEVEL.follow.some(b => b.x > cx + 2 && !b.fly)) inWay++; } }
-    const at = !!LEVEL.mural, held = levelPlay().hold(); for (let t = 0; t < 400 && !gameover; t++) go(1); SND.sfx = sfx;
-    return { behind: frames ? +(behind / frames).toFixed(2) : 0, inWay, at, held, ping: heard.includes('ping'), win, gameover }; });
+    const at = !!LEVEL.mural, held = levelPlay().hold(); let coral = '', pingGone = true;
+    for (let t = 0; t < 700 && !gameover; t++) { go(1); if (!LEVEL.mural) continue; const c = sh4CoralCol(LEVEL.mural.t, 0), st = c === MURAL_STONE ? 's' : c === MURAL_INGR[1][0] ? 'o' : '';
+      if (st && coral.slice(-1) !== st) coral += st; if (c !== MURAL_STONE && LEVEL.ping > 0 && (LEVEL.ping - 50) * 2.2 < 260) pingGone = false; } SND.sfx = sfx;
+    return { coral, pingGone, behind: frames ? +(behind / frames).toFixed(2) : 0, inWay, at, held, ping: heard.includes('ping'), win, gameover }; });
   check('the mural: he walks to it and the birds follow, behind him, never in his way; she reaches out, the conch lights on it, the sonar pings; the level ends',
     r.behind > 0.9 && r.inWay === 0 && r.at && r.held && r.ping && r.win && r.gameover, r);
+  check('the Reef next: once the sonar\'s rings have gone, the coral flashes into colour on the mural, holds, and drains back to stone before the end',
+    /^so(so)+s$/.test(r.coral) && r.pingGone, r);
   await p.evaluate(() => { fresh(); LEVEL.follow = SH4_WATCHERS.map((W, i) => ({x: 2460 + i * 12, y: SH4_PT})); at(2500, SH4_PT); LEVEL.mural = {t: SH4_END.lit + 40}; LEVEL.packed = true; }); await shot("mural");
   r = await p.evaluate(() => { const n = N(); return { password: LEVELS[n].password, name: LEVELS[n].name, next: LEVELS[n + 1].L === TA }; });
   check('the level: THE CONCH, password CONCH, after the spouts', r.password === 'CONCH' && r.name === 'THE CONCH' && r.next, r);

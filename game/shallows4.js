@@ -293,7 +293,16 @@ function sh4FishAt(t){                                         // the big fish u
   const u = (t - c) / (d - c); return {x: x0 - 420 * u * u, y: y - 6 * u, right: false, eye: 'wide', fast: true};   // and off, flat out
 }
 const SH4_HOME = {birds: 70, off: 90, take: [130, 160], flare: [165, 215], pack: [215, 255], end: 280};
-const SH4_END = {reach: [16, 50], lit: 56, ping: 100, end: 230};
+const SH4_END = {reach: [16, 50], lit: 56, ping: 100, coral: 272, end: 430};
+// (coral, the owner's: once the sonar's rings have gone, the Reef's coral flashes into colour on the mural, holds,
+// and drains back to stone: where next)
+function sh4CoralCol(t, hi){
+  const s = t - SH4_END.coral, c = MURAL_INGR[1][hi ? 1 : 0];
+  if(s < 0) return MURAL_STONE;
+  if(s < 28) return ((s >> 2) & 1) ? MURAL_STONE : (s < 8 ? '#fff4e0' : c);     // flashing in (white-hot first)
+  if(s < 76) return c;                                                          // held
+  return mixHex(c, MURAL_STONE, Math.min(1, (s - 76) / 50));                    // and back to stone
+}
 const SH4_MOUTH = {x: SH4_CONCH.x - 6, rest: SH4_TONGUE.y + 16, deep: SH4.h + 60, w: 250};   // her mouth's top, middle
 const onTongue = () => P.grnd && Math.abs(P.y + P.h - SH4_TONGUE.y) < 1.5 && P.x + P.w > SH4_TONGUE.x;
 const nearConch = () => onTongue() && Math.abs(P.x + P.w / 2 - SH4_CONCH.x) < 14;
@@ -404,6 +413,8 @@ function endTick(L){                                          // at the mural: s
   if(t === SH4_END.lit){ SND.sfx('glint', 1, kitPan(SH4_MURAL.x), 0.8); SND.sfx('chime', 1.2, 0, 0.6); }
   if(t === SH4_END.ping){ L.ping = 1; SND.sfx('ping'); }
   if(L.ping > 0) L.ping++;
+  if(t === SH4_END.coral){ SND.sfx('glint', 0.75, kitPan(SH4_MURAL.x), 0.8); SND.sfx('chime', 0.9, kitPan(SH4_MURAL.x), 0.5); }   // the Reef: a lower note than the conch's
+  if(t === SH4_END.coral + 76) SND.sfx('hum', 0.5, kitPan(SH4_MURAL.x), 0.35, 0.6);   // fading: not yet
   if(t >= SH4_END.end && !gameover){ gameover = true; win = true; overAt = frame; }
 }
 

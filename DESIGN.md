@@ -897,6 +897,11 @@ The Amiga is where the look starts, not a limit on it. Skies are smooth gradient
 layer is the same size and moves at the same speed, and nearer layers sit lower and move faster. Rock is
 bedded like real sea cliff (uneven layers, upright cracks, lit from the upper left), not a pattern of cells.
 
+**Depth (Decided, the owner's, 2026-12-10):** every layer drawn has a depth; what is off the focus is softened and
+hazed for it (`engine/depth.js`). Him always sharp. Focus can be pulled for a story beat or a view. Proposed for
+its use: the first sting's beat (the world soft behind him and her); the Deep Run (a narrow focus for speed); in the
+final level, as she fails, the world narrowing round them.
+
 ---
 
 ## 12. Open questions
@@ -921,7 +926,8 @@ bedded like real sea cliff (uneven layers, upright cracks, lit from the upper le
 
 | Date | Change |
 |---|---|
-| 2026-12-10 | Level 1 of the Reef, the owner's note: the near crags in front of him rose with him as he climbed (pinned to the camera's height). Now pinned to the world, rooted below the sea bed, and moving faster than the world both ways (nearer than he is), so as he climbs they sink away below; set low enough that on the bed they frame the bottom of the screen and never hide him. Proposed: a depth-of-field mechanic in the engine (one depth number per thing giving its parallax, blur and haze; focus a level sets and can move for story beats), prototyped, not yet built. |
+| 2026-12-10 | Depth (the owner's): an engine mechanic for depth of field, built (`engine/depth.js`). One number per layer gives its pace, its blur and its haze; a level says what's in focus and how strongly the rest softens; focus can be pulled (a vista's own, or a level's for a beat), the world going soft and him staying sharp. The crags first: the near crags soft and in shadow, the clouds and far crags softened, the haze crags further back; at the first crag's vista the focus pulls to the far reef. Next, the Shallows, to be agreed level by level. |
+| 2026-12-10 | Level 1 of the Reef, the owner's note: the near crags in front of him rose with him as he climbed (pinned to the camera's height). Now pinned to the world, rooted below the sea bed, and moving faster than the world both ways (nearer than he is), so as he climbs they sink away below; set low enough that on the bed they frame the bottom of the screen and never hide him. (Depth of field then proposed: built in the next row.) |
 | 2026-12-10 | Level 1 of the Reef, the owner's notes: the tide stronger in the first stretch of water only (`R1_TIDE_FIRST`: 2.2 times, eased off before the first crag), to set the idea; a surge there stops him a moment. Its danger saved for a later level. |
 | 2026-12-10 | The Reef, level 1, built: THE CRAGS (password SWELL), on the owner's yes to breath (level 4's air moved into the kit, `newAir`, its tentacle now touching his glass) and to the sting as her reflex (`game/sting.js`: she meets a strike short of him, the first sting a beat, her colour back from her bell down over four seconds, stacking; he is never harmed). New in the kit: lancers; the big fish can be stung, and fooled by weed. The tide (a surge every five seconds, the weed leaning first). The Reef's shared look (`game/reef-art.js`: the crags, its sky, its water), taken out of level 4. Music: no split; HOMEBOUND's unused songs deleted from `game/audio.js`, the crags' song added (B minor, slow, no drums, a heartbeat racing when air is low). |
 | 2026-12-10 | The Reef's four levels (the owner's): the crags (the surface in view, the tide buffeting him, her protection begins); the surface vanishing in level 2 (no new skill; the sting takes on a new depth); no surface in level 3, where Barnes learns his skill; level 4 the test and the mural. His skill is the opposite of standing still (the final level asks him to keep moving): swimming, through a tight gap or two ("keeping still" turned down). The Deep Run to be a single, very fast, vertical chase. Breath, the chute, the sting, its cost, the creatures, passwords and music proposed, awaiting answers. |

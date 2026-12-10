@@ -138,6 +138,19 @@ let r;
   await p.evaluate(() => { ctx.setTransform(3, 0, 0, 3, 0, 0); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, VW, VH); drawCragsEnd(90); });
   await p.screenshot({ path: path.join(OUT, 'crags_end.png') });
 
+  // 9 DEPTH (engine/depth.js): one number per layer gives its pace, blur and haze; the world in focus at his plane;
+  //   the near crags soft; the vista on the first crag pulls focus to the far reef, and lets it go when he moves
+  r = await p.evaluate(() => { fresh({ calm: true }); const k = [depthK(-0.2), depthK(1)].map(v => +v.toFixed(3));
+    const sharp = depthBlur(0), near = depthBlur(REEF_Z.near), far = depthBlur(REEF_Z.haze);
+    at(380, 32); VIS.spots.forEach(s => s.seen = false); go(200); const pulled = +depthFocusNow().toFixed(2), worldSoft = depthBlur(0), farSharp = depthBlur(REEF_Z.haze);
+    go(60, ['ArrowLeft']); go(60); const back = +depthFocusNow().toFixed(2);
+    return { k, sharp, near: +near.toFixed(2), far: +far.toFixed(2), pulled, worldSoft: +worldSoft.toFixed(2), farSharp, back }; });
+  check('depth: z gives pace (-0.2: 1.25 times; 1: half); his plane sharp, the near crags soft, the far haze a little soft; the vista pulls focus to the far reef (the world soft, the far sharp) and lets it go',
+    r.k[0] === 1.25 && r.k[1] === 0.5 && r.sharp === 0 && r.near > 1 && r.far > 0 && r.far < r.near && Math.abs(r.pulled - 1.2) < 0.05 && r.worldSoft > 1 && r.farSharp === 0 && r.back === 0, r);
+  await p.evaluate(() => { fresh({ calm: true }); at(380, 32); VIS.spots.forEach(s => s.seen = false); go(200); });
+  await p.evaluate(() => { ctx.setTransform(3, 0, 0, 3, 0, 0); draw(); });
+  await p.screenshot({ path: path.join(OUT, 'crags_focus.png') });
+
   // and the view from the first crag's top
   await p.evaluate(() => { fresh({ calm: true }); at(385, 32); go(3); });
   await shot('top');

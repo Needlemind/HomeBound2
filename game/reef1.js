@@ -26,6 +26,9 @@ R1.waterLook = {deep: '#13222a', tint: 'rgba(30,60,70,0.12)', surf: ['#c8d4d4', 
 R1.dust = '#4c5e64';
 R1.pace = {walk: 1.35, run: 0};                               // (wading halves his pace: four levels under the water at half
                                                               // a walk would be a slog; this brings it to about 0.7 of one)
+R1.depth = {focus: 0, range: 0.05,                           // (engine/depth.js) him and the reef he walks in sharp;
+  near: {blur: 9, cap: 3, haze: 4, max: 0.8, col: '#05080b'},          // the near crags soft and in shadow,
+  far: {blur: 1.6, haze: 0.25, max: 0.3, col: '#1a2a30'}};     // the far ones a little soft, sunk in the water's colour
 R1.sting = true;                                              // her sting (game/sting.js)
 
 // THE GROUND. The sea bed, stepping down: the stair's foot, the first stretch, past the tunnel, the far reef
@@ -103,7 +106,7 @@ const r1Air = () => newAir({check: {x: 30, y: 236}, secs: 25, fill: () => r1Head
 const R1_OPEN = {fade: 90, walk: 60};
 const R1_END = {fade: 110};
 
-const R1_VISTAS = [{x: 385, y: 32, face: 1, look: [190, 150], lines: ["SOMETHING'S WAITING DOWN THERE."]}];
+const R1_VISTAS = [{x: 385, y: 32, face: 1, look: [190, 150], focus: REEF_Z.haze, lines: ["SOMETHING'S WAITING DOWN THERE."]}];   // (focus: the far reef in the haze, the near world soft)
 R1.hints = [{x: 60, text: 'THE CRAGS REACH THE AIR'}];
 R1.guides = [
   {x: r1Top('c1').x, y: 32 - 24}, {x: r1Top('c2').x, y: 116 - 24}, {x: 1000, y: 244 - 24}, {x: r1Top('c3').x, y: 36 - 24},

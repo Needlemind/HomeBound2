@@ -152,16 +152,20 @@ function reefFarCrags(){                                      // far crags break
       if(top < hmax && hash2(x, seed) < 0.12) for(let k = 1; k < 2 + Math.floor(hash2(x, seed + 1) * 5); k++) X.wset(x, top - k, col); }   // spikes on them
     return X.done(); });
 }
+// the Reef's depths (engine/depth.js): what each of its layers is, for blur and haze. Their pace with the camera is
+// still each layer's own (set when they were painted); these say how far off they look
+const REEF_Z = {sky: 7, haze: 1.2, near: -0.2};
 function drawReefSky(cx, cy, L){
   const wy = Math.round((L.water || 0) - cy); if(wy <= 0) return;
   const gr = ctx.createLinearGradient(0, wy - 140, 0, wy); gr.addColorStop(0, '#14181e'); gr.addColorStop(0.6, '#2a3038'); gr.addColorStop(1, '#4a525a');
   ctx.fillStyle = gr; ctx.fillRect(0, 0, VW, wy);
   { const sx = Math.round(230 - cx * 0.01), sy = wy - 92, sg = ctx.createRadialGradient(sx, sy, 0, sx, sy, 30);   // the sun, veiled
     sg.addColorStop(0, 'rgba(150,158,166,0.6)'); sg.addColorStop(1, 'rgba(150,158,166,0)'); ctx.fillStyle = sg; ctx.fillRect(sx - 30, sy - 30, 60, 60); }
-  reefBanks().forEach((cv, k) => { const span = VW + cv.width, x = ((k * 150 - cx * (0.04 + k * 0.02) + frame * 0.02 * (k + 1)) % span + span) % span - cv.width;
-    ctx.drawImage(cv, Math.round(x), Math.round(wy - 150 + k * 22)); });
-  reefFarCrags().forEach((cv, k) => { const kx = 0.12 + k * 0.1, x = ((-cx * kx) % cv.width + cv.width) % cv.width - cv.width;
-    for(let r = 0; x + r * cv.width < VW; r++) ctx.drawImage(cv, Math.round(x + r * cv.width), wy - cv.height + 2); });
+  depthLayer(REEF_Z.sky, () => {                              // the clouds and the far crags: far off, out of focus (engine/depth.js)
+    reefBanks().forEach((cv, k) => { const span = VW + cv.width, x = ((k * 150 - cx * (0.04 + k * 0.02) + frame * 0.02 * (k + 1)) % span + span) % span - cv.width;
+      ctx.drawImage(cv, Math.round(x), Math.round(wy - 150 + k * 22)); });
+    reefFarCrags().forEach((cv, k) => { const kx = 0.12 + k * 0.1, x = ((-cx * kx) % cv.width + cv.width) % cv.width - cv.width;
+      for(let r = 0; x + r * cv.width < VW; r++) ctx.drawImage(cv, Math.round(x + r * cv.width), wy - cv.height + 2); }); });
   ctx.fillStyle = '#3a4248'; ctx.fillRect(0, wy - 2, VW, 2);   // the sea at the horizon, leaden
 }
 
@@ -180,9 +184,10 @@ function reefWater(L, o = {}){
   const W = L.waterLook, bed = L.bed || L.water + 120;
   W.back = (cx, cy, x0, x1, wy) => {
     for(let y = Math.max(0, wy + 1); y < VH; y++){ ctx.fillStyle = cols[Math.min(span, y - wy)]; ctx.fillRect(x0, y, x1 - x0, 1); }
-    for(const Hz of haze){ const fy = Math.round(wy + (bed - L.water) * (Hz.k < 0.4 ? 0.8 : 0.95)), x = ((-cx * Hz.k) % Hz.cv.width + Hz.cv.width) % Hz.cv.width - Hz.cv.width;
-      for(let r = 0; x + r * Hz.cv.width < VW; r++) ctx.drawImage(Hz.cv, Math.round(x + r * Hz.cv.width), fy - Hz.cv.height);
-      ctx.fillStyle = Hz.col; ctx.fillRect(x0, fy, x1 - x0, VH); }
+    depthLayer(REEF_Z.haze, () => {                           // the crags in the haze: further off than he is, softened
+      for(const Hz of haze){ const fy = Math.round(wy + (bed - L.water) * (Hz.k < 0.4 ? 0.8 : 0.95)), x = ((-cx * Hz.k) % Hz.cv.width + Hz.cv.width) % Hz.cv.width - Hz.cv.width;
+        for(let r = 0; x + r * Hz.cv.width < VW; r++) ctx.drawImage(Hz.cv, Math.round(x + r * Hz.cv.width), fy - Hz.cv.height);
+        ctx.fillStyle = Hz.col; ctx.fillRect(x0, fy, x1 - x0, VH); } });
   };
   const snow = Array.from({length: 34}, (_, i) => ({x: hash2(i, 3) * 400, y: hash2(i, 7) * 220, k: 0.6 + hash2(i, 9) * 0.6, s: 0.04 + hash2(i, 11) * 0.06}));
   W.front = (cx, cy, x0, x1, wy) => {

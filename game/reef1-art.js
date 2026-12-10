@@ -13,10 +13,10 @@ const R1_KELP = [[110, 40], [150, 30], [236, 46], [500, 34], [690, 40], [716, 28
   [1950, 42], [2130, 36], [2160, 26], [2420, 40]];                     // [x, height] behind him
 const R1_KELP_FRONT = [[200, 50], [650, 44], [1480, 52], [2140, 46]];  // in front, dark
 const R1_FG = [[420, 90, 70, 37], [1260, 120, 96, 53], [2000, 100, 80, 71]];   // [x, w, h, seed]: near crags, dark, sliding past
-// pinned to the world, nearer than he is: each stands at its x, rooted below the sea bed (R1_FG_FOOT), and moves
-// R1_FG_K times as fast as the world, both ways, about the middle of the screen (so as he climbs it sinks away below)
-const R1_FG_K = 1.25, R1_FG_FOOT = 318;                     // (low: on the bed they frame the bottom of the screen, never hiding him)
-const r1Near = (w, cam, mid) => Math.round((w - cam - mid) * R1_FG_K + mid);
+// pinned to the world, nearer than he is (engine/depth.js, at the Reef's near depth): each stands at its x, rooted
+// below the sea bed (R1_FG_FOOT), moving faster than the world both ways about the middle of the screen, so as he
+// climbs it sinks away below; out of focus and in shadow. Low enough that on the bed it never hides him
+const R1_FG_FOOT = 318;
 let R1_LIFE = {t: 0};
 function r1LifeReset(){ R1_LIFE = {t: 0}; }
 function r1LifeTick(){ R1_LIFE.t++; }
@@ -67,7 +67,9 @@ function drawR1Front(L){
   for(const [x, h] of R1_KELP_FRONT) if(x > camX - 20 && x < camX + VW + 20) r1Kelp(x, h, x * 0.09, true);
 }
 function drawR1FG(cx, cy){
-  for(const [x, w, h, seed] of R1_FG){ const sx = r1Near(x - w / 2, cx, VW / 2), bot = r1Near(R1_FG_FOOT, cy, VH / 2);
-    if(sx > VW + 30 || sx + w + 60 < 0 || bot - h - REEF_CRAG_PAD > VH) continue;
-    ctx.save(); ctx.filter = 'brightness(0.22) saturate(0.6)'; ctx.drawImage(reefCragImg(seed, w, h), sx - REEF_CRAG_PAD, bot - h - REEF_CRAG_PAD); ctx.restore(); }
+  const z = REEF_Z.near, bot = Math.round(depthY(R1_FG_FOOT, z, cy));
+  depthLayer(z, () => {
+    for(const [x, w, h, seed] of R1_FG){ const sx = Math.round(depthX(x - w / 2, z, cx));
+      if(sx > VW + 30 || sx + w + 60 < 0 || bot - h - REEF_CRAG_PAD > VH) continue;
+      ctx.drawImage(reefCragImg(seed, w, h), sx - REEF_CRAG_PAD, bot - h - REEF_CRAG_PAD); } }, {keep: 0.6});
 }

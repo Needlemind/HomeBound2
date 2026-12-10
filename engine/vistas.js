@@ -6,7 +6,7 @@
 
 // A level lists its spots in its LEVELS entry: vistas:[{x, y (the ground he stands on), face (1 right, -1 left),
 // look:[dx,dy] (how far the camera drifts; or a function of the vista's frame returning [dx,dy], to follow
-// something moving), lines:[…what he thinks…]}]. A line can instead be {text, voice:'old'}:
+// something moving), lines:[…what he thinks…], focus (optional: a depth to pull focus to while he looks; engine/depth.js)}]. A line can instead be {text, voice:'old'}:
 // not his thought but a voice from the ancient past, pale and flickering (HOMEBOUND 2).
 const VIS={lv:-1, spots:[], cur:null, still:0, t:0, k:0, cx:0, cy:0, hinted:false, duck:0};
 

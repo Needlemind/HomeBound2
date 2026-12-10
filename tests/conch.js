@@ -13,7 +13,7 @@ const path = require('path'), fs = require('fs');
 const { chromium } = require('playwright');
 const GAME = 'file://' + path.resolve(__dirname, '..', 'index.html') + '?nolog';
 const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
-let r; const M = {S: 124, N: 504, P1: 930, P2: 1546}; let SH4_GRAB_BURST;
+let r; const M = {S: 146, N: 504, P1: 930, P2: 1546}; let SH4_GRAB_BURST;
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 960, height: 600 } });
   const errs = []; p.on('pageerror', e => errs.push(e.message));
@@ -33,7 +33,7 @@ let r; const M = {S: 124, N: 504, P1: 930, P2: 1546}; let SH4_GRAB_BURST;
     window.down = () => { go(1, ['ArrowDown']); go(3); };
     window.feet = () => Math.round(P.y + P.h);
     window.climb = m => { walkTo(m - 5); for (let t = 0; t < 40 && feet() !== SH4_W + 12; t++) { go(1, ['Space']); go(30); } };
-    window.M = {S: 124, N: 504, P1: 930, P2: 1546};
+    window.M = {S: 146, N: 504, P1: 930, P2: 1546};
     window.lift = () => { const s = sh4Stone(); walkTo(s.x - 12); face(1); down(); return P.carry === s; };
     window.setIn = i => { walkTo(SH4_K[i].x - 14); face(1); down(); };
     window.stoneIn = i => { const s = sh4Stone(), k = SH4_K[i]; if (s.socket) s.socket.stone = null; s.socket = k; k.stone = s; s.x = k.x - 4; s.y = SH4_F - 9; s.held = false; P.carry = null; };

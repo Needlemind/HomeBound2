@@ -233,6 +233,13 @@ function drawGrottoLight(L, cx, cy){
   if(SH4_DT - 6 - cy >= VH) return;
   { const tk = sh4Torch(L.open); if(tk > 0 && L.open.wet > SH4_OPEN.fade * 0.5) sh4TorchTint(cx, cy, tk); }
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  { const her = !JELLY.grey && !(L.air && L.air.out > 40);                                      // her light, teal, round him: it's
+    if(her && !L.home && !L.follow && !L.mural && (!L.open || L.open.wet)){                       // hers, not a lamp (strongest once
+      const k = L.open ? Math.min(1, (L.open.down || 0) / 60) : 1, p = 0.85 + 0.15 * Math.sin(frame * 0.07);   // the torch has died)
+      const gx = P.x + 5 - cx, gy = P.y + 10 - cy, gr = ctx.createRadialGradient(gx, gy, 0, gx, gy, 44);
+      gr.addColorStop(0, `rgba(74,224,196,${(0.5 * p * (0.4 + 0.6 * k)).toFixed(3)})`);
+      gr.addColorStop(0.5, `rgba(40,170,150,${(0.22 * p * (0.4 + 0.6 * k)).toFixed(3)})`); gr.addColorStop(1, 'rgba(26,138,128,0)');
+      ctx.fillStyle = gr; ctx.fillRect(gx - 44, gy - 44, 88, 88); } }
   for(const k of SH4_CRACKS){ const S = sh4Shaft(k); if(S.x1 + S.w1 < cx - 20 || S.x0 - S.w1 > cx + VW + 20) continue;
     sh4Streaks(ctx, S, cx, cy, k.sky ? 0.2 : 0.2, (a) => `rgba(210,250,225,${a.toFixed(3)})`);
     for(let i = 0; i < (k.sky ? 22 : 8); i++){                                                  // motes, drifting down and across
@@ -263,7 +270,7 @@ function sh4Mask(){ if(SH4_MASK) return SH4_MASK; const W = SH4.w, M = new Uint8
   return SH4_MASK = M; }
 function sh4TorchCone(cx, cy){
   const O = LEVEL.open, w = O ? O.wet : 0, d = O ? O.down || 0 : 0;                              // falling: down past his feet; sinking and
-  const a0 = !w ? 1.15 : !d ? 0.55 + Math.sin(w * 0.06) * 0.5 : -0.9 + Math.sin(d * 0.07) * 0.3;   // standing: he sweeps it round, looking
+  const a0 = !w ? 1.15 : !d ? 0.55 + Math.sin(w * 0.06) * 0.5 : -0.4 + Math.sin(d * 0.07) * 0.32;   // standing: he sweeps it round, looking
   const M = sh4Mask(), W = SH4.w, ox = P.x + 5 + P.dir * 3, oy = P.y + 5, half = 0.4, LEN = 140;
   const path = new Path2D(), sx = ox - cx, sy = oy - cy; path.moveTo(sx, sy);
   for(let i = 0; i <= 28; i++){ const a = a0 - half + i / 28 * half * 2, dx = Math.cos(a) * P.dir, dy = Math.sin(a); let d = LEN;

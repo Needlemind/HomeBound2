@@ -88,9 +88,13 @@ for(const [y0, y1, l, r] of [[SH4_PT - 72, SH4_PT, 2100, 2164], [SH4_PT - 140, S
 
 // THE FLOOR: sand, the mounds up into the domes (head out of the water on top), boulders to hop
 kitSolid(32, SH4_F, 1668, SH4.h - SH4_F, 'sand');
-for(const m of [124, 504, 930, 1546]){
+// (the first, under the well's foot, stands well east of where he lands: room in front of him for his torch to sweep
+// the water before it dies; its top kept clear of the vault's end, so he never knocks his head stepping off it)
+const SH4_MOUNDS = [{m: 152, top: [122, 170]}, {m: 504}, {m: 930}, {m: 1546}];
+for(const {m, top} of SH4_MOUNDS){
   kitSolid(m - 54, SH4_F - 28, 108, 28, 'rock');               // 28 up (from the floor he jumps 42; carrying, ~28)
-  kitSolid(m - 32, SH4_W + 12, 64, SH4_F - 28 - SH4_W - 12, 'rock'); }   // and 30 more: feet 12 under the water, head out
+  const [a, b] = top || [m - 32, m + 32];
+  kitSolid(a, SH4_W + 12, b - a, SH4_F - 28 - SH4_W - 12, 'rock'); }   // and 30 more: feet 12 under the water, head out
 const SH4_BOULDERS = [{x: 300, w: 18, h: 14}, {x: 700, w: 20, h: 16}, {x: 1110, w: 22, h: 12}, {x: 1320, w: 18, h: 16}];   // boulders (low enough
 for(const b of SH4_BOULDERS) kitSolid(b.x, SH4_F - b.h, b.w, b.h, 'rock');                                                  // to hop carrying)
 // past the door: a low roof to crawl under; then the floor thins to a shelf over the dark (the cavern beneath:

@@ -92,8 +92,8 @@ for(const [y0, y1, l, r] of [[SH4_PT - 72, SH4_PT, 2100, 2164], [SH4_PT - 140, S
 // into the sea; as he wades in it fades, and the area ends. (The Reef is under the water: its first level opens with
 // the surface at the top of the screen.) Kept quick (2026-12-10): the wall close behind the mural, the sky turning
 // fast, the fade starting as he wades in (he walks on into it), the Shallows' song cut dead at the slam
-const SH4_REEF = {x: 2790, end: 3400, bed: 474, wade: 6};       // the beach's top; the level's end; the sea bed; how
-                                                               // deep his feet go before it starts to fade
+const SH4_REEF = {x: 2790, end: 3400, bed: 474, wade: 6, sunk: 10};   // the beach's top; the level's end; the sea bed; how deep
+                                                               // his feet go before it starts to fade; how far the coral sits sunk in the bed
 // the makers' stair down into the sea (the owner's, 2026-12-10: steps, built, not sand): cut stone, a riser of 12 and
 // a tread of 24 (each step a drop he walks off), from the shore's edge down to the sea bed
 const SH4_STAIR = {rise: 12, tread: 24};

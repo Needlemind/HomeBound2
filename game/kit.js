@@ -574,7 +574,7 @@ function bigFishArt(p){
 }
 function newBigFish(o){ return {cfg: o, w: 56, h: 28}; }
 function bigFishReset(F){
-  Object.assign(F, {x: F.cfg.x, y: LEVEL.water + 20, dir: -1, mode: 'patrol', t: 0, cool: 0, a: 1, grum: 0, spat: 0, cough: 0}); }
+  Object.assign(F, {x: F.cfg.x, y: LEVEL.water + 20, dir: -1, mode: 'patrol', t: 0, cool: 0, a: 1, grum: 0, spat: 0, cough: 0, passed: false}); }
 const bigFishDown = F => F.y + F.h >= LEVEL.bed - 4 && F.mode === 'recover';
 const bigFishPins = (F, s) => F.a > 0 && bigFishDown(F) && s.x + 8 > F.x + 6 && s.x < F.x + F.w - 6 && s.y + 9 > LEVEL.bed - 4;
 const bigFishMouth = F => ({x: F.dir > 0 ? F.x + F.w - 2 : F.x + 2, y: F.y + 18});
@@ -583,6 +583,13 @@ function bigFishGrumble(F){ if(F.grum > 20) return; F.grum = 50; SND.sfx('grind'
 const BIGFISH_GULP = 44, BIGFISH_TELL = 50;           // frames in her mouth; frames of warning before she's over it
 function updateBigFish(F){
   if(F.mode === 'gone'){ F.a = Math.max(0, F.a - 0.01); F.x += F.dir * 1.2; F.y = Math.min(LEVEL.bed - 8, F.y + 0.4); return; }
+  if(F.mode === 'stung'){                                    // (the Reef) her sting met her: a jolt back, then she flees, hurt, for good
+    F.t++; if(F.t < 16) F.x += F.dir * 2.4 * (1 - F.t / 16); else { F.x += F.dir * 2.2; F.y += (LEVEL.water + 10 - F.y) * 0.02; }
+    if(F.t % 20 === 6 && F.t < 80){ const m = bigFishMouth(F); burst(m.x, m.y, '#c8f4ff', 2); }
+    if(F.t === 20) SND.sfx('grind', 0.35, kitPan(F.x + F.w / 2), 0.5);   // a hurt, low groan
+    if(F.t > 50) F.a = Math.max(0, F.a - 0.008);
+    if(F.a <= 0){ F.mode = 'gone'; F.a = 0; }
+    return; }
   const W = LEVEL.water, Bd = LEVEL.bed, inW = P.y + P.h > W + 6 && P.x + 5 > F.cfg.x0 && P.x + 5 < F.cfg.x1;
   const cx = F.x + F.w / 2, cy = F.y + F.h / 2, px = P.x + P.w / 2, py = P.y + P.h / 2;
   if(F.cool > 0) F.cool--;
@@ -606,16 +613,22 @@ function updateBigFish(F){
       SND.sfx('splash', 1.5, kitPan(cx), 0.7); SND.sfx('drop', 0.7);
       const m = bigFishMouth(F); for(let k = 0; k < 8; k++) burst(m.x, m.y, '#c8f4ff', 1); if(F.cfg.once) F.dir = -1; }
     return; }
-  const wants = inW && F.cool <= 0 && !JELLY.away && !(F.cfg.shy && F.cfg.shy()) && Math.abs(px - cx) < 150;   // she's coming for him
+  const hid = !!F.cfg.hides && isHidden();                  // (the Reef: hidden in weed, she doesn't see him, and grumbles past)
+  if(hid && !F.passed && Math.abs(px - cx) < 40){ F.passed = true; bigFishGrumble(F); }
+  if(F.passed && Math.abs(px - cx) > 120) F.passed = false;
+  const wants = inW && !hid && F.cool <= 0 && !JELLY.away && !(F.cfg.shy && F.cfg.shy()) && Math.abs(px - cx) < 150;   // she's coming for him
   if(wants){ F.mode = 'hunt'; F.dir = Math.sign(px - cx) || F.dir; F.x += F.dir * 1.05; F.y += Math.max(-0.8, Math.min(0.8, py - 6 - cy)); }
   else { F.mode = 'patrol'; F.x += F.dir * 0.45; if(F.x < F.cfg.x0){ F.x = F.cfg.x0; F.dir = 1; } if(F.x + F.w > F.cfg.x1){ F.x = F.cfg.x1 - F.w; F.dir = -1; }
     F.y += (W + 14 + Math.sin(frame * 0.02) * 6 - F.y) * 0.02; }
   F.y = Math.max(W + 2, Math.min(Bd - F.h - 1, F.y));
+  if(wants && F.cfg.sting && stingReady() && ov(P.x - 6, P.y, P.w + 12, P.h, F.x + 2, F.y + 2, F.w - 4, F.h - 4) && P.push <= 0){
+    const m = bigFishMouth(F); stingAt(m.x, m.y); F.mode = 'stung'; F.t = 0; F.dir = Math.sign(cx - px) || -F.dir; return; }   // her sting, before the gulp
   if(wants && ov(P.x, P.y, P.w, P.h, F.x + 2, F.y + 2, F.w - 4, F.h - 4) && P.push <= 0){
     F.mode = 'gulp'; F.t = 0; F.holdY = P.y; SND.sfx('land', 0.6, kitPan(cx)); SND.sfx('grind', 0.5, kitPan(cx), 0.5); }
 }
 function bigFishPose(F){                             // her performance: which face for what she's doing
   const tail = (frame >> 3) & 3, fin = (frame >> 4) & 1;
+  if(F.mode === 'stung') return {eye: F.t < 24 ? 'squeeze' : 'wide', mouth: F.t < 24 ? 'cough' : 'frown', tail: (frame >> 1) & 3, fin: (frame >> 2) & 1};   // stung: eyes shut tight, then fleeing
   if(F.spat > 0) return {eye: 'wide', mouth: 'gape', tail: (frame >> 1) & 3, fin: 1, squash: F.spat > 8 ? -1 : 0};   // ptoo
   if(F.mode === 'gulp') return {eye: 'squeeze', mouth: 'full', tail: (frame >> 2) & 3, fin: (frame >> 2) & 1, cheeks: 1, squash: (F.t >> 3) & 1 ? 1 : 0};   // cheeks full of him
   if(F.grum > 0) return {eye: 'one', mouth: 'grumble', tail: 0, fin: (frame >> 3) & 1};          // one eye open: go away
@@ -827,3 +840,125 @@ function drawShaftRings(x, w, top, bottom, per, a0 = 0.18){
     if(near > 0.3) visGlow(x + w / 2, ry, 8, 0.2 * near, JELLY_COL[1]); }
 }
 
+
+// ── his air (HOMEBOUND's, game/level4.js there, rebuilt for the Shallows' level 4; the Reef's too): it drains while
+// his head is under the water and fills where the level says (fill(L): how much a frame, 0 for none), and where he
+// stood filling is remembered. Under a quarter, the helmet's chirp (faster under a tenth). The first time it runs low
+// Jelly reaches for his helmet and draws back: she can't, not yet (breath is the Deep Run's); with touch, her tentacle
+// reaches his helmet's glass and rests there a moment before she draws it back (the Reef: nearer to it). At nothing he
+// blacks out (onOut(L): what the level puts right, e.g. a stone sent home), and wakes at the last air he breathed.
+// A level runs updateAir(L) in its update, airTick(L) in its tick (held while out), drawAirHUD(L), drawAirReach(L).
+// newAir({check: {x, y} (where he wakes if he never breathed), secs (a breath; 25), fill(L), headOut(L) (no bubbles
+// then), onOut(L), touch})
+function newAir(o){ return {o2: 1, out: 0, beep: 0, low: false, reach: null, check: o.check, secs: o.secs || 25, fill: o.fill, headOut: o.headOut, onOut: o.onOut, touch: !!o.touch}; }
+function updateAir(L){
+  const A = L.air;
+  if(A.out > 0) return;                                       // (blacked out: the held frames run it, airTick)
+  const fill = A.fill(L);
+  if(fill){ A.o2 = Math.min(1, A.o2 + fill); A.beep = 0;
+    if(P.grnd) A.check = {x: P.x, y: P.y + P.h}; }
+  else A.o2 -= 1 / (A.secs * 60);
+  if(A.o2 < 0.25 && !fill && ++A.beep >= (A.o2 < 0.1 ? 24 : 48)){ A.beep = 0; SND.sfx('o2'); }
+  if(A.o2 < 0.3 && !A.low){ A.low = true; A.reach = {t: 0}; showToast('LOW ON AIR!', 160); }
+  if(A.reach && ++A.reach.t > (A.touch ? 120 : 90)) A.reach = null;
+  if(A.o2 <= 0){ A.o2 = 0; A.out = 1; A.reach = null; TL('reset', 'blackout'); SND.sfx('drop');
+    if(A.onOut) A.onOut(L); }
+  if(frame % (fill ? 40 : 14) === 0 && !(A.headOut && A.headOut(L))) burst(P.x + 5 + P.dir * 3, P.y + 4, '#c8f4ff', 1);   // his bubbles
+}
+function airTick(L){                                          // blacked out: fade, wake at the last air, fade back
+  const A = L.air; if(!A || !A.out) return;
+  A.out++; P.vx = 0;
+  if(A.out === 70){ P.x = A.check.x; P.y = A.check.y - P.h; P.vy = 0; P.grnd = true; A.o2 = 1;
+    camX = Math.max(0, Math.min(WW - VW, P.x - VW / 2)); camY = Math.max(0, Math.min(CAM_MAXY, P.y - VH * 0.55)); }
+  if(A.out >= 130) A.out = 0;
+}
+function airReachK(A){                                        // how far her tentacle is out to his helmet (0-1)
+  const R = A.reach; if(!R) return 0; const t = R.t;
+  if(A.touch) return t < 30 ? ease(t / 30) : t < 80 ? 1 : 1 - ease((t - 80) / 40);                  // to the glass, resting there, back
+  return t < 30 ? ease(t / 30) * 0.85 : t < 55 ? 0.85 + Math.sin(t * 0.8) * 0.04 : 0.85 * (1 - ease((t - 55) / 35));   // trembling short of it
+}
+function drawAirReach(L){                                     // her tentacle towards his helmet, and back
+  const A = L.air; if(!A || !A.reach) return;
+  const k = airReachK(A);
+  if(A.touch && A.reach.t === 30) SND.sfx('glint', 0.6, 0, 0.5);   // (a tap on the glass)
+  if(k > 0.02) drawTentacle(P.x + 5 + P.dir * 2, P.y + 2, k, 4);
+}
+function drawAirHUD(L){                                       // the bar, HOMEBOUND's, top left
+  const A = L.air, x = 26, y = 6, w = 80, lo = A.o2 < 0.25, fl = lo && (frame >> 3) & 1;
+  ctx.fillStyle = 'rgba(4,8,18,0.75)'; ctx.fillRect(x - 22, y - 1, w + 26, 8);
+  px('AIR', x - 20, y, lo ? (fl ? '#ff5a4a' : '#ffb0a0') : '#8adfff');
+  ctx.fillStyle = '#0a1a2a'; ctx.fillRect(x, y, w, 5);
+  ctx.fillStyle = lo ? (fl ? '#ff3a2a' : '#c84a3a') : '#4ac8ff'; ctx.fillRect(x, y, Math.round(w * A.o2), 5);
+  ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(x, y, Math.round(w * A.o2), 1);
+  if(A.out > 0){ const a = A.out < 60 ? A.out / 60 : A.out < 80 ? 1 : Math.max(0, (130 - A.out) / 50);
+    ctx.fillStyle = `rgba(0,0,0,${a.toFixed(2)})`; ctx.fillRect(0, 0, VW, VH);
+    if(A.out > 20 && A.out < 80) pxc('YOU BLACK OUT...', 96, '#8adfff'); }
+}
+
+// ── lancers (the Reef): long dark fish, barracuda-thin, that hang still in the water facing one way. When he is in
+// their line (in front of them, at their height, in reach, in the water, not hidden, nothing between) they curl back
+// into an S, the tell: fins flaring orange, a rising tick; then they dart straight along that line. Step out of the
+// line while one curls and the dart misses; it glides back to where it hung and waits a while before it will curl
+// again. A dart that would reach him is met by her sting (game/sting.js): it jolts and flees, for good.
+// newLancer({x (its nose), y (its middle), dir (-1 faces left), range (how far it darts; 110), band (how far above
+// and below its line it sees; 6)}); lancerReset, updateLancer, drawLancer
+const LANCER_COIL = 36, LANCER_SPEED = 4.2, LANCER_LEN = 18;
+const LANCER_MEET = 22;                                         // px short of him that her sting meets a dart
+function newLancer(o){ return {cfg: {range: 110, band: 6, ...o}}; }
+function lancerReset(F){ Object.assign(F, {x: F.cfg.x, y: F.cfg.y, dir: F.cfg.dir, mode: 'hang', t: 0, cool: 0, a: 1, from: F.cfg.x}); }
+function lancerSees(F){
+  const W = LEVEL.water, dx = (P.x + P.w / 2 - F.x) * F.dir, b = F.cfg.band;
+  if(P.y + P.h <= W + 4 || isHidden() || dx < -2 || dx > F.cfg.range) return false;
+  if(!(P.y < F.y + b && P.y + P.h > F.y - b)) return false;
+  const x0 = Math.min(F.x, P.x + P.w / 2), x1 = Math.max(F.x, P.x + P.w / 2);           // nothing in the way
+  return !LEVEL.colliders.some(c => c.x < x1 && c.x + c.w > x0 && c.y < F.y + 1 && c.y + c.h > F.y - 1);
+}
+function updateLancer(F){
+  if(F.mode === 'gone') return;
+  if(F.cool > 0) F.cool--;
+  if(F.mode === 'hang'){ F.y = F.cfg.y + Math.sin(frame * 0.05 + F.cfg.x) * 0.6;
+    if(F.cool <= 0 && lancerSees(F)){ F.mode = 'coil'; F.t = 0; SND.sfx('flick', 0.5, kitPan(F.x), 0.5); } return; }
+  if(F.mode === 'coil'){ F.t++; if(F.t % 9 === 0) SND.sfx('flick', 0.5 + F.t / 60, kitPan(F.x), 0.4);   // the tick, rising
+    if(F.t >= LANCER_COIL){ F.mode = 'dart'; F.t = 0; F.from = F.x; SND.sfx('swim', 1.6, kitPan(F.x), 0.8); } return; }
+  if(F.mode === 'dart'){ F.t++; F.x += F.dir * LANCER_SPEED;
+    const nose = F.x, hit = P.y < F.y + 4 && P.y + P.h > F.y - 3 && (F.dir > 0 ? nose >= P.x - 4 && nose <= P.x + P.w : nose <= P.x + P.w + 4 && nose >= P.x);
+    const wetP = LEVEL.water !== undefined && P.y + P.h > LEVEL.water + 4;
+    const gap = F.dir > 0 ? P.x - nose : nose - (P.x + P.w);                            // (how far its nose is from him)
+    if(wetP && stingReady() && P.y < F.y + 4 && P.y + P.h > F.y - 3 && gap < LANCER_MEET && gap > -P.w){   // she meets it short of him:
+      stingAt(nose, F.y); F.mode = 'stung'; F.t = 0; return; }                           // the lash seen reaching out
+    if(hit && wetP){
+      if(P.push <= 0){ P.push = 22; P.pushV = F.dir * 2.4; SND.sfx('drop'); } }          // (no sting: a shove, as a shoal's)
+    const blocked = LEVEL.colliders.some(c => nose > c.x && nose < c.x + c.w && F.y > c.y && F.y < c.y + c.h);
+    if(Math.abs(F.x - F.from) >= F.cfg.range || blocked){ F.mode = 'back'; F.t = 0; } return; }
+  if(F.mode === 'back'){ F.x += Math.sign(F.cfg.x - F.x) * 0.7;                         // missed: back to where it hung
+    if(Math.abs(F.x - F.cfg.x) < 0.8){ F.x = F.cfg.x; F.mode = 'hang'; F.cool = 120; } return; }
+  if(F.mode === 'stung'){ F.t++;                                                         // jolted, then away, fading
+    if(F.t > 10){ F.x -= F.dir * 2.6; F.y += Math.sin(F.t * 0.3) * 0.6; F.a = Math.max(0, F.a - 0.02); }
+    if(F.a <= 0) F.mode = 'gone'; }
+}
+function drawLancer(F){
+  if(F.mode === 'gone' || F.a <= 0) return;
+  const coil = F.mode === 'coil' ? Math.min(1, F.t / 14) : 0, jolt = F.mode === 'stung' && F.t < 10 ? ((F.t >> 1) & 1 ? 1 : -1) : 0;
+  const flare = F.mode === 'coil' && (F.t > 8 || (F.t >> 1) & 1), back = coil * 4;
+  ctx.globalAlpha = F.a;
+  for(let i = 0; i < LANCER_LEN; i++){                                    // nose at i = 0, tail at the end
+    const u = i / (LANCER_LEN - 1), x = Math.round(F.x - F.dir * (i + back)) + jolt;
+    const wig = F.mode === 'dart' ? Math.sin(i * 0.9 + frame * 1.2) * 0.6 * u : F.mode === 'hang' ? Math.sin(i * 0.5 + frame * 0.12) * 0.4 * u : 0;
+    const y = Math.round(F.y + coil * Math.sin(u * Math.PI * 2) * 3 + wig);
+    const th = u < 0.08 ? 0 : u < 0.2 ? 1 : u < 0.65 ? 2 : u < 0.85 ? 1 : 0;  // thin snout, a deep body, a fine tail
+    ctx.fillStyle = '#0a0e16'; ctx.fillRect(x, y - th - 1, 1, th * 2 + 3);
+    ctx.fillStyle = F.mode === 'stung' ? '#9aa4b0' : '#4a5a70'; ctx.fillRect(x, y - th, 1, th * 2 + 1);
+    ctx.fillStyle = '#8a9cb2'; ctx.fillRect(x, y - th, 1, 1);               // the back catching the light
+    if(th) { ctx.fillStyle = '#c8d4de'; ctx.fillRect(x, y + th, 1, 1); }       // the pale belly
+    if(th > 1 && i % 2) { ctx.fillStyle = flare ? '#ff8a3a' : '#a8482a'; ctx.fillRect(x, y, 1, 1); }   // its stripe, burning when it coils
+  }
+  const tx = Math.round(F.x - F.dir * (LANCER_LEN + back)) + jolt, ty = Math.round(F.y);   // the tail fork
+  ctx.fillStyle = '#3a4658'; ctx.fillRect(tx, ty - 2, 1, 2); ctx.fillRect(tx, ty + 1, 1, 2);
+  const fx = Math.round(F.x - F.dir * (7 + back)) + jolt, fy = Math.round(F.y + coil * Math.sin(7 / 17 * Math.PI * 2) * 3);
+  ctx.fillStyle = flare ? '#ff6a2a' : '#8a3a22'; ctx.fillRect(fx, fy - 4, 1, 3); ctx.fillRect(fx - F.dir, fy - 2, 1, 1);   // the dorsal fin, flaring
+  if(flare){ ctx.fillRect(fx, fy + 2, 1, 2); ctx.fillRect(Math.round(F.x - F.dir * (12 + back)) + jolt, fy - 3, 1, 2); }
+  const ex = Math.round(F.x - F.dir * (2 + back)) + jolt;                  // its eye, red; brighter as it curls
+  ctx.fillStyle = flare ? '#ffe0a0' : '#c83a2a'; ctx.fillRect(ex, Math.round(F.y) - 1, 1, 1);
+  if(F.mode === 'dart') for(let k = 1; k < 4; k++){ ctx.fillStyle = `rgba(200,240,255,${(0.35 - k * 0.08).toFixed(2)})`; ctx.fillRect(Math.round(F.x - F.dir * (LANCER_LEN + 4 + k * 5)), Math.round(F.y) + (k & 1 ? -2 : 2), 4, 1); }   // its wake
+  ctx.globalAlpha = 1;
+}

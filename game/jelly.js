@@ -4,7 +4,7 @@
 // backpack (his sprites, dressed), and her tentacle reaching out (used for doors). Her colour will carry her health; for now she is
 // at full colour.
 
-const JELLY = { health: 1, grey: false, dim: 0 };   // dim: 0..1, her light going out (not grey: still her colours, darker)            // health: 1 = full colour; falls as the story goes on (not yet used)
+const JELLY = { health: 1, grey: false, dim: 0, sting: 0 };   // sting: her cost after a sting (game/sting.js), 0 none, 1 grey, more stacked   // dim: 0..1, her light going out (not grey: still her colours, darker)            // health: 1 = full colour; falls as the story goes on (not yet used)
 // grey: true for the frames she flickers (her sickness showing: drained to grey, then back), set by a level
 
 // her colours: bright edge, body, deep
@@ -17,8 +17,9 @@ const CHUTE_FALL = 16;    // she opens once he has dropped this far below where 
 const CHUTE_VY = 0.45;    // how fast he drifts down under her (HOMEBOUND: 0.85)
 const CHUTE_DRIFT = 1.1;  // his speed across under her, against walking (HOMEBOUND: 0.75): she carries him far
 
+let CANOPY_COL = JELLY_COL;                     // her colours as the canopy draws them (greyed while stung: drawChute)
 function drawCanopy(cx, top, w, h, tend, hands){
-  cx = Math.round(cx); top = Math.round(top);
+  cx = Math.round(cx); top = Math.round(top); const JELLY_COL = CANOPY_COL, gr = CANOPY_COL === JELLY_GREY;
   const half = Math.floor(w / 2), pulse = 0.55 + 0.2 * Math.sin(frame * 0.12);
   if(hands) for(const a of [-half + 1, -Math.round(half / 3), Math.round(half / 3), half - 1])
     line(cx + a, top + h + 1, hands.x + (a < 0 ? -2 : 2), hands.y, '#5aa8a4');
@@ -31,13 +32,14 @@ function drawCanopy(cx, top, w, h, tend, hands){
       const d = pulse * (0.35 + 0.65 * (1 - (y - y0) / (h + 1)));
       if(d > BAYER[(y & 3) * 4 + (x & 3)]) plot(x, y, (y - y0) < 3 ? JELLY_COL[1] : JELLY_COL[2]);
     }
-    plot(x, bottom, '#5ae8c8');
+    plot(x, bottom, gr ? '#a4a8ac' : '#5ae8c8');
     if(tend > 0 && ((dx + 64) % 5) === 0)
-      for(let k = 1; k <= tend + ((dx + 64) % 3); k++) plot(x + Math.sin(frame * 0.1 + k * 0.7 + dx) * 0.8, bottom + k, k === tend ? '#c0fff4' : '#2ab8a0');
+      for(let k = 1; k <= tend + ((dx + 64) % 3); k++) plot(x + Math.sin(frame * 0.1 + k * 0.7 + dx) * 0.8, bottom + k, k === tend ? (gr ? '#dcdee0' : '#c0fff4') : gr ? '#62686e' : '#2ab8a0');
   }
-  if(h > 5) for(const s of [-0.5, 0, 0.5]) if(Math.sin(frame * 0.15 + s * 4) > 0) plot(cx + s * half, top + Math.round(h * 0.55), '#e8fffa');
+  if(h > 5) for(const s of [-0.5, 0, 0.5]) if(Math.sin(frame * 0.15 + s * 4) > 0) plot(cx + s * half, top + Math.round(h * 0.55), gr ? '#dcdee0' : '#e8fffa');
 }
 function drawChute(){
+  CANOPY_COL = JELLY.sting > 0 && stingColour() < 0.75 ? JELLY_GREY : JELLY_COL;   // stung: her bell grey too
   if(P.chute){
     const k = 1 - Math.pow(1 - Math.min(1, P.chuteT / 10), 3);
     drawCanopy(P.x + 5 + Math.sin(frame * 0.06) * 1.5 * k, P.y - 14 - 12 * k, 6 + 20 * k, 3 + 8 * k, Math.round(6 * k), {x: P.x + 5, y: P.y - 1});
@@ -75,10 +77,21 @@ function jellyTick(){ if(JELLY.thrill > 0) JELLY.thrill--; }
 const HERO_JELLY_BRIGHT = (() => { const keep = {...HERO_PAL};
   Object.assign(HERO_PAL, {h: '#ffffff', j: '#c8fff6', J: '#5af0d8', t: '#8affea', g: '#ffffff', G: '#e8fffa'});
   const out = JELLY_PACK.map(buildHeroSprites); Object.assign(HERO_PAL, keep); return out; })();
+// and stung (game/sting.js): her colour coming back from her bell outward after a sting. Steps 1-3 of 4 (0 is her grey,
+// 4 her own): the bell's rows coloured first, then her body, then her tentacles
+const HERO_JELLY_STUNG = [2, 5, 7].map(cut => { const keep = {...HERO_PAL};
+  const grey = {h: 'Q', j: 'V', J: 'X', t: 'Y', g: 'Z', G: 'U'};
+  Object.assign(HERO_PAL, {Q: JELLY_GREY[0], V: JELLY_GREY[1], X: JELLY_GREY[2], Y: '#62686e', Z: '#dcdee0', U: '#a4a8ac'});
+  const packs = JELLY_PACK.map(p => ({r0: p.r0, rows: p.rows.map((r, i) => i < cut ? r : r.replace(/[hjJtgG]/g, c => grey[c]))}));
+  const out = packs.map(buildHeroSprites);
+  for(const k of Object.keys(HERO_PAL)) if(!(k in keep)) delete HERO_PAL[k];
+  Object.assign(HERO_PAL, keep); return out; });
 GAME.heroSprites = () => {
   if(P.chute || P.fold > 0 || JELLY.away) return HERO;
   const th = JELLY.thrill || 0;
   if(th > 0) return (th > 16 || (th >> 2) & 1 ? HERO_JELLY_BRIGHT : HERO_JELLY)[(th >> 1) & 1];   // a quick shiver (her two beats, fast), bright, then fading back
+  if(JELLY.sting > 0 && !JELLY.grey){ const step = Math.floor(stingColour() * 4);   // stung: grey, her colour seeping back
+    return (step <= 0 ? HERO_JELLY_GREY : step >= 4 ? HERO_JELLY : HERO_JELLY_STUNG[step - 1])[(frame >> 4) & 1]; }
   const dim = JELLY.dim || 0;
   return (JELLY.grey ? HERO_JELLY_GREY : dim > 0.75 ? HERO_JELLY_DIM[1] : dim > 0.3 ? HERO_JELLY_DIM[0] : HERO_JELLY)[(frame >> 4) & 1];
 };
@@ -120,5 +133,5 @@ const CHUTE = defineAbility({
   },
   onTick(){ if(P.fold > 0) P.fold--; },
   pose: () => P.chute ? 'hang' : null,
-  drawBack(){ drawChute(); },
+  drawBack(){ drawChute(); CANOPY_COL = JELLY_COL; },
 });

@@ -197,48 +197,14 @@ const SH4_AIR_SECS = 25, SH4_FILL = 0.02, SH4_VENT_FILL = 0.014;
 const sh4DomeAt = x => SH4_DOMES.find(d => x >= d.x0 && x < d.x1);
 function headInAir(L){                                          // standing, with his head above this dome's water
   const d = sh4DomeAt(P.x + P.w / 2); return !!d && P.grnd && P.y + 7 < sh4SurfY(L, d); }
-function newAir(){ return {o2: 1, out: 0, beep: 0, low: false, reach: null, check: {x: 117, y: SH4_W + 12}}; }
-function updateAir(L){
-  const A = L.air;
-  if(A.out > 0) return;                                       // (blacked out: the held frames run it, airTick)
-  let fill = 0;
-  if(headInAir(L)) fill = SH4_FILL; else if(SH4_VENTS.some(inVent)) fill = SH4_VENT_FILL;
-  if(fill){ A.o2 = Math.min(1, A.o2 + fill); A.beep = 0;
-    if(P.grnd) A.check = {x: P.x, y: P.y + P.h}; }
-  else A.o2 -= 1 / (SH4_AIR_SECS * 60);
-  if(A.o2 < 0.25 && !fill && ++A.beep >= (A.o2 < 0.1 ? 24 : 48)){ A.beep = 0; SND.sfx('o2'); }
-  if(A.o2 < 0.3 && !A.low){ A.low = true; A.reach = {t: 0}; showToast('LOW ON AIR!', 160); }
-  if(A.reach && ++A.reach.t > 90) A.reach = null;
-  if(A.o2 <= 0){ A.o2 = 0; A.out = 1; A.reach = null; TL('reset', 'blackout'); SND.sfx('drop');
-    if(P.carry){ const s = P.carry; s.held = false; P.carry = null; sh4StoneBack(s); } }
-  if(frame % (fill ? 40 : 14) === 0 && !headInAir(L)) burst(P.x + 5 + P.dir * 3, P.y + 4, '#c8f4ff', 1);   // his bubbles
-}
+// (the air itself is the kit's now, game/kit.js: newAir, updateAir, airTick, drawAirHUD, drawAirReach)
+const sh4Air = () => newAir({check: {x: 117, y: SH4_W + 12}, secs: SH4_AIR_SECS,
+  fill: L => headInAir(L) ? SH4_FILL : SH4_VENTS.some(inVent) ? SH4_VENT_FILL : 0,
+  headOut: L => headInAir(L),
+  onOut(){ if(P.carry){ const s = P.carry; s.held = false; P.carry = null; sh4StoneBack(s); } }});
 function sh4StoneBack(s){                                     // back where he took it: its vent, or the sand
   const o = s.from || {x: s.home.x, y: s.home.y}; s.vx = 0; s.vy = 0;
   if(o.k){ o.k.stone = s; s.socket = o.k; s.x = o.k.x - 4; s.y = o.k.y - 9; } else { s.x = o.x - 4; s.y = o.y - 9; }
-}
-function airTick(L){                                          // blacked out: fade, wake at the last air, fade back
-  const A = L.air; if(!A.out) return;
-  A.out++; P.vx = 0;
-  if(A.out === 70){ P.x = A.check.x; P.y = A.check.y - P.h; P.vy = 0; P.grnd = true; A.o2 = 1;
-    camX = Math.max(0, Math.min(WW - VW, P.x - VW / 2)); camY = Math.max(0, Math.min(CAM_MAXY, P.y - VH * 0.55)); }
-  if(A.out >= 130) A.out = 0;
-}
-function drawAirReach(L){                                     // her tentacle towards his helmet, trembling, and back
-  const R = L.air.reach; if(!R) return;
-  const t = R.t, k = t < 30 ? ease(t / 30) * 0.85 : t < 55 ? 0.85 + Math.sin(t * 0.8) * 0.04 : 0.85 * (1 - ease((t - 55) / 35));
-  if(k > 0.02) drawTentacle(P.x + 5 + P.dir * 2, P.y + 2, k, 4);
-}
-function drawAirHUD(L){                                       // the bar, HOMEBOUND's, top left
-  const A = L.air, x = 26, y = 6, w = 80, lo = A.o2 < 0.25, fl = lo && (frame >> 3) & 1;
-  ctx.fillStyle = 'rgba(4,8,18,0.75)'; ctx.fillRect(x - 22, y - 1, w + 26, 8);
-  px('AIR', x - 20, y, lo ? (fl ? '#ff5a4a' : '#ffb0a0') : '#8adfff');
-  ctx.fillStyle = '#0a1a2a'; ctx.fillRect(x, y, w, 5);
-  ctx.fillStyle = lo ? (fl ? '#ff3a2a' : '#c84a3a') : '#4ac8ff'; ctx.fillRect(x, y, Math.round(w * A.o2), 5);
-  ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(x, y, Math.round(w * A.o2), 1);
-  if(A.out > 0){ const a = A.out < 60 ? A.out / 60 : A.out < 80 ? 1 : Math.max(0, (130 - A.out) / 50);
-    ctx.fillStyle = `rgba(0,0,0,${a.toFixed(2)})`; ctx.fillRect(0, 0, VW, VH);
-    if(A.out > 20 && A.out < 80) pxc('YOU BLACK OUT...', 96, '#8adfff'); }
 }
 
 // the pockets: a vent breathing fills its dome. Taking the stone out of the first before its dome is full is the
@@ -482,7 +448,7 @@ function seaTick(L){
 const PLAY_SH4 = {
   start(L){
     carryReset(SH4_CARRY); sh4Stone().from = null; alienDoorReset(SH4_DOOR);
-    L.air = newAir(); L.pk = [0, 0]; L.open = {t: 0}; L.pit = null; L.grab = null; L.fly = null; L.home = null; L.follow = null; L.mural = null; L.ping = 0; L.muralDone = false; L.gate = null; L.sea = null; L.shake = 0;
+    L.air = sh4Air(); L.pk = [0, 0]; L.open = {t: 0}; L.pit = null; L.grab = null; L.fly = null; L.home = null; L.follow = null; L.mural = null; L.ping = 0; L.muralDone = false; L.gate = null; L.sea = null; L.shake = 0;
     SH4_GATE.h = 0; SH4_GATE.y = SH4_PT; sh4ReefReset();
     L.packed = false; L.noScene = false; L.steps = {d: 6}; JELLY.grey = false; JELLY.away = false; JELLY.dim = 0;
     L.noChute = true;                                         // (under the water she can't open; she does, at the end)

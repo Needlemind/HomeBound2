@@ -705,26 +705,57 @@ end, and he swims towards her light, for a moment out of her reach. Proposed old
 RISE WITHOUT HER" (the same prophecy's shape as the landing's "YOU WILL CRAWL IN THE END").
 The Deep Run (the owner's, 2026-12-10) is to be a single, supremely fast, slip-and-slide vertical chase.
 
-**Proposed (put to the owner, 2026-12-10; not yet answered):**
-- *Breath:* level 4's helmet air, moved into the kit, each level saying where its air is: the crag tops that break
-  the surface in level 1; air trapped in vaults inside the reef, and the vents, after. The Reef makes the player
-  want breath, so the Deep Run comes as a release. Her tentacle touches his helmet glass this time before she
-  draws back. Each Reef level sets its own pace, so wading's halving doesn't make four levels a slog.
+**Decided (the owner's, 2026-12-10):**
+- *Breath:* level 4's helmet air, moved into the kit (`newAir`), each level saying where its air is: the crag tops
+  that break the surface in level 1; air trapped in vaults inside the reef, and the vents, after. The Reef makes the
+  player want breath, so the Deep Run comes as a release. Her tentacle touches his helmet glass this time (it
+  trembled short of it in the Shallows) before she draws back. Each Reef level sets its own pace, so wading's
+  halving doesn't make four levels a slog (level 1: about 0.7 of a walk).
+- *The sting:* her reflex, not a button. When a creature commits to a strike her tentacles whip out from his pack,
+  white-hot at their tips, sparks and a crackle, and meet it short of him (22px for a lancer: the lash must be
+  seen); it jolts and flees. Nothing dies; he never fights; he is never harmed (open question 11: running out of
+  air is the only way to fail). One sting asked for in each level (a creature across the only way on); every
+  other can be spared. The first sting in a level is a beat: the lash held, and he turns to look back at her.
+- *Its cost, in looks:* her greyest yet, the colour coming back from her bell down over about four seconds;
+  stings close together stack (grey for longer). No score for sparing her.
+- *Music:* no split of `game/audio.js` (it would gain nothing until another game wants the synthesiser).
+  HOMEBOUND's unused songs and their sounds deleted; the Reef's songs added in place, one per level.
+
+**Proposed (not yet put to the owner):**
 - *The chute:* never under water, anywhere in the game. Required where there is air: crag top to crag top in level
   1; inside the reef's air vaults after (a vent draining a flooded vault leaves space to glide across).
-- *The sting:* her reflex, not a button. When a creature commits to a strike her tentacles whip out from his pack,
-  teal sparks at their tips and a crackle; it jolts and flees. Nothing dies; he never fights; he is never harmed
-  (open question 11: running out of air is the only way to fail). One sting asked for in each level (a creature
-  across the only way on); every other can be spared.
-- *Its cost:* her greyest yet, the colour seeping back from her bell over about four seconds; stings close together
-  stack; where her glow is the light (levels 3 and 4) the reef dims round him for a moment, never hiding anything
-  needed. No score for sparing her.
-- *Creatures:* lancers (hang still, curl into an S, dart along their gaze), rays overhead (a shadow sweeping the
-  sand), holders (heads in coral holes, mouths working, then a strike). The big fish, strayed to the reef's edge in
-  level 1: let her lunge and Jelly stings her; hide and she grumbles past.
-- *Passwords:* SWELL, THORN, STILL (to change: stillness is no longer the skill), CORAL.
-- *Music:* split `game/audio.js` first, proved unchanged by rendering every song offline before and after; then a
-  Reef theme of its own.
+- *Where her glow is the light* (levels 3 and 4), a sting dims the reef round him for a moment, never hiding
+  anything needed.
+- *Creatures:* lancers (built, level 1: hang still, curl into an S with a rising tick, dart along their gaze), rays
+  overhead (a shadow sweeping the sand), holders (heads in coral holes, mouths working, then a strike). The big
+  fish, strayed to the reef's edge in level 1 (built): let her lunge and Jelly stings her; hide in the weed and she
+  grumbles past.
+- *Passwords:* SWELL (level 1, in), THORN, a new one for level 3 (STILL no longer fits: stillness is not the skill;
+  proposed SWIMS), CORAL.
+
+**Level 1, the crags, as built (2026-12-10; `game/reef1.js`, its look `game/reef1-art.js`).** Open for the owner.
+It opens from black, Barnes walking on off the foot of the makers' stair (as the Shallows ended), into water to his
+chest's height and more: the surface at the top of the screen, a storm sky over it. The hint: THE CRAGS REACH THE
+AIR. West to east, about a minute of walking, before the climbs:
+1. *The first crag:* a real climb, tier on tier (each rise one he can jump), to a top far above the water: his
+   first breath, and the view (a vista): "SOMETHING'S WAITING DOWN THERE." From it a glide down.
+2. *Two lancers, low,* facing the way he comes: walk into their line and one coils (an S, a rising tick, its fin
+   flaring orange) and darts. Jump as it darts and it misses; walk on and she stings it: the level's first sting,
+   held as a beat. A low crag beyond them, a breath.
+3. *The guard's crag:* sheer, too tall to climb or glide over, a tunnel through its foot just tall enough for him.
+   The guard hangs in it: no jump, no crawl gets past. The one sting asked.
+4. *A tall crag,* a breath and a glide over the big fish's water. She has strayed from the Shallows. Out in the open
+   she comes for him and Jelly stings her (she flees for good); crouched in the red weed he's hidden, and she
+   grumbles past.
+5. *The field:* a tall crag to climb and breathe; three lancers, each with its own way past: low under a shelf
+   (walk over it), high (walk under it on the bed), low in the open (bait it, jump its dart, walk past while it
+   swims back). A low crag, a breath, then the last.
+6. *The last crag:* a wall to the sky, her door in its foot in a frame of the makers' stone; she opens it. Past it
+   the reef's floor ends: he walks off into the dark, sinking, and the level fades out. THE CRAGS.
+The tide surges every five seconds (pushing him back west, about 20px standing; walking into it he still makes
+about 0.9 of his pace), then washes out a little; the weed and kelp lean east before each surge (the tell), with a
+low roar. Under the water only, and not while he walks on. 25 seconds of air a breath. No egg yet in this level.
+Open: watchers (the Reef has none yet); whether the Reef needs a surprise of its own.
 
 ### The Deep Run (Tier 2)
 - **Power:** breath (new). **Requires:** sting, breath. No chute (it's underwater).
@@ -887,6 +918,7 @@ bedded like real sea cliff (uneven layers, upright cracks, lit from the upper le
 
 | Date | Change |
 |---|---|
+| 2026-12-10 | The Reef, level 1, built: THE CRAGS (password SWELL), on the owner's yes to breath (level 4's air moved into the kit, `newAir`, its tentacle now touching his glass) and to the sting as her reflex (`game/sting.js`: she meets a strike short of him, the first sting a beat, her colour back from her bell down over four seconds, stacking; he is never harmed). New in the kit: lancers; the big fish can be stung, and fooled by weed. The tide (a surge every five seconds, the weed leaning first). The Reef's shared look (`game/reef-art.js`: the crags, its sky, its water), taken out of level 4. Music: no split; HOMEBOUND's unused songs deleted from `game/audio.js`, the crags' song added (B minor, slow, no drums, a heartbeat racing when air is low). |
 | 2026-12-10 | The Reef's four levels (the owner's): the crags (the surface in view, the tide buffeting him, her protection begins); the surface vanishing in level 2 (no new skill; the sting takes on a new depth); no surface in level 3, where Barnes learns his skill; level 4 the test and the mural. His skill is the opposite of standing still (the final level asks him to keep moving): swimming, through a tight gap or two ("keeping still" turned down). The Deep Run to be a single, very fast, vertical chase. Breath, the chute, the sting, its cost, the creatures, passwords and music proposed, awaiting answers. |
 | 2026-12-09 | Level 4 rebuilt on the owner's answers: it runs east (only level 3's shaft must match, now one drawing in the kit); it opens mid-fall in the black (the Two Towers' opening), the plunge, he lands crouched and rises. The puzzle is air you can plant: two sealed domes, one stone, the air stays when the stone comes out; the second vent too far without the first pocket. One alien door in every level (a rule now), here before the conch. No new skill (the third stays at the Reef). Spat up a blowhole on the low shore; the makers' board, one per area: he walks to it with the birds following, she lights the conch on it, the sonar pings (replaces the end screen). A stone carried into a blackout goes back where he took it. |
 | 2026-12-10 | Level 4's art pass, on the owner's notes: her mother redrawn as the big fish's mother (the same grouper, vast and pale, barnacled); the rock under the ground and the water re-made (no beds: worn lumps, the sea's colour), weed instead of grass, kelp, snow, seeps; the domes made vaults and the cracks wandering fissures, each with a breathing, leaning shaft of sun, motes and caustics; the blowhole made a real hole that matches level 3's well and breathes; *the mural* locked as the term for the makers' carving at each area's end (was "the board"), standing in an ancient ruin on the shore (the mural itself kept exactly the landing's, one drawing: the owner's correction). New file `game/shallows4-art.js`; level 3's well mouth moved into the kit. |

@@ -39,6 +39,8 @@ S.crawl={setup:'beginLevel(0); for(let i=0;i<20;i++) update(); P.x=760; P.y=340-
 S.hide={setup:'beginLevel(0); for(let i=0;i<20;i++) update(); P.x=1114; P.y=360-P.h;', frames:400, input:'down'};
 S.glide={setup:'beginLevel(0); for(let i=0;i<20;i++) update(); P.x=1588; P.y=198-P.h; P.leaveB=198;', frames:300, input:'right'};
 S.mural={setup:'beginLevel(0); for(let i=0;i<20;i++) update(); P.x=1900; P.y=300-P.h;', frames:600, input:'right', every:20};
+S.air3={setup:'beginLevel(LEVELS.findIndex(l=>l.L===SH4)); for(let t=0;t<700&&LEVEL.open;t++) update();', frames:2400, input:'random'};   // level 4's air (the kit's since the Reef): breathing, the chirp, blacking out
+S.air3b={setup:'beginLevel(LEVELS.findIndex(l=>l.L===SH4)); for(let t=0;t<700&&LEVEL.open;t++) update();', frames:2000, input:'right'};
 S.title={setup:'mode="title"; titleT=0', frames:200, input:'none'};
 S.pass={setup:'openPass(); passSlots=[1,17,8,13,4]', frames:120, input:'none'};
 S.pause={setup:'beginLevel(0); for(let i=0;i<20;i++) update(); openPause()', frames:60, input:'none'};

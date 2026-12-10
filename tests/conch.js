@@ -230,8 +230,8 @@ let r; const M = {S: 146, N: 504, P1: 930, P2: 1546}; let SH4_GRAB_BURST;
   await p.evaluate(() => { fresh(); LEVEL.follow = SH4_WATCHERS.map((W, i) => ({x: 2460 + i * 12, y: SH4_PT})); at(2500, SH4_PT); LEVEL.mural = {t: SH4_END.lit + 40}; LEVEL.packed = true; }); await shot("mural");
   await p.evaluate(() => { fresh(); LEVEL.follow = SH4_WATCHERS.map((W, i) => ({x: 2600 + i * 12, y: SH4_PT})); LEVEL.muralDone = true; LEVEL.packed = true; at(2740, SH4_PT); LEVEL.gate = {t: SH4_GATE_T.grey + 20}; SH4_GATE.h = SH4_GATE.H; SH4_GATE.y = SH4_PT - SH4_GATE.H; JELLY.grey = true; go(1); }); await shot('wall');
   await p.evaluate(() => { at(3080, SH4_REEF.bed); LEVEL.gate = {t: 999}; JELLY.grey = false; go(1); }); await shot('reef');
-  r = await p.evaluate(() => { const n = N(); return { password: LEVELS[n].password, name: LEVELS[n].name, next: LEVELS[n + 1].L === TA }; });
-  check('the level: THE CONCH, password CONCH, after the spouts', r.password === 'CONCH' && r.name === 'THE CONCH' && r.next, r);
+  r = await p.evaluate(() => { const n = N(); return { password: LEVELS[n].password, name: LEVELS[n].name, next: LEVELS[n + 1].L === R1 }; });
+  check('the level: THE CONCH, password CONCH, after the spouts; the Reef\'s first level after it', r.password === 'CONCH' && r.name === 'THE CONCH' && r.next, r);
 
   console.log(JSON.stringify(errs));
   await b.close();

@@ -14,7 +14,7 @@
 //   eggs         newEggs: Jelly's eggs, a handful in each area; picked up and kept (the engine's GAME hooks run them)
 //   the well     makersShaftImg, drawShaftRings, drawMakersWellMouth: the makers' shaft and its mouth (level 3's well;
 //                level 4 falls out of its foot, and is spat up a blowhole made the same way)
-//   the mural    MURAL_INGR, drawMuralIcon: the ingredients as the makers carved them (the landing's mural, level 4's)
+//   the mural    MURAL_INGR, drawMuralPanel, drawMuralIcon: the ingredients as the makers carved them (the landing's mural, level 4's)
 //
 // A level sets L.water (the surface) and L.bed (the sea floor) if it has water.
 
@@ -837,6 +837,19 @@ const MURAL_INGR = [
   ['#b48aff', '#f4eeff'],   // the Wreck: a pearl, violet sheen
   ['#ff8ad0', '#fff0a0'],   // the Lost City: a flower, pink
 ];
+// drawMuralPanel(M, her, col, wash): the mural itself, as at the landing, one drawing for every area's: its frame,
+// the jellyfish (her colours once she has touched it, else stone), the six round her (col(i, hi): each one's colour,
+// or 0 for the sixth), and her light washing over it (wash 0..1). Whatever surrounds it is the level's own
+const MURAL_STONE = '#6a625a', MURAL_EMPTY = '#958e84';
+function drawMuralPanel(M, her, col, wash){
+  ctx.fillStyle = '#3a3634'; ctx.fillRect(M.x - 2, M.y - 2, M.w + 4, M.h + 4);
+  ctx.fillStyle = '#4e4844'; ctx.fillRect(M.x, M.y, M.w, M.h);
+  const jc = c => her ? c : MURAL_STONE, cx = M.x + M.w / 2, cy = M.y + M.h / 2;
+  ctx.fillStyle = jc(JELLY_COL[1]); for(let dx = -5; dx <= 5; dx++){ const hh = Math.round(4 * Math.sqrt(1 - (dx / 5.5) ** 2)); ctx.fillRect(cx + dx, cy - hh, 1, hh); }
+  for(const dx of [-3, -1, 1, 3]) for(let k = 0; k < 6; k++) plot(cx + dx + Math.round(Math.sin(k + dx) * 0.6), cy + 1 + k, jc(JELLY_COL[0]));
+  [[-26, -12], [0, -16], [26, -12], [-26, 12], [0, 18], [26, 12]].forEach(([dx, dy], i) => drawMuralIcon(i, Math.round(cx + dx), Math.round(cy + dy), col(i, 0), col(i, 1)));
+  if(wash > 0){ ctx.fillStyle = `rgba(120,255,230,${(0.15 * wash * (0.7 + 0.3 * Math.sin(frame * 0.1))).toFixed(2)})`; ctx.fillRect(M.x - 6, M.y - 6, M.w + 12, M.h + 12); }
+}
 function drawMuralIcon(i, x, y, c, h){                 // i: 0 the conch .. 4 the flower, 5 cracked away (what combines them)
   const px1 = (x, y, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, 1, 1); };
   const icons = [

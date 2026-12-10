@@ -413,8 +413,8 @@ function drawBlowholeMouth(){
 
 // ── the mural, in the makers' ruin on the shore: their door-stone standing in a broken frame (an upright with her
 // bands of light, a stump, a lintel slipped down across it), worn steps and paving at its foot, a fallen block,
-// moss, thrift and sand drifted against it. The carving is cut in the door-stone, as at the landing. Lit by her
-// touch: the bands, the jellyfish, then the conch, yellow, the first colour back; the rest pale stone; the sixth gone
+// lichen, ivy and thrift. The mural itself, set in the door-stone, is the landing's exactly (the owner's): only what
+// stands round it is new. Lit by her touch: the upright's bands, then the mural as at the landing
 function drawSh4Mural(L){
   const M = SH4_MURAL, E = L.mural, t = E ? E.t : 0, y0 = SH4_PT, cx = M.x + M.w / 2, cy = M.y + M.h / 2;
   if(M.x0 - 40 > camX + VW || M.x + M.w + 30 < camX) return;
@@ -437,9 +437,6 @@ function drawSh4Mural(L){
   for(let i = 0; i < sw; i++){ const top = sy + brk(i);
     for(let y = top; y < sy + sh; y++){ const e = i === 0 ? 0.2 : i === sw - 1 ? -0.2 : y === top ? 0.22 : y === top + 1 ? 0.1 : 0;
       const v = 0.42 + e + (N4(sx + i, y, 3) - 0.5) * 0.22 - ((y - sy) / sh) * 0.1; ctx.fillStyle = shBand(GREY, v); ctx.fillRect(sx + i, y, 1, 1); } }
-  ctx.fillStyle = '#2a2630'; ctx.fillRect(M.x - 1, M.y - 1, M.w + 1, 1); ctx.fillRect(M.x - 1, M.y, 1, M.h);   // the carving's field, sunk
-  ctx.fillStyle = '#82808a'; ctx.fillRect(M.x, M.y + M.h, M.w + 1, 1); ctx.fillRect(M.x + M.w, M.y, 1, M.h);
-  stone(M.x, M.y, M.w, M.h, ['#423e46', '#4c4850', '#56525a', '#605c64'], 13);
   for(const [x0, y0c, n] of [[sx + 18, sy + 1, 14], [sx + sw - 30, sy + 8, 10], [sx + 6, sy + sh - 14, 9]]){ let x = x0;   // cracks
     for(let j = 0; j < n; j++){ ctx.fillStyle = '#1e1a22'; ctx.fillRect(x, y0c + j, 1, 1); if(hash2(x0, j) < 0.35) x += hash2(j, x0) < 0.5 ? -1 : 1; } }
   lichen(sx, sy, sw, sh, 1);
@@ -468,16 +465,10 @@ function drawSh4Mural(L){
   for(const [x, y, n] of [[M.x0 + 2, y0 - 92, 26], [M.x0 + 8, y0 - 92, 40], [sx + 3, sy + 2, 18], [sx + sw + 4, y0 - 38, 16]]) for(let j = 0; j < n; j++){   // ivy down the stones
     const xx = x + Math.round(Math.sin(j * 0.35 + x) * 1.5); ctx.fillStyle = j % 3 ? '#2e4a30' : '#4e7a3e'; ctx.fillRect(xx, y + j, 1, 1); if(j % 5 === 2){ ctx.fillStyle = '#5e8a46'; ctx.fillRect(xx + 1, y + j, 1, 1); } }
   for(let x = sx; x < sx + sw; x++) if(hash2(x, 49) < 0.2){ ctx.fillStyle = 'rgba(30,26,34,0.5)'; ctx.fillRect(x, sy + brk(x - sx) + 1, 1, 2 + Math.floor(hash2(x, 50) * 9)); }   // streaks down it
-  // the carving: the jellyfish, the six round it
-  const jc = c => her ? c : MURAL_STONE;
-  ctx.fillStyle = jc(JELLY_COL[1]); for(let dx = -5; dx <= 5; dx++){ const hh = Math.round(4 * Math.sqrt(1 - (dx / 5.5) ** 2)); ctx.fillRect(cx + dx, cy - hh, 1, hh); }
-  for(const dx of [-3, -1, 1, 3]) for(let k = 0; k < 6; k++) plot(cx + dx + Math.round(Math.sin(k + dx) * 0.6), cy + 1 + k, jc(JELLY_COL[0]));
+  // the mural itself: the landing's, exactly (the kit's panel). Her touch lights her jellyfish, then the conch,
+  // flashing, then yellow, the first colour back; the others stay stone
   const on = t >= SH4_END.lit, fl = on && t < SH4_END.lit + 28 && ((t - SH4_END.lit) >> 2) & 1;
-  [[-26, -12], [0, -16], [26, -12], [-26, 12], [0, 18], [26, 12]].forEach(([dx, dy], i) => {
-    const c = i === 0 && on && !fl ? MURAL_INGR[0] : null;
-    if(i === 5){ ctx.fillStyle = '#04070a'; ctx.fillRect(Math.round(cx + dx - 5), Math.round(cy + dy - 4), 9, 7); ctx.fillStyle = '#56504a'; ctx.fillRect(Math.round(cx + dx - 3), Math.round(cy + dy + 1), 3, 2); return; }   // cracked away
-    drawMuralIcon(i, Math.round(cx + dx), Math.round(cy + dy), c ? c[0] : MURAL_EMPTY, c ? c[1] : MURAL_EMPTY);
-    if(c) visGlow(cx + dx, cy + dy, 10, 0.25, '#ffd84a'); });
-  if(her){ ctx.fillStyle = `rgba(120,255,230,${(0.1 * hk * (0.7 + 0.3 * Math.sin(frame * 0.1))).toFixed(2)})`; ctx.fillRect(M.x - 6, M.y - 6, M.w + 12, M.h + 12);
+  drawMuralPanel(M, her, (i, hi) => i === 0 && on && !fl ? MURAL_INGR[0][hi] : i < 5 ? MURAL_STONE : 0, hk);
+  if(her){
     visGlow(M.x0 + 5, y0 - 50, 20, 0.15 * hk, JELLY_COL[1]); }
 }

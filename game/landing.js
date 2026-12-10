@@ -132,7 +132,6 @@ function drawWall(){ const W = SH1_WALL; if(W.h > 0) ctx.drawImage(SH1_WALL_IMG,
 // five natural things around a jellyfish, carved, and a sixth picture cracked away (the device that combines them). t: frames since he reached it (0: not
 // yet). She lights first; then each ingredient flashes in its own colour, in turn, and then all of them drain to
 // colourless: none has been found yet.
-const MURAL_STONE = '#6a625a', MURAL_EMPTY = '#958e84';
 function mixHex(a, b, u){
   const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
   const A = p(a), B = p(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * u).toString(16).padStart(2, '0')).join('');
@@ -144,19 +143,8 @@ function muralColour(i, t, hi){
   if(t < 170) return c;                                                       // all lit together, briefly
   return mixHex(c, MURAL_EMPTY, Math.min(1, (t - 170) / 40));                 // draining away
 }
-function drawMural(t){
-  const M = SH1_MURAL, k = Math.min(1, t / 80);
-  ctx.fillStyle = '#3a3634'; ctx.fillRect(M.x - 2, M.y - 2, M.w + 4, M.h + 4);
-  ctx.fillStyle = '#4e4844'; ctx.fillRect(M.x, M.y, M.w, M.h);
-  const her = c => t > 0 ? c : MURAL_STONE;
-  const cx = M.x + M.w / 2, cy = M.y + M.h / 2;
-  // the jellyfish at the centre
-  ctx.fillStyle = her(JELLY_COL[1]); for(let dx = -5; dx <= 5; dx++){ const hh = Math.round(4 * Math.sqrt(1 - (dx / 5.5) ** 2)); ctx.fillRect(cx + dx, cy - hh, 1, hh); }
-  for(const dx of [-3, -1, 1, 3]) for(let k2 = 0; k2 < 6; k2++) plot(cx + dx + Math.round(Math.sin(k2 + dx) * 0.6), cy + 1 + k2, her(JELLY_COL[0]));
-  // the six around her
-  const spots = [[-26, -12], [0, -16], [26, -12], [-26, 12], [0, 18], [26, 12]];
-  spots.forEach(([dx, dy], i) => drawMuralIcon(i, Math.round(cx + dx), Math.round(cy + dy), i < 5 ? muralColour(i, t, 0) : 0, i < 5 ? muralColour(i, t, 1) : 0));
-  if(k > 0){ ctx.fillStyle = `rgba(120,255,230,${(0.15 * k * (0.7 + 0.3 * Math.sin(frame * 0.1))).toFixed(2)})`; ctx.fillRect(M.x - 6, M.y - 6, M.w + 12, M.h + 12); }
+function drawMural(t){                         // (the panel: the kit's, the same in every area)
+  drawMuralPanel(SH1_MURAL, t > 0, (i, hi) => i < 5 ? muralColour(i, t, hi) : 0, Math.min(1, t / 80));
 }
 
 // ── what the level teaches, and where to head (game/guide.js shows them, the same in every level) ──

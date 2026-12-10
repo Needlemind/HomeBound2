@@ -94,9 +94,12 @@ for(const [y0, y1, l, r] of [[SH4_PT - 72, SH4_PT, 2100, 2164], [SH4_PT - 140, S
 // fast, the fade starting as he wades in (he walks on into it), the Shallows' song cut dead at the slam
 const SH4_REEF = {x: 2790, end: 3400, bed: 474, wade: 6};       // the beach's top; the level's end; the sea bed; how
                                                                // deep his feet go before it starts to fade
-const SH4_BEACH = [];                                          // [x, w, top]: stepping down, 6 at a time
-for(let x = SH4_REEF.x, top = SH4_PT + 6; top <= SH4_REEF.bed; top += 6){ const w = top <= 402 ? 12 : 16; SH4_BEACH.push([x, w, top]); x += w; }
-for(const [x, w, top] of SH4_BEACH) kitSolid(x, top, w, SH4.h - top, 'sand');
+// the makers' stair down into the sea (the owner's, 2026-12-10: steps, built, not sand): cut stone, a riser of 12 and
+// a tread of 24 (each step a drop he walks off), from the shore's edge down to the sea bed
+const SH4_STAIR = {rise: 12, tread: 24};
+const SH4_BEACH = [];                                          // [x, w, top]: the steps
+for(let x = SH4_REEF.x, top = SH4_PT + SH4_STAIR.rise; top < SH4_REEF.bed; top += SH4_STAIR.rise){ SH4_BEACH.push([x, SH4_STAIR.tread, top]); x += SH4_STAIR.tread; }
+for(const [x, w, top] of SH4_BEACH) kitSolid(x, top, w, SH4.h - top, 'stone');
 { const [x, w] = SH4_BEACH[SH4_BEACH.length - 1]; kitSolid(x + w, SH4_REEF.bed, SH4_REEF.end - x - w, SH4.h - SH4_REEF.bed, 'sand'); }
 const sh4BeachTop = x => { for(const [bx, w, top] of SH4_BEACH) if(x >= bx && x < bx + w) return top; return x < SH4_REEF.x ? SH4_PT : SH4_REEF.bed; };
 // the wall: a makers' door (level 2's, 60 high) in the foot of a stone wall, between two posts, all rising out of the
@@ -469,11 +472,10 @@ function sh4GateTent(t){                                       // her tentacle t
   return [0, 0];
 }
 // into the sea: wading in, he walks on by himself, and it fades as he goes
-const SH4_SEA = {fade: 110, over: 120};
+const SH4_SEA = {fade: 110, over: 120, ease: 70};
 function seaTick(L){
   const S = L.sea; if(!S) return;
   S.t++; if(!gameover){ for(const k in K) K[k] = false; K.ArrowRight = true; }
-  if(S.t === 1) SND.sfx('splash', 0.6, 0, 0.5);
   if(S.t >= SH4_SEA.over && !gameover){ gameover = true; win = true; overAt = frame; }
 }
 
@@ -528,7 +530,7 @@ const PLAY_SH4 = {
   },
   camY(){ const G = LEVEL.grab; return G && G.t >= SH4_GRAB.fish[0] - 20 ? P.y - VH * 0.4 : P.y - VH * 0.55; },   // (as it comes, the dark under him in view)
   camX(){ return LEVEL.pit && P.x > 1700 ? SH4_CONCH.x - VW / 2 : P.x - VW / 2 + P.w / 2; },
-  speed: () => spoutSlows([SH4_SPOUT]),
+  speed: () => spoutSlows([SH4_SPOUT]) * (LEVEL.sea ? 1 + Math.max(0, 1 - LEVEL.sea.t / SH4_SEA.ease) : 1),   // (wading halves his pace: eased into, walking on, not a stall)
   drawBackground: (cx, cy) => { drawShallowsBackground(cx, cy); drawSh4Weather(cx, cy); },
   drawWorld(){
     const L = LEVEL;
@@ -572,9 +574,10 @@ const PLAY_SH4 = {
   drawLight(cx, cy){ drawGrottoDark(LEVEL, cx, cy); },
   drawGlow(cx, cy){ drawGrottoLight(LEVEL, cx, cy); },
   drawHUD(){ const L = LEVEL; sh4Veil(L, camX, camY);
-    if(L.sea){ ctx.fillStyle = `rgba(2,8,14,${Math.min(1, L.sea.t / SH4_SEA.fade).toFixed(2)})`; ctx.fillRect(0, 0, VW, VH); }   // wading in: the area ends
     if(L.air && !L.open && !L.pit && !L.grab && !L.fly && !L.home && !L.follow && !L.mural) drawAirHUD(L); },
-  drawOverlay(){ const L = LEVEL; if(!(L.ping > 0)) return;     // the sonar's ping, rippling out from him (as at the landing)
+  drawOverlay(){ const L = LEVEL;
+    if(L.sea){ ctx.fillStyle = `rgba(2,8,14,${Math.min(1, L.sea.t / SH4_SEA.fade).toFixed(2)})`; ctx.fillRect(0, 0, VW, VH); }   // wading in: the area ends (here, not drawHUD: that stops at gameover, and the black sprang back)
+    if(!(L.ping > 0)) return;                                    // the sonar's ping, rippling out from him (as at the landing)
     const sx = P.x + 5 - camX, sy = P.y + 8 - camY;
     for(const off of [0, 25, 50]){ const r = (L.ping - off) * 2.2; if(r <= 0 || r > 260) continue;
       ctx.strokeStyle = `rgba(120,255,200,${Math.max(0, 1 - r / 260).toFixed(2)})`; ctx.lineWidth = 1;

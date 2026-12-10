@@ -216,14 +216,16 @@ let r; const M = {S: 146, N: 504, P1: 930, P2: 1546}; let SH4_GRAB_BURST;
     const watch = LEVEL.follow.every(b => b.face === (P.x + P.w / 2 > b.x));
     let colourAt = -1; for (let k = 0; k < 200 && colourAt < 0; k++) { go(1, ['ArrowRight']); if (!JELLY.grey) colourAt = Math.round(P.x - SH4_GATE.x - SH4_GATE.w); }
     for (let k = 0; k < 900 && !LEVEL.sea; k++) go(1, ['ArrowRight']); const m1 = sh4Mood(camX);
-    const sea = !!LEVEL.sea, under = P.y + P.h > SH4_W && P.y < SH4_W; for (let k = 0; k < 200 && !gameover; k++) go(1);
-    return { H: SH4_GATE.H, colour: SH4_GATE_T.colour, m0: +m0.toFixed(2), m1: +m1.toFixed(2), birdsPast, gate, held, looked, reached, grey, up, frozen, greyFree, minX, wallR: SH4_GATE.x + SH4_GATE.w, stillGrey, perched, watch, colourAt, sea, under, win, over: gameover }; });
+    const vx0 = Math.abs(P.vx), sea = !!LEVEL.sea, under = P.y + P.h > SH4_W && P.y < SH4_W; go(2); const pace = Math.abs(P.vx) / vx0;
+    for (let k = 0; k < 200 && !gameover; k++) go(1);
+    for (let k = 0; k < 60; k++) { go(1); frame++; } draw(); const D = ctx.getImageData(0, 0, ctx.canvas.width, ctx.canvas.height).data; let lum = 0; for (let i = 0; i < D.length; i += 4) lum += D[i] + D[i + 1] + D[i + 2]; lum = Math.round(lum / (D.length / 4) / 3);
+    return { H: SH4_GATE.H, colour: SH4_GATE_T.colour, m0: +m0.toFixed(2), m1: +m1.toFixed(2), birdsPast, gate, held, looked, reached, grey, up, frozen, greyFree, minX, wallR: SH4_GATE.x + SH4_GATE.w, stillGrey, perched, watch, colourAt, sea, under, pace: +pace.toFixed(2), lum, win, over: gameover }; });
   check('the way on: past the mural the birds stop at the edge of their shore; once he is past it a wall rises behind him (held: he turns to look)',
     r.birdsPast === 0 && r.gate && r.held && r.looked && r.up === r.H && r.frozen, r);
   check('Jelly reaches back to the wall, strains, drains grey and gives up; she stays grey; he can\'t get back past it; the birds go up on it and watch him',
     r.reached && r.grey > 40 && r.greyFree && r.minX >= r.wallR && r.minX < r.wallR + 2 && r.stillGrey && r.perched && r.watch, r);
-  check('her colour returns as he walks on, the sky clouding over the reef; down the beach, and as he wades into the sea it fades and the area ends',
-    r.colourAt >= r.colour && r.colourAt < r.colour + 4 && r.m0 < 0.3 && r.m1 > 0.9 && r.sea && r.under && r.win && r.over, r);
+  check('her colour returns as he walks on, the sky clouding over the reef; down the makers\' stair, and as he wades into the sea (walking on, no stall) it fades to black, staying black under the end card',
+    r.colourAt >= r.colour && r.colourAt < r.colour + 4 && r.m0 < 0.3 && r.m1 > 0.9 && r.sea && r.under && r.pace > 0.9 && r.lum < 20 && r.win && r.over, r);
   await p.evaluate(() => { fresh(); LEVEL.follow = SH4_WATCHERS.map((W, i) => ({x: 2460 + i * 12, y: SH4_PT})); at(2500, SH4_PT); LEVEL.mural = {t: SH4_END.lit + 40}; LEVEL.packed = true; }); await shot("mural");
   await p.evaluate(() => { fresh(); LEVEL.follow = SH4_WATCHERS.map((W, i) => ({x: 2600 + i * 12, y: SH4_PT})); LEVEL.muralDone = true; LEVEL.packed = true; at(2740, SH4_PT); LEVEL.gate = {t: SH4_GATE_T.grey + 20}; SH4_GATE.h = SH4_GATE.H; SH4_GATE.y = SH4_PT - SH4_GATE.H; JELLY.grey = true; go(1); }); await shot('wall');
   await p.evaluate(() => { at(3080, SH4_REEF.bed); LEVEL.gate = {t: 999}; JELLY.grey = false; go(1); }); await shot('reef');

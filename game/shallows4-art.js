@@ -53,6 +53,25 @@ SH4.art = {mass: true, dress(T, N, O){
   // 1b the beach under the sea (past the mural): the sand goes the sea's colour, darker deeper
   for(let y = W; y < TH; y++) for(let x = SH4_REEF.x; x < TW; x++){ if(!has(x, y) || !isSand(x, y)) continue;
     const deep = (y - W) / 110; mix(x, y, [30, 70, 90], Math.min(0.75, 0.35 + deep * 0.5)); if(deep > 0.4) mul(x, y, Math.max(0.5, 1.2 - deep)); }
+  { const S0 = SH4_BEACH[0], SL = SH4_BEACH[SH4_BEACH.length - 1];   // the engine's grass off the stair (it is built, kept)
+    for(let y = SH4_PT - 8; y < TH; y++) for(let x = S0[0]; x < SL[0] + SL[1]; x++){ const i = y * TW + x; if((d[i] >>> 24) && !solidAt(x, y) && isGrass(i)) d[i] = 0; } }
+  // 1c the makers' stair: courses of cut stone (a course to each riser, blocks two treads long, the joints staggered),
+  // every tread's front edge lit and worn, the riser under it in shadow; under the sea the stone takes its colour,
+  // darker deeper, weed and coralline creeping over the lower steps
+  { const S0 = SH4_BEACH[0], SL = SH4_BEACH[SH4_BEACH.length - 1], x1 = SL[0] + SL[1], R = SH4_STAIR.rise, TR = SH4_STAIR.tread;
+    const STONE = ['#2e2a28', '#3a3634', '#4e4844', '#625a54', '#787068', '#8e857a', '#a49a8c'];
+    for(let x = S0[0]; x < x1; x++) for(let y = SH4_PT; y < TH; y++){ if(!has(x, y) || !solidAt(x, y)) continue;
+      const cy = Math.floor((y - SH4_PT) / R), ry = (y - SH4_PT) % R, bx = (x - S0[0] + (cy & 1) * TR) % (TR * 2);
+      const top = open(x, y - 1), front = open(x + 1, y) || open(x + 1, y - 1), under = ry === R - 1, joint = bx === 0;
+      let t = 0.5 + (h(x >> 1, y >> 1) - 0.5) * 0.12 + (N(x * 0.08, y * 0.08) - 0.5) * 0.18 + (h(Math.floor((x - S0[0] + (cy & 1) * TR) / (TR * 2)), cy) - 0.5) * 0.14;
+      if(top) t += 0.32; else if(ry === 0 && !joint) t += 0.1;            // the tread lit; each course's top catches a little
+      if(under || joint) t -= 0.3;                                         // the joints
+      if(front && !top) t += 0.12;                                          // the step's nose, worn
+      if(top && h(x, 777) < 0.07) t -= 0.25;                              // chips out of the edge
+      let c = hex(shBand(STONE, t)); T.set(x, y, c);
+      const deepIn = (y - (sh4BeachTop(x))) / 60; if(deepIn > 0) mul(x, y, Math.max(0.35, 1 - deepIn * 0.5));   // the mass of it, dark within
+      if(y >= W){ const dp = (y - W) / 110; mix(x, y, [30, 70, 90], Math.min(0.75, 0.38 + dp * 0.5)); if(dp > 0.4) mul(x, y, Math.max(0.5, 1.2 - dp)); }
+      if(top && y > W + 4 && h(x, 778) < 0.3) T.set(x, y - 1, h(x, 779) < 0.5 ? '#3c6a4a' : '#8a4a5a'); } }   // weed and coralline on the drowned treads
   // 2 the vaults over the water: wet and dark, a black band of the splash just above the waterline, mussels and
   // barnacles at it, a glisten here and there; the sealed ones smoother, never weathered by air
   for(const dm of SH4_DOMES) for(let x = dm.x0 - 14; x < dm.x1 + 14; x++) for(let y = SH4_DT - 8; y < W + 3; y++){
@@ -316,28 +335,29 @@ function drawSh4Inside(t){
 // angry, dark fish in its water; the wall that rises behind him
 // how clouded, by where the view is: 0 over the mural's shore, 1 over the reef
 const sh4Mood = cx => Math.max(0, Math.min(1, (cx + VW / 2 - 2520) / 180));
+const sh4Storm = cx => Math.max(0, Math.min(1, (cx + VW / 2 - 2760) / 220));   // and darker still out over the reef: ominous at the end
 let SH4_BANKS = null;
 function sh4Banks(){                                          // heavy cloud banks, grey, painted once (soft, no outline)
   if(SH4_BANKS) return SH4_BANKS;
   const NZ = noise2(77, 64);
-  return SH4_BANKS = [0, 1, 2].map(k => { const W = 280, H = 64, T = new Pix(W, H);
+  return SH4_BANKS = [0, 1, 2, 3].map(k => { const W = 360, H = 84, T = new Pix(W, H);   // (the owner's: more ominous) heavy, dark-bellied, a thin lit rim
     for(let y = 0; y < H; y++) for(let x = 0; x < W; x++){
-      const env = Math.sin(Math.PI * x / (W - 1)) ** 0.6;                                       // thinning to nothing at either end
-      const top = H * 0.5 - env * (18 + NZ(x * 0.04, k * 7) * 12 + Math.sin(x * 0.09 + k) * 4);   // billowing on top
-      const bot = H * 0.5 + env * (8 + NZ(x * 0.06 + 40, k * 5) * 10);                          // ragged underneath
+      const env = Math.sin(Math.PI * x / (W - 1)) ** 0.5;                                       // thinning to nothing at either end
+      const top = H * 0.45 - env * (22 + NZ(x * 0.035, k * 7) * 16 + Math.sin(x * 0.07 + k) * 5);   // billowing on top
+      const bot = H * 0.45 + env * (12 + NZ(x * 0.05 + 40, k * 5) * 16 + (NZ(x * 0.11, k * 3 + 1) - 0.5) * 8);   // ragged underneath, sagging
       if(y < top || y > bot) continue;
-      const t = 0.9 - (y - top) / (bot - top + 1) * 0.7 + NZ(x * 0.08, y * 0.1 + k) * 0.15;
-      T.set(x, y, shBand(['#3e4652', '#525c68', '#68727c', '#7e8890', '#949ca2'], t)); }
+      const u = (y - top) / (bot - top + 1), t = (u < 0.06 ? 0.85 : 0.55 - u * 0.55) + NZ(x * 0.08, y * 0.1 + k) * 0.18;
+      T.set(x, y, shBand(['#14181f', '#1e232b', '#2a3038', '#384048', '#4a525a', '#646c72'], t)); }
     return T.done(); });
 }
 function drawSh4Weather(cx, cy){
   const m = sh4Mood(cx); if(m <= 0) return;
-  const sy = -Math.round(cy * 0.3), hz = SH_HZ + sy;
-  const gr = ctx.createLinearGradient(0, 0, 0, hz); gr.addColorStop(0, `rgba(70,80,94,${(0.75 * m).toFixed(3)})`); gr.addColorStop(1, `rgba(120,130,140,${(0.55 * m).toFixed(3)})`);
+  const st = sh4Storm(cx), sy = -Math.round(cy * 0.3), hz = SH_HZ + sy;
+  const gr = ctx.createLinearGradient(0, 0, 0, hz); gr.addColorStop(0, `rgba(${Math.round(64 - 30 * st)},${Math.round(72 - 32 * st)},${Math.round(86 - 34 * st)},${(0.8 * m + 0.15 * st).toFixed(3)})`); gr.addColorStop(1, `rgba(${Math.round(112 - 30 * st)},${Math.round(120 - 30 * st)},${Math.round(130 - 28 * st)},${(0.58 * m + 0.1 * st).toFixed(3)})`);
   ctx.fillStyle = gr; ctx.fillRect(0, 0, VW, hz);              // the blue gone grey, the sun behind it
   { const sx = Math.round(234 - cx * 0.01) + 11, sy0 = Math.round(18 + sy * 0.2) + 11, sg = ctx.createRadialGradient(sx, sy0, 0, sx, sy0, 26);   // the sun veiled
     sg.addColorStop(0, `rgba(150,158,166,${(0.85 * m).toFixed(3)})`); sg.addColorStop(1, 'rgba(150,158,166,0)'); ctx.fillStyle = sg; ctx.fillRect(sx - 26, sy0 - 26, 52, 52); }
-  ctx.fillStyle = `rgba(40,52,64,${(0.4 * m).toFixed(3)})`; ctx.fillRect(0, hz, VW, VH - hz);   // the sea dull under it
+  ctx.fillStyle = `rgba(30,40,52,${(0.4 * m + 0.2 * st).toFixed(3)})`; ctx.fillRect(0, hz, VW, VH - hz);   // the sea dull under it, leaden at the last
   ctx.save(); ctx.beginPath(); ctx.rect(0, 0, VW, hz + 1); ctx.clip();                 // the reef, far out, rising off the horizon:
   ctx.globalAlpha = 0.8 * Math.min(1, m * 1.5); ctx.filter = 'brightness(0.62) saturate(0.45)';   // small, hazed, dark against the grey
   for(const [x, w, h, seed] of [[3000, 120, 50, 51], [3110, 90, 40, 53], [3240, 150, 60, 57], [3420, 110, 46, 59]]){
@@ -346,8 +366,9 @@ function drawSh4Weather(cx, cy){
     ctx.drawImage(sh4CragImg(seed, w, h), sx, Math.round(hz + 1 - dh * Math.min(1, m * 1.3)), dw, dh); }
   ctx.restore();
   ctx.save(); ctx.globalAlpha = m;
-  sh4Banks().forEach((cv, k) => { const span = VW + cv.width, x = ((k * 170 - cx * (0.04 + k * 0.02) + frame * 0.02 * (k + 1)) % span + span) % span - cv.width;
-    ctx.drawImage(cv, Math.round(x), Math.round(4 + k * 14 + sy * 0.4)); });
+  sh4Banks().forEach((cv, k) => { const span = VW + cv.width, x = ((k * 150 - cx * (0.04 + k * 0.02) + frame * 0.02 * (k + 1)) % span + span) % span - cv.width;
+    ctx.globalAlpha = m * (k < 2 ? 1 : 0.6 + 0.4 * st);                    // the last two thicken in over the reef
+    ctx.drawImage(cv, Math.round(x), Math.round(-14 + k * 16 + sy * 0.4)); });
   ctx.restore();
 }
 // the reef: crags of coral rock rising off the sea bed, lumpy and pitted, bristling with short thick staghorn spikes,
@@ -365,9 +386,9 @@ function sh4CragImg(seed, W, H){
   const grow = (x, y, a, len, th, n) => { const x2 = x + Math.cos(a) * len, y2 = y + Math.sin(a) * len; segs.push([x, y, x2, y2, th, Math.max(0.5, th * 0.6)]);
     if(n > 0){ const k = 1 + (R() < 0.6 ? 1 : 0); for(let j = 0; j < k; j++) grow(x2, y2, a + (j ? 1 : -1) * (0.35 + R() * 0.5), len * (0.55 + R() * 0.25), th * 0.62, n - 1); }
     else tips.push([x2, y2, a]); };
-  const n = Math.round(W / 4);
-  for(let i = 0; i < n; i++){ const x = 3 + R() * (W - 6), y = body(x) + 2, out = (x / W - 0.5) * 1.3;   // spikes off the top, leaning out at its shoulders
-    grow(x, y, -Math.PI / 2 + out + (R() - 0.5) * 0.7, 6 + R() * H * 0.22, 1.4 + R() * 1.6, R() < 0.7 ? 2 : 1); }
+  const n = Math.max(3, Math.round(W / 6));                    // (the owner's: angry, not dense) fewer spikes, each one sharp
+  for(let i = 0; i < n; i++){ const x = W * 0.15 + R() * W * 0.7, y = body(x) + 2, out = (x / W - 0.5) * 1.1;   // (kept off the edges: a spike leaning out was cut off by them)   // spikes off the top, leaning out at its shoulders
+    grow(x, y, -Math.PI / 2 + out + (R() - 0.5) * 0.7, 8 + R() * H * 0.24, 1.8 + R() * 1.5, R() < 0.55 ? 2 : 1); }
   for(const [x1, y1, x2, y2, t1, t2] of segs){ const L = Math.hypot(x2 - x1, y2 - y1) || 1, nx = -(y2 - y1) / L, ny = (x2 - x1) / L;
     for(let s = 0; s <= L; s += 0.5){ const u = s / L, x = x1 + (x2 - x1) * u, y = y1 + (y2 - y1) * u, r = t1 + (t2 - t1) * u, c = Math.ceil(r);
       for(let dy = -c; dy <= c; dy++) for(let dx = -c; dx <= c; dx++){ if(dx * dx + dy * dy > r * r + 0.3) continue;
@@ -384,9 +405,8 @@ function sh4CragImg(seed, W, H){
   return SH4_CORALS[key] = T.done();
 }
 // [x (its middle), width, how far its spikes rise above the water (negative: wholly under), seed, in front]
-const SH4_REEF_CORAL = [[2994, 44, 6, 3, 0], [3046, 70, 44, 11, 0], [3100, 56, 4, 5, 0], [3150, 96, 72, 17, 0], [3214, 70, 14, 23, 0],
-  [3268, 110, 88, 29, 0], [3330, 64, 18, 31, 0], [3380, 80, 40, 37, 0],
-  [3020, 34, -30, 7, 1], [3124, 44, -26, 13, 1], [3240, 40, -34, 19, 1], [3352, 48, -24, 43, 1]];
+const SH4_REEF_CORAL = [[3030, 40, 8, 3, 0], [3100, 50, 20, 5, 0], [3170, 84, 64, 17, 0], [3270, 100, 86, 29, 0], [3372, 64, 30, 37, 0],   // (open water between them)
+  [3070, 34, -30, 7, 1], [3220, 40, -30, 19, 1], [3340, 44, -26, 43, 1]];
 function drawSh4Reef(front){
   for(const [x, w, rise, seed, f] of SH4_REEF_CORAL){ if(!!f !== front) continue;
     const foot = sh4BeachTop(x) + 4, H = Math.max(16, foot - (SH4_W - rise)), sx = Math.round(x - w / 2);

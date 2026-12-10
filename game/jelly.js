@@ -4,7 +4,7 @@
 // backpack (his sprites, dressed), and her tentacle reaching out (used for doors). Her colour will carry her health; for now she is
 // at full colour.
 
-const JELLY = { health: 1, grey: false };            // health: 1 = full colour; falls as the story goes on (not yet used)
+const JELLY = { health: 1, grey: false, dim: 0 };   // dim: 0..1, her light going out (not grey: still her colours, darker)            // health: 1 = full colour; falls as the story goes on (not yet used)
 // grey: true for the frames she flickers (her sickness showing: drained to grey, then back), set by a level
 
 // her colours: bright edge, body, deep
@@ -63,6 +63,11 @@ const JELLY_GREY = ['#c4c8cc', '#868c92', '#4a5056'];
 const HERO_JELLY_GREY = (() => { const keep = {...HERO_PAL};
   Object.assign(HERO_PAL, {h: JELLY_GREY[0], j: JELLY_GREY[1], J: JELLY_GREY[2], t: '#62686e', g: '#dcdee0', G: '#a4a8ac'});
   const out = JELLY_PACK.map(buildHeroSprites); Object.assign(HERO_PAL, keep); return out; })();
+// and dimmed, her light going out (JELLY.dim; level 4, before the slam): her own teal, darker, in two steps
+const JELLY_DIM = [{h: '#5ab8a8', j: '#2a8a7c', J: '#145a54', t: '#1c7a6c', g: '#7ab8b0', G: '#4a9a8c'},
+                   {h: '#2a5a54', j: '#1a4a44', J: '#0e302c', t: '#123e38', g: '#3a6460', G: '#24504a'}];
+const HERO_JELLY_DIM = JELLY_DIM.map(pal => { const keep = {...HERO_PAL}; Object.assign(HERO_PAL, pal);
+  const out = JELLY_PACK.map(buildHeroSprites); Object.assign(HERO_PAL, keep); return out; });
 // and bright, for the shiver she gives when something goes into his pack (JELLY.thrill: frames left, set by whatever
 // went in: an egg, game/kit.js; the conch, level 4). It fades back here, and only here, every frame in any level
 function jellyTick(){ if(JELLY.thrill > 0) JELLY.thrill--; }
@@ -74,7 +79,8 @@ GAME.heroSprites = () => {
   if(P.chute || P.fold > 0 || JELLY.away) return HERO;
   const th = JELLY.thrill || 0;
   if(th > 0) return (th > 16 || (th >> 2) & 1 ? HERO_JELLY_BRIGHT : HERO_JELLY)[(th >> 1) & 1];   // a quick shiver (her two beats, fast), bright, then fading back
-  return (JELLY.grey ? HERO_JELLY_GREY : HERO_JELLY)[(frame >> 4) & 1];
+  const dim = JELLY.dim || 0;
+  return (JELLY.grey ? HERO_JELLY_GREY : dim > 0.75 ? HERO_JELLY_DIM[1] : dim > 0.3 ? HERO_JELLY_DIM[0] : HERO_JELLY)[(frame >> 4) & 1];
 };
 
 // ── Her tentacle reaching from his back to a point (0 ≤ t ≤ 1: how far it has reached; arc: how high it
@@ -96,7 +102,7 @@ const CHUTE = defineAbility({
   id: 'chute',
   fields: {chute: false, chuteT: 0, fold: 0, foldX: 0, foldY: 0, leaveB: 0},
   has: () => !LEVEL.noChute && !P.carry,   // (carrying a stone, she can't hold him too: kit.js)
-  reset(){ P.chute = false; P.chuteT = 0; P.fold = 0; P.leaveB = P.y + P.h; },
+  reset(){ P.chute = false; P.chuteT = 0; P.fold = 0; P.leaveB = P.y + P.h; JELLY.dim = 0; },
   walk: spd => P.chute ? spd * CHUTE_DRIFT : spd,
   onEnterWater(){ if(P.chute){ P.chute = false; P.fold = 12; P.foldX = P.x; P.foldY = P.y; } },
   onInput(down){

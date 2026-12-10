@@ -132,16 +132,21 @@ let r; const M = {S: 146, N: 504, P1: 930, P2: 1546}; let SH4_GRAB_BURST;
   // HE TAKES IT: he holds it up; quiet; the rumble, the big fish bolting beneath, the rock cracking and shaking; then she
   // bursts up through it round him (shockingly, after), and swallows him; the dark; up the blowhole
   r = await p.evaluate(() => { walkTo(SH4_CONCH.x - 14); face(1); down(); const grab = !!LEVEL.grab;
-    let before = 0, look = 0, turns = new Set(), gone = true, shook = 0, upAt = -1, hid = 0; const tr = ctx.translate.bind(ctx); ctx.translate = (x, y) => { if (x || y) shook++; return tr(x, y); };
+    let greyed = 0, dimEarly = 0, darkBefore = 0, before = 0, look = 0, turns = new Set(), gone = true, shook = 0, upAt = -1, hid = 0; const tr = ctx.translate.bind(ctx); ctx.translate = (x, y) => { if (x || y) shook++; return tr(x, y); };
     for (let t = 0; t < 600 && LEVEL.grab; t++) { const g = LEVEL.grab.t; go(1);
       if (LEVEL.grab && LEVEL.grab.t < SH4_GRAB.burst && LEVEL.pit.mY < SH4.h) before++;
       if (LEVEL.grab) { const F = sh4FishAt(LEVEL.grab.t); if (F && F.look) { look++; turns.add(F.right); } if (LEVEL.grab.t > SH4_GRAB.fish[3] && LEVEL.grab.t < SH4_GRAB.burst && F && F.x > camX - 60) gone = false; }
       if (LEVEL.grab && LEVEL.grab.t >= SH4_GRAB.burst && LEVEL.grab.t < SH4_GRAB.shut) { levelPlay().preDraw(); }
       if (upAt < 0 && LEVEL.grab && LEVEL.pit.mY < P.y) upAt = LEVEL.grab.t;
-      if (levelPlay().hidePlayer()) hid++; }
-    ctx.translate = tr;
-    return { grab, before, look, turns: turns.size, gone, beat: SH4_GRAB.burst - SH4_GRAB.fish[3], shook, upAt, hid, fly: !!LEVEL.fly, x: Math.round(P.x), vy: P.vy }; });
-  check('he takes the conch (Down); the big fish darts in under him, stops and looks round in a panic (turning), and zooms away; a beat of nothing; then she slams up through the rock round him at once (the screen shakes), swallows him (the dark, her glow), and spits him up the blowhole on the shore',
+      if (levelPlay().hidePlayer()) hid++;
+      if (LEVEL.grab) { const g2 = LEVEL.grab.t; if (JELLY.grey) greyed++;
+        if (g2 <= SH4_GRAB.fish[3] + 20 && JELLY.dim > 0) dimEarly++;                     // lit while the big fish panics and goes
+        if (g2 >= SH4_GRAB.fade[1] && g2 < SH4_GRAB.burst && JELLY.dim === 1 && GAME.heroSprites() === HERO_JELLY_DIM[1][(frame >> 4) & 1]) darkBefore++; } }
+    ctx.translate = tr; const back = JELLY.dim === 0;
+    return { greyed, dimEarly, darkBefore, back, grab, before, look, turns: turns.size, gone, beat: SH4_GRAB.burst - SH4_GRAB.fish[3], shook, upAt, hid, fly: !!LEVEL.fly, x: Math.round(P.x), vy: P.vy }; });
+  check('her light: on while the big fish panics and goes; then, moments before the slam, it fades out (her own teal, darker: never grey) and the place sinks into black; back as he is spat out',
+    r.greyed === 0 && r.dimEarly === 0 && r.darkBefore >= 8 && r.back, r);
+  check('he takes the conch (Down); the big fish darts in under him, stops and looks round in a panic (turning), and zooms away; a beat of nothing; her light fades; then she slams up through the rock round him at once (the screen shakes), swallows him (the dark, her glow), and spits him up the blowhole on the shore',
     r.grab && r.before === 0 && r.look > 50 && r.turns === 2 && r.gone && r.beat >= 60 && r.shook > 8 && r.upAt > SH4_GRAB_BURST && r.upAt < SH4_GRAB_BURST + 12 && r.hid > 100 && r.fly && r.x > 2232 && r.x < 2256 && r.vy < -10, r);
   await p.evaluate(() => { fresh(); LEVEL.pit = {t: SH4_PIT.rel, mY: SH4.h + 60}; at(1838, SH4_TONGUE.y); LEVEL.grab = {t: 120}; }); await shot('panic', false);
   await p.evaluate(() => { go(14); }); await shot('burst', false);

@@ -276,7 +276,11 @@ const SH4_PIT = {see: 14, rel: 72, nudge: 900};
 // the take (the owner's): he lifts it and holds it; quiet. The big fish darts in under him and stops, looking round in
 // a panic, turning and turning; then zooms away. A beat: nothing (the player: "huh?"). Then she slams up through
 // the rock he stands on, the jaws round him, and shuts
-const SH4_GRAB = {lift: 22, fish: [64, 82, 146, 162], burst: 232, shut: 246, dark: 252, spit: 408};
+const SH4_GRAB = {lift: 22, fish: [64, 82, 146, 162], fade: [194, 222], burst: 232, shut: 246, dark: 252, spit: 408};
+// (fade, the owner's: after the big fish has gone and the player has had a moment to wonder, Jelly's light fades out,
+// not grey, only her light: she knows; a breath of black; then the slam)
+function sh4HerLight(L){ const G = L.grab; if(!G) return 1; const [a, b] = SH4_GRAB.fade;
+  return G.t < a ? 1 : G.t >= b ? 0 : 1 - ease((G.t - a) / (b - a)); }
 const SH4_FISH_TURNS = [94, 106, 114, 121, 127, 132, 137, 141];   // her looking round, quicker and quicker
 function sh4FishAt(t){                                         // the big fish under him: {x (her middle), y, right (facing), pose}
   const [a, b, c, d] = SH4_GRAB.fish, x0 = SH4_CONCH.x + 4, y = SH4_F + 50;
@@ -304,11 +308,13 @@ function grabTick(L){
   const G = L.grab; if(!G) return;
   const t = ++G.t, Q = L.pit;
   P.vx = 0;
+  JELLY.dim = t < SH4_GRAB.spit - 1 ? 1 - sh4HerLight(L) : 0;   // her light going, before the slam (back as he's spat out)
   if(t < SH4_GRAB.lift) return;
   const [fa, fb, fc] = SH4_GRAB.fish;
   if(t === fa) SND.sfx('splash', 1.5, 0.5, 0.55);                // she darts in
   if(t === fb) SND.sfx('drop', 1.6, 0, 0.35);
   if(SH4_FISH_TURNS.includes(t)) SND.sfx('glint', 1.8 + Math.random() * 0.3, 0, 0.18);   // little panicked turns
+  if(t === SH4_GRAB.fade[0]) SND.sfx('hum', 0.3, 0, 0.35, 0.6);   // her light going: a low note sinking away
   if(t === fc){ SND.sfx('splash', 1.8, -0.5, 0.6); for(let k = 0; k < 10; k++) burst(SH4_CONCH.x + 4, SH4_F + 70, '#c8f4ff', 1); }   // and gone
   if(t === SH4_GRAB.burst){ SND.sfx('land', 0.4, 0, 1); SND.sfx('splash', 0.5, 0, 1); SND.sfx('grind', 0.3, 0, 0.9);
     Q.mY = SH4_TONGUE.y + 34;                                  // up through the rock: it shatters
@@ -401,7 +407,7 @@ const PLAY_SH4 = {
   start(L){
     carryReset(SH4_CARRY); sh4Stone().from = null; alienDoorReset(SH4_DOOR);
     L.air = newAir(); L.pk = [0, 0]; L.open = {t: 0}; L.pit = null; L.grab = null; L.fly = null; L.home = null; L.follow = null; L.mural = null; L.ping = 0;
-    L.packed = false; L.noScene = false; L.steps = {d: 6}; JELLY.grey = false; JELLY.away = false;
+    L.packed = false; L.noScene = false; L.steps = {d: 6}; JELLY.grey = false; JELLY.away = false; JELLY.dim = 0;
     L.noChute = true;                                         // (under the water she can't open; she does, at the end)
     SH4_WATCHERS.forEach(W => { W.gone = false; W.react = null; });
     SND.wellMood(true); SND.conchAir(1, false); sh4LifeReset();

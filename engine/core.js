@@ -91,7 +91,7 @@ const HERO = buildHeroSprites();
 // LEVELS: the game's levels in order, each {L (the level data), name, num, hint, password, song, bridge, vistas,
 //   build() (paints bg and terrain the first time it's played), …anything else the game wants}.
 // GAME: game-wide hooks and settings (id, titleSong, opening, newRun, onReset, goal, drawPickups, drawHUD,
-//   drawBanners, guide, drawEnd, drawTitle, menuBackdrop, password, morePasswords, plannedLevels).
+//   drawBanners, guide, drawEnd, drawTitle, menuBackdrop, password, morePasswords, plannedLevels, testPlay).
 // MODES: full-screen modes other than play, title, password and level select (the intro, the bridges):
 //   MODES[name]={update, draw, key(e), tap(e), rain()}.
 const LEVELS=[], GAME={}, MODES={};
@@ -135,7 +135,7 @@ function reset(){
 function beginLevel(n){ for(const k in K) K[k]=false;   // nothing held over from the last level (a scripted walk, a lost lift)
   saveBest(n); paused=false; if(GAME.onBeginLevel) GAME.onBeginLevel(n); SND.setSong(LEVELS[n].song||'city'); loadLevel(n); vistaReset(); scoreAtStart=score; reset(); mode='play'; showToast(CUR.hint,240); }
 function startAt(n){ if(GAME.newRun) GAME.newRun(n); score=0; saveBest(n); if(n===0&&GAME.opening){ GAME.opening(); return; } beginLevel(n); }   // a new game can open with a scene
-function startGame(){ if(bestLevel()>0) openSelect(); else startAt(0); }
+function startGame(){ testRun=false; if(bestLevel()>0) openSelect(); else startAt(0); }
 // end screen: continue to the next level (through its bridge scene, if it has one), or back to the title after the last one
 function advance(){
   if(lv<LEVELS.length-1){ saveBest(lv+1); const br=LEVELS[lv].bridge; if(br) startBridge(br,lv+1); else beginLevel(lv+1); }

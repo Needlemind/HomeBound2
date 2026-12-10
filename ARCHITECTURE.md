@@ -48,7 +48,7 @@ engine's view, written before the design was settled.
 | `hero.js` | The spaceman's sprite sheet (26×31 frames) and animation; constants `HW HH BODY_X BODY_Y SOLE` |
 | `core.js` | Screen and pixel font, `plot`/`line`, the state (`P`, `frame`, `camX`…), `LEVELS`/`GAME`/`MODES` (what the game fills in), `loadLevel`, `reset`, `beginLevel`, `startAt`, `advance`, toasts, particles, rain, **`update()` and `draw()`**, the main loop |
 | `abilities.js` | The ability plug-in system: `defineAbility()`, and the list of hooks an ability can have |
-| `save.js` | `SAVE` (localStorage under the game's id), the furthest level reached, and `PROGRESS`: powers held and per-area state |
+| `save.js` | `SAVE` (localStorage under the game's id), the furthest level reached (not raised during test play: `testRun`), and `PROGRESS`: powers held and per-area state |
 | `player.js` | Collisions (`step`), walking, jumping, falling, wading and surface swimming (`movePlayer`), `drawPlayer` |
 | `input.js` | Keys (`K`) and the touch pads. `lockPage` makes the page a game on phones whatever the game's own page says: no selecting or highlighting, no long-press menu, no pinch or double-tap zoom (viewport, styles, and iOS's gesture events). Keys are let go on blur, when no finger is left on the screen (a lost lift), and when a level begins (`beginLevel`, core.js), so nothing is carried over |
 | `water.js` | Drawing a level's water: the dark below the surface, the surface line (only in `LEVEL.surfX`'s spans if set: a cave's open water), reflections, bubbles. A level's `waterLook.back` and `waterLook.front` (if set) paint its own depths behind everything and the light over it |
@@ -110,7 +110,7 @@ Other behaviour hooks: **`start(L)`** (make the level's state when it begins or 
 (a key pressed in play), **`restart()`** (Restart Level from the pause menu; return true if it went
 somewhere special, like a checkpoint), **`final`** (true for the game's last scene: no replaying it).
 
-Game hooks on `GAME`: `id` (the save prefix), `titleSong`, `plannedLevels`, `opening()` (a scene before
+Game hooks on `GAME`: `id` (the save prefix), `titleSong`, `plannedLevels`, `testPlay` (true while it is being made: T on the title, or the TEST PLAY box, opens the level select with every level, `openSelect(true)`; `testRun` stops it unlocking anything), `opening()` (a scene before
 level 1), `newRun(n)`, `onBeginLevel(n)`, `onReset()` (clear the last level's state), `onPlayerReset()`,
 `tick()` (the game's own every-frame state, run after the level's `tick`, held moments too), `goal()`, `drawPickups()`, `drawHUD()`, `drawBanners()`, `guide()`, `drawEnd(t)`, `drawTitle(t)`,
 `menuBackdrop(t)`, `password(word)` (extra passwords; return true if handled), `morePasswords(i,rows)`,

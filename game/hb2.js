@@ -28,6 +28,7 @@ Object.assign(GAME, {
   id: 'homebound2',                      // save keys: homebound2-best, homebound2-progress
   titleSong: 'shore',
   // picking up pearls, and reaching the way on
+  tick: () => jellyTick(),                // Jelly's own state, every frame (game/jelly.js)
   goal(){
     orbs.forEach(o => {
       if(!o.got && ov(P.x, P.y, P.w, P.h, o.x - 1, o.y, 8, 11)){

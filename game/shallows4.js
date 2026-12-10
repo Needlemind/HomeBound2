@@ -315,7 +315,7 @@ function flyUpdate(L){                                        // in the sky with
 // Then he goes on, and they follow him: hopping after, behind him, never in his way
 function homeTick(L){
   const H = L.home; if(!H) return;
-  const t = ++H.t; P.vx = 0; if(JELLY.thrill > 0) JELLY.thrill--;
+  const t = ++H.t; P.vx = 0;
   if(t === 1){ H.from = SH4_WATCHERS.map(W => ({x: W.x, y: W.y})); SH4_WATCHERS.forEach(W => W.gone = true); SND.sfx('call', 1, 0, 0.7); }
   if(t === 40) SND.sfx('call2', 1.1, 0.3, 0.6);
   if(t === SH4_HOME.off){ JELLY.away = true; SND.sfx('chute', 1.3, 0, 0.5); }

@@ -173,6 +173,7 @@ function update(){
   parts=parts.filter(p=>p.life>0);
   parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=0.1;p.life--;});
   if(levelPlay().tick) levelPlay().tick();                   // runs even after the level is over: endings play out here
+  if(GAME.tick) GAME.tick();                                 // the game's own every-frame state (held moments too)
   if(gameover) return;
   if(levelPlay().hold&&levelPlay().hold()) return;           // a held moment: a scene, a pause in the action, a respawn
 

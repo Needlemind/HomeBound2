@@ -63,7 +63,10 @@ const JELLY_GREY = ['#c4c8cc', '#868c92', '#4a5056'];
 const HERO_JELLY_GREY = (() => { const keep = {...HERO_PAL};
   Object.assign(HERO_PAL, {h: JELLY_GREY[0], j: JELLY_GREY[1], J: JELLY_GREY[2], t: '#62686e', g: '#dcdee0', G: '#a4a8ac'});
   const out = JELLY_PACK.map(buildHeroSprites); Object.assign(HERO_PAL, keep); return out; })();
-// and bright, for the shiver she gives when an egg goes into his pack (JELLY.thrill: frames left; game/kit.js)
+// and bright, for the shiver she gives when something goes into his pack (JELLY.thrill: frames left, set by whatever
+// went in: an egg, game/kit.js; the conch, level 4). It fades back here, and only here, every frame in any level
+function jellyTick(){ if(JELLY.thrill > 0) JELLY.thrill--; }
+// (her bright sprites)
 const HERO_JELLY_BRIGHT = (() => { const keep = {...HERO_PAL};
   Object.assign(HERO_PAL, {h: '#ffffff', j: '#c8fff6', J: '#5af0d8', t: '#8affea', g: '#ffffff', G: '#e8fffa'});
   const out = JELLY_PACK.map(buildHeroSprites); Object.assign(HERO_PAL, keep); return out; })();

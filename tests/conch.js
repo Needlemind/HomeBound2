@@ -147,9 +147,10 @@ let r; const M = {S: 124, N: 504, P1: 930, P2: 1546}; let SH4_GRAB_BURST;
   // HOME: the birds come down round his feet; Jelly floats off his back, takes the conch, flares, puts it in his pack
   r = await p.evaluate(() => { let away = 0, around = 0; for (let t = 0; t < 400 && LEVEL.home; t++) { const H = LEVEL.home; go(1);
       if (JELLY.away) away++; if (H.t === SH4_HOME.off) around = SH4_WATCHERS.map((W, i) => sh4BirdAt(LEVEL, i)).filter(b => b.sit && Math.abs(b.x - P.x) < 40).length; }
-    return { around, away, packed: LEVEL.packed, follow: !!LEVEL.follow, free: !levelPlay().hold(), back: !JELLY.away, over: gameover }; });
-  check('home: every bird comes down and stands round his feet; Jelly floats off his back, takes the conch, flares and puts it in his pack, and is back on his back; then he can walk',
-    r.around === 3 && r.away > 100 && r.packed && r.follow && r.free && r.back && !r.over, r);
+    go(60); const teal = !JELLY.thrill && !JELLY.grey && HERO_JELLY.includes(GAME.heroSprites());
+    return { around, away, packed: LEVEL.packed, follow: !!LEVEL.follow, free: !levelPlay().hold(), back: !JELLY.away, teal, over: gameover }; });
+  check('home: every bird comes down and stands round his feet; Jelly floats off his back, takes the conch, flares and puts it in his pack, and is back on his back, her own teal again after her shiver; then he can walk',
+    r.around === 3 && r.away > 100 && r.packed && r.follow && r.free && r.back && r.teal && !r.over, r);
   // THE WALL: west of the blowhole a crag he can't pass; the birds, hopping after him, face the way they go, and him when still
   r = await p.evaluate(() => { const x0 = P.x, y0 = P.y; let wrong = 0, n = 0;
     for (let t = 0; t < 700; t++) { go(1, ['ArrowLeft'], ); if (t % 120 === 100) go(1, ['ArrowLeft', 'Space']);

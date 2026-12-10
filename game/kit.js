@@ -186,7 +186,6 @@ function eggsKept(){ const X = loadProgress().extra; return X.eggs || (X.eggs = 
 function eggsTaken(){ return eggsKept().length; }
 function eggsReset(E){ const K = eggsKept(); eggLitAt = -999; JELLY.thrill = 0; for(const e of E.list){ e.got = K.includes(e.key); e.fly = 0; } }
 function updateEggs(E){
-  if(JELLY.thrill > 0) JELLY.thrill--;
   for(const e of E.list){
     if(e.fly > 0 && ++e.fly > 16){ e.fly = 0; JELLY.thrill = 30; eggLitAt = frame; }   // in his pack: she shivers; the tally lights
     if(e.got) continue;

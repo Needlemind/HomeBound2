@@ -272,7 +272,7 @@ function openTick(L){
 
 // ── 4-7 THE CONCH, HER, OUT, HOME: the scenes (frames). The pit: held until he has control back (rel), then his
 // choice. The grab: held, through the dark, to the spit. Home: held, on the shore; then he walks; the mural: held
-const SH4_PIT = {grey: [14, 64], rel: 72, nudge: 900};
+const SH4_PIT = {see: 14, rel: 72, nudge: 900};
 // the take (the owner's): he lifts it and holds it; quiet. The big fish darts in under him and stops, looking round in
 // a panic, turning and turning; then zooms away. A beat: nothing (the player: "huh?"). Then she slams up through
 // the rock he stands on, the jaws round him, and shuts
@@ -295,9 +295,7 @@ function pitTick(L){                                          // held part of th
   const Q = L.pit; if(!Q) return;
   const t = ++Q.t;
   if(t < SH4_PIT.rel){ P.vx = 0; P.dir = P.x + P.w / 2 < SH4_CONCH.x ? 1 : -1;
-    if(t === SH4_PIT.grey[0]) SND.sfx('hum', 0.4, kitPan(P.x), 0.6, 0.5);
-    JELLY.grey = t >= SH4_PIT.grey[0] && t < SH4_PIT.grey[1];
-    if(t === SH4_PIT.grey[1]) SND.sfx('chime', 0.9, kitPan(P.x), 0.6);
+    if(t === SH4_PIT.see) SND.sfx('glint', 0.8, kitPan(SH4_CONCH.x), 0.5);   // he sees it: a glint (her light stays on: the owner's)
   }
   if(!L.grab || L.grab.t < SH4_GRAB.burst) Q.mY = SH4_MOUTH.deep;   // she is nowhere to be seen
   if(t === SH4_PIT.nudge && !L.grab) showToast(TOUCH ? 'TAP DOWN TO TAKE IT' : 'DOWN TO TAKE IT', 200);
@@ -340,6 +338,7 @@ function flyUpdate(L){                                        // in the sky with
 function homeTick(L){
   const H = L.home; if(!H) return;
   const t = ++H.t; P.vx = 0;
+  if(P.fold > 0) P.fold--;                                       // her bell folds back onto his pack as he lands (held: the chute's own tick doesn't run)
   if(t === 1){ H.from = SH4_WATCHERS.map(W => ({x: W.x, y: W.y})); SH4_WATCHERS.forEach(W => W.gone = true); SND.sfx('call', 1, 0, 0.7); }
   if(t === 40) SND.sfx('call2', 1.1, 0.3, 0.6);
   if(t === SH4_HOME.off){ JELLY.away = true; SND.sfx('chute', 1.3, 0, 0.5); }
@@ -357,16 +356,35 @@ function sh4BirdAt(L, i){                                     // bird i, coming 
   if(u >= 1) return {...spot, sit: true, face: spot.x < H.x + 5};
   return {...sh2Bez({x: f.x, y: f.y - 8}, {x: (f.x + spot.x) / 2, y: Math.min(f.y, spot.y) - 40}, {x: spot.x, y: spot.y - 8}, ease(u)), fly: true, left: spot.x < f.x};
 }
-function followTick(L){                                       // they keep behind him as he walks, hopping (flying past him if they must)
+// they stick with him, but each its own bird (the owner's: not magnets): the first keeps close and quick, the second
+// lags and dawdles, the third hangs back and catches up in bigger rushes. Walking, they hop in bursts behind him, their
+// places drifting; stopped, each potters: pecks, looks away, wanders a step or two (never out in front of him),
+// flutters up. Always back to him
+const SH4_FOLLOW = [{gap: 15, react: 3, run: 34, rest: 6, speed: 1.15},
+                    {gap: 29, react: 15, run: 22, rest: 14, speed: 0.95},
+                    {gap: 44, react: 28, run: 46, rest: 10, speed: 1.25}];
+function followTick(L){
   const B = L.follow; if(!B) return;
   const moving = Math.abs(P.vx) > 0.1, cx = P.x + P.w / 2;
-  B.forEach((b, i) => {
-    if(moving) b.tx = cx - P.dir * (16 + 11 * i);
+  if(moving) L.followDir = P.dir; const back = -(L.followDir || P.dir);   // (which side is behind him)
+  B.forEach((b, i) => { const C = SH4_FOLLOW[i];
+    b.mv = moving ? (b.mv || 0) + 1 : 0; b.n = (b.n || 0) + 1;
+    if(b.mv > C.react){ b.tx = cx + back * (C.gap + Math.sin(frame * 0.011 + i * 2.1) * 5); b.act = null; }   // after him, its place drifting
+    else if(!moving && b.tx !== undefined && Math.abs(b.tx - b.x) <= 1){                          // stopped and settled: its own business
+      if(!b.act || b.n >= b.act.end){ const r = hash2(i * 31 + (b.k = (b.k || 0) + 1), 7), len = 40 + Math.floor(hash2(b.k, i + 3) * 90);
+        const kind = r < 0.32 ? 'peck' : r < 0.55 ? 'look' : r < 0.8 ? 'wander' : r < 0.9 ? 'flutter' : 'sit';
+        b.act = {kind, t0: b.n, end: b.n + (kind === 'flutter' ? 18 : len)};
+        if(kind === 'wander'){ const dx = (hash2(b.k, i + 9) - 0.5) * 24;                       // a step or two, never out in front
+          const off = Math.max(8, Math.min(60, C.gap + dx)); b.tx = cx + back * off; } } }
     if(b.tx === undefined) return;
-    const d = b.tx - b.x, far = Math.abs(d) > 14 || Math.abs(b.x - cx) < 6;
-    b.x += Math.sign(d) * Math.min(Math.abs(d), far ? 1.8 : 1.1); b.fly = Math.abs(d) > 1 && far; b.hop = Math.abs(d) > 1;
-    b.face = Math.abs(d) > 1 ? d > 0 : b.x < cx;                 // (face: facing right) the way it hops; still, towards him
-    b.y = SH4_PT - (b.fly ? 10 : b.hop ? Math.abs(Math.sin(frame * 0.3 + i)) * 3 : 0); });
+    const d = b.tx - b.x, far = Math.abs(d) > 20 || Math.abs(b.x - cx) < 6;
+    const going = Math.abs(d) > 1 && (far || ((b.n + i * 13) % (C.run + C.rest)) < C.run);       // hops in bursts; a pause
+    if(going) b.x += Math.sign(d) * Math.min(Math.abs(d), (far ? 1.9 : 1.1) * C.speed);
+    b.fly = going && far; b.hop = going;
+    const A = b.act, fl = A && A.kind === 'flutter';
+    b.peck = A && A.kind === 'peck' && ((b.n - A.t0) % 22) < 6; b.flut = fl;
+    b.face = going ? d > 0 : A && A.kind === 'look' ? b.x > cx : b.x < cx;   // (face: facing right) the way it hops; still, towards him (or away, looking round)
+    b.y = SH4_PT - (b.fly ? 10 : fl ? Math.sin((b.n - A.t0) / 18 * Math.PI) * 9 : going ? Math.abs(Math.sin(frame * 0.3 + i)) * 3 : 0); });
 }
 const atMural = () => P.grnd && Math.abs(P.y + P.h - SH4_PT) < 1.5 && P.x + P.w > SH4_MURAL.x0 - 4;
 function endTick(L){                                          // at the mural: she reaches out; the conch's picture lights
@@ -443,7 +461,7 @@ const PLAY_SH4 = {
       visGlow(b.x, b.y - 8, 8, 0.12, JELLY_COL[1]);
       if(b.sit) drawBirdRows(BIRD_SIT, b.x - 6, b.y - 15, b.face); else drawBirdRows(birdFlap(frame + i * 3), b.x - 7, b.y - 6, b.left); });
     if(L.follow) L.follow.forEach((b, i) => { visGlow(b.x, b.y - 8, 8, 0.12, JELLY_COL[1]);
-      if(b.fly) drawBirdRows(birdFlap(frame + i * 3), b.x - 7, b.y - 6, !b.face); else drawBirdRows(BIRD_SIT, b.x - 6, b.y - 15, b.face); });   // (the flying picture faces the other way)
+      if(b.fly || b.flut) drawBirdRows(birdFlap(frame + i * 3), b.x - 7, b.y - 6, !b.face); else drawBirdRows(b.peck ? BIRD_BLINK : BIRD_SIT, b.x - 6, b.y - 15 + (b.peck ? 2 : 0), b.face); });   // (pecking: head down)   // (the flying picture faces the other way)
   },
   drawWorldFront(){
     const L = LEVEL;

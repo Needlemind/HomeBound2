@@ -224,13 +224,13 @@ function drawGrottoDark(L, cx, cy){
   if(L.pit && L.grab && L.grab.t >= SH4_GRAB.burst) sh4Hole(g, SH4_MOUTH.x - cx, L.pit.mY + 60 - cy, 180, 0.6);   // her, pale, out of the black
   { const tk = sh4Torch(L.open); if(tk > 0) sh4TorchCut(g, cx, cy, tk); }                         // his torch, while it lasts
   const her = !JELLY.grey && !(L.air && L.air.out > 40);       // her glow round him (out, when she flickers)
-  if(her && !L.home && !L.follow && !L.mural){ const j = sh4JellyAt(); sh4Hole(g, j.x - cx, j.y - cy, 40, 0.6); }
+  if(her && !L.home && !L.follow && !L.mural){ const j = sh4JellyLight(); sh4Hole(g, j.x - cx, j.y - cy, 40, 0.6); }
   ctx.drawImage(SH4_DARK, 0, 0);
 }
 // over the dark: the shafts themselves, faintly (the light in the water), motes turning in them, caustics where
 // they land (a net of light, wandering), and a sparkle where the skylight's falls on the dome's water
 // where she is on his back (the middle of her body, measured off the hero's sprites): her light comes from there
-function sh4JellyAt(){ return {x: P.x + (P.dir > 0 ? -1 : 11), y: P.y + P.h - 17}; }
+function sh4JellyLight(){ return {x: P.x + (P.dir > 0 ? -1 : 11), y: P.y + P.h - 17}; }
 function drawGrottoLight(L, cx, cy){
   if(SH4_DT - 6 - cy >= VH) return;
   { const tk = sh4Torch(L.open); if(tk > 0 && L.open.wet > SH4_OPEN.fade * 0.5) sh4TorchTint(cx, cy, tk); }
@@ -238,7 +238,7 @@ function drawGrottoLight(L, cx, cy){
   { const her = !JELLY.grey && !(L.air && L.air.out > 40);                                      // her light, teal, round him: it's
     if(her && !L.home && !L.follow && !L.mural && (!L.open || L.open.wet)){                       // hers, not a lamp (strongest once
       const k = L.open ? Math.max(0, Math.min(1, ((L.open.down || 0) - SH4_LOOK.fail) / 50)) : 1, p = 0.85 + 0.15 * Math.sin(frame * 0.07);   // the torch has died)
-      const j = sh4JellyAt(), gx = j.x - cx, gy = j.y - cy, gr = ctx.createRadialGradient(gx, gy, 0, gx, gy, 40);
+      const j = sh4JellyLight(), gx = j.x - cx, gy = j.y - cy, gr = ctx.createRadialGradient(gx, gy, 0, gx, gy, 40);
       gr.addColorStop(0, `rgba(74,224,196,${(0.24 * p * (0.25 + 0.75 * k)).toFixed(3)})`);
       gr.addColorStop(0.4, `rgba(40,170,150,${(0.09 * p * (0.25 + 0.75 * k)).toFixed(3)})`); gr.addColorStop(1, 'rgba(26,138,128,0)');
       ctx.fillStyle = gr; ctx.fillRect(gx - 40, gy - 40, 80, 80); } }

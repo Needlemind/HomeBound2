@@ -4,7 +4,7 @@
 // vent breathes into it; the air stays when the stone comes out; out too soon, half a dome, and the birds turn away);
 // the second vent too far for one breath without the first pocket, and in reach with it; a stone in his hands when he
 // blacks out goes back where he took it; the conch too far without the second vent; her door (held, she opens it);
-// the crawl; the conch (her flicker); no sign of her until he takes it; then the big fish darts in under him, looks round
+// the crawl; the conch (he pauses; her light stays on); no sign of her until he takes it; then the big fish darts in under him, looks round
 // in a panic and zooms away; a beat; and she slams up through the rock round him; the dark inside her; up the blowhole; she opens;
 // he steers down; the birds; the conch into his pack; the crag that stops him going back west; he walks to the mural,
 // the birds following (facing the way they hop); she lights the conch on it; the ping; the end.
@@ -117,18 +117,18 @@ let r; const M = {S: 146, N: 504, P1: 930, P2: 1546}; let SH4_GRAB_BURST;
     return { held, open: SH4_DOOR.h <= 0, o2: LEVEL.air.o2 }; });
   check('her door: stopping by it she reaches out from his back (held) and it slides up into the rock', r.held > 30 && r.open && r.o2 > 0.9, r);
 
-  // THE CONCH: from the second vent, through the door, under the low roof on hands and knees, down onto the tongue: her flicker
+  // THE CONCH: from the second vent, through the door, under the low roof on hands and knees, down onto the tongue: he pauses, her light on
   r = await p.evaluate(() => { fresh(); LEVEL.pk = [1, 1]; stoneIn(1); SH4_DOOR.h = 0; SH4_DOOR.reach = 1; walkTo(SH4_VENTS[1].x + 7); go(100);
     walkTo(1730); const crawled = P.x > SH4_CRAWL.x + SH4_CRAWL.w; intoHole(); const o2 = LEVEL.air.o2, pit = !!LEVEL.pit;
-    LEVEL.pit.y0 = camY; let grey = 0; for (let t = 0; t < 120; t++) { go(1, ['ArrowLeft']); if (JELLY.grey) grey++; }
-    return { crawled, pit, o2: +o2.toFixed(2), grey, frozen: LEVEL.air.o2 === o2, feet: feet() }; });
-  check('the conch: from the second vent, through the door, under the low roof on hands and knees, and down onto the tongue with air to spare; there she flickers (grey, then back), held; the air stops',
-    r.crawled && r.pit && r.o2 > 0.3 && r.grey >= 45 && r.grey <= 52 && r.frozen && r.feet === 464, r);
-  await p.evaluate(() => { go(30); }); await shot('flicker', false);
+    LEVEL.pit.y0 = camY; let grey = 0, held = 0; for (let t = 0; t < 120; t++) { go(1, ['ArrowLeft']); if (JELLY.grey) grey++; if (t < SH4_PIT.rel - 2 && levelPlay().hold()) held++; }
+    return { crawled, pit, o2: +o2.toFixed(2), grey, held, frozen: LEVEL.air.o2 === o2, feet: feet() }; });
+  check('the conch: from the second vent, through the door, under the low roof on hands and knees, and down onto the tongue with air to spare; there he pauses, held, and her light stays on (no flicker); the air stops',
+    r.crawled && r.pit && r.o2 > 0.3 && r.grey === 0 && r.held > 50 && r.frozen && r.feet === 464, r);
+  await p.evaluate(() => { go(30); }); await shot('pause', false);
   // NOTHING YET: after the flicker he has control; she is nowhere; nothing happens however long he waits
   r = await p.evaluate(() => { for (let t = 0; t < 200 && levelPlay().hold(); t++) go(1); const free = !levelPlay().hold();
     let seen = 0; for (let t = 0; t < 600; t++) { go(1); if (LEVEL.pit.mY < SH4.h) seen++; } return { free, seen, grab: !!LEVEL.grab }; });
-  check('after her flicker he has control back; there is no sign of her, however long he waits, until he takes it', r.free && r.seen === 0 && !r.grab, r);
+  check('after the pause he has control back; there is no sign of her, however long he waits, until he takes it', r.free && r.seen === 0 && !r.grab, r);
   // HE TAKES IT: he holds it up; quiet; the rumble, the big fish bolting beneath, the rock cracking and shaking; then she
   // bursts up through it round him (shockingly, after), and swallows him; the dark; up the blowhole
   r = await p.evaluate(() => { walkTo(SH4_CONCH.x - 14); face(1); down(); const grab = !!LEVEL.grab;
@@ -164,11 +164,22 @@ let r; const M = {S: 146, N: 504, P1: 930, P2: 1546}; let SH4_GRAB_BURST;
   r = await p.evaluate(() => { const x0 = P.x, y0 = P.y; let wrong = 0, n = 0;
     for (let t = 0; t < 700; t++) { go(1, ['ArrowLeft'], ); if (t % 120 === 100) go(1, ['ArrowLeft', 'Space']);
       LEVEL.follow.forEach(b => { if (b.hop && Math.abs(b.tx - b.x) > 1) { n++; if (b.face !== (b.tx > b.x)) wrong++; } }); }
-    const minX = Math.round(P.x); go(120); const wallR = 2164; const still = LEVEL.follow.every(b => b.face === (b.x < P.x + P.w / 2));
+    const minX = Math.round(P.x); go(120); const wallR = 2164; const still = LEVEL.follow.every(b => b.face === (b.x < P.x + P.w / 2) || (b.act && b.act.kind === 'look'));
     for (let t = 0; t < 200; t++) { go(1, ['ArrowRight']); LEVEL.follow.forEach(b => { if (b.hop && Math.abs(b.tx - b.x) > 1) { n++; if (b.face !== (b.tx > b.x)) wrong++; } }); }
     P.x = x0; P.y = y0; P.vx = 0; go(60); return { minX, wall: wallR, wrong, n, still }; });
-  check('the wall: out of the well he can\'t go back west past the crag by the blowhole; the birds hopping after him face the way they hop, and face him when he stops',
+  check('the wall: out of the well he can\'t go back west past the crag by the blowhole; the birds hopping after him face the way they hop, and face him when he stops (unless looking round)',
     r.minX >= r.wall && r.minX < r.wall + 4 && r.n > 50 && r.wrong === 0 && r.still, r);
+  // THE BIRDS ARE BIRDS: with him, but not magnets: stood still they each potter (peck, look away, wander, flutter),
+  // never wandering off or out in front; walking, they don't move in lockstep
+  r = await p.evaluate(() => { const kinds = new Set(), cx = () => P.x + P.w / 2; let maxOff = 0, front = 0;
+    for (let t = 0; t < 900; t++) { go(1); LEVEL.follow.forEach(b => { if (b.act) kinds.add(b.act.kind); maxOff = Math.max(maxOff, Math.abs(b.x - cx())); if (b.x > cx() + 2) front++; }); }
+    let apart = 0, frames = 0; const prev = LEVEL.follow.map(b => b.x);
+    for (let t = 0; t < 240; t++) { go(1, ['ArrowLeft']); const mv = LEVEL.follow.map((b, i) => Math.abs(b.x - prev[i]) > 0.05); LEVEL.follow.forEach((b, i) => prev[i] = b.x);
+      frames++; if (new Set(mv).size > 1) apart++; }
+    for (let t = 0; t < 120; t++) go(1, ['ArrowRight']); go(60);
+    return { kinds: [...kinds], maxOff: Math.round(maxOff), front, apart: +(apart / frames).toFixed(2) }; });
+  check('the birds are birds: stood still, each potters (pecking, looking round, wandering a step, fluttering up) but stays by him, never out in front; walking, they don\'t hop in lockstep',
+    r.kinds.length >= 3 && r.maxOff < 70 && r.front === 0 && r.apart > 0.2, r);
   // THE BOARD: he walks to it, the birds following behind him; she reaches out; the conch lights; the ping; the end
   r = await p.evaluate(() => { let behind = 0, frames = 0, inWay = 0; const sfx = SND.sfx, heard = []; SND.sfx = (n, ...a) => { heard.push(n); return sfx(n, ...a); };
     for (let t = 0; t < 3000 && !LEVEL.mural; t++) { go(1, ['ArrowRight']); if (t > 60) { frames++; const cx = P.x + 5; if (LEVEL.follow.every(b => b.x < cx && cx - b.x < 70)) behind++; if (LEVEL.follow.some(b => b.x > cx + 2 && !b.fly)) inWay++; } }

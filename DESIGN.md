@@ -443,15 +443,37 @@ from outside its row, closed until after the ending (section 10).
      ending again), the heartbeat; then she spits him up **a blowhole on the low shore**, too big for it herself: **she is
      the last spout.** *Home:* high over the shore, falling, **Jelly opens** (as on the headland); played, he steers down.
      The birds come down round his feet; she floats off his back, takes the conch, flares, and puts it in his pack.
-     **Decided (the owner's): the board.** At the end of each area stands a makers' board, a carving like the landing's
-     mural: the six round a jellyfish. **He walks to it himself, and the birds follow him** (behind him, hopping, never in
-     his way: "when he moves they follow", played). He stops at it, Jelly reaches out to it as at the landing, her
-     jellyfish lights, then the conch's picture flashes and stays lit yellow, the first colour back; the sonar pings. The
-     level ends there; the end card only says THE SHALLOWS and the way on. (This replaces the end-of-area screen.)
+     **Decided (the owner's): the mural** (the term is locked: *the mural* is the makers' carving that ends each area;
+     the landing's is the first of them). It stands in a ruin of theirs on the shore: their door-stone, the carving
+     sunk in it, in a broken frame (one upright whole with her bands of light, the other snapped, its top lying in the
+     grass), the lintel slipped down across it, worn steps, lichen, ivy and thrift: ancient, not a billboard. The six
+     round a jellyfish, the sixth cracked away. **He walks to it himself, and the birds follow him** (behind him,
+     hopping, never in his way: "when he moves they follow", played). He stops at it, Jelly reaches out to it as at the
+     landing, the upright's bands and her jellyfish light, then the conch's picture flashes and stays lit yellow, the
+     first colour back; the sonar pings. The level ends there; the end card only says THE SHALLOWS and the way on.
+     (This replaces the end-of-area screen.)
+     **Decided (the owner's art pass, 2026-12-10): how level 4 looks** (`game/shallows4-art.js`).
+     *Her:* the big fish's mother, unmistakably: the same grouper (bulging brow, heavy-lidded eye, thick salmon lips
+     turned down at the corners, an underbite with two teeth jutting), grown vast, old and pale (her own colouring,
+     kept): barnacles thick on her snout and brow, warts, mottling, old scars, a gill cover, a ragged fin, dorsal
+     spines. She rises snout up, the jaws a V opening round him, the gums and teeth inside, her throat black.
+     *Under the water nothing looks as it does in the air:* below the turf the rock is re-made, no beds, worn into
+     pitted lumps, lit at its top edges, in the sea's colour (darker deeper); over the water, the wet black-green of a
+     cave. Weed, not grass: wrack, dulse, sea lettuce, pink coralline at the edges, anemones and starfish on the rock,
+     seagrass on the sand, sponges and tube worms on the faces, weed hanging from the roof; kelp swaying (a few stalks
+     in front of him, dark). The water has life: marine snow, seeps breathing strings of bubbles, a few small fish in
+     the skylight's water, the sealed domes' surfaces seen from beneath.
+     *The light is the design, not blocking:* the domes are arched vaults and the cracks are fissures wandering down
+     through the rock (lit pale where the sun reaches, ferns and moss, roots hanging in at the lip). From each comes a
+     shaft of sun, leaning (the sun is high in the east), in streaks that breathe slowly, motes turning in them, a net
+     of caustics wandering on the floor where it lands. The dark fades in down through the ground (no hard line).
+     *The blowhole* is the makers' work and matches level 3's well (its shaft, paving, lip and two standing stones, one
+     broken: one drawing in the kit, `drawMakersWellMouth`). The sea breathes in its throat: it spouts on a beat, and
+     stepping into it throws him up (never a trap).
      *Music:* no song at the bottom; level 3's heartbeat goes on as the level's pulse and races when air runs low.
      Proposed for the sound pass: a muffled echo of the Shallows theme in each dome, drifting down through the crack. At
      the reveal, silence and the heartbeat. When she opens in the sky, the Shallows' own song, bright.
-     *What follows:* the sonar map, when it exists, marks the Shallows completed at the board. No eggs in this level.
+     *What follows:* the sonar map, when it exists, marks the Shallows completed at the mural. No eggs in this level.
    - **Decided: level 3, the spouts** (rebuilt around moving stones, `game/shallows3.js`). Short and tough: three
      beats, each adding one idea to the last, then the well. Built on one limit: **carrying a stone, Jelly can't
      open the chute.** The water carries the stone, she carries him, and she can't carry both (the third
@@ -767,6 +789,7 @@ bedded like real sea cliff (uneven layers, upright cracks, lit from the upper le
 | Date | Change |
 |---|---|
 | 2026-12-09 | Level 4 rebuilt on the owner's answers: it runs east (only level 3's shaft must match, now one drawing in the kit); it opens mid-fall in the black (the Two Towers' opening), the plunge, he lands crouched and rises. The puzzle is air you can plant: two sealed domes, one stone, the air stays when the stone comes out; the second vent too far without the first pocket. One alien door in every level (a rule now), here before the conch. No new skill (the third stays at the Reef). Spat up a blowhole on the low shore; the makers' board, one per area: he walks to it with the birds following, she lights the conch on it, the sonar pings (replaces the end screen). A stone carried into a blackout goes back where he took it. |
+| 2026-12-10 | Level 4's art pass, on the owner's notes: her mother redrawn as the big fish's mother (the same grouper, vast and pale, barnacled); the rock under the ground and the water re-made (no beds: worn lumps, the sea's colour), weed instead of grass, kelp, snow, seeps; the domes made vaults and the cracks wandering fissures, each with a breathing, leaning shaft of sun, motes and caustics; the blowhole made a real hole that matches level 3's well and breathes; *the mural* locked as the term for the makers' carving at each area's end (was "the board"), standing in an ancient ruin on the shore. New file `game/shallows4-art.js`; level 3's well mouth moved into the kit. |
 | 2026-12-09 | Level 4, the conch, blocked out (`game/shallows4.js`): the outline settled with the owner. Jelly can only light the way down here; no swimming, so the Even Bigger Fish is the only way out. A low flooded grotto with air under the skylights; HOMEBOUND's air rebuilt (a bar, 25 seconds, the chirp, blacking out to the last air, nothing lost); the birds at the skylights' rims face the next thing; a dead vent woken by a stone carried from the west; the conch on a tongue of rock over the dark, in a beam; her flicker; the big fish flees; her mother rises (the Even Bigger Fish is the big fish's mother) and waits; the player takes the conch; swallowed, spat up the well (the last spout); Jelly opens in the sky; the birds; the conch into his pack; the mural's ring with the conch lit. The heartbeat as the level's music, racing on low air. |
 | 2026-12-09 | Level 3's well is dry (the owner's): the conch and Barnes fall through air into the dark, the heartbeat and the fade as before. Level 4 begins with the end of that fall, a splash into the grotto far below. |
 | 2026-12-09 | Level 4 outlined (the owner's): it begins at the bottom of the well, broad, to search for the conch with air tight (HOMEBOUND's air, to rebuild); Jelly's flicker as he sinks to it; the Even Bigger Fish rises from the dark like the Jaws poster, swallows him and spits him up out of the well; he lands among the birds and Jelly puts the conch in his backpack (how she carries the ingredients to the device). Not a deep-water level. |

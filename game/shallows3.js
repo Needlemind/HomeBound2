@@ -299,30 +299,7 @@ function sh3BirdAt(t){
 // a weathered lip, and two standing stones with lit bands, one broken off. Below, only the dark.
 let SH3_SHAFT_IMG = null;
 const shaftImg = () => SH3_SHAFT_IMG || (SH3_SHAFT_IMG = makersShaftImg(SH3_WELL.w, SH3.h - SH3_WELL.y, true));   // (game/kit.js: level 4 falls out of its foot)
-function drawWellStones(t){                             // the paving, the lip and the standing stones round its mouth
-  const W = SH3_WELL, y = W.y, lit = 0.35 + 0.25 * Math.sin(frame * 0.04) + (t > 0 ? 0.4 : 0);
-  for(let x = W.x - 16; x < W.x + W.w + 16; x++){ if(x >= W.x && x < W.x + W.w) continue;   // worn paving, flush with the rock
-    const seam = (x - W.x + 64) % 8 === 0, wear = hash2(x, 7);
-    ctx.fillStyle = seam ? '#2a2630' : wear < 0.2 ? '#5a5662' : x < W.x ? '#76727e' : '#6a6672'; ctx.fillRect(x, y, 1, 2);
-    if(!seam && wear > 0.85){ ctx.fillStyle = '#3a8a7a'; ctx.fillRect(x, y + 1, 1, 1); } }   // a fleck of old inlay
-  for(const x of [W.x - 3, W.x + W.w]){ ctx.fillStyle = '#8a8694'; ctx.fillRect(x, y - 2, 3, 2); ctx.fillStyle = '#4a4652'; ctx.fillRect(x, y - 1, 3, 1);   // the lip
-    ctx.fillStyle = `rgba(120,255,230,${(lit * 0.7).toFixed(2)})`; ctx.fillRect(x + 1, y - 2, 1, 1); }
-  const pylon = (px, h, broken) => {                     // dark stone of her doors on a weathered plinth, a carved cap, bands of light
-    const top = y - h;
-    ctx.fillStyle = '#5e5a68'; ctx.fillRect(px - 1, y - 3, 8, 3); ctx.fillStyle = '#7a7684'; ctx.fillRect(px - 1, y - 3, 8, 1);   // the plinth
-    for(let j = top; j < y - 3; j++){ const jag = broken && j < top + 3 ? Math.floor(hash2(px, j) * 3) : 0;
-      ctx.fillStyle = '#0c1218'; ctx.fillRect(px + jag, j, 6 - jag, 1);
-      ctx.fillStyle = '#22323c'; if(!jag) ctx.fillRect(px + 1, j, 1, 1);                     // lit down its left side
-      if(hash2(px + 3, j) < 0.08){ ctx.fillStyle = '#26302e'; ctx.fillRect(px + 3, j, 1, 1); } }   // stains
-    for(let j = top + (broken ? 5 : 6); j < y - 5; j += 5){ ctx.fillStyle = `rgba(120,255,230,${lit.toFixed(2)})`; ctx.fillRect(px + 2, j, 3, 1); ctx.fillStyle = '#1c3a40'; ctx.fillRect(px + 2, j + 1, 3, 1); }
-    if(!broken){ ctx.fillStyle = '#6a6674'; ctx.fillRect(px - 1, top - 2, 8, 2); ctx.fillStyle = '#8a8694'; ctx.fillRect(px, top - 3, 6, 1); ctx.fillRect(px - 1, top - 2, 3, 1);   // the cap
-      ctx.fillStyle = `rgba(120,255,230,${(lit * 0.9).toFixed(2)})`; ctx.fillRect(px + 2, top + 2, 2, 2); }                                    // her glyph's bell, lit
-    else { ctx.fillStyle = '#6a6674'; ctx.fillRect(px + 9, y - 3, 7, 3); ctx.fillStyle = '#8a8694'; ctx.fillRect(px + 9, y - 3, 7, 1);   // the cap, fallen beside it
-      ctx.fillStyle = '#0c1218'; ctx.fillRect(px + 10, y - 5, 4, 2); } };
-  pylon(W.x - 14, 26, false);                                                            // whole
-  pylon(W.x + W.w + 7, 16, true);                                                        // broken off, long ago
-  visGlow(W.x - 11, y - 22, 7, 0.16 * lit, JELLY_COL[1]); visGlow(W.x + W.w + 10, y - 10, 5, 0.1 * lit, JELLY_COL[1]);
-}
+const drawWellStones = t => drawMakersWellMouth(SH3_WELL, t > 0);   // the paving, the lip and the standing stones (game/kit.js)
 function drawWellScene(L){
   const W = SH3_WELL, E0 = L.end, t0 = E0 ? E0.t : 0;
   ctx.drawImage(shaftImg(), W.x, W.y);                                                // the shaft

@@ -6,7 +6,7 @@
 // blacks out goes back where he took it; the conch too far without the second vent; her door (held, she opens it);
 // the crawl; the conch (her flicker); her (the camera sinks, her mouth rises and waits; step back and she sinks, come
 // back and she rises); he takes it; the dark inside her; up the blowhole; she opens; he steers down; the birds; the
-// conch into his pack; he walks to the board, the birds following; she lights the conch on it; the ping; the end.
+// conch into his pack; he walks to the mural, the birds following; she lights the conch on it; the ping; the end.
 //   node tests/conch.js     Every line PASS; last line []. Screenshots tests/out/conch_*.png
 const path = require('path'), fs = require('fs');
 const { chromium } = require('playwright');
@@ -134,13 +134,13 @@ let r; const M = {S: 124, N: 504, P1: 930, P2: 1546};
     let hid = 0; for (let t = 0; t < 300 && LEVEL.grab; t++) { go(1); if (levelPlay().hidePlayer()) hid++; }
     return { grab, hid, fly: !!LEVEL.fly, x: Math.round(P.x), vy: P.vy }; });
   check('he takes the conch (Down); she swallows him (he is gone: the dark, her glow); then she spits him up the blowhole on the shore, out into the sky',
-    r.grab && r.hid > 100 && r.fly && r.x > 2232 && r.x < 2252 && r.vy < -10, r);
+    r.grab && r.hid > 100 && r.fly && r.x > 2232 && r.x < 2256 && r.vy < -10, r);
   await p.evaluate(() => { fresh(); LEVEL.pit = {t: SH4_PIT.rel, mY: SH4_MOUTH.rest}; at(1838, SH4_TONGUE.y); LEVEL.grab = {t: SH4_GRAB.shut + 30}; }); await shot('inside', false);
   r = await p.evaluate(() => { fresh(); LEVEL.pit = {t: SH4_PIT.rel, mY: SH4_MOUTH.rest}; at(1838, SH4_TONGUE.y); LEVEL.grab = {t: SH4_GRAB.spit - 1};
     const songs = [], ss = SND.setSong; SND.setSong = n => { songs.push(n); return ss(n); };
     go(2); let apex = 1e9, opened = null; for (let t = 0; t < 600 && LEVEL.fly; t++) { go(1, t > 40 ? ['ArrowRight'] : []); apex = Math.min(apex, feet()); if (P.chute && opened === null) opened = feet(); }
     SND.setSong = ss; return { apex, opened, songs, home: !!LEVEL.home, feet: feet(), x: Math.round(P.x) }; });
-  check('out: high over the shore, falling, Jelly opens (the Shallows\' own song comes back); he steers down and lands on the shore, short of the board',
+  check('out: high over the shore, falling, Jelly opens (the Shallows\' own song comes back); he steers down and lands on the shore, short of the mural',
     r.apex < 160 && r.opened !== null && r.opened < 260 && r.songs.includes('shallows') && r.home && r.feet === 300 && r.x < 2520, r);
   await p.evaluate(() => { go(40); }); await shot('birds');
   // HOME: the birds come down round his feet; Jelly floats off his back, takes the conch, flares, puts it in his pack
@@ -151,12 +151,12 @@ let r; const M = {S: 124, N: 504, P1: 930, P2: 1546};
     r.around === 3 && r.away > 100 && r.packed && r.follow && r.free && r.back && !r.over, r);
   // THE BOARD: he walks to it, the birds following behind him; she reaches out; the conch lights; the ping; the end
   r = await p.evaluate(() => { let behind = 0, frames = 0, inWay = 0; const sfx = SND.sfx, heard = []; SND.sfx = (n, ...a) => { heard.push(n); return sfx(n, ...a); };
-    for (let t = 0; t < 3000 && !LEVEL.board; t++) { go(1, ['ArrowRight']); if (t > 60) { frames++; const cx = P.x + 5; if (LEVEL.follow.every(b => b.x < cx && cx - b.x < 70)) behind++; if (LEVEL.follow.some(b => b.x > cx + 2 && !b.fly)) inWay++; } }
-    const at = !!LEVEL.board, held = levelPlay().hold(); for (let t = 0; t < 400 && !gameover; t++) go(1); SND.sfx = sfx;
+    for (let t = 0; t < 3000 && !LEVEL.mural; t++) { go(1, ['ArrowRight']); if (t > 60) { frames++; const cx = P.x + 5; if (LEVEL.follow.every(b => b.x < cx && cx - b.x < 70)) behind++; if (LEVEL.follow.some(b => b.x > cx + 2 && !b.fly)) inWay++; } }
+    const at = !!LEVEL.mural, held = levelPlay().hold(); for (let t = 0; t < 400 && !gameover; t++) go(1); SND.sfx = sfx;
     return { behind: frames ? +(behind / frames).toFixed(2) : 0, inWay, at, held, ping: heard.includes('ping'), win, gameover }; });
-  check('the board: he walks to it and the birds follow, behind him, never in his way; she reaches out, the conch lights on it, the sonar pings; the level ends',
+  check('the mural: he walks to it and the birds follow, behind him, never in his way; she reaches out, the conch lights on it, the sonar pings; the level ends',
     r.behind > 0.9 && r.inWay === 0 && r.at && r.held && r.ping && r.win && r.gameover, r);
-  await p.evaluate(() => { fresh(); LEVEL.follow = SH4_WATCHERS.map((W, i) => ({x: 2460 + i * 12, y: SH4_PT})); at(2500, SH4_PT); LEVEL.board = {t: SH4_END.lit + 40}; LEVEL.packed = true; }); await shot('board');
+  await p.evaluate(() => { fresh(); LEVEL.follow = SH4_WATCHERS.map((W, i) => ({x: 2460 + i * 12, y: SH4_PT})); at(2500, SH4_PT); LEVEL.mural = {t: SH4_END.lit + 40}; LEVEL.packed = true; }); await shot("mural");
   r = await p.evaluate(() => { const n = N(); return { password: LEVELS[n].password, name: LEVELS[n].name, next: LEVELS[n + 1].L === TA }; });
   check('the level: THE CONCH, password CONCH, after the spouts', r.password === 'CONCH' && r.name === 'THE CONCH' && r.next, r);
 

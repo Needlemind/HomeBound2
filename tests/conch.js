@@ -90,6 +90,7 @@ let r; const M = {S: 146, N: 504, P1: 930, P2: 1546}; let SH4_GRAB_BURST;
   check('planted: he takes the stone back out and the air stays; up into the dome, his head is out; it breathes, and is remembered',
     r.carry && r.kept === 1 && r.head && r.o2 === 1 && r.check.y === 382, r);
   await shot('pocket');
+  await p.evaluate(() => { fresh(); at(SH4_K[0].x - 40, SH4_F); stoneIn(0); go(100); }); await shot('vent');   // (it drinks the water down)
   r = await p.evaluate(() => { fresh(); at(SH4_K[0].x - 14, SH4_F); stoneIn(0); go(150); const half = LEVEL.pk[0]; walkTo(SH4_K[0].x - 14); face(1); down();
     const no = SH4_WATCHERS[0].react && SH4_WATCHERS[0].react.kind === 'no'; go(120); const kept = LEVEL.pk[0]; climb(M.P1); go(5);
     return { half: +half.toFixed(2), no, kept: +kept.toFixed(2), head: headInAir(LEVEL) }; });

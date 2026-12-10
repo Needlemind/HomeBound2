@@ -1,0 +1,165 @@
+// The Shallows' level 4 (game/shallows4.js), played with real key presses: the fall (mid-fall in the black, down level
+// 3's shaft, the plunge, he lands and rises); the air (25 seconds a breath, filling in a dome, the chirp, Jelly reaching
+// for his helmet once, blacking out and waking at the last air); air you can plant (a sealed dome stays empty until a
+// vent breathes into it; the air stays when the stone comes out; out too soon, half a dome, and the birds turn away);
+// the second vent too far for one breath without the first pocket, and in reach with it; a stone in his hands when he
+// blacks out goes back where he took it; the conch too far without the second vent; her door (held, she opens it);
+// the crawl; the conch (her flicker); her (the camera sinks, her mouth rises and waits; step back and she sinks, come
+// back and she rises); he takes it; the dark inside her; up the blowhole; she opens; he steers down; the birds; the
+// conch into his pack; he walks to the mural, the birds following; she lights the conch on it; the ping; the end.
+//   node tests/conch.js     Every line PASS; last line []. Screenshots tests/out/conch_*.png
+const path = require('path'), fs = require('fs');
+const { chromium } = require('playwright');
+const GAME = 'file://' + path.resolve(__dirname, '..', 'index.html') + '?nolog';
+const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
+let r; const M = {S: 124, N: 504, P1: 930, P2: 1546};
+(async () => {
+  const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 960, height: 600 } });
+  const errs = []; p.on('pageerror', e => errs.push(e.message));
+  await p.addInitScript(() => { window.requestAnimationFrame = () => 0; });
+  await p.goto(GAME); await p.waitForTimeout(300);
+  await p.evaluate(() => {
+    window.go = (n, keys) => { for (let i = 0; i < n; i++) { for (const k in K) K[k] = false; (keys || []).forEach(k => K[k] = true); update(); } };
+    window.at = (x, bot) => { P.x = x; P.y = bot - P.h; P.vx = 0; P.vy = 0; P.grnd = true; P.chute = false; };
+    window.N = () => LEVELS.findIndex(l => l.L === SH4);
+    window.fresh = (skip = true) => { beginLevel(N()); go(1); if (skip) { for (let t = 0; t < 400 && LEVEL.open; t++) go(1); } };
+    window.walkTo = (x, max = 4000, extra = [], quit) => { for (let t = 0; t < max && Math.abs(P.x - x) > 1; t++) { if (quit && quit()) return; if (LEVEL.air.out || levelPlay().hold()) { go(1); continue; } const lx = P.x;
+      const under = P.x > SH4_CRAWL.x - 12 && P.x < SH4_CRAWL.x + SH4_CRAWL.w + 2;
+      go(1, [P.x < x ? 'ArrowRight' : 'ArrowLeft', ...(under && !P.carry ? ['ArrowDown'] : []), ...extra]);
+      if (P.grnd && Math.abs(P.x - lx) < 0.01 && !P.push && !P.crouch) go(1, [P.x < x ? 'ArrowRight' : 'ArrowLeft', 'Space']); } go(3); };
+    window.face = d => { go(1, [d > 0 ? 'ArrowRight' : 'ArrowLeft']); go(3); };
+    window.down = () => { go(1, ['ArrowDown']); go(3); };
+    window.feet = () => Math.round(P.y + P.h);
+    window.climb = m => { walkTo(m - 5); for (let t = 0; t < 40 && feet() !== SH4_W + 12; t++) { go(1, ['Space']); go(30); } };
+    window.M = {S: 124, N: 504, P1: 930, P2: 1546};
+    window.lift = () => { const s = sh4Stone(); walkTo(s.x - 12); face(1); down(); return P.carry === s; };
+    window.setIn = i => { walkTo(SH4_K[i].x - 14); face(1); down(); };
+    window.stoneIn = i => { const s = sh4Stone(), k = SH4_K[i]; if (s.socket) s.socket.stone = null; s.socket = k; k.stone = s; s.x = k.x - 4; s.y = SH4_F - 9; s.held = false; P.carry = null; };
+    window.intoHole = () => { walkTo(1788); for (let t = 0; t < 200 && !LEVEL.pit; t++) go(1, ['ArrowRight']); };
+  });
+  const shot = async (n, follow = true) => { await p.evaluate(f => { if (f) { camX = Math.max(0, Math.min(WW - VW, P.x - 150)); camY = Math.max(0, Math.min(CAM_MAXY, P.y - 110)); } ctx.setTransform(3, 0, 0, 3, 0, 0); ctx.globalAlpha = 1; draw(); }, follow); await p.screenshot({ path: path.join(OUT, `conch_${n}.png`) }); };
+  const check = (name, ok, detail) => console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${ok ? '' : '  ' + JSON.stringify(detail)}`);
+
+  // 0 THE FALL: held, mid-fall in the black down the shaft; the plunge; he sinks, lands crouched, and rises
+  r = await p.evaluate(() => { fresh(false); go(1); const y0 = feet(), held = levelPlay().hold(), pose = ABILITIES.find(a => a.id === 'sh4pose').pose;
+    let t = 0, crouched = 0, splashAt = -1;
+    for (; t < 400 && LEVEL.open; t++) { go(1, ['ArrowRight']); if (splashAt < 0 && LEVEL.open && LEVEL.open.wet) splashAt = t; if (LEVEL.open && pose() === 'crouch0') crouched++; }
+    return { y0, held, t, splashAt, crouched, feet: feet(), x: Math.round(P.x), air: LEVEL.air.o2, toast }; });
+  check('the fall: it opens mid-fall at the top of the shaft (held, the keys do nothing), plunges into the pool at its foot, sinks onto the sand, lands crouched and rises; the hint about the light',
+    r.held && r.y0 < 40 && r.splashAt > 40 && r.splashAt < 90 && r.t > 150 && r.t < 320 && r.crouched > 20 && r.feet === 440 && Math.abs(r.x - 55) < 2 && r.air > 0.99 && /LIGHT/.test(r.toast), r);
+  await p.evaluate(() => { fresh(false); go(30); }); await shot('fall', false);
+  await p.evaluate(() => { fresh(false); go(100); }); await shot('plunge', false);
+
+  // THE AIR: 25 seconds a breath under the water; a dome fills it, and is remembered
+  r = await p.evaluate(() => { fresh(); go(300); const after = LEVEL.air.o2; climb(M.S); go(80); return { after, head: headInAir(LEVEL), full: LEVEL.air.o2, check: LEVEL.air.check, feet: feet() }; });
+  check('air: it drains under the water (25 seconds a breath); up the mound under the well his head is out, it fills, and the place is remembered',
+    Math.abs(r.after - (1 - 300 / 1500)) < 0.01 && r.head && r.full === 1 && r.check.y === 382, r);
+  await shot('foot');
+  r = await p.evaluate(() => { fresh(); const sfx = SND.sfx, heard = []; SND.sfx = (n, ...a) => { heard.push(n); return sfx(n, ...a); };
+    let reached = 0, chirp0 = -1; for (let t = 0; t < 1300; t++) { go(1); if (LEVEL.air.reach) reached++; if (chirp0 < 0 && heard.includes('o2')) chirp0 = t; }
+    const chirps = heard.filter(n => n === 'o2').length; SND.sfx = sfx; return { reached, chirp0, chirps }; });
+  check('air: under a quarter the helmet chirps (faster under a tenth); the first time it runs low Jelly reaches for his helmet and draws back, once',
+    r.chirp0 > 1120 && r.chirp0 < 1180 && r.chirps >= 3 && r.reached > 80 && r.reached <= 92, r);
+  r = await p.evaluate(() => { fresh(); climb(M.N); go(60); walkTo(1100); let out = 0; for (let t = 0; t < 2400 && !out; t++) { go(1); if (LEVEL.air.out) out = t; }
+    for (let t = 0; t < 140 && LEVEL.air.out; t++) go(1);
+    return { out: !!out, back: [Math.round(P.x), feet()], o2: LEVEL.air.o2, ok: !LEVEL.air.out }; });
+  check('air: at nothing he blacks out, and wakes at the last air he breathed (the skylight\'s dome), full', r.out && r.ok && r.back[1] === 382 && r.back[0] >= M.N - 37 && r.back[0] <= M.N + 33 && r.o2 === 1, r);
+  await p.evaluate(() => { climb(M.N); go(30); }); await shot('skylight');
+
+  // AIR YOU CAN PLANT: a sealed dome is water to its top; the birds face the stone
+  r = await p.evaluate(() => { fresh(); const look = SH4_WATCHERS[0].look(); climb(M.P1); go(5); return { look, sx: sh4Stone().x, head: headInAir(LEVEL), feet: feet(), pk: LEVEL.pk[0] }; });
+  check('the sealed dome: no skylight, water to its top: on its mound his head is still under; the birds face the stone', r.feet === 382 && !r.head && r.pk === 0 && r.look === r.sx, r);
+  r = await p.evaluate(() => { fresh(); const lifted = lift(); const look = SH4_WATCHERS[0].look(); climb(M.N); go(60); setIn(0);
+    const on = SH4_VENTS[0].on(), o2 = +LEVEL.air.o2.toFixed(2), watch = SH4_WATCHERS[0].look(); let filled = 0; for (; filled < 600 && LEVEL.pk[0] < 1; filled++) go(1);
+    const yes = SH4_WATCHERS[0].react && SH4_WATCHERS[0].react.kind === 'yes', after = SH4_WATCHERS[0].look();
+    return { lifted, look, on, o2, watch, filled, yes, after, sx: sh4Stone().x }; });
+  check('the first vent: he lifts the stone (the birds turn to the vent), breathes in the skylight\'s dome on the way, and sets it: the vent breathes and fills its dome in five seconds, the birds watching it; full, the bird looks up bright, then faces the stone again',
+    r.lifted && r.look === 846 && r.on && r.o2 > 0.3 && r.watch === 846 && r.filled > 280 && r.filled < 310 && r.yes && r.after === r.sx, r);
+  r = await p.evaluate(() => { walkTo(SH4_K[0].x - 14); face(1); down(); const carry = !!P.carry, kept = LEVEL.pk[0]; climb(M.P1); go(40); return { carry, kept, head: headInAir(LEVEL), o2: LEVEL.air.o2, check: LEVEL.air.check }; });
+  check('planted: he takes the stone back out and the air stays; up into the dome, his head is out; it breathes, and is remembered',
+    r.carry && r.kept === 1 && r.head && r.o2 === 1 && r.check.y === 382, r);
+  await shot('pocket');
+  r = await p.evaluate(() => { fresh(); at(SH4_K[0].x - 14, SH4_F); stoneIn(0); go(150); const half = LEVEL.pk[0]; walkTo(SH4_K[0].x - 14); face(1); down();
+    const no = SH4_WATCHERS[0].react && SH4_WATCHERS[0].react.kind === 'no'; go(120); const kept = LEVEL.pk[0]; climb(M.P1); go(5);
+    return { half: +half.toFixed(2), no, kept: +kept.toFixed(2), head: headInAir(LEVEL) }; });
+  check('the mistake: taken out half way, the air stays (half a dome, not enough to breathe in) and the birds turn away', r.half > 0.4 && r.half < 0.6 && r.no && Math.abs(r.kept - r.half) < 0.04 && !r.head, r);
+  await shot('half');
+
+  // THE SECOND VENT: too far carrying from the skylight; in reach from the planted pocket. A blackout carrying puts it back
+  r = await p.evaluate(() => { fresh(); lift(); climb(M.N); go(60); walkTo(SH4_K[1].x - 14, 4000, [], () => LEVEL.air.out > 0); const out = LEVEL.air.out > 0 && P.x < SH4_K[1].x - 20;
+    for (let t = 0; t < 3000 && LEVEL.air.out; t++) go(1); go(10); const s = sh4Stone();
+    return { out, carry: !!P.carry, sx: Math.round(s.x), home: Math.round(s.home.x - 4), x: Math.round(P.x), feet: feet() }; });
+  check('too far: carrying the stone from the skylight\'s dome he blacks out before the second vent; the stone goes back where he took it; he wakes in the skylight\'s dome',
+    r.out && !r.carry && r.sx === r.home && r.feet === 382 && r.x >= M.N - 37 && r.x <= M.N + 33, r);
+  r = await p.evaluate(() => { fresh(); LEVEL.pk[0] = 1; stoneIn(0); walkTo(SH4_K[0].x - 14); face(1); down(); climb(M.P1); go(60); setIn(1);
+    const o2 = +LEVEL.air.o2.toFixed(2), on = SH4_VENTS[1].on(), yes = SH4_WATCHERS[1].react && SH4_WATCHERS[1].react.kind === 'yes';
+    go(320); const pk = LEVEL.pk[1], look = SH4_WATCHERS[1].look(); return { o2, on, yes, pk, look }; });
+  check('in reach: from the planted pocket he carries it to the second vent on one breath and sets it; the bird looks up bright; its dome fills; the birds face the door',
+    r.o2 > 0.15 && r.on && r.yes && r.pk === 1 && r.look === 1604, r);
+  r = await p.evaluate(() => { fresh(); LEVEL.pk[0] = 1; SH4_DOOR.h = 0; SH4_DOOR.reach = 1; climb(M.P1); go(60); LEVEL.noScene = true;
+    walkTo(1830, 4000, [], () => LEVEL.air.out > 0); return { out: LEVEL.air.out > 0 && P.x < 1820, x: Math.round(P.x) }; });
+  check('the conch too far: from the first pocket, with the second vent dead, he can\'t reach the conch on one breath', r.out, r);
+
+  // HER DOOR: by the second vent; she opens it while he stands (held: the air waits)
+  r = await p.evaluate(() => { fresh(); LEVEL.pk = [1, 1]; stoneIn(1); climb(M.P2); go(10); let held = 0;
+    for (let t = 0; t < 600 && SH4_DOOR.h > 0; t++) { if (levelPlay().hold()) held++; go(1, ['ArrowRight']); }
+    return { held, open: SH4_DOOR.h <= 0, o2: LEVEL.air.o2 }; });
+  check('her door: stopping by it she reaches out from his back (held) and it slides up into the rock', r.held > 30 && r.open && r.o2 > 0.9, r);
+
+  // THE CONCH: from the second vent, through the door, under the low roof on hands and knees, down onto the tongue: her flicker
+  r = await p.evaluate(() => { fresh(); LEVEL.pk = [1, 1]; stoneIn(1); SH4_DOOR.h = 0; SH4_DOOR.reach = 1; walkTo(SH4_VENTS[1].x + 7); go(100);
+    walkTo(1730); const crawled = P.x > SH4_CRAWL.x + SH4_CRAWL.w; intoHole(); const o2 = LEVEL.air.o2, pit = !!LEVEL.pit;
+    LEVEL.pit.y0 = camY; let grey = 0; for (let t = 0; t < 120; t++) { go(1, ['ArrowLeft']); if (JELLY.grey) grey++; }
+    return { crawled, pit, o2: +o2.toFixed(2), grey, frozen: LEVEL.air.o2 === o2, feet: feet() }; });
+  check('the conch: from the second vent, through the door, under the low roof on hands and knees, and down onto the tongue with air to spare; there she flickers (grey, then back), held; the air stops',
+    r.crawled && r.pit && r.o2 > 0.3 && r.grey >= 45 && r.grey <= 52 && r.frozen && r.feet === 464, r);
+  await p.evaluate(() => { go(30); }); await shot('flicker', false);
+  // HER: the camera sinks past him; the big fish bolts by beneath; the mouth rises out of the black and waits
+  r = await p.evaluate(() => { const y0 = LEVEL.pit.y0; for (let t = 0; t < 100; t++) go(1); const sank = camY - y0;
+    const before = LEVEL.pit.mY; for (let t = 0; t < 60; t++) go(1); const rose = before - LEVEL.pit.mY;
+    for (let t = 0; t < 200 && levelPlay().hold(); t++) go(1);
+    const rest = Math.round(LEVEL.pit.mY), free = !levelPlay().hold();
+    const onScreen = (P.y - camY) < 70 && (rest - camY) > 60 && (rest - camY) < 140;
+    return { sank, rose: Math.round(rose), rest, free, onScreen }; });
+  check('her: the camera sinks past him (he at the top, the dark below), her mouth rises out of the black and stops just under the tongue; then he has control back',
+    r.sank > 20 && r.rose > 20 && Math.abs(r.rest - 480) < 4 && r.free && r.onScreen, r);
+  await shot('mouth', false);
+  r = await p.evaluate(() => { for (let t = 0; t < 60 && onTongue(); t++) go(1, ['ArrowLeft', 'Space']); go(30, ['ArrowLeft']); go(80); const sunk = LEVEL.pit.mY - SH4_MOUTH.rest;
+    walkTo(1788); for (let t = 0; t < 100 && !onTongue(); t++) go(1, ['ArrowRight']); go(120); const back = Math.round(LEVEL.pit.mY - SH4_MOUTH.rest);
+    return { sunk: Math.round(sunk), back, grab: !!LEVEL.grab }; });
+  check('her: he steps back out of the hole and she sinks into the black; back on the tongue, she rises again and waits; nothing happens until he takes it',
+    r.sunk > 60 && Math.abs(r.back) < 4 && !r.grab, r);
+  // HE TAKES IT; she swallows him; the dark; up the blowhole
+  r = await p.evaluate(() => { walkTo(SH4_CONCH.x - 14); face(1); down(); const grab = !!LEVEL.grab;
+    let hid = 0; for (let t = 0; t < 300 && LEVEL.grab; t++) { go(1); if (levelPlay().hidePlayer()) hid++; }
+    return { grab, hid, fly: !!LEVEL.fly, x: Math.round(P.x), vy: P.vy }; });
+  check('he takes the conch (Down); she swallows him (he is gone: the dark, her glow); then she spits him up the blowhole on the shore, out into the sky',
+    r.grab && r.hid > 100 && r.fly && r.x > 2232 && r.x < 2256 && r.vy < -10, r);
+  await p.evaluate(() => { fresh(); LEVEL.pit = {t: SH4_PIT.rel, mY: SH4_MOUTH.rest}; at(1838, SH4_TONGUE.y); LEVEL.grab = {t: SH4_GRAB.shut + 30}; }); await shot('inside', false);
+  r = await p.evaluate(() => { fresh(); LEVEL.pit = {t: SH4_PIT.rel, mY: SH4_MOUTH.rest}; at(1838, SH4_TONGUE.y); LEVEL.grab = {t: SH4_GRAB.spit - 1};
+    const songs = [], ss = SND.setSong; SND.setSong = n => { songs.push(n); return ss(n); };
+    go(2); let apex = 1e9, opened = null; for (let t = 0; t < 600 && LEVEL.fly; t++) { go(1, t > 40 ? ['ArrowRight'] : []); apex = Math.min(apex, feet()); if (P.chute && opened === null) opened = feet(); }
+    SND.setSong = ss; return { apex, opened, songs, home: !!LEVEL.home, feet: feet(), x: Math.round(P.x) }; });
+  check('out: high over the shore, falling, Jelly opens (the Shallows\' own song comes back); he steers down and lands on the shore, short of the mural',
+    r.apex < 160 && r.opened !== null && r.opened < 260 && r.songs.includes('shallows') && r.home && r.feet === 300 && r.x < 2520, r);
+  await p.evaluate(() => { go(40); }); await shot('birds');
+  // HOME: the birds come down round his feet; Jelly floats off his back, takes the conch, flares, puts it in his pack
+  r = await p.evaluate(() => { let away = 0, around = 0; for (let t = 0; t < 400 && LEVEL.home; t++) { const H = LEVEL.home; go(1);
+      if (JELLY.away) away++; if (H.t === SH4_HOME.off) around = SH4_WATCHERS.map((W, i) => sh4BirdAt(LEVEL, i)).filter(b => b.sit && Math.abs(b.x - P.x) < 40).length; }
+    return { around, away, packed: LEVEL.packed, follow: !!LEVEL.follow, free: !levelPlay().hold(), back: !JELLY.away, over: gameover }; });
+  check('home: every bird comes down and stands round his feet; Jelly floats off his back, takes the conch, flares and puts it in his pack, and is back on his back; then he can walk',
+    r.around === 3 && r.away > 100 && r.packed && r.follow && r.free && r.back && !r.over, r);
+  // THE BOARD: he walks to it, the birds following behind him; she reaches out; the conch lights; the ping; the end
+  r = await p.evaluate(() => { let behind = 0, frames = 0, inWay = 0; const sfx = SND.sfx, heard = []; SND.sfx = (n, ...a) => { heard.push(n); return sfx(n, ...a); };
+    for (let t = 0; t < 3000 && !LEVEL.mural; t++) { go(1, ['ArrowRight']); if (t > 60) { frames++; const cx = P.x + 5; if (LEVEL.follow.every(b => b.x < cx && cx - b.x < 70)) behind++; if (LEVEL.follow.some(b => b.x > cx + 2 && !b.fly)) inWay++; } }
+    const at = !!LEVEL.mural, held = levelPlay().hold(); for (let t = 0; t < 400 && !gameover; t++) go(1); SND.sfx = sfx;
+    return { behind: frames ? +(behind / frames).toFixed(2) : 0, inWay, at, held, ping: heard.includes('ping'), win, gameover }; });
+  check('the mural: he walks to it and the birds follow, behind him, never in his way; she reaches out, the conch lights on it, the sonar pings; the level ends',
+    r.behind > 0.9 && r.inWay === 0 && r.at && r.held && r.ping && r.win && r.gameover, r);
+  await p.evaluate(() => { fresh(); LEVEL.follow = SH4_WATCHERS.map((W, i) => ({x: 2460 + i * 12, y: SH4_PT})); at(2500, SH4_PT); LEVEL.mural = {t: SH4_END.lit + 40}; LEVEL.packed = true; }); await shot("mural");
+  r = await p.evaluate(() => { const n = N(); return { password: LEVELS[n].password, name: LEVELS[n].name, next: LEVELS[n + 1].L === TA }; });
+  check('the level: THE CONCH, password CONCH, after the spouts', r.password === 'CONCH' && r.name === 'THE CONCH' && r.next, r);
+
+  console.log(JSON.stringify(errs));
+  await b.close();
+})();

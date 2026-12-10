@@ -1,16 +1,18 @@
 // ═══ HOMEBOUND 2: the game's wiring ═══
 // The list of areas, and GAME: the game-wide hooks the engine calls (see ARCHITECTURE.md).
-// For now: the Shallows' first two levels (the landing, the stacks), then the test area; placeholder pickups, HUD and title.
+// For now: the Shallows' four levels (the landing, the stacks, the spouts, the conch), then the test area; placeholder pickups, HUD and title.
 // Everything here is the sequel's to change; nothing in engine/ needs to.
 
 LEVELS.push(
   {L:SH1, num:1, name:'THE LANDING', password:'BEACH', hint:'ARROWS MOVE. UP OR SPACE JUMPS', song:'shallows',
    build(){ this.terrain = buildShallowsTerrain(SH1); }, drawEnd: t => drawLandingEnd(t), vistas: SH1_VISTAS},
-  {L:SH2, num:2, name:'THE STACKS', password:'WATCH', hint:'', song:'shallows',
+  {L:SH2, num:2, name:'THE STACKS', password:'WATCH', hint:'', song:'stacks',
    build(){ this.terrain = buildShallowsTerrain(SH2); }},
-  {L:SH3, num:3, name:'THE SPOUTS', password:'SPOUT', hint:'', song:'shallows',
+  {L:SH3, num:3, name:'THE SPOUTS', password:'SPOUT', hint:'', song:'spouts', vistas: SH3_VISTAS,
    build(){ this.terrain = buildShallowsTerrain(SH3); }},
-  {L:TA, num:4, name:'TEST AREA', password:'BENCH', hint:'THE WORKBENCH: A PLACE TO TRY THINGS', song:'deep',
+  {L:SH4, num:4, name:'THE CONCH', password:'CONCH', hint:'', song:'conch', drawEnd: t => drawConchEnd(t),
+   build(){ this.terrain = buildShallowsTerrain(SH4); }},
+  {L:TA, num:5, name:'TEST AREA', password:'BENCH', hint:'THE WORKBENCH: A PLACE TO TRY THINGS', song:'deep',
    build(){ this.terrain = buildTestTerrain(TA); }},
 );
 
@@ -32,6 +34,7 @@ Object.assign(GAME, {
         o.got = true; score += 100; burst(o.x + 3, o.y + 5, '#8affff', 6); SND.sfx('scrap');
       }
     });
+    if(LEVEL.eggs) updateEggs(LEVEL.eggs);                   // Jelly's eggs (game/kit.js)
     guideUpdate();                                           // hints and the arrow (game/guide.js)
     const ex = LEVEL.exit;
     if(LEVEL.noExit) return;                                 // this level ends its own way
@@ -42,6 +45,7 @@ Object.assign(GAME, {
   },
   drawPickups(){
     orbs.forEach(drawPearl);
+    if(LEVEL.eggs) drawEggs(LEVEL.eggs);
     if(LEVEL.noExit) return;
     const ex = LEVEL.exit;                                   // the way on: a marker post
     ctx.fillStyle = '#ffc060'; ctx.fillRect(ex.x - 1, ex.y - 16, 2, 16);
@@ -52,8 +56,9 @@ Object.assign(GAME, {
     px(`PEARLS ${got}/${orbs.length}`, 6, 6, '#8affff');
     px(`SCORE ${score}`, 6, 14, '#c8d0ff');
   },
+  drawBanners(){ const B = levelPlay(); if(!gameover && !(B.hidePauseBtn && B.hidePauseBtn()) && !(B.hold && B.hold())) drawEggTally(); },   // Jelly's eggs, ten dark ones lit as he finds them (game/kit.js)
   guide: () => guideTarget(),
-  onReset(){ guideReset(); },
+  onReset(){ guideReset(); if(LEVEL.eggs) eggsReset(LEVEL.eggs); },
   drawEnd(t){
     if(CUR.drawEnd) return CUR.drawEnd(t);
     ctx.fillStyle = 'rgba(2,6,14,0.85)'; ctx.fillRect(60, 60, VW - 120, 70);

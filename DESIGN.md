@@ -96,6 +96,10 @@ If the answer to the third is "nothing", it needs rethinking.
   This is the change to his look from HOMEBOUND.
 - **Decided:** crawling is on hands and knees (crouched and still, he keeps the crouch). Crawl spaces leave
   room for her on his back: 20px, against 22 standing.
+- **Decided:** this water world is her home. For this game she is home-bound; for Barnes it is a stepping
+  stone on his own long, Odyssey-like journey home.
+- **Decided (lore, never shown):** she speaks to him telepathically. She asked him to gather her eggs
+  (section 5, "Jelly's eggs"). The game never shows or tells this; it is context for the ending and after.
 - **Proposed:** her colour on his back *is* the health display. No meter or bar: the player reads her
   state from the spaceman himself, every moment of play (Pillar 1).
 
@@ -145,6 +149,28 @@ ingredients together heal Jelly; he needs every one to finish the game.
 - **Open:** what the device is and looks like (who built it is open question 5); and what happens when she
   goes in. Healed in it, remade by it, or both? That moment is the climax, and it belongs with open
   question 8 (what it costs him).
+
+### Jelly's eggs (the collectible)
+**Decided** (the owner's). The game's only collectible: Jelly's eggs, scattered across her home world.
+- **Ten in the whole game**, a handful per area (each set of thematically linked levels): three in the
+  Shallows, the other seven across the Reef, the Deep Run, the Wreck and the Lost City. **None in the final
+  level.** Off the main path: a detour, a look back, a dark corner. Never needed to finish the story.
+- **The tally:** ten small dark teal eggs at the top of the screen, left of the pause button. Each one he
+  gathers lights one of them a little (a soft glow as it lights, then a quiet teal): the player knows how many
+  there are, never what they are for. Hidden in scenes and on end screens.
+- **Jelly's shiver:** as each egg reaches his pack she gives a little shiver and a flash of bright colour,
+  then settles. Never explained.
+- **Never explained until the end.** Nothing in the story mentions them. He picks them up (a soft note, the egg
+  floating into his pack) and they ride in his backpack, unseen, until the main story is over. Players collect them on trust, as the first game taught them to. After the ending they are
+  reframed: she asked him to gather them (lore, section 3).
+- **After the story** they hatch in the landing's bonus area (section 10), as many as he gathered. The
+  hatchlings grow up there; Jelly stays their mother. It is for players invested in the story, not part of
+  the main plot.
+- **Look:** a small translucent egg, her colour curled inside it, pulsing like her bell, glowing faintly so
+  a sharp eye spots it. Kept in the save as soon as it is picked up.
+- **The Shallows' three:** one in the landing (by the bonus door: the nursery it will hatch in), one in level
+  2 (the top of the overhang, seen only by looking back), one in level 3 (the far end of the ledge, in the dark
+  under the overhang). None in level 4.
 
 ### Tiers: what's open when
 
@@ -343,38 +369,178 @@ from outside its row, closed until after the ending (section 10).
    - **Decided: level 4's last moment** (kept for level 4). When Barnes lifts the conch, every bird used so
      far comes down and stands with him, at his feet, watching him. When he moves they follow, but they never
      get in his way or bother him (unlike the fish). Almost adoring. This pays off "trust us, follow".
-   - **Decided: level 3, the spouts** (blocked out, `game/shallows3.js`). Shorter than level 2 and harder: two
-     puzzles, the second built on the first. Deeper water: over his head (he walks the bottom at half speed and
-     jumps 42px from it). More fish, and one big one.
-     *The spouts:* blowholes in the rock. While one blows, it carries him up its column whether he walks or
-     glides in (her chute folds in the spray and opens again once he drops out of it). His steering is weak in
-     the spray, so he's lifted before he's through. At the top he bobs and can steer off.
-     *The big fish:* lumpy, grumpy, bright blue (the shoals' colours, a different temper), twice his height.
-     It comes for her glow like the shoals, but weed doesn't hide him from it, and it comes from either side.
-     When it reaches him it settles on him and holds him on the bottom a moment, grumbling bubbles from its
-     own mouth, not his (he's in his suit: stuck, never drowning), then shoves him well away. It hates the
-     spouts: while one blows under it, it sulks on the bottom with its eyes shut, and for a second after.
-     *1 THE OPENING:* the bird flies over carrying the conch, going on ahead. Into the deep: the big fish holds
-     him down and sends him back the way he came, then swims off for good (this one is different). Two shoals,
-     each with weed inside its patrol. Steps out; one spout on a beat (it gurgles before it blows) up to a ledge.
-     *2 THE RING:* lids A, B, C over the spouts, one open at a time. A has two spouts, one each side of the
-     pool. Each stone turns the ring one step on (A to B to C to A), never back; pips on the stones show which
-     is open, and a marker by each spout shows its letter. As he finds it, C (far off in the pool). The floor
-     stone to A; A carries him onto the middle pillar; its stone to B; B carries him onto the high shelf. One
-     turn too many and he goes round again. The second flicker is on the glide down into the basin: she drains
-     to grey, the chute sags and drops him fast, and she comes back just above the floor.
-     *3 THE POOL:* down a shaft from the high shelf into the big fish's pool, under a roof. The first stone sits
-     on a step the fish can't reach (he can always stand there and turn the ring). Turn to C: C blows in the
-     pool and the fish sulks. Cross to the far stone. The way out is A's second spout, so he has to turn the ring
-     off C, and the fish wakes a second later and comes for him while A's lid opens. It's a narrow margin, but
-     fair. (Turning straight to A from the first stone opens the way out but wakes the fish before he's across.)
-     *4 THE WELL:* on the plateau the bird waits with the conch by a well. It flies up over the well and lets
-     the conch fall; a faint splash far below. It lands on the rim and looks at him. He walks or jumps in after
-     it, and the level ends. The Shallows go deeper.
-     *Watchers:* two, each near the next thing to change (by the first stone; at the top of the way out).
-     **Open:** a restart point between the puzzles (try it without first).
+   - **Decided: level 4, the conch** (the owner's outline; it replaces the older "everything at once" notes
+     where they clash). *Shallows by name and by nature:* not a deep-water level.
+     *1 THE BOTTOM OF THE WELL:* it begins where level 3 left him, under the water at the foot of the well. The
+     bottom is broad, a place to search: the conch is down here somewhere, and he has to find it. Air is tight
+     (HOMEBOUND's air mechanic, rebuilt: it isn't in this engine; only its warning sound, `o2`, came across).
+     *2 THE CONCH:* he sees it and sinks to it; Jelly flickers to grey and back (her flicker, kept for this level).
+     He reaches for it and the **Even Bigger Fish** rises out of the dark beneath him, as on the Jaws poster: a
+     camera move, not a fight. The camera tilts down past him, a pale open mouth grows up out of the black until
+     her teeth fill the screen; short and silent, level 3's heartbeat back under it. The player gets a beat to
+     fear her.
+     *3 OUT:* he grabs the conch; she swallows him (the big fish couldn't: she can, the payoff of "too big to
+     swallow"), swims up and spits him out through the well. The threat turns out to be rescue: the planet
+     helping him without his knowing. He lands on the ground, conch in hand, surrounded by the birds (the last
+     moment, above). Jelly floats off his back, takes the conch, flares bright (hope), and puts it in his
+     backpack: she carries the ingredients this way to the device at the end, where they are given up.
+     **Decided (the owner agreed the beat outline, 2026-12-09):**
+     *The idea under it:* down here Jelly can light the way, **and open one door**, and nothing more. Her chute won't
+     open under water, and breath is the Deep Run's (Pillar 4), so for the first time since the landing he is mostly on
+     his own, and she is the light on his back (it rhymes with the final level). **No swimming:** he walks the bottom and
+     jumps, as on level 3's sea floor, so he can't swim back up the well. The Even Bigger Fish is the only way out.
+     **No new skill:** the third skill (and the old voice's third line) stays at the Reef. Level 4 is the area's test:
+     crawl, carry, her keys and reading the watchers, all under the new pressure of air.
+     **Decided (the owner's, 2026-12-09): it runs east, away from level 3.** Only the well's shaft has to match level 3,
+     and it is the same drawing (`makersShaftImg` and `drawShaftRings` in game/kit.js, used by both levels). West of the
+     shaft is solid rock; east of level 3's last 76px of plateau the land drops in a cliff (its top never seen) to a low
+     shore, so the roof over the grotto is thin again: skylights, beams, and birds at the rims.
+     *The fall* (the owner's: like the opening of The Two Towers, Gandalf mid-fall: heroism after a fall): it opens
+     mid-fall, in the black, down the shaft; her teal glow lights the walls and the rings rushing past; the plunge into
+     the pool at the well's foot; he sinks to the sand, lands crouched, and rises. The grotto fades up round him. The
+     well's foot is a dome: the first air.
+     *The bottom:* a broad, low, flooded grotto under the low shore. Shallows by nature: where light falls through the
+     roof there is air. Under the skylight the floor rises into a dome where his head is out of the water.
+     *The air* (HOMEBOUND's, rebuilt; the owner's answers): **an AIR bar** on screen, top left (it is his suit's, not
+     Jelly's health, and a timed thing must be readable to be fair); **25 seconds a breath**; it fills where he stands
+     with his head out of the water or in a vent's bubbles, and that place is remembered; **blacking out** at nothing
+     ("YOU BLACK OUT..."), waking at the last air he breathed, the world as he left it; **the `o2` chirp** under a quarter,
+     faster under a tenth. **Changed:** a stone in his hands when he blacks out goes back to where he took it (its vent,
+     or the sand), not where he fell: a failed try starts over clean, and the stone can't be crept forward a blackout at a
+     time (level 3's "nothing lost" rule, a stone out of reach goes home). The first time air runs low Jelly reaches a
+     tentacle for his helmet, and draws back: she can't, not yet (a hint of breath, never needed). One hint: WHERE THE
+     LIGHT FALLS THERE IS AIR.
+     **Decided (the owner's): the puzzle is air you can plant.** Two domes in the roof are sealed (no skylight): water to
+     their tops. A dead vent sits under each (level 3's carved mouth, breathing bubbles instead of spray), with an empty
+     socket; there is one stone. Set the stone in a vent and it breathes: standing in its bubbles he breathes, and its
+     dome fills with air (five seconds, watched). **Take the stone out and the air stays**, trapped. The second vent is
+     too far from the last natural air to carry the stone on one breath; from the first pocket it is in reach. So: fill
+     the first dome, take the stone back out, breathe in the pocket, carry it on. The "oh" is that the air stays when the
+     stone goes (level 3's "undo what got me here" in a new form). Take it out too soon and half a dome stays, not enough
+     to breathe in: the birds turn away. Put it back and the dome goes on filling: never a trap. From the second vent the
+     conch is one breath away; without it, it isn't. Order, west to east: the well's foot, the stone, the skylight's dome
+     (a bird at its rim), the first sealed dome, a crack with a bird, the second sealed dome, her door, the crawl, the conch.
+     *The watchers:* three birds look down through the cracks (what they did quietly in levels 2 and 3: "follow the
+     watchers" pays off). They face the next thing to change: the stone, the first vent (and stay on it while its dome
+     fills), the stone again, the second vent, the door, the conch. One looks up bright when a dome fills or the second
+     vent breathes; they turn away when the stone comes out of the first vent too soon.
+     **Decided (the owner's): one alien door in every level** (DESIGN says her keys in every area; every Shallows level has
+     had one, so it is now a rule). Here it stands past the second vent, between the last air and the conch: she opens it
+     while he stands breathing. No struggle (level 2 had that, and her flicker is still to come). Then the low roof to
+     crawl under (he never carries through it), and the hole.
+     *The conch:* on a tongue of rock in a hole in the floor (the floor there a thin shelf over a vast dark, seen, never
+     reached), in one beam of sun from a crack too narrow to breathe at: the "clear blue pool" folded in, bright conch,
+     black beneath. He drops onto the tongue and she flickers: her light goes out, and the beam is the only light. The air
+     stops from here (the scene never races the clock).
+     *Her:* the camera sinks past him; **the big fish bolts by beneath him, fleeing** (the thing the player feared in
+     level 3 is running); then a pale mouth rises out of the black, snout up, the poster, and stops just under him. No
+     music: the heartbeat. Then control comes back and **the player takes the conch** (Down, level 3's verb): the grab
+     is consent, level 2's "trust us" once more. Step back out of the hole and she sinks; come back and she rises.
+     **The Even Bigger Fish is the big fish's mother:** the same lumpy brow and down-turned salmon lips, huge, pale from
+     the deep, barnacled. Never said; seen when the daughter flees past her. The big fish appears only in that flight.
+     Level 3's seed ("something she can swallow") is paid off by the mother: she *can* swallow him, and it is rescue.
+     *Out* (the owner's: a different shaft, not back up level 3's well): she swallows him: the dark, her glow (level 3's
+     ending again), the heartbeat; then she spits him up **a blowhole on the low shore**, too big for it herself: **she is
+     the last spout.** *Home:* high over the shore, falling, **Jelly opens** (as on the headland); played, he steers down.
+     The birds come down round his feet; she floats off his back, takes the conch, flares, and puts it in his pack.
+     **Decided (the owner's): the mural** (the term is locked: *the mural* is the makers' carving that ends each area;
+     the landing's is the first of them). **The mural itself is always exactly the landing's** (one drawing, the
+     kit's `drawMuralPanel`): the six round a jellyfish. What is ancient is where it stands: here a ruin of theirs on
+     the shore, the mural set in their door-stone, in a broken frame (one upright whole with her bands of light, the
+     other snapped, its top lying in the grass), the lintel slipped down across it, worn steps, lichen, ivy and thrift. **He walks to it himself, and the birds follow him** (behind him,
+     hopping, never in his way: "when he moves they follow", played). He stops at it, Jelly reaches out to it as at the
+     landing, the upright's bands and her jellyfish light, then the conch's picture flashes and stays lit yellow, the
+     first colour back; the sonar pings. The level ends there; the end card only says THE SHALLOWS and the way on.
+     (This replaces the end-of-area screen.)
+     **Decided (the owner's art pass, 2026-12-10): how level 4 looks** (`game/shallows4-art.js`).
+     *Her:* the big fish's mother, unmistakably: the same grouper (bulging brow, heavy-lidded eye, thick salmon lips
+     turned down at the corners, an underbite with two teeth jutting), grown vast, old and pale (her own colouring,
+     kept): barnacles thick on her snout and brow, warts, mottling, old scars, a gill cover, a ragged fin, dorsal
+     spines. She rises snout up, the jaws a V opening round him, the gums and teeth inside, her throat black.
+     *Under the water nothing looks as it does in the air:* below the turf the rock is re-made, no beds, worn into
+     pitted lumps, lit at its top edges, in the sea's colour (darker deeper); over the water, the wet black-green of a
+     cave. Weed, not grass: wrack, dulse, sea lettuce, pink coralline at the edges, anemones and starfish on the rock,
+     seagrass on the sand, sponges and tube worms on the faces, weed hanging from the roof; kelp swaying (a few stalks
+     in front of him, dark). The water has life: marine snow, seeps breathing strings of bubbles, a few small fish in
+     the skylight's water, the sealed domes' surfaces seen from beneath.
+     *The light is the design, not blocking:* the domes are arched vaults and the cracks are fissures wandering down
+     through the rock (lit pale where the sun reaches, ferns and moss, roots hanging in at the lip). From each comes a
+     shaft of sun, leaning (the sun is high in the east), in streaks that breathe slowly, motes turning in them, a net
+     of caustics wandering on the floor where it lands. The dark fades in down through the ground (no hard line).
+     *The blowhole* is the makers' work and matches level 3's well (its shaft, paving, lip and two standing stones, one
+     broken: one drawing in the kit, `drawMakersWellMouth`). The sea breathes in its throat: it spouts on a beat, and
+     stepping into it throws him up (never a trap).
+     *Music:* no song at the bottom; level 3's heartbeat goes on as the level's pulse and races when air runs low.
+     Proposed for the sound pass: a muffled echo of the Shallows theme in each dome, drifting down through the crack. At
+     the reveal, silence and the heartbeat. When she opens in the sky, the Shallows' own song, bright.
+     *What follows:* the sonar map, when it exists, marks the Shallows completed at the mural. No eggs in this level.
+   - **Decided: level 3, the spouts** (rebuilt around moving stones, `game/shallows3.js`). Short and tough: three
+     beats, each adding one idea to the last, then the well. Built on one limit: **carrying a stone, Jelly can't
+     open the chute.** The water carries the stone, she carries him, and she can't carry both (the third
+     question: at the end he carries her, and there is no chute at all). Deeper water: over his head.
+     *THE VISTA* (on the shore, before the socket): the view drifts out over the deep to the big fish, awake,
+     swimming to and fro over a stone on the sea floor beside the blowhole; little bright fish near the surface. Barnes: "I DON'T LIKE THE LOOK OF
+     THIS!"; then the old voice, pale and flickering: "CAN YOU CARRY THE BURDEN?" (its second time, for his second
+     skill, carry: the stone, Jelly at the end, and what it will cost him). So she is seen before she can strike, and the stone she swims over is shown.
+     *1 THE LIFT:* the bird flies over with the conch, going on ahead. On the shore a stone, and a socket at the
+     water's edge; set the stone in it and light runs out along the sea bed to the blowhole, which
+     blows. Wade in, spout or no spout, and she comes for him, lunges and gulps him; he's too big to swallow, so
+     she spits him out, and sinks to the bottom where she is to get over it. He walks the sea floor past her to
+     the spout and it carries him up to a shelf. She won't follow him into the spout. *He learns:* stones in
+     sockets make spouts; there's no getting past her but one: let her try, and walk past while she recovers.
+     *2 UP WITH IT:* the shelf has a socket and a spout up to a ridge, and no stone. The only other stone is the one
+     on the sea floor that the vista showed her swimming over. Carry it while she's hunting and she gulps it
+     with him, and spits it out after him (ptoo: it washes home); so let her try for him, and while she recovers
+     where she spat him out, take it and ride the spout up holding it. If she spat him out beside the stone, she
+     recovers lying on it (try to lift it: one eye opens, a grumble, she stays put): wait for her to swim, and lead
+     her away. *He learns:* a spout lifts him while he carries a stone; and her rule, she grabs once and then needs
+     a moment, used as a tool: the planting for level 4.
+     (Changed from play: she used to sulk while the spout blew and stay in her bed, so setting the first stone
+     before wading in left the second stone under her for good, with nothing to tell the player why. Then, from
+     the owner: she starts awake, swimming; then she doesn't sleep at all: she gulps him, spits him out because he's
+     too big to swallow, and needs a moment to recover. Real predator behaviour, and a reason the player can see.)
+     *The little fish:* two shoals near the surface, bright, darting out of his way: life and colour, never a threat.
+     *3 THE THROAT* (the tough one): a floor with two stones. A socket beside the throat, a crack in the rock too
+     narrow for him, whose thin jet lifts a stone (never him) up to a ledge. On the ledge a second socket, which
+     works the big spout from the floor up to the plateau. The two sockets share one pipe: both filled, both
+     sputter. The only way up to the ledge is a climb and a glide, which he can't make carrying. *The way:* a
+     stone in the throat's socket; drop the other into the throat and it rides up alone; climb and glide to the
+     ledge; set it in the ledge's socket (both sputter: the watcher turns away); drop down, take the first stone
+     *out*, and the big spout blows. Two "oh"s: send the stone without me; undo what got me here. A player who
+     thinks ahead takes it out before gliding and never sees the sputter. The throat is planted without words:
+     the first time it blows it spits up a pebble that was lying in its mouth, and he sees it land on the ledge.
+     *The second flicker* is on the glide up to the ledge, the one moment he has trusted the stone to the water
+     and himself to her: she greys mid-glide, the chute sags, and she holds.
+     *THE DOOR:* on the plateau, before the well, an alien door in the foot of a rock arch that runs up to the sky.
+     She reaches out and it slides up (the landing's door, now a kit part): her keys, in this level too.
+     *4 THE WELL:* beyond it the bird waits with the conch by the well, two more birds standing round it. It drops
+     the conch in; it falls away into the dark, no sound of it landing. He steps in after it. **The well is dry and
+     deep** (changed: it held water), and too narrow for her bell: she stays wrapped on his back, and he falls, arms
+     flung up; in the dark of the shaft she glows teal on his back, and he turns to look over his shoulder at her (as at
+     level 2's door); then he falls on, arms up, the dark thickening beneath him. Level 4 begins where the fall ends. Still holding a stone when the bird's
+     scene starts, he sets it down to watch: he goes into the well empty-handed. As he sinks the whole screen fades to black, her glow the
+     last thing seen, and the music falls away to silence and a heartbeat. No fanfare. The level ends down there. The Shallows go deeper.
+     *The music* (the owner's): level 2's song is the Landing's theme with more mystery (a borrowed chord, a far-off pulse, echoes); level 3's
+     is the same again, darker (D minor, lower, heavier), until the well.
+     *The big fish* is "she", and comes back in level 4, so she has to be memorable: lumpy, grumpy, bright blue,
+     twice his height, with a real performance (the lunge, the gulp, the spit, the recovery, the grumble). Drawn at true pixel
+     size, built like a grouper: a huge blunt head, a bulging brow, one heavy-lidded eye, thick salmon lips turned
+     down hard at the corner, an underbite with two stubby teeth, a warty mottled back, a pale belly. Her faces:
+     fed up (half-lidded) as she swims; eye narrowed and mouth open as she comes; the lunge, eye wide and jaw dropped
+     in a toothy maw; the gulp, eyes squeezed, cheeks bulging, lips shut round the middle of him, his helmet, back
+     and Jelly sticking out; the spit, a flash of white and a stretch as he shoots out; recovering, eyes shut, mouth
+     working, coughing bubbles; one eye open for the grumble. **Grumpy, not relentless** (from play: she was too
+     hard to get past): he's too big to swallow, so she spits him out, and sinks to the bottom where she is to get
+     over it, for about six seconds, ignoring him; a head-shake and a snap of her jaw are the warning. Then she
+     swims again. A stone in his hands she gulps too, and spits out after him. (Before: she held him down, shoved
+     him, and dozed nine seconds; sleep was a game rule with no reason the player could see.) The level 4 seed:
+     she can't swallow him, but something she *can* swallow might keep her busy. No stun: stunning is the sting, the Reef's power (Pillar 4). The Reef can pay this off: now he could
+     sting her, and chooses not to.
+     *Watchers:* one per beat, each facing the next thing to change, turning away from a mistake.
+     **Decided:** no restart point between the beats (the level is short).
+     (Replaced: the blockout's ring of three lids, the pool under a roof, and the shoals' part in the puzzle.)
    - **Rethinking level 3** (after playing the blockout). Kept: the spouts; stones that work them; the big fish
-     as an idea (its art to redo at true pixel size, with detail and a grumpy performance). Changing: the shoals
+     as an idea (its art redone at true pixel size, with detail and a grumpy performance: done). Changing: the shoals
      become decoration only (life and colour; the big fish is the one thing in the water that bothers him); the
      water needs depth (underwater parallax: far rock in haze, kelp, light shafts, caustics, colour by depth,
      drifting specks, the surface from below); and it must be a short, *tough* puzzle that makes players think.
@@ -389,8 +555,9 @@ from outside its row, closed until after the ending (section 10).
      (the "no": coughing spray, rattling stones, a low note, a watcher turning away); nothing is lost (a stone
      out of reach washes home; one set down over an edge topples off it).
      **Decided: no traps, in this level and the whole game** (stones included).
-     **Decided: the well** gets water, a better look, and three birds standing round it (level 4's ending builds
-     on this). He sinks below the surface and off screen to end the level.
+     **Decided: the well** gets a better look and three birds standing round it (in level 4 they watch from the cracks over the grotto). It
+     is dry (changed: it had water): he falls down it, off screen, to end the level. **Decided (changed):** no flicker at the
+     well: her next is kept for level 4. (Tried: she opened, greyed and faltered as he dropped in.)
    - **Decided: passwords** (five letters, as HOMEBOUND): the landing BEACH, the stacks WATCH, level 3
      SPOUT, level 4 CONCH. Each hints at its level without giving it away. Progress saves anyway; passwords
      are for charm and sharing.
@@ -407,9 +574,9 @@ from outside its row, closed until after the ending (section 10).
      him. They never startle him. They don't help directly either: they show and lead (see above), and
      he has to read them. The player should notice them, and in level 4 they become
      part of the puzzle. Other areas have their own watchers.
-   - **Proposed: what level 4 asks of them.** Whatever the watchers do in level 4 has to be something they
-     have been doing quietly in levels 2 and 3, so the player can read it. For example, they always face the
-     next thing to change. Decide this before level 3 is built, so level 3 can plant it.
+   - **Decided: what level 4 asks of them.** Whatever the watchers do in level 4 has to be something they
+     have been doing quietly in levels 2 and 3, so the player can read it: **they face the next thing to
+     change, and turn away from a mistake.** Level 3 plants it (a watcher in each beat).
 
 **What's in it**
 - **Decided: the pillars and the water.** He can jump up to the first pillar and along the rest, or
@@ -549,9 +716,10 @@ Ending on the door means her last act gives him a way forward rather than failin
 - **Decided:** the Shallows' first bonus door is in the landing: at the foot of a split rock in the calm
   water behind the sea stack, half under the sea, its light seeping up the crack. Seen in the vista,
   glided over on the way to the arch, a short wade back from the weed. It needs all five powers.
-- **Decided:** Jelly gets a family. One of the bonus areas holds baby Jellies to find and gather.
-  **Open:** which one. Proposed: the Reef. Real jellyfish begin as polyps fixed to rock, which bud off
-  tiny free-swimming young, so a reef nursery is true to her body (Pillar 3).
+- **Decided:** Jelly gets a family. Her eggs, gathered through the story (section 5, "Jelly's eggs"),
+  hatch in the **landing's bonus area**: the nursery. As many hatch as he gathered; they grow up there, and
+  she stays their mother. (Was: baby Jellies to find in a bonus area, proposed at the Reef.) The landing's
+  bonus door carries a carved clutch of eggs over its five power signs, lit last when she reaches for it.
 - **Decided:** Barnes gets something too: small, nice, never needed for the story, and something that
   could lead into a third game. **Open:** what. Proposed: a builders' star chart in pieces, one behind
   each bonus door; put together on the Kestrel's sonar screen, it shows a way beyond the ocean.
@@ -565,7 +733,8 @@ A checklist for every level:
 1. Which area is it in, and which powers may it **require**? (Section 6's table. Nothing else.)
 2. Does it introduce, build on, combine or test the area's power?
 3. Mostly logic puzzles; dexterity and speed only as occasional peaks.
-4. Where are its doors, and what does each need? Are bonus sections marked for later?
+4. Where are its doors, and what does each need? (Decided: one alien door of hers in every level.) Are bonus
+   sections marked for later?
 5. Does it give the map what it needs: geometry, doors, puzzles, pickups?
 6. What does it say about him and Jelly? (The third question.)
 7. Could a player get stuck? If so, change it.
@@ -579,6 +748,11 @@ A checklist for every level:
     marked so nobody misses them: a pool of warm light where he stands, rising motes, and a glowing
     half-open eye above, which opens as he waits. Use one wherever a puzzle's answer is out of sight. The
     view comes back to him when he moves, or after 10 seconds (longer only if his thoughts need it).
+    **Decided: the old voice.** A vista line can be a second voice, from the ancient past, pale and
+    flickering. It speaks when Barnes himself learns something, never for Jelly's new powers: crawl (the
+    landing), carry (level 3), and a third at the Reef, still to be worked out. After that, once in each of
+    the other three areas, and it has the last word in the final level. Seven times in all; never just to
+    fill a vista.
 
 ### How it's made (Decided)
 All art and sound are made in code, as in HOMEBOUND: no image or audio files. It keeps the game small and
@@ -614,6 +788,30 @@ bedded like real sea cliff (uneven layers, upright cracks, lit from the upper le
 
 | Date | Change |
 |---|---|
+| 2026-12-09 | Level 4 rebuilt on the owner's answers: it runs east (only level 3's shaft must match, now one drawing in the kit); it opens mid-fall in the black (the Two Towers' opening), the plunge, he lands crouched and rises. The puzzle is air you can plant: two sealed domes, one stone, the air stays when the stone comes out; the second vent too far without the first pocket. One alien door in every level (a rule now), here before the conch. No new skill (the third stays at the Reef). Spat up a blowhole on the low shore; the makers' board, one per area: he walks to it with the birds following, she lights the conch on it, the sonar pings (replaces the end screen). A stone carried into a blackout goes back where he took it. |
+| 2026-12-10 | Level 4's art pass, on the owner's notes: her mother redrawn as the big fish's mother (the same grouper, vast and pale, barnacled); the rock under the ground and the water re-made (no beds: worn lumps, the sea's colour), weed instead of grass, kelp, snow, seeps; the domes made vaults and the cracks wandering fissures, each with a breathing, leaning shaft of sun, motes and caustics; the blowhole made a real hole that matches level 3's well and breathes; *the mural* locked as the term for the makers' carving at each area's end (was "the board"), standing in an ancient ruin on the shore (the mural itself kept exactly the landing's, one drawing: the owner's correction). New file `game/shallows4-art.js`; level 3's well mouth moved into the kit. |
+| 2026-12-09 | Level 4, the conch, blocked out (`game/shallows4.js`): the outline settled with the owner. Jelly can only light the way down here; no swimming, so the Even Bigger Fish is the only way out. A low flooded grotto with air under the skylights; HOMEBOUND's air rebuilt (a bar, 25 seconds, the chirp, blacking out to the last air, nothing lost); the birds at the skylights' rims face the next thing; a dead vent woken by a stone carried from the west; the conch on a tongue of rock over the dark, in a beam; her flicker; the big fish flees; her mother rises (the Even Bigger Fish is the big fish's mother) and waits; the player takes the conch; swallowed, spat up the well (the last spout); Jelly opens in the sky; the birds; the conch into his pack; the mural's ring with the conch lit. The heartbeat as the level's music, racing on low air. |
+| 2026-12-09 | Level 3's well is dry (the owner's): the conch and Barnes fall through air into the dark, the heartbeat and the fade as before. Level 4 begins with the end of that fall, a splash into the grotto far below. |
+| 2026-12-09 | Level 4 outlined (the owner's): it begins at the bottom of the well, broad, to search for the conch with air tight (HOMEBOUND's air, to rebuild); Jelly's flicker as he sinks to it; the Even Bigger Fish rises from the dark like the Jaws poster, swallows him and spits him up out of the well; he lands among the birds and Jelly puts the conch in his backpack (how she carries the ingredients to the device). Not a deep-water level. |
+| 2026-12-09 | Fixed (found by the owner on a phone): the page could be selected, highlighted and pinch-zoomed (HOMEBOUND's old bug, now fixed in the engine so later games keep the fix); Barnes ran on by himself after the landing (a held key carried into the next level: a long press's lift lost to the phone, and level 2's run off stage). |
+| 2026-12-09 | Jelly's eggs (the owner's): ten in the game, three in the Shallows (level 2's under the second climb taken out; none in level 4), none in the final level. A tally of ten dark teal eggs left of the pause button, each lit softly as he finds one; Jelly shivers and flashes bright as each goes into his pack. |
+| 2026-12-09 | Jelly's eggs (the owner's): the game's collectible, a handful per area, never explained until the ending; they ride unseen in his pack and hatch in the landing's bonus area (the nursery), as many as he gathered, with Jelly their mother. Lore: this is her home world (she is home-bound; for Barnes a stepping stone home), and she asked him for them, telepathically, never shown. Four placed in the Shallows' first three levels; the landing's bonus door carries a carved clutch of eggs. |
+| 2026-12-09 | Art pass, level 3's rock (the shore, the shelf, the throat's rock): rock that touches painted as one mass, no seams; a sea cliff's zones (turf, thrift and trefoil; orange lichen; rain stains; a black band over the water; mussels, barnacles and wrack at the waterline); the deep's far wall going blue under the water, its edge broken up, weed and anemones, its foot curving under the sand (the hard edge gone); the throat darkened and veined by her old water; the overhang ragged, with roots and drips; scree at the walls' feet. The depth stays level 3's own: each level goes deeper. |
+| 2026-12-09 | Music and the end of level 3 (the owner's): level 2's own song, the Landing's theme with more mystery; level 3's, the same again, darker; down the well the screen fades to black, her glow last, and the music falls away to a heartbeat. No win fanfare. |
+| 2026-12-09 | Level 3 (the owner's): the big fish starts awake, swimming over the second stone, and only sleeps after she has struck (then swims again); two shoals of little fish near the surface, decoration only (calm shoals, a kit option). |
+| 2026-12-09 | Level 3's big fish (the owner's): no sleep. She lunges and gulps him, spits him out (too big to swallow), and recovers on the bottom where she is, coughing, about six seconds, with a head-shake and a jaw-snap as the warning; a carried stone she gulps and spits out after him. New faces: the gape, the full cheeks, the spit, the cough. |
+| 2026-12-09 | Art pass, the spouts (slightly mythic) and the well (sci-fi, but ancient). Spouts: a carved stone mouth with her glyph, breathing while it waits, bubbles rising; on, spray with a braided core of her light, her glyph rising in motes, a plume at the crown; coughing, the glyph red. The throat drawn the same, tight. The well: a shaft lined with the dark stone of her doors, cracked and stained, rings of light with a pulse running down them (faster once the conch falls), worn paving, two standing stones with lit bands, one broken off; light rising from the water. |
+| 2026-12-09 | Level 3's big fish, from play (the second stone could be stuck under her for good): the spout no longer scares her. Wade in and she always wakes, strikes once, and sleeps where she struck, leaving her bed and the stone in it free; she won't follow him into the spout. |
+| 2026-12-09 | Art pass, under the water (level 3 first; shared, for the other Shallows levels): colour by depth in smooth bands (no dither), two far ridges in the haze with kelp, slower than the world; shafts of light slanting from the sun; the surface's underside catching the light; caustics on the sand and stone; drifting specks; weed swaying on the floor, kept clear round the stone. |
+| 2026-12-09 | Art pass, the big fish: redrawn at true pixel size (a grouper's build, a scowl, an underbite) with a face for each mood; in the hold she is drawn over him. |
+| 2026-12-09 | The old voice's rule (the owner's): it speaks when Barnes learns a skill, not Jelly: crawl, carry, a third at the Reef; then once per area for the other three, and it closes the final level. |
+| 2026-12-09 | Level 3's vista lines (the owner's): "I DON'T LIKE THE LOOK OF THIS!", then the old voice: "CAN YOU CARRY THE BURDEN?" |
+| 2026-12-09 | Level 3: a vista on the shore shows the big fish asleep in her bed on a stone, before anything can put her to sleep. Beat 2 rebuilt: the second stone is in her bed, under her (she grumbles and won't move); let her catch him near the shore, where she sleeps, put the first stone back, and take the stone from the empty bed. She now dozes where she struck, then goes home. |
+| 2026-12-09 | Level 3's well: no flicker after all (kept for level 4). The well is too narrow for her bell, so she stays on his back; he drops into the water and sinks with her glowing teal. Section 7's exception removed: her powers again never fail before the final level. |
+| 2026-12-09 | Level 3's well, from play: he sets down a stone he's still carrying when the bird's scene starts (one could ride the big spout up and freeze in his hands in the well); the well's water dithers to black; sinking, he floats down with his arms drifting up, and turns to look at her when her colour comes back. |
+| 2026-12-09 | Level 3: an alien door before the well (the landing's door, moved into the kit as `newAlienDoor`). The well has water and two more birds round it; he steps in, she opens, greys and falters, and he drops into the water and sinks with her teal on his back. Section 7 gains its one exception: that falter, a scene at the level's end, out of the player's hands. |
+| 2026-12-09 | Level 3's big fish is grumpy, not relentless (from play: too hard to get past): after a shove she goes home and dozes about nine seconds, stirring before she wakes. No stun (the sting is the Reef's). |
+| 2026-12-09 | Level 3 rebuilt around moving stones: the lift, up with it, the throat (a jet that lifts a stone and never him; two sockets on one pipe), the well. Carrying, Jelly can't open the chute: the water carries the stone, she carries him. The second flicker on the glide to the throat's ledge. The big fish is "she", knocks a carried stone loose, and returns in level 4. The ring and the pool are gone. Watchers face the next thing to change and turn away from a mistake (Decided). No restart point in level 3. |
 | 2026-12-09 | Carrying: held in both hands (carrying poses); a tenth slower; Down on touch screens a tap each. Carrying stones, tried in the workbench (THE STONES: four stations; password BENCH). Level 3 to be rebuilt around moving stones; shoals decorative; the water to get depth; the well to get water and three birds. No traps, game-wide. |
 | 2026-12-09 | Level 3, the spouts, blocked out: spouts (a kit part); the big fish (holds him down, shoves him away, sulks while a spout blows under it); the ring of three lids; the second flicker on the glide into the basin; the pool; the well (the bird drops the conch in, he jumps in after it). Password SPOUT. |
 | 2026-12-09 | The conch drawn larger (11 by 9). Level 4's last moment decided: the birds gather at his feet and follow him, never in the way. Level 3 proposed: spouts, the ring of three gates, the big fish and its pool, the second flicker mid-glide. |

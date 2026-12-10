@@ -63,7 +63,16 @@ const JELLY_GREY = ['#c4c8cc', '#868c92', '#4a5056'];
 const HERO_JELLY_GREY = (() => { const keep = {...HERO_PAL};
   Object.assign(HERO_PAL, {h: JELLY_GREY[0], j: JELLY_GREY[1], J: JELLY_GREY[2], t: '#62686e', g: '#dcdee0', G: '#a4a8ac'});
   const out = JELLY_PACK.map(buildHeroSprites); Object.assign(HERO_PAL, keep); return out; })();
-GAME.heroSprites = () => (P.chute || P.fold > 0 || JELLY.away) ? HERO : (JELLY.grey ? HERO_JELLY_GREY : HERO_JELLY)[(frame >> 4) & 1];
+// and bright, for the shiver she gives when an egg goes into his pack (JELLY.thrill: frames left; game/kit.js)
+const HERO_JELLY_BRIGHT = (() => { const keep = {...HERO_PAL};
+  Object.assign(HERO_PAL, {h: '#ffffff', j: '#c8fff6', J: '#5af0d8', t: '#8affea', g: '#ffffff', G: '#e8fffa'});
+  const out = JELLY_PACK.map(buildHeroSprites); Object.assign(HERO_PAL, keep); return out; })();
+GAME.heroSprites = () => {
+  if(P.chute || P.fold > 0 || JELLY.away) return HERO;
+  const th = JELLY.thrill || 0;
+  if(th > 0) return (th > 16 || (th >> 2) & 1 ? HERO_JELLY_BRIGHT : HERO_JELLY)[(th >> 1) & 1];   // a quick shiver (her two beats, fast), bright, then fading back
+  return (JELLY.grey ? HERO_JELLY_GREY : HERO_JELLY)[(frame >> 4) & 1];
+};
 
 // ── Her tentacle reaching from his back to a point (0 ≤ t ≤ 1: how far it has reached; arc: how high it
 // curves up on the way, so a reach to something close beside him still shows) ──

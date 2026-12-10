@@ -149,6 +149,9 @@ const HERO_POSES = {
   jump: {n:[45,85], f:[-12,45], nArm:[140,25], fArm:[-40,50]},
   fall: {n:[18,25], f:[-25,40], nArm:[100,15], fArm:[-70,25]},
   hang: {n:[10,18], f:[-8,24], nArm:[140,25], fArm:[-145,-20]},
+  // sinking through water: arms floating up and out, legs trailing loose, two frames to sway between
+  sink0: {lean:-1, n:[16,40], f:[-4,30], nArm:[115,40], fArm:[-110,-45]},
+  sink1: {lean:-1, n:[8,30], f:[-12,42], nArm:[100,55], fArm:[-125,-30]},
 };
 for(let i=0;i<8;i++) HERO_POSES['run'+i]=runPose(i);
 // crouching, and the two steps of crawling along crouched (the body drops as the knees fold)
@@ -184,7 +187,7 @@ function buildHeroSprites(pack){
   const idleY=renderPose(HERO_POSES.idle).yOff;
   const out={};
   for(const [name,p] of Object.entries(HERO_POSES)){
-    const air=/^(c_)?(jump|fall)$/.test(name)||name==='hang';
+    const air=/^(c_)?(jump|fall)$/.test(name)||name==='hang'||/^sink/.test(name);
     const {grid}=renderPose(p, air?idleY:undefined, pack);
     out[name+'R']=gridToCanvas(grid,false);
     out[name+'L']=gridToCanvas(grid,true);

@@ -89,7 +89,7 @@ sh1Solid(2440 + SH1_X, 300, 360, 100, 'rock');
 sh1Solid(2530 + SH1_X, 160, 150, 80, 'rock');        // the chamber's roof
 const SH1_WALL = {x:2664 + SH1_X, y:240, w:16, h:60, t:'g', mat:'live'};   // its back wall: it sinks into the floor once the mural greys
 SH1.solids.push(SH1_WALL);
-const SH1_DOOR = {x:2540 + SH1_X, y:240, w:12, h:60, t:'g', mat:'door'};
+const SH1_DOOR = newAlienDoor({x:2540 + SH1_X, y:240});   // (kit.js)
 SH1.solids.push(SH1_DOOR);
 const SH1_MURAL = {x:2584 + SH1_X, y:246, w:74, h:46};
 // rock further back: painted dim behind him, never stood on (the crag's mass; the arch's; the chamber's walls)
@@ -97,9 +97,11 @@ const SH1_MURAL = {x:2584 + SH1_X, y:246, w:74, h:46};
 // half under the sea, its light seeping up the crack. Seen in the vista, glided over on the way to the arch, a
 // short wade back from the weed. It opens after the story, to all her powers; behind it, the bonus area
 const SH1_FISSURE = {x:2340, y:300, w:56, h:62};
-const SH1_BONUS = newBonusDoor({x:2358, y:330, w:20, h:30, needs: ['chute', 'sting', 'breath', 'swing', 'climb']});
+const SH1_BONUS = newBonusDoor({x:2358, y:330, w:20, h:30, needs: ['chute', 'sting', 'breath', 'swing', 'climb'], mark: 'eggs'});
 SH1.backs = [{x:1676, y:150, w:200, h:190}, {x:2296, y:290, w:32, h:72}, SH1_FISSURE, {x:2426, y:140, w:100, h:222}, {x:2552 + SH1_X, y:240, w:112, h:60}];
 
+// Jelly's eggs (game/kit.js; DESIGN.md): one, here at the door to the nursery it will hatch in, after the story
+SH1.eggs = newEggs('sh1', [{x: 2388, y: SH1_BED}]);
 SH1.colliders = [...SH1.solids, ...SH1.plats];
 SH1.spawn = {x:200, y:SH1_BEACH(205) - STAND_H};
 
@@ -127,26 +129,9 @@ const SH1_WALL_IMG = (() => { const W = SH1_WALL, T = new Pix(W.w, W.h), N = noi
 function drawWall(){ const W = SH1_WALL; if(W.h > 0) ctx.drawImage(SH1_WALL_IMG, 0, 0, W.w, W.h, W.x, W.y, W.w, W.h); }
 
 // ── the door and the mural ──
-function drawDoor(L){
-  const D = SH1_DOOR, glow = L.door.reach >= 1 ? Math.min(1, L.door.open / 20) : 0;
-  if(D.h <= 0) return;
-  ctx.fillStyle = '#1a2a34'; ctx.fillRect(D.x, D.y, D.w, D.h);
-  ctx.fillStyle = '#2e5a66'; ctx.fillRect(D.x + 1, D.y, 2, D.h);
-  for(let y = D.y + 6; y < D.y + D.h; y += 10){ ctx.fillStyle = glow > 0 ? `rgba(120,255,230,${0.4 + glow * 0.6})` : '#3a7a84'; ctx.fillRect(D.x + 3, y, 6, 2); }
-  const ly = D.y + D.h - 34;                                  // the lock: where her tentacle touches
-  ctx.fillStyle = glow > 0 || (frame >> 4) & 1 ? '#8affe8' : '#3a7a84'; ctx.fillRect(D.x + 4, ly, 4, 4);
-}
 // five natural things around a jellyfish, carved, and a sixth picture cracked away (the device that combines them). t: frames since he reached it (0: not
 // yet). She lights first; then each ingredient flashes in its own colour, in turn, and then all of them drain to
 // colourless: none has been found yet.
-const MURAL_INGR = [                                         // [colour, highlight] each, in the order he finds them
-  ['#ffd84a', '#fff6c0'],   // the Shallows: a conch shell, yellow
-  ['#ff7a3a', '#ffc08a'],   // the Reef: coral, orange
-  ['#5ad07a', '#b4f0a0'],   // the Deep Run: kelp, green
-  ['#b48aff', '#f4eeff'],   // the Wreck: a pearl, violet sheen
-  ['#ff8ad0', '#fff0a0'],   // the Lost City: a flower, pink
-];
-const MURAL_STONE = '#6a625a', MURAL_EMPTY = '#958e84';
 function mixHex(a, b, u){
   const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
   const A = p(a), B = p(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * u).toString(16).padStart(2, '0')).join('');
@@ -158,38 +143,8 @@ function muralColour(i, t, hi){
   if(t < 170) return c;                                                       // all lit together, briefly
   return mixHex(c, MURAL_EMPTY, Math.min(1, (t - 170) / 40));                 // draining away
 }
-function drawMural(t){
-  const M = SH1_MURAL, k = Math.min(1, t / 80);
-  ctx.fillStyle = '#3a3634'; ctx.fillRect(M.x - 2, M.y - 2, M.w + 4, M.h + 4);
-  ctx.fillStyle = '#4e4844'; ctx.fillRect(M.x, M.y, M.w, M.h);
-  const her = c => t > 0 ? c : MURAL_STONE;
-  const cx = M.x + M.w / 2, cy = M.y + M.h / 2;
-  // the jellyfish at the centre
-  ctx.fillStyle = her(JELLY_COL[1]); for(let dx = -5; dx <= 5; dx++){ const hh = Math.round(4 * Math.sqrt(1 - (dx / 5.5) ** 2)); ctx.fillRect(cx + dx, cy - hh, 1, hh); }
-  for(const dx of [-3, -1, 1, 3]) for(let k2 = 0; k2 < 6; k2++) plot(cx + dx + Math.round(Math.sin(k2 + dx) * 0.6), cy + 1 + k2, her(JELLY_COL[0]));
-  // the six around her
-  const spots = [[-26, -12], [0, -16], [26, -12], [-26, 12], [0, 18], [26, 12]];
-  const px1 = (x, y, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, 1, 1); };
-  const icons = [
-    (x, y, c, h) => {                                                                   // a conch: pointed spire, wide body, flared lip
-      ['...c...', '..chc..', '.chccc.', 'cccchcc', '.ccccch', '..chccc', '....cc.'].forEach((row, r) => {
-        for(let k = 0; k < 7; k++) if(row[k] !== '.') px1(x - 3 + k, y - 3 + r, row[k] === 'h' ? h : c); }); },
-    (x, y, c, h) => {                                                                   // coral: sharp branches
-      ctx.fillStyle = c; ctx.fillRect(x, y - 1, 1, 5);
-      for(let k = 1; k <= 3; k++){ px1(x - k, y + 1 - k, c); px1(x + k, y - k, c); }
-      px1(x - 1, y - 3, c); px1(x - 1, y - 4, c); px1(x, y - 2, c);
-      px1(x - 3, y - 2, h); px1(x + 3, y - 3, h); px1(x - 1, y - 4, h); },
-    (x, y, c, h) => {                                                                   // kelp: one long wavy strand
-      for(let i = 0; i < 10; i++) px1(x + Math.round(Math.sin(i * 0.8) * 1.5), y + 4 - i, i > 7 ? h : c);
-      px1(x + 2, y, c); px1(x - 2, y - 3, c); },
-    (x, y, c, h) => {                                                                   // a pearl: big and round, with a shine
-      ctx.fillStyle = c; ctx.fillRect(x - 2, y - 3, 5, 7); ctx.fillRect(x - 3, y - 2, 7, 5);
-      ctx.fillStyle = h; ctx.fillRect(x - 1, y - 2, 2, 1); px1(x - 2, y - 1, h); },
-    (x, y, c, h) => { ctx.fillStyle = c; ctx.fillRect(x - 2, y - 1, 5, 3); ctx.fillRect(x - 1, y - 2, 3, 5); px1(x, y, h); },      // a flower
-    (x, y) => { ctx.fillStyle = '#3a3634'; ctx.fillRect(x - 3, y - 3, 7, 7); ctx.fillStyle = '#5a524c'; ctx.fillRect(x - 2, y - 1, 2, 1); ctx.fillRect(x + 1, y + 1, 2, 1); },   // cracked away: what combines them
-  ];
-  spots.forEach(([dx, dy], i) => icons[i](Math.round(cx + dx), Math.round(cy + dy), i < 5 ? muralColour(i, t, 0) : 0, i < 5 ? muralColour(i, t, 1) : 0));
-  if(k > 0){ ctx.fillStyle = `rgba(120,255,230,${(0.15 * k * (0.7 + 0.3 * Math.sin(frame * 0.1))).toFixed(2)})`; ctx.fillRect(M.x - 6, M.y - 6, M.w + 12, M.h + 12); }
+function drawMural(t){                         // (the panel: the kit's, the same in every area)
+  drawMuralPanel(SH1_MURAL, t > 0, (i, hi) => i < 5 ? muralColour(i, t, hi) : 0, Math.min(1, t / 80));
 }
 
 // ── what the level teaches, and where to head (game/guide.js shows them, the same in every level) ──
@@ -319,11 +274,11 @@ const PLAY_LANDING = {
                 newShoal(2050, 2280, 10, 3, 40)];    // the lagoon: relentless (back soon after each shove), so wading never gets
                                                      // across; it ends at the sea stack (solid to the floor): beyond is calm
     L.reunited = false;
-    L.door = {reach: 0, open: 0}; L.mural = 0; L.ping = 0; creatureReset(SH1_BIRD); bonusReset(SH1_BONUS); JELLY.grey = false;
+    alienDoorReset(SH1_DOOR); L.door = SH1_DOOR; L.mural = 0; L.ping = 0; creatureReset(SH1_BIRD); bonusReset(SH1_BONUS); JELLY.grey = false;
     L.steps = {d: 6}; L.sparks = [];
     sealReset(SH1_PZ); L.top = false; L.shake = 0;
     L.wake = 0; L.jelly = {x: 0, y: 0, t: 0, s: 0}; JELLY.away = false; L.speck = 0; L.flyT = 0; L.flyX = 0;
-    SH1_DOOR.y = 240; SH1_DOOR.h = 60; SH1_WALL.y = 240; SH1_WALL.h = 60; L.exit = false; L.camBase = null;
+    SH1_WALL.y = 240; SH1_WALL.h = 60; L.exit = false; L.camBase = null;
     L.noChute = true;                                // she sleeps on his back until she wakes on the headland and catches him
     JELLY.onOpen = () => { if(LEVEL === SH1) L.reunited = true; };
   },
@@ -384,10 +339,7 @@ const PLAY_LANDING = {
     if(L.flyT === 0 && P.grnd && P.x > SH1_ISLAND.x0 && P.x < SH1_ISLAND.x1 && P.y + P.h <= SH1_ISLAND.y + 1){ L.flyT = 1; L.flyX = camX + VW + 16; SND.sfx('call', 1, 0.8, 0.6, 0.6); }   // from just off screen, coming in
     else if(L.flyT > 0 && L.flyT <= 320) L.flyT++;
     // the door: near it on the ground, she reaches out; then it slides up into the rock
-    const D = L.door;
-    if(D.reach === 0 && P.grnd && P.x + P.w > SH1_DOOR.x - 30){ D.reach = 0.001; P.vx = 0; }
-    if(D.reach > 0 && D.reach < 1){ D.reach = Math.min(1, D.reach + 0.025); if(D.reach >= 1) SND.sfx('hum'); }
-    if(D.reach >= 1 && SH1_DOOR.h > 0){ D.open++; if(D.open > 20){ SH1_DOOR.h = Math.max(0, SH1_DOOR.h - 1.5); } }
+    updateAlienDoor(SH1_DOOR);
     // the mural: inside the chamber, walk up to it
     if(L.mural === 0 && SH1_DOOR.h <= 0 && P.x > SH1_MURAL.x - 6){ L.mural = 1; }
   },
@@ -402,7 +354,7 @@ const PLAY_LANDING = {
     drawCreature(SH1_BIRD);
     drawFlyover(L);
     drawSparks(L);
-    drawDoor(L);
+    drawAlienDoor(SH1_DOOR);
     drawMural(L.mural);
     drawWall();
   },
@@ -412,7 +364,7 @@ const PLAY_LANDING = {
     for(const h of SH1.hides) drawWeed(h);
     drawReach(SH1_PZ);
     drawBonusReach(SH1_BONUS);
-    if(L.door.reach > 0 && (L.door.reach < 1 || L.door.open < 40)) drawTentacle(SH1_DOOR.x + 6, SH1_DOOR.y + SH1_DOOR.h - 32, L.door.reach);
+    drawAlienDoorReach(SH1_DOOR);
     if(L.mural > 30 && L.mural < 100) drawTentacle(SH1_MURAL.x + SH1_MURAL.w / 2, SH1_MURAL.y + SH1_MURAL.h / 2, Math.min(1, (L.mural - 30) / 40));
   },
   drawOverlay(){
@@ -437,10 +389,11 @@ SH1.reach = {
   goals: [{name: 'the top of the crag', x0: 1700, x1: 2010, y: 118},
           {name: 'the weed at the arch', x0: 2412, x1: 2444, y: 360},
           {name: 'beside the bonus door', x0: 2342, x1: 2394, y: 360},
-          {name: 'out on the shore', x0: 2560, x1: 2620, y: 300}],
+          {name: 'the egg by the bonus door', x0: 2382, x1: 2394, y: 360},
+          {name: 'out on the shore', x0: 2560, x1: 2620, y: 300}],   // (last: the way on, for the trap check)
   states: [
-    {name: 'the seal shut', set(){}, expect: {'the top of the crag': false, 'the weed at the arch': false, 'beside the bonus door': false, 'out on the shore': false}},
-    {name: 'the seal open', set(){ SH1_PZ.solved = true; SH1_PZ.open = 1; }, expect: {'the top of the crag': true, 'the weed at the arch': true, 'beside the bonus door': true, 'out on the shore': true}},
+    {name: 'the seal shut', set(){}, expect: {'the top of the crag': false, 'the weed at the arch': false, 'beside the bonus door': false, 'out on the shore': false, 'the egg by the bonus door': false}},
+    {name: 'the seal open', set(){ SH1_PZ.solved = true; SH1_PZ.open = 1; }, expect: {'the top of the crag': true, 'the weed at the arch': true, 'beside the bonus door': true, 'out on the shore': true, 'the egg by the bonus door': true}},
   ],
 };
 

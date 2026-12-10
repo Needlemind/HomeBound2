@@ -1,6 +1,23 @@
 // ── Input: keys, and the on-screen pads on phones ──
 // K holds the keys down (by KeyboardEvent.code); the touch pads write into it too.
 const K={};
+
+// ── Phones: the page is a game, not a document ──
+// Nothing on it can be selected or highlighted, no long-press menu, no pinch or double-tap zoom. Set here, not
+// in a game's index.html, so every game on this engine has it (HOMEBOUND fixed it in its own page; the sequel's
+// page lost it). A long press on a pad button that starts a selection can swallow the lift, leaving the key held.
+(function lockPage(){
+  let m=document.querySelector('meta[name=viewport]');
+  if(!m){ m=document.createElement('meta'); m.name='viewport'; document.head.appendChild(m); }
+  m.content='width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover';
+  const s=document.createElement('style');
+  s.textContent='html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}'+
+    'html,body,canvas{touch-action:none;overscroll-behavior:none}';
+  document.head.appendChild(s);
+  const stop=e=>{ if(e.cancelable) e.preventDefault(); };
+  for(const ev of ['gesturestart','gesturechange','gestureend','selectstart','contextmenu','dblclick']) document.addEventListener(ev,stop,{passive:false});   // (iOS pinches through touch-action: its gesture events)
+  document.addEventListener('touchmove',e=>{ if(e.touches.length>1) stop(e); },{passive:false});                       // two fingers: never a zoom
+})();
 document.addEventListener('keydown',e=>{
   SND.start();
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','KeyW','KeyA','KeyS','KeyD'].includes(e.code)) e.preventDefault();
@@ -21,6 +38,9 @@ document.addEventListener('keyup',e=>{K[e.code]=false;});
 // never leave a key held down: losing focus (switching tab or window, clicking outside the game) releases everything
 const releaseAll=()=>{ for(const k in K) K[k]=false; };
 window.addEventListener('blur',releaseAll);
+// and no finger on the screen means no pad button is held, whatever events a phone lost on the way
+const PAD_CODES=['ArrowLeft','ArrowRight','Space'];
+for(const ev of ['touchend','touchcancel']) document.addEventListener(ev,e=>{ if(e.touches.length===0){ PAD_CODES.forEach(k=>K[k]=false); document.querySelectorAll('.btn.down').forEach(b=>b.classList.remove('down')); } },{passive:true});
 document.addEventListener('visibilitychange',()=>{ if(document.hidden) releaseAll(); });
 // unlock audio on every gesture type: iOS only accepts touchend/click, not pointerdown
 for(const ev of ['pointerdown','touchend','click']) document.addEventListener(ev,()=>SND.start(),{passive:true});

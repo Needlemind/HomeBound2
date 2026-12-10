@@ -9,7 +9,12 @@
 //                kitLap (water lapping at stone)
 //   puzzle       newSeal: standing stones Jelly touches, in order, to open a seal (game/creature.js can show it)
 //                newSeesaw: two gates linked, every stone flips them (whenever one opens, the other shuts)
+//   doors        newAlienDoor: an alien door in rock; stop near it and Jelly reaches out and it slides up
 //   bonus        newBonusDoor: the sealed door every area has, for after the story (all her powers)
+//   eggs         newEggs: Jelly's eggs, a handful in each area; picked up and kept (the engine's GAME hooks run them)
+//   the well     makersShaftImg, drawShaftRings, drawMakersWellMouth: the makers' shaft and its mouth (level 3's well;
+//                level 4 falls out of its foot, and is spat up a blowhole made the same way)
+//   the mural    MURAL_INGR, drawMuralPanel, drawMuralIcon: the ingredients as the makers carved them (the landing's mural, level 4's)
 //
 // A level sets L.water (the surface) and L.bed (the sea floor) if it has water.
 
@@ -41,31 +46,34 @@ function kitLap(xs){
 }
 
 // ── shoals: small bright fish that crowd him in the water and push him back (DESIGN.md: drawn to her glow) ──
-// rest: frames after a shove before they come again (40 is relentless: wading never gets past)
+// rest: frames after a shove before they come again (40 is relentless: wading never gets past). calm: decoration
+// only, they never come for him: they swim to and fro near the surface (depth: how far under) and scatter as he passes
 const FISH_COLS = ['#ff8a3a', '#ffd84a', '#ff6ab0', '#6affc8', '#ffb86a'];
-function newShoal(x0, x1, n, seed, rest = 110){
+function newShoal(x0, x1, n, seed, rest = 110, calm = false, depth = 6){
   const R = rng(seed), fish = [];
   for(let i = 0; i < n; i++) fish.push({x: x0 + R() * 30, y: LEVEL.water + 4 + R() * 6, ox: (R() - 0.5) * 22, oy: (R() - 0.5) * 6, ph: R() * 6, col: FISH_COLS[i % FISH_COLS.length], vx: 0, vy: 0});
-  return {x0, x1, cx: (x0 + x1) / 2, dir: 1, chase: false, cool: 0, rest, fish};
+  return {x0, x1, cx: (x0 + x1) / 2, dir: 1, chase: false, cool: 0, rest, fish, calm, depth};
 }
 function updateShoal(S){
   const W = LEVEL.water, Bd = LEVEL.bed;
   const inWater = P.y + P.h > W + 2, near = Math.abs(P.x + 5 - S.cx) < 64;
   const ahead = S.cx > P.x + 5 - 6;                          // they only come at him from in front (his right): once
                                                              // he's past them, they let him go
-  S.chase = S.cool <= 0 && inWater && near && ahead && !isHidden() && P.x + 5 > S.x0 - 20 && P.x + 5 < S.x1 + 20;
+  S.chase = !S.calm && S.cool <= 0 && inWater && near && ahead && !isHidden() && P.x + 5 > S.x0 - 20 && P.x + 5 < S.x1 + 20;
   if(S.cool > 0) S.cool--;
   if(S.chase) S.cx += Math.sign(P.x + 5 - S.cx) * 1.5;
   else { S.cx += S.dir * 0.6; if(S.cx > S.x1){ S.cx = S.x1; S.dir = -1; } if(S.cx < S.x0){ S.cx = S.x0; S.dir = 1; } }
-  const ty = S.chase ? Math.min(Bd - 3, Math.max(W + 3, P.y + P.h - 8)) : W + 6;
+  const ty = S.chase ? Math.min(Bd - 3, Math.max(W + 3, P.y + P.h - 8)) : W + S.depth;
   let touched = false;
   for(const f of S.fish){
     const tx = S.cx + f.ox + Math.sin(frame * 0.05 + f.ph) * 6, tyy = ty + f.oy + Math.sin(frame * 0.09 + f.ph) * 1.5;
     f.vx += (tx - f.x) * 0.02; f.vy += (tyy - f.y) * 0.03; f.vx *= 0.9; f.vy *= 0.85;
+    if(S.calm){ const dx = f.x - (P.x + 5), dy = f.y - (P.y + P.h / 2);                 // he's close: they dart out of his way
+      if(dx * dx + dy * dy < 400){ f.vx += Math.sign(dx || 1) * 0.6; f.vy += Math.sign(dy || 1) * 0.3; } }
     f.x += f.vx; f.y = Math.max(W + 2, Math.min(Bd - 2, f.y + f.vy));
     if(ov(P.x, P.y, P.w, P.h, f.x - 2, f.y - 1, 4, 3)) touched = true;
   }
-  if(touched && S.chase && P.push <= 0){                     // a buzzing shove back along the way he came
+  if(touched && S.chase && !S.calm && P.push <= 0){                     // a buzzing shove back along the way he came
     P.push = 26; P.pushV = -2.2; S.cool = S.rest; S.dir = 1; SND.sfx('drop');
     for(const f of S.fish) f.vx += (Math.random() - 0.5) * 4;
   }
@@ -161,18 +169,86 @@ function drawSeal(Z){                                // carved stone, sliding in
     const on = Z.lit > i || Z.showLit > i; ctx.fillStyle = on ? JELLY_COL[0] : '#26242c'; ctx.fillRect(lx, S.y + Math.floor(S.h / 2) - 1, 3, 2); }
 }
 
+// ── the eggs: Jelly's, a handful in each area ──
+// DESIGN.md, "Jelly's eggs". She asked him to gather them (telepathically: it is never shown). The story never
+// mentions them: he picks them up, they go into his backpack, unseen, and are kept for good (the save). After
+// the story, however many he has hatch in the landing's bonus area. Each sits on the ground: a translucent egg,
+// her colour curled inside it, pulsing like her bell.
+//   L.eggs = newEggs('sh1', [{x, y}…])   x its middle, y the ground it sits on. game/hb2.js picks them up and
+//   draws them for every level (GAME.goal, GAME.drawPickups, GAME.onReset); eggsTaken() counts them all.
+// As each reaches his pack, Jelly shivers and flashes bright (JELLY.thrill, game/jelly.js), and one of the ten
+// dark eggs by the pause button lights a little (drawEggTally): how many there are, never what they're for.
+// Ten in the whole game: three in the Shallows, none in the final level
+const EGG_W = 7, EGG_H = 9, EGGS_IN_GAME = 10;
+let eggLitAt = -999;                                 // when the last one lit in the tally (frame)
+function newEggs(id, list){ return {id, list: list.map((e, i) => ({...e, key: id + ':' + i, got: false}))}; }
+function eggsKept(){ const X = loadProgress().extra; return X.eggs || (X.eggs = []); }
+function eggsTaken(){ return eggsKept().length; }
+function eggsReset(E){ const K = eggsKept(); eggLitAt = -999; JELLY.thrill = 0; for(const e of E.list){ e.got = K.includes(e.key); e.fly = 0; } }
+function updateEggs(E){
+  if(JELLY.thrill > 0) JELLY.thrill--;
+  for(const e of E.list){
+    if(e.fly > 0 && ++e.fly > 16){ e.fly = 0; JELLY.thrill = 30; eggLitAt = frame; }   // in his pack: she shivers; the tally lights
+    if(e.got) continue;
+    if(ov(P.x, P.y, P.w, P.h, e.x - 5, e.y - EGG_H - 2, 10, EGG_H + 2)){
+      e.got = true; e.fly = 1; const K = eggsKept(); if(!K.includes(e.key)){ K.push(e.key); saveProgress(); }
+      SND.sfx('egg', 1, kitPan(e.x), 0.9, 0.3);
+    }
+  }
+}
+function drawEgg(x, y, k = 1){                       // x its middle, y its foot; k its size (1 whole)
+  const pulse = 0.5 + 0.5 * Math.sin(frame * 0.07 + x), w = Math.max(1, Math.round(EGG_W * k)), h = Math.max(1, Math.round(EGG_H * k));
+  const X = Math.round(x - w / 2), Y = Math.round(y - h);
+  const rows = k === 1 ? ['..###..', '.#####.', '#######', '#######', '#######', '#######', '#######', '.#####.', '..###..'] : null;
+  if(!rows){ ctx.fillStyle = 'rgba(200,250,240,0.8)'; ctx.fillRect(X, Y, w, h); return; }
+  rows.forEach((r, j) => { for(let i = 0; i < 7; i++) if(r[i] === '#'){
+    const edge = r[i - 1] !== '#' || r[i + 1] !== '#' || !rows[j - 1] || rows[j - 1][i] !== '#' || !rows[j + 1] || rows[j + 1][i] !== '#';
+    ctx.fillStyle = edge ? 'rgba(190,236,226,0.95)' : 'rgba(150,214,210,0.55)'; ctx.fillRect(X + i, Y + j, 1, 1); } });
+  ctx.fillStyle = JELLY_COL[pulse > 0.6 ? 0 : 1]; ctx.fillRect(X + 2, Y + 4, 3, 2); ctx.fillRect(X + 3, Y + 3, 1, 1);   // her colour, curled inside
+  ctx.fillStyle = JELLY_COL[2]; ctx.fillRect(X + 2, Y + 6, 1, 1); ctx.fillRect(X + 4, Y + 6, 1, 1);
+  ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.fillRect(X + 2, Y + 1, 1, 2);                     // the shine
+  visGlow(x, Y + 5, 9, 0.12 + 0.12 * pulse, JELLY_COL[1]);
+}
+// the tally, in screen space, left of the pause button: ten small dark eggs, one lit (softly) for each he has.
+// The newest brightens a little as it lights, then settles
+function drawEggTally(){
+  const n = Math.min(EGGS_IN_GAME, eggsTaken()), x0 = PAUSE_BTN.x - 1 - EGGS_IN_GAME * 5, y = 2;
+  for(let i = 0; i < EGGS_IN_GAME; i++){
+    const x = x0 + i * 5, lit = i < n, fresh = lit && i === n - 1 ? Math.max(0, 1 - (frame - eggLitAt) / 90) : 0;
+    const k = i === n - 1 && frame - eggLitAt < 20 ? (frame - eggLitAt) / 20 : 1;   // fading up as it lights
+    ctx.fillStyle = lit && k >= 1 ? (fresh > 0.3 ? '#7ae8d4' : '#3a9c8e') : lit ? `rgba(58,156,142,${(0.4 + 0.6 * k).toFixed(2)})` : 'rgba(16,58,58,0.75)';
+    ctx.fillRect(x + 1, y, 2, 1); ctx.fillRect(x, y + 1, 4, 3); ctx.fillRect(x + 1, y + 4, 2, 1);   // an egg, 4 by 5
+    if(lit){ ctx.fillStyle = fresh > 0.3 ? '#e8fffa' : '#6ad0c0'; ctx.fillRect(x + 1, y + 1, 1, 1); }   // a glint
+    if(fresh > 0) visGlow(x + 2, y + 2.5, 5, 0.3 * fresh, JELLY_COL[1]);
+  }
+}
+function drawEggs(E){
+  for(const e of E.list){
+    if(!e.got){ drawEgg(e.x, e.y + (LEVEL.water && e.y > LEVEL.water ? Math.round(Math.sin(frame * 0.04 + e.x) * 0.6) : 0)); continue; }
+    if(e.fly > 0){ const u = e.fly / 16, tx = P.x + (P.dir > 0 ? 1 : P.w - 1), ty = P.y + 10;   // into his backpack
+      const x = e.x + (tx - e.x) * u * u, y = e.y - 5 + (ty - e.y + 5) * u - Math.sin(u * Math.PI) * 10;
+      ctx.globalAlpha = 1 - u * 0.6; ctx.fillStyle = 'rgba(200,250,240,0.9)'; ctx.fillRect(Math.round(x) - 1, Math.round(y) - 2, 3, 4);
+      ctx.fillStyle = JELLY_COL[0]; ctx.fillRect(Math.round(x), Math.round(y) - 1, 1, 2); ctx.globalAlpha = 1;
+      visGlow(x, y, 6, 0.3 * (1 - u), JELLY_COL[1]); }
+  }
+}
+
 // ── the bonus door: carved, sealed, one sign on it for each power it needs ──
 // DESIGN.md section 10: every area holds a place only Jelly restored, with every power, can open, after the
 // story. It's in plain sight. In the story it answers "not yet": stop beside it and she reaches out, its signs light
 // one by one, flicker and die, and she draws back (once each time he comes to it). The way it opens, and what's
 // behind it, come with the bonus areas.
-//   newBonusDoor({x, y, w, h, needs: ['chute', 'sting', 'breath', 'swing', 'climb']}): x, y its top left
+//   newBonusDoor({x, y, w, h, needs: ['chute', 'sting', 'breath', 'swing', 'climb'], mark}): x, y its top left;
+//   mark: 'eggs' carves a clutch of her eggs over it (the landing's: the nursery, where they hatch after the story)
 const POWER_SIGNS = {
   chute:  ['.###.', '#####', '#.#.#', '#.#.#', '.....'],   // her bell
   sting:  ['#.#.#', '.###.', '#####', '.###.', '#.#.#'],   // stinging cells
   breath: ['.###.', '#...#', '#.#.#', '#...#', '.###.'],   // a bubble
   swing:  ['.###.', '#...#', '....#', '...#.', '..#..'],   // a tentacle, thrown
   climb:  ['#...#', '#####', '#...#', '#####', '#...#'],   // a wall's rungs
+};
+const BONUS_MARKS = {
+  eggs: ['.....#.....', '.#..###..#.', '###.###.###', '###..#..###', '.#.......#.'],   // a clutch of her eggs
 };
 const BONUS_REACH = 18, BONUS_STEP = 9;
 function newBonusDoor(o){ const D = {w: 20, h: 30, ...o}; bonusReset(D); return D; }
@@ -185,6 +261,7 @@ function updateBonusDoor(D){
   const t = ++D.t, f = bonusFail(D), cx = D.x + D.w / 2;
   const i = (t - BONUS_REACH) / BONUS_STEP;
   if(t >= BONUS_REACH && Number.isInteger(i) && i < D.needs.length) SND.sfx('glint', 0.7 + i * 0.12, kitPan(cx) * 0.5, 0.8);
+  if(D.mark && t === BONUS_REACH + D.needs.length * BONUS_STEP) SND.sfx('egg', 0.75, kitPan(cx) * 0.5, 0.7, 0.4);   // the mark, last (the eggs' own note, lower)
   if(t === f) SND.sfx('hum', 0.45, kitPan(cx) * 0.5, 0.6, 0.5);              // a low note that dies: not yet
   if(t > f + 40){ D.t = 0; D.done = true; }
 }
@@ -211,6 +288,12 @@ function drawBonusDoor(D){
     POWER_SIGNS[p].forEach((r, j) => { for(let k = 0; k < 5; k++) if(r[k] === '#') ctx.fillRect(sx + k, sy + j, 1, 1); });
     if(on > 0) visGlow(sx + 2, sy + 2, 7, 0.35 * on, JELLY_COL[1]);
   });
+  const M = BONUS_MARKS[D.mark]; if(!M) return;                               // carved in the rock over it: lit last, out with the rest
+  const mx = Math.round(cx - M[0].length / 2), my = y - M.length - 3, on = D.t > 0 ? bonusSign(D, n) : 0;
+  M.forEach((r, j) => { for(let k = 0; k < r.length; k++) if(r[k] === '#'){
+    ctx.fillStyle = on > 0.5 ? JELLY_COL[0] : on > 0 ? JELLY_COL[2] : '#24222a'; ctx.fillRect(mx + k, my + j, 1, 1);
+    if(!on && !(M[j + 1] && M[j + 1][k] === '#')){ ctx.fillStyle = '#56525e'; ctx.fillRect(mx + k, my + j + 1, 1, 1); } } });   // the carving's lower lip catching the light
+  if(on > 0) visGlow(cx, my + 2, 10, 0.4 * on, JELLY_COL[1]);
 }
 function drawBonusReach(D){                          // her tentacle: out to it, a pause, and back, slowly
   if(D.t <= 0) return; const t = D.t, f = bonusFail(D);
@@ -289,84 +372,270 @@ function drawSeesaw(Z){
 // ── spouts: blowholes in the rock (DESIGN.md, the Shallows' level 3). A column of spray from its base up to its
 // top; while it blows, anything in it is carried up (her chute folds; she opens again after he drops out of it),
 // and his steering is weak in it, so walking or gliding in he's lifted before he's through. The top: he bobs
-// there and can steer off. A spout's on() says whether it blows (a beat, a ring's lid, always).
-// {x, w, base, top, on}
+// there and can steer off. A spout's on() says whether it blows (a beat, a ring's lid, always). stonesOnly: a
+// thin jet that lifts a stone and never him (the throat, the Shallows' level 3).
+// {x, w, base, top, on, out, stonesOnly, sputter}
 function newSpout(o){ return {w: 24, ...o, k: 0}; }
-const inSpout = (S) => S.k > 0.6 && P.x + P.w > S.x + 3 && P.x < S.x + S.w - 3 && P.y + P.h > S.top && P.y < S.base;
+const inSpout = (S) => !S.stonesOnly && S.k > 0.6 && P.x + P.w > S.x + 3 && P.x < S.x + S.w - 3 && P.y + P.h > S.top && P.y < S.base;
 function updateSpout(S){
   const was = S.k; S.k = Math.max(0, Math.min(1, S.k + (S.on() ? 0.08 : -0.06)));
   if(was <= 0 && S.k > 0) SND.sfx('splash', 0.7 + Math.random() * 0.1, kitPan(S.x), 0.5 * kitNear(S.x));
   if(inSpout(S) && P.y + P.h > S.top + 2){ P.chute = false; P.vy = -3.2 * S.k; P.grnd = false; P.leaveB = P.y + P.h; }
 }
 const spoutSlows = (spouts) => spouts.some(S => inSpout(S) && P.y + P.h > S.top + 10) ? 0.35 : 1;   // (a level's speed())
+// how a spout looks (the art pass: slightly mythic). The makers' work, like her keys: a carved stone mouth with her
+// glyph on it (a bell over three strands), breathing faintly while it waits, a few lazy bubbles rising from it. On,
+// a column of spray with a braided core of her light twisting up through it, her glyph rising inside in motes, and
+// a plume at the crown throwing droplets out and back down. Coughing (a shared pipe), short spurts, the glyph red.
+const SPOUT_MOUTH = ['....dddddddddd....', '..ddllllmmmmmmdd..', '.dlmmmmmmmmmmmmmd.', 'dlmmmhhhhhhhhmmmmd', 'dmmmhhhhhhhhhhmmmd', 'dddddddddddddddddd'];   // h: the hole
+function spoutWet(S){ return LEVEL.water && S.base > LEVEL.water + 4 && (!LEVEL.waterX || (S.x + S.w / 2 > LEVEL.waterX[0] && S.x + S.w / 2 < LEVEL.waterX[1])); }
+function drawSpoutMouth(S, glow, bad){
+  const cx = Math.round(S.x + S.w / 2), x0 = cx - 9, y0 = S.base - 5;
+  SPOUT_MOUTH.forEach((r, j) => { for(let i = 0; i < r.length; i++){ const c = r[i]; if(c === '.') continue;
+    ctx.fillStyle = c === 'd' ? '#2a2630' : c === 'l' ? '#a29eac' : c === 'h' ? '#06080c' : (i < 8 ? '#7e7a88' : '#625e6c'); ctx.fillRect(x0 + i, y0 + j, 1, 1); } });
+  const col = bad ? (((frame >> 2) & 1) ? '#ff9a7a' : '#5a2a2a') : glow > 0.5 ? JELLY_COL[0] : glow > 0.25 ? JELLY_COL[1] : glow > 0.12 ? JELLY_COL[2] : '#34484e';
+  ctx.fillStyle = col;                                                           // her glyph, carved on its face, both sides
+  for(const sx of [x0 + 2, x0 + 14]){ ctx.fillRect(sx, y0 + 2, 2, 1); ctx.fillRect(sx - 1, y0 + 3, 1, 2); ctx.fillRect(sx + 1, y0 + 3, 1, 2); ctx.fillRect(sx + 2, y0 + 3, 1, 1); }
+  if(glow > 0.12 && !bad){ ctx.fillStyle = col; ctx.globalAlpha = Math.min(1, glow * 1.5); ctx.fillRect(cx - 4, y0 + 3, 8, 1); ctx.globalAlpha = 1; }   // light down in the hole
+  if(glow > 0.15 && !bad) visGlow(cx, S.base - 2, 8 + glow * 6, 0.18 + glow * 0.2, JELLY_COL[1]);
+}
 function drawSpout(S){
-  const h = S.base - S.top;
+  const h = S.base - S.top, cx = S.x + S.w / 2, wet = spoutWet(S);
   if(S.sputter && S.sputter()){                      // coughing: short, broken spurts
-    ctx.fillStyle = '#1e2430'; ctx.fillRect(S.x + 4, S.base - 1, S.w - 8, 2);
-    const u = (frame % 34) / 34, hh = u < 0.3 ? Math.sin(u / 0.3 * Math.PI) * 14 : 0;
-    for(let i = 0; i < 8; i++){ const y = S.base - 2 - ((i * 5 + frame) % Math.max(2, hh + 2)); plot(S.x + 6 + ((i * 7) % (S.w - 12)), y, 'rgba(220,250,255,0.7)'); }
+    drawSpoutMouth(S, 0, true);
+    const u = (frame % 34) / 34, hh = u < 0.3 ? Math.sin(u / 0.3 * Math.PI) * 16 : 0;
+    for(let i = 0; i < 9; i++){ const y = S.base - 4 - ((i * 5 + frame) % Math.max(2, hh + 2)); plot(cx - 4 + ((i * 7) % 9), y, i % 3 ? 'rgba(220,250,255,0.75)' : 'rgba(255,170,150,0.6)'); }
     return; }
-  ctx.fillStyle = '#1e2430'; ctx.fillRect(S.x + 4, S.base - 1, S.w - 8, 2);                       // the hole
-  if(!S.on() && S.k <= 0){ if(S.warn && S.warn()) for(let i = 0; i < 3; i++) plot(S.x + 6 + ((frame * 3 + i * 7) % (S.w - 12)), S.base - 2 - ((frame + i * 5) % 4), '#c8f4ff'); return; }
-  const top = S.base - h * S.k;
-  for(let i = 0; i < 40; i++){                                                                      // spray, rising
-    const u = ((frame * 2.4 + i * 37) % h) / h, y = S.base - u * h; if(y < top) continue;
-    const wob = Math.sin(i * 1.7 + frame * 0.2) * (S.w / 2 - 4) * (0.5 + u * 0.5);
-    ctx.fillStyle = i % 3 ? 'rgba(220,250,255,0.75)' : 'rgba(120,220,255,0.6)'; ctx.fillRect(Math.round(S.x + S.w / 2 + wob), Math.round(y), i % 2 + 1, 3);
-  }
-  ctx.fillStyle = 'rgba(200,245,255,0.14)'; ctx.fillRect(S.x + 4, top, S.w - 8, S.base - top);
-  for(let i = 0; i < 6; i++){ const a = frame * 0.15 + i; plot(S.x + S.w / 2 + Math.cos(a) * (S.w / 2), top + Math.sin(a * 1.3) * 3, '#ffffff'); }   // the crown
+  if(!S.on() && S.k <= 0){                           // waiting: the glyph breathes, a few bubbles (or a wisp) rise
+    const br = 0.5 + 0.5 * Math.sin(frame * 0.05 + S.x);
+    drawSpoutMouth(S, 0.1 + br * 0.3, false);
+    for(let i = 0; i < 3; i++){ const u = ((frame * 0.5 + i * 23) % 40) / 40;
+      plot(cx - 1 + Math.round(Math.sin(frame * 0.06 + i * 2) * 1.5), S.base - 5 - u * (wet ? 26 : 8), wet ? 'rgba(200,245,255,0.7)' : `rgba(220,250,255,${(0.5 * (1 - u)).toFixed(2)})`); }
+    if(S.warn && S.warn()) for(let i = 0; i < 3; i++) plot(S.x + 6 + ((frame * 3 + i * 7) % (S.w - 12)), S.base - 5 - ((frame + i * 5) % 4), '#c8f4ff');
+    return; }
+  const top = S.base - h * S.k, H = S.base - 3 - top;
+  drawSpoutMouth(S, S.k, false);
+  for(let y = Math.round(top) + 2; y < S.base - 3; y += 2){                       // the sheath: spray, shimmering at its edges
+    const e = Math.sin(y * 0.17 + frame * 0.22) * 1.5, f = Math.sin(y * 0.11 - frame * 0.17) * 1.2;
+    const l = Math.round(S.x + 4 + e), w = Math.round(S.w - 8 - e + f);
+    ctx.fillStyle = 'rgba(170,235,255,0.22)'; ctx.fillRect(l, y, w, 2);
+    ctx.fillStyle = 'rgba(225,252,255,0.22)'; ctx.fillRect(Math.round(cx - 4 + f), y, 8, 2);
+    if((y + (frame >> 1)) % 6 < 4){ ctx.fillStyle = 'rgba(240,255,255,0.7)'; ctx.fillRect(l, y, 1, 2); }          // its bright edges, running
+    if((y + 3 + (frame >> 1)) % 6 < 4){ ctx.fillStyle = 'rgba(200,245,255,0.5)'; ctx.fillRect(l + w - 1, y, 1, 2); } }
+  for(const ph of [0, Math.PI]){                                                  // the core: two strands of her light, braided
+    for(let y = Math.round(top) + 3; y < S.base - 3; y++){ const a = y * 0.13 - frame * 0.24 + ph, x = Math.round(cx + Math.sin(a) * 3.5 - 0.5);
+      const front = Math.cos(a) > 0; ctx.fillStyle = front ? (ph ? 'rgba(255,255,255,0.7)' : 'rgba(168,255,240,0.75)') : 'rgba(74,224,196,0.35)';
+      ctx.fillRect(x, y, 1, 1); } }
+  for(let i = 0; i < 22; i++){                                                    // droplets, rising
+    const u = ((frame * 2.2 + i * 37) % h) / h, y = S.base - 4 - u * h; if(y < top + 2) continue;
+    const wob = Math.sin(i * 1.7 + frame * 0.2) * (S.w / 2 - 4) * (0.4 + u * 0.6);
+    ctx.fillStyle = i % 3 ? 'rgba(230,252,255,0.7)' : 'rgba(140,225,255,0.55)'; ctx.fillRect(Math.round(cx + wob), Math.round(y), 1, 2); }
+  for(let i = 0; i < 4; i++){                                                     // her glyph, rising in motes
+    const u = ((frame * 0.9 + i * 61) % H) / H, y = Math.round(S.base - 6 - u * H), x = Math.round(cx + Math.sin(frame * 0.05 + i * 2.1) * 5);
+    ctx.globalAlpha = Math.min(1, (1 - u) * 1.6) * S.k; ctx.fillStyle = JELLY_COL[0];
+    ctx.fillRect(x, y, 2, 1); ctx.fillRect(x - 1, y + 1, 1, 1); ctx.fillRect(x + 2, y + 1, 1, 1); ctx.fillRect(x + 1, y + 1, 1, 1); ctx.globalAlpha = 1; }
+  for(let i = 0; i < 20; i++){                                                    // the crown: a plume, droplets thrown out and falling back
+    const u = ((frame * 0.022 + i / 20) % 1), d = i & 1 ? 1 : -1, sp = 8 + (i * 5) % 11;
+    const x = cx + d * u * sp, y = top + 1 - Math.sin(Math.min(1, u * 1.6) * Math.PI * 0.5) * 9 + Math.max(0, u - 0.6) * 36;
+    ctx.fillStyle = u < 0.5 ? 'rgba(255,255,255,0.9)' : 'rgba(200,245,255,0.6)'; ctx.fillRect(Math.round(x), Math.round(y), 1, 1); }
+  visGlow(cx, top + 2, 10, 0.25 * S.k, JELLY_COL[0]);
 }
 
-// ── the big fish: lumpy, grumpy, bright blue (DESIGN.md). Comes for her glow like the shoals, but weed doesn't
-// hide him from it, it comes from either side, and when it reaches him it holds him down on the bottom a
-// moment (he's in his suit: no fear of drowning, just stuck), then shoves him well away. It hates the spouts:
-// while cfg.scared() it sinks to the bottom and sulks, eyes shut, and for a second after.
-// {x0, x1, x, once (one shove, then away for good), scared()}
-const BIGFISH_PAL = {D: '#163a7a', B: '#2f78d8', L: '#4f9af0', K: '#0c2050', W: '#ffffff', E: '#0c1020', R: '#ff8a6a', P: '#8ad0ff', F: '#1f5ab0'};
-const BIGFISH = ['..........DDDDDDD...........', '.......DDDBBBBBBBDDD........', 'DD...DDBBBBBLBBBBBBBDD......',
-  'DBD.DBBBBBBBBBBBBBKKKKD.....', 'DBBDBBBBLLBBBBBBBBWEWBBD....', 'DBBBBBBBBBBBBBBBBBWWWBBBD...', 'DBBBBBBBBBBBBLLBBBBBBBBBBD..',
-  'DBBBBBBBBBBBBBBBBBBBBBBRRRD.', 'DBBBBPPPPPPPPPPPPPPPPPRRRRRD', 'DBBDPPPPPPPPPPPPPPPPPPPRRRD.', 'DBD.DPPPPPPPPPPPPPPPPPPPD...',
-  'DD...DDPPPPPPPPPPPPPPDD.....', '.......DDDPPPPPPPDDD........', '..........DDFFDDD...........'];
-const BIGFISH_SC = 2;                                // drawn at twice the pixel size: big beside him
-function newBigFish(o){ return {cfg: o, w: 28 * BIGFISH_SC, h: 14 * BIGFISH_SC}; }
-function bigFishReset(F){ Object.assign(F, {x: F.cfg.x, y: LEVEL.water + 20, dir: -1, mode: 'patrol', t: 0, cool: 0, sulk: 0, a: 1}); }
+// ── the big fish: lumpy, grumpy, bright blue (DESIGN.md). She swims to and fro over her stretch of the deep; when
+// he comes into her water she comes for him (weed doesn't hide him; she comes from either side), lunging with her
+// mouth wide, and gulps him: her lips shut round the middle of him, the rest of him sticking out, kicking (he's in his suit:
+// no fear, just stuck). He's too big to swallow: she spits him out, ptoo, and he shoots away. Then she sinks to
+// the bottom where she is to get over it, coughing and gaping, ignoring him, for cfg.recover frames; a head-shake
+// and a snap of her jaw near the end are the warning; then she swims again. Lying on the bottom she pins whatever is
+// under her: bigFishPins(F, stone) (a stone can't be lifted from under her: C.pinned), and bigFishGrumble(F) is her
+// answer to being disturbed: one eye open, bubbles, a grumble, and she stays put. F.spat is set (frames) the moment
+// she spits, so a level can spit out a stone she caught him carrying, too.
+// cfg.shy(): while true she won't come for him (e.g. he's in a spout: she won't go into it).
+// {x0, x1, x, recover, shy(), once (one gulp, then away for good)}
+// ── the big fish, painted at true pixel size: one canvas per pose, cached (DESIGN.md: lumpy, grumpy, bright blue) ──
+// Built like a grouper: a huge blunt head with a bulging brow, a heavy-lidded eye, thick lips turned down at the
+// corner and an underbite; a fat body tapering to a ragged tail; mottled, warty back, pale belly. Clean bands, no
+// dither (the Shallows' rule). Faces right; drawBigFish mirrors it. Canvas BF_W by BF_H, the body box (F.w by F.h)
+// at BF_OX, BF_OY inside it.
+// pose {eye: open|narrow|wide|squeeze|shut|one, mouth: frown|open|grit|slack|grumble|gape (the lunge, the spit)|full
+//       (lips tight round him)|cough, cheeks: 0|1 (bulging), tail: 0..3, fin: 0|1,
+//       squash: -1 (stretched: the shove) .. 1 (pressed flat: the hold), breath: 0|1 (asleep, breathing)}
+const BF_W = 72, BF_H = 48, BF_OX = 10, BF_OY = 6;
+const BF_COL = {
+  ink: '#08142e', deep: '#10306c', body: ['#173f8c', '#2056b4', '#2d70d4', '#3f8ae8', '#62a8f6', '#8cc4fa'],
+  belly: ['#6aa6dc', '#8cc4ec', '#b2e0f6'], lip: ['#9c3c52', '#d8686a', '#ff9a84'], eye: '#ffffff', pupil: '#0a0e1c',
+  lid: ['#1c4c9e', '#2c66c4'], fin: ['#10306c', '#1a4a9c', '#2c66c4', '#4a8ee6'], tooth: '#f4f0dc'};
+const bfBand = (pal, t) => pal[Math.max(0, Math.min(pal.length - 1, Math.floor(t * pal.length)))];
+const bfBump = (s, at, w) => Math.exp(-((s - at) ** 2) / (w * w));
+const BF_CACHE = {};
+function bigFishArt(p){
+  const key = [p.eye, p.mouth, p.tail, p.fin, p.squash || 0, p.breath || 0, p.cheeks || 0].join();
+  if(BF_CACHE[key]) return BF_CACHE[key];
+  const X = new Pix(BF_W, BF_H), C = BF_COL, sq = p.squash || 0, br = p.breath ? 1 : 0;
+  const hk = 1 - sq * 0.2 + br * 0.04, len = 54 * (1 + sq * 0.08), x0 = BF_OX + 56 - len, cy = BF_OY + 16 + sq * 2;
+  const S = x => (x + 0.5 - x0) / len;                                     // 0 at the tail's root, 1 at the snout
+  // the outline: top and bottom of each column
+  const topH = s => { let h = 3.5 + 9.5 * Math.min(1, s / 0.5) ** 0.7;
+    h += 1.6 * bfBump(s, 0.5, 0.14) + 2.2 * bfBump(s, 0.8, 0.07);         // the hump, the bulging brow
+    if(s > 0.25 && s < 0.75) h += 0.7 * Math.sin(s * 40);                  // lumps along the back
+    h += (p.cheeks || 0) * 2.6 * bfBump(s, 0.78, 0.11);                       // cheeks full
+    if(s > 0.86) h *= Math.sqrt(Math.max(0, 1 - ((s - 0.86) / 0.14) ** 2)); // blunt forehead
+    return h * hk; };
+  const botH = s => { let h = 3.5 + 8.5 * Math.min(1, s / 0.55) ** 0.8 + 1.2 * bfBump(s, 0.72, 0.12);   // a heavy jowl
+    h += (p.cheeks || 0) * 5 * bfBump(s, 0.82, 0.11);                         // cheeks full of him
+    if(p.mouth === 'gape') h += 10 * Math.max(0, Math.min(1, (s - 0.64) / 0.32)) ** 0.8;   // the jaw dropped
+    if(s > 0.9) h *= Math.sqrt(Math.max(0, 1 - ((s - 0.9) / 0.135) ** 2)); // the lower jaw juts past the snout
+    return h * hk; };
+  const body = new Uint8Array(BF_W * BF_H), top = [], bot = [];
+  for(let x = 0; x < BF_W; x++){ const s = S(x); if(s < 0 || s > 1.035){ top[x] = bot[x] = null; continue; }
+    const t = Math.round(cy - topH(s)), b = Math.round(cy + botH(s)); if(b - t < 1){ top[x] = bot[x] = null; continue; }
+    top[x] = t; bot[x] = b; for(let y = Math.max(0, t); y <= Math.min(BF_H - 1, b); y++) body[y * BF_W + x] = 1; }
+  const B = (x, y) => x >= 0 && y >= 0 && x < BF_W && y < BF_H && body[y * BF_W + x];
+  // behind: the tail (a ragged fan, flicking) and the dorsal spines
+  const tl = [0, 2.5, 0, -2.5][p.tail & 3] * (sq < 0 ? 1.6 : 1), troot = Math.round(x0) + 1;
+  const back = (x, y, c) => { if(!B(x, y)) X.set(x, y, c); };
+  for(let d = 0; d <= 11; d++){ const x = troot - d, mid = cy + tl * d / 11, half = 2.5 + d * 0.9;
+    for(let y = Math.floor(mid - half); y <= Math.ceil(mid + half); y++){ const o = Math.abs(y - mid);
+      if(o > half || (d > 7 && o < (d - 7) * 1.1) ) continue;   // forked, ragged edge
+      back(x, y, bfBand(C.fin, 0.9 - d * 0.06 - (o > half - 1.5 ? 0.3 : 0))); } }
+  for(let x = Math.round(x0 + len * 0.3); x < Math.round(x0 + len * 0.66); x++){ const k = x - Math.round(x0 + len * 0.3); if(top[x] === null) continue;
+    const h = k % 4 === 3 ? 1 : 3 + ((k * 7) % 3) - (k > 14 ? 1 : 0);      // spines, uneven
+    for(let y = top[x] - h; y < top[x]; y++) back(x, y, bfBand(C.fin, 0.55 + (y - top[x]) * 0.08)); }
+  // the far pectoral, a sliver under the belly
+  // the body, lit from above in clean bands: back, flank, pale belly, shade at the rim
+  const mott = noise2(7, 64);
+  for(let x = 0; x < BF_W; x++){ if(top[x] === null) continue; const s = S(x);
+    for(let y = top[x]; y <= bot[x]; y++){ if(!B(x, y)) continue;
+      const v = (y - top[x]) / Math.max(1, bot[x] - top[x]);
+      const belly = 0.6 + 0.07 * Math.sin(s * 9) - (s > 0.7 ? (s - 0.7) * 0.35 : 0);
+      let c;
+      if(v > belly) c = bfBand(C.belly, 1 - (v - belly) / (1 - belly) * 0.9 - (y >= bot[x] - 1 ? 0.6 : 0));
+      else { let t = 0.82 - v * 0.75 - (s < 0.18 ? (0.18 - s) * 1.6 : 0);
+        if(y <= top[x]) t += 0.3;                                             // the lit back
+        else if(y === top[x] + 1) t += 0.12;
+        if(mott(x * 0.22, y * 0.3) > 0.62 && v < belly - 0.06) t -= 0.22;     // mottled
+        c = bfBand(C.body, t); }
+      X.set(x, y, c); } }
+  // warts and lumps on the head and back: a dark pit with a lit rim on top
+  const wart = (s, v, big) => { const x = Math.round(x0 + s * len); if(top[x] === null) return; const y = Math.round(top[x] + v * (bot[x] - top[x]));
+    if(!B(x, y) || !B(x + big, y + 1)) return;
+    for(let i = 0; i <= big; i++){ X.set(x + i, y - 1, C.body[5]); X.set(x + i, y, C.body[1]); } X.set(x, y + 1, C.deep); if(big) X.set(x + 1, y + 1, C.body[0]); };
+  [[0.38, 0.18, 1], [0.47, 0.32, 0], [0.56, 0.14, 1], [0.62, 0.36, 0], [0.71, 0.12, 0], [0.27, 0.3, 0], [0.86, 0.1, 0], [0.5, 0.48, 0]].forEach(w => wart(...w));
+  // the gill cover: a curved flap behind the head, lit on its edge
+  const gs = 0.66;
+  for(let y = -8; y <= 9; y++){ const yy = Math.round(cy + y * hk); const x = Math.round(x0 + len * gs + 2.2 - (y / 9) ** 2 * 3 + (y > 0 ? 0.6 : 0));
+    if(B(x, yy) && B(x + 1, yy)){ X.set(x, yy, C.deep); X.set(x + 1, yy, y < 3 ? C.body[4] : C.belly[2]); } }
+  // the pectoral fin, a rounded fan behind the gill, flapping
+  const px = Math.round(x0 + len * 0.6), py = Math.round(cy + 4 * hk);
+  for(let d = 0; d <= 6; d++){ const ang = p.fin ? 0.75 : 0.25, m = py + d * ang, half = 0.6 + Math.sin(d / 6 * 2.6) * 1.8;
+    for(let y = Math.round(m - half); y <= Math.round(m + half); y++){ const x = px - d; const edge = Math.abs(y - m) > half - 1 || d === 6;
+      X.set(x, y, edge ? C.fin[0] : bfBand(C.fin, 0.95 - d * 0.07)); } }
+  // the face: one big eye high on the head, under a heavy lid and a scowling brow
+  const es = 0.82, exx = Math.round(x0 + len * es), ey = Math.round(top[exx] + 6 * hk + (sq > 0 ? 1 : 0));
+  const inEye = (i, j) => i * i + j * j <= 8.5;
+  const ball = () => { for(let j = -3; j <= 3; j++) for(let i = -3; i <= 3; i++) if(inEye(i, j)) X.set(exx + i, ey + j, inEye(i, j) && i * i + j * j > 6 ? C.ink : C.eye); };
+  const lid = row => { for(let j = -3; j <= row; j++) for(let i = -3; i <= 3; i++) if(inEye(i, j)) X.set(exx + i, ey + j, j === row ? C.ink : bfBand(C.lid, (j + 3) / 4)); };
+  const pupil = (dx, dy) => { for(const [i, j] of [[0, 0], [1, 0], [0, 1], [1, 1]]) X.set(exx + dx + i, ey + dy + j, C.pupil); };
+  const slit = (sag) => { for(let i = -3; i <= 3; i++) X.set(exx + i, ey + Math.round(sag * (1 - (i * i) / 9)), C.ink);
+    for(let i = -2; i <= 2; i++) for(let j = -2; j <= 0; j++) X.set(exx + i, ey + j + Math.round(sag * (1 - (i * i) / 9)) - 1, bfBand(C.lid, 0.7)); };
+  if(p.eye === 'open' || p.eye === 'one'){ ball(); pupil(0, 0); lid(-1); }       // half-lidded: always fed up
+  else if(p.eye === 'narrow'){ ball(); pupil(1, 0); lid(0); }                    // fixed on him
+  else if(p.eye === 'wide'){ ball(); pupil(1, -1); lid(-3); }                    // the shove: a flash of white
+  else if(p.eye === 'squeeze'){ for(let i = -3; i <= 3; i++){ X.set(exx + i, ey + Math.round(Math.abs(i) * 0.4), C.ink); X.set(exx + i, ey - 1 + Math.round(Math.abs(i) * 0.4), bfBand(C.lid, 0.6)); } }
+  else slit(1.4);                                                                 // shut: a curve, lids heavy
+  // the brow: a thick fold sloping down towards the snout, the scowl (raised for the shove's flash)
+  const bd = p.eye === 'wide' ? -1.5 : p.eye === 'shut' ? 0.3 : 1;
+  for(let i = -5; i <= 4; i++){ const y = Math.round(ey - 3 - (4 - i) * 0.22 + (i > -2 ? bd * (i + 2) * 0.3 : 0));
+    const put = (yy, c) => { if(B(exx + i, yy)) X.set(exx + i, yy, c); };
+    put(y + 1, C.ink); put(y, C.deep); put(y - 1, C.body[5]); }
+  // the mouth: thick lips, a line drooping hard at the corner (the frown), the lower jaw jutting with two teeth
+  const mx1 = (() => { let x = BF_W - 1; while(x > 0 && (top[x] === null || bot[x] - cy < 2)) x--; return x; })();
+  const mx0 = Math.round(x0 + len * 0.7), my1 = Math.round(cy + 2.5 * hk);
+  const droop = p.mouth === 'slack' ? 1.5 : p.mouth === 'open' || p.mouth === 'cough' ? 3 : p.mouth === 'gape' || p.mouth === 'full' ? 2 : 5;
+  const mY = x => { const t = (mx1 - x) / (mx1 - mx0); let y = my1 + t * 1.2 + droop * t ** 3;
+    if(p.mouth === 'grumble' && t > 0.3 && t < 0.7) y -= 1; return Math.round(y); };
+  const gap = p.mouth === 'gape' ? 12 : p.mouth === 'open' ? 3 : p.mouth === 'grit' ? 2 : p.mouth === 'slack' ? 1 : 0;
+  const gapAt = t => p.mouth === 'cough' ? (t < 0.35 ? 2 : 0) : p.mouth === 'gape' ? Math.round(gap * Math.pow(1 - t, 0.55)) : Math.round(gap * (1 - t * 0.8));
+  for(let x = mx0; x <= mx1; x++){ const t = (mx1 - x) / (mx1 - mx0), y = mY(x), g = gapAt(t);
+    if(top[x] === null) continue;
+    X.set(x, y - 1, bfBand(C.lip, p.mouth === 'full' ? 0.95 : 0.7)); X.set(x, y, C.ink);
+    for(let k = 1; k <= g; k++) X.set(x, y + k, k === g ? C.ink : p.mouth === 'grit' ? C.tooth : p.mouth === 'gape' ? (k >= g - 2 ? '#c0606a' : k === 1 ? '#5a1a2a' : '#24081a') : C.ink);   // gaping: down her throat, her tongue
+    if(p.mouth === 'gape' && g > 3 && (mx1 - x) % 3 === 1){ X.set(x, y + 1, C.tooth); if(g > 5) X.set(x, y + g - 3, C.tooth); }   // teeth, top and bottom
+    X.set(x, y + g + 1, bfBand(C.lip, 0.95)); X.set(x, y + g + 2, bfBand(C.lip, 0.55)); if(t < 0.6) X.set(x, y + g + 3, bfBand(C.lip, 0.1)); }
+  for(let k = 0; k < 2; k++){ const x = mx0 - k; X.set(x, mY(mx0) + 1 + k, C.deep); }   // the crease at the corner: a jowl
+  const jy = mY(mx1 - 2) + gapAt(2 / (mx1 - mx0));                                    // the underbite's teeth
+  if(p.mouth !== 'slack' && p.mouth !== 'gape'){ X.set(mx1 - 1, jy, C.tooth); X.set(mx1 - 4, jy, C.tooth); if(p.mouth !== 'frown'){ X.set(mx1 - 1, jy - 1, C.tooth); X.set(mx1 - 4, jy - 1, C.tooth); } }
+  X.set(mx1 + 1, mY(mx1) + gapAt(0) + 1, bfBand(C.lip, 0.6));                            // the lower lip, out past the snout
+  // the outline: ink all round
+  const has = (x, y) => x >= 0 && y >= 0 && x < BF_W && y < BF_H && (X.d[y * BF_W + x] >>> 24) > 0;
+  const rim = [];
+  for(let y = 0; y < BF_H; y++) for(let x = 0; x < BF_W; x++) if(!has(x, y) && (has(x + 1, y) || has(x - 1, y) || has(x, y + 1) || has(x, y - 1))) rim.push([x, y]);
+  for(const [x, y] of rim) X.set(x, y, C.ink);
+  return BF_CACHE[key] = X.done();
+}
+function newBigFish(o){ return {cfg: o, w: 56, h: 28}; }
+function bigFishReset(F){
+  Object.assign(F, {x: F.cfg.x, y: LEVEL.water + 20, dir: -1, mode: 'patrol', t: 0, cool: 0, a: 1, grum: 0, spat: 0, cough: 0}); }
+const bigFishDown = F => F.y + F.h >= LEVEL.bed - 4 && F.mode === 'recover';
+const bigFishPins = (F, s) => F.a > 0 && bigFishDown(F) && s.x + 8 > F.x + 6 && s.x < F.x + F.w - 6 && s.y + 9 > LEVEL.bed - 4;
+const bigFishMouth = F => ({x: F.dir > 0 ? F.x + F.w - 2 : F.x + 2, y: F.y + 18});
+function bigFishGrumble(F){ if(F.grum > 20) return; F.grum = 50; SND.sfx('grind', 0.4, kitPan(F.x + F.w / 2), 0.6);
+  const m = bigFishMouth(F); for(let k = 0; k < 3; k++) burst(m.x, m.y - 4, '#c8f4ff', 1); }
+const BIGFISH_GULP = 44, BIGFISH_TELL = 50;           // frames in her mouth; frames of warning before she's over it
 function updateBigFish(F){
   if(F.mode === 'gone'){ F.a = Math.max(0, F.a - 0.01); F.x += F.dir * 1.2; F.y = Math.min(LEVEL.bed - 8, F.y + 0.4); return; }
   const W = LEVEL.water, Bd = LEVEL.bed, inW = P.y + P.h > W + 6 && P.x + 5 > F.cfg.x0 && P.x + 5 < F.cfg.x1;
   const cx = F.x + F.w / 2, cy = F.y + F.h / 2, px = P.x + P.w / 2, py = P.y + P.h / 2;
   if(F.cool > 0) F.cool--;
-  if(F.cfg.scared && F.cfg.scared()) F.sulk = 60; else if(F.sulk > 0) F.sulk--;
-  if(F.sulk > 0 && F.mode !== 'hold'){                       // sulking on the bottom, turned away
-    if(F.mode !== 'sulk'){ F.mode = 'sulk'; SND.sfx('drop', 0.5, kitPan(cx), 0.6); }
-    F.y += (Bd - F.h - 1 - F.y) * 0.05; return; }
-  if(F.mode === 'sulk') F.mode = 'patrol';
-  if(F.mode === 'hold'){                                     // on top of him, pressing him to the bottom
-    F.t++; P.push = 2; P.pushV = 0; P.y = Math.max(P.y, Math.min(Bd - P.h, F.holdY + F.t * 0.8)); P.vy = Math.max(P.vy, 0);
-    F.x = P.x + P.w / 2 - F.w / 2 + Math.sin(F.t * 0.5) * 2; F.y = P.y - F.h + 14;   // its belly on him
-    if(F.t % 12 === 0) burst(F.x + (F.dir > 0 ? F.w : 0), F.y + 8, '#c8f4ff', 1);       // grumbling bubbles, from it
-    if(F.t >= 46){ F.mode = F.cfg.once ? 'gone' : 'patrol'; F.cool = 150; P.push = 34; P.pushV = F.dir * 2.6; P.vy = -2;
-      SND.sfx('drop', 0.7); for(let k = 0; k < 6; k++) burst(px, py, '#c8f4ff', 1); if(F.cfg.once) F.dir = -1; }
+  if(F.grum > 0) F.grum--;
+  if(F.spat > 0) F.spat--;
+  if(F.cough > 0) F.cough--;
+  if(F.mode === 'recover'){                                  // too big to swallow: on the bottom, getting over it
+    F.t++; F.y += (Bd - F.h - 1 - F.y) * 0.05;
+    const m = bigFishMouth(F), end = F.cfg.recover || 360;
+    if(F.t % 46 === 30 && F.t < end - BIGFISH_TELL){ F.cough = 10; SND.sfx('drop', 1.4, kitPan(cx), 0.35); for(let k = 0; k < 3; k++) burst(m.x, m.y, '#c8f4ff', 1); }   // coughing
+    if(F.t === end - BIGFISH_TELL) SND.sfx('grind', 0.6, kitPan(cx), 0.5);                       // the warning: a shake, a snap
+    if(F.t >= end){ F.mode = 'patrol'; F.cool = 40; SND.sfx('grind', 0.45, kitPan(cx), 0.4); }
     return; }
-  const hunt = inW && F.cool <= 0 && !JELLY.away && Math.abs(px - cx) < 150;
-  F.mode = hunt ? 'hunt' : 'patrol';
-  if(hunt){ F.dir = Math.sign(px - cx) || F.dir; F.x += F.dir * 1.05; F.y += Math.max(-0.8, Math.min(0.8, py - cy)); }
-  else { F.x += F.dir * 0.45; if(F.x < F.cfg.x0){ F.x = F.cfg.x0; F.dir = 1; } if(F.x + F.w > F.cfg.x1){ F.x = F.cfg.x1 - F.w; F.dir = -1; }
+  if(F.mode === 'gulp'){                                     // half of him in her mouth, the rest sticking out, kicking
+    F.t++; P.push = 2; P.pushV = 0; P.y = Math.max(P.y, Math.min(Bd - P.h, F.holdY + F.t * 0.8)); P.vy = Math.max(P.vy, 0);
+    const shake = Math.sin(F.t * 0.6) * (F.t > BIGFISH_GULP - 14 ? 2.5 : 1);                   // she tries; he won't go down
+    F.x = (F.dir > 0 ? P.x + 3 - F.w : P.x + 7) + shake; F.y = Math.min(Bd - F.h - 1, P.y - 7);   // her snout shut round the middle of him
+    if(F.t % 14 === 0) burst(bigFishMouth(F).x, F.y + 10, '#c8f4ff', 1);
+    if(F.t >= BIGFISH_GULP){                                 // ptoo: he shoots out of her mouth
+      F.mode = F.cfg.once ? 'gone' : 'recover'; F.cool = 150; F.t = 0; F.spat = 16; P.push = 34; P.pushV = F.dir * 2.8; P.vy = -2;
+      SND.sfx('splash', 1.5, kitPan(cx), 0.7); SND.sfx('drop', 0.7);
+      const m = bigFishMouth(F); for(let k = 0; k < 8; k++) burst(m.x, m.y, '#c8f4ff', 1); if(F.cfg.once) F.dir = -1; }
+    return; }
+  const wants = inW && F.cool <= 0 && !JELLY.away && !(F.cfg.shy && F.cfg.shy()) && Math.abs(px - cx) < 150;   // she's coming for him
+  if(wants){ F.mode = 'hunt'; F.dir = Math.sign(px - cx) || F.dir; F.x += F.dir * 1.05; F.y += Math.max(-0.8, Math.min(0.8, py - 6 - cy)); }
+  else { F.mode = 'patrol'; F.x += F.dir * 0.45; if(F.x < F.cfg.x0){ F.x = F.cfg.x0; F.dir = 1; } if(F.x + F.w > F.cfg.x1){ F.x = F.cfg.x1 - F.w; F.dir = -1; }
     F.y += (W + 14 + Math.sin(frame * 0.02) * 6 - F.y) * 0.02; }
   F.y = Math.max(W + 2, Math.min(Bd - F.h - 1, F.y));
-  if(hunt && ov(P.x, P.y, P.w, P.h, F.x + 2, F.y + 2, F.w - 4, F.h - 4) && P.push <= 0){
-    F.mode = 'hold'; F.t = 0; F.holdY = P.y; SND.sfx('land', 0.6, kitPan(cx)); SND.sfx('grind', 0.5, kitPan(cx), 0.5); }
+  if(wants && ov(P.x, P.y, P.w, P.h, F.x + 2, F.y + 2, F.w - 4, F.h - 4) && P.push <= 0){
+    F.mode = 'gulp'; F.t = 0; F.holdY = P.y; SND.sfx('land', 0.6, kitPan(cx)); SND.sfx('grind', 0.5, kitPan(cx), 0.5); }
+}
+function bigFishPose(F){                             // her performance: which face for what she's doing
+  const tail = (frame >> 3) & 3, fin = (frame >> 4) & 1;
+  if(F.spat > 0) return {eye: 'wide', mouth: 'gape', tail: (frame >> 1) & 3, fin: 1, squash: F.spat > 8 ? -1 : 0};   // ptoo
+  if(F.mode === 'gulp') return {eye: 'squeeze', mouth: 'full', tail: (frame >> 2) & 3, fin: (frame >> 2) & 1, cheeks: 1, squash: (F.t >> 3) & 1 ? 1 : 0};   // cheeks full of him
+  if(F.grum > 0) return {eye: 'one', mouth: 'grumble', tail: 0, fin: (frame >> 3) & 1};          // one eye open: go away
+  if(F.mode === 'recover'){
+    if(F.t > (F.cfg.recover || 360) - BIGFISH_TELL) return {eye: 'narrow', mouth: (F.t >> 3) & 1 ? 'grit' : 'frown', tail: (frame >> 2) & 3, fin: 1};   // a shake, a snap: nearly ready
+    return {eye: F.cough > 0 ? 'squeeze' : 'shut', mouth: F.cough > 0 ? 'cough' : (F.t >> 4) & 1 ? 'slack' : 'frown', tail: 0, fin: 0, breath: (frame >> 5) & 1}; }   // coughing, gaping
+  if(F.mode === 'hunt'){ const near = Math.abs(P.x + 5 - (F.dir > 0 ? F.x + F.w : F.x)) < 34;
+    return {eye: near ? 'wide' : 'narrow', mouth: near ? 'gape' : 'open', tail: (frame >> 2) & 3, fin: (frame >> 3) & 1}; }   // the lunge: mouth wide
+  return {eye: 'open', mouth: 'frown', tail, fin};
 }
 function drawBigFish(F){
   if(F.a <= 0) return;
-  const shut = F.mode === 'sulk', d = F.dir, bob = F.mode === 'hold' ? 0 : Math.round(Math.sin(frame * 0.06));
+  const img = bigFishArt(bigFishPose(F)), still = F.mode === 'gulp' || F.mode === 'recover';
+  const shake = F.mode === 'recover' && F.t > (F.cfg.recover || 360) - BIGFISH_TELL ? ((F.t >> 2) & 1 ? 1 : -1) : 0;   // the head-shake
+  const y = Math.round(F.y - BF_OY + (still ? 0 : Math.sin(frame * 0.06)));
+  F = {...F, x: F.x + shake};
   ctx.globalAlpha = F.a;
-  BIGFISH.forEach((r, j) => { for(let i = 0; i < r.length; i++){ let c = r[i]; if(c === '.') continue;
-    if(shut && (c === 'W' || c === 'E')) c = j === 5 ? 'K' : 'B';                     // eyes shut, sulking
-    if(c === 'F' && (frame >> 3) & 1) continue;
-    ctx.fillStyle = BIGFISH_PAL[c]; ctx.fillRect(Math.round(F.x + (d > 0 ? i : r.length - 1 - i) * BIGFISH_SC), Math.round(F.y + j * BIGFISH_SC + bob), BIGFISH_SC, BIGFISH_SC); } });
-  const tx = d > 0 ? F.x - 1 : F.x + F.w, w = ((frame >> 3) & 1) ? 1 : 0;            // the tail flicking
-  ctx.fillStyle = BIGFISH_PAL.D; ctx.fillRect(Math.round(d > 0 ? tx - BIGFISH_SC : tx), Math.round(F.y + (3 + w) * BIGFISH_SC + bob), BIGFISH_SC, 7 * BIGFISH_SC);
+  if(F.dir > 0) ctx.drawImage(img, Math.round(F.x) - BF_OX, y);
+  else { ctx.save(); ctx.translate(Math.round(F.x) + F.w + BF_OX, y); ctx.scale(-1, 1); ctx.drawImage(img, 0, 0); ctx.restore(); }
   ctx.globalAlpha = 1;
 }
 
@@ -377,7 +646,8 @@ function drawBigFish(F){
 // A socket makes its spout blow while a stone sits in it. Sockets on one pipe share their water: two stones on a
 // pipe and every spout on it sputters (a clear "no", no harm: lift one out). A stone can never be lost: one
 // that falls out of reach (C.lost(stone), or out of the level) is washed back home.
-// C = {stones: [newCarryStone], sockets: [newSocket], spouts, lost(stone), onSeat(socket, ok), onSputter(pipe)}
+// C = {stones: [newCarryStone], sockets: [newSocket], spouts, lost(stone), onSeat(socket, ok), onSputter(pipe),
+//      pinned(stone) (it can't be lifted now), onPinned(stone) (he tried)}
 function newCarryStone(o){ return {home: {x: o.x, y: o.y}, w: 8, h: 9, at: o.socket}; }
 function newSocket(o){ return {...o}; }               // {x, y (the ground), pipe}
 const CARRY = defineAbility({
@@ -390,42 +660,47 @@ const CARRY = defineAbility({
 });
 function carryReset(C){
   for(const k of C.sockets){ k.stone = null; k.sput = 0; }
-  for(const s of C.stones){ Object.assign(s, {x: s.home.x - 4, y: s.home.y - 9, vx: 0, vy: 0, held: false, socket: null, wash: 0});
+  for(const s of C.stones){ Object.assign(s, {x: s.home.x - 4, y: s.home.y - 9, vx: 0, vy: 0, held: false, socket: null, wash: 0, gulp: false, spatT: 0});
     if(s.at !== undefined){ const k = C.sockets[s.at]; k.stone = s; s.socket = k; } }
   C.prev = false; P.carry = null;
 }
 const socketSputters = (C, k) => k.pipe !== undefined && C.sockets.filter(o => o.pipe === k.pipe && o.stone).length > 1;
 const socketOn = (C, k) => !!k.stone && !socketSputters(C, k);
-function stoneNear(C){
+function stoneNear(C, pinned){                        // (pinned: the nearest one he can't lift, e.g. a fish lying on it)
   if(!P.grnd || P.carry) return null;
   const cx = P.x + P.w / 2, feet = P.y + P.h;
   let best = null, bd = 13;
   for(const s of C.stones){ if(s.held || s.wash) continue;
+    if(!!(C.pinned && C.pinned(s)) !== !!pinned) continue;
     const d = Math.abs(s.x + 4 - cx); if(d < bd && Math.abs(s.y + 9 - feet) < 4){ best = s; bd = d; } }
   return best;
 }
-const carryTakesDown = C => !!P.carry || !!stoneNear(C);    // (a level's downTaken: Down lifts, not crouches)
+const carryTakesDown = C => !!P.carry || !!stoneNear(C) || !!stoneNear(C, true);    // (a level's downTaken: Down lifts, not crouches)
 function carrySeat(C, s, k){ k.stone = s; s.socket = k; s.x = k.x - 4; s.y = k.y - 9;
   const ok = !socketSputters(C, k); SND.sfx(ok ? 'chime' : 'hum', ok ? 1.1 : 0.5, kitPan(k.x), 0.7);
   if(C.onSeat) C.onSeat(k, ok); }
+function carryPutDown(C){                            // set it down: into a socket in front of him, or on the ground
+  const s = P.carry; if(!s) return;                   // (a level can call it too: he puts it down to watch a scene)
+  const fx = P.x + P.w / 2 + P.dir * 9, feet = P.y + P.h;
+  const k = C.sockets.find(k => !k.stone && Math.abs(k.x - fx) < 11 && Math.abs(k.y - feet) < 3);
+  s.held = false; P.carry = null; s.vx = 0; s.vy = 0;
+  if(k) carrySeat(C, s, k);
+  else { s.x = P.dir > 0 ? P.x + P.w + 1 : P.x - 9; s.y = feet - 9;
+    if(LEVEL.colliders.some(c => c.t === 'g' && ov(s.x, s.y, 8, 8, c.x, c.y, c.w, c.h))) s.x = P.x + 1;   // against a wall: at his feet
+    SND.sfx('land', 1.3, kitPan(s.x), 0.5); }
+}
 function updateCarry(C){
   const d = !!(K['ArrowDown'] || K['KeyS'] || touchCrouch), edge = d && !C.prev; C.prev = d;
-  if(edge && P.grnd && (P.carry || stoneNear(C))){     // (only then: away from stones, Down crouches as ever)
-    if(P.carry){                                      // set it down: into a socket in front of him, or on the ground
-      const s = P.carry, fx = P.x + P.w / 2 + P.dir * 9, feet = P.y + P.h;
-      const k = C.sockets.find(k => !k.stone && Math.abs(k.x - fx) < 11 && Math.abs(k.y - feet) < 3);
-      s.held = false; P.carry = null; s.vx = 0; s.vy = 0;
-      if(k) carrySeat(C, s, k);
-      else { s.x = P.dir > 0 ? P.x + P.w + 1 : P.x - 9; s.y = feet - 9;
-        if(LEVEL.colliders.some(c => c.t === 'g' && ov(s.x, s.y, 8, 8, c.x, c.y, c.w, c.h))) s.x = P.x + 1;   // against a wall: at his feet
-        SND.sfx('land', 1.3, kitPan(s.x), 0.5); }
-    } else { const s = stoneNear(C);
+  if(edge && P.grnd && carryTakesDown(C)){            // (only then: away from stones, Down crouches as ever)
+    if(P.carry) carryPutDown(C);
+    else if(!stoneNear(C)){ const s = stoneNear(C, true); if(s && C.onPinned) C.onPinned(s); }   // he tries, and it won't come
+    else { const s = stoneNear(C);
       if(s){ if(s.socket){ s.socket.stone = null; s.socket = null; } s.held = true; P.carry = s; P.vx = 0; SND.sfx('grind', 1.6, kitPan(s.x), 0.4); } }
     if(touchCrouch) setTouchCrouch(false);            // a touch screen's Down is a toggle: let it go after the lift
   }
   for(const s of C.stones){
     if(s.held){ s.x = P.x + P.w / 2 - 4 + P.dir * 7; s.y = P.y + 2; continue; }   // in his hands, in front of his chest
-    if(s.socket) continue;
+    if(s.socket || s.gulp) continue;                  // (gulp: inside something, e.g. a fish's mouth: a level handles it)
     if(s.wash){ if(++s.wash === 30){ s.x = s.home.x - 4; s.y = s.home.y - 9; s.vx = s.vy = 0; SND.sfx('splash', 1.2, kitPan(s.x), 0.4); }
       if(s.wash >= 60) s.wash = 0; continue; }
     const wet = LEVEL.water && s.y + 9 > LEVEL.water && (!LEVEL.waterX || (s.x > LEVEL.waterX[0] && s.x < LEVEL.waterX[1]));
@@ -465,8 +740,135 @@ function drawCarry(C){                                // sockets, pipes, homes, 
   for(const k of C.sockets){ const on = socketOn(C, k);
     ctx.fillStyle = '#22202a'; ctx.fillRect(k.x - 5, k.y - 1, 10, 2);
     ctx.fillStyle = on ? JELLY_COL[0] : socketSputters(C, k) ? '#ff9a7a' : '#4a6a72'; ctx.fillRect(k.x - 6, k.y - 1, 1, 1); ctx.fillRect(k.x + 5, k.y - 1, 1, 1); }
-  for(const s of C.stones){ if(s.held) continue;
+  for(const s of C.stones){ if(s.held || s.gulp) continue;
     const away = s.socket || Math.abs(s.x + 4 - s.home.x) > 2 || Math.abs(s.y + 9 - s.home.y) > 2;
     if(away){ ctx.fillStyle = 'rgba(138,255,232,0.25)'; ctx.fillRect(s.home.x - 4, s.home.y, 8, 1); }   // where it came from
     drawCarryStone(s, C); }
+}
+
+// ── the alien door (DESIGN.md: her keys, in every area; first seen at the landing's end). A slab of dark stone with
+// lit bands, set in rock. When he comes near it on the ground she reaches out from his back (drawAlienDoorReach)
+// and touches its lock; it lights, and slides up into the rock. It is itself a solid: push it into L.solids.
+//   const D = newAlienDoor({x, y, w, h, near})   alienDoorReset(D) in play.start; updateAlienDoor(D) in play.update;
+//   drawAlienDoor(D) in drawWorld; drawAlienDoorReach(D) in drawWorldFront. D.reach (0..1), D.open (frames), D.h
+function newAlienDoor(o){ return {w: 12, h: 60, near: 30, ...o, t: 'g', mat: 'door', y0: o.y, h0: o.h || 60, reach: 0, open: 0}; }
+function alienDoorReset(D){ D.y = D.y0; D.h = D.h0; D.reach = 0; D.open = 0; }
+function updateAlienDoor(D){
+  if(D.reach === 0 && P.grnd && !JELLY.away && P.x + P.w > D.x - D.near && P.x < D.x + D.w){ D.reach = 0.001; P.vx = 0; }
+  if(D.reach > 0 && D.reach < 1){ D.reach = Math.min(1, D.reach + 0.025); if(D.reach >= 1) SND.sfx('hum', 1, kitPan(D.x), 0.8); }
+  if(D.reach >= 1 && D.h > 0){ D.open++;
+    if(D.open === 21) SND.sfx('grind', 1.25, kitPan(D.x), 0.6);
+    if(D.open > 20) D.h = Math.max(0, D.h - 1.5); }
+}
+function drawAlienDoor(D){
+  const glow = D.reach >= 1 ? Math.min(1, D.open / 20) : 0;
+  if(D.h <= 0) return;
+  ctx.fillStyle = '#1a2a34'; ctx.fillRect(D.x, D.y, D.w, D.h);
+  ctx.fillStyle = '#2e5a66'; ctx.fillRect(D.x + 1, D.y, 2, D.h);
+  for(let y = D.y + 6; y < D.y + D.h; y += 10){ ctx.fillStyle = glow > 0 ? `rgba(120,255,230,${0.4 + glow * 0.6})` : '#3a7a84'; ctx.fillRect(D.x + 3, y, 6, 2); }
+  const ly = D.y + D.h - 34;                                  // the lock: where her tentacle touches
+  ctx.fillStyle = glow > 0 || (frame >> 4) & 1 ? '#8affe8' : '#3a7a84'; ctx.fillRect(D.x + 4, ly, 4, 4);
+  if(glow > 0) visGlow(D.x + 6, ly + 2, 12, 0.3 * glow, JELLY_COL[1]);
+}
+function drawAlienDoorReach(D){
+  if(D.reach > 0 && D.h > 0 && (D.reach < 1 || D.open < 40)) drawTentacle(D.x + 6, D.y + D.h - 32, D.reach);
+}
+
+// ── the makers' well (level 3's well; level 4 begins falling out of its foot). One drawing, so the two can't drift apart.
+// A shaft lined with the dark stone of her doors, cracked and stained, rings of faint light set into it going down
+// into the dark. makersShaftImg(w, h, lip): its walls, painted once (lip: its top, with the moss and the cracks; level
+// 4 sees only the deep, where it is all the same). drawShaftRings(x, w, top, bottom, per): the rings, a pulse running
+// down them every per frames (faster once the conch has fallen: it's calling)
+function makersShaftImg(w, h, lip){
+  const T = new Pix(w, h);
+  for(let y = 0; y < h; y++) for(let x = 0; x < w; x++){
+    const deep = lip ? Math.min(1, y / 140) : 1, panel = x % 8 === 0, ring = (y - 6) % 14 === 0 || (y - 6) % 14 === 1;
+    let c = shBand(['#0c1218', '#121a22', '#18242e', '#1e2e38'], 0.85 - deep * 0.7 - (x < 2 || x > w - 3 ? 0.3 : 0) + (x === 2 ? 0.2 : 0));
+    if(panel && !ring) c = '#0a0e14';                                                     // the seams between its panels
+    if(ring) c = (y - 6) % 14 === 0 ? '#1c3a40' : '#0e1a20';                              // a ring channel (lit per frame)
+    if(hash2(x, y * 3) < 0.05 && deep < 0.6) c = '#26302e';                               // stains, dripping from the rim
+    T.set(x, y, c); }
+  if(lip){
+    for(const [x0, y0, len] of [[5, 3, 9], [17, 22, 7], [10, 40, 8], [3, 52, 5]]){        // cracks, wandering down
+      let x = x0; for(let j = 0; j < len; j++){ T.set(x, y0 + j, '#05080c'); if(hash2(x0, j) < 0.4) x += hash2(j, x0) < 0.5 ? -1 : 1; } }
+    for(let x = 0; x < w; x++) for(let j = 0; j < 1 + Math.floor(hash2(x, 99) * 5); j++) T.set(x, j, hash2(x, j) < 0.5 ? '#2e4a30' : '#1e3424'); }   // moss over the lip
+  return T.done();
+}
+// drawMakersWellMouth(W, lit): round its mouth worn paving, a weathered lip, and two standing stones of her doors'
+// dark stone with lit bands, one broken off long ago (lit: brighter, the conch calling)
+function drawMakersWellMouth(W, lit0){                  // W {x, w, y}: the paving, the lip and the standing stones round its mouth
+  const y = W.y, lit = 0.35 + 0.25 * Math.sin(frame * 0.04) + (lit0 ? 0.4 : 0);
+  for(let x = W.x - 16; x < W.x + W.w + 16; x++){ if(x >= W.x && x < W.x + W.w) continue;   // worn paving, flush with the rock
+    const seam = (x - W.x + 64) % 8 === 0, wear = hash2(x, 7);
+    ctx.fillStyle = seam ? '#2a2630' : wear < 0.2 ? '#5a5662' : x < W.x ? '#76727e' : '#6a6672'; ctx.fillRect(x, y, 1, 2);
+    if(!seam && wear > 0.85){ ctx.fillStyle = '#3a8a7a'; ctx.fillRect(x, y + 1, 1, 1); } }   // a fleck of old inlay
+  for(const x of [W.x - 3, W.x + W.w]){ ctx.fillStyle = '#8a8694'; ctx.fillRect(x, y - 2, 3, 2); ctx.fillStyle = '#4a4652'; ctx.fillRect(x, y - 1, 3, 1);   // the lip
+    ctx.fillStyle = `rgba(120,255,230,${(lit * 0.7).toFixed(2)})`; ctx.fillRect(x + 1, y - 2, 1, 1); }
+  const pylon = (px, h, broken) => {                     // dark stone of her doors on a weathered plinth, a carved cap, bands of light
+    const top = y - h;
+    ctx.fillStyle = '#5e5a68'; ctx.fillRect(px - 1, y - 3, 8, 3); ctx.fillStyle = '#7a7684'; ctx.fillRect(px - 1, y - 3, 8, 1);   // the plinth
+    for(let j = top; j < y - 3; j++){ const jag = broken && j < top + 3 ? Math.floor(hash2(px, j) * 3) : 0;
+      ctx.fillStyle = '#0c1218'; ctx.fillRect(px + jag, j, 6 - jag, 1);
+      ctx.fillStyle = '#22323c'; if(!jag) ctx.fillRect(px + 1, j, 1, 1);                     // lit down its left side
+      if(hash2(px + 3, j) < 0.08){ ctx.fillStyle = '#26302e'; ctx.fillRect(px + 3, j, 1, 1); } }   // stains
+    for(let j = top + (broken ? 5 : 6); j < y - 5; j += 5){ ctx.fillStyle = `rgba(120,255,230,${lit.toFixed(2)})`; ctx.fillRect(px + 2, j, 3, 1); ctx.fillStyle = '#1c3a40'; ctx.fillRect(px + 2, j + 1, 3, 1); }
+    if(!broken){ ctx.fillStyle = '#6a6674'; ctx.fillRect(px - 1, top - 2, 8, 2); ctx.fillStyle = '#8a8694'; ctx.fillRect(px, top - 3, 6, 1); ctx.fillRect(px - 1, top - 2, 3, 1);   // the cap
+      ctx.fillStyle = `rgba(120,255,230,${(lit * 0.9).toFixed(2)})`; ctx.fillRect(px + 2, top + 2, 2, 2); }                                    // her glyph's bell, lit
+    else { ctx.fillStyle = '#6a6674'; ctx.fillRect(px + 9, y - 3, 7, 3); ctx.fillStyle = '#8a8694'; ctx.fillRect(px + 9, y - 3, 7, 1);   // the cap, fallen beside it
+      ctx.fillStyle = '#0c1218'; ctx.fillRect(px + 10, y - 5, 4, 2); } };
+  pylon(W.x - 14, 26, false);                                                            // whole
+  pylon(W.x + W.w + 7, 16, true);                                                        // broken off, long ago
+  visGlow(W.x - 11, y - 22, 7, 0.16 * lit, JELLY_COL[1]); visGlow(W.x + W.w + 10, y - 10, 5, 0.1 * lit, JELLY_COL[1]);
+}
+function drawShaftRings(x, w, top, bottom, per, a0 = 0.18){
+  const run = (frame % per) / per;
+  for(let ry = top + 6, i = 0; ry < bottom; ry += 14, i++){
+    const u = i / 12, near = Math.max(0, 1 - Math.abs(run * 1.4 - u) * 4), a = a0 + near * 0.7;
+    ctx.fillStyle = `rgba(120,255,230,${a.toFixed(2)})`; ctx.fillRect(x + 2, ry, w - 4, 1);
+    if(near > 0.3) visGlow(x + w / 2, ry, 8, 0.2 * near, JELLY_COL[1]); }
+}
+
+// ── the mural: the ingredients as the makers carved them, round a jellyfish (the landing's; level 4's, the first of
+// the murals that end each area). In the order he finds them: [colour, highlight]
+const MURAL_INGR = [
+  ['#ffd84a', '#fff6c0'],   // the Shallows: a conch shell, yellow
+  ['#ff7a3a', '#ffc08a'],   // the Reef: coral, orange
+  ['#5ad07a', '#b4f0a0'],   // the Deep Run: kelp, green
+  ['#b48aff', '#f4eeff'],   // the Wreck: a pearl, violet sheen
+  ['#ff8ad0', '#fff0a0'],   // the Lost City: a flower, pink
+];
+// drawMuralPanel(M, her, col, wash): the mural itself, as at the landing, one drawing for every area's: its frame,
+// the jellyfish (her colours once she has touched it, else stone), the six round her (col(i, hi): each one's colour,
+// or 0 for the sixth), and her light washing over it (wash 0..1). Whatever surrounds it is the level's own
+const MURAL_STONE = '#6a625a', MURAL_EMPTY = '#958e84';
+function drawMuralPanel(M, her, col, wash){
+  ctx.fillStyle = '#3a3634'; ctx.fillRect(M.x - 2, M.y - 2, M.w + 4, M.h + 4);
+  ctx.fillStyle = '#4e4844'; ctx.fillRect(M.x, M.y, M.w, M.h);
+  const jc = c => her ? c : MURAL_STONE, cx = M.x + M.w / 2, cy = M.y + M.h / 2;
+  ctx.fillStyle = jc(JELLY_COL[1]); for(let dx = -5; dx <= 5; dx++){ const hh = Math.round(4 * Math.sqrt(1 - (dx / 5.5) ** 2)); ctx.fillRect(cx + dx, cy - hh, 1, hh); }
+  for(const dx of [-3, -1, 1, 3]) for(let k = 0; k < 6; k++) plot(cx + dx + Math.round(Math.sin(k + dx) * 0.6), cy + 1 + k, jc(JELLY_COL[0]));
+  [[-26, -12], [0, -16], [26, -12], [-26, 12], [0, 18], [26, 12]].forEach(([dx, dy], i) => drawMuralIcon(i, Math.round(cx + dx), Math.round(cy + dy), col(i, 0), col(i, 1)));
+  if(wash > 0){ ctx.fillStyle = `rgba(120,255,230,${(0.15 * wash * (0.7 + 0.3 * Math.sin(frame * 0.1))).toFixed(2)})`; ctx.fillRect(M.x - 6, M.y - 6, M.w + 12, M.h + 12); }
+}
+function drawMuralIcon(i, x, y, c, h){                 // i: 0 the conch .. 4 the flower, 5 cracked away (what combines them)
+  const px1 = (x, y, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, 1, 1); };
+  const icons = [
+    (x, y, c, h) => {                                                                   // a conch: pointed spire, wide body, flared lip
+      ['...c...', '..chc..', '.chccc.', 'cccchcc', '.ccccch', '..chccc', '....cc.'].forEach((row, r) => {
+        for(let k = 0; k < 7; k++) if(row[k] !== '.') px1(x - 3 + k, y - 3 + r, row[k] === 'h' ? h : c); }); },
+    (x, y, c, h) => {                                                                   // coral: sharp branches
+      ctx.fillStyle = c; ctx.fillRect(x, y - 1, 1, 5);
+      for(let k = 1; k <= 3; k++){ px1(x - k, y + 1 - k, c); px1(x + k, y - k, c); }
+      px1(x - 1, y - 3, c); px1(x - 1, y - 4, c); px1(x, y - 2, c);
+      px1(x - 3, y - 2, h); px1(x + 3, y - 3, h); px1(x - 1, y - 4, h); },
+    (x, y, c, h) => {                                                                   // kelp: one long wavy strand
+      for(let i = 0; i < 10; i++) px1(x + Math.round(Math.sin(i * 0.8) * 1.5), y + 4 - i, i > 7 ? h : c);
+      px1(x + 2, y, c); px1(x - 2, y - 3, c); },
+    (x, y, c, h) => {                                                                   // a pearl: big and round, with a shine
+      ctx.fillStyle = c; ctx.fillRect(x - 2, y - 3, 5, 7); ctx.fillRect(x - 3, y - 2, 7, 5);
+      ctx.fillStyle = h; ctx.fillRect(x - 1, y - 2, 2, 1); px1(x - 2, y - 1, h); },
+    (x, y, c, h) => { ctx.fillStyle = c; ctx.fillRect(x - 2, y - 1, 5, 3); ctx.fillRect(x - 1, y - 2, 3, 5); px1(x, y, h); },      // a flower
+    (x, y) => { ctx.fillStyle = '#3a3634'; ctx.fillRect(x - 3, y - 3, 7, 7); ctx.fillStyle = '#5a524c'; ctx.fillRect(x - 2, y - 1, 2, 1); ctx.fillRect(x + 1, y + 1, 2, 1); },   // cracked away: what combines them
+  ];
+  icons[i](x, y, c, h);
 }

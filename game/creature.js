@@ -101,7 +101,7 @@ function drawCreature(B){
 // Quieter than the landing's creature: they never startle and never show him anything. They sit on far rock,
 // turn to follow him as he passes, blink, and now and then settle their wings. Something to notice, not
 // something to use, until the Shallows' fourth level, where they're part of the puzzle.
-//   const W = newWatcher({x, y})   x, y: its feet. drawWatcher(W) in play.drawWorld (no update needed)
+//   const W = newWatcher({x, y, look})   x, y: its feet; look() (optional): the x it faces instead of him. drawWatcher(W) in play.drawWorld (no update needed)
 function newWatcher(o){ return {...o, ph: Math.floor(Math.random() * 300)}; }
 // W.react = {kind: 'yes' | 'no', t: 0}: a stone set right, it looks up, bright; set wrong, it ruffles and turns
 // away a moment (watcherReact(W, kind)). Not help: a reaction, for the player who watches them
@@ -109,7 +109,8 @@ function watcherReact(W, kind){ W.react = {kind, t: 0}; }
 function drawWatcher(W){
   if(W.gone) return;                                            // flown (a level's own scene draws it)
   const t = frame + W.ph, R = W.react && W.react.t < 70 ? W.react : null; if(R) R.t++;
-  let flip = P.x + 5 > W.x;                                     // it faces him (it looks left unflipped)
+  const lx = W.look ? W.look() : null;                          // W.look(): the x of the next thing to change, or null
+  let flip = (lx !== null && lx !== undefined ? lx : P.x + 5) > W.x;   // it faces that, or him (it looks left unflipped)
   let rows = (t % 260) < 6 ? BIRD_BLINK : BIRD_SIT, bob = (t % 420) < 24 ? -1 : 0, glow = 0.08;
   if(R && R.kind === 'yes'){ bob = R.t < 30 ? -2 : -1; glow = 0.08 + 0.3 * Math.max(0, 1 - R.t / 50); rows = BIRD_SIT; }
   if(R && R.kind === 'no'){ if(R.t < 24) flip = ((R.t >> 2) & 1) ? !flip : flip; else flip = !flip; }   // a ruffle, then its back to him

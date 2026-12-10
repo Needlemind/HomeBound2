@@ -277,6 +277,11 @@ const SND = (() => {
         d[i] = (Math.sin(2 * Math.PI * f * t) + 0.5 * Math.sin(2 * Math.PI * f * 2.76 * t) + 0.22 * Math.sin(2 * Math.PI * f * 5.4 * t) * Math.exp(-t * 20)) * Math.min(1, t / 0.002) * Math.exp(-t * 6.5); }
     });
     B.chime = buf(2.2, (d, n) => bell(d, [[660, 0], [990, 0.07]]));   // a stone lighting
+    B.egg = buf(1.6, (d, n) => {      // an egg into his pack: a soft bubble, then two glassy notes (a fifth, rising)
+      bell(d, [[1046, 0.07], [1568, 0.15]]);
+      let ph = 0; for (let i = 0; i < n; i++) { const t = i / SR; d[i] *= 0.5;
+        if (t < 0.09) { ph += (260 + 420 * t / 0.09) / SR; d[i] += Math.sin(2 * Math.PI * ph) * Math.sin(Math.PI * t / 0.09) * 0.8; } }
+    });
     B.ping = buf(2.2, (d, n) => {    // the sonar
       for (let i = 0; i < n; i++) { const t = i / SR, f = 1250 * (1 - 0.03 * t);
         d[i] = (Math.sin(2 * Math.PI * f * t) + 0.2 * Math.sin(2 * Math.PI * f * 2.01 * t) * Math.exp(-t * 4)) * Math.min(1, t / 0.004) * Math.exp(-t * 2); }
@@ -841,7 +846,109 @@ const SND = (() => {
         at += len; } }
     },
   };
-  const SONGS = { shallows: SHALLOWS_SONG, jungle: JUNGLE, city: CITY, palace: PALACE, deep: DEEP, shore: SHORE_SONG, mountain: MOUNTAIN_SONG, belly: BELLY, chase: CHASE_SONG, foot: FOOT_SONG, queen: QUEEN_SONG, finale: FINALE_SONG,
+  // ── The Shallows, level 2 (the stacks): the Landing's theme, with more mystery. The same tune, slower, coloured
+  // by a borrowed chord (B flat, the flat sixth) and a G minor shadow over the D: the light hasn't gone, but
+  // something is watching. Its last note bends down a semitone (F sharp to F). The echo carries further; a low
+  // pulse on D now and then, like something far below; the harp thinner.
+  Object.assign(SHC, {
+    'Bbmaj7': { pad: [58, 62, 65, 69], arp: [58, 62, 65, 69, 72, 74], bass: 34 },
+    'Gm/D':   { pad: [62, 67, 70],     arp: [55, 58, 62, 67, 70, 74], bass: 38 },
+    Em7:      { pad: [59, 62, 64, 67], arp: [55, 59, 62, 64, 67, 71], bass: 28 },
+    // level 3: the same, in D minor
+    Dm9:      { pad: [62, 65, 69, 76], arp: [62, 65, 69, 72, 76, 77], bass: 38 },
+    'Eo/D':   { pad: [64, 67, 70],     arp: [62, 64, 67, 70, 74, 76], bass: 38 },
+    Gm7:      { pad: [55, 58, 62, 65], arp: [55, 58, 62, 65, 67, 70], bass: 31 },
+    A7sus:    { pad: [57, 62, 64, 67], arp: [57, 62, 64, 67, 69, 74], bass: 33 },
+    A7:       { pad: [57, 61, 64, 67], arp: [57, 61, 64, 67, 69, 73], bass: 33 },
+  });
+  const STM_A = [SHM_A[0], SHM_A[1], SHM_A[2], [[65,12],[0,4]]];                              // ...and down to F, over B flat
+  const STM_B = [SHM_B[0], [[74,6],[71,2],[67,8]], [[74,4],[77,4],[79,6],[77,2]], [[74,12],[0,4]]];
+  const STACKS_SONG = {
+    bpm: 66,
+    sec: {
+      intro: { ch: ['Dmaj7','Gm/D','Dmaj7','Gm/D'] },
+      A:     { ch: ['Dmaj7','E/D','Bm7','Bbmaj7'], lead: STM_A, harp: true },
+      B:     { ch: ['Gmaj7','Em7','Gm/D','Dmaj7'], lead: STM_B, harp: true, keys: true },
+      C:     { ch: ['Bbmaj7','Gm/D','Bbmaj7','A'], glass: true, deep: true },
+    },
+    order: ['intro','A','B','A','C','B'],
+    row(t, S, bar, row) {
+      const c = SHC[S.ch[bar]];
+      if (row === 0) { c.pad.forEach((m, i) => play(B.pad, r60(m), t + i * 0.03, 0.065, -0.4 + i * 0.27, 16 * ROW, musicBus));
+        play(B.sub, r36(c.bass + 12), t, 0.17, 0, 9 * ROW, musicBus); }
+      if (row === 10) play(B.sub, r36(c.bass + 12), t, 0.09, 0, 5 * ROW, musicBus);
+      if ((row === 0 && bar % 2 === 0) || (S.deep && row === 8)) play(B.pulse, r60(38), t, 0.05, 0, 7 * ROW, musicBus);   // far below
+      if (S.harp && row % 4 === 0) play(B.harp, r60(c.arp[SH_ARP[(row / 2 + bar) % 8]]), t, row % 8 === 0 ? 0.085 : 0.055, -0.5, 0, musicBus);
+      if (!S.harp && row % 4 === 2) play(B.harp, r60(c.arp[(row / 2 + bar) % c.arp.length] + 12), t, 0.03, -0.5 + bar * 0.3, 0, musicBus);
+      if ((row === 3 && bar % 2 === 0) || (row === 11 && bar % 2 === 1))                        // a drop of light
+        play(B.glass, r60(c.arp[(bar * 3 + row) % c.arp.length] + 12), t, 0.035, 0.6 - bar * 0.3, 3 * ROW, musicBus);
+      if (S.glass && row % 2 === 0) { const k = bar * 8 + row / 2; play(B.glass, r60(c.arp[k % c.arp.length] + (k >= 16 ? 12 : 0)), t, 0.04, -0.6 + (k % 8) / 6, 2 * ROW, musicBus); }
+      if (S.keys && (row === 4 || row === 12)) c.pad.forEach((m, i) => play(B.epiano, r60(m), t + i * 0.012, 0.022, -0.2 + i * 0.15, 3 * ROW, musicBus));
+      if (S.lead) { let at = 0; for (const [m, len] of S.lead[bar]) { if (at === row && m) {
+        play(B.lead, r60(m), t, 0.13, 0.25, len * ROW * 0.9, musicBus);
+        play(B.lead, r60(m), t + 3 * ROW, 0.045, -0.45, len * ROW * 0.7, musicBus);              // its echo, across the water
+        play(B.lead, r60(m), t + 6 * ROW, 0.018, 0.5, len * ROW * 0.5, musicBus); }             // and again, further off
+        at += len; } }
+    },
+  };
+
+  // ── The Shallows, level 3 (the spouts): the same again, only darker. D minor; the tune in minor, low on the
+  // pulse, the flute a ghost over it; heavier sub, sparser harp, water gurgling in the rock. At the end, as he sinks
+  // into the well and it all goes black, wellMood(1): the music falls away to silence, the sea too, and leaves only
+  // a slow heartbeat.
+  const SPM_A = [[[72,6],[70,2],[69,8]], [[67,4],[69,4],[70,8]], [[74,6],[72,2],[69,8]], [[65,12],[0,4]]];
+  const SPM_B = [[[70,4],[74,4],[77,8]], [[76,6],[73,2],[69,8]], [[74,4],[77,4],[81,6],[77,2]], [[73,12],[0,4]]];
+  const SPS = { fade: 0, want: 0 };
+  const SPOUTS_SONG = {
+    bpm: 62,
+    sec: {
+      intro: { ch: ['Dm9','Eo/D','Dm9','Eo/D'] },
+      A:     { ch: ['Dm9','Eo/D','Gm7','Bbmaj7'], lead: SPM_A, harp: true },
+      B:     { ch: ['Gm7','A7sus','Bbmaj7','A7'],  lead: SPM_B, harp: true },
+      C:     { ch: ['Bbmaj7','Gm7','Eo/D','A7'],   glass: true },
+    },
+    order: ['intro','A','B','A','C','B'],
+    row(t, S, bar, row) {
+      SPS.fade += Math.sign(SPS.want - SPS.fade) * Math.min(Math.abs(SPS.want - SPS.fade), 1 / 18);   // (about four seconds)
+      const c = SHC[S.ch[bar]], v = 1 - SPS.fade;
+      if (SPS.fade > 0){ if (row % 4 === 0) play(B.heart, 0.9, t, 0.34 * SPS.fade, 0, 0, musicBus);   // the heartbeat, alone at the last
+        if (row % 4 === 1) play(B.heart, 1.08, t + ROW * 0.4, 0.2 * SPS.fade, 0, 0, musicBus); }
+      if (v <= 0.01) return;
+      if (row === 0) { c.pad.forEach((m, i) => play(B.pad, r60(m - 12), t + i * 0.04, 0.07 * v, -0.4 + i * 0.27, 16 * ROW, musicBus));
+        play(B.sub, r36(c.bass + 12), t, 0.24 * v, 0, 10 * ROW, musicBus); }
+      if (row === 8) play(B.sub, r36(c.bass + 12), t, 0.12 * v, 0, 6 * ROW, musicBus);
+      if (S.harp && row % 4 === 2) play(B.harp, r60(c.arp[SH_ARP[(row / 2 + bar) % 8]]), t, 0.05 * v, -0.5, 0, musicBus);
+      if ((row === 3 && bar % 2 === 0) || (row === 11 && bar % 2 === 1))
+        play(B.glass, r60(c.arp[(bar * 3 + row) % c.arp.length]), t, 0.03 * v, 0.6 - bar * 0.3, 3 * ROW, musicBus);
+      if (S.glass && row % 2 === 0) { const k = 15 - (bar * 4 + row / 2) % 16; play(B.glass, r60(c.arp[k % c.arp.length] + (k >= 8 ? 12 : 0)), t, 0.035 * v, 0.6 - (k % 8) / 6, 2 * ROW, musicBus); }   // falling
+      if (row === 6 && Math.random() < 0.3) play(B.gurgle, 0.5 + Math.random() * 0.4, t, 0.05 * v, Math.random() * 1.4 - 0.7, 0, musicBus);   // water in the rock
+      if (S.lead) { let at = 0; for (const [m, len] of S.lead[bar]) { if (at === row && m) {
+        play(B.pulse, r60(m - 12), t, 0.1 * v, 0.2, len * ROW * 0.9, musicBus);
+        play(B.lead, r60(m), t + ROW * 0.5, 0.05 * v, -0.3, len * ROW * 0.8, musicBus);           // a ghost of the flute over it
+        play(B.pulse, r60(m - 12), t + 4 * ROW, 0.03 * v, -0.5, len * ROW * 0.6, musicBus); }
+        at += len; } }
+    },
+  };
+  function wellMood(on) { SPS.want = on ? 1 : 0;           // the music to silence, the sea too; only the heartbeat
+    if (ac && ambGains.shallows) ambGains.shallows.gain.setTargetAtTime(on ? 0 : ambGains.shallows.level, ac.currentTime, 1.2);
+    if (ac && lapG && on) lapG.gain.setTargetAtTime(0, ac.currentTime, 0.8); }
+  // ── The Shallows, level 4 (the conch): no song at the bottom of the well. Level 3's heartbeat goes on alone as
+  // the level's pulse, and races when his air runs short (conchAir, the game telling it how much he has: HOMEBOUND's
+  // mountain did the same). conchAir(a, hush): hush 1 drops it to a faint, slow beat (inside her, in the dark).
+  const CNS = { air: 1, hush: 0 };
+  const CONCH_SONG = {
+    bpm: 62,
+    sec: { A: { ch: ['Dm9','Dm9','Dm9','Dm9'] } }, order: ['A'],
+    row(t, S, bar, row) {
+      const v = 0.36 * (1 - CNS.hush * 0.5), race = CNS.air < 0.3 && !CNS.hush, q = row % 4;
+      if (q === 0) play(B.heart, 0.9, t, v, 0, 0, musicBus);
+      if (q === 1) play(B.heart, 1.08, t + ROW * 0.4, v * 0.6, 0, 0, musicBus);
+      if (race && q === 2) play(B.heart, 0.9, t, v * (CNS.air < 0.1 ? 1.15 : 0.9), 0, 0, musicBus);   // racing: twice as fast
+      if (race && q === 3) play(B.heart, 1.08, t + ROW * 0.4, v * 0.55, 0, 0, musicBus);
+    },
+  };
+  function conchAir(a, hush) { CNS.air = a; CNS.hush = hush ? 1 : 0; }
+  const SONGS = { shallows: SHALLOWS_SONG, stacks: STACKS_SONG, spouts: SPOUTS_SONG, conch: CONCH_SONG, jungle: JUNGLE, city: CITY, palace: PALACE, deep: DEEP, shore: SHORE_SONG, mountain: MOUNTAIN_SONG, belly: BELLY, chase: CHASE_SONG, foot: FOOT_SONG, queen: QUEEN_SONG, finale: FINALE_SONG,
     intro: INTRO_SONG, heart: HEART_SONG, grab: GRAB_SONG };
   let song = JUNGLE, want = 'jungle', sec = 0, bar = 0, row = 0, next = 0;
   function scheduleRow(t) { song.row(t, song.sec[song.order[sec]], bar, row); }
@@ -849,14 +956,15 @@ const SND = (() => {
     if (++row === (song.rows || 16)) { row = 0; if (++bar === 4) { bar = 0; sec = (sec + 1) % song.order.length; } }
   }
   let ambGains = {}, lapG = null, lapP = null;
+  const AREA = { stacks: 'shallows', spouts: 'shallows' }, amb = n => AREA[n] || n;   // songs that share an area's sounds
   // water lapping at stone: the level says how near he is to it (0-1) and which side
-  function lap(v, pan) { if (!ac || !lapG) return; lapG.gain.setTargetAtTime(want === 'shallows' ? v * 0.2 : 0, ac.currentTime, 0.35);
+  function lap(v, pan) { if (!ac || !lapG) return; lapG.gain.setTargetAtTime(amb(want) === 'shallows' && !SPS.want ? v * 0.2 : 0, ac.currentTime, 0.35);
     if (lapP.pan) lapP.pan.setTargetAtTime(Math.max(-1, Math.min(1, pan)), ac.currentTime, 0.35); }
   function applySong() {   // swap tune and ambience; the new song starts from its intro
-    song = SONGS[want]; ROW = 60 / song.bpm / 4; sec = 0; bar = 0; row = 0;
+    song = SONGS[want]; ROW = 60 / song.bpm / 4; sec = 0; bar = 0; row = 0; SPS.fade = SPS.want = 0;
     if (ac) { next = ac.currentTime + 0.15;
-      for (const k in ambGains) ambGains[k].gain.setTargetAtTime(k === want ? ambGains[k].level : 0, ac.currentTime, 0.6);
-      if (lapG && want !== 'shallows') lapG.gain.setTargetAtTime(0, ac.currentTime, 0.6); }
+      for (const k in ambGains) ambGains[k].gain.setTargetAtTime(k === amb(want) ? ambGains[k].level : 0, ac.currentTime, 0.6);
+      if (lapG && amb(want) !== 'shallows') lapG.gain.setTargetAtTime(0, ac.currentTime, 0.6); }
   }
   function setSong(name) { if (!SONGS[name] || (name === want && song === SONGS[name])) return; want = name; if (ac) applySong(); }
   let nextCall = 0;
@@ -887,7 +995,7 @@ const SND = (() => {
       g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.035, t + 0.8); g.gain.linearRampToValueAtTime(0, t + 2.6);
       o.connect(lpf); lpf.connect(g); g.connect(p); p.connect(ambBus); p.connect(revSend); o.start(t); o.stop(t + 2.8);
     }
-    if (now > nextCall && want === 'shallows') { // the creature's kind, calling far off across the water
+    if (now > nextCall && amb(want) === 'shallows' && !SPS.want) { // the creature's kind, calling far off across the water
       nextCall = now + 12 + Math.random() * 14;
       const s2 = ac.createBufferSource(), g = ac.createGain(), p = panner();
       s2.buffer = Math.random() < 0.5 ? B.call : B.call2; s2.playbackRate.value = 0.8 + Math.random() * 0.35; g.gain.value = 0.03 + Math.random() * 0.02;
@@ -947,7 +1055,7 @@ const SND = (() => {
     ambBus = ac.createGain(); ambBus.gain.value = 1; ambBus.connect(master);
     build();
     const loop = (b, level, name) => { const s = ac.createBufferSource(); s.buffer = b; s.loop = true;
-      const g = ac.createGain(); g.level = level; g.gain.value = want === name ? level : 0; s.connect(g); g.connect(ambBus); s.start(); ambGains[name] = g; };
+      const g = ac.createGain(); g.level = level; g.gain.value = amb(want) === name ? level : 0; s.connect(g); g.connect(ambBus); s.start(); ambGains[name] = g; };
     loop(B.crickets, 0.018, 'jungle');
     loop(B.rain, 0.05, 'city');
     loop(B.drips, 0.09, 'palace');
@@ -962,7 +1070,7 @@ const SND = (() => {
     setInterval(tick, 25);
   }
 
-  const VOL = { sand: 0.2, stone: 0.08, wade: 0.13, call: 0.15, call2: 0.15, grind: 0.3, hum: 0.28, glint: 0.06, chime: 0.2, ping: 0.26, jump: 0.25, land: 0.35, step: 0.12, drop: 0.25, orb: 0.22, scrap: 0.2, splash: 0.35, win: 0.35, chute: 0.3, pinch: 0.3, stomp: 0.35, alarm: 0.22, crash: 0.4, lever: 0.35, rumble: 0.6, swim: 0.18, flick: 0.3, o2: 0.22, heart: 0.55 };
+  const VOL = { sand: 0.2, stone: 0.08, wade: 0.13, call: 0.15, call2: 0.15, grind: 0.3, hum: 0.28, glint: 0.06, chime: 0.2, egg: 0.24, ping: 0.26, jump: 0.25, land: 0.35, step: 0.12, drop: 0.25, orb: 0.22, scrap: 0.2, splash: 0.35, win: 0.35, chute: 0.3, pinch: 0.3, stomp: 0.35, alarm: 0.22, crash: 0.4, lever: 0.35, rumble: 0.6, swim: 0.18, flick: 0.3, o2: 0.22, heart: 0.55 };
   const VARY = { step: 0.3, sand: 0.35, stone: 0.3, wade: 0.25, scrap: 0.2, orb: 0.06, glint: 0 };
   // pan -1 left to 1 right; v scales its usual volume; wet (0-1) sends more of it into the reverb, so it
   // sounds further off, echoing back across the water
@@ -999,5 +1107,5 @@ const SND = (() => {
     return musicOn;
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden && ac && ac.state !== 'running') ac.resume().catch(() => {}); });
-  return { start, sfx, lap, toggleMusic, duck, rain, setSong, mountainAir, chaseMood, queenMood, finaleMood, introMood, heartMood, footMood, grabMood, get running() { return !!ac && ac.state === 'running'; } };
+  return { start, sfx, lap, toggleMusic, duck, rain, setSong, wellMood, conchAir, mountainAir, chaseMood, queenMood, finaleMood, introMood, heartMood, footMood, grabMood, get running() { return !!ac && ac.state === 'running'; } };
 })();

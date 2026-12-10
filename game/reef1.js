@@ -84,11 +84,15 @@ R1_SHOALS.forEach(S => S.fish.forEach(f => f.col = mixHex(f.col, '#0c1620', 0.55
 // THE TIDE: it surges in (pushing him back, west) every five seconds, then washes out a little; the weed and the
 // snow lean before it comes (the tell), with a low roar. Under the water only. Never strong enough to undo a climb
 const R1_TIDE = {period: 300, in: 90, out: 90, push: 0.36, wash: 0.12, tell: 40};
+// in the first stretch of water, off the stair to the first crag, the tide is stronger: there only, to set the idea
+// (walking into a surge there it stops him a moment); its danger comes in a later level. Eased off over the last 40px
+const R1_TIDE_FIRST = {x1: 300, ease: 40, k: 2.2};
+const r1TideK = (x = P.x + P.w / 2) => x >= R1_TIDE_FIRST.x1 ? 1 : 1 + (R1_TIDE_FIRST.k - 1) * Math.min(1, (R1_TIDE_FIRST.x1 - x) / R1_TIDE_FIRST.ease);
 function r1Tide(f = frame){ const p = ((f % R1_TIDE.period) + R1_TIDE.period) % R1_TIDE.period;
   if(p < R1_TIDE.in) return -R1_TIDE.push * Math.sin(Math.PI * p / R1_TIDE.in);
   if(p < R1_TIDE.in + R1_TIDE.out) return R1_TIDE.wash * Math.sin(Math.PI * (p - R1_TIDE.in) / R1_TIDE.out);
   return 0; }
-const r1TideLean = () => { const p = frame % R1_TIDE.period; return p > R1_TIDE.period - R1_TIDE.tell ? (p - (R1_TIDE.period - R1_TIDE.tell)) / R1_TIDE.tell * 0.6 : r1Tide() / R1_TIDE.push; };   // the weed: drawn back east before the surge, then pushed west by it
+const r1TideLean = (x = P.x) => { const p = frame % R1_TIDE.period, k = r1TideK(x); return (p > R1_TIDE.period - R1_TIDE.tell ? (p - (R1_TIDE.period - R1_TIDE.tell)) / R1_TIDE.tell * 0.6 : r1Tide() / R1_TIDE.push) * (0.6 + 0.4 * k); };   // the weed: drawn back east before the surge, then pushed west by it
 const r1Wet = () => P.y + P.h > R1_W + 4;
 
 // THE AIR: his head out of the water, standing (a crag's top above the surface)
@@ -131,12 +135,12 @@ const PLAY_R1 = {
     if(!L.open && !(L.air && L.air.off)) updateAir(L);
     R1_LANCERS.forEach(updateLancer); updateBigFish(R1_FISH);
     R1_SHOALS.forEach(S => { if(Math.abs(S.cx - P.x) < 400) updateShoal(S); });
-    if(frame % R1_TIDE.period === R1_TIDE.period - 20 && !L.calm) SND.sfx('surge', 1, 0, r1Wet() ? 1 : 0.4);
+    if(frame % R1_TIDE.period === R1_TIDE.period - 20 && !L.calm) SND.sfx('surge', 1, 0, Math.min(1.4, (r1Wet() ? 1 : 0.4) * (0.6 + 0.4 * r1TideK())));
     r1LifeTick();
     if(!L.end && P.x > R1_LAST.lip + 4 && P.y + P.h > 268){ L.end = {t: 0}; SND.sfx('drop', 0.6); SND.duck(1); }
     kitSteps(L.steps, false);
   },
-  wind: () => !LEVEL.calm && !LEVEL.open && r1Wet() && !LEVEL.end ? r1Tide() : 0,   // the tide (not while he walks on)
+  wind: () => !LEVEL.calm && !LEVEL.open && r1Wet() && !LEVEL.end ? r1Tide() * r1TideK() : 0,   // the tide (not while he walks on; stronger in the first stretch)
   camY(){ return LEVEL.end || P.x > R1_LAST.lip - 40 ? P.y - VH * 0.55 : Math.min(P.y - VH * 0.55, R1_W - 16); },   // (the surface kept in view)
   drawBackground: (cx, cy) => drawReefSky(cx, cy, R1),
   drawWorld(){ drawR1World(LEVEL); },

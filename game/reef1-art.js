@@ -7,7 +7,7 @@
 //   drawR1Front    in front of him: the weed he hides in, a few kelp stalks
 //   drawR1FG       nearer still (screen space): dark crags sliding past
 
-reefWater(R1, {drift: () => r1Tide() * 1.6});            // (the snow pushed by the tide)
+reefWater(R1, {drift: () => r1Tide() * 1.6 * r1TideK(camX + VW / 2)});            // (the snow pushed by the tide)
 
 const R1_KELP = [[110, 40], [150, 30], [236, 46], [500, 34], [690, 40], [716, 28], [1320, 44], [1400, 36], [1520, 48], [1720, 30],
   [1950, 42], [2130, 36], [2160, 26], [2420, 40]];                     // [x, height] behind him
@@ -18,14 +18,14 @@ function r1LifeReset(){ R1_LIFE = {t: 0}; }
 function r1LifeTick(){ R1_LIFE.t++; }
 
 function r1Kelp(x, h, ph, dark){                                // a stalk leaning with the tide, blades off it
-  const bed = r1Bed(x), lean = r1TideLean();
+  const bed = r1Bed(x), lean = r1TideLean(x);
   for(let j = 0; j < h; j++){ const u = j / h, sway = (Math.sin(j * 0.07 + frame * 0.02 + ph) * 3 - lean * 9) * u, xx = Math.round(x + sway), y = bed - j;
     ctx.fillStyle = dark ? '#0c1410' : '#2a3a1e'; ctx.fillRect(xx, y, 2, 1);
     if(j % 5 === 2 && j > 4){ const side = (j / 5 | 0) & 1 ? 1 : -1;
       ctx.fillStyle = dark ? '#101a14' : (j > h * 0.6 ? '#4a5a28' : '#34461e'); ctx.fillRect(xx + (side > 0 ? 2 : -3), y, 3, 1); ctx.fillRect(xx + (side > 0 ? 4 : -4), y + 1, 1, 1); } }
 }
 function drawReefWeed(h){                                        // red weed, thick, in front of him: crouched in it he is hidden
-  const lean = r1TideLean();
+  const lean = r1TideLean(h.x);
   for(let i = 0; i < 14; i++){ const bx = h.x + 1 + i * (h.w - 2) / 13, tall = h.h - 2 - ((i * 7) % 9);
     for(let k = 0; k < tall; k++){ const u = k / tall, x = Math.round(bx + (Math.sin(frame * 0.04 + i * 0.8 + h.x) * 2 - lean * 4) * u * u), y = h.y + h.h - k;
       plot(x, y, k > tall - 3 ? '#e0603a' : i & 1 ? '#8a2a20' : '#6a1e1a'); }

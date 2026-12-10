@@ -754,7 +754,10 @@ AIR. West to east, about a minute of walking, before the climbs:
    the reef's floor ends: he walks off into the dark, sinking, and the level fades out. THE CRAGS.
 The tide surges every five seconds (pushing him back west, about 20px standing; walking into it he still makes
 about 0.9 of his pace), then washes out a little; the weed and kelp lean east before each surge (the tell), with a
-low roar. Under the water only, and not while he walks on. 25 seconds of air a breath. No egg yet in this level.
+low roar. Under the water only, and not while he walks on. **Decided (the owner's, 2026-12-10):** stronger in the
+first stretch of water only, off the stair to the first crag, to set the idea: there a surge stops him walking a
+moment (he slides back a little) and pushes him about 45px standing. Past it, the mild tide. The tide's danger comes
+in a later level. 25 seconds of air a breath. No egg yet in this level.
 Open: watchers (the Reef has none yet); whether the Reef needs a surprise of its own.
 
 ### The Deep Run (Tier 2)
@@ -918,6 +921,7 @@ bedded like real sea cliff (uneven layers, upright cracks, lit from the upper le
 
 | Date | Change |
 |---|---|
+| 2026-12-10 | Level 1 of the Reef, the owner's notes: the tide stronger in the first stretch of water only (`R1_TIDE_FIRST`: 2.2 times, eased off before the first crag), to set the idea; a surge there stops him a moment. Its danger saved for a later level. |
 | 2026-12-10 | The Reef, level 1, built: THE CRAGS (password SWELL), on the owner's yes to breath (level 4's air moved into the kit, `newAir`, its tentacle now touching his glass) and to the sting as her reflex (`game/sting.js`: she meets a strike short of him, the first sting a beat, her colour back from her bell down over four seconds, stacking; he is never harmed). New in the kit: lancers; the big fish can be stung, and fooled by weed. The tide (a surge every five seconds, the weed leaning first). The Reef's shared look (`game/reef-art.js`: the crags, its sky, its water), taken out of level 4. Music: no split; HOMEBOUND's unused songs deleted from `game/audio.js`, the crags' song added (B minor, slow, no drums, a heartbeat racing when air is low). |
 | 2026-12-10 | The Reef's four levels (the owner's): the crags (the surface in view, the tide buffeting him, her protection begins); the surface vanishing in level 2 (no new skill; the sting takes on a new depth); no surface in level 3, where Barnes learns his skill; level 4 the test and the mural. His skill is the opposite of standing still (the final level asks him to keep moving): swimming, through a tight gap or two ("keeping still" turned down). The Deep Run to be a single, very fast, vertical chase. Breath, the chute, the sting, its cost, the creatures, passwords and music proposed, awaiting answers. |
 | 2026-12-09 | Level 4 rebuilt on the owner's answers: it runs east (only level 3's shaft must match, now one drawing in the kit); it opens mid-fall in the black (the Two Towers' opening), the plunge, he lands crouched and rises. The puzzle is air you can plant: two sealed domes, one stone, the air stays when the stone comes out; the second vent too far without the first pocket. One alien door in every level (a rule now), here before the conch. No new skill (the third stays at the Reef). Spat up a blowhole on the low shore; the makers' board, one per area: he walks to it with the birds following, she lights the conch on it, the sonar pings (replaces the end screen). A stone carried into a blackout goes back where he took it. |

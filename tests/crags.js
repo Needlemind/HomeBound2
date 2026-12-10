@@ -46,7 +46,13 @@ let r;
   r = await p.evaluate(() => { const run = calm => { fresh({ calm }); R1_FISH.mode = 'gone'; at(1300, 256); go(2); const x0 = P.x; go(250, ['ArrowRight']); return P.x - x0; };
     const tide = run(false), still = run(true); return { tide: Math.round(tide), calm: Math.round(still), k: +(tide / still).toFixed(2) }; });
   check('the tide: walking into it he still gets on (it slows him, never stops him: over 0.6 of his calm pace)', r.k > 0.6 && r.k < 0.97, r);
-  await p.evaluate(() => { fresh(); at(640, 236); go(R1_TIDE.period - (frame % R1_TIDE.period) - 10); });
+  r = await p.evaluate(() => { const push = x => { fresh(); R1_LANCERS.forEach(F => F.mode = 'gone'); at(x, r1Bed(x)); go(2); let lo = 0; const x0 = P.x;
+      for (let t = 0; t < 300; t++) { go(1); lo = Math.min(lo, P.x - x0); } return lo; };
+    fresh(); at(60, 236); go(2); let back = 0, prev = P.x; for (let t = 0; t < 300; t++) { go(1, ['ArrowRight']); if (P.x < prev - 0.01) back++; prev = P.x; }
+    return { first: +push(150).toFixed(1), later: +push(640).toFixed(1), slidBack: back }; });
+  check('the tide: stronger in the first stretch of water only (to set the idea): a surge there stops him walking a moment, then it eases to the rest of the level\'s',
+    r.first < r.later * 1.8 && r.slidBack > 5 && r.later > -40, r);
+  await p.evaluate(() => { fresh(); at(150, 236); go(R1_TIDE.period - (frame % R1_TIDE.period) - 10); });
   await shot('tide');
 
   // 3 THE AIR: on the bed it runs down; standing on a crag's top in the air it fills; run out and he blacks out,

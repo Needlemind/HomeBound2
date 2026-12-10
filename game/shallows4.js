@@ -249,9 +249,19 @@ function openTick(L){
 // ── 4-7 THE CONCH, HER, OUT, HOME: the scenes (frames). The pit: held until he has control back (rel), then his
 // choice. The grab: held, through the dark, to the spit. Home: held, on the shore; then he walks; the mural: held
 const SH4_PIT = {grey: [14, 64], rel: 72, nudge: 900};
-// the take: he lifts it and holds it; quiet; a rumble; the big fish bolts past beneath; the rock cracks round his
-// feet, shaking; then she bursts up through it, the jaws round him, and shuts (the owner's: shockingly, after)
-const SH4_GRAB = {lift: 22, rumble: 96, flee: [118, 158], crack: 146, burst: 186, shut: 202, dark: 208, spit: 364};
+// the take (the owner's): he lifts it and holds it; quiet. The big fish darts in under him and stops, looking round in
+// a panic, turning and turning; then zooms away. A beat: nothing (the player: "huh?"). Then she slams up through
+// the rock he stands on, the jaws round him, and shuts
+const SH4_GRAB = {lift: 22, fish: [64, 82, 146, 162], burst: 232, shut: 246, dark: 252, spit: 408};
+const SH4_FISH_TURNS = [94, 106, 114, 121, 127, 132, 137, 141];   // her looking round, quicker and quicker
+function sh4FishAt(t){                                         // the big fish under him: {x (her middle), y, right (facing), pose}
+  const [a, b, c, d] = SH4_GRAB.fish, x0 = SH4_CONCH.x + 4, y = SH4_F + 50;
+  if(t < a || t >= d + 20) return null;
+  if(t < b){ const u = (t - a) / (b - a); return {x: x0 + 230 * (1 - u) ** 2.2, y, right: false, eye: 'wide', fast: true}; }   // darting in, braking
+  if(t < c){ const n = SH4_FISH_TURNS.filter(k => t >= k).length;   // stopped: looking round, trembling
+    return {x: x0 + Math.sin(t * 1.7) * 0.8, y: y + Math.sin(t * 0.3) * 1.5, right: n % 2 === 1, eye: 'wide', look: true}; }
+  const u = (t - c) / (d - c); return {x: x0 - 420 * u * u, y: y - 6 * u, right: false, eye: 'wide', fast: true};   // and off, flat out
+}
 const SH4_HOME = {birds: 70, off: 90, take: [130, 160], flare: [165, 215], pack: [215, 255], end: 280};
 const SH4_END = {reach: [16, 50], lit: 56, ping: 100, end: 230};
 const SH4_MOUTH = {x: SH4_CONCH.x - 6, rest: SH4_TONGUE.y + 16, deep: SH4.h + 60, w: 250};   // her mouth's top, middle
@@ -273,10 +283,11 @@ function grabTick(L){
   const t = ++G.t, Q = L.pit;
   P.vx = 0;
   if(t < SH4_GRAB.lift) return;
-  if(t === SH4_GRAB.rumble) SND.sfx('rumble', 0.5, 0, 0.45);
-  if(t === SH4_GRAB.flee[0]) SND.sfx('splash', 1.3, 0.6, 0.6);
-  if(t >= SH4_GRAB.crack && t < SH4_GRAB.burst){ if(t % 12 === 0) SND.sfx('grind', 0.4 + (t - SH4_GRAB.crack) / 80, kitPan(P.x), 0.4 + (t - SH4_GRAB.crack) / 100);
-    if(t % 5 === 0) burst(SH4_TONGUE.x + 6 + Math.random() * (SH4_TONGUE.w - 12), SH4_TONGUE.y, '#4a6a64', 1); }   // silt puffing from the cracks
+  const [fa, fb, fc] = SH4_GRAB.fish;
+  if(t === fa) SND.sfx('splash', 1.5, 0.5, 0.55);                // she darts in
+  if(t === fb) SND.sfx('drop', 1.6, 0, 0.35);
+  if(SH4_FISH_TURNS.includes(t)) SND.sfx('glint', 1.8 + Math.random() * 0.3, 0, 0.18);   // little panicked turns
+  if(t === fc){ SND.sfx('splash', 1.8, -0.5, 0.6); for(let k = 0; k < 10; k++) burst(SH4_CONCH.x + 4, SH4_F + 70, '#c8f4ff', 1); }   // and gone
   if(t === SH4_GRAB.burst){ SND.sfx('land', 0.4, 0, 1); SND.sfx('splash', 0.5, 0, 1); SND.sfx('grind', 0.3, 0, 0.9);
     Q.mY = SH4_TONGUE.y + 34;                                  // up through the rock: it shatters
     for(let k = 0; k < 46; k++) burst(SH4_TONGUE.x + Math.random() * SH4_TONGUE.w, SH4_TONGUE.y + Math.random() * 8, ['#2b4b4b', '#385a55', '#486c61', '#193035'][k % 4], 1); }
@@ -356,8 +367,8 @@ const PLAY_SH4 = {
   hideHUD: () => true,
   hold(){ const L = LEVEL; return !!L.open || (L.air && L.air.out > 0) || (!!L.pit && L.pit.t < SH4_PIT.rel) || !!L.grab || !!L.home || !!L.mural || (SH4_DOOR.reach > 0 && SH4_DOOR.reach < 1); },
   hidePlayer(){ const G = LEVEL.grab; return !!G && G.t >= SH4_GRAB.shut; },
-  preDraw(){ const G = LEVEL.grab; if(!G || G.t < SH4_GRAB.crack || G.t >= SH4_GRAB.shut + 10) return;   // the ground shaking under him; then her
-    const a = G.t < SH4_GRAB.burst ? 0.4 + 1.6 * (G.t - SH4_GRAB.crack) / (SH4_GRAB.burst - SH4_GRAB.crack) : 4 * Math.max(0, 1 - (G.t - SH4_GRAB.burst) / 26);
+  preDraw(){ const G = LEVEL.grab; if(!G || G.t < SH4_GRAB.burst || G.t >= SH4_GRAB.shut + 10) return;   // her hitting: the screen shakes
+    const a = 5 * Math.max(0, 1 - (G.t - SH4_GRAB.burst) / 24);
     ctx.translate(Math.round((Math.random() - 0.5) * 2 * a), Math.round((Math.random() - 0.5) * 2 * a)); },
   downTaken: () => carryTakesDown(SH4_CARRY) || (!!LEVEL.pit && nearConch()),
   guideNext(){ const L = LEVEL; if(L.pit || L.grab || L.fly || L.home || L.follow || L.mural) return null;
@@ -387,7 +398,7 @@ const PLAY_SH4 = {
     if(L.follow && !L.mural && atMural()){ L.mural = {t: 0}; P.vx = 0; P.runT = 0; }
     kitSteps(L.steps, false);
   },
-  camY(){ const G = LEVEL.grab; return G && G.t >= SH4_GRAB.flee[0] ? P.y - VH * 0.4 : P.y - VH * 0.55; },   // (as it comes, the dark under him in view)
+  camY(){ const G = LEVEL.grab; return G && G.t >= SH4_GRAB.fish[0] - 20 ? P.y - VH * 0.4 : P.y - VH * 0.55; },   // (as it comes, the dark under him in view)
   camX(){ return LEVEL.pit && P.x > 1700 ? SH4_CONCH.x - VW / 2 : P.x - VW / 2 + P.w / 2; },
   speed: () => spoutSlows([SH4_SPOUT]),
   drawBackground: (cx, cy) => drawShallowsBackground(cx, cy),
@@ -396,9 +407,7 @@ const PLAY_SH4 = {
     drawShaft(); drawBlowhole(); drawSh4Mural(L); drawWaterLife(L, false);
     const Q = L.pit, t = Q ? Q.t : 0;
     const gt = L.grab ? L.grab.t : 0;
-    if(Q && gt >= SH4_GRAB.flee[0] && gt < SH4_GRAB.flee[1]){ const u = (gt - SH4_GRAB.flee[0]) / (SH4_GRAB.flee[1] - SH4_GRAB.flee[0]);
-      drawFleeing(SH4_CONCH.x + 260 - u * 640, SH4_F + 58 - Math.sin(u * Math.PI) * 10); }
-    if(Q && gt >= SH4_GRAB.crack && gt < SH4_GRAB.burst + 4) drawSh4Cracks((gt - SH4_GRAB.crack) / (SH4_GRAB.burst - SH4_GRAB.crack));
+    const fish = Q && L.grab ? sh4FishAt(gt) : null; if(fish) drawFleeing(fish);
     if(Q && gt >= SH4_GRAB.burst) drawMother(Q.mY, Math.max(0, Math.min(1, (gt - SH4_GRAB.burst - 8) / (SH4_GRAB.shut - SH4_GRAB.burst - 8))));
     SH4_VENTS.forEach(v => drawVent(L, v));
     drawSpout(SH4_SPOUT); drawBlowholeMouth();

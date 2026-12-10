@@ -4,8 +4,8 @@
 // vent breathes into it; the air stays when the stone comes out; out too soon, half a dome, and the birds turn away);
 // the second vent too far for one breath without the first pocket, and in reach with it; a stone in his hands when he
 // blacks out goes back where he took it; the conch too far without the second vent; her door (held, she opens it);
-// the crawl; the conch (her flicker); no sign of her until he takes it; then the quiet, the rumble, the big fish bolting
-// beneath, the rock cracking, and she bursts up through it round him; the dark inside her; up the blowhole; she opens;
+// the crawl; the conch (her flicker); no sign of her until he takes it; then the big fish darts in under him, looks round
+// in a panic and zooms away; a beat; and she slams up through the rock round him; the dark inside her; up the blowhole; she opens;
 // he steers down; the birds; the conch into his pack; the crag that stops him going back west; he walks to the mural,
 // the birds following (facing the way they hop); she lights the conch on it; the ping; the end.
 //   node tests/conch.js     Every line PASS; last line []. Screenshots tests/out/conch_*.png
@@ -123,18 +123,18 @@ let r; const M = {S: 124, N: 504, P1: 930, P2: 1546}; let SH4_GRAB_BURST;
   // HE TAKES IT: he holds it up; quiet; the rumble, the big fish bolting beneath, the rock cracking and shaking; then she
   // bursts up through it round him (shockingly, after), and swallows him; the dark; up the blowhole
   r = await p.evaluate(() => { walkTo(SH4_CONCH.x - 14); face(1); down(); const grab = !!LEVEL.grab;
-    let before = 0, flee = false, shook = 0, upAt = -1, hid = 0; const tr = ctx.translate.bind(ctx); ctx.translate = (x, y) => { if (x || y) shook++; return tr(x, y); };
-    for (let t = 0; t < 400 && LEVEL.grab; t++) { const g = LEVEL.grab.t; go(1);
+    let before = 0, look = 0, turns = new Set(), gone = true, shook = 0, upAt = -1, hid = 0; const tr = ctx.translate.bind(ctx); ctx.translate = (x, y) => { if (x || y) shook++; return tr(x, y); };
+    for (let t = 0; t < 600 && LEVEL.grab; t++) { const g = LEVEL.grab.t; go(1);
       if (LEVEL.grab && LEVEL.grab.t < SH4_GRAB.burst && LEVEL.pit.mY < SH4.h) before++;
-      if (LEVEL.grab && LEVEL.grab.t >= SH4_GRAB.flee[0] && LEVEL.grab.t < SH4_GRAB.flee[1]) flee = true;
-      if (LEVEL.grab && LEVEL.grab.t >= SH4_GRAB.crack && LEVEL.grab.t < SH4_GRAB.shut) { levelPlay().preDraw(); }
+      if (LEVEL.grab) { const F = sh4FishAt(LEVEL.grab.t); if (F && F.look) { look++; turns.add(F.right); } if (LEVEL.grab.t > SH4_GRAB.fish[3] && LEVEL.grab.t < SH4_GRAB.burst && F && F.x > camX - 60) gone = false; }
+      if (LEVEL.grab && LEVEL.grab.t >= SH4_GRAB.burst && LEVEL.grab.t < SH4_GRAB.shut) { levelPlay().preDraw(); }
       if (upAt < 0 && LEVEL.grab && LEVEL.pit.mY < P.y) upAt = LEVEL.grab.t;
       if (levelPlay().hidePlayer()) hid++; }
     ctx.translate = tr;
-    return { grab, before, flee, shook, upAt, hid, fly: !!LEVEL.fly, x: Math.round(P.x), vy: P.vy }; });
-  check('he takes the conch (Down); she is nowhere for three seconds (the big fish bolts beneath, the rock cracks, shaking); then she bursts up through it round him at once, swallows him (the dark, her glow), and spits him up the blowhole on the shore',
-    r.grab && r.before === 0 && r.flee && r.shook > 20 && r.upAt > SH4_GRAB_BURST && r.upAt < SH4_GRAB_BURST + 12 && r.hid > 100 && r.fly && r.x > 2232 && r.x < 2256 && r.vy < -10, r);
-  await p.evaluate(() => { fresh(); LEVEL.pit = {t: SH4_PIT.rel, mY: SH4.h + 60}; at(1838, SH4_TONGUE.y); LEVEL.grab = {t: SH4_GRAB.crack + 30}; }); await shot('cracks', false);
+    return { grab, before, look, turns: turns.size, gone, beat: SH4_GRAB.burst - SH4_GRAB.fish[3], shook, upAt, hid, fly: !!LEVEL.fly, x: Math.round(P.x), vy: P.vy }; });
+  check('he takes the conch (Down); the big fish darts in under him, stops and looks round in a panic (turning), and zooms away; a beat of nothing; then she slams up through the rock round him at once (the screen shakes), swallows him (the dark, her glow), and spits him up the blowhole on the shore',
+    r.grab && r.before === 0 && r.look > 50 && r.turns === 2 && r.gone && r.beat >= 60 && r.shook > 8 && r.upAt > SH4_GRAB_BURST && r.upAt < SH4_GRAB_BURST + 12 && r.hid > 100 && r.fly && r.x > 2232 && r.x < 2256 && r.vy < -10, r);
+  await p.evaluate(() => { fresh(); LEVEL.pit = {t: SH4_PIT.rel, mY: SH4.h + 60}; at(1838, SH4_TONGUE.y); LEVEL.grab = {t: 120}; }); await shot('panic', false);
   await p.evaluate(() => { go(14); }); await shot('burst', false);
   await p.evaluate(() => { fresh(); LEVEL.pit = {t: SH4_PIT.rel, mY: SH4_MOUTH.rest}; at(1838, SH4_TONGUE.y); LEVEL.grab = {t: SH4_GRAB.shut + 30}; }); await shot('inside', false);
   r = await p.evaluate(() => { fresh(); LEVEL.pit = {t: SH4_PIT.rel, mY: SH4_MOUTH.rest}; at(1838, SH4_TONGUE.y); LEVEL.grab = {t: SH4_GRAB.spit - 1};

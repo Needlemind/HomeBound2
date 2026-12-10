@@ -328,6 +328,7 @@ const PLAY_SH2 = {
     return undefined;
   },
   drawBackground: (cx, cy) => drawShallowsBackground(cx, cy),
+  drawFG(cx, cy){ drawShallowsNear(LEVEL, cx, cy); },              // the near layer (game/shallows-art.js)
   drawWorld(){
     const L = LEVEL;
     for(const S of L.shoals) drawShoal(S);
@@ -347,6 +348,8 @@ const PLAY_SH2 = {
   },
 };
 SH2.play = PLAY_SH2;
+SH2.depth = SH_DEPTH;                                              // (engine/depth.js) and its near layer: the stacks' dark rock, grass
+shNear(SH2, {kinds: {land: ['rock', 'grass', 'rock'], wet: ['rock', 'kelp']}, pal: 'stack', seed: 23});
 
 // what the reach checker (tests/reach.js) should find. The seesaw is checked a state at a time, frozen: as he
 // finds it, the high gate open, nothing past the low gate can be reached; flipped at the first stone, the pillar

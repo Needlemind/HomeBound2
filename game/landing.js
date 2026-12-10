@@ -278,6 +278,7 @@ const PLAY_LANDING = {
     JELLY.onOpen = () => { if(LEVEL === SH1) L.reunited = true; };
   },
   drawBackground: (cx, cy) => drawShallowsBackground(cx, cy, sh1Speck),
+  drawFG(cx, cy){ drawShallowsNear(LEVEL, cx, cy); },              // the near layer (game/shallows-art.js)
   hideHUD: () => true,
   guideNext(){                                       // stuck at the puzzle: the next stone, then the gap
     const L = LEVEL;
@@ -376,6 +377,8 @@ const PLAY_LANDING = {
   endDelay: () => 30,
 };
 SH1.play = PLAY_LANDING;
+SH1.depth = SH_DEPTH;                                              // (engine/depth.js) and its near layer: dune grass, beach stone
+shNear(SH1, {kinds: {land: ['grass', 'rock', 'grass'], wet: ['rock', 'kelp']}, seed: 11});
 
 // what the reach checker (tests/reach.js) should find: with the seal shut, the crag's top, the arch and the
 // shore are out of reach (no bypass); open, all of them; and nowhere to get stuck

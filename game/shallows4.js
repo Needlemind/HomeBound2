@@ -536,7 +536,7 @@ const PLAY_SH4 = {
       const u = Math.min(1, (E.t - SH4_END.reach[0]) / (SH4_END.reach[1] - SH4_END.reach[0]));
       drawTentacle(SH4_MURAL.x + SH4_MURAL.w / 2, SH4_MURAL.y + SH4_MURAL.h / 2, u); }
   },
-  drawFG(cx, cy){ drawWaterLife(LEVEL, true, cx, cy); drawSh4Reef(true); },
+  drawFG(cx, cy){ drawShallowsNear(LEVEL, cx, cy); drawWaterLife(LEVEL, true, cx, cy); drawSh4Reef(true); },   // (the near layer first: game/shallows-art.js)
   drawLight(cx, cy){ drawGrottoDark(LEVEL, cx, cy); },
   drawGlow(cx, cy){ drawGrottoLight(LEVEL, cx, cy); },
   drawHUD(){ const L = LEVEL; sh4Veil(L, camX, camY);
@@ -581,6 +581,9 @@ function sh4Veil(L, cx, cy){                                  // drawn over the 
   if(G && G.t >= SH4_GRAB.shut) drawSh4Inside(G.t);
 }
 SH4.play = PLAY_SH4;
+SH4.depth = SH_DEPTH;                                              // (engine/depth.js) and its near layer: the grotto's rock, her light on its rim
+shNear(SH4, {kinds: {land: ['grass', 'rock'], wet: ['rock', 'kelp', 'rock']}, pal: 'stack', wetPal: 'cave', rim: '#2a6a62', seed: 41,
+  below: x => x < SH4_BLOW.x ? SH4_R : 0});                         // (in the grotto: its floor, under the shore)
 // his poses: falling, arms up (as level 3 left him), sinking; landed, crouched a moment; holding the conch
 defineAbility({id: 'sh4pose', pose: () => {
   if(LEVEL !== SH4) return null;

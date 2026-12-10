@@ -433,6 +433,7 @@ const PLAY_SH3 = {
   },
   drawBackground: (cx, cy) => drawShallowsBackground(cx, cy),
   drawFG(cx, cy){                                         // sinking: everything fades to black, her glow the last to go
+    drawShallowsNear(LEVEL, cx, cy);                     // (first: the near layer, game/shallows-art.js)
     const D = LEVEL.dive; if(!D || !D.sink) return;
     const t = D.sink.t, [d0, d1] = SH3_DIVE.dark, k = Math.max(0, Math.min(1, (t - d0) / (d1 - d0)));
     if(k <= 0) return;
@@ -467,6 +468,8 @@ const PLAY_SH3 = {
   },
 };
 SH3.play = PLAY_SH3;
+SH3.depth = SH_DEPTH;                                              // (engine/depth.js) and its near layer: kelp and stone under the water
+shNear(SH3, {kinds: {land: ['grass', 'rock'], wet: ['kelp', 'rock', 'kelp']}, seed: 37});
 
 // what the reach checker (tests/reach.js) should find, socket by socket (the fish away; no scenes). Each spout
 // blows while its socket holds a stone; the throat's and the ledge's sockets sputter if both are filled

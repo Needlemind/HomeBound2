@@ -902,6 +902,15 @@ hazed for it (`engine/depth.js`). Him always sharp. Focus can be pulled for a st
 its use: the first sting's beat (the world soft behind him and her); the Deep Run (a narrow focus for speed); in the
 final level, as she fails, the world narrowing round them.
 
+**The Shallows' depth and near layer (Decided, the owner's, 2026-12-10): pretty, never in the way.** All four
+Shallows levels use the depth mechanic lightly: the far stacks and clouds and the nearer stacks a touch soft, the
+water's hazy ridges and kelp softer; his plane sharp. Each level also has a near layer (`drawShallowsNear`): a few
+pieces in front of him, out of focus, every 400px or so: tufts of grass and grassy rocks on land, weedy rocks and
+kelp in the water (an anemone on some). They are rooted 60px below the ground he walks on, where it's level, so only
+their tops show, swaying, at the frame's foot; rooted higher in the frame they fade out. Placed that way they never
+cover him (checked by walking every level's ground); if one ever should, or covers an egg, it goes ghostly. Nothing
+of play changes.
+
 ---
 
 ## 12. Open questions
@@ -926,6 +935,7 @@ final level, as she fails, the world narrowing round them.
 
 | Date | Change |
 |---|---|
+| 2026-12-10 | The Shallows get depth and a near layer (the owner's: "pretty rather than intrusive to gameplay"). The four levels' backdrops are softened by depth (`SH_Z`, `SH_DEPTH` in `game/shallows-art.js`); a few out-of-focus grass tufts, rocks and kelp sit in front of him at the frame's foot (`shNear`, `drawShallowsNear`), rooted below his ground so they never cover him. Play unchanged (parity: every state field identical, only the picture differs). |
 | 2026-12-10 | Depth (the owner's): an engine mechanic for depth of field, built (`engine/depth.js`). One number per layer gives its pace, its blur and its haze; a level says what's in focus and how strongly the rest softens; focus can be pulled (a vista's own, or a level's for a beat), the world going soft and him staying sharp. The crags first: the near crags soft and in shadow, the clouds and far crags softened, the haze crags further back; at the first crag's vista the focus pulls to the far reef. Next, the Shallows, to be agreed level by level. |
 | 2026-12-10 | Level 1 of the Reef, the owner's note: the near crags in front of him rose with him as he climbed (pinned to the camera's height). Now pinned to the world, rooted below the sea bed, and moving faster than the world both ways (nearer than he is), so as he climbs they sink away below; set low enough that on the bed they frame the bottom of the screen and never hide him. (Depth of field then proposed: built in the next row.) |
 | 2026-12-10 | Level 1 of the Reef, the owner's notes: the tide stronger in the first stretch of water only (`R1_TIDE_FIRST`: 2.2 times, eased off before the first crag), to set the idea; a surge there stops him a moment. Its danger saved for a later level. |

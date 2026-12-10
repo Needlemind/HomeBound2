@@ -1,5 +1,5 @@
 // The Shallows' level 4 (game/shallows4.js), played with real key presses: the fall (mid-fall in the black, down level
-// 3's shaft, the plunge, he lands and rises); the air (25 seconds a breath, filling in a dome, the chirp, Jelly reaching
+// 3's shaft, the plunge, he lands and rises); his torch (on as he falls, failing in the water, dead); the air (25 seconds a breath, filling in a dome, the chirp, Jelly reaching
 // for his helmet once, blacking out and waking at the last air); air you can plant (a sealed dome stays empty until a
 // vent breathes into it; the air stays when the stone comes out; out too soon, half a dome, and the birds turn away);
 // the second vent too far for one breath without the first pocket, and in reach with it; a stone in his hands when he
@@ -49,6 +49,13 @@ let r; const M = {S: 124, N: 504, P1: 930, P2: 1546}; let SH4_GRAB_BURST;
     return { y0, held, t, splashAt, crouched, feet: feet(), x: Math.round(P.x), air: LEVEL.air.o2, toast }; });
   check('the fall: it opens mid-fall at the top of the shaft (held, the keys do nothing), plunges into the pool at its foot, sinks onto the sand, lands crouched and rises; the hint about the light',
     r.held && r.y0 < 40 && r.splashAt > 40 && r.splashAt < 90 && r.t > 150 && r.t < 320 && r.crouched > 20 && r.feet === 440 && Math.abs(r.x - 55) < 2 && r.air > 0.99 && /LIGHT/.test(r.toast), r);
+  // HIS TORCH: on as he falls; the water gets into it: it stutters, comes back, flickers as he stands, and dies for good
+  r = await p.evaluate(() => { fresh(false); go(1); const sfx = SND.sfx, heard = []; SND.sfx = (n, ...a) => { heard.push(n); return sfx(n, ...a); };
+    let onFalling = 0, falling = 0, offs = 0, prev = 1; for (let t = 0; t < 400 && LEVEL.open; t++) { const k = sh4Torch(LEVEL.open); if (!LEVEL.open.wet) { falling++; if (k > 0) onFalling++; }
+      if (prev > 0 && k === 0) offs++; prev = k; go(1); }
+    SND.sfx = sfx; return { onFalling, falling, offs, flicks: heard.filter(n => n === 'flick').length, after: sh4Torch(LEVEL.open) }; });
+  check('his torch: on all the way down the shaft; in the water it stutters and comes back, flickers as he stands, and dies before he has control (and never comes back)',
+    r.falling > 20 && r.onFalling === r.falling && r.offs >= 4 && r.flicks >= 4 && r.after === 0, r);
   await p.evaluate(() => { fresh(false); go(30); }); await shot('fall', false);
   await p.evaluate(() => { fresh(false); go(100); }); await shot('plunge', false);
 

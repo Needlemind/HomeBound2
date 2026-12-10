@@ -99,6 +99,26 @@ SH4.art = {mass: true, dress(T, N, O){
       for(let j = 0; j < n; j++){ const xx = x + Math.round(Math.sin(j * 0.4 + i) * 0.9); if(solidAt(xx, SH4_PT + j)) break; T.set(xx, SH4_PT + j, j % 4 === 3 ? '#4a3a2a' : '#33281e'); } }
     for(let x = Math.floor(k.c - 7); x < k.c + 8; x++) if(h(x, 70) < 0.7 && solidAt(x, SH4_PT) && !solidAt(x, SH4_PT - 1))
       for(let j = 1; j <= 1 + Math.floor(h(x, 71) * 3); j++) T.set(x, SH4_PT - j, SH_MAT.grass[j > 2 ? 2 : 1]); }
+  // 7 the boulders on the sand: in front, not perched at its back edge. Rooted: the rock goes on down into the sand a
+  // few pixels, a wavy lip of sand over its foot; lit on top, rounded, an ink rim against the dark behind; weed and
+  // coralline on top; a shadow on the sand either side
+  const BO = ['#0c1b21', '#193035', '#2b4b4b', '#3e6058', '#56786a', '#7a9c84', '#9ec0a4'];
+  for(const b of SH4_BOULDERS){ const y0 = SH4_F - b.h, x1 = b.x + b.w - 1, R = 3, foot = SH4_F + 4;
+    const inside = (x, y) => { if(x < b.x || x > x1 || y < y0) return false; const dx = Math.max(b.x + R - x, x - (x1 - R), 0), dy = Math.max(y0 + R - y, 0); return dx * dx + dy * dy <= R * R + 1; };
+    const sand = x => SH4_F + 1 + Math.round(1.2 + Math.sin(x * 0.7 + b.x) * 1.1 + h(x, 505) * 0.8);   // the lip of sand over its foot
+    for(let y = y0; y < foot; y++) for(let x = b.x; x <= x1; x++){
+      if(!inside(x, y)){ if(y < SH4_F) T.set(x, y, SH4_UW_BACK[2]); continue; }
+      if(y >= sand(x)) continue;                                                                  // (the sand there, in front)
+      const top = !inside(x, y - 1), side = !inside(x - 1, y) || !inside(x + 1, y);
+      const u = (y - y0) / b.h, k = (x - b.x) / b.w, n = N(x * 0.2, y * 0.25);
+      let t = 0.72 - u * 0.45 - k * 0.25 + (n - 0.5) * 0.22 + (y - y0 < 3 ? 0.18 : 0);
+      T.set(x, y, top ? BO[6] : side ? (x === b.x ? BO[3] : '#050c0f') : shBand(BO, t)); }
+    for(let x = b.x; x <= x1; x++){ const y = sand(x); mix(x, y, '#e8f0d8', 0.25); }               // the lip catching a little light
+    for(let x = b.x + 1; x < x1; x++){ const r = h(x, 501);                                         // on top
+      if(r < 0.3) T.set(x, y0, h(x, 502) < 0.5 ? '#c86f86' : '#e092a2');
+      else if(r < 0.42) blade(x, y0, 3 + Math.floor(h(x, 503) * 5), SH4_WEED.wrack, (h(x, 504) - 0.5) * 0.3, x); }
+    for(const side of [-1, 1]) for(let d = 1; d <= 6; d++){ const x = side < 0 ? b.x - d : x1 + d;     // its shadow on the sand either side
+      for(let j = 0; j < 3; j++) mul(x, SH4_F + j, 0.5 + d * 0.08 + j * 0.06); } }
   // 6 the shore: turf over the rock (a dark band of soil, grass over the edges), thrift and trefoil here and there
   for(let x = SH4_CLIFF; x < TW; x++){ let y = 0; while(y < TH && !solidAt(x, y)) y++; if(y >= W) continue;
     if(h(x, 401) < 0.85) mix(x, y + 1, '#4a3828', 0.75);
@@ -164,15 +184,19 @@ function sh4Shaft(k){
   const foot = sh4Top(x0 + SH4_LEAN * 60), drop = foot - top, x1 = x0 + SH4_LEAN * drop, w1 = w0 + (k.sky ? 46 : 28);
   return {top, foot, x0, x1, w0, w1, n: k.sky ? 7 : 4};
 }
-function sh4Streaks(g, S, cx, cy, a, fill){                    // the streaks of one shaft (g: a canvas context; fill(i): its colour)
-  for(let i = 0; i < S.n; i++){ const u = (i + 0.5) / S.n - 0.5, wk = 0.35 + hash2(i, S.top) * 0.5;
+function sh4Streaks(g, S, cx, cy, a, fill){                    // the streaks of one shaft (g: a canvas context; fill(a): its colour)
+  // From the fissure's mouth they fan out, each fading in from nothing over its first pixels (no hard line where the
+  // rock ends), each starting a little lower than the last, soft at the edges (a faint wide pass round a core)
+  for(let i = 0; i < S.n; i++){ const u = (i + 0.5) / S.n - 0.5, wk = 0.35 + hash2(i, S.top) * 0.5, st = Math.round(hash2(i, S.top + 7) * 8);
     const br = 0.6 + 0.4 * Math.sin(frame * 0.012 + i * 1.9 + S.x0) * Math.sin(frame * 0.007 + i);
-    const ta = u * S.w0 * 2, tb = u * S.w1 * 1.6, wa = S.w0 * wk, wb = S.w1 * wk * 0.6;
-    const gr = g.createLinearGradient(0, S.top - cy, 0, S.foot + 8 - cy);
-    gr.addColorStop(0, fill(a * br, 1)); gr.addColorStop(0.75, fill(a * br * 0.45, 0.6)); gr.addColorStop(1, fill(0, 0));
-    g.fillStyle = gr; g.beginPath();
-    g.moveTo(S.x0 + ta - wa / 2 - cx, S.top - cy); g.lineTo(S.x0 + ta + wa / 2 - cx, S.top - cy);
-    g.lineTo(S.x1 + tb + wb / 2 - cx, S.foot + 8 - cy); g.lineTo(S.x1 + tb - wb / 2 - cx, S.foot + 8 - cy); g.closePath(); g.fill(); }
+    const top = S.top + st, bot = S.foot + 8, len = bot - top, ta = u * S.w0 * 0.9, tb = u * S.w1 * 1.6;
+    for(const [ww, aa] of [[1.9, 0.35], [1, 1]]){ const wa = S.w0 * wk * 0.6 * ww, wb = S.w1 * wk * 0.6 * ww;
+      const gr = g.createLinearGradient(0, top - cy, 0, bot - cy), A = a * br * aa;
+      gr.addColorStop(0, fill(0)); gr.addColorStop(Math.min(0.3, 16 / len), fill(A * 0.7)); gr.addColorStop(Math.min(0.45, 34 / len), fill(A));
+      gr.addColorStop(0.78, fill(A * 0.45)); gr.addColorStop(1, fill(0));
+      g.fillStyle = gr; g.beginPath();
+      g.moveTo(S.x0 + ta - wa / 2 - cx, top - cy); g.lineTo(S.x0 + ta + wa / 2 - cx, top - cy);
+      g.lineTo(S.x1 + tb + wb / 2 - cx, bot - cy); g.lineTo(S.x1 + tb - wb / 2 - cx, bot - cy); g.closePath(); g.fill(); } }
 }
 const SH4_DARK = document.createElement('canvas'); SH4_DARK.width = VW; SH4_DARK.height = VH;
 function sh4Hole(g, x, y, r, a){ const gr = g.createRadialGradient(x, y, 0, x, y, r);
@@ -198,6 +222,7 @@ function drawGrottoDark(L, cx, cy){
   sh4Hole(g, SH4_CONCH.x - cx, SH4_CONCH.y - 5 - cy, 16, 0.7);
   { const F = L.grab ? sh4FishAt(L.grab.t) : null; if(F) sh4Hole(g, F.x - cx, F.y + 14 - cy, 40, 0.75); }   // the big fish, pale in the dark under him
   if(L.pit && L.grab && L.grab.t >= SH4_GRAB.burst) sh4Hole(g, SH4_MOUTH.x - cx, L.pit.mY + 60 - cy, 180, 0.6);   // her, pale, out of the black
+  { const tk = sh4Torch(L.open); if(tk > 0) sh4TorchCut(g, cx, cy, tk); }                         // his torch, while it lasts
   const her = !JELLY.grey && !(L.air && L.air.out > 40);       // her glow round him (out, when she flickers)
   if(her && !L.home && !L.follow && !L.mural) sh4Hole(g, P.x + 5 - cx, P.y + 10 - cy, 46, 0.8);
   ctx.drawImage(SH4_DARK, 0, 0);
@@ -206,6 +231,7 @@ function drawGrottoDark(L, cx, cy){
 // they land (a net of light, wandering), and a sparkle where the skylight's falls on the dome's water
 function drawGrottoLight(L, cx, cy){
   if(SH4_DT - 6 - cy >= VH) return;
+  { const tk = sh4Torch(L.open); if(tk > 0 && L.open.wet > SH4_OPEN.fade * 0.5) sh4TorchTint(cx, cy, tk); }
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
   for(const k of SH4_CRACKS){ const S = sh4Shaft(k); if(S.x1 + S.w1 < cx - 20 || S.x0 - S.w1 > cx + VW + 20) continue;
     sh4Streaks(ctx, S, cx, cy, k.sky ? 0.2 : 0.2, (a) => `rgba(210,250,225,${a.toFixed(3)})`);
@@ -220,10 +246,47 @@ function drawGrottoLight(L, cx, cy){
       const c = Math.sin(x * 0.33 + f * 0.045 + Math.sin(x * 0.11 - f * 0.03) * 2.6) + Math.sin(x * 0.19 - f * 0.037);
       if(c > 1.05){ ctx.fillStyle = `rgba(210,255,235,${(0.5 * fall * Math.min(1, c - 1.05 + 0.3)).toFixed(2)})`; ctx.fillRect(x - cx, y - cy, 1, 1);
         if(c > 1.4){ ctx.fillStyle = `rgba(210,255,235,${(0.25 * fall).toFixed(2)})`; ctx.fillRect(x - cx, y + 1 - cy, 1, 1); } } }
-    visGlow(S.x0 - cx, S.top + 2 - cy, k.sky ? 16 : 10, k.sky ? 0.22 : 0.18, '#d8ffe8'); ctx.globalCompositeOperation = 'lighter';   // where it leaves the rock
+    { const r = k.sky ? 22 : 14, gx = S.x0 - cx, gy = S.top + 1 - cy;                         // where it leaves the rock: a soft spill
+      ctx.save(); ctx.translate(gx, gy); ctx.scale(1, 0.45); const gr = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
+      gr.addColorStop(0, `rgba(216,255,232,${k.sky ? 0.32 : 0.24})`); gr.addColorStop(1, 'rgba(216,255,232,0)');
+      ctx.fillStyle = gr; ctx.fillRect(-r, -r, r * 2, r * 2); ctx.restore(); }
     if(k.sky) for(let i = 0; i < 5; i++){ const x = S.x0 - 10 + ((i * 17 + (frame >> 3) * 7) % 22), s = Math.sin(frame * 0.2 + i * 2);   // sun on the dome's water
       if(s > 0.3){ ctx.fillStyle = `rgba(255,255,230,${(s * 0.7).toFixed(2)})`; ctx.fillRect(Math.round(x - cx), SH4_W - cy, 1, 1); } } }
   ctx.restore();
+}
+
+// ── his head torch (HOMEBOUND's), at the start only: a cone from his helmet, stopped by the rock (a mask of the
+// level, made once), warm. Falling it points down past his feet; standing, ahead and a little down
+let SH4_MASK = null;
+function sh4Mask(){ if(SH4_MASK) return SH4_MASK; const W = SH4.w, M = new Uint8Array(W * SH4.h);
+  for(const s of SH4.solids) for(let y = Math.max(0, s.y); y < Math.min(SH4.h, s.y + s.h); y++) M.fill(1, y * W + Math.max(0, s.x), y * W + Math.min(W, s.x + s.w));
+  return SH4_MASK = M; }
+function sh4TorchCone(cx, cy){
+  const O = LEVEL.open, w = O ? O.wet : 0, d = O ? O.down || 0 : 0;                              // falling: down past his feet; sinking and
+  const a0 = !w ? 1.15 : !d ? 0.55 + Math.sin(w * 0.06) * 0.5 : -0.9 + Math.sin(d * 0.07) * 0.3;   // standing: he sweeps it round, looking
+  const M = sh4Mask(), W = SH4.w, ox = P.x + 5 + P.dir * 3, oy = P.y + 5, half = 0.4, LEN = 140;
+  const path = new Path2D(), sx = ox - cx, sy = oy - cy; path.moveTo(sx, sy);
+  for(let i = 0; i <= 28; i++){ const a = a0 - half + i / 28 * half * 2, dx = Math.cos(a) * P.dir, dy = Math.sin(a); let d = LEN;
+    for(let t = 4; t < LEN; t += 2){ const x = Math.round(ox + dx * t), y = Math.round(oy + dy * t);
+      if(x < 0 || y < 0 || x >= W || y >= SH4.h) break; if(M[y * W + x]){ d = t + 3; break; } }
+    path.lineTo(sx + dx * d, sy + dy * d); }
+  path.closePath(); return {path, sx, sy, LEN};
+}
+function sh4TorchCut(g, cx, cy, k){
+  const C = sh4TorchCone(cx, cy), gr = g.createRadialGradient(C.sx, C.sy, 0, C.sx, C.sy, C.LEN);
+  gr.addColorStop(0, `rgba(0,0,0,${k.toFixed(3)})`); gr.addColorStop(0.6, `rgba(0,0,0,${(0.85 * k).toFixed(3)})`); gr.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = gr; g.fill(C.path);
+}
+function sh4TorchTint(cx, cy, k){
+  const C = sh4TorchCone(cx, cy), ember = k < 0.25, gr = ctx.createRadialGradient(C.sx, C.sy, 0, C.sx, C.sy, C.LEN);
+  gr.addColorStop(0, ember ? `rgba(255,140,60,${(0.5 * k).toFixed(3)})` : `rgba(255,226,160,${(0.3 * k).toFixed(3)})`); gr.addColorStop(1, 'rgba(255,226,160,0)');
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = gr; ctx.fill(C.path);
+  if(LEVEL.open && LEVEL.open.wet){ ctx.clip(C.path);                                              // specks turning in the beam
+    for(let i = 0; i < 26; i++){ const r = ((hash2(i, 1) * C.LEN + frame * 0.2) % C.LEN), a = hash2(i, 2) * 6.28 + frame * 0.01;
+      const x = C.sx + Math.cos(a) * r, y = C.sy + Math.sin(a) * r * 0.8 + Math.sin(frame * 0.03 + i) * 2;
+      ctx.fillStyle = `rgba(255,240,200,${(0.6 * k * (1 - r / C.LEN)).toFixed(2)})`; ctx.fillRect(Math.round(x), Math.round(y), 1, 1); } }
+  ctx.restore();
+  ctx.fillStyle = ember ? '#ff8a3a' : '#fff6c0'; ctx.fillRect(Math.round(C.sx), Math.round(C.sy), 1, 1);   // the lamp on his helmet
 }
 
 // ── the life in the water ──

@@ -91,10 +91,8 @@ kitSolid(32, SH4_F, 1668, SH4.h - SH4_F, 'sand');
 for(const m of [124, 504, 930, 1546]){
   kitSolid(m - 54, SH4_F - 28, 108, 28, 'rock');               // 28 up (from the floor he jumps 42; carrying, ~28)
   kitSolid(m - 32, SH4_W + 12, 64, SH4_F - 28 - SH4_W - 12, 'rock'); }   // and 30 more: feet 12 under the water, head out
-kitSolid(300, SH4_F - 14, 18, 14, 'rock');                     // boulders (low enough to hop carrying)
-kitSolid(700, SH4_F - 16, 20, 16, 'rock');
-kitSolid(1110, SH4_F - 12, 22, 12, 'rock');
-kitSolid(1320, SH4_F - 16, 18, 16, 'rock');
+const SH4_BOULDERS = [{x: 300, w: 18, h: 14}, {x: 700, w: 20, h: 16}, {x: 1110, w: 22, h: 12}, {x: 1320, w: 18, h: 16}];   // boulders (low enough
+for(const b of SH4_BOULDERS) kitSolid(b.x, SH4_F - b.h, b.w, b.h, 'rock');                                                  // to hop carrying)
 // past the door: a low roof to crawl under; then the floor thins to a shelf over the dark (the cavern beneath:
 // never reachable, only seen); the hole, and the tongue of rock in it, with a gap at its tip narrower than he is
 const SH4_DOOR = newAlienDoor({x: 1604, y: SH4_R, h: SH4_F - SH4_R});
@@ -231,9 +229,24 @@ function sh4Lifted(L, before){
 // glow rushing up past him, the rings; then the pool at the well's foot, the plunge, the grotto fading up round him as
 // he sinks to the sand. He lands crouched, and rises (the Two Towers' opening: heroism after a fall)
 const SH4_OPEN = {fade: 90, crouch: 34, settle: 70};
+// his head torch (HOMEBOUND's): on as he falls; the water gets into it: it stutters as he sinks, comes back, and as he
+// stands it flickers and dies for good (the owner's: no torch in this game; the light is hers). 0..1, how bright
+function sh4Torch(O){
+  if(!O) return 0;
+  if(!O.wet) return 1;
+  const w = O.wet, d = O.down || 0;
+  if(!d) return w < 5 ? 0 : w < 9 ? 1 : w < 13 ? 0 : w < 58 ? 0.85 : w < 62 ? 0 : 0.8;              // the splash: it stutters
+  if(d < 24) return 0.75;
+  if(d < 46) return hash2(d >> 1, 9) < 0.45 ? 0 : 0.35 + hash2(d, 3) * 0.4;                         // flickering, failing
+  if(d < 52) return 0.18;                                                                          // a last orange ember
+  return 0;
+}
 function openTick(L){
   const O = L.open; if(!O) return;
   const t = ++O.t;
+  { const k = sh4Torch(O); if(O.tk > 0 && k === 0){ SND.sfx('flick', (O.down || 0) >= 52 ? 0.7 : 1.3 + Math.random() * 0.3, 0, (O.down || 0) >= 52 ? 0.7 : 0.4);
+      if((O.down || 0) >= 52) for(let i = 0; i < 4; i++) burst(P.x + 5 + P.dir * 4, P.y + 4, '#c8f4ff', 1); }   // dead: a fizz of bubbles from it
+    O.tk = k; }
   if(t === 1){ P.y = 0; P.grnd = false; O.vy = 4; O.wet = 0; O.down = 0; }   // (reset put him on the floor)
   if(!O.wet){ O.vy = Math.min(6, O.vy + 0.08); P.y += O.vy;                        // still falling, down the shaft
     if(P.y + P.h > SH4_W){ O.wet = 1; O.vy = 1.8; SND.sfx('splash', 0.7, 0, 0.9); for(let k = 0; k < 12; k++) burst(P.x + 5, SH4_W, '#c8f4ff', 2); } }
@@ -473,7 +486,9 @@ function sh4Veil(L, cx, cy){                                  // drawn over the 
     g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, VW, VH);
     g.fillStyle = `rgba(0,0,0,${k.toFixed(3)})`; g.fillRect(0, 0, VW, VH);
     g.globalCompositeOperation = 'destination-out'; sh4Hole(g, x, y, 30, 0.85 * k);
+    const tk = sh4Torch(O); if(tk > 0) sh4TorchCut(g, cx, cy, tk * k);
     ctx.drawImage(SH4_VEIL, 0, 0);
+    if(tk > 0) sh4TorchTint(cx, cy, tk);
     visGlow(x + (P.dir > 0 ? -5 : 5), y, 12, 0.45 * Math.min(1, k * 1.5), JELLY_COL[1]); }
   const G = L.grab;
   if(G && G.t >= SH4_GRAB.shut){                              // inside her: the dark, her glow, bubbles streaming down (rising)

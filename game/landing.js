@@ -132,10 +132,6 @@ function drawWall(){ const W = SH1_WALL; if(W.h > 0) ctx.drawImage(SH1_WALL_IMG,
 // five natural things around a jellyfish, carved, and a sixth picture cracked away (the device that combines them). t: frames since he reached it (0: not
 // yet). She lights first; then each ingredient flashes in its own colour, in turn, and then all of them drain to
 // colourless: none has been found yet.
-function mixHex(a, b, u){
-  const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
-  const A = p(a), B = p(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * u).toString(16).padStart(2, '0')).join('');
-}
 function muralColour(i, t, hi){
   const start = 70 + i * 14, c = MURAL_INGR[i][hi ? 1 : 0];
   if(t < start) return MURAL_STONE;
@@ -238,7 +234,6 @@ const SH1_LAPS = [810, 950, 2180, 2236, 2300, 2324, 2444, 2504, 2560];   // the 
 // the mural: each ingredient glints as it flashes, in its own pitch; a shower while all are lit; slower, falling
 // glints as they drain. Each glint shows as a twinkle on the carving
 const MURAL_PITCH = [1, 1.122, 1.26, 1.498, 1.682];
-const MURAL_SPOTS = [[-26, -12], [0, -16], [26, -12], [-26, 12], [0, 18], [26, 12]];
 function muralGlint(L, i, rate, v){
   const [dx, dy] = MURAL_SPOTS[i], M = SH1_MURAL;
   L.sparks.push({x: Math.round(M.x + M.w / 2 + dx + (Math.random() - 0.5) * 6), y: Math.round(M.y + M.h / 2 + dy + (Math.random() - 0.5) * 6), t: 0});

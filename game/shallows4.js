@@ -232,7 +232,12 @@ function sh4Lifted(L, before){
 // ── 0 THE FALL: level 3 ends with him falling down the dry well into the dark. Here it goes on: black, the walls in her
 // glow rushing up past him, the rings; then the pool at the well's foot, the plunge, the grotto fading up round him as
 // he sinks to the sand. He lands crouched, and rises (the Two Towers' opening: heroism after a fall)
-const SH4_OPEN = {fade: 90, crouch: 34, settle: 70};
+const SH4_OPEN = {fade: 90, crouch: 34, settle: 236};
+// standing, before he has control (the owner's: take your time, it adds to the drama of the air): he looks round with
+// his torch, right, then left, then right again; it fails, an ember, dead; a beat in her light, then it's his.
+// Frames from landing (O.down)
+const SH4_LOOK = {left: 80, right: 134, fail: 156, ember: 190, dead: 198};
+function sh4LookDir(d){ return d >= SH4_LOOK.left && d < SH4_LOOK.right ? -1 : 1; }
 // his head torch (HOMEBOUND's): on as he falls; the water gets into it: it stutters as he sinks, comes back, and as he
 // stands it flickers and dies for good (the owner's: no torch in this game; the light is hers). 0..1, how bright
 function sh4Torch(O){
@@ -240,16 +245,17 @@ function sh4Torch(O){
   if(!O.wet) return 1;
   const w = O.wet, d = O.down || 0;
   if(!d) return w < 5 ? 0 : w < 9 ? 1 : w < 13 ? 0 : w < 58 ? 0.85 : w < 62 ? 0 : 0.8;              // the splash: it stutters
-  if(d < 24) return 0.75;
-  if(d < 46) return hash2(d >> 1, 9) < 0.45 ? 0 : 0.35 + hash2(d, 3) * 0.4;                         // flickering, failing
-  if(d < 52) return 0.18;                                                                          // a last orange ember
+  const K = SH4_LOOK;
+  if(d < K.fail) return 0.75;                                                                      // looking round with it
+  if(d < K.ember) return hash2(d >> 1, 9) < 0.45 ? 0 : 0.35 + hash2(d, 3) * 0.4;                   // flickering, failing
+  if(d < K.dead) return 0.18;                                                                      // a last orange ember
   return 0;
 }
 function openTick(L){
   const O = L.open; if(!O) return;
   const t = ++O.t;
-  { const k = sh4Torch(O); if(O.tk > 0 && k === 0){ SND.sfx('flick', (O.down || 0) >= 52 ? 0.7 : 1.3 + Math.random() * 0.3, 0, (O.down || 0) >= 52 ? 0.7 : 0.4);
-      if((O.down || 0) >= 52) for(let i = 0; i < 4; i++) burst(P.x + 5 + P.dir * 4, P.y + 4, '#c8f4ff', 1); }   // dead: a fizz of bubbles from it
+  { const k = sh4Torch(O); if(O.tk > 0 && k === 0){ const dead = (O.down || 0) >= SH4_LOOK.dead; SND.sfx('flick', dead ? 0.7 : 1.3 + Math.random() * 0.3, 0, dead ? 0.7 : 0.4);
+      if(dead) for(let i = 0; i < 4; i++) burst(P.x + 5 + P.dir * 4, P.y + 4, '#c8f4ff', 1); }   // dead: a fizz of bubbles from it
     O.tk = k; }
   if(t === 1){ P.y = 0; P.grnd = false; O.vy = 4; O.wet = 0; O.down = 0; }   // (reset put him on the floor)
   if(!O.wet){ O.vy = Math.min(6, O.vy + 0.08); P.y += O.vy;                        // still falling, down the shaft
@@ -257,7 +263,8 @@ function openTick(L){
   else { O.wet++;
     if(P.y + P.h < SH4_F){ O.vy = Math.max(0.4, O.vy * 0.97); P.y = Math.min(SH4_F - P.h, P.y + O.vy); } }   // under: slowing, sinking
   P.grnd = P.y + P.h >= SH4_F; if(P.grnd){ if(!O.down) SND.sfx('land', 0.8, 0, 0.6); O.down++; }
-  P.x = SH4_SHAFT.x + 7 + (O.wet && !P.grnd ? Math.sin(t * 0.045) * 1.2 : 0); P.vx = 0; P.vy = 0; P.dir = 1;
+  P.x = SH4_SHAFT.x + 7 + (O.wet && !P.grnd ? Math.sin(t * 0.045) * 1.2 : 0); P.vx = 0; P.vy = 0;
+  { const dir = O.down ? sh4LookDir(O.down) : 1; if(dir !== P.dir && O.down) SND.sfx('flick', 0.5, 0, 0.12); P.dir = dir; }   // (a scuff as he turns)
   if(O.wet && t % 30 === 0) burst(P.x + 4, P.y + 2, '#c8f4ff', 1);
   camX = Math.max(0, Math.min(WW - VW, Math.round(SH4_SHAFT.x + 12 - VW / 2))); camY = Math.max(0, Math.min(CAM_MAXY, Math.round(P.y - VH * 0.5)));
   if(O.down >= SH4_OPEN.settle && O.wet >= SH4_OPEN.fade){ L.open = null; P.y = SH4_F - P.h; P.grnd = true; showToast('WHERE THE LIGHT FALLS THERE IS AIR', 220); }

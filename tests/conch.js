@@ -24,7 +24,7 @@ let r; const M = {S: 146, N: 504, P1: 930, P2: 1546}; let SH4_GRAB_BURST;
     window.go = (n, keys) => { for (let i = 0; i < n; i++) { for (const k in K) K[k] = false; (keys || []).forEach(k => K[k] = true); update(); } };
     window.at = (x, bot) => { P.x = x; P.y = bot - P.h; P.vx = 0; P.vy = 0; P.grnd = true; P.chute = false; };
     window.N = () => LEVELS.findIndex(l => l.L === SH4);
-    window.fresh = (skip = true) => { beginLevel(N()); go(1); if (skip) { for (let t = 0; t < 400 && LEVEL.open; t++) go(1); } };
+    window.fresh = (skip = true) => { beginLevel(N()); go(1); if (skip) { for (let t = 0; t < 700 && LEVEL.open; t++) go(1); } };
     window.walkTo = (x, max = 4000, extra = [], quit) => { for (let t = 0; t < max && Math.abs(P.x - x) > 1; t++) { if (quit && quit()) return; if (LEVEL.air.out || levelPlay().hold()) { go(1); continue; } const lx = P.x;
       const under = P.x > SH4_CRAWL.x - 12 && P.x < SH4_CRAWL.x + SH4_CRAWL.w + 2;
       go(1, [P.x < x ? 'ArrowRight' : 'ArrowLeft', ...(under && !P.carry ? ['ArrowDown'] : []), ...extra]);
@@ -45,17 +45,19 @@ let r; const M = {S: 146, N: 504, P1: 930, P2: 1546}; let SH4_GRAB_BURST;
   // 0 THE FALL: held, mid-fall in the black down the shaft; the plunge; he sinks, lands crouched, and rises
   r = await p.evaluate(() => { fresh(false); go(1); const y0 = feet(), held = levelPlay().hold(), pose = ABILITIES.find(a => a.id === 'sh4pose').pose;
     let t = 0, crouched = 0, splashAt = -1;
-    for (; t < 400 && LEVEL.open; t++) { go(1, ['ArrowRight']); if (splashAt < 0 && LEVEL.open && LEVEL.open.wet) splashAt = t; if (LEVEL.open && pose() === 'crouch0') crouched++; }
+    for (; t < 700 && LEVEL.open; t++) { go(1, ['ArrowRight']); if (splashAt < 0 && LEVEL.open && LEVEL.open.wet) splashAt = t; if (LEVEL.open && pose() === 'crouch0') crouched++; }
     return { y0, held, t, splashAt, crouched, feet: feet(), x: Math.round(P.x), air: LEVEL.air.o2, toast }; });
   check('the fall: it opens mid-fall at the top of the shaft (held, the keys do nothing), plunges into the pool at its foot, sinks onto the sand, lands crouched and rises; the hint about the light',
-    r.held && r.y0 < 40 && r.splashAt > 40 && r.splashAt < 90 && r.t > 150 && r.t < 320 && r.crouched > 20 && r.feet === 440 && Math.abs(r.x - 55) < 2 && r.air > 0.99 && /LIGHT/.test(r.toast), r);
+    r.held && r.y0 < 40 && r.splashAt > 40 && r.splashAt < 90 && r.t > 300 && r.t < 480 && r.crouched > 20 && r.feet === 440 && Math.abs(r.x - 55) < 2 && r.air > 0.99 && /LIGHT/.test(r.toast), r);
   // HIS TORCH: on as he falls; the water gets into it: it stutters, comes back, flickers as he stands, and dies for good
   r = await p.evaluate(() => { fresh(false); go(1); const sfx = SND.sfx, heard = []; SND.sfx = (n, ...a) => { heard.push(n); return sfx(n, ...a); };
-    let onFalling = 0, falling = 0, offs = 0, prev = 1; for (let t = 0; t < 400 && LEVEL.open; t++) { const k = sh4Torch(LEVEL.open); if (!LEVEL.open.wet) { falling++; if (k > 0) onFalling++; }
-      if (prev > 0 && k === 0) offs++; prev = k; go(1); }
-    SND.sfx = sfx; return { onFalling, falling, offs, flicks: heard.filter(n => n === 'flick').length, after: sh4Torch(LEVEL.open) }; });
-  check('his torch: on all the way down the shaft; in the water it stutters and comes back, flickers as he stands, and dies before he has control (and never comes back)',
-    r.falling > 20 && r.onFalling === r.falling && r.offs >= 4 && r.flicks >= 4 && r.after === 0, r);
+    let onFalling = 0, falling = 0, offs = 0, prev = 1, look = '', litLooking = true, deadFor = 0; for (let t = 0; t < 700 && LEVEL.open; t++) { const k = sh4Torch(LEVEL.open); if (!LEVEL.open.wet) { falling++; if (k > 0) onFalling++; }
+      if (prev > 0 && k === 0) offs++; prev = k;
+      const d = LEVEL.open.down || 0; if (d >= SH4_OPEN.crouch) { const c = P.dir > 0 ? 'R' : 'L'; if (look.slice(-1) !== c && k > 0) look += c; if (d < SH4_LOOK.fail && k === 0) litLooking = false; }
+      if (d >= SH4_LOOK.dead) deadFor++; go(1, ['ArrowLeft']); }
+    SND.sfx = sfx; return { onFalling, falling, offs, look, litLooking, deadFor, flicks: heard.filter(n => n === 'flick').length, after: sh4Torch(LEVEL.open) }; });
+  check('his torch: on all the way down the shaft; in the water it stutters and comes back; standing, he looks round with it, right, left and right again (the keys do nothing); then it flickers and dies before he has control, a beat in her light (and never comes back)',
+    r.falling > 20 && r.onFalling === r.falling && r.look === 'RLR' && r.litLooking && r.offs >= 4 && r.flicks >= 4 && r.deadFor > 30 && r.after === 0, r);
   await p.evaluate(() => { fresh(false); go(30); }); await shot('fall', false);
   await p.evaluate(() => { fresh(false); go(100); }); await shot('plunge', false);
 

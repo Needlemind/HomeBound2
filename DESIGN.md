@@ -401,10 +401,13 @@ from outside its row, closed until after the ending (section 10).
      well's foot is a dome: the first air.
      **His torch dies here** (the owner's, 2026-12-10): HOMEBOUND's head torch is on as he falls, lighting the shaft
      below him; the water gets into it: it stutters at the plunge and comes back, he sweeps it round as he sinks and
-     stands, then it flickers, fails, glows an ember and dies with a fizz of bubbles. **No torch in HOMEBOUND 2:** the
+     stands. Standing, he takes his time (the owner's: it adds to the drama of the air): he looks round with it,
+     right, then left, then right again, panning slowly; then it flickers (he shakes it), fails, glows an ember and dies
+     with a fizz of bubbles, and a beat in her light before he has control. **No torch in HOMEBOUND 2:** the
      only light he carries is Jelly's glow (this pays off in the dark of the Deep Run). The first mound stands well
      east of where he lands (its top kept inside the dome), so the beam has open water to sweep before it dies; and her
-     glow round him is teal, her colour, growing as the torch fails: it reads as hers, not a lamp.
+     light is centred on her, on his back, not on him: a subtle teal, growing as the torch fails. It is a story point
+     (hers, not a lamp), not a practical light: the grotto round him is not that dark.
      *The boulders on the sand* (the hops that slow him while the air runs) are drawn in front: rooted in the sand, a
      lip of sand over their foot, lit on top, a shadow either side (they had looked perched at the back of the floor).
      *The shafts of light* fan from the fissure's mouth and fade in from nothing (no hard line where the rock ends).
@@ -808,6 +811,7 @@ bedded like real sea cliff (uneven layers, upright cracks, lit from the upper le
 | 2026-12-10 | Jelly stayed stuck bright after putting the conch in his pack (her shiver only faded on levels with eggs). Her shiver now fades in one place, Jelly's own code, every frame in any level; she returns to her teal. |
 | 2026-12-10 | Level 4, the owner's notes: his torch (HOMEBOUND's) is on as he falls and dies in the water as he stands: no torch in this game, only Jelly's glow (for the Deep Run). The boulders drawn rooted in the sand in front, not perched at its back edge. The shafts of light fade in from the fissure's mouth (no hard line), and its glow is a soft spill, not rings. |
 | 2026-12-10 | Level 4: the first mound moved east of his landing, so the dying torch sweeps open water ahead of him (the loss must be felt for the rest of the game). Jelly's glow round him is now teal, strongest once the torch has gone: her light. |
+| 2026-12-10 | Level 4: her light centred on Jelly on his back, not on him, and subtler (a story point, not a practical light). Before the torch dies he looks round with it, right, left, right, slowly (`SH4_LOOK`); about 2.5 seconds more before he has control. |
 | 2026-12-09 | Level 4, the conch, blocked out (`game/shallows4.js`): the outline settled with the owner. Jelly can only light the way down here; no swimming, so the Even Bigger Fish is the only way out. A low flooded grotto with air under the skylights; HOMEBOUND's air rebuilt (a bar, 25 seconds, the chirp, blacking out to the last air, nothing lost); the birds at the skylights' rims face the next thing; a dead vent woken by a stone carried from the west; the conch on a tongue of rock over the dark, in a beam; her flicker; the big fish flees; her mother rises (the Even Bigger Fish is the big fish's mother) and waits; the player takes the conch; swallowed, spat up the well (the last spout); Jelly opens in the sky; the birds; the conch into his pack; the mural's ring with the conch lit. The heartbeat as the level's music, racing on low air. |
 | 2026-12-09 | Level 3's well is dry (the owner's): the conch and Barnes fall through air into the dark, the heartbeat and the fade as before. Level 4 begins with the end of that fall, a splash into the grotto far below. |
 | 2026-12-09 | Level 4 outlined (the owner's): it begins at the bottom of the well, broad, to search for the conch with air tight (HOMEBOUND's air, to rebuild); Jelly's flicker as he sinks to it; the Even Bigger Fish rises from the dark like the Jaws poster, swallows him and spits him up out of the well; he lands among the birds and Jelly puts the conch in his backpack (how she carries the ingredients to the device). Not a deep-water level. |

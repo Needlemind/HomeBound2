@@ -224,22 +224,24 @@ function drawGrottoDark(L, cx, cy){
   if(L.pit && L.grab && L.grab.t >= SH4_GRAB.burst) sh4Hole(g, SH4_MOUTH.x - cx, L.pit.mY + 60 - cy, 180, 0.6);   // her, pale, out of the black
   { const tk = sh4Torch(L.open); if(tk > 0) sh4TorchCut(g, cx, cy, tk); }                         // his torch, while it lasts
   const her = !JELLY.grey && !(L.air && L.air.out > 40);       // her glow round him (out, when she flickers)
-  if(her && !L.home && !L.follow && !L.mural) sh4Hole(g, P.x + 5 - cx, P.y + 10 - cy, 46, 0.8);
+  if(her && !L.home && !L.follow && !L.mural){ const j = sh4JellyAt(); sh4Hole(g, j.x - cx, j.y - cy, 40, 0.6); }
   ctx.drawImage(SH4_DARK, 0, 0);
 }
 // over the dark: the shafts themselves, faintly (the light in the water), motes turning in them, caustics where
 // they land (a net of light, wandering), and a sparkle where the skylight's falls on the dome's water
+// where she is on his back (the middle of her body, measured off the hero's sprites): her light comes from there
+function sh4JellyAt(){ return {x: P.x + (P.dir > 0 ? -1 : 11), y: P.y + P.h - 17}; }
 function drawGrottoLight(L, cx, cy){
   if(SH4_DT - 6 - cy >= VH) return;
   { const tk = sh4Torch(L.open); if(tk > 0 && L.open.wet > SH4_OPEN.fade * 0.5) sh4TorchTint(cx, cy, tk); }
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
   { const her = !JELLY.grey && !(L.air && L.air.out > 40);                                      // her light, teal, round him: it's
     if(her && !L.home && !L.follow && !L.mural && (!L.open || L.open.wet)){                       // hers, not a lamp (strongest once
-      const k = L.open ? Math.min(1, (L.open.down || 0) / 60) : 1, p = 0.85 + 0.15 * Math.sin(frame * 0.07);   // the torch has died)
-      const gx = P.x + 5 - cx, gy = P.y + 10 - cy, gr = ctx.createRadialGradient(gx, gy, 0, gx, gy, 44);
-      gr.addColorStop(0, `rgba(74,224,196,${(0.5 * p * (0.4 + 0.6 * k)).toFixed(3)})`);
-      gr.addColorStop(0.5, `rgba(40,170,150,${(0.22 * p * (0.4 + 0.6 * k)).toFixed(3)})`); gr.addColorStop(1, 'rgba(26,138,128,0)');
-      ctx.fillStyle = gr; ctx.fillRect(gx - 44, gy - 44, 88, 88); } }
+      const k = L.open ? Math.max(0, Math.min(1, ((L.open.down || 0) - SH4_LOOK.fail) / 50)) : 1, p = 0.85 + 0.15 * Math.sin(frame * 0.07);   // the torch has died)
+      const j = sh4JellyAt(), gx = j.x - cx, gy = j.y - cy, gr = ctx.createRadialGradient(gx, gy, 0, gx, gy, 40);
+      gr.addColorStop(0, `rgba(74,224,196,${(0.24 * p * (0.25 + 0.75 * k)).toFixed(3)})`);
+      gr.addColorStop(0.4, `rgba(40,170,150,${(0.09 * p * (0.25 + 0.75 * k)).toFixed(3)})`); gr.addColorStop(1, 'rgba(26,138,128,0)');
+      ctx.fillStyle = gr; ctx.fillRect(gx - 40, gy - 40, 80, 80); } }
   for(const k of SH4_CRACKS){ const S = sh4Shaft(k); if(S.x1 + S.w1 < cx - 20 || S.x0 - S.w1 > cx + VW + 20) continue;
     sh4Streaks(ctx, S, cx, cy, k.sky ? 0.2 : 0.2, (a) => `rgba(210,250,225,${a.toFixed(3)})`);
     for(let i = 0; i < (k.sky ? 22 : 8); i++){                                                  // motes, drifting down and across
@@ -270,7 +272,9 @@ function sh4Mask(){ if(SH4_MASK) return SH4_MASK; const W = SH4.w, M = new Uint8
   return SH4_MASK = M; }
 function sh4TorchCone(cx, cy){
   const O = LEVEL.open, w = O ? O.wet : 0, d = O ? O.down || 0 : 0;                              // falling: down past his feet; sinking and
-  const a0 = !w ? 1.15 : !d ? 0.55 + Math.sin(w * 0.06) * 0.5 : -0.4 + Math.sin(d * 0.07) * 0.32;   // standing: he sweeps it round, looking
+  const K = SH4_LOOK, seg = d < K.left ? d : d < K.right ? d - K.left : d - K.right;       // standing: he looks round, slow, panning
+  const a0 = !w ? 1.15 : !d ? 0.55 + Math.sin(w * 0.06) * 0.5
+    : d < SH4_OPEN.crouch ? 0.35 : -0.15 - Math.sin(Math.min(seg, 60) * 0.06) * 0.35 + (d >= K.fail ? Math.sin(d * 0.9) * 0.06 : 0);   // (failing: he shakes it)
   const M = sh4Mask(), W = SH4.w, ox = P.x + 5 + P.dir * 3, oy = P.y + 5, half = 0.4, LEN = 140;
   const path = new Path2D(), sx = ox - cx, sy = oy - cy; path.moveTo(sx, sy);
   for(let i = 0; i <= 28; i++){ const a = a0 - half + i / 28 * half * 2, dx = Math.cos(a) * P.dir, dy = Math.sin(a); let d = LEN;

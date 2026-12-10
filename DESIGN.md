@@ -681,11 +681,55 @@ doesn't speak; Pillar 1):
   player can slip past a threat instead of letting her sting it. In the final level hiding is the only
   way, and it already means care (Pillar 7).
 - **Decided:** the ingredient is coral: bright and sharp.
-- **Open:** the creatures.
+- **Open:** the creatures. (Proposed, below, one new kind per level, each with a tell.)
+
+**Levels (Decided, the owner's, 2026-12-10): four, going down.**
+1. **The crags.** The surface still in view at the top of the screen. The tide buffets him: not much, but
+   noticeable. Jelly's protection begins (the sting, first seen here).
+2. **The thorns** (working name). The surface vanishes as the level goes on. No new skill for Barnes. Jelly's
+   sting takes on a new depth. (Proposed: the sting becomes something he *uses*, not only something that
+   happens to him: a stung creature flees one way, so he chooses where to let it strike to send it off a
+   passage. Level 3 of the Shallows did the same with the big fish's rule: her grab, then her rest, used as a tool.)
+3. **The dark** (working name). No surface seen at all. Barnes's own skill, and the old voice's third line.
+4. **The coral.** The test, the ingredient, the mural (as agreed: the conch lit, the coral in, the kelp, pearl and
+   flower flashing together).
+
+**Decided (the owner's, 2026-12-10): Barnes's Reef skill is the opposite of standing still,** because the final
+level asks him to crawl and carry and never stop, or she dies: so not "keeping still" (proposed and turned down).
+Swimming, through a tight gap or two. **Proposed: how.** He swims only where it is tight: rock close on both sides
+to kick off, in any direction, through flooded tunnels too low to walk; in open water there is nothing to push
+from and he sinks and walks the bottom as before. So the Reef keeps its shape (no swimming up out of the deep, no
+swimming round a puzzle), and the final level's flooded floors, its corridors and shafts, can be swum up: the
+rhyme. Proposed: the gaps are too tight for her on his back, so she goes ahead and waits, glowing, at the far
+end, and he swims towards her light, for a moment out of her reach. Proposed old voice line: "YOU WILL HAVE TO
+RISE WITHOUT HER" (the same prophecy's shape as the landing's "YOU WILL CRAWL IN THE END").
+The Deep Run (the owner's, 2026-12-10) is to be a single, supremely fast, slip-and-slide vertical chase.
+
+**Proposed (put to the owner, 2026-12-10; not yet answered):**
+- *Breath:* level 4's helmet air, moved into the kit, each level saying where its air is: the crag tops that break
+  the surface in level 1; air trapped in vaults inside the reef, and the vents, after. The Reef makes the player
+  want breath, so the Deep Run comes as a release. Her tentacle touches his helmet glass this time before she
+  draws back. Each Reef level sets its own pace, so wading's halving doesn't make four levels a slog.
+- *The chute:* never under water, anywhere in the game. Required where there is air: crag top to crag top in level
+  1; inside the reef's air vaults after (a vent draining a flooded vault leaves space to glide across).
+- *The sting:* her reflex, not a button. When a creature commits to a strike her tentacles whip out from his pack,
+  teal sparks at their tips and a crackle; it jolts and flees. Nothing dies; he never fights; he is never harmed
+  (open question 11: running out of air is the only way to fail). One sting asked for in each level (a creature
+  across the only way on); every other can be spared.
+- *Its cost:* her greyest yet, the colour seeping back from her bell over about four seconds; stings close together
+  stack; where her glow is the light (levels 3 and 4) the reef dims round him for a moment, never hiding anything
+  needed. No score for sparing her.
+- *Creatures:* lancers (hang still, curl into an S, dart along their gaze), rays overhead (a shadow sweeping the
+  sand), holders (heads in coral holes, mouths working, then a strike). The big fish, strayed to the reef's edge in
+  level 1: let her lunge and Jelly stings her; hide and she grumbles past.
+- *Passwords:* SWELL, THORN, STILL (to change: stillness is no longer the skill), CORAL.
+- *Music:* split `game/audio.js` first, proved unchanged by rendering every song offline before and after; then a
+  Reef theme of its own.
 
 ### The Deep Run (Tier 2)
 - **Power:** breath (new). **Requires:** sting, breath. No chute (it's underwater).
 - **Role:** the deep and the dark: long, enclosed, pressing.
+- **Decided (the owner's, 2026-12-10):** a single, supremely fast, slip-and-slide vertical chase.
 - **Decided:** the ingredient is kelp: a long, green, wavy strand.
 - **Open:** light in the deep (the first brief had "glowing tendrils").
 
@@ -805,7 +849,7 @@ A checklist for every level:
     view comes back to him when he moves, or after 10 seconds (longer only if his thoughts need it).
     **Decided: the old voice.** A vista line can be a second voice, from the ancient past, pale and
     flickering. It speaks when Barnes himself learns something, never for Jelly's new powers: crawl (the
-    landing), carry (level 3), and a third at the Reef, still to be worked out. After that, once in each of
+    landing), carry (level 3), and a third at the Reef: swimming, through tight gaps (section 8). After that, once in each of
     the other three areas, and it has the last word in the final level. Seven times in all; never just to
     fill a vista.
 
@@ -843,6 +887,7 @@ bedded like real sea cliff (uneven layers, upright cracks, lit from the upper le
 
 | Date | Change |
 |---|---|
+| 2026-12-10 | The Reef's four levels (the owner's): the crags (the surface in view, the tide buffeting him, her protection begins); the surface vanishing in level 2 (no new skill; the sting takes on a new depth); no surface in level 3, where Barnes learns his skill; level 4 the test and the mural. His skill is the opposite of standing still (the final level asks him to keep moving): swimming, through a tight gap or two ("keeping still" turned down). The Deep Run to be a single, very fast, vertical chase. Breath, the chute, the sting, its cost, the creatures, passwords and music proposed, awaiting answers. |
 | 2026-12-09 | Level 4 rebuilt on the owner's answers: it runs east (only level 3's shaft must match, now one drawing in the kit); it opens mid-fall in the black (the Two Towers' opening), the plunge, he lands crouched and rises. The puzzle is air you can plant: two sealed domes, one stone, the air stays when the stone comes out; the second vent too far without the first pocket. One alien door in every level (a rule now), here before the conch. No new skill (the third stays at the Reef). Spat up a blowhole on the low shore; the makers' board, one per area: he walks to it with the birds following, she lights the conch on it, the sonar pings (replaces the end screen). A stone carried into a blackout goes back where he took it. |
 | 2026-12-10 | Level 4's art pass, on the owner's notes: her mother redrawn as the big fish's mother (the same grouper, vast and pale, barnacled); the rock under the ground and the water re-made (no beds: worn lumps, the sea's colour), weed instead of grass, kelp, snow, seeps; the domes made vaults and the cracks wandering fissures, each with a breathing, leaning shaft of sun, motes and caustics; the blowhole made a real hole that matches level 3's well and breathes; *the mural* locked as the term for the makers' carving at each area's end (was "the board"), standing in an ancient ruin on the shore (the mural itself kept exactly the landing's, one drawing: the owner's correction). New file `game/shallows4-art.js`; level 3's well mouth moved into the kit. |
 | 2026-12-10 | Level 4, the owner's notes: her mother no longer shows herself before he takes the conch. After it the big fish darts in under him, looks round in a panic and zooms away; a beat; then the mother slams up through the rock round him (no rumble or cracks first: they telegraphed her). A sea stack west of the blowhole stops him wandering back along the empty shore. The birds following him faced backwards as they hopped (the flying and sitting pictures are mirrored opposite ways); fixed. The blowhole's spout no longer catches him as he is spat out of it. |

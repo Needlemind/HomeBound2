@@ -50,6 +50,28 @@ SH4.art = {mass: true, dress(T, N, O){
     else t = (0.12 + blob * 0.32 + (pit > 0.8 ? -0.1 : 0)) - deep;
     const c = hex(solidAt(x, y) ? shBand(wet ? SH4_UW : SH4_CAVE, t) : shBand(wet ? SH4_UW_BACK : SH4_CAVE.slice(0, 3), t * 1.3));
     T.set(x, y, fade >= 1 ? c : [0, 1, 2].map(j => Math.round(old[j] + (c[j] - old[j]) * fade))); }
+  // 1b the beach under the sea (past the mural): the sand goes the sea's colour, darker deeper
+  for(let y = W; y < TH; y++) for(let x = SH4_REEF.x; x < TW; x++){ if(!has(x, y) || !isSand(x, y)) continue;
+    const deep = (y - W) / 110; mix(x, y, [30, 70, 90], Math.min(0.75, 0.35 + deep * 0.5)); if(deep > 0.4) mul(x, y, Math.max(0.5, 1.2 - deep)); }
+  { const S0 = SH4_BEACH[0], SL = SH4_BEACH[SH4_BEACH.length - 1];   // the engine's grass off the stair (it is built, kept)
+    for(let y = SH4_PT - 8; y < TH; y++) for(let x = S0[0]; x < SL[0] + SL[1]; x++){ const i = y * TW + x; if((d[i] >>> 24) && !solidAt(x, y) && isGrass(i)) d[i] = 0; } }
+  // 1c the makers' stair: courses of cut stone (a course to each riser, blocks two treads long, the joints staggered),
+  // every tread's front edge lit and worn, the riser under it in shadow; under the sea the stone takes its colour,
+  // darker deeper, weed and coralline creeping over the lower steps
+  { const S0 = SH4_BEACH[0], SL = SH4_BEACH[SH4_BEACH.length - 1], x1 = SL[0] + SL[1], R = SH4_STAIR.rise, TR = SH4_STAIR.tread;
+    const STONE = ['#2e2a28', '#3a3634', '#4e4844', '#625a54', '#787068', '#8e857a', '#a49a8c'];
+    for(let x = S0[0]; x < x1; x++) for(let y = SH4_PT; y < TH; y++){ if(!has(x, y) || !solidAt(x, y)) continue;
+      const cy = Math.floor((y - SH4_PT) / R), ry = (y - SH4_PT) % R, bx = (x - S0[0] + (cy & 1) * TR) % (TR * 2);
+      const top = open(x, y - 1), front = open(x + 1, y) || open(x + 1, y - 1), under = ry === R - 1, joint = bx === 0;
+      let t = 0.5 + (h(x >> 1, y >> 1) - 0.5) * 0.12 + (N(x * 0.08, y * 0.08) - 0.5) * 0.18 + (h(Math.floor((x - S0[0] + (cy & 1) * TR) / (TR * 2)), cy) - 0.5) * 0.14;
+      if(top) t += 0.32; else if(ry === 0 && !joint) t += 0.1;            // the tread lit; each course's top catches a little
+      if(under || joint) t -= 0.3;                                         // the joints
+      if(front && !top) t += 0.12;                                          // the step's nose, worn
+      if(top && h(x, 777) < 0.07) t -= 0.25;                              // chips out of the edge
+      let c = hex(shBand(STONE, t)); T.set(x, y, c);
+      const deepIn = (y - (sh4BeachTop(x))) / 60; if(deepIn > 0) mul(x, y, Math.max(0.35, 1 - deepIn * 0.5));   // the mass of it, dark within
+      if(y >= W){ const dp = (y - W) / 110; mix(x, y, [30, 70, 90], Math.min(0.75, 0.38 + dp * 0.5)); if(dp > 0.4) mul(x, y, Math.max(0.5, 1.2 - dp)); }
+      if(top && y > W + 4 && h(x, 778) < 0.3) T.set(x, y - 1, h(x, 779) < 0.5 ? '#3c6a4a' : '#8a4a5a'); } }   // weed and coralline on the drowned treads
   // 2 the vaults over the water: wet and dark, a black band of the splash just above the waterline, mussels and
   // barnacles at it, a glisten here and there; the sealed ones smoother, never weathered by air
   for(const dm of SH4_DOMES) for(let x = dm.x0 - 14; x < dm.x1 + 14; x++) for(let y = SH4_DT - 8; y < W + 3; y++){
@@ -99,8 +121,28 @@ SH4.art = {mass: true, dress(T, N, O){
       for(let j = 0; j < n; j++){ const xx = x + Math.round(Math.sin(j * 0.4 + i) * 0.9); if(solidAt(xx, SH4_PT + j)) break; T.set(xx, SH4_PT + j, j % 4 === 3 ? '#4a3a2a' : '#33281e'); } }
     for(let x = Math.floor(k.c - 7); x < k.c + 8; x++) if(h(x, 70) < 0.7 && solidAt(x, SH4_PT) && !solidAt(x, SH4_PT - 1))
       for(let j = 1; j <= 1 + Math.floor(h(x, 71) * 3); j++) T.set(x, SH4_PT - j, SH_MAT.grass[j > 2 ? 2 : 1]); }
+  // 7 the boulders on the sand: in front, not perched at its back edge. Rooted: the rock goes on down into the sand a
+  // few pixels, a wavy lip of sand over its foot; lit on top, rounded, an ink rim against the dark behind; weed and
+  // coralline on top; a shadow on the sand either side
+  const BO = ['#0c1b21', '#193035', '#2b4b4b', '#3e6058', '#56786a', '#7a9c84', '#9ec0a4'];
+  for(const b of SH4_BOULDERS){ const y0 = SH4_F - b.h, x1 = b.x + b.w - 1, R = 3, foot = SH4_F + 4;
+    const inside = (x, y) => { if(x < b.x || x > x1 || y < y0) return false; const dx = Math.max(b.x + R - x, x - (x1 - R), 0), dy = Math.max(y0 + R - y, 0); return dx * dx + dy * dy <= R * R + 1; };
+    const sand = x => SH4_F + 1 + Math.round(1.2 + Math.sin(x * 0.7 + b.x) * 1.1 + h(x, 505) * 0.8);   // the lip of sand over its foot
+    for(let y = y0; y < foot; y++) for(let x = b.x; x <= x1; x++){
+      if(!inside(x, y)){ if(y < SH4_F) T.set(x, y, SH4_UW_BACK[2]); continue; }
+      if(y >= sand(x)) continue;                                                                  // (the sand there, in front)
+      const top = !inside(x, y - 1), side = !inside(x - 1, y) || !inside(x + 1, y);
+      const u = (y - y0) / b.h, k = (x - b.x) / b.w, n = N(x * 0.2, y * 0.25);
+      let t = 0.72 - u * 0.45 - k * 0.25 + (n - 0.5) * 0.22 + (y - y0 < 3 ? 0.18 : 0);
+      T.set(x, y, top ? BO[6] : side ? (x === b.x ? BO[3] : '#050c0f') : shBand(BO, t)); }
+    for(let x = b.x; x <= x1; x++){ const y = sand(x); mix(x, y, '#e8f0d8', 0.25); }               // the lip catching a little light
+    for(let x = b.x + 1; x < x1; x++){ const r = h(x, 501);                                         // on top
+      if(r < 0.3) T.set(x, y0, h(x, 502) < 0.5 ? '#c86f86' : '#e092a2');
+      else if(r < 0.42) blade(x, y0, 3 + Math.floor(h(x, 503) * 5), SH4_WEED.wrack, (h(x, 504) - 0.5) * 0.3, x); }
+    for(const side of [-1, 1]) for(let d = 1; d <= 6; d++){ const x = side < 0 ? b.x - d : x1 + d;     // its shadow on the sand either side
+      for(let j = 0; j < 3; j++) mul(x, SH4_F + j, 0.5 + d * 0.08 + j * 0.06); } }
   // 6 the shore: turf over the rock (a dark band of soil, grass over the edges), thrift and trefoil here and there
-  for(let x = SH4_CLIFF; x < TW; x++){ let y = 0; while(y < TH && !solidAt(x, y)) y++; if(y >= W) continue;
+  for(let x = SH4_CLIFF; x < SH4_REEF.x; x++){ let y = 0; while(y < TH && !solidAt(x, y)) y++; if(y >= W) continue;
     if(h(x, 401) < 0.85) mix(x, y + 1, '#4a3828', 0.75);
     if(h(x, 402) < 0.55) mix(x, y + 2, '#30241a', 0.6);
     if(h(x, 409) < 0.05){ const yel = h(x, 410) < 0.3, st = 2 + Math.floor(h(x, 411) * 2);
@@ -124,6 +166,9 @@ SH4.waterLook.back = (cx, cy) => {
 };
 SH4.waterLook.front = (cx, cy) => {
   const L = LEVEL, W = waterLook();
+  { const x0 = SH4_REEF.x - cx; if(x0 < VW){ const gr = ctx.createLinearGradient(x0, 0, x0 + 260, 0);   // the reef's water: darker, murkier
+      gr.addColorStop(0, 'rgba(14,10,26,0)'); gr.addColorStop(1, 'rgba(14,10,26,0.38)');
+      ctx.fillStyle = gr; ctx.fillRect(Math.max(0, x0), SH4_W + 1 - cy, VW, VH); } }
   for(const dm of SH4_DOMES){ if(dm.sealed === undefined) continue;
     const sy = sh4SurfY(L, dm); if(dm.x1 - cx < 0 || dm.x0 - cx > VW) continue;
     for(let x = dm.x0; x < dm.x1; x++){ const v = sh4Vault(x), top = Math.max(v, Math.round(sy)); if(top >= SH4_W) continue;
@@ -144,15 +189,23 @@ function drawShaft(){
   ctx.drawImage(SH4_SHAFT_IMG || (SH4_SHAFT_IMG = makersShaftImg(S.w, SH4_DT, false)), S.x, 0);
   drawShaftRings(S.x, S.w, 0, SH4_DT, 40, 0.12);
 }
-function drawVent(L, v){
+function drawVent(L, v){                                       // (the owner's, 2026-12-10: it drinks the water down, not blows air in)
   const on = v.on(), dm = sh4Pocket(v.i), top = Math.max(v.top, sh4Vault(v.x + 12), sh4SurfY(L, dm));
   drawSpoutMouth(v, on ? 0.8 : 0.1 + 0.2 * (0.5 + 0.5 * Math.sin(frame * 0.05)), false);
-  const cx = v.x + v.w / 2, n = on ? 26 : 2;
-  for(let i = 0; i < n; i++){ const u = ((frame * (on ? 0.9 : 0.4) + i * 31) % 50) / 50, y = v.base - 5 - u * (v.base - top - 4);
-    const x = cx + Math.sin(frame * 0.07 + i * 1.9) * (on ? 7 : 1.5) * (0.3 + u);
-    ctx.fillStyle = i % 3 ? 'rgba(220,250,255,0.75)' : 'rgba(150,230,255,0.55)'; ctx.fillRect(Math.round(x), Math.round(y), i % 4 ? 1 : 2, i % 4 ? 1 : 2); }
-  if(on) for(let i = 0; i < 6; i++){ const x = v.x + 2 + ((i * 13 + (frame >> 1)) % (v.w + 24)) - 12, y = Math.max(top, sh4Vault(Math.round(x))) + 1;   // air gathering under the vault
-    ctx.fillStyle = 'rgba(230,252,255,0.55)'; ctx.fillRect(Math.round(x), y, 2, 1); }
+  const cx = v.x + v.w / 2, mouth = v.base - 5, n = on ? 44 : 2, H = mouth - top - 2;
+  for(let i = 0; i < n; i++){                                   // specks in the water, drawn in and down, spiralling, faster as they near it
+    const u = ((frame * (on ? 0.7 : 0.25) + i * 29) % 60) / 60, e = u * u, r = (1 - e) * (on ? 24 : 3) * (0.5 + hash2(i, 3) * 0.7);
+    const a = frame * 0.06 + i * 2.3 + e * 6, x = cx + Math.cos(a) * r, y = mouth - 1 - (1 - e) * H * (0.25 + hash2(i, 5) * 0.75);
+    const al = Math.min(1, u * 3) * (1 - Math.max(0, u - 0.9) * 10);   // fading in out in the water, gone into the mouth
+    ctx.fillStyle = i % 3 ? `rgba(200,236,240,${(0.85 * al).toFixed(2)})` : `rgba(150,210,190,${(0.75 * al).toFixed(2)})`;
+    const big = i % 5 === 0; ctx.fillRect(Math.round(x), Math.round(y), big ? 2 : 1, big || (u > 0.65 && i % 2) ? 2 : 1);   // (streaked as they rush in)
+    if(u > 0.55){ const pa = a - 0.35, pr = r * 1.25, px = cx + Math.cos(pa) * pr, py = y - 2 - (1 - u) * 3; ctx.fillStyle = `rgba(200,236,240,${(0.3 * al).toFixed(2)})`; ctx.fillRect(Math.round(px), Math.round(py), 1, 1); } }   // a trail behind it
+  if(on){ const g = ctx.createRadialGradient(cx, mouth, 0, cx, mouth, 10); g.addColorStop(0, 'rgba(0,6,10,0.7)'); g.addColorStop(1, 'rgba(0,6,10,0)');   // the mouth dark: drinking
+    ctx.fillStyle = g; ctx.fillRect(cx - 10, mouth - 10, 20, 12); }
+  if(on){ const sy = top;                                        // the water's surface drawn down over it: a dip, ripples running in to it
+    for(let k = 0; k < 4; k++){ const ph = ((frame * 0.6 + k * 9) % 36) / 36, half = Math.round(4 + (1 - ph) * 14);
+      ctx.fillStyle = `rgba(230,250,255,${(0.45 * ph).toFixed(2)})`; ctx.fillRect(Math.round(cx - half), sy + 1, 2, 1); ctx.fillRect(Math.round(cx + half - 2), sy + 1, 2, 1); }
+    ctx.fillStyle = 'rgba(10,30,40,0.5)'; ctx.fillRect(Math.round(cx - 3), sy, 6, 1); ctx.fillRect(Math.round(cx - 1), sy + 1, 2, 1); }
 }
 
 // ── the light ──
@@ -164,15 +217,19 @@ function sh4Shaft(k){
   const foot = sh4Top(x0 + SH4_LEAN * 60), drop = foot - top, x1 = x0 + SH4_LEAN * drop, w1 = w0 + (k.sky ? 46 : 28);
   return {top, foot, x0, x1, w0, w1, n: k.sky ? 7 : 4};
 }
-function sh4Streaks(g, S, cx, cy, a, fill){                    // the streaks of one shaft (g: a canvas context; fill(i): its colour)
-  for(let i = 0; i < S.n; i++){ const u = (i + 0.5) / S.n - 0.5, wk = 0.35 + hash2(i, S.top) * 0.5;
+function sh4Streaks(g, S, cx, cy, a, fill){                    // the streaks of one shaft (g: a canvas context; fill(a): its colour)
+  // From the fissure's mouth they fan out, each fading in from nothing over its first pixels (no hard line where the
+  // rock ends), each starting a little lower than the last, soft at the edges (a faint wide pass round a core)
+  for(let i = 0; i < S.n; i++){ const u = (i + 0.5) / S.n - 0.5, wk = 0.35 + hash2(i, S.top) * 0.5, st = Math.round(hash2(i, S.top + 7) * 8);
     const br = 0.6 + 0.4 * Math.sin(frame * 0.012 + i * 1.9 + S.x0) * Math.sin(frame * 0.007 + i);
-    const ta = u * S.w0 * 2, tb = u * S.w1 * 1.6, wa = S.w0 * wk, wb = S.w1 * wk * 0.6;
-    const gr = g.createLinearGradient(0, S.top - cy, 0, S.foot + 8 - cy);
-    gr.addColorStop(0, fill(a * br, 1)); gr.addColorStop(0.75, fill(a * br * 0.45, 0.6)); gr.addColorStop(1, fill(0, 0));
-    g.fillStyle = gr; g.beginPath();
-    g.moveTo(S.x0 + ta - wa / 2 - cx, S.top - cy); g.lineTo(S.x0 + ta + wa / 2 - cx, S.top - cy);
-    g.lineTo(S.x1 + tb + wb / 2 - cx, S.foot + 8 - cy); g.lineTo(S.x1 + tb - wb / 2 - cx, S.foot + 8 - cy); g.closePath(); g.fill(); }
+    const top = S.top + st, bot = S.foot + 8, len = bot - top, ta = u * S.w0 * 0.9, tb = u * S.w1 * 1.6;
+    for(const [ww, aa] of [[1.9, 0.35], [1, 1]]){ const wa = S.w0 * wk * 0.6 * ww, wb = S.w1 * wk * 0.6 * ww;
+      const gr = g.createLinearGradient(0, top - cy, 0, bot - cy), A = a * br * aa;
+      gr.addColorStop(0, fill(0)); gr.addColorStop(Math.min(0.3, 16 / len), fill(A * 0.7)); gr.addColorStop(Math.min(0.45, 34 / len), fill(A));
+      gr.addColorStop(0.78, fill(A * 0.45)); gr.addColorStop(1, fill(0));
+      g.fillStyle = gr; g.beginPath();
+      g.moveTo(S.x0 + ta - wa / 2 - cx, top - cy); g.lineTo(S.x0 + ta + wa / 2 - cx, top - cy);
+      g.lineTo(S.x1 + tb + wb / 2 - cx, bot - cy); g.lineTo(S.x1 + tb - wb / 2 - cx, bot - cy); g.closePath(); g.fill(); } }
 }
 const SH4_DARK = document.createElement('canvas'); SH4_DARK.width = VW; SH4_DARK.height = VH;
 function sh4Hole(g, x, y, r, a){ const gr = g.createRadialGradient(x, y, 0, x, y, r);
@@ -186,6 +243,8 @@ function drawGrottoDark(L, cx, cy){
   const gt = SH4_PT + 8 - cy, gr = g.createLinearGradient(0, gt, 0, top + 6);
   gr.addColorStop(0, 'rgba(2,10,20,0)'); gr.addColorStop(1, 'rgba(2,10,20,0.88)');
   g.fillStyle = gr; g.fillRect(0, Math.max(0, gt), VW, top + 6 - gt); g.fillStyle = 'rgba(2,10,20,0.88)'; g.fillRect(0, Math.max(0, top + 6), VW, VH);
+  { const x0 = 2300 - cx; if(x0 < VW){ const fo = g.createLinearGradient(x0, 0, x0 + 240, 0); fo.addColorStop(0, 'rgba(0,0,0,0)'); fo.addColorStop(1, 'rgba(0,0,0,1)');   // (it fades out under the shore
+      g.globalCompositeOperation = 'destination-out'; g.fillStyle = fo; g.fillRect(Math.max(0, x0), 0, VW, VH); g.globalCompositeOperation = 'source-over'; } }                                // past the blowhole: none over the open sea)
   g.globalCompositeOperation = 'destination-out';
   for(const k of SH4_CRACKS){ const S = sh4Shaft(k); if(S.x1 + S.w1 < cx - 20 || S.x0 - S.w1 > cx + VW + 20) continue;
     sh4Streaks(g, S, cx, cy, k.sky ? 0.6 : 0.78, (a) => `rgba(0,0,0,${a.toFixed(3)})`);
@@ -196,17 +255,30 @@ function drawGrottoDark(L, cx, cy){
     if(v.on()) sh4Hole(g, v.x + 12 - cx, SH4_F - 20 - cy, 34, 0.6);
     if(k > 0) sh4Hole(g, (dm.x0 + dm.x1) / 2 - cx, sh4SurfY(L, dm) - cy, 30 + 30 * k, 0.5 * k); });
   sh4Hole(g, SH4_CONCH.x - cx, SH4_CONCH.y - 5 - cy, 16, 0.7);
-  if(L.pit && !L.grab){ const k = Math.max(0, Math.min(1, (SH4_MOUTH.deep - L.pit.mY) / (SH4_MOUTH.deep - SH4_MOUTH.rest)));   // pale, out of the black
-    if(k > 0) sh4Hole(g, SH4_MOUTH.x - cx, L.pit.mY + 60 - cy, 180, 0.6 * k); }
+  { const F = L.grab ? sh4FishAt(L.grab.t) : null; if(F) sh4Hole(g, F.x - cx, F.y + 14 - cy, 40, 0.75); }   // the big fish, pale in the dark under him
+  if(L.pit && L.grab && L.grab.t >= SH4_GRAB.burst) sh4Hole(g, SH4_MOUTH.x - cx, L.pit.mY + 60 - cy, 180, 0.6);   // her, pale, out of the black
+  { const tk = sh4Torch(L.open); if(tk > 0) sh4TorchCut(g, cx, cy, tk); }                         // his torch, while it lasts
   const her = !JELLY.grey && !(L.air && L.air.out > 40);       // her glow round him (out, when she flickers)
-  if(her && !L.home && !L.follow && !L.mural) sh4Hole(g, P.x + 5 - cx, P.y + 10 - cy, 46, 0.8);
+  const hk = sh4HerLight(L);                                     // (fading out before the slam)
+  if(her && hk > 0 && !L.home && !L.follow && !L.mural){ const j = sh4JellyLight(); sh4Hole(g, j.x - cx, j.y - cy, 40, 0.6 * hk); }
   ctx.drawImage(SH4_DARK, 0, 0);
+  if(L.grab && hk < 1 && L.grab.t < SH4_GRAB.burst){ ctx.fillStyle = `rgba(0,4,8,${(0.45 * (1 - hk)).toFixed(3)})`; ctx.fillRect(0, 0, VW, VH); }   // and the whole place sinks into the black: a breath, then the slam
 }
 // over the dark: the shafts themselves, faintly (the light in the water), motes turning in them, caustics where
 // they land (a net of light, wandering), and a sparkle where the skylight's falls on the dome's water
+// where she is on his back (the middle of her body, measured off the hero's sprites): her light comes from there
+function sh4JellyLight(){ return {x: P.x + (P.dir > 0 ? -1 : 11), y: P.y + P.h - 17}; }
 function drawGrottoLight(L, cx, cy){
   if(SH4_DT - 6 - cy >= VH) return;
+  { const tk = sh4Torch(L.open); if(tk > 0 && L.open.wet > SH4_OPEN.fade * 0.5) sh4TorchTint(cx, cy, tk); }
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  { const her = !JELLY.grey && !(L.air && L.air.out > 40);                                      // her light, teal, round him: it's
+    if(her && !L.home && !L.follow && !L.mural && (!L.open || L.open.wet)){                       // hers, not a lamp (strongest once
+      const k = L.open ? Math.max(0, Math.min(1, ((L.open.down || 0) - SH4_LOOK.fail) / 50)) : 1, p = (0.85 + 0.15 * Math.sin(frame * 0.07)) * sh4HerLight(L);   // the torch has died)
+      const j = sh4JellyLight(), gx = j.x - cx, gy = j.y - cy, gr = ctx.createRadialGradient(gx, gy, 0, gx, gy, 40);
+      gr.addColorStop(0, `rgba(74,224,196,${(0.24 * p * (0.25 + 0.75 * k)).toFixed(3)})`);
+      gr.addColorStop(0.4, `rgba(40,170,150,${(0.09 * p * (0.25 + 0.75 * k)).toFixed(3)})`); gr.addColorStop(1, 'rgba(26,138,128,0)');
+      ctx.fillStyle = gr; ctx.fillRect(gx - 40, gy - 40, 80, 80); } }
   for(const k of SH4_CRACKS){ const S = sh4Shaft(k); if(S.x1 + S.w1 < cx - 20 || S.x0 - S.w1 > cx + VW + 20) continue;
     sh4Streaks(ctx, S, cx, cy, k.sky ? 0.2 : 0.2, (a) => `rgba(210,250,225,${a.toFixed(3)})`);
     for(let i = 0; i < (k.sky ? 22 : 8); i++){                                                  // motes, drifting down and across
@@ -220,10 +292,198 @@ function drawGrottoLight(L, cx, cy){
       const c = Math.sin(x * 0.33 + f * 0.045 + Math.sin(x * 0.11 - f * 0.03) * 2.6) + Math.sin(x * 0.19 - f * 0.037);
       if(c > 1.05){ ctx.fillStyle = `rgba(210,255,235,${(0.5 * fall * Math.min(1, c - 1.05 + 0.3)).toFixed(2)})`; ctx.fillRect(x - cx, y - cy, 1, 1);
         if(c > 1.4){ ctx.fillStyle = `rgba(210,255,235,${(0.25 * fall).toFixed(2)})`; ctx.fillRect(x - cx, y + 1 - cy, 1, 1); } } }
-    visGlow(S.x0 - cx, S.top + 2 - cy, k.sky ? 16 : 10, k.sky ? 0.22 : 0.18, '#d8ffe8'); ctx.globalCompositeOperation = 'lighter';   // where it leaves the rock
+    { const r = k.sky ? 22 : 14, gx = S.x0 - cx, gy = S.top + 1 - cy;                         // where it leaves the rock: a soft spill
+      ctx.save(); ctx.translate(gx, gy); ctx.scale(1, 0.45); const gr = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
+      gr.addColorStop(0, `rgba(216,255,232,${k.sky ? 0.32 : 0.24})`); gr.addColorStop(1, 'rgba(216,255,232,0)');
+      ctx.fillStyle = gr; ctx.fillRect(-r, -r, r * 2, r * 2); ctx.restore(); }
     if(k.sky) for(let i = 0; i < 5; i++){ const x = S.x0 - 10 + ((i * 17 + (frame >> 3) * 7) % 22), s = Math.sin(frame * 0.2 + i * 2);   // sun on the dome's water
       if(s > 0.3){ ctx.fillStyle = `rgba(255,255,230,${(s * 0.7).toFixed(2)})`; ctx.fillRect(Math.round(x - cx), SH4_W - cy, 1, 1); } } }
   ctx.restore();
+}
+
+// ── inside her, and up the blowhole (screen space, over everything): only Jelly. In the dark she is open as wide as
+// her bell in the sky (the same drawing, so the chute after is no surprise), round him, rocking with her. Then the
+// whoosh: the blowhole's shaft (the makers' panels and rings, as the well's) rushing down past her, faster and
+// faster, streaks and bubbles, daylight growing at the top; she folds tight, tentacles streaming, as she's driven up;
+// a flash, and out (on his back, then open in the sky)
+let SH4_WHOOSH_IMG = null;
+function drawSh4Inside(t){
+  const G = SH4_GRAB, k = Math.min(1, (t - G.shut) / 6), cx = VW / 2;
+  ctx.fillStyle = `rgba(0,0,0,${k.toFixed(2)})`; ctx.fillRect(0, 0, VW, VH);
+  if(t < G.whoosh){                                              // in the dark: open wide round him, rocking
+    const sway = Math.sin(t * 0.05) * 3, y = VH / 2 - 8 + Math.sin(t * 0.08) * 1.5;
+    visGlow(cx + sway, y + 8, 34, 0.35, JELLY_COL[1]);
+    drawCanopy(cx + sway, y, 26, 11, 6, null);
+    for(let i = 0; i < 10; i++){ const u = ((t * 1.2 + i * 47) % 220) / 220; plot(cx - 50 + (i * 23) % 100, -10 + u * (VH + 20), 'rgba(160,230,255,0.4)'); }
+    return; }
+  const u = (t - G.whoosh) / (G.spit - G.whoosh), sp = 2 + 26 * u * u, W = 112, x0 = Math.round(cx - W / 2);
+  const s = t - G.whoosh, D = G.spit - G.whoosh, pos = 2 * s + 26 * s ** 3 / (3 * D * D), off = Math.round(pos % 14);   // (how far up he's come: the sum of the speed)
+  const img = SH4_WHOOSH_IMG || (SH4_WHOOSH_IMG = makersShaftImg(W, VH + 28, false));
+  ctx.save(); ctx.globalAlpha = Math.min(1, s / 12);             // (coming up out of the dark)
+  ctx.drawImage(img, x0, off - 14);                              // the shaft's walls, rushing down
+  for(let ry = off - 14 + 6; ry < VH; ry += 14){ ctx.fillStyle = `rgba(120,255,230,${(0.25 + 0.4 * u).toFixed(2)})`; ctx.fillRect(x0 + 2, ry, W - 4, 1);   // its rings, lit
+    if(sp > 8){ ctx.fillStyle = `rgba(120,255,230,${(0.12 * u).toFixed(2)})`; ctx.fillRect(x0 + 2, ry - Math.round(sp * 0.6), W - 4, Math.round(sp * 0.6)); } }   // (smeared by the speed)
+  { const hole = ctx.createLinearGradient(x0, 0, x0 + W, 0);       // round: its middle the far wall, darker; its sides near, lit
+    hole.addColorStop(0, 'rgba(0,0,0,0)'); hole.addColorStop(0.2, 'rgba(0,0,0,0.25)'); hole.addColorStop(0.5, 'rgba(0,0,0,0.5)'); hole.addColorStop(0.8, 'rgba(0,0,0,0.25)'); hole.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = hole; ctx.fillRect(x0, 0, W, VH);
+    ctx.fillStyle = 'rgba(120,255,230,0.35)'; ctx.fillRect(x0, 0, 1, VH); ctx.fillRect(x0 + W - 1, 0, 1, VH); }   // its edges
+  for(let i = 0; i < 18; i++){ const a = hash2(i, 5), len = 3 + sp * (0.6 + a), yy = ((pos * (0.5 + a * 0.5) + i * 61) % (VH + 40)) - 20;   // streaks and bubbles, streaming down
+    ctx.fillStyle = `rgba(190,240,255,${(0.25 + 0.35 * a).toFixed(2)})`; ctx.fillRect(Math.round(x0 + 8 + a * (W - 16)), Math.round(yy), 1, Math.round(len)); }
+  const sky = ctx.createLinearGradient(0, 0, 0, VH * 0.6); sky.addColorStop(0, `rgba(220,250,255,${(0.9 * u * u).toFixed(3)})`); sky.addColorStop(1, 'rgba(220,250,255,0)');
+  ctx.fillStyle = sky; ctx.fillRect(x0, 0, W, VH);               // daylight down the shaft from the top, growing
+  ctx.restore();
+  const f = Math.min(1, u * 1.6), w = Math.round(26 - 14 * f), h = Math.round(11 + 4 * f);   // she folds tight, driven up, tentacles streaming
+  const y = VH / 2 - 8 - 18 * u * u + Math.sin(t * 0.7) * 0.6 * u;
+  visGlow(cx, y + 8, 22, 0.4, JELLY_COL[1]);
+  drawCanopy(cx, y, w, h, Math.round(6 + 10 * f), null);
+  if(u > 0.88){ ctx.fillStyle = `rgba(240,255,255,${((u - 0.88) / 0.12).toFixed(2)})`; ctx.fillRect(0, 0, VW, VH); }   // out, into the light
+}
+
+// ── the way on, past the mural (the owner's): the sky clouding over, the reef rising out of the sea, sharp and
+// angry, dark fish in its water; the wall that rises behind him
+// how clouded, by where the view is: 0 over the mural's shore, 1 over the reef
+const sh4Mood = cx => Math.max(0, Math.min(1, (cx + VW / 2 - 2520) / 180));
+const sh4Storm = cx => Math.max(0, Math.min(1, (cx + VW / 2 - 2760) / 220));   // and darker still out over the reef: ominous at the end
+let SH4_BANKS = null;
+function sh4Banks(){                                          // heavy cloud banks, grey, painted once (soft, no outline)
+  if(SH4_BANKS) return SH4_BANKS;
+  const NZ = noise2(77, 64);
+  return SH4_BANKS = [0, 1, 2, 3].map(k => { const W = 360, H = 84, T = new Pix(W, H);   // (the owner's: more ominous) heavy, dark-bellied, a thin lit rim
+    for(let y = 0; y < H; y++) for(let x = 0; x < W; x++){
+      const env = Math.sin(Math.PI * x / (W - 1)) ** 0.5;                                       // thinning to nothing at either end
+      const top = H * 0.45 - env * (22 + NZ(x * 0.035, k * 7) * 16 + Math.sin(x * 0.07 + k) * 5);   // billowing on top
+      const bot = H * 0.45 + env * (12 + NZ(x * 0.05 + 40, k * 5) * 16 + (NZ(x * 0.11, k * 3 + 1) - 0.5) * 8);   // ragged underneath, sagging
+      if(y < top || y > bot) continue;
+      const u = (y - top) / (bot - top + 1), t = (u < 0.06 ? 0.85 : 0.55 - u * 0.55) + NZ(x * 0.08, y * 0.1 + k) * 0.18;
+      T.set(x, y, shBand(['#14181f', '#1e232b', '#2a3038', '#384048', '#4a525a', '#646c72'], t)); }
+    return T.done(); });
+}
+function drawSh4Weather(cx, cy){
+  const m = sh4Mood(cx); if(m <= 0) return;
+  const st = sh4Storm(cx), sy = -Math.round(cy * 0.3), hz = SH_HZ + sy;
+  const gr = ctx.createLinearGradient(0, 0, 0, hz); gr.addColorStop(0, `rgba(${Math.round(64 - 30 * st)},${Math.round(72 - 32 * st)},${Math.round(86 - 34 * st)},${(0.8 * m + 0.15 * st).toFixed(3)})`); gr.addColorStop(1, `rgba(${Math.round(112 - 30 * st)},${Math.round(120 - 30 * st)},${Math.round(130 - 28 * st)},${(0.58 * m + 0.1 * st).toFixed(3)})`);
+  ctx.fillStyle = gr; ctx.fillRect(0, 0, VW, hz);              // the blue gone grey, the sun behind it
+  { const sx = Math.round(234 - cx * 0.01) + 11, sy0 = Math.round(18 + sy * 0.2) + 11, sg = ctx.createRadialGradient(sx, sy0, 0, sx, sy0, 26);   // the sun veiled
+    sg.addColorStop(0, `rgba(150,158,166,${(0.85 * m).toFixed(3)})`); sg.addColorStop(1, 'rgba(150,158,166,0)'); ctx.fillStyle = sg; ctx.fillRect(sx - 26, sy0 - 26, 52, 52); }
+  ctx.fillStyle = `rgba(30,40,52,${(0.4 * m + 0.2 * st).toFixed(3)})`; ctx.fillRect(0, hz, VW, VH - hz);   // the sea dull under it, leaden at the last
+  ctx.save(); ctx.globalAlpha = m;
+  sh4Banks().forEach((cv, k) => { const span = VW + cv.width, x = ((k * 150 - cx * (0.04 + k * 0.02) + frame * 0.02 * (k + 1)) % span + span) % span - cv.width;
+    ctx.globalAlpha = m * (k < 2 ? 1 : 0.6 + 0.4 * st);                    // the last two thicken in over the reef
+    ctx.drawImage(cv, Math.round(x), Math.round(-14 + k * 16 + sy * 0.4)); });
+  ctx.restore();
+}
+// the reef: crags of coral rock rising off the sea bed, lumpy and pitted, bristling with short thick staghorn spikes,
+// dark red to burnt orange, an ink edge, bright points: only the spikes break the surface. Painted once each
+const SH4_CORAL_PAL = ['#2a0a10', '#4e1418', '#7a2420', '#a43a28', '#cc5a34', '#ee8a58'];
+const SH4_CRAG_PAL = ['#14070e', '#220c16', '#341420', '#4a1e28', '#5e2a30', '#74383a'];
+const SH4_CORALS = {}, SH4_CRAG_PAD = 24;
+function sh4CragImg(seed, W, H){
+  const key = seed + ':' + W + ':' + H; if(SH4_CORALS[key]) return SH4_CORALS[key];
+  // (painted on a canvas padded by SH4_CRAG_PAD on the sides and top, so no spike is cut off by its edges)
+  const P = SH4_CRAG_PAD, CW = W + 2 * P, CH = H + P;
+  const R = rng(seed), NZ = noise2(seed, 64), M = new Float32Array(CW * CH).fill(-9), K = new Uint8Array(CW * CH);   // K: 1 crag, 2 spike
+  const body = x => { const u = x / (W - 1), dome = Math.sqrt(Math.max(0, 1 - (2 * u - 1) ** 2));           // the crag's top, lumpy
+    return H - (H * 0.55) * dome - (NZ(x * 0.12, 3) - 0.5) * 12 * dome - (NZ(x * 0.4, 9) - 0.5) * 4; };
+  for(let x = 0; x < W; x++) for(let y = Math.max(0, Math.floor(body(x))); y < H; y++){ const i = (y + P) * CW + x + P; K[i] = 1; M[i] = 0.55 - (y - body(x)) / H * 0.8 + (NZ(x * 0.2, y * 0.2) - 0.5) * 0.4; }
+  const segs = [], tips = [];
+  const grow = (x, y, a, len, th, n) => { const x2 = x + Math.cos(a) * len, y2 = y + Math.sin(a) * len; segs.push([x, y, x2, y2, th, Math.max(0.5, th * 0.6)]);
+    if(n > 0){ const k = 1 + (R() < 0.6 ? 1 : 0); for(let j = 0; j < k; j++) grow(x2, y2, a + (j ? 1 : -1) * (0.35 + R() * 0.5), len * (0.55 + R() * 0.25), th * 0.62, n - 1); }
+    else tips.push([x2, y2, a]); };
+  const n = Math.max(3, Math.round(W / 6));                    // (the owner's: angry, not dense) fewer spikes, each one sharp
+  for(let i = 0; i < n; i++){ const x = W * 0.15 + R() * W * 0.7, y = body(x) + 2, out = (x / W - 0.5) * 1.1;   // (kept off the edges: a spike leaning out was cut off by them)   // spikes off the top, leaning out at its shoulders
+    grow(x, y, -Math.PI / 2 + out + (R() - 0.5) * 0.7, Math.min((y + SH4_CRAG_PAD - 4) / 2.2, 8 + R() * H * 0.24), 1.8 + R() * 1.5, R() < 0.55 ? 2 : 1); }
+  for(const [x1, y1, x2, y2, t1, t2] of segs){ const L = Math.hypot(x2 - x1, y2 - y1) || 1, nx = -(y2 - y1) / L, ny = (x2 - x1) / L;
+    for(let s = 0; s <= L; s += 0.5){ const u = s / L, x = x1 + (x2 - x1) * u, y = y1 + (y2 - y1) * u, r = t1 + (t2 - t1) * u, c = Math.ceil(r);
+      for(let dy = -c; dy <= c; dy++) for(let dx = -c; dx <= c; dx++){ if(dx * dx + dy * dy > r * r + 0.3) continue;
+        const px = Math.round(x + dx) + P, py = Math.round(y + dy) + P; if(px < 0 || py < 0 || px >= CW || py >= CH) continue;
+        const v = -((dx * nx + dy * ny) / (r + 0.01)) * 0.45 + 0.4 + u * 0.35; const i = py * CW + px;
+        if(K[i] !== 2 || v > M[i]){ M[i] = v; K[i] = 2; } } } }
+  for(const [x, y, a] of tips) for(let k = 1; k <= 2; k++){ const px = Math.round(x + Math.cos(a) * k) + P, py = Math.round(y + Math.sin(a) * k) + P; if(px >= 0 && py >= 0 && px < CW && py < CH){ K[py * CW + px] = 2; M[py * CW + px] = 1.2; } }   // the points
+  const T = new Pix(CW, CH), at = (x, y) => x >= 0 && y >= 0 && x < CW && y < CH ? K[y * CW + x] : 0;
+  for(let y = 0; y < CH; y++) for(let x = 0; x < CW; x++){ const k = K[y * CW + x], v = M[y * CW + x];
+    if(k === 2) T.set(x, y, v > 1.1 ? '#ffc08a' : shBand(SH4_CORAL_PAL, 0.1 + v * 0.8 + (hash2(x * 3, y + seed) - 0.5) * 0.1));
+    else if(k === 1){ const pit = hash2(x * 7, y * 3 + seed) < 0.07;                        // the crag: dark, pitted, its top lit
+      T.set(x, y, pit ? SH4_CRAG_PAL[0] : shBand(SH4_CRAG_PAL, v + (at(x, y - 1) ? 0 : 0.35))); }
+    else if(at(x - 1, y) || at(x + 1, y) || at(x, y - 1)) T.set(x, y, '#0c0206'); }      // the ink edge
+  return SH4_CORALS[key] = T.done();
+}
+// [x (its middle), width, how far its spikes rise above the water (negative: wholly under), seed, in front]
+const SH4_REEF_CORAL = [[3166, 50, 20, 5, 0], [3240, 84, 64, 17, 0], [3336, 100, 86, 29, 0],   // on the sea bed past the stair; open water between
+  [3290, 40, -34, 19, 1]];                                   // one nearer, dark, in front of him
+function drawSh4Reef(front){                                   // (front: drawFG, in screen space, so it takes the camera itself)
+  ctx.save(); if(front) ctx.translate(-Math.round(camX), -Math.round(camY));
+  for(const [x, w, rise, seed, f] of SH4_REEF_CORAL){ if(!!f !== front) continue;
+    const sx = Math.round(x - w / 2); if(sx - SH4_CRAG_PAD > camX + VW || sx + w + SH4_CRAG_PAD < camX) continue;
+    let low = 0; for(let k = 0; k < w; k++) low = Math.max(low, sh4BeachTop(sx + k));   // its foot below the lowest floor under it
+    const foot = low + SH4_REEF.sunk, H = Math.max(16, foot - (SH4_W - rise)), cv = sh4CragImg(seed, w, H);
+    ctx.save(); ctx.beginPath(); ctx.moveTo(sx - SH4_CRAG_PAD, foot - H - SH4_CRAG_PAD); ctx.lineTo(sx + w + SH4_CRAG_PAD, foot - H - SH4_CRAG_PAD);   // cut off at the floor: rooted in it
+    for(let k = w + SH4_CRAG_PAD; k >= -SH4_CRAG_PAD; k--) ctx.lineTo(sx + k, sh4BeachTop(sx + k) + 1);
+    ctx.closePath(); ctx.clip();
+    if(front) ctx.filter = 'brightness(0.5)';
+    ctx.drawImage(cv, sx - SH4_CRAG_PAD, foot - H - SH4_CRAG_PAD); ctx.filter = 'none';
+    const g = ctx.createLinearGradient(0, low - 10, 0, low + 1); g.addColorStop(0, 'rgba(40,60,68,0)'); g.addColorStop(1, 'rgba(40,60,68,0.85)');   // silt drifted up round its foot
+    ctx.fillStyle = g; for(let k = -2; k < w + 2; k++){ const gy = sh4BeachTop(sx + k), d = 5 + Math.round(hash2(sx + k, seed) * 4 + Math.sin((k / w) * Math.PI) * 3); ctx.fillRect(sx + k, gy - d, 1, d + 1); }
+    ctx.restore(); }
+  ctx.restore();
+  if(!front) for(const S of SH4_REEF_SHOALS) drawShoal(S);
+}
+// the reef's fish: harmless, as before, but darker in their own colours
+const SH4_REEF_SHOALS = [newShoal(2900, 3060, 7, 91, 110, true, 26), newShoal(3060, 3200, 6, 93, 110, true, 44), newShoal(3200, 3360, 8, 97, 110, true, 34)];
+SH4_REEF_SHOALS.forEach(S => S.fish.forEach(f => f.col = mixHex(f.col, '#0c1620', 0.55)));
+function sh4ReefReset(){ SH4_REEF_SHOALS.forEach((S, i) => { S.cx = (S.x0 + S.x1) / 2; S.fish.forEach(f => { f.x = S.cx + f.ox; f.y = SH4_W + S.depth + f.oy; }); }); }
+function sh4ReefTick(){ if(camX + VW > SH4_REEF.x) SH4_REEF_SHOALS.forEach(updateShoal); }
+// the wall: a makers' door (level 2's) between two posts of the ruin's grey stone, risen out of the ground
+function drawSh4Gate(L){
+  const D = SH4_GATE; if(D.h <= 0) return;
+  const t = L.gate ? L.gate.t : 0, T = SH4_GATE_T, y0 = SH4_PT - D.h, dx = D.x + 10;
+  for(const px of [D.x, D.x + 22]) for(let y = y0; y < SH4_PT; y++) for(let i = 0; i < 10; i++){   // the posts
+    const e = i === 0 ? 0.25 : i === 9 ? -0.25 : 0, band = (y - y0) % 16 === 0;
+    ctx.fillStyle = shBand(['#3a3634', '#4e4844', '#625a54', '#787068', '#8e857a'], 0.5 + e + (band ? -0.3 : 0) + (hash2(px + i, y) - 0.5) * 0.15); ctx.fillRect(px + i, y, 1, 1); }
+  const dy0 = Math.max(y0, SH4_PT - 60);                        // over the door, the wall's stone
+  for(let y = y0; y < dy0; y++) for(let i = 0; i < 12; i++){ const band = (y - y0) % 8 === 7 || (i === 5 && ((y - y0) >> 3) & 1);
+    ctx.fillStyle = shBand(['#3a3634', '#4e4844', '#625a54', '#787068', '#8e857a'], 0.42 + (band ? -0.25 : 0) + (hash2(dx + i, y * 3) - 0.5) * 0.15); ctx.fillRect(dx + i, y, 1, 1); }
+  ctx.fillStyle = '#1a2a34'; ctx.fillRect(dx, dy0, 12, SH4_PT - dy0);   // the door, as level 2's
+  ctx.fillStyle = '#2e5a66'; ctx.fillRect(dx + 1, dy0, 2, SH4_PT - dy0);
+  const strain = t >= T.strain[0] && t < T.strain[1], lit = strain ? (t >> 1) & 1 : t < T.grey;
+  for(let y = dy0 + 6; y < SH4_PT; y += 10){ ctx.fillStyle = lit ? 'rgba(120,255,230,0.9)' : '#3a7a84'; ctx.fillRect(dx + 3, y, 6, 2); }
+  ctx.fillStyle = '#4e4844'; ctx.fillRect(D.x - 2, y0 - 3, D.w + 4, 3); ctx.fillStyle = '#787068'; ctx.fillRect(D.x - 2, y0 - 3, D.w + 4, 1);   // its lintel
+  if(strain) visGlow(dx + 6, y0 + D.h / 2, 16, 0.2, JELLY_COL[1]);
+}
+
+// ── his head torch (HOMEBOUND's), at the start only: a cone from his helmet, stopped by the rock (a mask of the
+// level, made once), warm. Falling it points down past his feet; standing, ahead and a little down
+let SH4_MASK = null;
+function sh4Mask(){ if(SH4_MASK) return SH4_MASK; const W = SH4.w, M = new Uint8Array(W * SH4.h);
+  for(const s of SH4.solids) for(let y = Math.max(0, s.y); y < Math.min(SH4.h, s.y + s.h); y++) M.fill(1, y * W + Math.max(0, s.x), y * W + Math.min(W, s.x + s.w));
+  return SH4_MASK = M; }
+function sh4TorchCone(cx, cy){
+  const O = LEVEL.open, w = O ? O.wet : 0, d = O ? O.down || 0 : 0;                              // falling: down past his feet; sinking and
+  const K = SH4_LOOK, seg = d < K.left ? d : d < K.right ? d - K.left : d - K.right;       // standing: he looks round, slow, panning
+  const a0 = !w ? 1.15 : !d ? 0.55 + Math.sin(w * 0.06) * 0.5
+    : d < SH4_OPEN.crouch ? 0.35 : -0.15 - Math.sin(Math.min(seg, 60) * 0.06) * 0.35 + (d >= K.fail ? Math.sin(d * 0.9) * 0.06 : 0);   // (failing: he shakes it)
+  const M = sh4Mask(), W = SH4.w, ox = P.x + 5 + P.dir * 3, oy = P.y + 5, half = 0.4, LEN = 140;
+  const path = new Path2D(), sx = ox - cx, sy = oy - cy; path.moveTo(sx, sy);
+  for(let i = 0; i <= 28; i++){ const a = a0 - half + i / 28 * half * 2, dx = Math.cos(a) * P.dir, dy = Math.sin(a); let d = LEN;
+    for(let t = 4; t < LEN; t += 2){ const x = Math.round(ox + dx * t), y = Math.round(oy + dy * t);
+      if(x < 0 || y < 0 || x >= W || y >= SH4.h) break; if(M[y * W + x]){ d = t + 3; break; } }
+    path.lineTo(sx + dx * d, sy + dy * d); }
+  path.closePath(); return {path, sx, sy, LEN};
+}
+function sh4TorchCut(g, cx, cy, k){
+  const C = sh4TorchCone(cx, cy), gr = g.createRadialGradient(C.sx, C.sy, 0, C.sx, C.sy, C.LEN);
+  gr.addColorStop(0, `rgba(0,0,0,${k.toFixed(3)})`); gr.addColorStop(0.6, `rgba(0,0,0,${(0.85 * k).toFixed(3)})`); gr.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = gr; g.fill(C.path);
+}
+function sh4TorchTint(cx, cy, k){
+  const C = sh4TorchCone(cx, cy), ember = k < 0.25, gr = ctx.createRadialGradient(C.sx, C.sy, 0, C.sx, C.sy, C.LEN);
+  gr.addColorStop(0, ember ? `rgba(255,140,60,${(0.5 * k).toFixed(3)})` : `rgba(255,226,160,${(0.3 * k).toFixed(3)})`); gr.addColorStop(1, 'rgba(255,226,160,0)');
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = gr; ctx.fill(C.path);
+  if(LEVEL.open && LEVEL.open.wet){ ctx.clip(C.path);                                              // specks turning in the beam
+    for(let i = 0; i < 26; i++){ const r = ((hash2(i, 1) * C.LEN + frame * 0.2) % C.LEN), a = hash2(i, 2) * 6.28 + frame * 0.01;
+      const x = C.sx + Math.cos(a) * r, y = C.sy + Math.sin(a) * r * 0.8 + Math.sin(frame * 0.03 + i) * 2;
+      ctx.fillStyle = `rgba(255,240,200,${(0.6 * k * (1 - r / C.LEN)).toFixed(2)})`; ctx.fillRect(Math.round(x), Math.round(y), 1, 1); } }
+  ctx.restore();
+  ctx.fillStyle = ember ? '#ff8a3a' : '#fff6c0'; ctx.fillRect(Math.round(C.sx), Math.round(C.sy), 1, 1);   // the lamp on his helmet
 }
 
 // ── the life in the water ──
@@ -265,10 +525,17 @@ function drawWaterLife(L, front, cx, cy){
   drawShoal(SH4_SHOAL);
 }
 
-// ── the fleeing daughter (the big fish, game/kit.js), eyes wide ──
-function drawFleeing(x, y){
-  const img = bigFishArt({eye: 'wide', mouth: 'open', tail: (frame >> 1) & 3, fin: (frame >> 2) & 1, squash: -1});
-  ctx.save(); ctx.translate(Math.round(x) + 56 + BF_OX, Math.round(y) - BF_OY); ctx.scale(-1, 1); ctx.drawImage(img, 0, 0); ctx.restore();
+// ── the daughter, the big fish (game/kit.js), eyes wide: darting in, looking round in a panic, fleeing. F from
+// sh4FishAt: x her middle, facing right or left; a bubble trail behind her when she goes flat out
+function drawFleeing(F){
+  const img = bigFishArt({eye: 'wide', mouth: 'open', tail: (frame >> (F.fast ? 0 : 1)) & 3, fin: (frame >> (F.look ? 1 : 2)) & 1, squash: F.look ? 0 : -1});
+  const x = Math.round(F.x), y = Math.round(F.y);
+  ctx.save();
+  if(F.right) ctx.drawImage(img, x - 27 - BF_OX, y - BF_OY);
+  else { ctx.translate(x - 27 + 56 + BF_OX, y - BF_OY); ctx.scale(-1, 1); ctx.drawImage(img, 0, 0); }
+  ctx.restore();
+  if(F.fast) for(let i = 0; i < 8; i++){ const bx = x + (F.right ? -34 : 34) + (F.right ? -1 : 1) * i * 7 + Math.sin(frame * 0.5 + i) * 2, by = y + 14 + Math.sin(i * 2.1 + frame * 0.2) * 5;
+    ctx.fillStyle = 'rgba(210,248,255,0.6)'; ctx.fillRect(Math.round(bx), Math.round(by), 1 + (i & 1), 1 + (i & 1)); }
 }
 
 // ── HER: the big fish's mother. The same grouper as her daughter (game/kit.js, bigFishArt) grown vast and old and
@@ -418,7 +685,7 @@ function drawBlowholeMouth(){
 function drawSh4Mural(L){
   const M = SH4_MURAL, E = L.mural, t = E ? E.t : 0, y0 = SH4_PT, cx = M.x + M.w / 2, cy = M.y + M.h / 2;
   if(M.x0 - 40 > camX + VW || M.x + M.w + 30 < camX) return;
-  const her = t >= SH4_END.reach[1], hk = her ? Math.min(1, (t - SH4_END.reach[1]) / 30) : 0;
+  const her = t >= SH4_END.reach[1] || !!L.muralDone, hk = L.muralDone ? 1 : her ? Math.min(1, (t - SH4_END.reach[1]) / 30) : 0;
   const lit = 0.25 + 0.12 * Math.sin(frame * 0.04) + hk * 0.6;
   const stone = (x, y, w, h, base, seed) => { for(let j = 0; j < h; j++) for(let i = 0; i < w; i++){   // a dressed block, worn and stained
     const n = hash2(x + i, (y + j) * 3 + seed), e = i === 0 ? 0.22 : i === w - 1 || j === h - 1 ? -0.18 : j === 0 ? 0.14 : 0;
@@ -467,8 +734,10 @@ function drawSh4Mural(L){
   for(let x = sx; x < sx + sw; x++) if(hash2(x, 49) < 0.2){ ctx.fillStyle = 'rgba(30,26,34,0.5)'; ctx.fillRect(x, sy + brk(x - sx) + 1, 1, 2 + Math.floor(hash2(x, 50) * 9)); }   // streaks down it
   // the mural itself: the landing's, exactly (the kit's panel). Her touch lights her jellyfish, then the conch,
   // flashing, then yellow, the first colour back; the others stay stone
-  const on = t >= SH4_END.lit, fl = on && t < SH4_END.lit + 28 && ((t - SH4_END.lit) >> 2) & 1;
-  drawMuralPanel(M, her, (i, hi) => i === 0 && on && !fl ? MURAL_INGR[0][hi] : i < 5 ? MURAL_STONE : 0, hk);
+  drawMuralPanel(M, her || L.muralDone, muralEndCol(L.muralDone ? 1e9 : t, SH4_MURAL_END), hk);   // (game/mural.js)
+  { const k = L.muralDone ? 0 : muralHintGlow(t, SH4_MURAL_END), s = t - SH4_MURAL_END.hintAt;   // where next (the Reef): a flare round it
+    if(k > 0) for(const i of SH4_MURAL_END.hint){ const [dx, dy] = MURAL_SPOTS[i];
+      visGlow(M.x + M.w / 2 + dx, M.y + M.h / 2 + dy, 10 + (s < 12 ? 14 - s : 0), 0.5 * k, '#ff9a5a'); } }
   if(her){
     visGlow(M.x0 + 5, y0 - 50, 20, 0.15 * hk, JELLY_COL[1]); }
 }

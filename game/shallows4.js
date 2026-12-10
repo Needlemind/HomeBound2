@@ -23,9 +23,9 @@ const SH4_PT = 300, SH4_W = 370, SH4_R = 388, SH4_F = 440;      // the low shore
 const SH4_DT = SH4_W - 26;                                     // a dome's top
 const SH4_CLIFF = 148;                                         // west of here level 3's plateau (its top far above:
                                                                // never seen); east, the low shore
-const SH4 = newLevel(2640, 660, {x: 2600, y: SH4_PT});
+const SH4 = newLevel(3400, 660, {x: 3360, y: SH4_PT});
 LEVEL = SH4;
-SH4.noExit = true;                                             // it ends at the mural
+SH4.noExit = true;                                             // it ends in the sea, past the mural (the way on to the Reef)
 SH4.water = SH4_W; SH4.bed = SH4_F;
 SH4.waterLook = {deep: '#0e3c56', tint: 'rgba(40,140,180,0.14)', surf: ['#f4ffff', '#a8e8f4', '#5ac4e0']};
 SH4.dust = '#e0c070';
@@ -75,21 +75,53 @@ function sh4CrackAt(k, y){                                     // a fissure at r
 kitSolid(0, SH4_R, 32, SH4.h - SH4_R, 'rock');                 // the grotto's west wall
 const SH4_BLOW = {x: 2232, w: 24, floor: SH4_PT + 40};           // the blowhole she spits him up: the makers' work, like the well
 kitSolid(2100, SH4_PT, SH4_BLOW.x - 2100, SH4.h - SH4_PT, 'rock');   // the grotto's east end: the low shore, to the mural
-kitSolid(SH4_BLOW.x + SH4_BLOW.w, SH4_PT, 2640 - SH4_BLOW.x - SH4_BLOW.w, SH4.h - SH4_PT, 'rock');
+kitSolid(SH4_BLOW.x + SH4_BLOW.w, SH4_PT, 2790 - SH4_BLOW.x - SH4_BLOW.w, SH4.h - SH4_PT, 'rock');   // (on past the mural, to the beach)
 kitSolid(SH4_BLOW.x, SH4_BLOW.floor, SH4_BLOW.w, SH4.h - SH4_BLOW.floor, 'rock');   // (its throat, under the dark)
 // it breathes with the sea, a beat on and a beat off: step into it and it throws him up, and she opens (never a trap)
 const SH4_SPOUT = newSpout({x: SH4_BLOW.x, w: SH4_BLOW.w, base: SH4_BLOW.floor, top: SH4_PT - 46, on: () => (frame % 300) < 150});
-kitSolid(2608, SH4_PT - 120, 32, 120, 'rock');                 // and a cliff behind the mural, the level's end
+// and a crag west of the blowhole, sky-high: out of the well he can't wander back along the empty shore (the owner's).
+// A sea stack, broad at its foot, stepping in as it rises (every step taller than his jump), ragged at its top
+const SH4_WALL = {x: 2124, w: 40};
+for(const [y0, y1, l, r] of [[SH4_PT - 72, SH4_PT, 2100, 2164], [SH4_PT - 140, SH4_PT - 72, 2110, 2158], [SH4_PT - 214, SH4_PT - 140, 2118, 2152],
+  [SH4_PT - 262, SH4_PT - 214, 2126, 2148], [0, SH4_PT - 262, 2130, 2144]]) kitSolid(l, y0, r - l, y1 - y0, 'rock');
+
+// ── 8 THE WAY ON (the owner's, 2026-12-10): past the mural the shore goes on, the sky clouding over (no rain), and a
+// reef rises out of the sea ahead, sharp and angry, dark fish in its water. Once he is past it a wall rises behind him,
+// a makers' door (as at level 2's start): Jelly tries it, drains grey, and gives up: there is no going back. The birds
+// stay (they are the Shallows'): up on the wall, watching him go. Her colour comes back as he walks on, down the beach
+// into the sea; as he wades in it fades, and the area ends. (The Reef is under the water: its first level opens with
+// the surface at the top of the screen.) Kept quick (2026-12-10): the wall close behind the mural, the sky turning
+// fast, the fade starting as he wades in (he walks on into it), the Shallows' song cut dead at the slam
+const SH4_REEF = {x: 2790, end: 3400, bed: 474, wade: 6, sunk: 10};   // the beach's top; the level's end; the sea bed; how deep
+                                                               // his feet go before it starts to fade; how far the coral sits sunk in the bed
+// the makers' stair down into the sea (the owner's, 2026-12-10: steps, built, not sand): cut stone, a riser of 12 and
+// a tread of 24 (each step a drop he walks off), from the shore's edge down to the sea bed
+const SH4_STAIR = {rise: 12, tread: 24};
+const SH4_BEACH = [];                                          // [x, w, top]: the steps
+for(let x = SH4_REEF.x, top = SH4_PT + SH4_STAIR.rise; top < SH4_REEF.bed; top += SH4_STAIR.rise){ SH4_BEACH.push([x, SH4_STAIR.tread, top]); x += SH4_STAIR.tread; }
+for(const [x, w, top] of SH4_BEACH) kitSolid(x, top, w, SH4.h - top, 'stone');
+{ const [x, w] = SH4_BEACH[SH4_BEACH.length - 1]; kitSolid(x + w, SH4_REEF.bed, SH4_REEF.end - x - w, SH4.h - SH4_REEF.bed, 'sand'); }
+const sh4BeachTop = x => { for(const [bx, w, top] of SH4_BEACH) if(x >= bx && x < bx + w) return top; return x < SH4_REEF.x ? SH4_PT : SH4_REEF.bed; };
+// the wall: a makers' door (level 2's, 60 high) in the foot of a stone wall, between two posts, all rising out of the
+// ground (a solid, 0 high until it rises)
+const SH4_GATE = {x: 2626, y: SH4_PT, w: 32, h: 0, t: 'g', mat: 'door', H: 100};   // (taller than any jump: his reaches 67)
+SH4.solids.push(SH4_GATE);
+// it rises; he turns; she reaches back and strains at it (it shudders, she can't move it), drains grey, her tentacle
+// hangs, and she draws it back. Frames from the moment he is past it; then his. Her colour comes back once he has
+// walked on (colour px east of the wall)
+const SH4_GATE_T = {rise: 8, look: [22, 150], reach: [34, 64], strain: [64, 98], grey: 102, droop: [102, 114], back: [138, 160], free: 166, colour: 64};
 
 // THE FLOOR: sand, the mounds up into the domes (head out of the water on top), boulders to hop
 kitSolid(32, SH4_F, 1668, SH4.h - SH4_F, 'sand');
-for(const m of [124, 504, 930, 1546]){
+// (the first, under the well's foot, stands well east of where he lands: room in front of him for his torch to sweep
+// the water before it dies; its top kept clear of the vault's end, so he never knocks his head stepping off it)
+const SH4_MOUNDS = [{m: 152, top: [122, 170]}, {m: 504}, {m: 930}, {m: 1546}];
+for(const {m, top} of SH4_MOUNDS){
   kitSolid(m - 54, SH4_F - 28, 108, 28, 'rock');               // 28 up (from the floor he jumps 42; carrying, ~28)
-  kitSolid(m - 32, SH4_W + 12, 64, SH4_F - 28 - SH4_W - 12, 'rock'); }   // and 30 more: feet 12 under the water, head out
-kitSolid(300, SH4_F - 14, 18, 14, 'rock');                     // boulders (low enough to hop carrying)
-kitSolid(700, SH4_F - 16, 20, 16, 'rock');
-kitSolid(1110, SH4_F - 12, 22, 12, 'rock');
-kitSolid(1320, SH4_F - 16, 18, 16, 'rock');
+  const [a, b] = top || [m - 32, m + 32];
+  kitSolid(a, SH4_W + 12, b - a, SH4_F - 28 - SH4_W - 12, 'rock'); }   // and 30 more: feet 12 under the water, head out
+const SH4_BOULDERS = [{x: 300, w: 18, h: 14}, {x: 700, w: 20, h: 16}, {x: 1110, w: 22, h: 12}, {x: 1320, w: 18, h: 16}];   // boulders (low enough
+for(const b of SH4_BOULDERS) kitSolid(b.x, SH4_F - b.h, b.w, b.h, 'rock');                                                  // to hop carrying)
 // past the door: a low roof to crawl under; then the floor thins to a shelf over the dark (the cavern beneath:
 // never reachable, only seen); the hole, and the tongue of rock in it, with a gap at its tip narrower than he is
 const SH4_DOOR = newAlienDoor({x: 1604, y: SH4_R, h: SH4_F - SH4_R});
@@ -110,6 +142,7 @@ const SH4_MURAL = {x: 2514, y: SH4_PT - 62, w: 74, h: 46, x0: 2486};   // the mu
 // the back of the grotto (painted as back rock), the shaft's air above the water
 SH4.backs = [{x: 32, y: SH4_DT, w: 2068, h: SH4_F + SH4_SHELF - SH4_DT}, {x: SH4_SHAFT.x, y: 0, w: SH4_SHAFT.w, h: SH4_DT}];
 SH4.surfX = SH4_DOMES.filter(d => d.sealed === undefined).map(d => [d.x0, d.x1]);   // (the sealed domes draw their own)
+SH4.surfX.push([SH4_REEF.x, SH4_REEF.end]);                    // and the open sea, past the mural
 SH4.art = {mass: true};
 SH4.hides = [];
 SH4.colliders = [...SH4.solids, ...SH4.plats];
@@ -225,17 +258,39 @@ function sh4Lifted(L, before){
 // ── 0 THE FALL: level 3 ends with him falling down the dry well into the dark. Here it goes on: black, the walls in her
 // glow rushing up past him, the rings; then the pool at the well's foot, the plunge, the grotto fading up round him as
 // he sinks to the sand. He lands crouched, and rises (the Two Towers' opening: heroism after a fall)
-const SH4_OPEN = {fade: 90, crouch: 34, settle: 70};
+const SH4_OPEN = {fade: 90, crouch: 34, settle: 236};
+// standing, before he has control (the owner's: take your time, it adds to the drama of the air): he looks round with
+// his torch, right, then left, then right again; it fails, an ember, dead; a beat in her light, then it's his.
+// Frames from landing (O.down)
+const SH4_LOOK = {left: 80, right: 134, fail: 156, ember: 190, dead: 198};
+function sh4LookDir(d){ return d >= SH4_LOOK.left && d < SH4_LOOK.right ? -1 : 1; }
+// his head torch (HOMEBOUND's): on as he falls; the water gets into it: it stutters as he sinks, comes back, and as he
+// stands it flickers and dies for good (the owner's: no torch in this game; the light is hers). 0..1, how bright
+function sh4Torch(O){
+  if(!O) return 0;
+  if(!O.wet) return 1;
+  const w = O.wet, d = O.down || 0;
+  if(!d) return w < 5 ? 0 : w < 9 ? 1 : w < 13 ? 0 : w < 58 ? 0.85 : w < 62 ? 0 : 0.8;              // the splash: it stutters
+  const K = SH4_LOOK;
+  if(d < K.fail) return 0.75;                                                                      // looking round with it
+  if(d < K.ember) return hash2(d >> 1, 9) < 0.45 ? 0 : 0.35 + hash2(d, 3) * 0.4;                   // flickering, failing
+  if(d < K.dead) return 0.18;                                                                      // a last orange ember
+  return 0;
+}
 function openTick(L){
   const O = L.open; if(!O) return;
   const t = ++O.t;
+  { const k = sh4Torch(O); if(O.tk > 0 && k === 0){ const dead = (O.down || 0) >= SH4_LOOK.dead; SND.sfx('flick', dead ? 0.7 : 1.3 + Math.random() * 0.3, 0, dead ? 0.7 : 0.4);
+      if(dead) for(let i = 0; i < 4; i++) burst(P.x + 5 + P.dir * 4, P.y + 4, '#c8f4ff', 1); }   // dead: a fizz of bubbles from it
+    O.tk = k; }
   if(t === 1){ P.y = 0; P.grnd = false; O.vy = 4; O.wet = 0; O.down = 0; }   // (reset put him on the floor)
   if(!O.wet){ O.vy = Math.min(6, O.vy + 0.08); P.y += O.vy;                        // still falling, down the shaft
     if(P.y + P.h > SH4_W){ O.wet = 1; O.vy = 1.8; SND.sfx('splash', 0.7, 0, 0.9); for(let k = 0; k < 12; k++) burst(P.x + 5, SH4_W, '#c8f4ff', 2); } }
   else { O.wet++;
     if(P.y + P.h < SH4_F){ O.vy = Math.max(0.4, O.vy * 0.97); P.y = Math.min(SH4_F - P.h, P.y + O.vy); } }   // under: slowing, sinking
   P.grnd = P.y + P.h >= SH4_F; if(P.grnd){ if(!O.down) SND.sfx('land', 0.8, 0, 0.6); O.down++; }
-  P.x = SH4_SHAFT.x + 7 + (O.wet && !P.grnd ? Math.sin(t * 0.045) * 1.2 : 0); P.vx = 0; P.vy = 0; P.dir = 1;
+  P.x = SH4_SHAFT.x + 7 + (O.wet && !P.grnd ? Math.sin(t * 0.045) * 1.2 : 0); P.vx = 0; P.vy = 0;
+  { const dir = O.down ? sh4LookDir(O.down) : 1; if(dir !== P.dir && O.down) SND.sfx('flick', 0.5, 0, 0.12); P.dir = dir; }   // (a scuff as he turns)
   if(O.wet && t % 30 === 0) burst(P.x + 4, P.y + 2, '#c8f4ff', 1);
   camX = Math.max(0, Math.min(WW - VW, Math.round(SH4_SHAFT.x + 12 - VW / 2))); camY = Math.max(0, Math.min(CAM_MAXY, Math.round(P.y - VH * 0.5)));
   if(O.down >= SH4_OPEN.settle && O.wet >= SH4_OPEN.fade){ L.open = null; P.y = SH4_F - P.h; P.grnd = true; showToast('WHERE THE LIGHT FALLS THERE IS AIR', 220); }
@@ -243,10 +298,31 @@ function openTick(L){
 
 // ── 4-7 THE CONCH, HER, OUT, HOME: the scenes (frames). The pit: held until he has control back (rel), then his
 // choice. The grab: held, through the dark, to the spit. Home: held, on the shore; then he walks; the mural: held
-const SH4_PIT = {grey: [14, 64], reach: 80, flee: [100, 150], rise: [150, 290], rel: 300, nudge: 900};
-const SH4_GRAB = {lift: 22, shut: 44, dark: 50, spit: 200};
+const SH4_PIT = {see: 14, rel: 72, nudge: 900};
+// the take (the owner's): he lifts it and holds it; quiet. The big fish darts in under him and stops, looking round in
+// a panic, turning and turning; then zooms away. A beat: nothing (the player: "huh?"). Then she slams up through
+// the rock he stands on, the jaws round him, and shuts
+const SH4_GRAB = {lift: 22, fish: [64, 82, 146, 162], fade: [194, 222], burst: 232, shut: 246, dark: 252, whoosh: 344, spit: 408};
+// (inside her, only Jelly: open wide round him in the dark, her bell as it is in the sky; then the whoosh, up the
+// blowhole's shaft, the makers' walls rushing down past her as she folds tight; daylight; out)
+// (fade, the owner's: after the big fish has gone and the player has had a moment to wonder, Jelly's light fades out,
+// not grey, only her light: she knows; a breath of black; then the slam)
+function sh4HerLight(L){ const G = L.grab; if(!G) return 1; const [a, b] = SH4_GRAB.fade;
+  return G.t < a ? 1 : G.t >= b ? 0 : 1 - ease((G.t - a) / (b - a)); }
+const SH4_FISH_TURNS = [94, 106, 114, 121, 127, 132, 137, 141];   // her looking round, quicker and quicker
+function sh4FishAt(t){                                         // the big fish under him: {x (her middle), y, right (facing), pose}
+  const [a, b, c, d] = SH4_GRAB.fish, x0 = SH4_CONCH.x + 4, y = SH4_F + 50;
+  if(t < a || t >= d + 20) return null;
+  if(t < b){ const u = (t - a) / (b - a); return {x: x0 + 230 * (1 - u) ** 2.2, y, right: false, eye: 'wide', fast: true}; }   // darting in, braking
+  if(t < c){ const n = SH4_FISH_TURNS.filter(k => t >= k).length;   // stopped: looking round, trembling
+    return {x: x0 + Math.sin(t * 1.7) * 0.8, y: y + Math.sin(t * 0.3) * 1.5, right: n % 2 === 1, eye: 'wide', look: true}; }
+  const u = (t - c) / (d - c); return {x: x0 - 420 * u * u, y: y - 6 * u, right: false, eye: 'wide', fast: true};   // and off, flat out
+}
 const SH4_HOME = {birds: 70, off: 90, take: [130, 160], flare: [165, 215], pack: [215, 255], end: 280};
-const SH4_END = {reach: [16, 50], lit: 56, ping: 100, end: 230};
+const SH4_END = {reach: [16, 50], lit: 56, ping: 100, coral: 180, end: 316};
+// (coral, the owner's: once the sonar's rings have gone, the Reef's coral flashes into colour on the mural, holds,
+// and drains back to stone: where next. The choreography is the mural's own, game/mural.js, the same for every area)
+const SH4_MURAL_END = {light: 0, at: SH4_END.lit, hint: [1], hintAt: SH4_END.coral};
 const SH4_MOUTH = {x: SH4_CONCH.x - 6, rest: SH4_TONGUE.y + 16, deep: SH4.h + 60, w: 250};   // her mouth's top, middle
 const onTongue = () => P.grnd && Math.abs(P.y + P.h - SH4_TONGUE.y) < 1.5 && P.x + P.w > SH4_TONGUE.x;
 const nearConch = () => onTongue() && Math.abs(P.x + P.w / 2 - SH4_CONCH.x) < 14;
@@ -254,32 +330,33 @@ function pitTick(L){                                          // held part of th
   const Q = L.pit; if(!Q) return;
   const t = ++Q.t;
   if(t < SH4_PIT.rel){ P.vx = 0; P.dir = P.x + P.w / 2 < SH4_CONCH.x ? 1 : -1;
-    if(t === SH4_PIT.grey[0]) SND.sfx('hum', 0.4, kitPan(P.x), 0.6, 0.5);
-    JELLY.grey = t >= SH4_PIT.grey[0] && t < SH4_PIT.grey[1];
-    if(t === SH4_PIT.grey[1]) SND.sfx('chime', 0.9, kitPan(P.x), 0.6);
-    if(t === SH4_PIT.flee[0]) SND.sfx('splash', 1.3, 0.6, 0.6);
-    if(t === SH4_PIT.rise[0]) SND.sfx('rumble', 0.5, 0, 0.5);
-    const want = t < SH4_PIT.reach ? P.y - VH * 0.5 : P.y - 40;   // the camera sinks past him: he at the top, the dark below
-    camY = Math.max(0, Math.min(CAM_MAXY, Math.round(camY + (want - camY) * 0.05)));
-    camX = Math.max(0, Math.min(WW - VW, Math.round(SH4_CONCH.x - VW / 2))); }
-  const away = !onTongue() && t >= SH4_PIT.rel;               // he stepped back: she sinks into the black; back, she rises
-  const rest = SH4_MOUTH.rest + (Math.sin(t * 0.04) * 1.5);
-  if(t < SH4_PIT.rise[0]) Q.mY = SH4_MOUTH.deep;
-  else if(t < SH4_PIT.rise[1]) Q.mY = SH4_MOUTH.deep - (SH4_MOUTH.deep - SH4_MOUTH.rest) * ease((t - SH4_PIT.rise[0]) / (SH4_PIT.rise[1] - SH4_PIT.rise[0]));
-  else if(away) Q.mY = Math.min(SH4_MOUTH.deep, Q.mY + 1.6);
-  else Q.mY = Math.max(rest, Q.mY - 2);
+    if(t === SH4_PIT.see) SND.sfx('glint', 0.8, kitPan(SH4_CONCH.x), 0.5);   // he sees it: a glint (her light stays on: the owner's)
+  }
+  if(!L.grab || L.grab.t < SH4_GRAB.burst) Q.mY = SH4_MOUTH.deep;   // she is nowhere to be seen
   if(t === SH4_PIT.nudge && !L.grab) showToast(TOUCH ? 'TAP DOWN TO TAKE IT' : 'DOWN TO TAKE IT', 200);
 }
 function grabTick(L){
   const G = L.grab; if(!G) return;
   const t = ++G.t, Q = L.pit;
   P.vx = 0;
+  JELLY.dim = t < SH4_GRAB.spit - 1 ? 1 - sh4HerLight(L) : 0;   // her light going, before the slam (back as he's spat out)
   if(t < SH4_GRAB.lift) return;
-  if(t === SH4_GRAB.lift){ SND.sfx('grind', 0.5, kitPan(P.x), 0.6); }
-  if(t < SH4_GRAB.shut){ Q.mY -= (Q.mY - (P.y - 30)) * 0.18; return; }   // she surges up round him
+  const [fa, fb, fc] = SH4_GRAB.fish;
+  if(t === fa) SND.sfx('splash', 1.5, 0.5, 0.55);                // she darts in
+  if(t === fb) SND.sfx('drop', 1.6, 0, 0.35);
+  if(SH4_FISH_TURNS.includes(t)) SND.sfx('glint', 1.8 + Math.random() * 0.3, 0, 0.18);   // little panicked turns
+  if(t === SH4_GRAB.fade[0]) SND.sfx('hum', 0.3, 0, 0.35, 0.6);   // her light going: a low note sinking away
+  if(t === fc){ SND.sfx('splash', 1.8, -0.5, 0.6); for(let k = 0; k < 10; k++) burst(SH4_CONCH.x + 4, SH4_F + 70, '#c8f4ff', 1); }   // and gone
+  if(t === SH4_GRAB.burst){ SND.sfx('land', 0.4, 0, 1); SND.sfx('splash', 0.5, 0, 1); SND.sfx('grind', 0.3, 0, 0.9);
+    Q.mY = SH4_TONGUE.y + 34;                                  // up through the rock: it shatters
+    for(let k = 0; k < 46; k++) burst(SH4_TONGUE.x + Math.random() * SH4_TONGUE.w, SH4_TONGUE.y + Math.random() * 8, ['#2b4b4b', '#385a55', '#486c61', '#193035'][k % 4], 1); }
+  if(t < SH4_GRAB.burst) return;
+  if(t < SH4_GRAB.shut){ Q.mY -= (Q.mY - (P.y - 30)) * 0.32; return; }   // she surges up round him
   if(t === SH4_GRAB.shut){ SND.sfx('land', 0.5, 0, 0.9); SND.sfx('splash', 0.6, 0, 0.8); }
   if(t === SH4_GRAB.dark) SND.conchAir(1, true);
-  if(t > SH4_GRAB.dark && t % 40 === 0) SND.sfx('rumble', 0.6, 0, 0.35);
+  if(t > SH4_GRAB.dark && t < SH4_GRAB.whoosh && t % 40 === 0) SND.sfx('rumble', 0.6, 0, 0.35);
+  if(t === SH4_GRAB.whoosh){ SND.sfx('gurgle', 0.7, 0, 0.7); SND.sfx('wind', 0.6, 0, 0.5); }
+  if(t === SH4_GRAB.whoosh + 30) SND.sfx('wind', 1.1, 0, 0.7);
   if(t >= SH4_GRAB.spit){                                     // ptoo: up the blowhole, out into the sky
     L.grab = null; L.pit = null; L.fly = {t: 0};
     P.x = SH4_BLOW.x + (SH4_BLOW.w - P.w) / 2; P.y = SH4_PT - P.h; P.vx = 0.7; P.vy = -13; P.grnd = false; P.dir = 1;
@@ -299,7 +376,8 @@ function flyUpdate(L){                                        // in the sky with
 // Then he goes on, and they follow him: hopping after, behind him, never in his way
 function homeTick(L){
   const H = L.home; if(!H) return;
-  const t = ++H.t; P.vx = 0; if(JELLY.thrill > 0) JELLY.thrill--;
+  const t = ++H.t; P.vx = 0;
+  if(P.fold > 0) P.fold--;                                       // her bell folds back onto his pack as he lands (held: the chute's own tick doesn't run)
   if(t === 1){ H.from = SH4_WATCHERS.map(W => ({x: W.x, y: W.y})); SH4_WATCHERS.forEach(W => W.gone = true); SND.sfx('call', 1, 0, 0.7); }
   if(t === 40) SND.sfx('call2', 1.1, 0.3, 0.6);
   if(t === SH4_HOME.off){ JELLY.away = true; SND.sfx('chute', 1.3, 0, 0.5); }
@@ -317,40 +395,108 @@ function sh4BirdAt(L, i){                                     // bird i, coming 
   if(u >= 1) return {...spot, sit: true, face: spot.x < H.x + 5};
   return {...sh2Bez({x: f.x, y: f.y - 8}, {x: (f.x + spot.x) / 2, y: Math.min(f.y, spot.y) - 40}, {x: spot.x, y: spot.y - 8}, ease(u)), fly: true, left: spot.x < f.x};
 }
-function followTick(L){                                       // they keep behind him as he walks, hopping (flying past him if they must)
+// they stick with him, but each its own bird (the owner's: not magnets): the first keeps close and quick, the second
+// lags and dawdles, the third hangs back and catches up in bigger rushes. Walking, they hop in bursts behind him, their
+// places drifting; stopped, each potters: pecks, looks away, wanders a step or two (never out in front of him),
+// flutters up. Always back to him
+const SH4_FOLLOW = [{gap: 15, react: 3, run: 34, rest: 6, speed: 1.15},
+                    {gap: 29, react: 15, run: 22, rest: 14, speed: 0.95},
+                    {gap: 44, react: 28, run: 46, rest: 10, speed: 1.25}];
+function followTick(L){
   const B = L.follow; if(!B) return;
   const moving = Math.abs(P.vx) > 0.1, cx = P.x + P.w / 2;
-  B.forEach((b, i) => {
-    if(moving) b.tx = cx - P.dir * (16 + 11 * i);
+  if(moving) L.followDir = P.dir; const back = -(L.followDir || P.dir);   // (which side is behind him)
+  B.forEach((b, i) => { const C = SH4_FOLLOW[i];
+    if(L.gate && L.gate.t >= SH4_GATE_T.rise){                   // the wall up: they stay (the Shallows' birds), up on it, watching him go
+      if(!b.perch) b.perch = {x0: b.x, y0: b.y, n: 0, x: SH4_GATE.x + 6 + i * 10, y: SH4_PT - SH4_GATE.H};
+      const R = b.perch, u = Math.min(1, ++R.n / (34 + i * 9)); b.hop = false; b.peck = false; b.flut = false;
+      if(u < 1){ const q = sh2Bez({x: R.x0, y: R.y0}, {x: (R.x0 + R.x) / 2, y: R.y - 40}, {x: R.x, y: R.y}, ease(u)); b.x = q.x; b.y = q.y; b.fly = true; b.face = R.x > R.x0; }
+      else { b.x = R.x; b.y = R.y; b.fly = false; b.face = P.x + P.w / 2 > b.x; }
+      return; }
+    b.mv = moving ? (b.mv || 0) + 1 : 0; b.n = (b.n || 0) + 1;
+    if(b.mv > C.react){ b.tx = cx + back * (C.gap + Math.sin(frame * 0.011 + i * 2.1) * 5); b.act = null; }   // after him, its place drifting
+    if(L.muralDone && b.tx !== undefined) b.tx = Math.min(b.tx, SH4_GATE.x - 8 - i * 11);   // past the mural they go no further: the edge of their shore
+    else if(!moving && b.tx !== undefined && Math.abs(b.tx - b.x) <= 1){                          // stopped and settled: its own business
+      if(!b.act || b.n >= b.act.end){ const r = hash2(i * 31 + (b.k = (b.k || 0) + 1), 7), len = 40 + Math.floor(hash2(b.k, i + 3) * 90);
+        const kind = r < 0.32 ? 'peck' : r < 0.55 ? 'look' : r < 0.8 ? 'wander' : r < 0.9 ? 'flutter' : 'sit';
+        b.act = {kind, t0: b.n, end: b.n + (kind === 'flutter' ? 18 : len)};
+        if(kind === 'wander'){ const dx = (hash2(b.k, i + 9) - 0.5) * 24;                       // a step or two, never out in front
+          const off = Math.max(8, Math.min(60, C.gap + dx)); b.tx = cx + back * off; if(L.muralDone) b.tx = Math.min(b.tx, SH4_GATE.x - 8 - i * 11); } } }
     if(b.tx === undefined) return;
-    const d = b.tx - b.x, far = Math.abs(d) > 14 || Math.abs(b.x - cx) < 6;
-    b.x += Math.sign(d) * Math.min(Math.abs(d), far ? 1.8 : 1.1); b.fly = Math.abs(d) > 1 && far; b.hop = Math.abs(d) > 1;
-    b.face = Math.abs(d) > 1 ? d < 0 : b.x < cx;
-    b.y = SH4_PT - (b.fly ? 10 : b.hop ? Math.abs(Math.sin(frame * 0.3 + i)) * 3 : 0); });
+    const d = b.tx - b.x, far = Math.abs(d) > 20 || Math.abs(b.x - cx) < 6;
+    const going = Math.abs(d) > 1 && (far || ((b.n + i * 13) % (C.run + C.rest)) < C.run);       // hops in bursts; a pause
+    if(going) b.x += Math.sign(d) * Math.min(Math.abs(d), (far ? 1.9 : 1.1) * C.speed);
+    b.fly = going && far; b.hop = going;
+    const A = b.act, fl = A && A.kind === 'flutter';
+    b.peck = A && A.kind === 'peck' && ((b.n - A.t0) % 22) < 6; b.flut = fl;
+    b.face = going ? d > 0 : A && A.kind === 'look' ? b.x > cx : b.x < cx;   // (face: facing right) the way it hops; still, towards him (or away, looking round)
+    b.y = SH4_PT - (b.fly ? 10 : fl ? Math.sin((b.n - A.t0) / 18 * Math.PI) * 9 : going ? Math.abs(Math.sin(frame * 0.3 + i)) * 3 : 0); });
 }
 const atMural = () => P.grnd && Math.abs(P.y + P.h - SH4_PT) < 1.5 && P.x + P.w > SH4_MURAL.x0 - 4;
 function endTick(L){                                          // at the mural: she reaches out; the conch's picture lights
   const E = L.mural; if(!E) return;
   const t = ++E.t; P.vx = 0; P.dir = 1;
   if(t === SH4_END.reach[1]) SND.sfx('hum', 1, kitPan(SH4_MURAL.x), 0.7);
-  if(t === SH4_END.lit){ SND.sfx('glint', 1, kitPan(SH4_MURAL.x), 0.8); SND.sfx('chime', 1.2, 0, 0.6); }
+  muralEndSound(t, SH4_MURAL_END, kitPan(SH4_MURAL.x));
+  if(t === SH4_END.lit) muralFind(0);                          // the conch: found (kept)
   if(t === SH4_END.ping){ L.ping = 1; SND.sfx('ping'); }
   if(L.ping > 0) L.ping++;
-  if(t >= SH4_END.end && !gameover){ gameover = true; win = true; overAt = frame; }
+  if(t >= SH4_END.end){ L.mural = null; L.muralDone = true; L.ping = 0; }   // and he is free to go on, past it
+}
+// the wall rising behind him, and her trying it
+function gateTick(L){
+  const G = L.gate, D = SH4_GATE, T = SH4_GATE_T; if(!G) return;
+  if(G.t >= T.free){                                           // his again: her colour back once he walks on
+    if(JELLY.grey && P.x > D.x + D.w + T.colour){ JELLY.grey = false; SND.sfx('chime', 0.9, kitPan(P.x), 0.6); }
+    return; }
+  const t = ++G.t, px = kitPan(D.x); P.vx = 0;
+  if(t === 1){ SND.sfx('grind', 0.5, px, 0.9); SND.sfx('rumble', 0.7, px, 0.5); }
+  if(t <= T.rise) D.h = Math.round(D.H * t / T.rise);
+  if(t === T.rise){ SND.sfx('land', 0.5, px, 1); SND.sfx('grind', 0.4, px, 0.7); SND.duck(1);   // the song cut dead: wind and sea
+    for(let k = 0; k < 14; k++) burst(D.x + Math.random() * D.w, SH4_PT - 1, Math.random() < 0.5 ? '#8a7c6a' : '#c2b49c', 1); }
+  P.dir = t >= T.look[0] && t < T.look[1] ? -1 : 1;           // he turns to look
+  if(t === T.reach[1]) SND.sfx('hum', 0.8, px, 0.7);
+  if(t >= T.strain[0] && t < T.strain[1]) D.h = D.H - ((t >> 1) & 1) - (t % 9 < 3 ? 2 : 0);   // she strains at it: it shudders, no more
+  if(t === T.strain[1]){ D.h = D.H; SND.sfx('land', 0.7, px, 0.5); }
+  if(t === T.grey){ JELLY.grey = true; SND.sfx('hum', 0.4, px, 0.5, 0.5); }   // and drains: a note that sags
+  D.y = SH4_PT - D.h;
+}
+function sh4GateTent(t){                                       // her tentacle to it: how far out, and how it hangs (as level 2's)
+  const T = SH4_GATE_T;
+  if(t < T.reach[0]) return [0, 10];
+  if(t < T.reach[1]) return [(t - T.reach[0]) / (T.reach[1] - T.reach[0]), 10];
+  if(t < T.droop[0]) return [1, 10];
+  if(t < T.droop[1]){ const u = (t - T.droop[0]) / (T.droop[1] - T.droop[0]); return [1 - 0.25 * u, 10 - 16 * u]; }
+  if(t < T.back[0]) return [0.75, -6 + Math.sin(t * 0.08)];
+  if(t < T.back[1]) return [0.75 * (1 - (t - T.back[0]) / (T.back[1] - T.back[0])), -6];
+  return [0, 0];
+}
+// into the sea: wading in, he walks on by himself, and it fades as he goes
+const SH4_SEA = {fade: 110, over: 120, ease: 70};
+function seaTick(L){
+  const S = L.sea; if(!S) return;
+  S.t++; if(!gameover){ for(const k in K) K[k] = false; K.ArrowRight = true; }
+  if(S.t >= SH4_SEA.over && !gameover){ gameover = true; win = true; overAt = frame; }
 }
 
 const PLAY_SH4 = {
   start(L){
     carryReset(SH4_CARRY); sh4Stone().from = null; alienDoorReset(SH4_DOOR);
-    L.air = newAir(); L.pk = [0, 0]; L.open = {t: 0}; L.pit = null; L.grab = null; L.fly = null; L.home = null; L.follow = null; L.mural = null; L.ping = 0;
-    L.packed = false; L.noScene = false; L.steps = {d: 6}; JELLY.grey = false; JELLY.away = false;
+    L.air = newAir(); L.pk = [0, 0]; L.open = {t: 0}; L.pit = null; L.grab = null; L.fly = null; L.home = null; L.follow = null; L.mural = null; L.ping = 0; L.muralDone = false; L.gate = null; L.sea = null; L.shake = 0;
+    SH4_GATE.h = 0; SH4_GATE.y = SH4_PT; sh4ReefReset();
+    L.packed = false; L.noScene = false; L.steps = {d: 6}; JELLY.grey = false; JELLY.away = false; JELLY.dim = 0;
     L.noChute = true;                                         // (under the water she can't open; she does, at the end)
     SH4_WATCHERS.forEach(W => { W.gone = false; W.react = null; });
-    SND.wellMood(true); SND.conchAir(1, false); sh4LifeReset();
+    SND.wellMood(true); SND.conchAir(1, false); SND.duck(0); sh4LifeReset();
   },
   hideHUD: () => true,
-  hold(){ const L = LEVEL; return !!L.open || (L.air && L.air.out > 0) || (!!L.pit && L.pit.t < SH4_PIT.rel) || !!L.grab || !!L.home || !!L.mural || (SH4_DOOR.reach > 0 && SH4_DOOR.reach < 1); },
+  hold(){ const L = LEVEL; return !!L.open || (L.air && L.air.out > 0) || (!!L.pit && L.pit.t < SH4_PIT.rel) || !!L.grab || !!L.home || !!L.mural || (SH4_DOOR.reach > 0 && SH4_DOOR.reach < 1) || (!!L.gate && L.gate.t < SH4_GATE_T.free); },
   hidePlayer(){ const G = LEVEL.grab; return !!G && G.t >= SH4_GRAB.shut; },
+  preDraw(){ const Gt = LEVEL.gate;                            // the wall slamming up: a jolt
+    if(Gt && Gt.t >= SH4_GATE_T.rise && Gt.t < SH4_GATE_T.rise + 12){ const a = 3 * (1 - (Gt.t - SH4_GATE_T.rise) / 12); ctx.translate(Math.round((Math.random() - 0.5) * 2 * a), Math.round((Math.random() - 0.5) * 2 * a)); return; }
+    const G = LEVEL.grab; if(!G || G.t < SH4_GRAB.burst || G.t >= SH4_GRAB.shut + 10) return;   // her hitting: the screen shakes
+    const a = 5 * Math.max(0, 1 - (G.t - SH4_GRAB.burst) / 24);
+    ctx.translate(Math.round((Math.random() - 0.5) * 2 * a), Math.round((Math.random() - 0.5) * 2 * a)); },
   downTaken: () => carryTakesDown(SH4_CARRY) || (!!LEVEL.pit && nearConch()),
   guideNext(){ const L = LEVEL; if(L.pit || L.grab || L.fly || L.home || L.follow || L.mural) return null;
     const s = sh4Stone(); SH4_G.stone.x = s.x + 4;
@@ -359,7 +505,7 @@ const PLAY_SH4 = {
     return s.socket === SH4_K[0] && !sh4Full(L, 0) ? SH4_G.k0 : SH4_G.stone; },
   tick(){
     const L = LEVEL;
-    openTick(L); airTick(L); pitTick(L); grabTick(L); homeTick(L); endTick(L);
+    openTick(L); airTick(L); pitTick(L); grabTick(L); homeTick(L); endTick(L); gateTick(L); seaTick(L);
     updateAlienDoor(SH4_DOOR);                                // (she works it while he stands: held)
     if(L.air) SND.conchAir(L.air.o2, !!L.grab && L.grab.t >= SH4_GRAB.dark);
   },
@@ -373,22 +519,26 @@ const PLAY_SH4 = {
       const d = !!(K['ArrowDown'] || K['KeyS'] || touchCrouch);
       if(d && !L.pit.prevD && nearConch()){ L.grab = {t: 0}; P.dir = P.x + P.w / 2 < SH4_CONCH.x ? 1 : -1; if(touchCrouch) setTouchCrouch(false); SND.sfx('glint', 1, kitPan(P.x), 0.6); }
       L.pit.prevD = d;
-      if(!onTongue()){ if(!L.air.off) updateAir(L); } }        // (stepped back: the air runs again)
-    updateSpout(SH4_SPOUT); sh4LifeTick(); flyUpdate(L); followTick(L);
-    if(L.follow && !L.mural && atMural()){ L.mural = {t: 0}; P.vx = 0; P.runT = 0; }
+      if(!onTongue()){ if(!L.air.off) updateAir(L); } }        // (stepped off the tongue: the air runs again)
+    if(!L.fly) updateSpout(SH4_SPOUT);                           // (not while he flies out of it: it would catch him)
+    sh4LifeTick(); flyUpdate(L); followTick(L);
+    if(L.follow && !L.mural && !L.muralDone && atMural()){ L.mural = {t: 0}; P.vx = 0; P.runT = 0; }
+    if(L.muralDone && !L.gate && !L.noScene && P.grnd && P.x > SH4_GATE.x + SH4_GATE.w + 6 && L.follow.every(b => b.x < SH4_GATE.x - 2)){ L.gate = {t: 0}; P.vx = 0; P.runT = 0; }
+    if(L.gate && L.gate.t >= SH4_GATE_T.free && !L.sea && P.x > SH4_REEF.x && P.y + P.h > SH4_W + SH4_REEF.wade) L.sea = {t: 0};
+    sh4ReefTick();
     kitSteps(L.steps, false);
   },
-  camY(){ const Q = LEVEL.pit; return Q && Q.t >= SH4_PIT.reach && P.y + P.h > SH4_F - 30 ? P.y - 40 : P.y - VH * 0.55; },   // her waiting: he at the top, the dark below
-  camX(){ const Q = LEVEL.pit; return Q && Q.t >= SH4_PIT.reach && P.x > 1700 ? SH4_CONCH.x - VW / 2 : P.x - VW / 2 + P.w / 2; },
-  speed: () => (LEVEL.pit && LEVEL.pit.t >= SH4_PIT.rel && onTongue()) ? 0.6 : spoutSlows([SH4_SPOUT]),
-  drawBackground: (cx, cy) => drawShallowsBackground(cx, cy),
+  camY(){ const G = LEVEL.grab; return G && G.t >= SH4_GRAB.fish[0] - 20 ? P.y - VH * 0.4 : P.y - VH * 0.55; },   // (as it comes, the dark under him in view)
+  camX(){ return LEVEL.pit && P.x > 1700 ? SH4_CONCH.x - VW / 2 : P.x - VW / 2 + P.w / 2; },
+  speed: () => spoutSlows([SH4_SPOUT]) * (LEVEL.sea ? 1 + Math.max(0, 1 - LEVEL.sea.t / SH4_SEA.ease) : 1),   // (wading halves his pace: eased into, walking on, not a stall)
+  drawBackground: (cx, cy) => { drawShallowsBackground(cx, cy); drawSh4Weather(cx, cy); },
   drawWorld(){
     const L = LEVEL;
-    drawShaft(); drawBlowhole(); drawSh4Mural(L); drawWaterLife(L, false);
+    drawShaft(); drawBlowhole(); drawSh4Mural(L); drawWaterLife(L, false); drawSh4Reef(false); drawSh4Gate(L);
     const Q = L.pit, t = Q ? Q.t : 0;
-    if(Q && t >= SH4_PIT.flee[0] && t < SH4_PIT.flee[1]){ const u = (t - SH4_PIT.flee[0]) / (SH4_PIT.flee[1] - SH4_PIT.flee[0]);
-      drawFleeing(SH4_CONCH.x + 260 - u * 640, SH4_F + 58 - Math.sin(u * Math.PI) * 10); }
-    if(Q) drawMother(Q.mY, L.grab ? Math.max(0, Math.min(1, (L.grab.t - SH4_GRAB.lift) / (SH4_GRAB.shut - SH4_GRAB.lift))) : 0);
+    const gt = L.grab ? L.grab.t : 0;
+    const fish = Q && L.grab ? sh4FishAt(gt) : null; if(fish) drawFleeing(fish);
+    if(Q && gt >= SH4_GRAB.burst) drawMother(Q.mY, Math.max(0, Math.min(1, (gt - SH4_GRAB.burst - 8) / (SH4_GRAB.shut - SH4_GRAB.burst - 8))));
     SH4_VENTS.forEach(v => drawVent(L, v));
     drawSpout(SH4_SPOUT); drawBlowholeMouth();
     drawAlienDoor(SH4_DOOR);
@@ -399,7 +549,7 @@ const PLAY_SH4 = {
       visGlow(b.x, b.y - 8, 8, 0.12, JELLY_COL[1]);
       if(b.sit) drawBirdRows(BIRD_SIT, b.x - 6, b.y - 15, b.face); else drawBirdRows(birdFlap(frame + i * 3), b.x - 7, b.y - 6, b.left); });
     if(L.follow) L.follow.forEach((b, i) => { visGlow(b.x, b.y - 8, 8, 0.12, JELLY_COL[1]);
-      if(b.fly) drawBirdRows(birdFlap(frame + i * 3), b.x - 7, b.y - 6, b.face); else drawBirdRows(BIRD_SIT, b.x - 6, b.y - 15, b.face); });
+      if(b.fly || b.flut) drawBirdRows(birdFlap(frame + i * 3), b.x - 7, b.y - 6, !b.face); else drawBirdRows(b.peck ? BIRD_BLINK : BIRD_SIT, b.x - 6, b.y - 15 + (b.peck ? 2 : 0), b.face); });   // (pecking: head down)   // (the flying picture faces the other way)
   },
   drawWorldFront(){
     const L = LEVEL;
@@ -415,15 +565,19 @@ const PLAY_SH4 = {
       drawCanopy(J.x, J.y - 6, 14 + 4 * fk, 7, 5, null);
       if(H.t >= SH4_HOME.take[0] - 20 && H.t < SH4_HOME.take[1]){ const u = Math.min(1, (H.t - SH4_HOME.take[0] + 20) / 20), c = {x: P.x + P.w / 2 + P.dir * 6, y: P.y + 8};   // her tentacle down to it
         line(J.x, J.y + 2, J.x + (c.x - J.x) * u, J.y + 2 + (c.y - J.y - 2) * u, JELLY_COL[0]); } }
+    if(L.gate && L.gate.t < SH4_GATE_T.free){ const [k, arc] = sh4GateTent(L.gate.t); if(k > 0) drawTentacle(SH4_GATE.x + SH4_GATE.w - 4, SH4_PT - 30, k, arc); }
     const E = L.mural; if(E && E.t >= SH4_END.reach[0] && E.t < SH4_END.lit + 40){   // her reach to the mural, to the jellyfish at its middle
       const u = Math.min(1, (E.t - SH4_END.reach[0]) / (SH4_END.reach[1] - SH4_END.reach[0]));
       drawTentacle(SH4_MURAL.x + SH4_MURAL.w / 2, SH4_MURAL.y + SH4_MURAL.h / 2, u); }
   },
-  drawFG(cx, cy){ drawWaterLife(LEVEL, true, cx, cy); },
+  drawFG(cx, cy){ drawWaterLife(LEVEL, true, cx, cy); drawSh4Reef(true); },
   drawLight(cx, cy){ drawGrottoDark(LEVEL, cx, cy); },
   drawGlow(cx, cy){ drawGrottoLight(LEVEL, cx, cy); },
-  drawHUD(){ const L = LEVEL; sh4Veil(L, camX, camY); if(L.air && !L.open && !L.pit && !L.grab && !L.fly && !L.home && !L.follow && !L.mural) drawAirHUD(L); },
-  drawOverlay(){ const L = LEVEL; if(!(L.ping > 0)) return;     // the sonar's ping, rippling out from him (as at the landing)
+  drawHUD(){ const L = LEVEL; sh4Veil(L, camX, camY);
+    if(L.air && !L.open && !L.pit && !L.grab && !L.fly && !L.home && !L.follow && !L.mural) drawAirHUD(L); },
+  drawOverlay(){ const L = LEVEL;
+    if(L.sea){ ctx.fillStyle = `rgba(2,8,14,${Math.min(1, L.sea.t / SH4_SEA.fade).toFixed(2)})`; ctx.fillRect(0, 0, VW, VH); }   // wading in: the area ends (here, not drawHUD: that stops at gameover, and the black sprang back)
+    if(!(L.ping > 0)) return;                                    // the sonar's ping, rippling out from him (as at the landing)
     const sx = P.x + 5 - camX, sy = P.y + 8 - camY;
     for(const off of [0, 25, 50]){ const r = (L.ping - off) * 2.2; if(r <= 0 || r > 260) continue;
       ctx.strokeStyle = `rgba(120,255,200,${Math.max(0, 1 - r / 260).toFixed(2)})`; ctx.lineWidth = 1;
@@ -453,15 +607,12 @@ function sh4Veil(L, cx, cy){                                  // drawn over the 
     g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, VW, VH);
     g.fillStyle = `rgba(0,0,0,${k.toFixed(3)})`; g.fillRect(0, 0, VW, VH);
     g.globalCompositeOperation = 'destination-out'; sh4Hole(g, x, y, 30, 0.85 * k);
+    const tk = sh4Torch(O); if(tk > 0) sh4TorchCut(g, cx, cy, tk * k);
     ctx.drawImage(SH4_VEIL, 0, 0);
+    if(tk > 0) sh4TorchTint(cx, cy, tk);
     visGlow(x + (P.dir > 0 ? -5 : 5), y, 12, 0.45 * Math.min(1, k * 1.5), JELLY_COL[1]); }
   const G = L.grab;
-  if(G && G.t >= SH4_GRAB.shut){                              // inside her: the dark, her glow, bubbles streaming down (rising)
-    const k = Math.min(1, (G.t - SH4_GRAB.shut) / 6);
-    ctx.fillStyle = `rgba(0,0,0,${k.toFixed(2)})`; ctx.fillRect(0, 0, VW, VH);
-    visGlow(VW / 2, VH / 2, 14, 0.5, JELLY_COL[1]);
-    drawCanopy(VW / 2, VH / 2 - 4, 8, 4, 3, null);
-    for(let i = 0; i < 14; i++){ const u = ((G.t * 3 + i * 47) % 220) / 220; plot(VW / 2 - 40 + (i * 23) % 80, -10 + u * (VH + 20), 'rgba(160,230,255,0.5)'); } }
+  if(G && G.t >= SH4_GRAB.shut) drawSh4Inside(G.t);
 }
 SH4.play = PLAY_SH4;
 // his poses: falling, arms up (as level 3 left him), sinking; landed, crouched a moment; holding the conch

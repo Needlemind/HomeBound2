@@ -114,8 +114,8 @@ If the answer to the third is "nothing", it needs rethinking.
 
 | Part | What happens | Jelly | Status |
 |---|---|---|---|
-| **Arrival** | He lands on the water world on purpose, to heal her. The sonar map opens with two areas. | Full colour, but sick | Decided |
-| **Tier 1** | The Shallows and the Reef, in either order. An ingredient from each. | Full colour, weakening | Decided |
+| **Arrival** | He lands on the water world on purpose, to heal her. The sonar map shows the Shallows. | Full colour, but sick | Decided |
+| **Tier 1** | The Shallows, then the Reef, in that order (the owner's, 2026-12-10: his training escalates; the Reef gives Jelly's protection, the sting, before the world opens). An ingredient from each. | Full colour, weakening | Decided (changed) |
 | **First turn** | Both ingredients found, too slowly. Three new areas open. | Losing colour | Decided |
 | **Tier 2** | The Deep Run, the Wreck and the Lost City, in any order. An ingredient from each. | Fading | Decided |
 | **Second turn** | All three found. The final area appears. | Flashes deep purple, then entirely grey; powers flickering | Decided |
@@ -143,6 +143,13 @@ ingredients together heal Jelly; he needs every one to finish the game.
 | The Wreck | A pearl: big and shiny | Violet sheen |
 | The Lost City | A flower, found in a dry place within the city | Pink |
 
+- **Decided (the owner's, 2026-12-10): the mural is central to the game.** Every area ends at one, and it is where
+  the player sees what has been found and where to go next, always the same way (`game/mural.js`): what was found
+  before is lit; the new ingredient flashes in and stays; then where next flashes in, holds, and drains back to
+  stone. The Shallows' mural: the conch in, the coral flashes (the Reef next). The Reef's: the conch already lit,
+  the coral in, then the kelp, the pearl and the flower flash **together** (three choices open at once). The middle
+  three's murals: whatever is found lit, the new one in; after the third, the cracked sixth (the final level), its
+  hint to be worked out. Found ingredients are kept in the save.
 - **Decided:** the final level holds no sixth ingredient. It holds the means to combine them: a vat or
   cauldron, or something more science-fiction. He puts the five in, and then Jelly. This is the mural's
   cracked sixth picture: the one thing the carving doesn't show.
@@ -177,13 +184,15 @@ ingredients together heal Jelly; he needs every one to finish the game.
 | When | Open to play | Locked | Shown as unknown |
 |---|---|---|---|
 | Start | The Shallows' first level (the landing) only | Everything else | Final area |
-| The landing complete | The rest of the Shallows, the Reef: the player chooses | Deep Run, Wreck, Lost City | Final area |
-| Both Tier 1 ingredients found | Deep Run, Wreck, Lost City; Shallows and Reef (marked completed) | — | Final area |
+| The landing complete | The rest of the Shallows | The Reef, Deep Run, Wreck, Lost City | Final area |
+| The Shallows complete (the conch) | The Reef: the Shallows' last level walks him into it | Deep Run, Wreck, Lost City | Final area |
+| The Reef complete (the coral) | Deep Run, Wreck, Lost City, in any order; Shallows and Reef (marked completed) | — | Final area |
 | All three Tier 2 ingredients found | The final area; every finished area (marked completed) | — | — |
 | Inside the final level | Nothing else: he is sealed in | Everything | — |
 | After the ending | Everything, including every bonus area | — | — |
 
-- **Decided:** the rules in the table above.
+- **Decided:** the rules in the table above. (Changed, the owner's, 2026-12-10: Tier 1 is in order, the Shallows then the
+  Reef; before, either order.)
 - **Decided:** finished areas stay open, marked as completed on the map. The player can replay them as
   often as they like (for missed pickups and puzzles, or just to return) without moving the story on.
   Their bonus sections stay closed until after the ending.
@@ -335,7 +344,8 @@ from outside its row, closed until after the ending (section 10).
    - **Decided: no traps in the water.** Anything standing in the water is low enough to climb back onto
      from the sea floor (he jumps 42px there, 68 on land), or is a floating slab he can wade under and
      climb back onto from its low end, as in HOMEBOUND's first level.
-   - After it, the sonar map opens, and the player chooses the rest of the Shallows or the Reef.
+   - After it, the sonar map opens on the rest of the Shallows. (The Reef follows the Shallows: the Shallows' last
+     level walks him into it.)
 2. **–4. Three Shallows levels,** escalating to the ingredient, found at the very, very end.
    - **Decided: how they escalate.** Level 2, *trust*: deeper water, the chute used often, the first
      flicker, the seesaw. Level 3, *altitude* (proposed): blowholes that throw him upward while gliding, so
@@ -374,7 +384,8 @@ from outside its row, closed until after the ending (section 10).
      *1 THE BOTTOM OF THE WELL:* it begins where level 3 left him, under the water at the foot of the well. The
      bottom is broad, a place to search: the conch is down here somewhere, and he has to find it. Air is tight
      (HOMEBOUND's air mechanic, rebuilt: it isn't in this engine; only its warning sound, `o2`, came across).
-     *2 THE CONCH:* he sees it and sinks to it; Jelly flickers to grey and back (her flicker, kept for this level).
+     *2 THE CONCH:* he sees it and sinks to it, and pauses (a glint from it). **No flicker here** (the owner's, 2026-12-10: her light is
+     his only light down here now, so its going out read as a glitch; her glow stays on the whole time underwater).
      He reaches for it and the **Even Bigger Fish** rises out of the dark beneath him, as on the Jaws poster: a
      camera move, not a fight. The camera tilts down past him, a pale open mouth grows up out of the black until
      her teeth fill the screen; short and silent, level 3's heartbeat back under it. The player gets a beat to
@@ -399,6 +410,18 @@ from outside its row, closed until after the ending (section 10).
      mid-fall, in the black, down the shaft; her teal glow lights the walls and the rings rushing past; the plunge into
      the pool at the well's foot; he sinks to the sand, lands crouched, and rises. The grotto fades up round him. The
      well's foot is a dome: the first air.
+     **His torch dies here** (the owner's, 2026-12-10): HOMEBOUND's head torch is on as he falls, lighting the shaft
+     below him; the water gets into it: it stutters at the plunge and comes back, he sweeps it round as he sinks and
+     stands. Standing, he takes his time (the owner's: it adds to the drama of the air): he looks round with it,
+     right, then left, then right again, panning slowly; then it flickers (he shakes it), fails, glows an ember and dies
+     with a fizz of bubbles, and a beat in her light before he has control. **No torch in HOMEBOUND 2:** the
+     only light he carries is Jelly's glow (this pays off in the dark of the Deep Run). The first mound stands well
+     east of where he lands (its top kept inside the dome), so the beam has open water to sweep before it dies; and her
+     light is centred on her, on his back, not on him: a subtle teal, growing as the torch fails. It is a story point
+     (hers, not a lamp), not a practical light: the grotto round him is not that dark.
+     *The boulders on the sand* (the hops that slow him while the air runs) are drawn in front: rooted in the sand, a
+     lip of sand over their foot, lit on top, a shadow either side (they had looked perched at the back of the floor).
+     *The shafts of light* fan from the fissure's mouth and fade in from nothing (no hard line where the rock ends).
      *The bottom:* a broad, low, flooded grotto under the low shore. Shallows by nature: where light falls through the
      roof there is air. Under the skylight the floor rises into a dome where his head is out of the water.
      *The air* (HOMEBOUND's, rebuilt; the owner's answers): **an AIR bar** on screen, top left (it is his suit's, not
@@ -411,9 +434,9 @@ from outside its row, closed until after the ending (section 10).
      tentacle for his helmet, and draws back: she can't, not yet (a hint of breath, never needed). One hint: WHERE THE
      LIGHT FALLS THERE IS AIR.
      **Decided (the owner's): the puzzle is air you can plant.** Two domes in the roof are sealed (no skylight): water to
-     their tops. A dead vent sits under each (level 3's carved mouth, breathing bubbles instead of spray), with an empty
-     socket; there is one stone. Set the stone in a vent and it breathes: standing in its bubbles he breathes, and its
-     dome fills with air (five seconds, watched). **Take the stone out and the air stays**, trapped. The second vent is
+     their tops. A dead vent sits under each (level 3's carved mouth; woken, it drinks: the dome's water drawn down into it, specks in the water spiralling in, the surface dimpling over it; the owner's, 2026-12-10, was bubbles blowing up), with an empty
+     socket; there is one stone. Set the stone in a vent and it drinks: standing over it he breathes (as before; see the note), and its
+     dome's water goes down, air left above it (five seconds, watched). **Take the stone out and the air stays**, trapped. The second vent is
      too far from the last natural air to carry the stone on one breath; from the first pocket it is in reach. So: fill
      the first dome, take the stone back out, breathe in the pocket, carry it on. The "oh" is that the air stays when the
      stone goes (level 3's "undo what got me here" in a new form). Take it out too soon and half a dome stays, not enough
@@ -426,22 +449,35 @@ from outside its row, closed until after the ending (section 10).
      vent breathes; they turn away when the stone comes out of the first vent too soon.
      **Decided (the owner's): one alien door in every level** (DESIGN says her keys in every area; every Shallows level has
      had one, so it is now a rule). Here it stands past the second vent, between the last air and the conch: she opens it
-     while he stands breathing. No struggle (level 2 had that, and her flicker is still to come). Then the low roof to
+     while he stands breathing. No struggle (level 2 had that). Then the low roof to
      crawl under (he never carries through it), and the hole.
      *The conch:* on a tongue of rock in a hole in the floor (the floor there a thin shelf over a vast dark, seen, never
      reached), in one beam of sun from a crack too narrow to breathe at: the "clear blue pool" folded in, bright conch,
      black beneath. He drops onto the tongue and she flickers: her light goes out, and the beam is the only light. The air
      stops from here (the scene never races the clock).
-     *Her:* the camera sinks past him; **the big fish bolts by beneath him, fleeing** (the thing the player feared in
-     level 3 is running); then a pale mouth rises out of the black, snout up, the poster, and stops just under him. No
-     music: the heartbeat. Then control comes back and **the player takes the conch** (Down, level 3's verb): the grab
-     is consent, level 2's "trust us" once more. Step back out of the hole and she sinks; come back and she rises.
+     *Her* (changed, the owner's, 2026-12-10: she arrives shockingly, after the conch): no sign of her before. Control
+     comes back after the flicker and **the player takes the conch** (Down, level 3's verb). He holds it up; a moment's
+     quiet. **The big fish darts in under him and stops, looking round in a panic** (turning and turning, quicker and
+     quicker; the thing the player feared in level 3, frightened), **then zooms away.** A beat of nothing, empty water,
+     the player's "huh?". **Then Jelly's light fades** (the owner's, 2026-12-10): not grey, her own teal going dark
+     (`JELLY.dim`), the place sinking into black round him: she knows. A breath of black. **Then she slams up through the rock he stands on**, the jaws round him, the screen shaking,
+     and shuts. No warning rumble: the daughter is the only warning. No music: the heartbeat. (Before: her mouth rose
+     and waited under him before he took it, which spent the shock; then a rumble and cracking rock, which telegraphed it.)
      **The Even Bigger Fish is the big fish's mother:** the same lumpy brow and down-turned salmon lips, huge, pale from
-     the deep, barnacled. Never said; seen when the daughter flees past her. The big fish appears only in that flight.
+     the deep, barnacled. Never said; the daughter flees just before she comes. The big fish appears only in that flight.
      Level 3's seed ("something she can swallow") is paid off by the mother: she *can* swallow him, and it is rescue.
      *Out* (the owner's: a different shaft, not back up level 3's well): she swallows him: the dark, her glow (level 3's
      ending again), the heartbeat; then she spits him up **a blowhole on the low shore**, too big for it herself: **she is
-     the last spout.** *Home:* high over the shore, falling, **Jelly opens** (as on the headland); played, he steers down.
+     the last spout.** Inside her we see only Jelly (the owner's: keep it), drawn as her bell is in the sky, open wide
+     round him in the dark, so the chute after is no surprise; then the whoosh: the blowhole's shaft (the makers' panels
+     and rings, as the well's) rushing down past her ever faster, streaks and bubbles, daylight pouring down it, as she
+     folds tight, tentacles streaming; a flash, and out (on his back, then open in the sky). *Home:* high over the shore, falling, **Jelly opens** (as on the headland); played, he steers down.
+     West of the blowhole a sea stack stands sky-high (the owner's): out of the well there is no going back along the
+     empty shore, only on to the mural. The birds following him face the way they hop, and face him when he stops. **Birds, not magnets** (the owner's,
+     2026-12-10): each its own temperament (`SH4_FOLLOW`: the first close and quick, the second lagging and dawdling,
+     the third hanging back and catching up in rushes); walking, they hop in bursts, their places drifting; stood
+     still, each potters (pecks, looks round, wanders a step, flutters up), always by him, never out in front.
+     Home: as he lands under her bell she folds back onto his pack at once; she is never on his back and the ground both.
      The birds come down round his feet; she floats off his back, takes the conch, flares, and puts it in his pack.
      **Decided (the owner's): the mural** (the term is locked: *the mural* is the makers' carving that ends each area;
      the landing's is the first of them). **The mural itself is always exactly the landing's** (one drawing, the
@@ -450,8 +486,21 @@ from outside its row, closed until after the ending (section 10).
      other snapped, its top lying in the grass), the lintel slipped down across it, worn steps, lichen, ivy and thrift. **He walks to it himself, and the birds follow him** (behind him,
      hopping, never in his way: "when he moves they follow", played). He stops at it, Jelly reaches out to it as at the
      landing, the upright's bands and her jellyfish light, then the conch's picture flashes and stays lit yellow, the
-     first colour back; the sonar pings. The level ends there; the end card only says THE SHALLOWS and the way on.
-     (This replaces the end-of-area screen.)
+     first colour back; the sonar pings. **Then the Reef, next** (the owner's, 2026-12-10): as the sonar's rings fade
+     (not waiting for them to go: the beat kept moving), the coral flashes into colour on the mural (white-hot, then orange, a lower note than the conch's), holds, and
+     drains back to stone: where she needs to go next. (This replaces the end-of-area screen.)
+     **Decided (the owner's, 2026-12-10): the way on, into the Reef.** The mural doesn't end the level: past it the shore
+     goes on, the sky clouding over (no rain), the sun veiled, the clouds dark-bellied and heavier still out over the reef (ominous at the end); a reef rises out of the sea ahead (no far reef on the horizon: the owner's): crags of coral rock with sharp spikes (angry, but not dense: open water between the crags), dark red to burnt orange, breaking
+     the surface; the water darker there, and fish in it, harmless as before but darker in their own colours. The
+     birds stop at the edge of their shore. A few steps past the mural, **a wall rises behind him** (a makers' door, level 2's, in
+     the foot of a stone wall taller than any jump): he turns; Jelly reaches back to it, strains (it shudders), drains
+     grey and gives up; there is no going back. The birds fly up onto the wall and watch him go (they are the
+     Shallows'). As it slams, the Shallows' song cuts dead: only wind and sea from there. **Her colour comes back as
+     he walks on**, down **the makers' stair** into the sea (cut stone, a step to each 12 of drop, built, not a sandy slope); as he wades in it starts to fade, he walking on into it, and the area
+     ends (the end card: THE SHALLOWS). *Kept quick* (2026-12-10): the area's ending must not lose its pace for the
+     Reef's sake, so the wall stands close behind the mural, the sky turns over a short walk, and nothing is held
+     after the wall (about 12 seconds from the mural to the end card). The Reef is under the water: its first level opens with the
+     surface at the top of the screen and goes deeper; the other three are wholly under it.
      **Decided (the owner's art pass, 2026-12-10): how level 4 looks** (`game/shallows4-art.js`).
      *Her:* the big fish's mother, unmistakably: the same grouper (bulging brow, heavy-lidded eye, thick salmon lips
      turned down at the corners, an underbite with two teeth jutting), grown vast, old and pale (her own colouring,
@@ -560,7 +609,9 @@ from outside its row, closed until after the ending (section 10).
      well: her next is kept for level 4. (Tried: she opened, greyed and faltered as he dropped in.)
    - **Decided: passwords** (five letters, as HOMEBOUND): the landing BEACH, the stacks WATCH, level 3
      SPOUT, level 4 CONCH. Each hints at its level without giving it away. Progress saves anyway; passwords
-     are for charm and sharing.
+     are for charm and sharing. *While it is being made* (the owner's, 2026-12-10): **test play**, T on the
+     title (a TEST PLAY box on touch screens), the level select with every level open; playing from it unlocks
+     nothing, so the passwords still work as they will. Off for the finished game (`GAME.testPlay` in `hb2.js`).
    - **Decided: what the creatures are.** The planet was made to support Jelly's kind. Something has gone
      wrong (it is why she is sick), and its creatures are guiding Barnes to the answer. They can't tell him
      (language, species, something stranger), so they show him and lead him: part guide, part trickster. The
@@ -618,6 +669,10 @@ doesn't speak; Pillar 1):
   (The same builders as the Lost City and the final building, perhaps; open question 5.)
 
 ### The Reef (Tier 1)
+- **Decided (the owner's, 2026-12-10):** after the Shallows, always (his training escalating); the Shallows' last
+  level walks him into it. Under the water: four levels; the first opens with the surface at the top of the screen
+  and goes deeper as it goes on; the other three wholly under the water. At its end, the mural: the conch lit, the
+  coral flashes in and stays, then the next three flash together (three choices now open).
 - **Power:** sting (new). **Requires:** chute, sting.
 - **Role:** danger arrives. Creatures that threaten him; she protects him.
 - **Decided:** the sting costs her colour, in looks only (section 6), so the Reef is where the player first
@@ -790,6 +845,21 @@ bedded like real sea cliff (uneven layers, upright cracks, lit from the upper le
 |---|---|
 | 2026-12-09 | Level 4 rebuilt on the owner's answers: it runs east (only level 3's shaft must match, now one drawing in the kit); it opens mid-fall in the black (the Two Towers' opening), the plunge, he lands crouched and rises. The puzzle is air you can plant: two sealed domes, one stone, the air stays when the stone comes out; the second vent too far without the first pocket. One alien door in every level (a rule now), here before the conch. No new skill (the third stays at the Reef). Spat up a blowhole on the low shore; the makers' board, one per area: he walks to it with the birds following, she lights the conch on it, the sonar pings (replaces the end screen). A stone carried into a blackout goes back where he took it. |
 | 2026-12-10 | Level 4's art pass, on the owner's notes: her mother redrawn as the big fish's mother (the same grouper, vast and pale, barnacled); the rock under the ground and the water re-made (no beds: worn lumps, the sea's colour), weed instead of grass, kelp, snow, seeps; the domes made vaults and the cracks wandering fissures, each with a breathing, leaning shaft of sun, motes and caustics; the blowhole made a real hole that matches level 3's well and breathes; *the mural* locked as the term for the makers' carving at each area's end (was "the board"), standing in an ancient ruin on the shore (the mural itself kept exactly the landing's, one drawing: the owner's correction). New file `game/shallows4-art.js`; level 3's well mouth moved into the kit. |
+| 2026-12-10 | Level 4, the owner's notes: her mother no longer shows herself before he takes the conch. After it the big fish darts in under him, looks round in a panic and zooms away; a beat; then the mother slams up through the rock round him (no rumble or cracks first: they telegraphed her). A sea stack west of the blowhole stops him wandering back along the empty shore. The birds following him faced backwards as they hopped (the flying and sitting pictures are mirrored opposite ways); fixed. The blowhole's spout no longer catches him as he is spat out of it. |
+| 2026-12-10 | Jelly stayed stuck bright after putting the conch in his pack (her shiver only faded on levels with eggs). Her shiver now fades in one place, Jelly's own code, every frame in any level; she returns to her teal. |
+| 2026-12-10 | Level 4, the owner's notes: his torch (HOMEBOUND's) is on as he falls and dies in the water as he stands: no torch in this game, only Jelly's glow (for the Deep Run). The boulders drawn rooted in the sand in front, not perched at its back edge. The shafts of light fade in from the fissure's mouth (no hard line), and its glow is a soft spill, not rings. |
+| 2026-12-10 | Level 4: the first mound moved east of his landing, so the dying torch sweeps open water ahead of him (the loss must be felt for the rest of the game). Jelly's glow round him is now teal, strongest once the torch has gone: her light. |
+| 2026-12-10 | Level 4: her light centred on Jelly on his back, not on him, and subtler (a story point, not a practical light). Before the torch dies he looks round with it, right, left, right, slowly (`SH4_LOOK`); about 2.5 seconds more before he has control. |
+| 2026-12-10 | Level 4, the owner's notes: no flicker at the conch (her light stays on underwater: it read as a glitch); he pauses, a glint. At home her bell no longer stays on the ground (its fold didn't run while held). The birds get their own temperaments and business (`SH4_FOLLOW`), still sticking with him. |
+| 2026-12-10 | Level 4: moments before the mother's slam, after the big fish's panic and a beat, Jelly's light fades out (her teal darkening, not grey; `JELLY.dim`, new in `jelly.js`) and the place sinks into black; then the snap. |
+| 2026-12-10 | Level 4, the owner's: inside the mother Jelly was a small bell, then the full chute a moment later (jarring). Now she is the chute's own size inside, open round him; then the whoosh up the blowhole's shaft (`drawSh4Inside`, from `SH4_GRAB.whoosh`), the walls rushing down as she folds tight; a flash, out. |
+| 2026-12-10 | Level 4's end: after the sonar, the coral (the Reef's ingredient) flashes into colour on the mural and drains back to stone, a hint that the Reef is next (`sh4CoralCol`, `SH4_END.coral`). The way out of the Shallows to the Reef: open, options put to the owner. |
+| 2026-12-10 | The order (the owner's): the Shallows, then the Reef (no longer either order); after the Reef the three middle areas open at once. The mural made central: its own file, `game/mural.js` (the drawing, found ingredients kept in the save, and the end-of-area choreography `muralEndCol`: the new one in, where next flashing; the Reef's end will flash three at once). Level 4's way on: past the mural the sky clouds over and a reef rises out of the sea; a wall rises behind him, Jelly tries it, greys, gives up; the birds watch from the wall; her colour back as he walks into the sea; under, the area ends. |
+| 2026-12-10 | Level 4's ending kept quick (it had added about 13 seconds after the mural): the coral flashes as the sonar's rings fade, not after (the mural's beat 5 seconds, was 7); the wall closer behind the mural (2626, was 2690) and the sky turning over a shorter walk; the fade begins as he wades in, he walking on into it (it waited for his head to go under); the Shallows' song cut at the wall's slam (`SND.duck`; a new song un-ducks). From landing to the end card about 23.5 seconds, was 27. |
+| 2026-12-10 | Level 4's way on, the owner's notes: the clouds made ominous (dark-bellied banks, darkening further out over the reef, `sh4Storm`); the sand steps replaced by the makers' stair (cut stone, riser 12, tread 24, `SH4_STAIR`); the coral thinned (fewer crags, fewer spikes, kept sharp). Two faults: wading in halved his pace as the auto-walk took over (it read as a stall: now eased, `SH4_SEA.ease`); and the fade to black sprang back to colour at the end card (drawn in the level's HUD, which stops at gameover: now in its overlay). |
+| 2026-12-10 | Level 4's reef, the owner's: the far reef on the horizon removed. Every crag rooted on the sea bed past the stair, sunk into it (cut off at the floor, silt drifted round its foot); none on the steps. The crags painted with room round them so no spike is cut off. The crags meant to stand in front of him had never been drawn (drawn in screen space without the camera): fixed, and cut to one. |
+| 2026-12-10 | Level 4's vents reversed (the owner's): they drink the water down rather than blow air in: specks spiralling in and down into the mouth, faster as they near it; the mouth dark; the surface above dimpling, ripples running in. Play unchanged: standing over a working vent still fills his air, which the bubbles used to explain; open for the owner. |
+| 2026-12-10 | Test play (the owner's): T on the title opens the level select with every level open, for playing through without passwords; it unlocks nothing (passwords kept for the finished game). `GAME.testPlay`, off at release. |
 | 2026-12-09 | Level 4, the conch, blocked out (`game/shallows4.js`): the outline settled with the owner. Jelly can only light the way down here; no swimming, so the Even Bigger Fish is the only way out. A low flooded grotto with air under the skylights; HOMEBOUND's air rebuilt (a bar, 25 seconds, the chirp, blacking out to the last air, nothing lost); the birds at the skylights' rims face the next thing; a dead vent woken by a stone carried from the west; the conch on a tongue of rock over the dark, in a beam; her flicker; the big fish flees; her mother rises (the Even Bigger Fish is the big fish's mother) and waits; the player takes the conch; swallowed, spat up the well (the last spout); Jelly opens in the sky; the birds; the conch into his pack; the mural's ring with the conch lit. The heartbeat as the level's music, racing on low air. |
 | 2026-12-09 | Level 3's well is dry (the owner's): the conch and Barnes fall through air into the dark, the heartbeat and the fade as before. Level 4 begins with the end of that fall, a splash into the grotto far below. |
 | 2026-12-09 | Level 4 outlined (the owner's): it begins at the bottom of the well, broad, to search for the conch with air tight (HOMEBOUND's air, to rebuild); Jelly's flicker as he sinks to it; the Even Bigger Fish rises from the dark like the Jaws poster, swallows him and spits him up out of the well; he lands among the birds and Jelly puts the conch in his backpack (how she carries the ingredients to the device). Not a deep-water level. |

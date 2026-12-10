@@ -11,7 +11,8 @@ const SAVE={
 
 // the furthest level reached, so any level up to it can be picked from the title
 function bestLevel(){ return Math.min(LEVELS.length-1,Math.max(0,parseInt(SAVE.get('best'))||0)); }
-function saveBest(n){ if(n>bestLevel()) SAVE.set('best',n); }
+let testRun=false;                       // (test play: levels played from it unlock nothing, so the passwords still matter)
+function saveBest(n){ if(!testRun&&n>bestLevel()) SAVE.set('best',n); }
 function loadSave(){ return bestLevel()>0?{best:bestLevel()}:null; }
 
 // ── Progress: powers held and the state of the world, kept between visits ──

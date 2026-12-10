@@ -35,7 +35,10 @@ const BACK_BOX={x:(VW-44)>>1,y:150,w:44,h:13};
 const inBox=(p,b,m=0)=>p.x>=b.x-m&&p.x<b.x+b.w+m&&p.y>=b.y-m&&p.y<b.y+b.h+m;
 function canvasXY(e){ const r=c.getBoundingClientRect(); return {x:(e.clientX-r.left)/r.width*VW, y:(e.clientY-r.top)/r.height*VH}; }
 function onPassBtn(e){ return inBox(canvasXY(e),PASS_BTN,4); }
-function openPass(){ mode='pass'; passSlots=[0,0,0,0,0]; passCur=0; passMsgT=0; }
+// test play (GAME.testPlay: a game's switch while it is being made): the level select with every level open
+const TEST_BTN={x:6,y:150,w:56,h:11};
+function onTestBtn(e){ return !!GAME.testPlay&&inBox(canvasXY(e),TEST_BTN,4); }
+function openPass(){ testRun=false; mode='pass'; passSlots=[0,0,0,0,0]; passCur=0; passMsgT=0; }
 const letterUp=()=>{ passSlots[passCur]=(passSlots[passCur]+1)%26; SND.sfx('step'); };     // A → B → C …
 const letterDown=()=>{ passSlots[passCur]=(passSlots[passCur]+25)%26; SND.sfx('step'); };  // C → B → A …
 function passKey(e){
@@ -88,13 +91,14 @@ function drawPass(t){
   else { pxc('TYPE IT, OR UP DOWN THROUGH THE ALPHABET',120,'#8a94c8'); pxc('ENTER TO CONFIRM    ESC TO GO BACK',130,'#8a94c8'); }
 }
 
-// ── Level select: any level you've reached, including going back ──
-let selCur=0;
+// ── Level select: any level you've reached, including going back (or, for test play, every level) ──
+let selCur=0, selAll=false;
 const SEL_ROW=i=>({x:60,y:62+i*18,w:200,h:14});
-function openSelect(){ mode='select'; selCur=bestLevel(); }
+const selMax=()=>selAll?LEVELS.length-1:bestLevel();
+function openSelect(all){ mode='select'; selAll=!!all; testRun=selAll; selCur=bestLevel(); }
 function selKey(e){
   if(e.repeat&&!/Arrow/.test(e.code)) return;
-  const k=e.code, best=bestLevel();
+  const k=e.code, best=selMax();
   if(k==='Escape'){ mode='title'; return; }
   if(k==='ArrowUp'||k==='KeyW'||(e.touch&&k==='Space')) { selCur=Math.max(0,selCur-1); SND.sfx('step'); }
   else if(k==='ArrowDown'||k==='KeyS'){ selCur=Math.min(best,selCur+1); SND.sfx('step'); }
@@ -102,13 +106,13 @@ function selKey(e){
 }
 function selTap(p){
   if(inBox(p,BACK_BOX,3)){ mode='title'; return; }
-  const best=bestLevel();
+  const best=selMax();
   for(let i=0;i<=best;i++) if(inBox(p,SEL_ROW(i),2)){ startAt(i); return; }
 }
 function drawSelect(t){
   dimTitleBg(t);
-  pxc('SELECT LEVEL',40,'#8affff');
-  const best=bestLevel();
+  pxc(selAll?'TEST PLAY: ANY LEVEL':'SELECT LEVEL',40,selAll?'#ffc060':'#8affff');
+  const best=selMax();
   LEVELS.forEach((L,i)=>{ const b=SEL_ROW(i), open=i<=best;
     drawBox(b,'',open&&i===selCur,t);
     px(`LEVEL ${L.num}`,b.x+6,b.y+5,open?'#8affff':'#3a4268');

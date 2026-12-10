@@ -27,7 +27,9 @@ function drawPearl(o){
 Object.assign(GAME, {
   id: 'homebound2',                      // save keys: homebound2-best, homebound2-progress
   titleSong: 'shore',
+  testPlay: true,                        // (the owner's, while it is being made) T on the title: any level, no password. Off for the finished game
   // picking up pearls, and reaching the way on
+  tick: () => jellyTick(),                // Jelly's own state, every frame (game/jelly.js)
   goal(){
     orbs.forEach(o => {
       if(!o.got && ov(P.x, P.y, P.w, P.h, o.x - 1, o.y, 8, 11)){
@@ -77,6 +79,7 @@ Object.assign(GAME, {
     if((t >> 5) & 1) pxc(TOUCH ? 'TAP TO START' : 'PRESS FIRE TO START', 150, '#ffc060');
     if(TOUCH) drawBox(PASS_BTN, 'PASSWORD', false, t);                     // the way to a level's password (engine/menus.js)
     else pxc('P FOR PASSWORD', 164, '#8a94c8');
+    if(GAME.testPlay){ if(TOUCH) drawBox(TEST_BTN, 'TEST PLAY', false, t); else pxc('T FOR TEST PLAY', 176, '#ffc060'); }   // while it is being made
   },
 });
 

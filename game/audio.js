@@ -966,7 +966,7 @@ const SND = (() => {
       for (const k in ambGains) ambGains[k].gain.setTargetAtTime(k === amb(want) ? ambGains[k].level : 0, ac.currentTime, 0.6);
       if (lapG && amb(want) !== 'shallows') lapG.gain.setTargetAtTime(0, ac.currentTime, 0.6); }
   }
-  function setSong(name) { if (!SONGS[name] || (name === want && song === SONGS[name])) return; want = name; if (ac) applySong(); }
+  function setSong(name) { if (!SONGS[name] || (name === want && song === SONGS[name])) return; want = name; if (duckK) duck(0); if (ac) applySong(); }   // (a new song is never left ducked)
   let nextCall = 0;
   function tick() {
     const now = ac.currentTime;

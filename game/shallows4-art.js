@@ -315,7 +315,7 @@ function drawSh4Inside(t){
 // ── the way on, past the mural (the owner's): the sky clouding over, the reef rising out of the sea, sharp and
 // angry, dark fish in its water; the wall that rises behind him
 // how clouded, by where the view is: 0 over the mural's shore, 1 over the reef
-const sh4Mood = cx => Math.max(0, Math.min(1, (cx + VW / 2 - 2560) / 300));
+const sh4Mood = cx => Math.max(0, Math.min(1, (cx + VW / 2 - 2520) / 180));
 let SH4_BANKS = null;
 function sh4Banks(){                                          // heavy cloud banks, grey, painted once (soft, no outline)
   if(SH4_BANKS) return SH4_BANKS;

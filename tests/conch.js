@@ -196,11 +196,11 @@ let r; const M = {S: 146, N: 504, P1: 930, P2: 1546}; let SH4_GRAB_BURST;
     for (let t = 0; t < 3000 && !LEVEL.mural; t++) { go(1, ['ArrowRight']); if (t > 60) { frames++; const cx = P.x + 5; if (LEVEL.follow.every(b => b.x < cx && cx - b.x < 70)) behind++; if (LEVEL.follow.some(b => b.x > cx + 2 && !b.fly)) inWay++; } }
     const at = !!LEVEL.mural, held = levelPlay().hold(); let coral = '', pingGone = true;
     for (let t = 0; t < 700 && LEVEL.mural; t++) { go(1); if (!LEVEL.mural) continue; const c = muralEndCol(LEVEL.mural.t, SH4_MURAL_END)(1, 0), st = c === MURAL_STONE ? 's' : c === MURAL_INGR[1][0] ? 'o' : '';
-      if (st && coral.slice(-1) !== st) coral += st; if (c !== MURAL_STONE && LEVEL.ping > 0 && (LEVEL.ping - 50) * 2.2 < 260) pingGone = false; } SND.sfx = sfx;
+      if (st && coral.slice(-1) !== st) coral += st; if (c !== MURAL_STONE && LEVEL.ping > 0 && LEVEL.ping < 60) pingGone = false; } SND.sfx = sfx;
     return { coral, pingGone, behind: frames ? +(behind / frames).toFixed(2) : 0, inWay, at, held, ping: heard.includes('ping'), done: !!LEVEL.muralDone, free: !levelPlay().hold(), found: muralFound(0), over: gameover }; });
   check('the mural: he walks to it and the birds follow, behind him, never in his way; she reaches out, the conch lights on it (found, and kept), the sonar pings; then he is free to go on',
     r.behind > 0.9 && r.inWay === 0 && r.at && r.held && r.ping && r.done && r.free && r.found && !r.over, r);
-  check('the Reef next: once the sonar\'s rings have gone, the coral flashes into colour on the mural, holds, and drains back to stone',
+  check('the Reef next: as the sonar\'s rings fade (not before they have spread), the coral flashes into colour on the mural, holds, and drains back to stone',
     /^so(so)+s$/.test(r.coral) && r.pingGone, r);
   // THE WAY ON (the owner's): past the mural the birds stop at the edge of their shore; he walks on, the sky clouding
   // over, the reef on the horizon; a wall rises behind him; Jelly tries it, drains grey, gives up; the birds go up on
@@ -216,13 +216,13 @@ let r; const M = {S: 146, N: 504, P1: 930, P2: 1546}; let SH4_GRAB_BURST;
     const watch = LEVEL.follow.every(b => b.face === (P.x + P.w / 2 > b.x));
     let colourAt = -1; for (let k = 0; k < 200 && colourAt < 0; k++) { go(1, ['ArrowRight']); if (!JELLY.grey) colourAt = Math.round(P.x - SH4_GATE.x - SH4_GATE.w); }
     for (let k = 0; k < 900 && !LEVEL.sea; k++) go(1, ['ArrowRight']); const m1 = sh4Mood(camX);
-    const sea = !!LEVEL.sea, under = P.y > SH4_W; for (let k = 0; k < 200 && !gameover; k++) go(1);
+    const sea = !!LEVEL.sea, under = P.y + P.h > SH4_W && P.y < SH4_W; for (let k = 0; k < 200 && !gameover; k++) go(1);
     return { H: SH4_GATE.H, colour: SH4_GATE_T.colour, m0: +m0.toFixed(2), m1: +m1.toFixed(2), birdsPast, gate, held, looked, reached, grey, up, frozen, greyFree, minX, wallR: SH4_GATE.x + SH4_GATE.w, stillGrey, perched, watch, colourAt, sea, under, win, over: gameover }; });
   check('the way on: past the mural the birds stop at the edge of their shore; once he is past it a wall rises behind him (held: he turns to look)',
     r.birdsPast === 0 && r.gate && r.held && r.looked && r.up === r.H && r.frozen, r);
   check('Jelly reaches back to the wall, strains, drains grey and gives up; she stays grey; he can\'t get back past it; the birds go up on it and watch him',
     r.reached && r.grey > 40 && r.greyFree && r.minX >= r.wallR && r.minX < r.wallR + 2 && r.stillGrey && r.perched && r.watch, r);
-  check('her colour returns as he walks on, the sky clouding over the reef; down the beach into the sea, and under the water the area ends',
+  check('her colour returns as he walks on, the sky clouding over the reef; down the beach, and as he wades into the sea it fades and the area ends',
     r.colourAt >= r.colour && r.colourAt < r.colour + 4 && r.m0 < 0.3 && r.m1 > 0.9 && r.sea && r.under && r.win && r.over, r);
   await p.evaluate(() => { fresh(); LEVEL.follow = SH4_WATCHERS.map((W, i) => ({x: 2460 + i * 12, y: SH4_PT})); at(2500, SH4_PT); LEVEL.mural = {t: SH4_END.lit + 40}; LEVEL.packed = true; }); await shot("mural");
   await p.evaluate(() => { fresh(); LEVEL.follow = SH4_WATCHERS.map((W, i) => ({x: 2600 + i * 12, y: SH4_PT})); LEVEL.muralDone = true; LEVEL.packed = true; at(2740, SH4_PT); LEVEL.gate = {t: SH4_GATE_T.grey + 20}; SH4_GATE.h = SH4_GATE.H; SH4_GATE.y = SH4_PT - SH4_GATE.H; JELLY.grey = true; go(1); }); await shot('wall');

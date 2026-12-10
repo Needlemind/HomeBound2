@@ -4,20 +4,22 @@
 // vent breathes into it; the air stays when the stone comes out; out too soon, half a dome, and the birds turn away);
 // the second vent too far for one breath without the first pocket, and in reach with it; a stone in his hands when he
 // blacks out goes back where he took it; the conch too far without the second vent; her door (held, she opens it);
-// the crawl; the conch (her flicker); her (the camera sinks, her mouth rises and waits; step back and she sinks, come
-// back and she rises); he takes it; the dark inside her; up the blowhole; she opens; he steers down; the birds; the
-// conch into his pack; he walks to the mural, the birds following; she lights the conch on it; the ping; the end.
+// the crawl; the conch (her flicker); no sign of her until he takes it; then the quiet, the rumble, the big fish bolting
+// beneath, the rock cracking, and she bursts up through it round him; the dark inside her; up the blowhole; she opens;
+// he steers down; the birds; the conch into his pack; the crag that stops him going back west; he walks to the mural,
+// the birds following (facing the way they hop); she lights the conch on it; the ping; the end.
 //   node tests/conch.js     Every line PASS; last line []. Screenshots tests/out/conch_*.png
 const path = require('path'), fs = require('fs');
 const { chromium } = require('playwright');
 const GAME = 'file://' + path.resolve(__dirname, '..', 'index.html') + '?nolog';
 const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
-let r; const M = {S: 124, N: 504, P1: 930, P2: 1546};
+let r; const M = {S: 124, N: 504, P1: 930, P2: 1546}; let SH4_GRAB_BURST;
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 960, height: 600 } });
   const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.addInitScript(() => { window.requestAnimationFrame = () => 0; });
   await p.goto(GAME); await p.waitForTimeout(300);
+  SH4_GRAB_BURST = await p.evaluate(() => SH4_GRAB.burst);
   await p.evaluate(() => {
     window.go = (n, keys) => { for (let i = 0; i < n; i++) { for (const k in K) K[k] = false; (keys || []).forEach(k => K[k] = true); update(); } };
     window.at = (x, bot) => { P.x = x; P.y = bot - P.h; P.vx = 0; P.vy = 0; P.grnd = true; P.chute = false; };
@@ -114,27 +116,26 @@ let r; const M = {S: 124, N: 504, P1: 930, P2: 1546};
   check('the conch: from the second vent, through the door, under the low roof on hands and knees, and down onto the tongue with air to spare; there she flickers (grey, then back), held; the air stops',
     r.crawled && r.pit && r.o2 > 0.3 && r.grey >= 45 && r.grey <= 52 && r.frozen && r.feet === 464, r);
   await p.evaluate(() => { go(30); }); await shot('flicker', false);
-  // HER: the camera sinks past him; the big fish bolts by beneath; the mouth rises out of the black and waits
-  r = await p.evaluate(() => { const y0 = LEVEL.pit.y0; for (let t = 0; t < 100; t++) go(1); const sank = camY - y0;
-    const before = LEVEL.pit.mY; for (let t = 0; t < 60; t++) go(1); const rose = before - LEVEL.pit.mY;
-    for (let t = 0; t < 200 && levelPlay().hold(); t++) go(1);
-    const rest = Math.round(LEVEL.pit.mY), free = !levelPlay().hold();
-    const onScreen = (P.y - camY) < 70 && (rest - camY) > 60 && (rest - camY) < 140;
-    return { sank, rose: Math.round(rose), rest, free, onScreen }; });
-  check('her: the camera sinks past him (he at the top, the dark below), her mouth rises out of the black and stops just under the tongue; then he has control back',
-    r.sank > 20 && r.rose > 20 && Math.abs(r.rest - 480) < 4 && r.free && r.onScreen, r);
-  await shot('mouth', false);
-  r = await p.evaluate(() => { for (let t = 0; t < 60 && onTongue(); t++) go(1, ['ArrowLeft', 'Space']); go(30, ['ArrowLeft']); go(80); const sunk = LEVEL.pit.mY - SH4_MOUTH.rest;
-    walkTo(1788); for (let t = 0; t < 100 && !onTongue(); t++) go(1, ['ArrowRight']); go(120); const back = Math.round(LEVEL.pit.mY - SH4_MOUTH.rest);
-    return { sunk: Math.round(sunk), back, grab: !!LEVEL.grab }; });
-  check('her: he steps back out of the hole and she sinks into the black; back on the tongue, she rises again and waits; nothing happens until he takes it',
-    r.sunk > 60 && Math.abs(r.back) < 4 && !r.grab, r);
-  // HE TAKES IT; she swallows him; the dark; up the blowhole
+  // NOTHING YET: after the flicker he has control; she is nowhere; nothing happens however long he waits
+  r = await p.evaluate(() => { for (let t = 0; t < 200 && levelPlay().hold(); t++) go(1); const free = !levelPlay().hold();
+    let seen = 0; for (let t = 0; t < 600; t++) { go(1); if (LEVEL.pit.mY < SH4.h) seen++; } return { free, seen, grab: !!LEVEL.grab }; });
+  check('after her flicker he has control back; there is no sign of her, however long he waits, until he takes it', r.free && r.seen === 0 && !r.grab, r);
+  // HE TAKES IT: he holds it up; quiet; the rumble, the big fish bolting beneath, the rock cracking and shaking; then she
+  // bursts up through it round him (shockingly, after), and swallows him; the dark; up the blowhole
   r = await p.evaluate(() => { walkTo(SH4_CONCH.x - 14); face(1); down(); const grab = !!LEVEL.grab;
-    let hid = 0; for (let t = 0; t < 300 && LEVEL.grab; t++) { go(1); if (levelPlay().hidePlayer()) hid++; }
-    return { grab, hid, fly: !!LEVEL.fly, x: Math.round(P.x), vy: P.vy }; });
-  check('he takes the conch (Down); she swallows him (he is gone: the dark, her glow); then she spits him up the blowhole on the shore, out into the sky',
-    r.grab && r.hid > 100 && r.fly && r.x > 2232 && r.x < 2256 && r.vy < -10, r);
+    let before = 0, flee = false, shook = 0, upAt = -1, hid = 0; const tr = ctx.translate.bind(ctx); ctx.translate = (x, y) => { if (x || y) shook++; return tr(x, y); };
+    for (let t = 0; t < 400 && LEVEL.grab; t++) { const g = LEVEL.grab.t; go(1);
+      if (LEVEL.grab && LEVEL.grab.t < SH4_GRAB.burst && LEVEL.pit.mY < SH4.h) before++;
+      if (LEVEL.grab && LEVEL.grab.t >= SH4_GRAB.flee[0] && LEVEL.grab.t < SH4_GRAB.flee[1]) flee = true;
+      if (LEVEL.grab && LEVEL.grab.t >= SH4_GRAB.crack && LEVEL.grab.t < SH4_GRAB.shut) { levelPlay().preDraw(); }
+      if (upAt < 0 && LEVEL.grab && LEVEL.pit.mY < P.y) upAt = LEVEL.grab.t;
+      if (levelPlay().hidePlayer()) hid++; }
+    ctx.translate = tr;
+    return { grab, before, flee, shook, upAt, hid, fly: !!LEVEL.fly, x: Math.round(P.x), vy: P.vy }; });
+  check('he takes the conch (Down); she is nowhere for three seconds (the big fish bolts beneath, the rock cracks, shaking); then she bursts up through it round him at once, swallows him (the dark, her glow), and spits him up the blowhole on the shore',
+    r.grab && r.before === 0 && r.flee && r.shook > 20 && r.upAt > SH4_GRAB_BURST && r.upAt < SH4_GRAB_BURST + 12 && r.hid > 100 && r.fly && r.x > 2232 && r.x < 2256 && r.vy < -10, r);
+  await p.evaluate(() => { fresh(); LEVEL.pit = {t: SH4_PIT.rel, mY: SH4.h + 60}; at(1838, SH4_TONGUE.y); LEVEL.grab = {t: SH4_GRAB.crack + 30}; }); await shot('cracks', false);
+  await p.evaluate(() => { go(14); }); await shot('burst', false);
   await p.evaluate(() => { fresh(); LEVEL.pit = {t: SH4_PIT.rel, mY: SH4_MOUTH.rest}; at(1838, SH4_TONGUE.y); LEVEL.grab = {t: SH4_GRAB.shut + 30}; }); await shot('inside', false);
   r = await p.evaluate(() => { fresh(); LEVEL.pit = {t: SH4_PIT.rel, mY: SH4_MOUTH.rest}; at(1838, SH4_TONGUE.y); LEVEL.grab = {t: SH4_GRAB.spit - 1};
     const songs = [], ss = SND.setSong; SND.setSong = n => { songs.push(n); return ss(n); };
@@ -149,6 +150,15 @@ let r; const M = {S: 124, N: 504, P1: 930, P2: 1546};
     return { around, away, packed: LEVEL.packed, follow: !!LEVEL.follow, free: !levelPlay().hold(), back: !JELLY.away, over: gameover }; });
   check('home: every bird comes down and stands round his feet; Jelly floats off his back, takes the conch, flares and puts it in his pack, and is back on his back; then he can walk',
     r.around === 3 && r.away > 100 && r.packed && r.follow && r.free && r.back && !r.over, r);
+  // THE WALL: west of the blowhole a crag he can't pass; the birds, hopping after him, face the way they go, and him when still
+  r = await p.evaluate(() => { const x0 = P.x, y0 = P.y; let wrong = 0, n = 0;
+    for (let t = 0; t < 700; t++) { go(1, ['ArrowLeft'], ); if (t % 120 === 100) go(1, ['ArrowLeft', 'Space']);
+      LEVEL.follow.forEach(b => { if (b.hop && Math.abs(b.tx - b.x) > 1) { n++; if (b.face !== (b.tx > b.x)) wrong++; } }); }
+    const minX = Math.round(P.x); go(120); const wallR = 2164; const still = LEVEL.follow.every(b => b.face === (b.x < P.x + P.w / 2));
+    for (let t = 0; t < 200; t++) { go(1, ['ArrowRight']); LEVEL.follow.forEach(b => { if (b.hop && Math.abs(b.tx - b.x) > 1) { n++; if (b.face !== (b.tx > b.x)) wrong++; } }); }
+    P.x = x0; P.y = y0; P.vx = 0; go(60); return { minX, wall: wallR, wrong, n, still }; });
+  check('the wall: out of the well he can\'t go back west past the crag by the blowhole; the birds hopping after him face the way they hop, and face him when he stops',
+    r.minX >= r.wall && r.minX < r.wall + 4 && r.n > 50 && r.wrong === 0 && r.still, r);
   // THE BOARD: he walks to it, the birds following behind him; she reaches out; the conch lights; the ping; the end
   r = await p.evaluate(() => { let behind = 0, frames = 0, inWay = 0; const sfx = SND.sfx, heard = []; SND.sfx = (n, ...a) => { heard.push(n); return sfx(n, ...a); };
     for (let t = 0; t < 3000 && !LEVEL.mural; t++) { go(1, ['ArrowRight']); if (t > 60) { frames++; const cx = P.x + 5; if (LEVEL.follow.every(b => b.x < cx && cx - b.x < 70)) behind++; if (LEVEL.follow.some(b => b.x > cx + 2 && !b.fly)) inWay++; } }

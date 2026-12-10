@@ -80,6 +80,11 @@ kitSolid(SH4_BLOW.x, SH4_BLOW.floor, SH4_BLOW.w, SH4.h - SH4_BLOW.floor, 'rock')
 // it breathes with the sea, a beat on and a beat off: step into it and it throws him up, and she opens (never a trap)
 const SH4_SPOUT = newSpout({x: SH4_BLOW.x, w: SH4_BLOW.w, base: SH4_BLOW.floor, top: SH4_PT - 46, on: () => (frame % 300) < 150});
 kitSolid(2608, SH4_PT - 120, 32, 120, 'rock');                 // and a cliff behind the mural, the level's end
+// and a crag west of the blowhole, sky-high: out of the well he can't wander back along the empty shore (the owner's).
+// A sea stack, broad at its foot, stepping in as it rises (every step taller than his jump), ragged at its top
+const SH4_WALL = {x: 2124, w: 40};
+for(const [y0, y1, l, r] of [[SH4_PT - 72, SH4_PT, 2100, 2164], [SH4_PT - 140, SH4_PT - 72, 2110, 2158], [SH4_PT - 214, SH4_PT - 140, 2118, 2152],
+  [SH4_PT - 262, SH4_PT - 214, 2126, 2148], [0, SH4_PT - 262, 2130, 2144]]) kitSolid(l, y0, r - l, y1 - y0, 'rock');
 
 // THE FLOOR: sand, the mounds up into the domes (head out of the water on top), boulders to hop
 kitSolid(32, SH4_F, 1668, SH4.h - SH4_F, 'sand');
@@ -243,8 +248,10 @@ function openTick(L){
 
 // ── 4-7 THE CONCH, HER, OUT, HOME: the scenes (frames). The pit: held until he has control back (rel), then his
 // choice. The grab: held, through the dark, to the spit. Home: held, on the shore; then he walks; the mural: held
-const SH4_PIT = {grey: [14, 64], reach: 80, flee: [100, 150], rise: [150, 290], rel: 300, nudge: 900};
-const SH4_GRAB = {lift: 22, shut: 44, dark: 50, spit: 200};
+const SH4_PIT = {grey: [14, 64], rel: 72, nudge: 900};
+// the take: he lifts it and holds it; quiet; a rumble; the big fish bolts past beneath; the rock cracks round his
+// feet, shaking; then she bursts up through it, the jaws round him, and shuts (the owner's: shockingly, after)
+const SH4_GRAB = {lift: 22, rumble: 96, flee: [118, 158], crack: 146, burst: 186, shut: 202, dark: 208, spit: 364};
 const SH4_HOME = {birds: 70, off: 90, take: [130, 160], flare: [165, 215], pack: [215, 255], end: 280};
 const SH4_END = {reach: [16, 50], lit: 56, ping: 100, end: 230};
 const SH4_MOUTH = {x: SH4_CONCH.x - 6, rest: SH4_TONGUE.y + 16, deep: SH4.h + 60, w: 250};   // her mouth's top, middle
@@ -257,17 +264,8 @@ function pitTick(L){                                          // held part of th
     if(t === SH4_PIT.grey[0]) SND.sfx('hum', 0.4, kitPan(P.x), 0.6, 0.5);
     JELLY.grey = t >= SH4_PIT.grey[0] && t < SH4_PIT.grey[1];
     if(t === SH4_PIT.grey[1]) SND.sfx('chime', 0.9, kitPan(P.x), 0.6);
-    if(t === SH4_PIT.flee[0]) SND.sfx('splash', 1.3, 0.6, 0.6);
-    if(t === SH4_PIT.rise[0]) SND.sfx('rumble', 0.5, 0, 0.5);
-    const want = t < SH4_PIT.reach ? P.y - VH * 0.5 : P.y - 40;   // the camera sinks past him: he at the top, the dark below
-    camY = Math.max(0, Math.min(CAM_MAXY, Math.round(camY + (want - camY) * 0.05)));
-    camX = Math.max(0, Math.min(WW - VW, Math.round(SH4_CONCH.x - VW / 2))); }
-  const away = !onTongue() && t >= SH4_PIT.rel;               // he stepped back: she sinks into the black; back, she rises
-  const rest = SH4_MOUTH.rest + (Math.sin(t * 0.04) * 1.5);
-  if(t < SH4_PIT.rise[0]) Q.mY = SH4_MOUTH.deep;
-  else if(t < SH4_PIT.rise[1]) Q.mY = SH4_MOUTH.deep - (SH4_MOUTH.deep - SH4_MOUTH.rest) * ease((t - SH4_PIT.rise[0]) / (SH4_PIT.rise[1] - SH4_PIT.rise[0]));
-  else if(away) Q.mY = Math.min(SH4_MOUTH.deep, Q.mY + 1.6);
-  else Q.mY = Math.max(rest, Q.mY - 2);
+  }
+  if(!L.grab || L.grab.t < SH4_GRAB.burst) Q.mY = SH4_MOUTH.deep;   // she is nowhere to be seen
   if(t === SH4_PIT.nudge && !L.grab) showToast(TOUCH ? 'TAP DOWN TO TAKE IT' : 'DOWN TO TAKE IT', 200);
 }
 function grabTick(L){
@@ -275,8 +273,15 @@ function grabTick(L){
   const t = ++G.t, Q = L.pit;
   P.vx = 0;
   if(t < SH4_GRAB.lift) return;
-  if(t === SH4_GRAB.lift){ SND.sfx('grind', 0.5, kitPan(P.x), 0.6); }
-  if(t < SH4_GRAB.shut){ Q.mY -= (Q.mY - (P.y - 30)) * 0.18; return; }   // she surges up round him
+  if(t === SH4_GRAB.rumble) SND.sfx('rumble', 0.5, 0, 0.45);
+  if(t === SH4_GRAB.flee[0]) SND.sfx('splash', 1.3, 0.6, 0.6);
+  if(t >= SH4_GRAB.crack && t < SH4_GRAB.burst){ if(t % 12 === 0) SND.sfx('grind', 0.4 + (t - SH4_GRAB.crack) / 80, kitPan(P.x), 0.4 + (t - SH4_GRAB.crack) / 100);
+    if(t % 5 === 0) burst(SH4_TONGUE.x + 6 + Math.random() * (SH4_TONGUE.w - 12), SH4_TONGUE.y, '#4a6a64', 1); }   // silt puffing from the cracks
+  if(t === SH4_GRAB.burst){ SND.sfx('land', 0.4, 0, 1); SND.sfx('splash', 0.5, 0, 1); SND.sfx('grind', 0.3, 0, 0.9);
+    Q.mY = SH4_TONGUE.y + 34;                                  // up through the rock: it shatters
+    for(let k = 0; k < 46; k++) burst(SH4_TONGUE.x + Math.random() * SH4_TONGUE.w, SH4_TONGUE.y + Math.random() * 8, ['#2b4b4b', '#385a55', '#486c61', '#193035'][k % 4], 1); }
+  if(t < SH4_GRAB.burst) return;
+  if(t < SH4_GRAB.shut){ Q.mY -= (Q.mY - (P.y - 30)) * 0.32; return; }   // she surges up round him
   if(t === SH4_GRAB.shut){ SND.sfx('land', 0.5, 0, 0.9); SND.sfx('splash', 0.6, 0, 0.8); }
   if(t === SH4_GRAB.dark) SND.conchAir(1, true);
   if(t > SH4_GRAB.dark && t % 40 === 0) SND.sfx('rumble', 0.6, 0, 0.35);
@@ -325,7 +330,7 @@ function followTick(L){                                       // they keep behin
     if(b.tx === undefined) return;
     const d = b.tx - b.x, far = Math.abs(d) > 14 || Math.abs(b.x - cx) < 6;
     b.x += Math.sign(d) * Math.min(Math.abs(d), far ? 1.8 : 1.1); b.fly = Math.abs(d) > 1 && far; b.hop = Math.abs(d) > 1;
-    b.face = Math.abs(d) > 1 ? d < 0 : b.x < cx;
+    b.face = Math.abs(d) > 1 ? d > 0 : b.x < cx;                 // (face: facing right) the way it hops; still, towards him
     b.y = SH4_PT - (b.fly ? 10 : b.hop ? Math.abs(Math.sin(frame * 0.3 + i)) * 3 : 0); });
 }
 const atMural = () => P.grnd && Math.abs(P.y + P.h - SH4_PT) < 1.5 && P.x + P.w > SH4_MURAL.x0 - 4;
@@ -351,6 +356,9 @@ const PLAY_SH4 = {
   hideHUD: () => true,
   hold(){ const L = LEVEL; return !!L.open || (L.air && L.air.out > 0) || (!!L.pit && L.pit.t < SH4_PIT.rel) || !!L.grab || !!L.home || !!L.mural || (SH4_DOOR.reach > 0 && SH4_DOOR.reach < 1); },
   hidePlayer(){ const G = LEVEL.grab; return !!G && G.t >= SH4_GRAB.shut; },
+  preDraw(){ const G = LEVEL.grab; if(!G || G.t < SH4_GRAB.crack || G.t >= SH4_GRAB.shut + 10) return;   // the ground shaking under him; then her
+    const a = G.t < SH4_GRAB.burst ? 0.4 + 1.6 * (G.t - SH4_GRAB.crack) / (SH4_GRAB.burst - SH4_GRAB.crack) : 4 * Math.max(0, 1 - (G.t - SH4_GRAB.burst) / 26);
+    ctx.translate(Math.round((Math.random() - 0.5) * 2 * a), Math.round((Math.random() - 0.5) * 2 * a)); },
   downTaken: () => carryTakesDown(SH4_CARRY) || (!!LEVEL.pit && nearConch()),
   guideNext(){ const L = LEVEL; if(L.pit || L.grab || L.fly || L.home || L.follow || L.mural) return null;
     const s = sh4Stone(); SH4_G.stone.x = s.x + 4;
@@ -373,22 +381,25 @@ const PLAY_SH4 = {
       const d = !!(K['ArrowDown'] || K['KeyS'] || touchCrouch);
       if(d && !L.pit.prevD && nearConch()){ L.grab = {t: 0}; P.dir = P.x + P.w / 2 < SH4_CONCH.x ? 1 : -1; if(touchCrouch) setTouchCrouch(false); SND.sfx('glint', 1, kitPan(P.x), 0.6); }
       L.pit.prevD = d;
-      if(!onTongue()){ if(!L.air.off) updateAir(L); } }        // (stepped back: the air runs again)
-    updateSpout(SH4_SPOUT); sh4LifeTick(); flyUpdate(L); followTick(L);
+      if(!onTongue()){ if(!L.air.off) updateAir(L); } }        // (stepped off the tongue: the air runs again)
+    if(!L.fly) updateSpout(SH4_SPOUT);                           // (not while he flies out of it: it would catch him)
+    sh4LifeTick(); flyUpdate(L); followTick(L);
     if(L.follow && !L.mural && atMural()){ L.mural = {t: 0}; P.vx = 0; P.runT = 0; }
     kitSteps(L.steps, false);
   },
-  camY(){ const Q = LEVEL.pit; return Q && Q.t >= SH4_PIT.reach && P.y + P.h > SH4_F - 30 ? P.y - 40 : P.y - VH * 0.55; },   // her waiting: he at the top, the dark below
-  camX(){ const Q = LEVEL.pit; return Q && Q.t >= SH4_PIT.reach && P.x > 1700 ? SH4_CONCH.x - VW / 2 : P.x - VW / 2 + P.w / 2; },
-  speed: () => (LEVEL.pit && LEVEL.pit.t >= SH4_PIT.rel && onTongue()) ? 0.6 : spoutSlows([SH4_SPOUT]),
+  camY(){ const G = LEVEL.grab; return G && G.t >= SH4_GRAB.flee[0] ? P.y - VH * 0.4 : P.y - VH * 0.55; },   // (as it comes, the dark under him in view)
+  camX(){ return LEVEL.pit && P.x > 1700 ? SH4_CONCH.x - VW / 2 : P.x - VW / 2 + P.w / 2; },
+  speed: () => spoutSlows([SH4_SPOUT]),
   drawBackground: (cx, cy) => drawShallowsBackground(cx, cy),
   drawWorld(){
     const L = LEVEL;
     drawShaft(); drawBlowhole(); drawSh4Mural(L); drawWaterLife(L, false);
     const Q = L.pit, t = Q ? Q.t : 0;
-    if(Q && t >= SH4_PIT.flee[0] && t < SH4_PIT.flee[1]){ const u = (t - SH4_PIT.flee[0]) / (SH4_PIT.flee[1] - SH4_PIT.flee[0]);
+    const gt = L.grab ? L.grab.t : 0;
+    if(Q && gt >= SH4_GRAB.flee[0] && gt < SH4_GRAB.flee[1]){ const u = (gt - SH4_GRAB.flee[0]) / (SH4_GRAB.flee[1] - SH4_GRAB.flee[0]);
       drawFleeing(SH4_CONCH.x + 260 - u * 640, SH4_F + 58 - Math.sin(u * Math.PI) * 10); }
-    if(Q) drawMother(Q.mY, L.grab ? Math.max(0, Math.min(1, (L.grab.t - SH4_GRAB.lift) / (SH4_GRAB.shut - SH4_GRAB.lift))) : 0);
+    if(Q && gt >= SH4_GRAB.crack && gt < SH4_GRAB.burst + 4) drawSh4Cracks((gt - SH4_GRAB.crack) / (SH4_GRAB.burst - SH4_GRAB.crack));
+    if(Q && gt >= SH4_GRAB.burst) drawMother(Q.mY, Math.max(0, Math.min(1, (gt - SH4_GRAB.burst - 8) / (SH4_GRAB.shut - SH4_GRAB.burst - 8))));
     SH4_VENTS.forEach(v => drawVent(L, v));
     drawSpout(SH4_SPOUT); drawBlowholeMouth();
     drawAlienDoor(SH4_DOOR);
@@ -399,7 +410,7 @@ const PLAY_SH4 = {
       visGlow(b.x, b.y - 8, 8, 0.12, JELLY_COL[1]);
       if(b.sit) drawBirdRows(BIRD_SIT, b.x - 6, b.y - 15, b.face); else drawBirdRows(birdFlap(frame + i * 3), b.x - 7, b.y - 6, b.left); });
     if(L.follow) L.follow.forEach((b, i) => { visGlow(b.x, b.y - 8, 8, 0.12, JELLY_COL[1]);
-      if(b.fly) drawBirdRows(birdFlap(frame + i * 3), b.x - 7, b.y - 6, b.face); else drawBirdRows(BIRD_SIT, b.x - 6, b.y - 15, b.face); });
+      if(b.fly) drawBirdRows(birdFlap(frame + i * 3), b.x - 7, b.y - 6, !b.face); else drawBirdRows(BIRD_SIT, b.x - 6, b.y - 15, b.face); });   // (the flying picture faces the other way)
   },
   drawWorldFront(){
     const L = LEVEL;

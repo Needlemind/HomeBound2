@@ -196,8 +196,7 @@ function drawGrottoDark(L, cx, cy){
     if(v.on()) sh4Hole(g, v.x + 12 - cx, SH4_F - 20 - cy, 34, 0.6);
     if(k > 0) sh4Hole(g, (dm.x0 + dm.x1) / 2 - cx, sh4SurfY(L, dm) - cy, 30 + 30 * k, 0.5 * k); });
   sh4Hole(g, SH4_CONCH.x - cx, SH4_CONCH.y - 5 - cy, 16, 0.7);
-  if(L.pit && !L.grab){ const k = Math.max(0, Math.min(1, (SH4_MOUTH.deep - L.pit.mY) / (SH4_MOUTH.deep - SH4_MOUTH.rest)));   // pale, out of the black
-    if(k > 0) sh4Hole(g, SH4_MOUTH.x - cx, L.pit.mY + 60 - cy, 180, 0.6 * k); }
+  if(L.pit && L.grab && L.grab.t >= SH4_GRAB.burst) sh4Hole(g, SH4_MOUTH.x - cx, L.pit.mY + 60 - cy, 180, 0.6);   // her, pale, out of the black
   const her = !JELLY.grey && !(L.air && L.air.out > 40);       // her glow round him (out, when she flickers)
   if(her && !L.home && !L.follow && !L.mural) sh4Hole(g, P.x + 5 - cx, P.y + 10 - cy, 46, 0.8);
   ctx.drawImage(SH4_DARK, 0, 0);
@@ -263,6 +262,18 @@ function drawWaterLife(L, front, cx, cy){
       ctx.fillStyle = 'rgba(210,248,255,0.7)'; ctx.fillRect(Math.round(x + Math.sin(frame * 0.09 + j) * 1.5), Math.round(y), j % 2 + 1, j % 2 + 1); } }
   for(const [x, h] of SH4_KELP) if(x > camX - 20 && x < camX + VW + 20) sh4Kelp(x, h, x * 0.37, false);
   drawShoal(SH4_SHOAL);
+}
+
+// ── the rock under him cracking (u 0..1): cracks spreading out from under his feet across the tongue and down its
+// face, her pallor showing through them at the last
+function drawSh4Cracks(u){
+  const T = SH4_TONGUE, x0 = Math.round(P.x + P.w / 2), n = Math.min(1, u * 1.3);
+  for(let c = 0; c < 6; c++){ const dir = c % 2 ? 1 : -1, len = Math.round((14 + hash2(c, 3) * 26) * n); let x = x0 + dir * (c >> 1) * 3, y = T.y;
+    for(let k = 0; k < len; k++){ x += dir; if(hash2(c * 31, k) < 0.35) y += 1; if(hash2(c * 17, k) < 0.1) y -= 1; y = Math.max(T.y, Math.min(T.y + 9, y));
+      if(x < T.x || x >= T.x + T.w) break;
+      ctx.fillStyle = '#05080a'; ctx.fillRect(x, y, 1, 1);
+      if(u > 0.6){ ctx.fillStyle = `rgba(230,224,205,${((u - 0.6) * 1.6).toFixed(2)})`; ctx.fillRect(x, y + 1, 1, 1); } } }
+  if(u > 0.6) visGlow(x0, T.y + 6, 18, (u - 0.6) * 0.5, '#e2dccd');
 }
 
 // ── the fleeing daughter (the big fish, game/kit.js), eyes wide ──

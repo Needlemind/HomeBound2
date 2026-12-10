@@ -432,16 +432,21 @@ from outside its row, closed until after the ending (section 10).
      reached), in one beam of sun from a crack too narrow to breathe at: the "clear blue pool" folded in, bright conch,
      black beneath. He drops onto the tongue and she flickers: her light goes out, and the beam is the only light. The air
      stops from here (the scene never races the clock).
-     *Her:* the camera sinks past him; **the big fish bolts by beneath him, fleeing** (the thing the player feared in
-     level 3 is running); then a pale mouth rises out of the black, snout up, the poster, and stops just under him. No
-     music: the heartbeat. Then control comes back and **the player takes the conch** (Down, level 3's verb): the grab
-     is consent, level 2's "trust us" once more. Step back out of the hole and she sinks; come back and she rises.
+     *Her* (changed, the owner's, 2026-12-10: she arrives shockingly, after the conch): no sign of her before. Control
+     comes back after the flicker and **the player takes the conch** (Down, level 3's verb). He holds it up; a moment's
+     quiet; a rumble; **the big fish bolts by beneath him, fleeing** (the thing the player feared in level 3 is
+     running); the rock under his feet cracks, puffing silt, the screen shaking harder, her pallor showing through the
+     cracks; then **she bursts up through the rock he stands on**, the jaws round him, and shuts: about three seconds
+     after he took it. No music: the heartbeat. (Before: the camera sank and her mouth rose and waited under him before
+     he took it; showing her first spent the shock.)
      **The Even Bigger Fish is the big fish's mother:** the same lumpy brow and down-turned salmon lips, huge, pale from
-     the deep, barnacled. Never said; seen when the daughter flees past her. The big fish appears only in that flight.
+     the deep, barnacled. Never said; the daughter flees just before she comes. The big fish appears only in that flight.
      Level 3's seed ("something she can swallow") is paid off by the mother: she *can* swallow him, and it is rescue.
      *Out* (the owner's: a different shaft, not back up level 3's well): she swallows him: the dark, her glow (level 3's
      ending again), the heartbeat; then she spits him up **a blowhole on the low shore**, too big for it herself: **she is
      the last spout.** *Home:* high over the shore, falling, **Jelly opens** (as on the headland); played, he steers down.
+     West of the blowhole a sea stack stands sky-high (the owner's): out of the well there is no going back along the
+     empty shore, only on to the mural. The birds following him face the way they hop, and face him when he stops.
      The birds come down round his feet; she floats off his back, takes the conch, flares, and puts it in his pack.
      **Decided (the owner's): the mural** (the term is locked: *the mural* is the makers' carving that ends each area;
      the landing's is the first of them). **The mural itself is always exactly the landing's** (one drawing, the
@@ -790,6 +795,7 @@ bedded like real sea cliff (uneven layers, upright cracks, lit from the upper le
 |---|---|
 | 2026-12-09 | Level 4 rebuilt on the owner's answers: it runs east (only level 3's shaft must match, now one drawing in the kit); it opens mid-fall in the black (the Two Towers' opening), the plunge, he lands crouched and rises. The puzzle is air you can plant: two sealed domes, one stone, the air stays when the stone comes out; the second vent too far without the first pocket. One alien door in every level (a rule now), here before the conch. No new skill (the third stays at the Reef). Spat up a blowhole on the low shore; the makers' board, one per area: he walks to it with the birds following, she lights the conch on it, the sonar pings (replaces the end screen). A stone carried into a blackout goes back where he took it. |
 | 2026-12-10 | Level 4's art pass, on the owner's notes: her mother redrawn as the big fish's mother (the same grouper, vast and pale, barnacled); the rock under the ground and the water re-made (no beds: worn lumps, the sea's colour), weed instead of grass, kelp, snow, seeps; the domes made vaults and the cracks wandering fissures, each with a breathing, leaning shaft of sun, motes and caustics; the blowhole made a real hole that matches level 3's well and breathes; *the mural* locked as the term for the makers' carving at each area's end (was "the board"), standing in an ancient ruin on the shore (the mural itself kept exactly the landing's, one drawing: the owner's correction). New file `game/shallows4-art.js`; level 3's well mouth moved into the kit. |
+| 2026-12-10 | Level 4, the owner's notes: her mother no longer shows herself before he takes the conch; three seconds after, with the big fish fleeing and the rock cracking and shaking under him, she bursts up through it round him. A sea stack west of the blowhole stops him wandering back along the empty shore. The birds following him faced backwards as they hopped (the flying and sitting pictures are mirrored opposite ways); fixed. The blowhole's spout no longer catches him as he is spat out of it. |
 | 2026-12-09 | Level 4, the conch, blocked out (`game/shallows4.js`): the outline settled with the owner. Jelly can only light the way down here; no swimming, so the Even Bigger Fish is the only way out. A low flooded grotto with air under the skylights; HOMEBOUND's air rebuilt (a bar, 25 seconds, the chirp, blacking out to the last air, nothing lost); the birds at the skylights' rims face the next thing; a dead vent woken by a stone carried from the west; the conch on a tongue of rock over the dark, in a beam; her flicker; the big fish flees; her mother rises (the Even Bigger Fish is the big fish's mother) and waits; the player takes the conch; swallowed, spat up the well (the last spout); Jelly opens in the sky; the birds; the conch into his pack; the mural's ring with the conch lit. The heartbeat as the level's music, racing on low air. |
 | 2026-12-09 | Level 3's well is dry (the owner's): the conch and Barnes fall through air into the dark, the heartbeat and the fade as before. Level 4 begins with the end of that fall, a splash into the grotto far below. |
 | 2026-12-09 | Level 4 outlined (the owner's): it begins at the bottom of the well, broad, to search for the conch with air tight (HOMEBOUND's air, to rebuild); Jelly's flicker as he sinks to it; the Even Bigger Fish rises from the dark like the Jaws poster, swallows him and spits him up out of the well; he lands among the birds and Jelly puts the conch in his backpack (how she carries the ingredients to the device). Not a deep-water level. |

@@ -266,6 +266,44 @@ function drawGrottoLight(L, cx, cy){
   ctx.restore();
 }
 
+// ── inside her, and up the blowhole (screen space, over everything): only Jelly. In the dark she is open as wide as
+// her bell in the sky (the same drawing, so the chute after is no surprise), round him, rocking with her. Then the
+// whoosh: the blowhole's shaft (the makers' panels and rings, as the well's) rushing down past her, faster and
+// faster, streaks and bubbles, daylight growing at the top; she folds tight, tentacles streaming, as she's driven up;
+// a flash, and out (on his back, then open in the sky)
+let SH4_WHOOSH_IMG = null;
+function drawSh4Inside(t){
+  const G = SH4_GRAB, k = Math.min(1, (t - G.shut) / 6), cx = VW / 2;
+  ctx.fillStyle = `rgba(0,0,0,${k.toFixed(2)})`; ctx.fillRect(0, 0, VW, VH);
+  if(t < G.whoosh){                                              // in the dark: open wide round him, rocking
+    const sway = Math.sin(t * 0.05) * 3, y = VH / 2 - 8 + Math.sin(t * 0.08) * 1.5;
+    visGlow(cx + sway, y + 8, 34, 0.35, JELLY_COL[1]);
+    drawCanopy(cx + sway, y, 26, 11, 6, null);
+    for(let i = 0; i < 10; i++){ const u = ((t * 1.2 + i * 47) % 220) / 220; plot(cx - 50 + (i * 23) % 100, -10 + u * (VH + 20), 'rgba(160,230,255,0.4)'); }
+    return; }
+  const u = (t - G.whoosh) / (G.spit - G.whoosh), sp = 2 + 26 * u * u, W = 112, x0 = Math.round(cx - W / 2);
+  const s = t - G.whoosh, D = G.spit - G.whoosh, pos = 2 * s + 26 * s ** 3 / (3 * D * D), off = Math.round(pos % 14);   // (how far up he's come: the sum of the speed)
+  const img = SH4_WHOOSH_IMG || (SH4_WHOOSH_IMG = makersShaftImg(W, VH + 28, false));
+  ctx.save(); ctx.globalAlpha = Math.min(1, s / 12);             // (coming up out of the dark)
+  ctx.drawImage(img, x0, off - 14);                              // the shaft's walls, rushing down
+  for(let ry = off - 14 + 6; ry < VH; ry += 14){ ctx.fillStyle = `rgba(120,255,230,${(0.25 + 0.4 * u).toFixed(2)})`; ctx.fillRect(x0 + 2, ry, W - 4, 1);   // its rings, lit
+    if(sp > 8){ ctx.fillStyle = `rgba(120,255,230,${(0.12 * u).toFixed(2)})`; ctx.fillRect(x0 + 2, ry - Math.round(sp * 0.6), W - 4, Math.round(sp * 0.6)); } }   // (smeared by the speed)
+  { const hole = ctx.createLinearGradient(x0, 0, x0 + W, 0);       // round: its middle the far wall, darker; its sides near, lit
+    hole.addColorStop(0, 'rgba(0,0,0,0)'); hole.addColorStop(0.2, 'rgba(0,0,0,0.25)'); hole.addColorStop(0.5, 'rgba(0,0,0,0.5)'); hole.addColorStop(0.8, 'rgba(0,0,0,0.25)'); hole.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = hole; ctx.fillRect(x0, 0, W, VH);
+    ctx.fillStyle = 'rgba(120,255,230,0.35)'; ctx.fillRect(x0, 0, 1, VH); ctx.fillRect(x0 + W - 1, 0, 1, VH); }   // its edges
+  for(let i = 0; i < 18; i++){ const a = hash2(i, 5), len = 3 + sp * (0.6 + a), yy = ((pos * (0.5 + a * 0.5) + i * 61) % (VH + 40)) - 20;   // streaks and bubbles, streaming down
+    ctx.fillStyle = `rgba(190,240,255,${(0.25 + 0.35 * a).toFixed(2)})`; ctx.fillRect(Math.round(x0 + 8 + a * (W - 16)), Math.round(yy), 1, Math.round(len)); }
+  const sky = ctx.createLinearGradient(0, 0, 0, VH * 0.6); sky.addColorStop(0, `rgba(220,250,255,${(0.9 * u * u).toFixed(3)})`); sky.addColorStop(1, 'rgba(220,250,255,0)');
+  ctx.fillStyle = sky; ctx.fillRect(x0, 0, W, VH);               // daylight down the shaft from the top, growing
+  ctx.restore();
+  const f = Math.min(1, u * 1.6), w = Math.round(26 - 14 * f), h = Math.round(11 + 4 * f);   // she folds tight, driven up, tentacles streaming
+  const y = VH / 2 - 8 - 18 * u * u + Math.sin(t * 0.7) * 0.6 * u;
+  visGlow(cx, y + 8, 22, 0.4, JELLY_COL[1]);
+  drawCanopy(cx, y, w, h, Math.round(6 + 10 * f), null);
+  if(u > 0.88){ ctx.fillStyle = `rgba(240,255,255,${((u - 0.88) / 0.12).toFixed(2)})`; ctx.fillRect(0, 0, VW, VH); }   // out, into the light
+}
+
 // ── his head torch (HOMEBOUND's), at the start only: a cone from his helmet, stopped by the rock (a mask of the
 // level, made once), warm. Falling it points down past his feet; standing, ahead and a little down
 let SH4_MASK = null;

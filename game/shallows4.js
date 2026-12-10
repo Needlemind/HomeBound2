@@ -276,7 +276,9 @@ const SH4_PIT = {see: 14, rel: 72, nudge: 900};
 // the take (the owner's): he lifts it and holds it; quiet. The big fish darts in under him and stops, looking round in
 // a panic, turning and turning; then zooms away. A beat: nothing (the player: "huh?"). Then she slams up through
 // the rock he stands on, the jaws round him, and shuts
-const SH4_GRAB = {lift: 22, fish: [64, 82, 146, 162], fade: [194, 222], burst: 232, shut: 246, dark: 252, spit: 408};
+const SH4_GRAB = {lift: 22, fish: [64, 82, 146, 162], fade: [194, 222], burst: 232, shut: 246, dark: 252, whoosh: 344, spit: 408};
+// (inside her, only Jelly: open wide round him in the dark, her bell as it is in the sky; then the whoosh, up the
+// blowhole's shaft, the makers' walls rushing down past her as she folds tight; daylight; out)
 // (fade, the owner's: after the big fish has gone and the player has had a moment to wonder, Jelly's light fades out,
 // not grey, only her light: she knows; a breath of black; then the slam)
 function sh4HerLight(L){ const G = L.grab; if(!G) return 1; const [a, b] = SH4_GRAB.fade;
@@ -323,7 +325,9 @@ function grabTick(L){
   if(t < SH4_GRAB.shut){ Q.mY -= (Q.mY - (P.y - 30)) * 0.32; return; }   // she surges up round him
   if(t === SH4_GRAB.shut){ SND.sfx('land', 0.5, 0, 0.9); SND.sfx('splash', 0.6, 0, 0.8); }
   if(t === SH4_GRAB.dark) SND.conchAir(1, true);
-  if(t > SH4_GRAB.dark && t % 40 === 0) SND.sfx('rumble', 0.6, 0, 0.35);
+  if(t > SH4_GRAB.dark && t < SH4_GRAB.whoosh && t % 40 === 0) SND.sfx('rumble', 0.6, 0, 0.35);
+  if(t === SH4_GRAB.whoosh){ SND.sfx('gurgle', 0.7, 0, 0.7); SND.sfx('wind', 0.6, 0, 0.5); }
+  if(t === SH4_GRAB.whoosh + 30) SND.sfx('wind', 1.1, 0, 0.7);
   if(t >= SH4_GRAB.spit){                                     // ptoo: up the blowhole, out into the sky
     L.grab = null; L.pit = null; L.fly = {t: 0};
     P.x = SH4_BLOW.x + (SH4_BLOW.w - P.w) / 2; P.y = SH4_PT - P.h; P.vx = 0.7; P.vy = -13; P.grnd = false; P.dir = 1;
@@ -526,12 +530,7 @@ function sh4Veil(L, cx, cy){                                  // drawn over the 
     if(tk > 0) sh4TorchTint(cx, cy, tk);
     visGlow(x + (P.dir > 0 ? -5 : 5), y, 12, 0.45 * Math.min(1, k * 1.5), JELLY_COL[1]); }
   const G = L.grab;
-  if(G && G.t >= SH4_GRAB.shut){                              // inside her: the dark, her glow, bubbles streaming down (rising)
-    const k = Math.min(1, (G.t - SH4_GRAB.shut) / 6);
-    ctx.fillStyle = `rgba(0,0,0,${k.toFixed(2)})`; ctx.fillRect(0, 0, VW, VH);
-    visGlow(VW / 2, VH / 2, 14, 0.5, JELLY_COL[1]);
-    drawCanopy(VW / 2, VH / 2 - 4, 8, 4, 3, null);
-    for(let i = 0; i < 14; i++){ const u = ((G.t * 3 + i * 47) % 220) / 220; plot(VW / 2 - 40 + (i * 23) % 80, -10 + u * (VH + 20), 'rgba(160,230,255,0.5)'); } }
+  if(G && G.t >= SH4_GRAB.shut) drawSh4Inside(G.t);
 }
 SH4.play = PLAY_SH4;
 // his poses: falling, arms up (as level 3 left him), sinking; landed, crouched a moment; holding the conch

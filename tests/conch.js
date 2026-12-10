@@ -148,6 +148,12 @@ let r; const M = {S: 146, N: 504, P1: 930, P2: 1546}; let SH4_GRAB_BURST;
     r.greyed === 0 && r.dimEarly === 0 && r.darkBefore >= 8 && r.back, r);
   check('he takes the conch (Down); the big fish darts in under him, stops and looks round in a panic (turning), and zooms away; a beat of nothing; her light fades; then she slams up through the rock round him at once (the screen shakes), swallows him (the dark, her glow), and spits him up the blowhole on the shore',
     r.grab && r.before === 0 && r.look > 50 && r.turns === 2 && r.gone && r.beat >= 60 && r.shook > 8 && r.upAt > SH4_GRAB_BURST && r.upAt < SH4_GRAB_BURST + 12 && r.hid > 100 && r.fly && r.x > 2232 && r.x < 2256 && r.vy < -10, r);
+  r = await p.evaluate(() => { const calls = []; const dc = drawCanopy; window.drawCanopy = (x, y, w, h, tend, hands) => { calls.push({w, h, tend}); return dc(x, y, w, h, tend, hands); };
+    const at = t => { calls.length = 0; drawSh4Inside(t); return calls[0]; };
+    const dark = at(SH4_GRAB.shut + 40), sky = at(SH4_GRAB.whoosh - 10 + 0), start = at(SH4_GRAB.whoosh), end = at(SH4_GRAB.spit - 4);
+    window.drawCanopy = dc; return { dark, sky, start, end, bell: { w: 26, h: 11 } }; });
+  check('inside her only Jelly, drawn as her bell in the sky (open wide round him); up the blowhole she folds tight, tentacles streaming',
+    r.dark && r.dark.w === 26 && r.dark.h === 11 && r.start.w === 26 && r.end.w < 16 && r.end.tend > 12, r);
   await p.evaluate(() => { fresh(); LEVEL.pit = {t: SH4_PIT.rel, mY: SH4.h + 60}; at(1838, SH4_TONGUE.y); LEVEL.grab = {t: 120}; }); await shot('panic', false);
   await p.evaluate(() => { go(14); }); await shot('burst', false);
   await p.evaluate(() => { fresh(); LEVEL.pit = {t: SH4_PIT.rel, mY: SH4_MOUTH.rest}; at(1838, SH4_TONGUE.y); LEVEL.grab = {t: SH4_GRAB.shut + 30}; }); await shot('inside', false);

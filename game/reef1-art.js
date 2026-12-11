@@ -59,15 +59,81 @@ function drawR1Door(){                                           // the makers' 
   const g = frame % 120 < 60 ? 0.5 : 0.3; ctx.fillStyle = `rgba(120,255,230,${g})`;          // her glyph on the lintel
   for(const [dx, dy] of [[0, 0], [-1, 1], [1, 1], [0, 2], [-1, 3], [1, 3], [0, 4]]) ctx.fillRect(D.x + D.w / 2 + dx, top + 3 + dy, 1, 1);
 }
-function drawR1Dark(){                                           // behind her door: a low passage running west, darkening,
-  const [p0, p1] = R1_NC.pit, roof = R1_NC.roof;                 // and at its end the floor gone: the pit, and the dark
-  const sx = ctx.createLinearGradient(R1_DOOR.x, 0, p1, 0);
-  sx.addColorStop(0, 'rgba(2,6,10,0.35)'); sx.addColorStop(1, 'rgba(2,6,10,0.9)'); ctx.fillStyle = sx; ctx.fillRect(p1, roof, R1_DOOR.x - p1, 256 - roof);
-  ctx.fillStyle = 'rgba(2,6,10,0.9)'; ctx.fillRect(p0, roof, p1 - p0, 256 - roof);
-  const g = ctx.createLinearGradient(0, 248, 0, 296);
-  g.addColorStop(0, 'rgba(2,6,10,0.9)'); g.addColorStop(1, 'rgba(2,6,10,1)');
-  ctx.fillStyle = g; ctx.fillRect(p0, 248, p1 - p0, 48); ctx.fillStyle = '#02060a'; ctx.fillRect(p0, 296, p1 - p0, R1.h - 296);
-  for(let x = p1; x < p1 + 3; x++) for(let y = 256; y < 266; y++) if(hash2(x, y) < 0.5) plot(x, y, '#1a2329');   // the lip's broken edge
+function drawR1Dark(){                                           // behind her door: the passage stepping down west under
+  const roof = R1_NC.roof, C = R1_CH;                              // the reef, darkening, into the coral's chamber
+  const sx = ctx.createLinearGradient(R1_DOOR.x, 0, 2370, 0);
+  sx.addColorStop(0, 'rgba(2,6,10,0.35)'); sx.addColorStop(1, 'rgba(2,6,10,0.85)'); ctx.fillStyle = sx; ctx.fillRect(2370, roof, R1_DOOR.x - 2370, 296 - roof);
+  ctx.fillStyle = 'rgba(2,6,10,0.85)'; ctx.fillRect(C.x1, C.roof, 2370 - C.x1, 330 - C.roof);   // the tunnel under the bed
+  ctx.fillStyle = 'rgba(2,6,10,0.72)'; ctx.fillRect(C.x0, C.roof, C.x1 - C.x0, C.floor - C.roof);   // the chamber: dim, but the coral lights it
+  const g = ctx.createLinearGradient(0, C.floor, 0, C.floor + 60);   // under its floor: nothing (seen only as it goes)
+  g.addColorStop(0, 'rgba(2,6,10,0.92)'); g.addColorStop(1, 'rgba(2,6,10,1)');
+  ctx.fillStyle = g; ctx.fillRect(C.x0, C.floor, C.x1 - C.x0, 60); ctx.fillStyle = '#02060a'; ctx.fillRect(C.x0, C.floor + 60, C.x1 - C.x0, R1.h - C.floor - 60);
+}
+
+// THE CORAL'S CHAMBER (game/reef1.js, R1_CH): the coral on a rock in the middle of the floor, bright and sharp, its
+// light the chamber's; the vent at the far end, a crack in the floor breathing a stream of bubbles that pools under
+// the roof; the floor, cut out of the painted rock (r1Terrain) to break into pieces and fall
+const R1_CORAL_ART = [                                           // staghorn: sharp tips, lit; dark at the foot
+  '...h....h....h.', '...c..h.c....c.', 'h..c..c.c..h.c.', 'c..cc.c.c..c.c.', '.c..c.c.cc.cc..h', '.cc.cc..c.c...c.',
+  '..c..c..c.c..cc.', '..cc.cc.cc..cc..', '...cc.ccc.ccc...', '....cccccccc....', '......cccc......', '.......cc.......'];
+const R1_CORAL_C = ['#ff7a3a', '#ffc08a', '#7a2410'];             // the mural's orange, its highlight, its shadow
+function drawR1CoralAt(x, y, k = 1){                              // x its middle, y its foot; k its glow
+  const W = R1_CORAL_ART[0].length, H = R1_CORAL_ART.length, x0 = Math.round(x - W / 2), y0 = Math.round(y - H);
+  R1_CORAL_ART.forEach((row, r) => { for(let i = 0; i < W; i++){ const ch = row[i]; if(ch === '.') continue;
+    plot(x0 + i, y0 + r, ch === 'h' ? R1_CORAL_C[1] : r > 5 ? R1_CORAL_C[2] : R1_CORAL_C[0]); } });
+  visGlow(x, y - H / 2, 26, 0.55 * k * (0.85 + 0.15 * Math.sin(frame * 0.06)), R1_CORAL_C[0]);
+  visGlow(x, y - H / 2, 8, 0.5 * k, R1_CORAL_C[1]);
+}
+function drawR1Chamber(L){
+  const C = R1_CH;
+  if(C.x1 < camX - 20 || C.x0 > camX + VW + 20 || camY + VH < C.roof - 20) return;
+  r1CaveRim();
+  if(!L.swarm || L.swarm.phase !== 'fall'){                        // its rock (it falls with the floor)
+    ctx.fillStyle = '#2a1412'; ctx.fillRect(C.coral - 6, C.floor - 3, 12, 3); ctx.fillStyle = REEF_INK; ctx.fillRect(C.coral - 7, C.floor - 1, 14, 1); ctx.fillRect(C.coral - 5, C.floor - 4, 10, 1); }
+  const at = r1CoralAt(L); if(at) drawR1CoralAt(at.x, at.y + (L.swarm && L.swarm.phase === 'take' && L.swarm.t >= R1_CORAL.reach ? 4 : 2), 1);
+  for(let x = C.vent - 3; x <= C.vent + 3; x++) plot(x, C.floor, x === C.vent ? '#02060a' : '#3a4a50');   // the vent: a crack, a pale lip
+  for(let i = 0; i < 14; i++){ const u = ((frame * 0.012 + i * 0.071) % 1), y = C.floor - 2 - u * (C.floor - C.roof - 6);
+    plot(Math.round(C.vent + Math.sin(i * 2.3 + frame * 0.05 + u * 6) * 2), Math.round(y), u > 0.85 ? '#e8ffff' : '#a8e0ec'); }
+  for(let i = 0; i < 7; i++){ const x = C.vent - 6 + ((i * 5 + (frame >> 4)) % 13); plot(x, C.roof + 1 + (i & 1), '#c8f4ff'); }   // pooling under the roof
+  visGlow(C.vent, C.roof + 4, 8, 0.25, '#c8f4ff');
+  drawR1Floor(L);
+}
+function r1CaveRim(){                                             // the chamber's rock: a ragged roof, its walls, inked
+  const C = R1_CH, pal = REEF_CRAG_PAL;
+  for(let x = C.x0; x < C.x1; x++){ const d = 1 + Math.floor(hash2(x >> 1, 91) * 3) + (hash2(x >> 3, 92) < 0.25 ? 2 : 0);   // the roof's underside
+    for(let k = 0; k < d; k++) plot(x, C.roof + k, k === d - 1 ? REEF_INK : shBand(pal, 0.2 + 0.3 * hash2(x, k)));
+    if(hash2(x, 93) < 0.06){ for(let k = d; k < d + 2 + Math.floor(hash2(x, 94) * 4); k++) plot(x, C.roof + k, pal[1]); } }   // drips of rock
+  for(let y = C.roof; y < C.floor; y++){ const d = 1 + Math.floor(hash2(95, y >> 1) * 3);   // the west wall
+    for(let k = 0; k < d; k++) plot(C.x0 + k, y, k === d - 1 ? REEF_INK : shBand(pal, 0.2 + 0.3 * hash2(k, y))); }
+  for(let x = C.x0; x < C.x1; x++) if(hash2(x, 96) < 0.12) plot(x, C.floor - 1, shBand(pal, 0.3));   // grit on the floor
+}
+let R1_FLOOR_IMG = null, R1_FLOOR_BITS = [];
+const R1_FLOOR_Y = R1_CH.floor - 3, R1_FLOOR_H = R1_CH.deep + 5;
+function r1FloorReset(){ R1_FLOOR_BITS = []; }
+function r1FloorFall(){ const R = rng(frame + 3);                 // the pieces: each its own way down, turning a little
+  R1_FLOOR_BITS = R1_FLOOR.map((S, i) => ({i, x: R1_CH.x0 + i * 30, w: Math.min(30, R1_CH.x1 - R1_CH.x0 - i * 30), y: 0, vy: 0.2 + R() * 0.6, a: 0, va: (R() - 0.5) * 0.01}));
+  for(let i = 0; i < 24; i++) burst(R1_CH.x0 + R() * (R1_CH.x1 - R1_CH.x0), R1_CH.floor, '#c8f4ff', 1); }
+function r1FloorTick(){ for(const b of R1_FLOOR_BITS){ b.vy = Math.min(b.vy + 0.04, 1.8); b.y += b.vy; b.a += b.va; } }
+function drawR1Floor(L){
+  if(!R1_FLOOR_IMG) return;
+  if(!R1_FLOOR_BITS.length){ ctx.drawImage(R1_FLOOR_IMG, R1_CH.x0, R1_FLOOR_Y); return; }
+  for(const b of R1_FLOOR_BITS){ ctx.save(); ctx.translate(b.x + b.w / 2, R1_FLOOR_Y + b.y + R1_FLOOR_H / 2); ctx.rotate(b.a);
+    ctx.drawImage(R1_FLOOR_IMG, b.i * 30, 0, b.w, R1_FLOOR_H, -b.w / 2, -R1_FLOOR_H / 2, b.w, R1_FLOOR_H); ctx.restore();
+    if(b.i === Math.floor((R1_CH.coral - R1_CH.x0) / 30)){ ctx.fillStyle = '#2a1412'; ctx.fillRect(R1_CH.coral - 6, R1_FLOOR_Y + b.y, 12, 3); } }
+  for(const b of R1_FLOOR_BITS) if(b.y < 6) for(let x = b.x; x < b.x + b.w; x += 3) plot(x + (hash2(x, frame) < 0.5 ? 1 : 0), R1_FLOOR_Y + 2, '#c8f4ff');   // the first crack: silt spurting   // the coral's rock, going with it
+}
+// the end: the dark closing in, and only her glow left (drawn over the black, in screen space)
+function drawR1EndGlow(L){
+  const E = L.end; if(!E) return;
+  const x = Math.round(P.x) + (P.dir > 0 ? -4 : 14) - camX, y = Math.round(P.y + P.h - STAND_H) + 7 - camY;
+  const beat = t => t >= 0 && t < 30 ? Math.sin(Math.PI * t / 30) : 0;
+  const k = Math.min(1, E.t / R1_END.fade), b = beat(E.t - R1_END.fade - 14) + 0.7 * beat(E.t - R1_END.fade - 50);
+  const out = Math.max(0, (E.t - R1_END.fade - R1_END.glow + 20) / 20);   // (and then it goes too)
+  const r = 14 + 5 * b, al = Math.min(1, (0.35 + 0.4 * k + 0.3 * b) * (1 - out)), g = ctx.createRadialGradient(x, y, 0, x, y, r);
+  g.addColorStop(0, `rgba(168,255,240,${(0.9 * al).toFixed(3)})`); g.addColorStop(0.25, `rgba(74,224,196,${(0.6 * al).toFixed(3)})`);
+  g.addColorStop(0.6, `rgba(26,138,128,${(0.22 * al).toFixed(3)})`); g.addColorStop(1, 'rgba(26,138,128,0)');
+  ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g; ctx.fillRect(x - r, y - r, 2 * r, 2 * r); ctx.globalCompositeOperation = 'source-over';
+  if(k >= 1 && out < 1){ ctx.globalAlpha = 0.6 * (1 - out); plot(x, y, JELLY_COL[0]); plot(x - 1, y, JELLY_COL[1]); plot(x + 1, y, JELLY_COL[1]); ctx.globalAlpha = 1; }
 }
 
 function drawR1Hollow(){                                         // the crawl space under the view crag: dark, darker at
@@ -92,7 +158,11 @@ function r1Terrain(){
       g.fillStyle = REEF_INK; g.fillRect(x, t + y, 1, 1); g.fillStyle = '#8a4a44'; g.fillRect(x - 1, t + y, 1, 1);   // (its lit lip)
       if(y === 5){ g.fillStyle = '#2a0c10'; for(let i = 1; i < 5; i++) g.fillRect(x + sk * i, t + y + (i >> 1), 1, 1); } } }
   T.getContext('2d').clearRect(x0, R1_SLAB_Y, w, R1_SLAB_H);
-  R1_SLAB_IMG = c; return T;
+  R1_SLAB_IMG = c;
+  { const f = document.createElement('canvas'); f.width = R1_CH.x1 - R1_CH.x0; f.height = R1_FLOOR_H;   // the chamber's floor, cut out
+    f.getContext('2d').drawImage(T, R1_CH.x0, R1_FLOOR_Y, f.width, R1_FLOOR_H, 0, 0, f.width, R1_FLOOR_H);
+    T.getContext('2d').clearRect(R1_CH.x0, R1_FLOOR_Y, f.width, R1_FLOOR_H); R1_FLOOR_IMG = f; }
+  return T;
 }
 let R1_CHUNKS = [];
 function r1ChunksReset(){ R1_CHUNKS = []; }
@@ -152,6 +222,7 @@ function drawR1World(L){
   drawR1Swarm(L);
   drawBigFish(R1_FISH);
   drawR1Dark();
+  drawR1Chamber(L);
 }
 function drawR1Front(L){
   for(const h of R1.hides) drawReefWeed(h);

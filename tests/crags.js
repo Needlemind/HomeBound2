@@ -209,13 +209,32 @@ let r;
   check('the shoal: at her door she reaches, and it throws her off: she goes grey and it stays shut; a shoal of lancers streams in from the east to its places; his hands are his own (he walks), and grey she can\'t sting',
     r.started && r.phase === 'fail' && r.grey && r.shut && r.placed >= 6 && r.walks > 10 && r.noSting, r);
   r = await p.evaluate(toDoor => { eval(toDoor)(); let mid = -1, openAt = -1, o2 = -1, t = 0, east = 0, x0 = 0, out = false;
-    for (; t < 1200 && !(gameover && win); t++) { R1_SHOAL.forEach(F => { if (!F.enter) F.cool = 999; });   // (none come at him: his air alone)
+    for (; t < 1200 && !(LEVEL.swarm && LEVEL.swarm.phase === 'cave'); t++) { R1_SHOAL.forEach(F => { if (!F.enter) F.cool = 999; });   // (none come at him: his air alone)
       const W = LEVEL.swarm; if (W && W.phase === 'fight' && W.t === Math.round(R1_FIGHT / 2)) mid = +stingColour().toFixed(2);
       if (W && W.phase === 'open' && openAt < 0){ openAt = t; o2 = +LEVEL.air.o2.toFixed(2); x0 = P.x; }
       go(1, openAt >= 0 ? ['ArrowRight'] : []); if (openAt >= 0) east = Math.max(east, P.x - x0); if (LEVEL.air.out) out = true; }
-    return { mid, openAt, o2, east: Math.round(east), won: gameover && win, secs: +(t / 60).toFixed(1), out }; }, `(${toDoor})`);
-  check('the shoal: her colour comes back as his air runs down (half back halfway); untouched, he has about a fifth of his air when she\'s whole; she opens her door and the sea sweeps him through (his hands off it: he can\'t walk back) into the pit; the level is won',
-    r.mid > 0.35 && r.mid < 0.65 && r.o2 >= 0.12 && r.o2 <= 0.25 && r.east <= 0 && r.won && !r.out, r);
+    const cave = LEVEL.swarm && LEVEL.swarm.phase === 'cave';
+    return { mid, openAt, o2, east: Math.round(east), cave, at: Math.round(P.x + P.w / 2 - R1_CH.vent), feet: feet(), air: +LEVEL.air.o2.toFixed(2), shut: R1_DOOR.h > 0, won: gameover && win, secs: +(t / 60).toFixed(1), out }; }, `(${toDoor})`);
+  check('the shoal: her colour comes back as his air runs down (half back halfway); untouched, he has about a fifth of his air when she\'s whole; she opens her door and the sea sweeps him through (his hands off it: he can\'t walk back), down under the reef, across the coral\'s chamber to its vent, his air held; the door shut behind; not won yet',
+    r.mid > 0.35 && r.mid < 0.65 && r.o2 >= 0.12 && r.o2 <= 0.25 && r.east <= 0 && r.cave && Math.abs(r.at) < 9 && r.feet === 330 && Math.abs(r.air - r.o2) < 0.03 && r.shut && !r.won && !r.out, r);
+  r = await p.evaluate(toDoor => { eval(toDoor)(); for (let t = 0; t < 1200 && !(LEVEL.swarm && LEVEL.swarm.phase === 'cave'); t++) { R1_SHOAL.forEach(F => { if (!F.enter) F.cool = 999; }); go(1); }
+    go(90); const breathed = +LEVEL.air.o2.toFixed(2);
+    const x0 = P.x; waitPhase(10); go(90); const drift = Math.round(P.x - x0);       // (no tide under the reef)
+    const floor0 = R1_FLOOR.every(S => S.h > 0); let t = 0;
+    for (; t < 400 && LEVEL.swarm.phase === 'cave'; t++) go(1, ['ArrowRight']);
+    const took = LEVEL.swarm.phase; let thrill = 0, inStill = -1, fallAt = -1, intact = true;
+    for (let k = 0; k < 600 && !gameover; k++) { go(1, ['ArrowLeft']); thrill = Math.max(thrill, JELLY.thrill);
+      const ph = LEVEL.swarm.phase; if (ph === 'still' && inStill < 0) inStill = k; if (ph === 'still' && !R1_FLOOR.every(S => S.h > 0)) intact = false;
+      if (ph === 'fall' && fallAt < 0) fallAt = k; }
+    return { breathed, drift, floor0, walk: t, took, thrill, calm: fallAt - inStill, intact, gone: R1_FLOOR.every(S => S.h === 0), coral: LEVEL.coral, mural: muralFound(1), won: gameover && win }; }, `(${toDoor})`);
+  check('the coral: in the chamber the vent breathes for him (full in a second and a half) and no tide moves him; walking to the coral, she takes it (she shivers; the mural\'s coral found); a moment\'s calm, nothing moving, the floor whole; then all of it goes at once; down into the dark; the level won',
+    r.breathed > 0.95 && Math.abs(r.drift) < 2 && r.floor0 && r.took === 'take' && r.thrill > 0 && r.calm >= 100 && r.intact && r.gone && r.coral && r.mural && r.won, r);
+  r = await p.evaluate(toDoor => { eval(toDoor)(); for (let t = 0; t < 1200 && !(LEVEL.swarm && LEVEL.swarm.phase === 'cave'); t++) { R1_SHOAL.forEach(F => { if (!F.enter) F.cool = 999; }); go(1); }
+    at(R1_CH.x1 - 30, R1_CH.floor); LEVEL.air.o2 = 0.02; let woke = null;
+    for (let t = 0; t < 300 && !woke; t++) { go(1); if (LEVEL.air.out === 80) woke = { x: Math.round(P.x + P.w / 2 - R1_CH.vent), ph: LEVEL.swarm && LEVEL.swarm.phase, shoal: R1_SHOAL.every(F => F.mode === 'gone') }; }
+    return { woke }; }, `(${toDoor})`);
+  check('the coral\'s chamber: out of air there, he wakes by its vent, still in the chamber (the shoal not begun again)',
+    r.woke && Math.abs(r.woke.x) < 12 && r.woke.ph === 'cave' && r.woke.shoal, r);
   r = await p.evaluate(toDoor => { fresh(); r1Break(LEVEL, true); at(R1_SEEP.x - 5, 256); LEVEL.air.o2 = 0.3; go(120); const calm = +LEVEL.air.o2.toFixed(2);
     at(R1_SEEP.x - 40, 256); LEVEL.air.o2 = 0.3; go(120); const off = +LEVEL.air.o2.toFixed(2);
     eval(toDoor)(); for (let t = 0; t < 200 && LEVEL.swarm.phase !== 'fight'; t++) go(1);

@@ -674,8 +674,7 @@ doesn't speak; Pillar 1):
 - **Decided (the owner's, 2026-12-11): the Reef is one level, the crags (built: `game/reef1.js`), and it goes
   straight into the Deep Run:** its end, the sea sweeping him through her door and down into the dark, is the way
   in. The four-level plan below (the thorns, the dark, the coral) is superseded; it stays here as the record.
-  **Open, because of it:** where the coral (the Reef's ingredient) and the Reef's mural now come, since the crags
-  end in the dark with neither; whether the Deep Run is still Tier 2 (any order) or now follows the Reef in Tier 1;
+  **Open, because of it:** where the Reef's mural now comes (the coral: settled, the Crags' last chamber, beat 9); whether the Deep Run is still Tier 2 (any order) or now follows the Reef in Tier 1;
   where Barnes's own skill (swimming through tight gaps, planned for the Reef's level 3) is learned now; and the
   passwords THORN, SWIMS and CORAL.
 - **Decided (the owner's, 2026-12-11): the Reef's egg** is in the big fish's water, to give that stretch a purpose:
@@ -803,11 +802,27 @@ empty socket it rolls over). It opens from black, at the foot of the makers' sta
    holding it is part of the fight, not a way out of it. The clue by her door, subtle: a hairline seam along the
    bed runs from near the door to the seep, and now and then a single bubble escapes it, rarely by the door, more
    often towards the seep. (The stone's vent by the door is the makers'; the seep is the sea's.) Whole again, she reaches across to the door, it slides up, and the sea rushes in
-   through it: he is swept through (his hands off it now), the shoal scattering, down the low passage behind it
-   to where its floor ends, over the pit's lip and into the dark. (Before: she opened the door and the shoal
+   through it: he is swept through (his hands off it now), the shoal scattering, down the low passage behind it,
+   which steps down west under the nest crag's foot into a tunnel under the bed, and on into the coral's chamber
+   (beat 9). (Before: she opened the door and the shoal
    simply drove him through, a scene the player watched; too like the end of the Shallows' level 4, a shock
    played out on him. Now it's a fight, then a rescue. Before that: three lancers guarded the nest and the vent's
    burst scattered them for good: "the lancer threat is totally nullified".)
+9. *The coral (the owner's, 2026-12-11: "Rather than Barnes falling down yet another well-style hole in the floor,
+   let's push him sideways into a new chamber. This chamber is fully submerged, there's a little air vent on the far
+   side, and in the middle there's the coral. Jelly grabs it, there's no tension, no surprise attack from Mother, just
+   a moment of calm and then the entire floor collapses! Down they go and fade to black, Jelly's glow being the only
+   thing on screen for a heartbeat or two").* The pit is gone. The rush carries him under the reef into a chamber
+   beneath the drifters' stretch, wholly under the water, and on across it, past the coral, setting him down at the
+   vent at its far (west) end; his air is held on the way (he comes in on what the fight left him, about a fifth).
+   The door shuts behind them. Then calm, and his hands are his own: the vent, a crack in the floor breathing a
+   stream of bubbles that pools under the roof, fills him in about a second and a half (so the vent has a job: he
+   arrives nearly out); no tide down here. The coral stands on a low rock in the middle of the floor, orange, sharp
+   (staghorn), its glow the chamber's light. He walks to it; she reaches down and takes it, it goes into his pack
+   (she shivers; the mural's coral is found). A moment, about a second and a half, nothing moving, the chamber dim
+   now without it. Then the whole floor gives way at once, no rumble first: down they go, slowing as the dark closes
+   in, until only her glow is left, two heartbeats, and it goes too. The level is won. Out of air in the chamber, he
+   wakes by its vent. (Proposed: the chamber is the Reef's end, so its mural, still open, could stand here.)
 **The lancers strike from either side (the owner's, playtesting: "the threat goes up").** Behind one, nearer than
 along its gaze (0.6 of its range), it turns about, end-on and round (the turn its tell: a third of a second), then
 coils and darts as ever.
@@ -887,6 +902,7 @@ motes rising (stronger while he carries one): here it goes. In the grotto's dark
 
 | Date | Change |
 |---|---|
+| 2026-12-11 | The coral (the owner's): the pit behind her door replaced by a chamber pushed sideways: the passage steps down west under the nest crag and the bed into the coral's chamber, wholly under the water. The rush carries him across it to the vent at the far end (his air held); the door shuts behind; calm, the vent fills him, no tide. The coral glows on a rock mid-floor; she takes it (the mural's coral found); a moment's calm; the whole floor gives way, no warning; down, the dark closing till only her glow is left for two heartbeats; won. The level is deeper (520). Still open: the Reef's mural. |
 | 2026-12-11 | The Reef is one level, the crags, and goes straight into the Deep Run (the owner's); the four-level plan superseded. Open because of it: the coral and the Reef's mural, the Deep Run's tier, where his swimming is learned, the passwords. The Reef's egg (the owner's: in the big fish's section, to give it a purpose): a crawl space under the view crag's foot on her side, dark, the egg at its back; her water runs to its mouth. Six eggs left for the Deep Run, the Wreck and the Lost City. |
 | 2026-12-11 | The Crags, the owner's playtest: too easy to black out in the shoal. An air seep at the pool's far end (bubbles from a crack in the bed: standing in them he breathes, slower than at the surface, in the fight too; a blackout still wakes him at the door), and the clue by the door: a hairline seam along the bed leading to it, the odd bubble escaping. |
 | 2026-12-11 | The Crags' ending, the owner's: Jelly fails to open her door (thrown off, grey); the shoal (seven lancers) comes and he faces it, his hands his own, dodging by the coil; grey, she can't sting, and each that gets through costs air; her colour comes back over nine seconds as his air runs to about a fifth; whole, she opens the door and the sea sweeps him through into the pit. Too many hits and he blacks out, waking at the door to face it again. (It had been watched, not played: too like the Shallows' level 4 ending.) The guide arrow says nothing during it. |

@@ -28,12 +28,14 @@
 //                    the vent; its spout bursts up into the arch and breaks a slab out of it. The hole his way down
 //   8 THE SHOAL      she reaches for her door and it throws her off, grey; a shoal of lancers streams in from the
 //                    east and he faces it, dodging; her colour comes back as his air runs out, and she opens the
-//                    door: the sea rushes in and sweeps him through, down a short passage, and its floor ends: he
-//                    goes down into the dark. No going back: the Reef is this one level, and the dark is the Deep Run's
+//                    door: the sea rushes in and sweeps him through, down a passage stepping under the reef
+//   9 THE CORAL      into a chamber under the bed, wholly under the water, and across it to the vent at its far end.
+//                    Calm: he breathes; the coral glows mid-floor; she takes it. A moment. Then the whole floor gives
+//                    way: down into the dark, only her glow left. The Reef is this one level; the dark is the Deep Run's
 // Air (the kit's, game/kit.js): 25 seconds a breath; his head out of the water on a crag fills it.
 
 const R1_W = 120;                                             // the surface
-const R1 = newLevel(2780, 380, {x: 2410, y: 256});
+const R1 = newLevel(2780, 520, {x: 2410, y: 256});
 LEVEL = R1;
 R1.noExit = true;                                             // it ends in the dark, past the door
 R1.water = R1_W; R1.bed = 256; R1.seed = 31;
@@ -49,9 +51,24 @@ R1.stingRest = 0.5;                                           // and it tires he
 
 // THE GROUND. The sea bed, stepping down and up: the stair's foot, the first stretch, the trough, past the tunnel,
 // the far reef
-const R1_BED = [[48, 520, 236], [520, 960, 256], [960, 1300, 244], [1300, 2370, 256], [2420, 2760, 256]];   // (2370-2420: the nest crag's foot and the pit)   // [x0, x1, top]
+const R1_BED = [[48, 520, 236], [520, 960, 256], [960, 1300, 244], [1300, 2370, 256], [2420, 2760, 256]];   // (2370-2420: the nest crag's foot; under the bed past 2090, the chamber)   // [x0, x1, top]
 kitSolid(0, 212, 24, R1.h - 212, 'stone'); kitSolid(24, 224, 24, R1.h - 224, 'stone');   // the makers' stair's last steps
-for(const [x0, x1, top] of R1_BED) kitSolid(x0, top, x1 - x0, R1.h - top, 'sand');
+// THE CORAL'S CHAMBER (the owner's: "rather than Barnes falling down yet another well-style hole in the floor, let's
+// push him sideways into a new chamber"): under the bed west of the nest crag, wholly under the water, reached only
+// through her door: behind it the passage steps down west, under the nest crag's foot, into a tunnel under the bed,
+// and opens into the chamber. Its floor is a shelf over nothing (it gives way at the end: R1_FLOOR)
+const R1_CH = {x0: 2090, x1: 2300, roof: 270, floor: 330, vent: 2108, coral: 2200, stop: 2110, fill: 0.012, deep: 96};
+const R1_STEPS = [[2406, 2420, 266, 226], [2392, 2406, 278, 226], [2370, 2392, 292, 226],   // [x0, x1, floor, ceiling]: under the
+  [2350, 2370, 302, 270], [2330, 2350, 312, 274], [2300, 2330, 322, 280]];                     // nest crag, then under the bed
+for(const [x0, x1, top] of R1_BED){
+  if(x1 === 2370){ kitSolid(x0, top, R1_CH.x0 - x0, R1.h - top, 'sand');          // (west of the chamber: the bed as ever,
+    kitSolid(R1_CH.x0, top, x1 - R1_CH.x0, R1_CH.roof - top, 'sand'); }             //  over it and the tunnel: a crust)
+  else kitSolid(x0, top, x1 - x0, R1.h - top, 'sand'); }
+for(const [x0, x1, fl, ce] of R1_STEPS){ kitSolid(x0, fl, x1 - x0, R1.h - fl, 'crag');
+  if(x0 < 2370 && ce > R1_CH.roof) kitSolid(x0, R1_CH.roof, x1 - x0, ce - R1_CH.roof, 'crag'); }
+const R1_FLOOR = [];                                              // the chamber's floor, in pieces (they fall)
+for(let x = R1_CH.x0; x < R1_CH.x1; x += 30){ kitSolid(x, R1_CH.floor, Math.min(30, R1_CH.x1 - x), R1_CH.deep, 'sand'); R1_FLOOR.push(R1.solids[R1.solids.length - 1]); }   // (as solid-looking as the bed)
+kitSolid(R1_CH.x0, R1.h - 8, R1_CH.x1 - R1_CH.x0, 8, 'sand');                 // (far down, never seen: he is gone before it)
 const r1Bed = x => { for(const [x0, x1, top] of R1_BED) if(x >= x0 && x < x1) return top; return x < 48 ? (x < 24 ? 212 : 224) : 256; };
 // a crag: tiers of coral rock, each [x0, x1, top], stood in the bed (every rise one he can jump: under the water he
 // jumps 66, on land 68; the tiers are 40 to 46). Its highest tier above the water is where he breathes and glides from
@@ -78,12 +95,11 @@ kitSolid(R1_TUN.x0, R1_TUN.top, R1_TUN.x1 - R1_TUN.x0, R1_TUN.roof - R1_TUN.top,
 const R1_ROCK = {x0: 2040, x1: 2080, top: 228};
 kitSolid(R1_ROCK.x0, R1_ROCK.top, R1_ROCK.x1 - R1_ROCK.x0, 256 - R1_ROCK.top + 2, 'crag');
 // THE NEST CRAG: tall, climbed from the west; inside its foot, behind her door (facing east, onto the nest), a short
-// passage, and the floor ends: the pit, down into the dark (a floor far down, never seen: he is gone before it)
-const R1_NC = {x0: 2370, x1: 2462, roof: 226, pit: [2400, 2420],
+// passage, stepping down west under its foot to the coral's chamber (above: R1_STEPS)
+const R1_NC = {x0: 2370, x1: 2462, roof: 226,
   tiers: [[2370, 216], [2384, 176], [2398, 136], [2412, 96], [2426, 60]]};       // [x0, top]: each tier runs on to x1
-kitSolid(R1_NC.x0, 216, R1_NC.pit[0] - R1_NC.x0, R1.h - 216, 'crag');             // its west foot, down past the pit
+kitSolid(R1_NC.x0, 216, 4, 266 - 216, 'crag');                                     // its west foot: a wall to the sea, the tunnel under it
 for(const [x0, top] of R1_NC.tiers) kitSolid(x0, top, R1_NC.x1 - x0, R1_NC.roof - top, 'crag');   // (each down to the passage's roof)
-kitSolid(R1_NC.pit[0], R1.h - 8, R1_NC.pit[1] - R1_NC.pit[0], 8, 'sand');         // the pit's floor, far down
 const R1_DOOR = newAlienDoor({x: R1_NC.x1 - 12, y: R1_NC.roof, h: 256 - R1_NC.roof, from: 1, near: 20});   // (he comes at it from the nest)
 R1.solids.push(R1_DOOR);
 // THE ARCH: from the nest crag's top over the nest to the last wall, up in the air (a breath on it), and no way down
@@ -158,7 +174,7 @@ const R1_BURST = 150, R1_BREAK = 24, R1_SPENT = 6;            // the nest's spou
 const R1_CARRY = {
   stones: [{x: 500, y: 236}, {x: 2726, y: R1_ARCH.top}].map(newCarryStone),
   sockets: R1_K, spouts: R1_SPOUTS, current: r1Roll,
-  lost: s => !s.socket && ((s.x > R1_NC.pit[0] - 8 && s.x < R1_DOOR.x + 4 && s.y > 200)   // (taken through her door: into the passage, or the pit;
+  lost: s => !s.socket && ((s.x > R1_NC.x0 && s.x < R1_DOOR.x + 4 && s.y > 200) || (s.x > R1_CH.x0 && s.y > 262)   // (taken through her door: the passage, the chamber;
     || (s === R1_CARRY.stones[1] && s.x < R1_NC.x0 && s.y > R1_W)),                          //  or the arch's, carried back and dropped in the sea: washed home)
   onSeat: k => { if(k === R1_K[1]) LEVEL.burst = 0; },
 };
@@ -185,12 +201,12 @@ const r1HeadOut = () => (P.grnd || R1_SPOUTS.some(r1Riding)) && P.y + 7 < R1_W;
 // along the bed from near her door to it, the odd bubble escaping (rare by the door, more towards the seep): the clue
 const R1_SEEP = {x: 2730, seam: 2522, fill: 0.006};
 const r1InSeep = () => Math.abs(P.x + P.w / 2 - R1_SEEP.x) < 7 && P.y + P.h > 200 && P.y < 256;
-const r1Air = () => newAir({check: {x: 30, y: 236}, secs: 25, fill: () => r1HeadOut() ? 0.02 : r1InSeep() ? R1_SEEP.fill : 0, headOut: () => r1HeadOut(), touch: true});
+const r1Air = () => newAir({check: {x: 30, y: 236}, secs: 25, fill: () => r1HeadOut() ? 0.02 : r1InSeep() ? R1_SEEP.fill : r1InVent() ? R1_CH.fill : 0, headOut: () => r1HeadOut(), touch: true});
 const R1_HIT_AIR = 0.2;                                       // a lancer that gets through: this much of his air
 
 // the way in: from black (his to walk on); the way out: into the dark
 const R1_OPEN = {fade: 90};
-const R1_END = {fade: 110};
+const R1_END = {fade: 110, glow: 90};
 
 // THE VIEW: from the last tall crag, the nest. The focus pulled a little in front of the reef and everything off it
 // softened six times over: the far reef melts, the near crags and snow swell into blurs, the reef itself goes soft;
@@ -218,8 +234,21 @@ R1.guides = [
 //            R1_FIGHT_END (each one that gets through takes R1_SHOAL_HIT more: too many and he blacks out, and
 //            wakes at her door to face it again). The air seep at the far end gives it back, if he can hold it
 //   'open'   her colour back, she reaches across to the door and it opens, and the sea rushes in through it: he
-//            is swept through (his hands off it), the lancers scattering, down the passage and into the pit
+//            is swept through (his hands off it), the lancers scattering, down the passage, under the reef, into the
+//            coral's chamber and across it, past the coral, to the vent at its far end (his air held meanwhile)
+// THE CORAL (the owner's: "Jelly grabs it, there's no tension, no surprise attack from Mother, just a moment of calm
+// and then the entire floor collapses! Down they go and fade to black, Jelly's glow being the only thing on screen
+// for a heartbeat or two"). The door slams shut behind them.
+//   'cave'   his own again, in the calm: the vent breathes for him (he comes in on the last of his air); the coral
+//            in the middle of the floor, the brightest thing there. Out of air, he wakes at the vent
+//   'take'   by it, she reaches down and takes it, and it goes into his pack (the Reef's ingredient: the mural's)
+//   'still'  a moment: nothing
+//   'fall'   the floor gives way, all of it, no warning: down they go, the dark closing in till only her glow is
+//            left, a heartbeat or two; the level won
 const R1_FIGHT = 540, R1_FIGHT_END = 0.2, R1_SHOAL_HIT = 0.04;
+const R1_CORAL = {reach: 22, take: 48, still: 100, near: 12};   // (frames) her tentacle there; it in the pack; the calm; how near he stands
+const r1Under = () => P.y + P.h > 262 && P.x > R1_CH.x0 - 20 && P.x < R1_DOOR.x;   // (behind her door, under the reef: no tide)
+const r1InVent = () => Math.abs(P.x + P.w / 2 - R1_CH.vent) < 9 && P.y > R1_CH.roof - 4;
 const R1_SHOAL = [[2504, 246], [2532, 216], [2560, 238], [2590, 250], [2620, 222], [2652, 242], [2690, 230]]
   .map(([x, y]) => newLancer({x, y, dir: -1}));
 function r1SwarmStart(L){
@@ -255,11 +284,34 @@ function r1SwarmTick(L){
   if(W.phase === 'open'){
     if(W.t === 20){ R1_DOOR.reach = 1; R1_DOOR.open = 21; SND.sfx('grind', 1.25, kitPan(R1_DOOR.x), 0.8); }
     if(W.t > 20) R1_DOOR.h = Math.max(0, R1_DOOR.h - 3);                    // up it goes, fast
-    if(W.t === 26){ SND.sfx('surge', 0.7, -1, 1.4); SND.duck(0.6); R1_SHOAL.forEach(lancerScatter); }
-    if(W.t > 26){ P.push = 2; P.pushV = -3.6;                                // whoosh: the sea rushes in, and takes him
-      for(let i = 0; i < 3; i++) parts.push({x: camX + Math.random() * VW, y: 200 + Math.random() * 56, vx: -5 - Math.random() * 3, vy: (Math.random() - 0.5) * 0.6, life: 30, col: '#c8f4ff'}); }
+    if(W.t === 26){ SND.sfx('surge', 0.7, -1, 1.4); SND.duck(0.6); R1_SHOAL.forEach(lancerScatter); W.o2 = A.o2; }
+    if(W.t > 26){ A.o2 = W.o2;                                               // (his air held: the rush is the scene's)
+      if(P.x > R1_CH.stop){ P.push = 2; P.pushV = -3.6;                    // whoosh: the sea rushes in, and takes him
+        for(let i = 0; i < 3; i++) parts.push({x: camX + Math.random() * VW, y: camY + 40 + Math.random() * 120, vx: -5 - Math.random() * 3, vy: (Math.random() - 0.5) * 0.6, life: 30, col: '#c8f4ff'}); }
+      else if(P.grnd){ W.phase = 'cave'; W.t = 0; A.check = {x: R1_CH.vent - 5, y: R1_CH.floor};   // set down by the vent, his own again
+        R1_DOOR.h = R1_DOOR.h0; R1_DOOR.reach = 0; R1_DOOR.open = 0; SND.sfx('grind', 0.7, 0.6, 0.6); SND.duck(0); } }   // (the door shuts behind them)
     R1_SHOAL.forEach(F => { if(!F.enter) updateLancer(F); });
-  }
+    return; }
+  if(W.phase === 'cave'){
+    if(R1_SHOAL.some(F => F.mode !== 'gone')) R1_SHOAL.forEach(F => F.mode = 'gone');
+    if(P.grnd && !P.carry && Math.abs(P.x + P.w / 2 - R1_CH.coral) < R1_CORAL.near){ W.phase = 'take'; W.t = 0; P.vx = 0; P.dir = P.x + P.w / 2 < R1_CH.coral ? 1 : -1; } }
+}
+// (tick: held) she takes it; the calm; the floor goes; down, the dark
+function r1CoralTick(L){
+  const W = L.swarm; if(!W || !['take', 'still', 'fall'].includes(W.phase)) return;
+  W.t++; P.vx = 0;
+  if(W.phase === 'take'){
+    if(W.t === R1_CORAL.reach){ SND.sfx('glint', 1.0, kitPan(R1_CH.coral), 0.7); SND.sfx('chime', 1.0, kitPan(R1_CH.coral), 0.8); }
+    if(W.t === R1_CORAL.take){ JELLY.thrill = 30; L.coral = true; muralFind(1); SND.sfx('egg', 0.7, 0, 0.6); }
+    if(W.t >= R1_CORAL.take + 10){ W.phase = 'still'; W.t = 0; }
+    return; }
+  if(W.phase === 'still'){ if(W.t >= R1_CORAL.still){ W.phase = 'fall'; W.t = 0; r1Collapse(); L.end = {t: 0}; } return; }
+  if(W.phase === 'fall'){ P.y += Math.min(1.6, 0.2 + W.t * 0.05) * Math.max(0.1, 1 - W.t / 160); P.y = Math.min(P.y, R1.h - 30); }   // (slowing as the dark takes him: the glow kept mid-screen)
+}
+function r1Collapse(){                                        // the whole floor, at once: no rumble first
+  for(const S of R1_FLOOR){ S.h = 0; S.y = -999; }
+  SND.sfx('crash', 0.7, kitPan(R1_CH.coral), 1); SND.sfx('rumble', 0.6, 0, 0.9); SND.sfx('drop', 0.5); SND.duck(1);
+  r1FloorFall();
 }
 function drawR1Swarm(L){
   for(const F of R1_SHOAL) if(F.mode !== 'gone') drawLancer(F);
@@ -268,18 +320,28 @@ function drawR1Swarm(L){
     if(W.t < 40 && (W.t >> 2) & 1){ ctx.fillStyle = '#ff5a3a'; ctx.fillRect(R1_DOOR.x + 4, lk.y - 2, 4, 4); visGlow(lk.x, lk.y, 10, 0.4, '#ff5a3a'); }   // the lock: no
     if(W.t < 18) drawTentacle(lk.x, lk.y, 1 - W.t / 18); }                  // her tentacle, thrown back
   if(W.phase === 'open' && W.t < 40) drawTentacle(lk.x, lk.y, Math.min(1, W.t / 20));   // her colour back: she reaches across
+  if(W.phase === 'take'){ const c = r1CoralAt(L);                              // she reaches down for the coral, and draws it in
+    drawTentacle(c.x, c.y, W.t < R1_CORAL.reach ? W.t / R1_CORAL.reach : 1 - (W.t - R1_CORAL.reach) / (R1_CORAL.take - R1_CORAL.reach)); }
+}
+function r1CoralAt(L){                                        // where the coral is: on its rock, or on her tentacle, coming in
+  const W = L.swarm, home = {x: R1_CH.coral, y: R1_CH.floor - 6};
+  if(L.coral) return null;
+  if(!W || W.phase !== 'take' || W.t < R1_CORAL.reach) return home;
+  const sx = Math.round(P.x) + (P.dir > 0 ? -4 : 14), sy = Math.round(P.y + P.h - STAND_H) + 7, u = (W.t - R1_CORAL.reach) / (R1_CORAL.take - R1_CORAL.reach);
+  return {x: home.x + (sx - home.x) * u, y: home.y + (sy - home.y) * u};
 }
 
 const PLAY_R1 = {
   start(L){
     L.air = r1Air(); L.open = {t: 0}; L.end = null; L.reachCarry = false; L.burst = null; L.broke = null; L.swarm = null; L.reachMode = false; R1_DOOR.near = 20; R1.sting = true; R1_SHOAL.forEach(F => { F.mode = 'gone'; F.enter = null; }); L.burstHit = 0; R1_SLAB.h = 12; R1_SLAB.y = R1_ARCH.top; r1ChunksReset();
+    L.coral = false; R1_FLOOR.forEach(S => { S.h = R1_CH.deep; S.y = R1_CH.floor; }); r1FloorReset();
     R1_LANCERS.forEach(lancerReset); bigFishReset(R1_FISH); alienDoorReset(R1_DOOR); carryReset(R1_CARRY); R1_SPOUTS.forEach(S => S.k = 0);
     R1_SHOALS.forEach(S => { S.cx = (S.x0 + S.x1) / 2; S.fish.forEach(f => { f.x = S.cx + f.ox; f.y = R1_W + S.depth + f.oy; }); });
     L.steps = {d: 6}; JELLY.grey = false; JELLY.away = false; JELLY.dim = 0;
     SND.conchAir(1, false); SND.duck(0); r1LifeReset();
   },
   hideHUD: () => true,
-  hold(){ const L = LEVEL; return !!L.end || (L.air && L.air.out > 0) || stingHolds() || (R1_DOOR.reach > 0 && R1_DOOR.reach < 1); },
+  hold(){ const L = LEVEL; return !!L.end || (L.swarm && ['take', 'still', 'fall'].includes(L.swarm.phase)) || (L.air && L.air.out > 0) || stingHolds() || (R1_DOOR.reach > 0 && R1_DOOR.reach < 1); },
   speed: () => spoutSlows(R1_SPOUTS),
   guideNext(){ const L = LEVEL; if(L.swarm) return null;       // (the shoal: nothing to point at; the slab broken: her door)
     return L.broke ? R1_GUIDE_DOOR : undefined; },
@@ -290,10 +352,12 @@ const PLAY_R1 = {
     const L = LEVEL;
     R1_DOOR.near = L.air.out || L.swarm ? -999 : 20;              // (not while he wakes, nor in the shoal: the scene has the door)
     airTick(L); stingBeatTick(); updateAlienDoor(R1_DOOR);
-    if(L.swarm && L.air.out) r1SwarmEnd(L);                    // blacked out in the shoal: he wakes at her door, and it begins again
+    if(L.swarm && L.air.out && ['fail', 'fight'].includes(L.swarm.phase)) r1SwarmEnd(L);   // blacked out in the shoal: he wakes at her door, and it begins again
+    r1CoralTick(L); r1FloorTick();
     if(L.open && ++L.open.t >= R1_OPEN.fade) L.open = null;
-    if(L.end){ L.end.t++; P.vx = 0; P.y = Math.min(P.y + 0.5, R1.h - 30);
-      if(L.end.t >= R1_END.fade && !gameover){ gameover = true; win = true; overAt = frame; } }
+    if(L.end){ L.end.t++; P.vx = 0;
+      if(L.end.t === R1_END.fade + 14 || L.end.t === R1_END.fade + 50) SND.sfx('heart', 0.9, 0, 0.9);   // her glow, alone: a heartbeat or two
+      if(L.end.t >= R1_END.fade + R1_END.glow && !gameover){ gameover = true; win = true; overAt = frame; } }
     if(L.air) SND.conchAir(L.air.o2, false);
   },
   update(){
@@ -316,15 +380,14 @@ const PLAY_R1 = {
     R1_SHOALS.forEach(S => { if(Math.abs(S.cx - P.x) < 400) updateShoal(S); });
     if(frame % R1_TIDE.period === R1_TIDE.period - 20 && !L.calm) SND.sfx('surge', 1, 0, Math.min(1.4, (r1Wet() ? 1 : 0.4) * (0.6 + 0.4 * Math.min(2.2, r1TideMul(P.x + P.w / 2)))));
     r1LifeTick();
-    if(!L.end && P.x + P.w < R1_NC.pit[1] && P.x > R1_NC.pit[0] - 4 && P.y + P.h > 268){ L.end = {t: 0}; SND.sfx('drop', 0.6); SND.duck(1); }
     kitSteps(L.steps, false);
   },
   // a lancer that gets through (she's spent): it costs him air, and throws him back (the kit's shove)
   lancerHit(){ const L = LEVEL, A = L.air; if(L.swarm){ L.swarm.hits++; return; }   // (the shoal: the scene keeps his air)
     if(A && !A.off) A.o2 = Math.max(0, A.o2 - R1_HIT_AIR); },
   // the tide (not while it fades up, not in the air); carrying a stone, he's anchored
-  wind: () => !LEVEL.calm && !LEVEL.open && r1Wet() && !LEVEL.end && !P.carry ? r1Push(P.x + P.w / 2) : 0,
-  camY(){ const L = LEVEL; if(L.end || (P.x < R1_DOOR.x && P.x > R1_NC.pit[0] - 10 && P.y > 220)) return P.y - VH * 0.55;
+  wind: () => !LEVEL.calm && !LEVEL.open && r1Wet() && !LEVEL.end && !P.carry && !r1Under() ? r1Push(P.x + P.w / 2) : 0,
+  camY(){ const L = LEVEL; if(L.end || r1Under()) return P.y - VH * 0.5;   // (behind her door: down with him)
     return Math.min(P.y - VH * 0.55, R1_W - 16) + VIS.cy; },  // (the surface kept in view; a vista's look)
   drawBackground: (cx, cy) => drawReefSky(cx, cy, R1),
   drawWorld(){ drawR1World(LEVEL); },
@@ -333,7 +396,8 @@ const PLAY_R1 = {
   drawHUD(){ const L = LEVEL; if(L.air && !L.end) drawAirHUD(L); },
   drawOverlay(){ const L = LEVEL;
     const a = L.open ? 1 - L.open.t / R1_OPEN.fade : L.end ? Math.min(1, L.end.t / (R1_END.fade - 10)) : gameover ? 1 : 0;
-    if(a > 0){ ctx.fillStyle = `rgba(2,6,10,${a.toFixed(3)})`; ctx.fillRect(0, 0, VW, VH); } },
+    if(a > 0){ ctx.fillStyle = `rgba(2,6,10,${a.toFixed(3)})`; ctx.fillRect(0, 0, VW, VH); }
+    drawR1EndGlow(L); },
   endDelay: () => 30,
 };
 R1.play = PLAY_R1;
@@ -373,20 +437,21 @@ R1.reach = {
           {name: 'the arch\'s far end', x0: 2700, x1: 2750, y: R1_ARCH.top},
           {name: 'under the arch', x0: 2530, x1: 2750, y: 256},
           {name: 'by the door', x0: R1_DOOR.x + 14, x1: 2500, y: 256},
-          {name: 'past the door', x0: R1_NC.pit[1], x1: R1_DOOR.x - 2, y: 256}],   // (last: the way on)
+          {name: 'past the door', x0: 2420, x1: R1_DOOR.x - 2, y: 256},
+          {name: 'the coral\'s chamber', x0: R1_CH.x0 + 4, x1: R1_CH.x1 - 4, y: R1_CH.floor}],   // (last: the way on)
   states: [
     {name: 'nothing seated', set: r1Set([]),
      expect: {'the first crag\'s top': true, 'the trough\'s lee': true, 'the sheer crag\'s top': false, 'the guard\'s crag\'s top': false,
-              'through the tunnel': false, 'the egg in the hollow': false, 'the view': false, 'past the door': false}},
+              'through the tunnel': false, 'the egg in the hollow': false, 'the view': false, 'past the door': false, 'the coral\'s chamber': false}},
     {name: 'the trough\'s socket blowing', set: r1Set([0]),
      expect: {'the first crag\'s top': true, 'the trough\'s lee': true, 'the sheer crag\'s top': true, 'the guard\'s crag\'s top': false,
               'through the tunnel': true, 'the tall crag\'s top': true, 'the weed': true, 'the egg in the hollow': true, 'the view': true, 'the rock': true,
               'the breath before the nest': true, 'the nest crag\'s top': true, 'the arch': true, 'the arch\'s far end': true,
-              'under the arch': false, 'by the door': false, 'past the door': false}},
+              'under the arch': false, 'by the door': false, 'past the door': false, 'the coral\'s chamber': false}},
     {name: 'both seated (the nest\'s burst spent), the door open', set: r1Set([0, 1], true),
      expect: {'the first crag\'s top': true, 'the trough\'s lee': true, 'the sheer crag\'s top': true, 'the guard\'s crag\'s top': false,
               'through the tunnel': true, 'the tall crag\'s top': true, 'the weed': true, 'the egg in the hollow': true, 'the view': true, 'the rock': true,
               'the breath before the nest': true, 'the nest crag\'s top': true, 'the arch': true, 'the arch\'s far end': true,
-              'under the arch': true, 'by the door': true, 'past the door': true}},
+              'under the arch': true, 'by the door': true, 'past the door': true, 'the coral\'s chamber': true}},
   ],
 };

@@ -92,7 +92,8 @@ const R1_ZONES = [
   {name: 'first', x0: 0, x1: 300, surge: 2.2, wash: 2.2, ease: 40},      // the first stretch: to set the idea
   {name: 'trough', x0: 540, x1: 700, surge: 3, wash: 0, run: -0.85, ease: 20},   // the trough: a race west, more than he can walk into
   {name: 'drift', x0: 2080, x1: 2240, surge: 3, wash: 3, ease: 12},     // the drifters' run
-  {name: 'sluice', x0: 2420, x1: 2700, surge: 0, wash: 0, run: 0.25, roll: 0.5, ease: 8},   // the run past the sluice
+  {name: 'sluice', x0: 2420, x1: 2700, surge: 0, wash: 0, run: 0.25, roll: 0.5, ease: 8, stonesOnly: true},   // the run past the sluice (it rolls
+                                                              // stones; it doesn't pull him: drawn in among them, he couldn't back off)
 ];
 const r1ZoneK = (Z, x) => x < Z.x0 - Z.ease || x > Z.x1 + Z.ease ? 0 : Math.min(1, (x - Z.x0 + Z.ease) / Z.ease, (Z.x1 + Z.ease - x) / Z.ease);
 const r1ZoneAt = x => { for(const Z of R1_ZONES){ const k = r1ZoneK(Z, x); if(k > 0) return {Z, k}; } return null; };
@@ -101,6 +102,8 @@ function r1Current(x, f = frame){ const t = LEVEL.calm ? 0 : r1Tide(f), a = r1Zo
   if(!a) return t;
   const m = 1 + ((t < 0 ? a.Z.surge : a.Z.wash) - 1) * a.k;
   return t * m + (a.Z.run || 0) * a.k; }
+// what pushes him: the water, less a run that only carries stones
+const r1Push = x => { const a = r1ZoneAt(x); return r1Current(x) - (a && a.Z.stonesOnly ? (a.Z.run || 0) * a.k : 0); };
 // what rolls a stone along the bottom: only the races (the trough's, the sluice's) and the fierce surge
 function r1Roll(x){ const a = r1ZoneAt(x); if(!a) return 0;
   if(a.Z.roll) return a.Z.roll * a.k;
@@ -137,9 +140,9 @@ const R1_LANCERS = [
   newLancer({x: 1210, y: 233, dir: -1, range: 90}),           // the guard, in the tunnel: the sting asked for
   newLancer({x: 2150, y: 238, dir: -1, drift: r1Drift}),      // the drifters
   newLancer({x: 2200, y: 236, dir: -1, drift: r1Drift}),
-  newLancer({x: 2540, y: 240, dir: -1}),                      // the nest
-  newLancer({x: 2590, y: 234, dir: -1}),
-  newLancer({x: 2630, y: 242, dir: -1}),
+  newLancer({x: 2570, y: 240, dir: -1, range: 80}),           // the nest: close on the socket, shorter-sighted (room at the
+  newLancer({x: 2605, y: 234, dir: -1, range: 80}),           //  sluice's mouth to set the stone down and watch it go)
+  newLancer({x: 2636, y: 242, dir: -1, range: 80}),
 ];
 const R1_GUARD = R1_LANCERS[0], R1_DRIFTERS = R1_LANCERS.slice(1, 3), R1_NEST = R1_LANCERS.slice(3);
 const R1_FISH = newBigFish({x0: 1500, x1: 1730, x: 1650, sting: true, hides: true});
@@ -151,7 +154,7 @@ R1_SHOALS.forEach(S => S.fish.forEach(f => f.col = mixHex(f.col, '#0c1620', 0.55
 // (it lifts him past the surface: a breath there too; he still wakes where he last stood)
 const r1HeadOut = () => (P.grnd || R1_SPOUTS.some(S => inSpout(S))) && P.y + 7 < R1_W;
 const r1Air = () => newAir({check: {x: 30, y: 236}, secs: 25, fill: () => r1HeadOut() ? 0.02 : 0, headOut: () => r1HeadOut(), touch: true});
-const R1_HIT_AIR = 0.3;                                       // a lancer that gets through: this much of his air
+const R1_HIT_AIR = 0.2;                                       // a lancer that gets through: this much of his air
 
 // the way in: from black (his to walk on); the way out: into the dark
 const R1_OPEN = {fade: 90};
@@ -163,7 +166,7 @@ const R1_END = {fade: 110};
 const R1_VIEW = {x: 2536, y: 238};                            // what it looks at (the sluice's stone to the door)
 const R1_VISTAS = [{x: r1Top('c4').x, y: 42, face: 1, focus: -0.12, boost: 6,
   look: [R1_VIEW.x - r1Top('c4').x, 212], lines: ["SOMETHING'S WAITING DOWN THERE."]}];
-R1.hints = [{x: 60, text: 'THE CRAGS REACH THE AIR'}];
+R1.hints = [{x: 60, text: 'THE CRAGS REACH THE AIR'}, {x: 2350, text: 'THE WATER RUNS TO THEM'}];   // (the second: the nest's clue)
 R1.guides = [
   {x: r1Top('c1').x, y: 32 - 24}, {x: 500, y: 236 - 24}, {x: R1_K[0].x, y: 256 - 24}, {x: r1Top('c2').x, y: 100 - 24},
   {x: 1180, y: 244 - 24}, {x: r1Top('c3').x, y: 56 - 24}, {x: r1Top('c4').x, y: 42 - 24}, {x: R1_ROCK.x0 - 10, y: 256 - 24},
@@ -209,7 +212,7 @@ const PLAY_R1 = {
   // a lancer that gets through (she's spent): it costs him air, and throws him back (the kit's shove)
   lancerHit(){ const A = LEVEL.air; if(A && !A.off) A.o2 = Math.max(0, A.o2 - R1_HIT_AIR); },
   // the tide (not while it fades up, not in the air); carrying a stone, he's anchored
-  wind: () => !LEVEL.calm && !LEVEL.open && r1Wet() && !LEVEL.end && !P.carry ? r1Current(P.x + P.w / 2) : 0,
+  wind: () => !LEVEL.calm && !LEVEL.open && r1Wet() && !LEVEL.end && !P.carry ? r1Push(P.x + P.w / 2) : 0,
   camY(){ const L = LEVEL; if(L.end || P.x > R1_LAST.lip - 40) return P.y - VH * 0.55;
     return Math.min(P.y - VH * 0.55, R1_W - 16) + VIS.cy; },  // (the surface kept in view; a vista's look)
   drawBackground: (cx, cy) => drawReefSky(cx, cy, R1),

@@ -205,8 +205,19 @@ let r;
     for (let t = 0; t < 600 && H.n === 0; t++) { go(1, ['ArrowRight']); lo = Math.min(lo, LEVEL.air.o2); }
     const o2 = LEVEL.air.o2, x0 = P.x; let back = 0; for (let t = 0; t < 30; t++) { go(1); back = Math.min(back, P.x - x0); }
     return { stings: STING.n, hits: H.n, o2: +o2.toFixed(2), back: Math.round(back) }; });
-  check('the nest by force: she stings the first, and she\'s spent: the next gets through, costing him air (0.3) and throwing him back',
+  check('the nest by force: she stings the first, and she\'s spent: the next gets through, costing him air (0.2) and throwing him back',
     r.stings >= 1 && r.hits === 1 && r.o2 < 0.75 && r.back < -20, r);
+  r = await p.evaluate(() => { fresh(); LEVEL.air.off = true; at(2440, 256); go(2); const x0 = P.x; go(300); const drift = +(P.x - x0).toFixed(2);
+    return { drift, seen: R1_NEST.some(F => F.mode !== 'hang') }; });
+  check('the nest: the sluice\'s run rolls stones but doesn\'t pull him; at its mouth he stands unseen, room to set the stone down and watch it go',
+    Math.abs(r.drift) < 0.5 && !r.seen, r);
+  r = await p.evaluate(() => { const run = carry => { fresh(); at(2376, 256); P.dir = -1; go(2); if (carry) { go(1, ['ArrowDown']); go(1); }
+      LEVEL.air.o2 = 1; let t = 0, out = false;
+      for (; t < 1800 && R1_DOOR.h > 0; t++) { go(1, ['ArrowRight']); if (LEVEL.air.out) out = true; if (carry && P.carry && P.x + P.w / 2 + 9 > R1_K[1].x - 4) go(1, ['ArrowDown']); }
+      return { through: R1_DOOR.h <= 0, out, secs: +(t / 60).toFixed(1), o2: +LEVEL.air.o2.toFixed(2) }; };
+    return { empty: run(false), carrying: run(true) }; });
+  check('the nest by force, from a full breath: walking straight in, or carrying the stone in, he gets through to the door, scared (under half his air left), never blacked out',
+    r.empty.through && !r.empty.out && r.empty.o2 < 0.5 && r.carrying.through && !r.carrying.out && r.carrying.o2 < 0.5, r);
   await p.evaluate(() => { fresh({ calm: true }); at(2380, 256); P.dir = -1; go(2); go(1, ['ArrowDown']); go(1); for (let t = 0; t < 300 && P.x + P.w / 2 < 2418; t++) go(1, ['ArrowRight']);
     P.dir = 1; go(1, ['ArrowDown']); go(110); });
   await shot('nest');

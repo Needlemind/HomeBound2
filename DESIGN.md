@@ -756,14 +756,24 @@ empty socket it rolls over). It opens from black, at the foot of the makers' sta
    slowly, blind. Leave the rock as the surge comes (the kelp's lean and the roar are the cue) and he follows them
    through to the next crag unseen; leave in the calm and they see him.
 7. *The nest:* past a breath crag, a sluice, and past it the water runs east always, toward the dark under the
-   door. Three lancers in it. A stone in the sluice: set down in the run, it rolls under them (they only ever see
+   door (it rolls stones; it doesn't pull him). Three lancers in it, close on the socket and shorter-sighted than
+   the rest (80px), so there's room at the sluice's mouth to set the stone down and watch it go. The hint as he comes
+   to the sluice: THE WATER RUNS TO THEM. (Eased after the owner's playtest, "too tricky": forcing it had left him
+   with a tenth of his air, and carrying the stone in by hand had blacked him out. Now either way through by force
+   leaves him about a sixth.) A stone in the sluice: set down in the run, it rolls under them (they only ever see
    him) into the socket; its spout bursts (two and a half seconds), they scatter, and it dies down. Ridden, it keeps
    blowing and holds him up past the surface: a breath (the owner's, playtesting: he took it for a top-up and
    it should be one); it dies down a second and a half after he steers out. He walks to the door.
 8. *The door,* and past it the dark, as before.
 **The lancers strike from either side (the owner's, playtesting: "the threat goes up").** Behind one, nearer than
 along its gaze (0.6 of its range), it turns about, end-on and round (the turn its tell: a third of a second), then
-coils and darts as ever. One that misses swims home nose first (it had glided home backwards: "it simply followed me,
+coils and darts as ever.
+**The lancers' look, finer (the owner's: "too pixelated... the animation is superb").** Painted once at the screen's
+own resolution, three times finer than the game's pixel: a jutting jaw, a ringed red eye with a glint, a gill line,
+scales over a dark back, the rust stripe (burning orange as it coils), a silver flank, a pale belly, a ribbed dorsal
+fin, a second small one, a pelvic fin, a forked tail; greyed when stung. Drawn in slices a sub-pixel wide, each moved
+by the same animation as before (the swim, the coil's S, the turn, the tumble). A deliberate break from the game's
+pixel grid, for the lancers only (a mixed-resolution look): to be judged in play. One that misses swims home nose first (it had glided home backwards: "it simply followed me,
 motionless"), then hangs facing where he was, and comes again; with nothing there it turns back to its watch after
 two seconds. Passing one is now a matter of getting clear of its line (above it, out of its reach), not just past it.
 The tide elsewhere as before (a surge every five seconds, stronger in the first stretch). 25 seconds of air a
@@ -773,7 +783,7 @@ by its spout; past the door only with the nest's burst spent) and played with ke
 **Proposed (not yet put to the owner): her sting tires her, in this level.** Real danger needed a cost; the sting
 as Decided above has none (she's always ready). Here, after a sting she can't sting again until her colour is half
 back (about two and a half seconds; `L.stingRest`), and a lancer that darts at him then gets through: it costs him
-0.3 of his air and shoves him back (the kit's shove, about 50px). He still isn't hurt, and running out of air is still
+0.2 of his air (was 0.3) and shoves him back (the kit's shove, about 50px). He still isn't hurt, and running out of air is still
 the only way to fail (open question 11), but this bends "he is never harmed". So the nest can be forced (she stings
 the first, the second gets through), at the cost of air; the stone is the clean way. To be agreed.
 
@@ -834,6 +844,7 @@ motes rising (stronger while he carries one): here it goes. In the grotto's dark
 
 | Date | Change |
 |---|---|
+| 2026-12-11 | The Crags, the owner's playtest: the nest "too tricky" (forcing it left him a tenth of his air; carrying the stone in blacked him out). Eased: the sluice's run no longer pulls him (stones only), the nest's lancers closer on the socket and shorter-sighted (room at the mouth), a lancer that gets through costs 0.2 of his air (was 0.3), a hint (THE WATER RUNS TO THEM). The lancers repainted at three times the game's resolution for detail ("too pixelated"), the animation kept. |
 | 2026-12-11 | The Crags, the owner's playtest: the nest's spout lifted him into the air but his air didn't fill (now a breath: his head out of the water held up in a spout counts, and the nest's spout keeps blowing while he rides it). The lancers ignored him once he was behind them, and one that missed glided home backwards, "following" him: now they turn about to strike from behind (a short turn, the tell), and swim home nose first, then face where he was. |
 | 2026-12-11 | The Crags rebuilt (the owner's notes: no danger, the tide should play with him, no walking on by himself, a vista that never showed its threat, no puzzles, build on the Shallows). The tide given places (a race in the trough, the drifters' fierce run, the sluice's run east); the Shallows' stones changed by it (carried, he's anchored; set down where it runs, it rolls, and drops into a socket it rolls over). Three puzzles: the trough (carry the stone through, seat it, ride its spout), the drifters (go as the surge sweeps them), the nest (let the water take the stone under them). The sting's jolt knocks him back a step (13px). Proposed: her sting tires her here, and a lancer that gets through then costs air (to be agreed). The view moved to the last tall crag and pointed at the nest; its focus pulled hard (`boost`), with bokeh lights in the far reef and swelling snow; its eye kept on screen. A bug from the first build fixed: the kelp and weed leaned the wrong way to the tide. |
 | 2026-12-11 | Depth baked (the owner's: "as efficient as possible"; "can it be better?"). Still backdrop pictures are softened once at level start and kept (`depthDraw`, `depthWarm`, `{baked: true}` in `engine/depth.js`): the Shallows and the Crags now cost about the same with depth as without (headless: SH1 1.4ms against 1.4ms a frame; was 6.5 against 3.6). A true blur (the browser's own where it works, else a script one at 2x), each backdrop row at its own depth from its pace, sea mist at the stacks' and far crags' feet; the vista's focus pull still works (drawn live, each picture bringing its own haze, so nothing jumps). The first frame of a level pays: about 0.1s for the Crags (0.25s without the browser's blur), under the opening black; 8.4MB of copies for all five levels. Play unchanged (parity). |

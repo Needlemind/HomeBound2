@@ -1020,31 +1020,71 @@ function updateLancer(F){
     if(F.t > 10){ F.x -= F.dir * 2.6; F.y += Math.sin(F.t * 0.3) * 0.6; F.a = Math.max(0, F.a - 0.02); }
     if(F.a <= 0) F.mode = 'gone'; }
 }
+// How a lancer looks: painted once at the screen's own resolution (LANCER_RES sub-pixels a game pixel: finer than the
+// rest of the game, by the owner's ask, for detail), a long needle of a fish: a jutting lower jaw, a ringed red eye, a
+// gill line, scales over a dark back, a rust stripe down its flank (burning orange as it coils), a silver flank and a
+// pale belly, a ribbed dorsal fin, a small second one, a pelvic fin and a forked tail. Three paintings (calm, coiling,
+// stung). It's drawn in slices a sub-pixel wide, each slice raised or lowered by the animation (the swim, the S of
+// the coil, the tumble) and spaced for the turn, so the body bends as the old one did.
+const LANCER_RES = 3, LANCER_ART = {};
+function lancerArt(kind){
+  if(LANCER_ART[kind]) return LANCER_ART[kind];
+  const R = LANCER_RES, L = LANCER_LEN * R, W = L + 7, H = 14 * R, cy = 7 * R;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
+  const stung = kind === 'stung', hot = kind === 'flare';
+  const col = c => { if(!stung) return c; const n = parseInt(c.slice(1), 16), r = n >> 16, gg = (n >> 8) & 255, b = n & 255, m = (r + gg + b) / 3;
+    return '#' + [r, gg, b].map(v => Math.round(v * 0.35 + m * 0.65 + 20).toString(16).padStart(2, '0')).join(''); };
+  const px = (x, y, c, a = 1) => { g.globalAlpha = a; g.fillStyle = col(c); g.fillRect(x, y, 1, 1); g.globalAlpha = 1; };
+  const sm = u => u * u * (3 - 2 * u);
+  const prof = u => u < 0.12 ? 0.8 + u / 0.12 * 2.6 : u < 0.38 ? 3.4 + sm((u - 0.12) / 0.26) * 4 : u < 0.82 ? 7.4 - sm((u - 0.38) / 0.44) * 5.2 : 2.2 - (u - 0.82) / 0.18 * 0.9;
+  const fin = hot ? '#ff6a2a' : '#8a3a22', finLit = hot ? '#ffb070' : '#b0583a';
+  // fins first (behind the body's edge): the dorsal, ribbed, raked back; a small second; the pelvic below
+  for(let c = Math.round(L * 0.3); c < Math.round(L * 0.52); c++){ const u = (c - L * 0.3) / (L * 0.22), top = cy - prof(c / L) * 0.95;
+    const h = (u < 0.25 ? u / 0.25 : 1 - (u - 0.25) / 0.75 * 0.85) * 3.2 * R;
+    for(let k = 0; k < h; k++) px(c, Math.round(top - k), (c + k) % 4 === 0 ? finLit : fin, (0.85 - k / h * 0.35) * (hot ? 1 : 0.9)); }
+  for(let c = Math.round(L * 0.7); c < Math.round(L * 0.78); c++){ const top = cy - prof(c / L) * 0.95, h = (1 - Math.abs((c - L * 0.73) / (L * 0.05))) * 1.2 * R;
+    for(let k = 0; k < h; k++) px(c, Math.round(top - k), fin, 0.75); }
+  for(let c = Math.round(L * 0.56); c < Math.round(L * 0.68); c++){ const u = (c - L * 0.56) / (L * 0.12), bot = cy + prof(c / L) * 1.05, h = (1 - u) * 1.4 * R;
+    for(let k = 0; k < h; k++) px(c, Math.round(bot + k), '#3a4658', 0.8); }
+  // the body, column by column from the nose
+  for(let c = 0; c < L; c++){ const u = c / L, p = prof(u), t0 = Math.round(cy - p * 0.95), b0 = Math.round(cy + p * 1.05) + (c < 4 ? 1 : 0);   // (the jaw juts)
+    for(let y = t0; y <= b0; y++){ const v = (y - t0) / Math.max(1, b0 - t0);
+      let c1;
+      if(y === t0 || y === b0) c1 = '#0a0e16';
+      else if(y === t0 + 1) c1 = '#8a9cb2';                                                   // the back catching the light
+      else if(v < 0.3) c1 = ((c + y) % 4 === 0 || (c - y + 64) % 4 === 0) ? '#3a4a62' : '#26324a';   // scales on the dark back
+      else if(v < 0.44) c1 = ((c + y) % 4 === 0 || (c - y + 64) % 4 === 0) ? '#64788f' : '#4a5a70';
+      else if(v < 0.58) c1 = hot ? (v > 0.48 && v < 0.54 ? '#ffd08a' : '#ff8a3a') : (c % 5 < 3 ? '#a8482a' : '#7a3a2a');   // the stripe
+      else if(v < 0.72) c1 = (c + y) % 3 === 0 ? '#a8b8ca' : '#8a9cb2';                     // silver flank
+      else c1 = y === b0 - 1 ? '#9aa8b6' : '#c8d4de';                                           // the pale belly
+      px(c, y, c1); } }
+  // the gill line
+  { const c = Math.round(L * 0.17), p = prof(c / L); for(let y = Math.round(cy - p * 0.6); y <= Math.round(cy + p * 0.7); y++) px(c + (y > cy ? 1 : 0), y, '#1a2232'); }
+  // the eye: a pale ring, red (gold, coiling), a dark pupil, a glint
+  { const ex = Math.round(L * 0.1), ey = cy - 2;
+    for(const [dx, dy] of [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]]) px(ex + dx, ey + dy, hot ? '#ffe0a0' : '#c83a2a');
+    for(const [dx, dy] of [[-2, 0], [2, 0], [0, -2], [0, 2]]) px(ex + dx, ey + dy, '#d8d0b8', 0.7);
+    px(ex, ey, '#05070a'); px(ex - 1, ey - 1, '#ffffff'); }
+  // the tail: a fork, its lobes thin and raked
+  for(let k = 0; k < 7; k++){ const x = L - 1 + k, spread = 1 + k * 1.2;
+    for(const sgn of [-1, 1]){ const y = Math.round(cy + sgn * spread); px(x, y, k > 4 && hot ? '#ff8a3a' : '#3a4658'); px(x, y + sgn, '#0a0e16', 0.6); } }
+  return LANCER_ART[kind] = cv;
+}
 function drawLancer(F){
   if(F.mode === 'gone' || F.a <= 0) return;
   const coil = F.mode === 'coil' ? Math.min(1, F.t / 14) : 0, jolt = F.mode === 'stung' && F.t < 10 ? ((F.t >> 1) & 1 ? 1 : -1) : 0;
   const flare = F.mode === 'coil' && (F.t > 8 || (F.t >> 1) & 1), back = coil * 4;
   const sq = F.mode === 'turn' ? Math.max(0.2, Math.abs(Math.cos(Math.PI * F.t / LANCER_TURN))) : 1;   // (turning: end-on, then about)
+  const art = lancerArt(F.mode === 'stung' ? 'stung' : flare ? 'flare' : 'calm'), R = LANCER_RES, L = LANCER_LEN * R, cy = 7 * R;
+  const snap = v => Math.round(v * R) / R, was = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false;
   ctx.globalAlpha = F.a;
-  for(let i = 0; i < LANCER_LEN; i++){                                    // nose at i = 0, tail at the end
-    const u = i / (LANCER_LEN - 1), x = Math.round(F.x - F.dir * (i * sq + back)) + jolt;
+  for(let c = 0; c < art.width; c++){                                     // nose at c = 0, the tail fork past the body
+    const i = c / R, u = Math.min(1, i / (LANCER_LEN - 1));
     const wig = F.mode === 'dart' ? Math.sin(i * 0.9 + frame * 1.2) * 0.6 * u : F.mode === 'back' ? Math.sin(i * 0.5 + frame * 0.3) * 1.1 * u : F.mode === 'hang' || F.mode === 'turn' ? Math.sin(i * 0.5 + frame * 0.12) * 0.4 * u
       : F.mode === 'swept' || F.mode === 'scatter' ? Math.sin(i * 0.4 + F.t * 0.35) * 2.2 * (u - 0.3) : 0;   // (tumbling in the surge, thrashing off)
-    const y = Math.round(F.y + coil * Math.sin(u * Math.PI * 2) * 3 + wig);
-    const th = u < 0.08 ? 0 : u < 0.2 ? 1 : u < 0.65 ? 2 : u < 0.85 ? 1 : 0;  // thin snout, a deep body, a fine tail
-    ctx.fillStyle = '#0a0e16'; ctx.fillRect(x, y - th - 1, 1, th * 2 + 3);
-    ctx.fillStyle = F.mode === 'stung' ? '#9aa4b0' : '#4a5a70'; ctx.fillRect(x, y - th, 1, th * 2 + 1);
-    ctx.fillStyle = '#8a9cb2'; ctx.fillRect(x, y - th, 1, 1);               // the back catching the light
-    if(th) { ctx.fillStyle = '#c8d4de'; ctx.fillRect(x, y + th, 1, 1); }       // the pale belly
-    if(th > 1 && i % 2) { ctx.fillStyle = flare ? '#ff8a3a' : '#a8482a'; ctx.fillRect(x, y, 1, 1); }   // its stripe, burning when it coils
-  }
-  const tx = Math.round(F.x - F.dir * (LANCER_LEN * sq + back)) + jolt, ty = Math.round(F.y);   // the tail fork
-  ctx.fillStyle = '#3a4658'; ctx.fillRect(tx, ty - 2, 1, 2); ctx.fillRect(tx, ty + 1, 1, 2);
-  const fx = Math.round(F.x - F.dir * (7 * sq + back)) + jolt, fy = Math.round(F.y + coil * Math.sin(7 / 17 * Math.PI * 2) * 3);
-  ctx.fillStyle = flare ? '#ff6a2a' : '#8a3a22'; ctx.fillRect(fx, fy - 4, 1, 3); ctx.fillRect(fx - F.dir, fy - 2, 1, 1);   // the dorsal fin, flaring
-  if(flare){ ctx.fillRect(fx, fy + 2, 1, 2); ctx.fillRect(Math.round(F.x - F.dir * (12 * sq + back)) + jolt, fy - 3, 1, 2); }
-  const ex = Math.round(F.x - F.dir * (2 * sq + back)) + jolt;                  // its eye, red; brighter as it curls
-  ctx.fillStyle = flare ? '#ffe0a0' : '#c83a2a'; ctx.fillRect(ex, Math.round(F.y) - 1, 1, 1);
+    const x = snap(F.x - F.dir * (i * sq + back) + jolt) - (F.dir > 0 ? 1 / R : 0), y = snap(F.y + coil * Math.sin(u * Math.PI * 2) * 3 + wig);
+    ctx.drawImage(art, c, 0, 1, art.height, x, y - cy / R, 1 / R, art.height / R); }
+  ctx.imageSmoothingEnabled = was;
   if(F.mode === 'dart') for(let k = 1; k < 4; k++){ ctx.fillStyle = `rgba(200,240,255,${(0.35 - k * 0.08).toFixed(2)})`; ctx.fillRect(Math.round(F.x - F.dir * (LANCER_LEN + 4 + k * 5)), Math.round(F.y) + (k & 1 ? -2 : 2), 4, 1); }   // its wake
   ctx.globalAlpha = 1;
 }

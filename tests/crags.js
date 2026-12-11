@@ -176,6 +176,13 @@ let r;
     try { drawVistaMarks(); } finally { ctx.fillRect = fr; ctx.setTransform(3, 0, 0, 3, 0, 0); }
     return { drawn: ys.length, top: Math.min(...ys) }; });
   check('the view: its eye marker drawn on screen (the spot is near the level\'s top)', r.drawn > 10 && r.top >= 0, r);
+  r = await p.evaluate(() => { fresh({ calm: true }); const top = r1Top('c4'); at(top.x - 4, 42); go(3); VIS.spots.forEach(s => s.seen = false);
+    const o = window.drawSpoutMouth, o2 = window.drawSocket; let mouth = 0, socket = 0; window.drawSpoutMouth = (...a) => { mouth++; return o(...a); }; window.drawSocket = (...a) => { socket++; return o2(...a); };
+    const sharpOff = (() => { mouth = socket = 0; drawVistaSharp(0, 0); return mouth + socket; })();
+    for (let t = 0; t < 300; t++) go(1); mouth = socket = 0; drawVistaSharp(Math.round(camX), Math.round(camY)); const on = { mouth, socket, k: +VIS.k.toFixed(2) };
+    window.drawSpoutMouth = o; window.drawSocket = o2; return { sharpOff, ...on }; });
+  check('the view: the engine draws the spot\'s sharp things over the softened world (the vent\'s mouth and its socket), only while the view is on',
+    r.sharpOff === 0 && r.mouth > 0 && r.socket > 0 && r.k === 1, r);
   await p.evaluate(() => { fresh({ calm: true }); const top = r1Top('c4'); at(top.x - 4, 42); go(3); VIS.spots.forEach(s => s.seen = false); for (let t = 0; t < 300; t++) go(1);
     ctx.setTransform(3, 0, 0, 3, 0, 0); draw(); });
   await p.screenshot({ path: path.join(OUT, 'crags_focus.png') });

@@ -207,7 +207,7 @@ const R1_END = {fade: 60};
 // threat comes at the end). (The stone is up on the arch, out of the view: where to go, not how)
 const R1_VIEW = {x: 2480, y: 238};                            // what it looks at (her door and the vent)
 const R1_VISTAS = [{x: r1Top('c4').x, y: 42, face: 1, focus: -0.12, boost: 6,
-  look: [R1_VIEW.x - r1Top('c4').x, 212], lines: ["THERE'S SOMETHING IN THE WATER.", {text: "MIND YOU DON'T FALL!", voice: 'old'}]}];   // (the owner's words)
+  look: [R1_VIEW.x - r1Top('c4').x, 212], lines: ["THERE'S SOMETHING IN THE WATER.", {text: "MIND YOU DON'T FALL!", voice: 'old'}], sharp: () => r1ViewSharp()}];   // (the owner's words)
 R1.hints = [{x: 60, text: 'THE CRAGS REACH THE AIR'}];          // (the nest has none: the crack is the clue)
 const R1_GUIDE_DOOR = {x: R1_DOOR.x + 24, y: 256 - 24};
 R1.guides = [
@@ -268,7 +268,7 @@ function r1SwarmTick(L){
       F.x = Math.max(F.cfg.x, F.x - 3.6); F.y += Math.max(-1, Math.min(1, F.cfg.y - F.y)); F.t++;
       if(F.x <= F.cfg.x){ F.enter = null; F.mode = 'hang'; F.t = 0; F.y = F.cfg.y; } }
     if(k >= 1 && A.o2 > 0){ W.phase = 'open'; W.t = 0; JELLY.sting = 0; R1.sting = true; SND.sfx('hum', 1, kitPan(R1_DOOR.x), 0.9);
-      A.off = true; A.reach = null; if(toastT > 0 && toast === 'LOW ON AIR!') showToast(null); }   // (its warning cleared with it)                                     // (the owner's: his air off from here: no blacking out in the rush)
+      airOff(L); }                                                       // (the owner's: his air off from here: no blacking out in the rush; game/kit.js)
     return; }
   if(W.phase === 'open'){
     if(W.t === 20){ R1_DOOR.reach = 1; R1_DOOR.open = 21; SND.sfx('grind', 1.25, kitPan(R1_DOOR.x), 0.8); }
@@ -326,11 +326,11 @@ const PLAY_R1 = {
     if(L.end){ L.end.t++; P.vx = 0;
       if(L.swarm && L.swarm.phase === 'carried'){ P.push = 2; P.pushV = R1_CURRENT.top; movePlayer(PLAY_R1); }   // (still carried, off the edge)
       if(L.end.t >= R1_END.fade && !gameover){ gameover = true; win = true; overAt = frame; } }
-    if(L.air) SND.conchAir(L.air.off && L.swarm ? 1 : L.air.o2, false);   // (the rush: the racing heart let go)
+    if(L.air) SND.conchAir(airLevel(L), false);   // (the rush: the racing heart let go)
   },
   update(){
     const L = LEVEL;
-    if(!L.open && !(L.air && L.air.off)) updateAir(L);
+    if(!L.open) updateAir(L);
     if(L.air && L.air.out > 0 && P.carry){ const s = P.carry; s.held = false; P.carry = null; s.wash = 1; }   // (blacked out: the stone goes home)
     updateCarry(R1_CARRY);
     for(const st of R1_CARRY.stones){ const c = R1_ARCH.crack, m = st.x + 4, cm = (c[0] + c[1]) / 2;   // set down by the crack, a stone
@@ -361,9 +361,7 @@ const PLAY_R1 = {
   drawWorld(){ drawR1World(LEVEL); },
   drawWorldFront(){ drawR1Front(LEVEL); drawAirReach(LEVEL); drawAlienDoorReach(R1_DOOR); },
   drawFG(cx, cy){ drawR1FG(cx, cy); },
-  drawHUD(){ const L = LEVEL, W = L.swarm; if(!L.air || L.end) return;
-    const a = L.air.off && W ? (W.phase === 'fight' ? 1 : W.phase === 'open' ? Math.max(0, 1 - W.t / 30) : 0) : 1;   // (off: the bar fades away)
-    if(a <= 0) return; ctx.globalAlpha = a; drawAirHUD(L); ctx.globalAlpha = 1; },
+  drawHUD(){ const L = LEVEL; if(L.air && !L.end) drawAirHUD(L); },   // (off from her door: the kit fades it away)
   drawOverlay(){ const L = LEVEL;
     const a = L.open ? 1 - L.open.t / R1_OPEN.fade : L.end ? Math.min(1, L.end.t / (R1_END.fade - 10)) : gameover ? 1 : 0;
     if(a > 0){ ctx.fillStyle = `rgba(2,6,10,${a.toFixed(3)})`; ctx.fillRect(0, 0, VW, VH); } },
@@ -389,7 +387,7 @@ const r1Set = (seated, door) => L => { R1_K.forEach(k => k.stone = null);
   R1_SPOUTS.forEach(S => S.k = S.on() ? 1 : 0);
   if(door){ R1_DOOR.h = 0; R1_DOOR.reach = 1; } };
 R1.reach = {
-  prepare(L){ L.open = null; L.air.off = true; L.calm = true; STING.n = 1; L.reachMode = true;   // (no shoal: the shapes only)
+  prepare(L){ L.open = null; airOff(L); L.calm = true; STING.n = 1; L.reachMode = true;   // (no shoal: the shapes only)
     R1_LANCERS.forEach(F => F.mode = 'gone'); R1_FISH.mode = 'gone'; R1_FISH.a = 0; },
   goals: [{name: 'the first crag\'s top', x0: 372, x1: 398, y: 32},
           {name: 'the trough\'s lee', x0: 742, x1: 798, y: 256},

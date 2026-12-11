@@ -768,12 +768,12 @@ empty socket it rolls over). It opens from black, at the foot of the makers' sta
 **The lancers strike from either side (the owner's, playtesting: "the threat goes up").** Behind one, nearer than
 along its gaze (0.6 of its range), it turns about, end-on and round (the turn its tell: a third of a second), then
 coils and darts as ever.
-**The lancers' look, finer (the owner's: "too pixelated... the animation is superb").** Painted once at the screen's
-own resolution, three times finer than the game's pixel: a jutting jaw, a ringed red eye with a glint, a gill line,
-scales over a dark back, the rust stripe (burning orange as it coils), a silver flank, a pale belly, a ribbed dorsal
-fin, a second small one, a pelvic fin, a forked tail; greyed when stung. Drawn in slices a sub-pixel wide, each moved
-by the same animation as before (the swim, the coil's S, the turn, the tumble). A deliberate break from the game's
-pixel grid, for the lancers only (a mixed-resolution look): to be judged in play. One that misses swims home nose first (it had glided home backwards: "it simply followed me,
+**The lancers' look (the owner's: first "too pixelated", then, painted at three times the game's resolution, "a
+little too good, the pixels are smaller than anything else around").** Hand-placed at the game's own pixel, the
+detail kept where it counts: the body seven pixels deep through its middle, an ink outline, the back catching the
+light, a dark scaled back, the rust stripe (burning orange as it coils), a silver flank, a pale belly; a jutting jaw,
+a red eye with dark behind it, a gill mark; a raked dorsal fin, a small second, a pelvic fin, a forked tail; greyed
+when stung. Drawn in slices a pixel wide, moved by the same animation as before. One that misses swims home nose first (it had glided home backwards: "it simply followed me,
 motionless"), then hangs facing where he was, and comes again; with nothing there it turns back to its watch after
 two seconds. Passing one is now a matter of getting clear of its line (above it, out of its reach), not just past it.
 The tide elsewhere as before (a surge every five seconds, stronger in the first stretch). 25 seconds of air a
@@ -844,6 +844,7 @@ motes rising (stronger while he carries one): here it goes. In the grotto's dark
 
 | Date | Change |
 |---|---|
+| 2026-12-11 | The lancers back on the game's pixel (the owner's: the finer painting stood out, "the pixels are smaller than anything else around"): redrawn by hand at the game's resolution with the new detail kept (deeper body, scaled back, stripe, silver flank, eye, gill, raked fins, forked tail); the animation unchanged. |
 | 2026-12-11 | The Crags, the owner's playtest: the nest "too tricky" (forcing it left him a tenth of his air; carrying the stone in blacked him out). Eased: the sluice's run no longer pulls him (stones only), the nest's lancers closer on the socket and shorter-sighted (room at the mouth), a lancer that gets through costs 0.2 of his air (was 0.3), a hint (THE WATER RUNS TO THEM). The lancers repainted at three times the game's resolution for detail ("too pixelated"), the animation kept. |
 | 2026-12-11 | The Crags, the owner's playtest: the nest's spout lifted him into the air but his air didn't fill (now a breath: his head out of the water held up in a spout counts, and the nest's spout keeps blowing while he rides it). The lancers ignored him once he was behind them, and one that missed glided home backwards, "following" him: now they turn about to strike from behind (a short turn, the tell), and swim home nose first, then face where he was. |
 | 2026-12-11 | The Crags rebuilt (the owner's notes: no danger, the tide should play with him, no walking on by himself, a vista that never showed its threat, no puzzles, build on the Shallows). The tide given places (a race in the trough, the drifters' fierce run, the sluice's run east); the Shallows' stones changed by it (carried, he's anchored; set down where it runs, it rolls, and drops into a socket it rolls over). Three puzzles: the trough (carry the stone through, seat it, ride its spout), the drifters (go as the surge sweeps them), the nest (let the water take the stone under them). The sting's jolt knocks him back a step (13px). Proposed: her sting tires her here, and a lancer that gets through then costs air (to be agreed). The view moved to the last tall crag and pointed at the nest; its focus pulled hard (`boost`), with bokeh lights in the far reef and swelling snow; its eye kept on screen. A bug from the first build fixed: the kelp and weed leaned the wrong way to the tide. |

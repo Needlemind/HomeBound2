@@ -262,13 +262,17 @@ const SND = (() => {
         d[i] = (y * 2.4 * st + Math.sin(2 * Math.PI * 47 * t) * 0.3) * env;
         if (t > 2.3) { const u = t - 2.3; d[i] += (Math.sin(2 * Math.PI * 68 * u) * 0.9 + noise() * 0.4) * Math.exp(-u * 18); } }
     });
-    // the Reef's blocks, crag rock (old coral stone: porous, brittle) dragged over stone: short, so the sound stops when
-    // the block does. scrape: one grating drag of it, gritty, crumbs crackling off; give: its first give, a dull
-    // crunch as it breaks free (or lands), grit trickling after
-    B.scrape = buf(0.17, (d, n) => { let y = 0, g = 0;
-      for (let i = 0; i < n; i++) { const t = i / SR, env = Math.min(1, t / 0.012) * Math.exp(-t * 16);
-        y += 0.22 * (noise() - y); g *= 0.86; if (Math.random() < 0.004) g = noise() * 1.4;
-        d[i] = (y * 1.8 * (0.7 + 0.3 * Math.sin(2 * Math.PI * 31 * t)) + g) * env; } lp(d, 0.32); });
+    // the Reef's blocks, crag rock (old coral stone: porous, brittle) dragged over stone. drag: the scrape while one
+    // moves (looped, SND.drag); give: its first give, a dull crunch as it breaks free (or lands), grit trickling after
+    B.drag = buf(2, (d, n) => {     // a block dragged, held: one smooth grating scrape, looped (its roughness swells and eases
+      let y = 0, y2 = 0, g = 0;      // on whole cycles of the loop, so it joins without a seam), crumbs now and then
+      for (let i = 0; i < n; i++) { const t = i / SR;
+        y += 0.16 * (noise() - y); y2 += 0.04 * (noise() - y2);
+        const rough = 0.75 + 0.15 * Math.sin(2 * Math.PI * 3 * t / 2) + 0.1 * Math.sin(2 * Math.PI * 7 * t / 2 + 1);
+        g *= 0.88; if (Math.random() < 0.0012) g = noise();
+        d[i] = (y * 1.2 + y2 * 2.2) * rough + g * 0.6; }
+      const f = Math.floor(SR * 0.05); for (let i = 0; i < f; i++) { const u = i / f; d[i] = d[i] * u + d[n - f + i] * (1 - u); }   // (the seam crossfaded)
+      lp(d, 0.3); });
     B.give = buf(0.4, (d, n) => { let g = 0;
       for (let i = 0; i < n; i++) { const t = i / SR; g *= 0.9; if (Math.random() < (t < 0.05 ? 0.05 : 0.004 * Math.exp(-t * 6))) g = noise() * 1.2;
         d[i] = Math.sin(2 * Math.PI * (70 - t * 60) * t) * Math.exp(-t * 22) * 0.9 + noise() * Math.exp(-t * 40) * 0.5 + g * Math.exp(-t * 4); } lp(d, 0.25); });
@@ -609,7 +613,13 @@ const SND = (() => {
   function advance() {
     if (++row === (song.rows || 16)) { row = 0; if (++bar === 4) { bar = 0; sec = (sec + 1) % song.order.length; } }
   }
-  let ambGains = {}, lapG = null, lapP = null;
+  let ambGains = {}, lapG = null, lapP = null, dragG = null, dragP = null, dragW = null;
+  // a block being dragged: the level says how hard (0 when it stops: the scrape eases out in a tenth of a second),
+  // where, and how much of the room's reverb
+  let dragAt = 0;
+  function drag(v, pan, wet = 0) { if (!ac || !dragG) return; const now = ac.currentTime, k = v > 0 ? 0.05 : 0.03; if (v > 0) dragAt = now;
+    dragG.gain.setTargetAtTime(v * 0.3 * (1 - wet * 0.4), now, k); dragW.gain.setTargetAtTime(v * 0.3 * wet, now, k);
+    if (dragP.pan) dragP.pan.setTargetAtTime(Math.max(-1, Math.min(1, pan)), now, 0.1); }
   const AREA = { stacks: 'shallows', spouts: 'shallows', crags: 'deep' }, amb = n => AREA[n] || n;   // songs that share an area's sounds
   // water lapping at stone: the level says how near he is to it (0-1) and which side
   function lap(v, pan) { if (!ac || !lapG) return; lapG.gain.setTargetAtTime(amb(want) === 'shallows' && !SPS.want ? v * 0.2 : 0, ac.currentTime, 0.35);
@@ -624,6 +634,7 @@ const SND = (() => {
   let nextCall = 0;
   function tick() {
     const now = ac.currentTime;
+    if (dragG && dragAt && now - dragAt > 0.12) { dragAt = 0; dragG.gain.setTargetAtTime(0, now, 0.03); dragW.gain.setTargetAtTime(0, now, 0.03); }   // (no longer told: paused, or the level gone)
     if (next < now) next = now + 0.05;
     while (next < now + 0.2) { if (musicOn) scheduleRow(next); next += ROW; advance(); }
     if (now > nextCall && want === 'deep') { // somewhere in the rock, something is drilling
@@ -699,13 +710,15 @@ const SND = (() => {
     loop(B.sea, 0.05, 'shallows');
     { const s2 = ac.createBufferSource(); s2.buffer = B.lap; s2.loop = true; lapG = ac.createGain(); lapG.gain.value = 0; lapP = panner();
       s2.connect(lapG); lapG.connect(lapP); lapP.connect(ambBus); s2.start(); }
+    { const s2 = ac.createBufferSource(); s2.buffer = B.drag; s2.loop = true; dragG = ac.createGain(); dragG.gain.value = 0; dragW = ac.createGain(); dragW.gain.value = 0;
+      dragP = panner(); s2.connect(dragP); dragP.connect(dragG); dragP.connect(dragW); dragG.connect(sfxBus); dragW.connect(revSend); s2.start(); }
     applySong();
     next = ac.currentTime + 0.1; nextCall = ac.currentTime + 4;
     setInterval(tick, 25);
   }
 
-  const VOL = { sand: 0.2, stone: 0.08, wade: 0.13, call: 0.15, call2: 0.15, grind: 0.3, hum: 0.28, glint: 0.06, chime: 0.2, egg: 0.24, ping: 0.26, jump: 0.25, land: 0.35, step: 0.12, drop: 0.25, orb: 0.22, scrap: 0.2, splash: 0.35, win: 0.35, chute: 0.3, pinch: 0.3, stomp: 0.35, alarm: 0.22, crash: 0.4, lever: 0.35, rumble: 0.6, swim: 0.18, flick: 0.3, o2: 0.22, heart: 0.55, sting: 0.32, surge: 0.3, drip: 0.2, scrape: 0.22, give: 0.4 };
-  const VARY = { step: 0.3, sand: 0.35, stone: 0.3, wade: 0.25, scrap: 0.2, scrape: 0.25, orb: 0.06, glint: 0 };
+  const VOL = { sand: 0.2, stone: 0.08, wade: 0.13, call: 0.15, call2: 0.15, grind: 0.3, hum: 0.28, glint: 0.06, chime: 0.2, egg: 0.24, ping: 0.26, jump: 0.25, land: 0.35, step: 0.12, drop: 0.25, orb: 0.22, scrap: 0.2, splash: 0.35, win: 0.35, chute: 0.3, pinch: 0.3, stomp: 0.35, alarm: 0.22, crash: 0.4, lever: 0.35, rumble: 0.6, swim: 0.18, flick: 0.3, o2: 0.22, heart: 0.55, sting: 0.32, surge: 0.3, drip: 0.2, give: 0.4 };
+  const VARY = { step: 0.3, sand: 0.35, stone: 0.3, wade: 0.25, scrap: 0.2, orb: 0.06, glint: 0 };
   // pan -1 left to 1 right; v scales its usual volume; wet (0-1) sends more of it into the reverb, so it
   // sounds further off, echoing back across the water
   function sfx(name, r, pan = 0, v = 1, wet = 0) {
@@ -741,5 +754,5 @@ const SND = (() => {
     return musicOn;
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden && ac && ac.state !== 'running') ac.resume().catch(() => {}); });
-  return { start, sfx, lap, toggleMusic, duck, rain, setSong, wellMood, conchAir, coralMusic, get coralOn() { return CRL.on; }, get running() { return !!ac && ac.state === 'running'; } };
+  return { start, sfx, lap, toggleMusic, duck, rain, setSong, wellMood, conchAir, coralMusic, drag, get coralOn() { return CRL.on; }, get running() { return !!ac && ac.state === 'running'; } };
 })();

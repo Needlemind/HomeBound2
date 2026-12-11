@@ -1115,11 +1115,11 @@ const blockLoaded = b => LEVEL.colliders.some(c => c !== b && c.t === 'g' && Mat
   || (P.grnd && Math.abs(P.y + P.h - b.y) < 0.6 && P.x < b.x + b.w && P.x + P.w > b.x);
 const blockWet = () => (LEVEL.stepWet || 0) * 0.7;                              // (in the level's room: its reverb)
 function updateBlocks(Ks, o = {}){
-  P.pushing = 0; P.pushMove = false;
+  P.pushing = 0; P.pushMove = false; let dragged = null;
   const dir = (K['ArrowLeft'] || K['KeyA']) ? -1 : (K['ArrowRight'] || K['KeyD']) ? 1 : 0;
   for(const b of Ks){
     if(b.sink){ b.sink++;                                                    // sinking into the floor, and rising at home
-      if(b.sink % 7 === 1 && b.sink !== BLOCK_SINK + 1) SND.sfx('scrape', 0.55, kitPan(b.x), 0.6, blockWet());   // grinding down, and up
+      if(b.sink !== BLOCK_SINK) dragged = dragged || b;                              // grinding down, and up (the drag's scrape)
       if(b.sink === BLOCK_SINK){ if(ov(P.x, P.y, P.w, P.h, b.home.x, b.home.y, b.w, b.h)) b.sink--; else { b.x = b.home.x; b.y = b.home.y; } }
       if(b.sink >= BLOCK_SINK * 2) b.sink = 0; continue; }
     // falling, or tipping off an edge
@@ -1146,9 +1146,10 @@ function updateBlocks(Ks, o = {}){
     const nx = b.x + dir * BLOCK_PUSH;
     if(blockHit(b, nx, b.y)) continue;                                            // against a wall: it won't go
     b.x = nx; b.moved = true; P.pushMove = true; if(o.onPush) o.onPush(b);
-    if(frame % 8 === 0) SND.sfx('scrape', 0, kitPan(b.x), 0.8, blockWet());          // (short: it stops when the block does)
+    dragged = b;
     if(frame % 6 === 0) burst(dir > 0 ? b.x : b.x + b.w, b.y + b.h - 1, LEVEL.dust || '#8a8478', 1);
   }
+  SND.drag && SND.drag(dragged ? 1 : 0, dragged ? kitPan(dragged.x) : 0, blockWet());   // one smooth scrape while one moves, easing out as it stops
 }
 // how it looks: old cut stone of the level's palette (pal: dark to light), chipped at its corners, a crack, worn;
 // sinking, it goes down into the floor and comes up again at home

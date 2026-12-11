@@ -22,10 +22,11 @@
 //   7 THE NEST       her door, in the foot of a tall crag, and three lancers guarding it, too many for her; the
 //                    water races west through the nest, as the tide runs everywhere, past them to a vent by the door.
 //                    No way in along the bed: climb the crag, and an arch of rock runs from its top over the nest to
-//                    the last wall, up in the air. On it a stone, dry, no use for it in sight. A gap in the arch;
-//                    below, the water behind the nest. Set the stone down in it and the water whooshes it west under
-//                    them into the vent; its spout bursts, and the nest scatters (ledges climb back up the gap)
-//   8 THE DOOR       through the nest to her door; past it a short passage, the floor ends, and he goes down into
+//                    the last wall, up in the air, and no way down off it. At its far end a stone, dry, no use for
+//                    it in sight. A crack in the arch, too narrow for him: the stone goes through it, into the water,
+//                    and the water whooshes it west under them into the vent; its spout bursts up into the arch,
+//                    breaks a slab out of it over the vent, and the nest scatters. The hole is his way down
+//   8 THE DOOR       down through the hole to her door; past it a short passage, the floor ends, and he goes down into
 //                    the dark: the Reef goes deeper
 // Air (the kit's, game/kit.js): 25 seconds a breath; his head out of the water on a crag fills it.
 
@@ -76,13 +77,19 @@ for(const [x0, top] of R1_NC.tiers) kitSolid(x0, top, R1_NC.x1 - x0, R1_NC.roof 
 kitSolid(R1_NC.pit[0], R1.h - 8, R1_NC.pit[1] - R1_NC.pit[0], 8, 'sand');         // the pit's floor, far down
 const R1_DOOR = newAlienDoor({x: R1_NC.x1 - 12, y: R1_NC.roof, h: 256 - R1_NC.roof, from: 1, near: 20});   // (he comes at it from the nest)
 R1.solids.push(R1_DOOR);
-// THE ARCH: from the nest crag's top over the nest to the last wall, up in the air (a breath on it); a gap in it,
-// over the water behind the nest; ledges up the gap's far side to climb back. THE LAST WALL, to the sky
-const R1_ARCH = {x0: R1_NC.x1, x1: 2760, top: 70, gap: [2650, 2684]};
-kitSolid(R1_ARCH.x0, R1_ARCH.top, R1_ARCH.gap[0] - R1_ARCH.x0, 12, 'crag');
-kitSolid(R1_ARCH.gap[1], R1_ARCH.top, R1_ARCH.x1 - R1_ARCH.gap[1], 12, 'crag');
-const R1_LEDGES = [[2694, 216], [2722, 180], [2694, 144], [2722, 110], [2690, 84]];   // [x, top]: up the gap, coral shelves
-for(const [x, top] of R1_LEDGES) plat(x, top, 26);
+// THE ARCH: from the nest crag's top over the nest to the last wall, up in the air (a breath on it), and no way down
+// off it. A crack through it east of the nest, wider than a stone, narrower than him (he is 10px); a slab of it over
+// the vent, cracked, that the vent's spout breaks out (game/reef1-art.js cuts it out of the painted rock, to draw
+// and drop it). THE LAST WALL, to the sky
+const R1_ARCH = {x0: R1_NC.x1, x1: 2760, top: 70, crack: [2620, 2629], slab: [2480, 2514]};
+kitSolid(R1_ARCH.x0, R1_ARCH.top, R1_ARCH.slab[0] - R1_ARCH.x0, 12, 'crag');
+kitSolid(R1_ARCH.slab[0], R1_ARCH.top, R1_ARCH.slab[1] - R1_ARCH.slab[0], 12, 'crag');
+const R1_SLAB = R1.solids[R1.solids.length - 1];
+kitSolid(R1_ARCH.slab[1], R1_ARCH.top, R1_ARCH.crack[0] - R1_ARCH.slab[1], 12, 'crag');
+kitSolid(R1_ARCH.crack[1], R1_ARCH.top, R1_ARCH.x1 - R1_ARCH.crack[1], 12, 'crag');
+const r1Break = (L, quiet) => { R1_SLAB.h = 0; R1_SLAB.y = -999; L.broke = {t: 0};   // (out of the world: a top with no height is still a top)
+           // the slab gone: the hole his way down
+  if(quiet) return; r1Chunks(); SND.sfx('grind', 0.8, kitPan(R1_SLAB.x), 1); SND.sfx('splash', 0.6, kitPan(R1_SLAB.x), 0.8); };
 const R1_LAST = {x: 2760};
 kitSolid(R1_LAST.x, 0, R1.w - R1_LAST.x, R1.h, 'crag');
 
@@ -91,8 +98,8 @@ R1.spawn = {x: 30, y: 224 - STAND_H};                       // on the stair's la
 
 // THE TIDE: it surges in (west) every five seconds, then washes out (east) a little; the weed and the snow lean
 // before it comes (the tell), with a low roar. Under the water only. Through the trough the water races west, always,
-// faster than he walks; in the drifters' run the surge is fierce; through the nest, from the water behind it to the
-// vent by her door, it races west too (stones only, nearly: it barely tugs at him)
+// faster than he walks; in the drifters' run the surge is fierce; through the nest, under the arch to
+// the vent by her door, it races west too (stones only, nearly: it barely tugs at him)
 const R1_TIDE = {period: 300, in: 90, out: 90, push: 0.36, wash: 0.12, tell: 40};
 function r1Tide(f = frame){ const p = ((f % R1_TIDE.period) + R1_TIDE.period) % R1_TIDE.period;
   if(p < R1_TIDE.in) return -R1_TIDE.push * Math.sin(Math.PI * p / R1_TIDE.in);
@@ -104,8 +111,7 @@ const R1_ZONES = [
   {name: 'first', x0: 0, x1: 300, surge: 2.2, wash: 2.2, ease: 40},      // the first stretch: to set the idea
   {name: 'trough', x0: 540, x1: 700, surge: 3, wash: 0, run: -0.85, ease: 20},   // the trough: a race west, more than he can walk into
   {name: 'drift', x0: 2080, x1: 2240, surge: 3, wash: 3, ease: 12},     // the drifters' run
-  {name: 'nest', x0: 2470, x1: 2640, surge: 0, wash: 0, run: -0.3, roll: -0.6, ease: 8, pushK: 0.3},   // the nest: west to the vent
-  {name: 'behind', x0: 2640, x1: 2760, surge: 0, wash: 0, run: -0.3, roll: -0.6, ease: 4, pushK: 0},   // behind it: still water for him
+  {name: 'nest', x0: 2470, x1: 2760, surge: 0, wash: 0, run: -0.3, roll: -0.6, ease: 8, pushK: 0.3},   // the nest: west to the vent
 ];
 const r1ZoneK = (Z, x) => x < Z.x0 - Z.ease || x > Z.x1 + Z.ease ? 0 : Math.min(1, (x - Z.x0 + Z.ease) / Z.ease, (Z.x1 + Z.ease - x) / Z.ease);
 const r1ZoneAt = x => { let a = null; for(const Z of R1_ZONES){ const k = r1ZoneK(Z, x); if(k > 0 && (!a || k > a.k)) a = {Z, k}; } return a; };   // (where two meet: the stronger)
@@ -133,16 +139,18 @@ const r1Wet = () => P.y + P.h > R1_W + 4;
 const R1_K = [newSocket({x: 760, y: 256}), newSocket({x: 2478, y: 256})];
 const R1_SPOUTS = [
   newSpout({x: 772, base: 256, top: 92, out: 1, on: () => socketOn(R1_CARRY, R1_K[0])}),   // up the sheer crag
-  newSpout({x: 2486, w: 22, base: 256, top: 122, out: 1, on: () => socketOn(R1_CARRY, R1_K[1]) && LEVEL.burst !== null && LEVEL.burst < R1_BURST}),   // in the nest
+  newSpout({x: 2486, w: 22, base: 256, top: R1_ARCH.top + 12, out: 1, on: () => socketOn(R1_CARRY, R1_K[1]) && LEVEL.burst !== null && LEVEL.burst < R1_BURST}),   // in the nest
 ];
-const R1_BURST = 150;                                         // the nest's spout: a burst as its stone seats (it scatters them), then it
-                                                              // dies down (it stands between him and the door); while he rides it, it
+const R1_BURST = 150, R1_BREAK = 24;                                         // the nest's spout: a burst as its stone seats (it scatters them), then it
+                                                              // dies down (it stands between him and the door). It blows up into the arch: R1_BREAK frames of it and the
+                                                              // slab over it breaks out. While he rides it, it
                                                               // keeps blowing (a breath at the top), and dies down a second and a half
                                                               // after he steers out of it
 const R1_CARRY = {
-  stones: [{x: 500, y: 236}, {x: 2600, y: R1_ARCH.top}].map(newCarryStone),
+  stones: [{x: 500, y: 236}, {x: 2726, y: R1_ARCH.top}].map(newCarryStone),
   sockets: R1_K, spouts: R1_SPOUTS, current: r1Roll,
-  lost: s => s.x > R1_NC.pit[0] - 8 && s.x < R1_DOOR.x + 4 && s.y > 200 && !s.socket,   // (taken through her door: into the passage, or the pit: washed home)
+  lost: s => !s.socket && ((s.x > R1_NC.pit[0] - 8 && s.x < R1_DOOR.x + 4 && s.y > 200)   // (taken through her door: into the passage, or the pit;
+    || (s === R1_CARRY.stones[1] && s.x < R1_NC.x0 && s.y > R1_W)),                          //  or the arch's, carried back and dropped in the sea: washed home)
   onSeat: k => { if(k === R1_K[1]) LEVEL.burst = 0; },
 };
 
@@ -152,8 +160,8 @@ const R1_LANCERS = [
   newLancer({x: 1210, y: 233, dir: -1, range: 90}),           // the guard, in the tunnel: the sting asked for
   newLancer({x: 2150, y: 238, dir: -1, drift: r1Drift}),      // the drifters
   newLancer({x: 2200, y: 236, dir: -1, drift: r1Drift}),
-  newLancer({x: 2516, y: 240, dir: -1, range: 80}),           // the nest: facing her door, shorter-sighted (the water
-  newLancer({x: 2552, y: 234, dir: -1, range: 80}),           //  behind them, under the gap, out of their reach)
+  newLancer({x: 2516, y: 240, dir: -1, range: 80}),           // the nest: facing her door, shorter-sighted
+  newLancer({x: 2552, y: 234, dir: -1, range: 80}),
   newLancer({x: 2586, y: 242, dir: -1, range: 80}),
 ];
 const R1_GUARD = R1_LANCERS[0], R1_DRIFTERS = R1_LANCERS.slice(1, 3), R1_NEST = R1_LANCERS.slice(3);
@@ -180,16 +188,16 @@ const R1_END = {fade: 110};
 const R1_VIEW = {x: 2560, y: 238};                            // what it looks at (the pit's crag to the water behind)
 const R1_VISTAS = [{x: r1Top('c4').x, y: 42, face: 1, focus: -0.12, boost: 6,
   look: [R1_VIEW.x - r1Top('c4').x, 212], lines: ["SOMETHING'S WAITING DOWN THERE."]}];
-R1.hints = [{x: 60, text: 'THE CRAGS REACH THE AIR'}, {x: 2630, text: 'THE WATER RUNS TO THEM'}];   // (the second: the nest's clue, on the arch)
+R1.hints = [{x: 60, text: 'THE CRAGS REACH THE AIR'}];          // (the nest has none: the crack is the clue)
 R1.guides = [
   {x: r1Top('c1').x, y: 32 - 24}, {x: 500, y: 236 - 24}, {x: R1_K[0].x, y: 256 - 24}, {x: r1Top('c2').x, y: 100 - 24},
   {x: 1180, y: 244 - 24}, {x: r1Top('c3').x, y: 56 - 24}, {x: r1Top('c4').x, y: 42 - 24}, {x: R1_ROCK.x0 - 10, y: 256 - 24},
-  {x: r1Top('c5').x, y: 108 - 24}, {x: 2440, y: 60 - 24}, {x: 2600, y: R1_ARCH.top - 24}, {x: 2700, y: 256 - 24}, {x: R1_DOOR.x + 24, y: 256 - 24}, {x: 2430, y: 256 - 24},
+  {x: r1Top('c5').x, y: 108 - 24}, {x: 2440, y: 60 - 24}, {x: 2600, y: R1_ARCH.top - 24}, {x: 2726, y: R1_ARCH.top - 24}, {x: R1_DOOR.x + 24, y: 256 - 24}, {x: 2430, y: 256 - 24},
 ];
 
 const PLAY_R1 = {
   start(L){
-    L.air = r1Air(); L.open = {t: 0}; L.end = null; L.reachCarry = false; L.burst = null;
+    L.air = r1Air(); L.open = {t: 0}; L.end = null; L.reachCarry = false; L.burst = null; L.broke = null; L.burstHit = 0; R1_SLAB.h = 12; R1_SLAB.y = R1_ARCH.top; r1ChunksReset();
     R1_LANCERS.forEach(lancerReset); bigFishReset(R1_FISH); alienDoorReset(R1_DOOR); carryReset(R1_CARRY); R1_SPOUTS.forEach(S => S.k = 0);
     R1_SHOALS.forEach(S => { S.cx = (S.x0 + S.x1) / 2; S.fish.forEach(f => { f.x = S.cx + f.ox; f.y = R1_W + S.depth + f.oy; }); });
     L.steps = {d: 6}; JELLY.grey = false; JELLY.away = false; JELLY.dim = 0;
@@ -212,9 +220,15 @@ const PLAY_R1 = {
     if(!L.open && !(L.air && L.air.off)) updateAir(L);
     if(L.air && L.air.out > 0 && P.carry){ const s = P.carry; s.held = false; P.carry = null; s.wash = 1; }   // (blacked out: the stone goes home)
     updateCarry(R1_CARRY);
+    for(const st of R1_CARRY.stones){ const c = R1_ARCH.crack, m = st.x + 4, cm = (c[0] + c[1]) / 2;   // set down by the crack, a stone
+      if(!st.held && !st.socket && !st.wash && Math.abs(st.y + 9 - R1_ARCH.top) < 1 && Math.abs(m - cm) < 12 && Math.abs(m - cm) > 0.3)
+        st.x += Math.sign(cm - m) * Math.min(0.6, Math.abs(m - cm)); }                               // slides into it (no fiddling)
     if(L.burst !== null && R1_K[1].stone) L.burst = inSpout(R1_SPOUTS[1]) ? Math.min(L.burst, R1_BURST - 90) : L.burst + 1;   // (held up in it, it holds: a breath)
     if(L.reachCarry && !P.carry){ const s = R1_CARRY.stones.find(s => !s.socket); if(s){ s.held = true; P.carry = s; } }   // (the reach checker)
     for(const S of R1_SPOUTS) updateSpout(S);
+    if(!L.broke && R1_SPOUTS[1].k > 0.6 && ++L.burstHit >= R1_BREAK) r1Break(L); else if(R1_SPOUTS[1].k <= 0.6) L.burstHit = 0;
+    if(L.broke) L.broke.t++; r1ChunksTick();
+    R1_SPOUTS[1].top = L.broke ? R1_ARCH.top - 6 : R1_ARCH.top + 12;   // (into the arch's underside; once it's broken, up through the hole)
     if(R1_SPOUTS[1].k > 0.6) R1_NEST.forEach(lancerScatter);   // the nest's spout blows: they scatter
     R1_LANCERS.forEach(updateLancer); updateBigFish(R1_FISH);
     R1_SHOALS.forEach(S => { if(Math.abs(S.cx - P.x) < 400) updateShoal(S); });
@@ -251,10 +265,10 @@ function drawCragsEnd(t){
 
 // what the reach checker (tests/reach.js) should find: the shapes, with the creatures and the tide out of it (the
 // tide, the stones' rolling, the air and the stings are timed in tests/crags.js). The sheer crag only by its spout;
-// the tunnel the only way past the guard's crag; the nest's water only from the arch (and back up by the ledges);
-// past the door only once it is open
+// the tunnel the only way past the guard's crag; no way down off the arch till the slab is broken out; past the
+// door only once it is open
 const r1Set = (seated, door) => L => { R1_K.forEach(k => k.stone = null);
-  seated.forEach(i => carrySeat(R1_CARRY, R1_CARRY.stones[i], R1_K[i])); if(door) L.burst = R1_BURST;   // (the burst spent)
+  seated.forEach(i => carrySeat(R1_CARRY, R1_CARRY.stones[i], R1_K[i])); if(door){ L.burst = R1_BURST; r1Break(L, true); }   // (the burst spent)
   R1_SPOUTS.forEach(S => S.k = S.on() ? 1 : 0);
   if(door){ R1_DOOR.h = 0; R1_DOOR.reach = 1; } };
 R1.reach = {
@@ -272,7 +286,8 @@ R1.reach = {
           {name: 'the breath before the nest', x0: 2278, x1: 2292, y: 108},
           {name: 'the nest crag\'s top', x0: 2426, x1: 2462, y: 60},
           {name: 'the arch', x0: 2470, x1: 2640, y: R1_ARCH.top},
-          {name: 'behind the nest', x0: 2690, x1: 2750, y: 256},
+          {name: 'the arch\'s far end', x0: 2700, x1: 2750, y: R1_ARCH.top},
+          {name: 'under the arch', x0: 2530, x1: 2750, y: 256},
           {name: 'by the door', x0: R1_DOOR.x + 14, x1: 2500, y: 256},
           {name: 'past the door', x0: R1_NC.pit[1], x1: R1_DOOR.x - 2, y: 256}],   // (last: the way on)
   states: [
@@ -282,12 +297,12 @@ R1.reach = {
     {name: 'the trough\'s socket blowing', set: r1Set([0]),
      expect: {'the first crag\'s top': true, 'the trough\'s lee': true, 'the sheer crag\'s top': true, 'the guard\'s crag\'s top': false,
               'through the tunnel': true, 'the tall crag\'s top': true, 'the weed': true, 'the view': true, 'the rock': true,
-              'the breath before the nest': true, 'the nest crag\'s top': true, 'the arch': true, 'behind the nest': true,
-              'by the door': true, 'past the door': false}},
+              'the breath before the nest': true, 'the nest crag\'s top': true, 'the arch': true, 'the arch\'s far end': true,
+              'under the arch': false, 'by the door': false, 'past the door': false}},
     {name: 'both seated (the nest\'s burst spent), the door open', set: r1Set([0, 1], true),
      expect: {'the first crag\'s top': true, 'the trough\'s lee': true, 'the sheer crag\'s top': true, 'the guard\'s crag\'s top': false,
               'through the tunnel': true, 'the tall crag\'s top': true, 'the weed': true, 'the view': true, 'the rock': true,
-              'the breath before the nest': true, 'the nest crag\'s top': true, 'the arch': true, 'behind the nest': true,
-              'by the door': true, 'past the door': true}},
+              'the breath before the nest': true, 'the nest crag\'s top': true, 'the arch': true, 'the arch\'s far end': true,
+              'under the arch': true, 'by the door': true, 'past the door': true}},
   ],
 };

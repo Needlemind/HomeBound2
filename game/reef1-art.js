@@ -70,11 +70,50 @@ function drawR1Dark(){                                           // behind her d
   for(let x = p1; x < p1 + 3; x++) for(let y = 256; y < 266; y++) if(hash2(x, y) < 0.5) plot(x, y, '#1a2329');   // the lip's broken edge
 }
 
+// the arch's slab over the vent (game/reef1.js, R1_SLAB): painted with the rock, then cut out of it, to be drawn on
+// its own, with the hairline cracks that are its tell; it shudders as the spout hits it, and breaks into chunks
+let R1_SLAB_IMG = null;
+const R1_SLAB_Y = R1_ARCH.top - 3, R1_SLAB_H = 24;                // (with its ink edge above, its spikes below)
+function r1Terrain(){
+  const T = buildReefTerrain(R1), [x0, x1] = R1_ARCH.slab, w = x1 - x0;
+  const c = document.createElement('canvas'); c.width = w; c.height = R1_SLAB_H; const g = c.getContext('2d');
+  g.drawImage(T, x0, R1_SLAB_Y, w, R1_SLAB_H, 0, 0, w, R1_SLAB_H);
+  const t = R1_ARCH.top - R1_SLAB_Y;                               // the cracks: two jagged hairlines through it, a branch
+  for(const [cx, sk] of [[6, 1], [17, -1], [27, 1]]){ let x = cx;
+    for(let y = 0; y < 12; y++){ if(hash2(cx * 3, y) < 0.45) x += sk * (hash2(y, cx) < 0.5 ? 1 : -1) || 0;
+      g.fillStyle = REEF_INK; g.fillRect(x, t + y, 1, 1); g.fillStyle = '#8a4a44'; g.fillRect(x - 1, t + y, 1, 1);   // (its lit lip)
+      if(y === 5){ g.fillStyle = '#2a0c10'; for(let i = 1; i < 5; i++) g.fillRect(x + sk * i, t + y + (i >> 1), 1, 1); } } }
+  T.getContext('2d').clearRect(x0, R1_SLAB_Y, w, R1_SLAB_H);
+  R1_SLAB_IMG = c; return T;
+}
+let R1_CHUNKS = [];
+function r1ChunksReset(){ R1_CHUNKS = []; }
+function r1Chunks(){ const R = rng(frame + 7), [x0, x1] = R1_ARCH.slab;
+  for(let i = 0; i < 16; i++){ const sz = 2 + Math.floor(R() * 3);
+    R1_CHUNKS.push({x: x0 + R() * (x1 - x0 - sz), y: R1_ARCH.top + R() * 10, sz, vx: (R() - 0.5) * 1.6, vy: -0.6 - R() * 1.4, c: shBand(REEF_CRAG_PAL, 0.25 + R() * 0.5), rest: false}); }
+  for(let i = 0; i < 10; i++) burst(x0 + R() * (x1 - x0), R1_ARCH.top + 12, '#c8f4ff', 1);
+}
+function r1ChunksTick(){
+  for(const c of R1_CHUNKS){ if(c.rest) continue; const wet = c.y > R1_W;
+    c.vy = Math.min(c.vy + (wet ? 0.05 : 0.15), wet ? 1.1 : 4); c.vx *= wet ? 0.95 : 0.99; c.x += c.vx; c.y += c.vy;
+    if(c.y + c.sz >= 256){ c.y = 256 - c.sz; c.rest = true; } }   // (rubble, by the vent, for good)
+}
+function drawR1Slab(L){
+  const [x0, x1] = R1_ARCH.slab;
+  if(!L.broke){ const sh = L.burstHit > 0 ? ((frame >> 1) & 1 ? 1 : -1) : 0;       // shuddering as the spout hits it
+    if(R1_SLAB_IMG) ctx.drawImage(R1_SLAB_IMG, x0 + sh, R1_SLAB_Y + (sh > 0 ? 1 : 0)); }
+  else for(let y = R1_ARCH.top; y < R1_ARCH.top + 12; y++){                   // the stumps: broken faces, inked
+    plot(x0 - 1 - (hash2(x0, y) < 0.35 ? 1 : 0), y, REEF_INK); plot(x1 + (hash2(x1, y) < 0.35 ? 1 : 0), y, REEF_INK); }
+  for(const c of R1_CHUNKS){ ctx.fillStyle = c.c; ctx.fillRect(Math.round(c.x), Math.round(c.y), c.sz, c.sz);
+    ctx.fillStyle = REEF_INK; ctx.fillRect(Math.round(c.x), Math.round(c.y) + c.sz - 1, c.sz, 1); }
+}
+
 function drawR1World(L){
   for(const [x, h] of R1_KELP) if(x > camX - 20 && x < camX + VW + 20) r1Kelp(x, h, x * 0.13, false);
   r1Streaks();
   for(const S of R1_SHOALS) drawShoal(S);
   drawR1Door(); drawAlienDoor(R1_DOOR);
+  drawR1Slab(L);
   drawCarry(R1_CARRY);
   R1_LANCERS.forEach(drawLancer);
   drawBigFish(R1_FISH);

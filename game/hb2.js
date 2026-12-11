@@ -13,7 +13,7 @@ LEVELS.push(
   {L:SH4, num:4, name:'THE CONCH', password:'CONCH', hint:'', song:'conch', drawEnd: t => drawConchEnd(t),
    build(){ this.terrain = buildShallowsTerrain(SH4); }},
   {L:R1, num:5, name:'THE CRAGS', password:'SWELL', hint:'', song:'crags', drawEnd: t => drawCragsEnd(t), vistas: R1_VISTAS,
-   build(){ this.terrain = buildReefTerrain(R1); }},
+   build(){ this.terrain = r1Terrain(); }},
   {L:TA, num:6, name:'TEST AREA', password:'BENCH', hint:'THE WORKBENCH: A PLACE TO TRY THINGS', song:'deep',
    build(){ this.terrain = buildTestTerrain(TA); }},
 );

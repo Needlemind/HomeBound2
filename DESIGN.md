@@ -762,16 +762,19 @@ empty socket it rolls over). It opens from black, at the foot of the makers' sta
    Under the nest crag her door, in its makers' frame, facing east; the socket (the vent) just east of it, and the
    three lancers past that, facing the door, guarding it (80px of sight). The water runs west here as everywhere
    (it rolls stones; it barely moves him). He can't reach the nest from the west: he climbs up and over. On the
-   arch, dry, lies a stone, and nothing up there to put it in ("no obvious place to be used"). Further out the arch
-   is broken: a gap, and past it ledges, one above another, down to the water behind the nest (and back up). Set
-   down at the gap, the stone falls into the water behind them, and the tide rolls it west under them (they face
-   the other way and never see him) into the socket; its spout bursts (two and a half seconds; its plume breaks the
-   surface, seen from the arch), they scatter, and it dies down. Ridden, it holds him up past the surface, a
-   breath (its crest kept clear of the arch's underside). He drops in behind and walks west to her door, and she
-   opens it from this side. The hint, out on the arch: THE WATER RUNS TO THEM. The view shows the vent and the
-   lancers, not the arch: where, not how. By force still: drop in behind and walk in; she stings the first, the
-   next gets through (air and a shove); from a full breath he reaches the door with under half his air, never
-   blacked out. (Before: the nest was met from the west, with the water past a sluice running east to it.)
+   arch, dry, at its far end, lies a stone, and nothing up there to put it in ("no obvious place to be used").
+   **No way down off the arch** (the owner's, after playtesting: "let's not give Barnes a way down"). A crack runs
+   through it east of the nest, wider than the stone, narrower than him: he walks over it on his way to the stone.
+   Set down by the crack, the stone slides in and falls through into the water, and the tide rolls it west under
+   the lancers (they face the other way and never see him) into the vent; its spout bursts up into the arch's
+   underside, and the slab over it, cracked (three hairlines, the tell), shudders and breaks out: chunks tumble into
+   the water and settle on the bed as rubble. The lancers scatter. The hole is his way down; he drops through by
+   the vent and walks to her door, and she opens it from this side. Ridden (through the hole, once it's broken),
+   the spout holds him up past the surface, a breath, and he can step out onto the arch. No hint (the owner's: THE
+   WATER RUNS TO THEM made it "too obvious"); the crack is the clue. The view shows the vent and the lancers, not
+   the arch: where, not how. The nest can no longer be forced: the stone is the only way down. (Before: the nest
+   was met from the west, with the water past a sluice running east to it; then from behind, by a gap in the arch
+   and ledges, with a hint.)
 8. *The door,* and past it a low passage running west under the nest crag, darkening; its floor ends in a pit, and
    he sinks into the dark.
 **The lancers strike from either side (the owner's, playtesting: "the threat goes up").** Behind one, nearer than
@@ -787,13 +790,13 @@ motionless"), then hangs facing where he was, and comes again; with nothing ther
 two seconds. Passing one is now a matter of getting clear of its line (above it, out of its reach), not just past it.
 The tide elsewhere as before (a surge every five seconds, stronger in the first stretch). 25 seconds of air a
 breath; five crags break the surface. About 3000px. Every way on is checked by `tests/reach.js` (the sheer crag only
-by its spout; the nest crag, the arch and behind the nest only once the trough's socket blows; past the door only with the nest's burst spent) and played with key presses by `tests/crags.js`.
+by its spout; the nest crag and the arch only once the trough's socket blows; below the arch and past the door only once the vent has broken the slab out) and played with key presses by `tests/crags.js`.
 
 **Proposed (not yet put to the owner): her sting tires her, in this level.** Real danger needed a cost; the sting
 as Decided above has none (she's always ready). Here, after a sting she can't sting again until her colour is half
 back (about two and a half seconds; `L.stingRest`), and a lancer that darts at him then gets through: it costs him
 0.2 of his air (was 0.3) and shoves him back (the kit's shove, about 50px). He still isn't hurt, and running out of air is still
-the only way to fail (open question 11), but this bends "he is never harmed". So the nest can be forced (she stings
+the only way to fail (open question 11), but this bends "he is never harmed". (The nest could be forced this way; now it can't: see the nest above.) So a nest can be forced (she stings
 the first, the second gets through), at the cost of air; the stone is the clean way. To be agreed.
 
 **The view's focus (the owner's: "really, really push the depth of field... the lancers pop out as in focus").**
@@ -853,6 +856,7 @@ motes rising (stronger while he carries one): here it goes. In the grotto's dark
 
 | Date | Change |
 |---|---|
+| 2026-12-11 | The Crags, the owner's playtest of the nest from above: the hint (THE WATER RUNS TO THEM) dropped, "too obvious". No way down off the arch: the gap closed to a crack too narrow for him (wide enough for the stone), the ledges gone. The stone moved to the arch's far end. The vent's spout now bursts up into the arch and breaks out a cracked slab over it (its tell, three hairlines; it shudders, then falls in chunks to the bed): the hole is his only way down, to her door. A stone set down by the crack slides into it. The nest can no longer be forced. |
 | 2026-12-11 | The Crags, the owner's playtest: "How can the tide pull in the opposite direction for that final nest?" The nest now met from behind: he climbs the nest crag and out along an arch over it; the stone lies on the dry arch with nowhere to go up there; dropped through the arch's gap into the water behind the nest, the tide (west, as everywhere) rolls it under the lancers into the vent by her door. Ledges climb back up from behind. Her door faces east now, and opens from that side; past it a low passage west to a pit and the dark. The view shows the vent and the lancers, not the stone. Fixed on the way: standing on rock above a door no longer wakes it; where two of the tide's places meet the stronger rules (a seam had stalled the stone); the nest's spout lowered so its crest clears the arch, and bobbing on a spout's crest counts as a breath. |
 | 2026-12-11 | The lancers back on the game's pixel (the owner's: the finer painting stood out, "the pixels are smaller than anything else around"): redrawn by hand at the game's resolution with the new detail kept (deeper body, scaled back, stripe, silver flank, eye, gill, raked fins, forked tail); the animation unchanged. |
 | 2026-12-11 | The Crags, the owner's playtest: the nest "too tricky" (forcing it left him a tenth of his air; carrying the stone in blacked him out). Eased: the sluice's run no longer pulls him (stones only), the nest's lancers closer on the socket and shorter-sighted (room at the mouth), a lancer that gets through costs 0.2 of his air (was 0.3), a hint (THE WATER RUNS TO THEM). The lancers repainted at three times the game's resolution for detail ("too pixelated"), the animation kept. |

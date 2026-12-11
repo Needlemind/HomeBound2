@@ -93,14 +93,14 @@ const SH1_DOOR = newAlienDoor({x:2540 + SH1_X, y:240});   // (kit.js)
 SH1.solids.push(SH1_DOOR);
 const SH1_MURAL = {x:2584 + SH1_X, y:246, w:74, h:46};
 // rock further back: painted dim behind him, never stood on (the crag's mass; the arch's; the chamber's walls)
-// the bonus door (DESIGN.md section 10): in the calm water behind the sea stack, at the foot of a split rock,
+// the sealed door to the nursery (DESIGN.md section 5): in the calm water behind the sea stack, at the foot of a split rock,
 // half under the sea, its light seeping up the crack. Seen in the vista, glided over on the way to the arch, a
-// short wade back from the weed. It opens after the story, to all her powers; behind it, the bonus area
+// short wade back from the weed. It opens at the homecoming, to all her powers; behind it, her eggs hatch
 const SH1_FISSURE = {x:2340, y:300, w:56, h:62};
 const SH1_BONUS = newBonusDoor({x:2358, y:330, w:20, h:30, needs: ['chute', 'sting', 'breath', 'swing', 'climb'], mark: 'eggs'});
 SH1.backs = [{x:1676, y:150, w:200, h:190}, {x:2296, y:290, w:32, h:72}, SH1_FISSURE, {x:2426, y:140, w:100, h:222}, {x:2552 + SH1_X, y:240, w:112, h:60}];
 
-// Jelly's eggs (game/kit.js; DESIGN.md): one, here at the door to the nursery it will hatch in, after the story
+// Jelly's eggs (game/kit.js; DESIGN.md): one, here at the door to the nursery it will hatch in, at the homecoming
 SH1.eggs = newEggs('sh1', [{x: 2388, y: SH1_BED}]);
 SH1.colliders = [...SH1.solids, ...SH1.plats];
 SH1.spawn = {x:200, y:SH1_BEACH(205) - STAND_H};
@@ -393,7 +393,7 @@ SH1.reach = {
   ],
 };
 
-// its end: the sonar has found two places (the map that will show them is still to come)
+// its end: the sonar has found two places (its text predates DESIGN.md's "no sonar map": to change)
 function drawLandingEnd(t){
   ctx.fillStyle = 'rgba(2,10,14,0.88)'; ctx.fillRect(40, 56, VW - 80, 84);
   ctx.fillStyle = '#4ae0c4'; ctx.fillRect(40, 56, VW - 80, 1); ctx.fillRect(40, 139, VW - 80, 1);

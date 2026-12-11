@@ -785,7 +785,12 @@ empty socket it rolls over). It opens from black, at the foot of the makers' sta
    stay down under the high), his hands his own. Grey, she can't sting, so each that gets through shoves him and
    costs air. Her colour is the clock: it seeps back over nine seconds while his air runs down, untouched, to
    about a fifth. Too many hits (about five) and he blacks out before she's back; he wakes at her door, still
-   shut, and it begins again. Whole again, she reaches across to the door, it slides up, and the sea rushes in
+   shut, and it begins again. **The air seep** (the owner's, playtesting: "it's too easy to black out"): at the
+   pool's far end, by the last wall, a crack in the bed streams bubbles to the surface; standing in them he
+   breathes (slower than at the surface: 0.3 to about 0.7 in two seconds). The shoal's last lancer hangs by it, so
+   holding it is part of the fight, not a way out of it. The clue by her door, subtle: a hairline seam along the
+   bed runs from near the door to the seep, and now and then a single bubble escapes it, rarely by the door, more
+   often towards the seep. (The stone's vent by the door is the makers'; the seep is the sea's.) Whole again, she reaches across to the door, it slides up, and the sea rushes in
    through it: he is swept through (his hands off it now), the shoal scattering, down the low passage behind it
    to where its floor ends, over the pit's lip and into the dark. (Before: she opened the door and the shoal
    simply drove him through, a scene the player watched; too like the end of the Shallows' level 4, a shock
@@ -870,6 +875,7 @@ motes rising (stronger while he carries one): here it goes. In the grotto's dark
 
 | Date | Change |
 |---|---|
+| 2026-12-11 | The Crags, the owner's playtest: too easy to black out in the shoal. An air seep at the pool's far end (bubbles from a crack in the bed: standing in them he breathes, slower than at the surface, in the fight too; a blackout still wakes him at the door), and the clue by the door: a hairline seam along the bed leading to it, the odd bubble escaping. |
 | 2026-12-11 | The Crags' ending, the owner's: Jelly fails to open her door (thrown off, grey); the shoal (seven lancers) comes and he faces it, his hands his own, dodging by the coil; grey, she can't sting, and each that gets through costs air; her colour comes back over nine seconds as his air runs to about a fifth; whole, she opens the door and the sea sweeps him through into the pit. Too many hits and he blacks out, waking at the door to face it again. (It had been watched, not played: too like the Shallows' level 4 ending.) The guide arrow says nothing during it. |
 | 2026-12-11 | The Crags, the owner's playtest: the nest's spout went on too long; now it breaks the slab and falls back at once (no breath to ride at the hole), so the hole reads as the way down. The vista's door looked transparent (softened by the view's depth, its dark the water's); it is drawn again sharp over the veil, with the vent. |
 | 2026-12-11 | The Crags' ending, the owner's: the nest empty; as she opens her door a shoal of lancers (fourteen) streams in from the east; she stings two and goes grey; the rest drive him back through the doorway, down the passage and into the pit, his hands off it. No going back. (The vent's burst had scattered the nest's three lancers for good, so nothing was left by the time he was down.) |

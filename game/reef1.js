@@ -172,7 +172,12 @@ R1_SHOALS.forEach(S => S.fish.forEach(f => f.col = mixHex(f.col, '#0c1620', 0.55
 // (it lifts him past the surface: a breath there too; he still wakes where he last stood)
 const r1Riding = S => S.k > 0.6 && P.x + P.w > S.x + 3 && P.x < S.x + S.w - 3 && P.y + P.h > S.top - 12 && P.y < S.base;   // (in it, or bobbing on its crest)
 const r1HeadOut = () => (P.grnd || R1_SPOUTS.some(r1Riding)) && P.y + 7 < R1_W;
-const r1Air = () => newAir({check: {x: 30, y: 236}, secs: 25, fill: () => r1HeadOut() ? 0.02 : 0, headOut: () => r1HeadOut(), touch: true});
+// THE AIR SEEP (the owner's: "it's too easy to black out"): at the nest's east end, by the last wall, a crack in the
+// bed streams bubbles to the surface; standing in the stream he breathes, slower than at the surface. A seam runs
+// along the bed from near her door to it, the odd bubble escaping (rare by the door, more towards the seep): the clue
+const R1_SEEP = {x: 2730, seam: 2522, fill: 0.006};
+const r1InSeep = () => Math.abs(P.x + P.w / 2 - R1_SEEP.x) < 7 && P.y + P.h > 200 && P.y < 256;
+const r1Air = () => newAir({check: {x: 30, y: 236}, secs: 25, fill: () => r1HeadOut() ? 0.02 : r1InSeep() ? R1_SEEP.fill : 0, headOut: () => r1HeadOut(), touch: true});
 const R1_HIT_AIR = 0.2;                                       // a lancer that gets through: this much of his air
 
 // the way in: from black (his to walk on); the way out: into the dark
@@ -203,14 +208,14 @@ R1.guides = [
 //            lancers do (the coil the tell: jump the low ones, stay down under the high); grey, she can't sting.
 //            His hands are his own. Her colour seeps back over R1_FIGHT frames while his air runs down to about
 //            R1_FIGHT_END (each one that gets through takes R1_SHOAL_HIT more: too many and he blacks out, and
-//            wakes at her door to face it again)
+//            wakes at her door to face it again). The air seep at the far end gives it back, if he can hold it
 //   'open'   her colour back, she reaches across to the door and it opens, and the sea rushes in through it: he
 //            is swept through (his hands off it), the lancers scattering, down the passage and into the pit
 const R1_FIGHT = 540, R1_FIGHT_END = 0.2, R1_SHOAL_HIT = 0.04;
 const R1_SHOAL = [[2504, 246], [2532, 216], [2560, 238], [2590, 250], [2620, 222], [2652, 242], [2690, 230]]
   .map(([x, y]) => newLancer({x, y, dir: -1}));
 function r1SwarmStart(L){
-  L.swarm = {phase: 'fail', t: 0, hits: 0, a0: 1};
+  L.swarm = {phase: 'fail', t: 0, hits: 0, a0: 1, gain: 0};
   R1_DOOR.reach = 0; R1_DOOR.open = 0; R1_DOOR.near = -999;                 // (shut, and she won't try it again)
   JELLY.sting = 1; L.air.check = {x: R1_DOOR.x + R1_DOOR.w + 12, y: 256};   // grey; a blackout wakes him here
   SND.sfx('grind', 0.6, kitPan(R1_DOOR.x), 1); SND.sfx('sting', 0.5, kitPan(R1_DOOR.x), 0.7);
@@ -229,7 +234,10 @@ function r1SwarmTick(L){
     if(A.out){ r1SwarmEnd(L); return; }                                      // blacked out: he'll wake at her door, and it begins again
     const k = Math.min(1, W.t / R1_FIGHT);
     JELLY.sting = 1 - k;                                                     // her colour, seeping back: the clock
-    A.o2 = W.a0 - (W.a0 - R1_FIGHT_END) * k - W.hits * R1_SHOAL_HIT;         // his air, running down
+    if(r1InSeep()) W.gain += R1_SEEP.fill;                                    // (the seep: he can breathe there, if he can hold it)
+    A.o2 = W.a0 - (W.a0 - R1_FIGHT_END) * k - W.hits * R1_SHOAL_HIT + W.gain;  // his air, running down
+    if(A.o2 > 1){ W.gain -= A.o2 - 1; A.o2 = 1; }
+    A.check = {x: R1_DOOR.x + R1_DOOR.w + 12, y: 256};                       // (a blackout wakes him at her door, not the seep)
     for(const F of R1_SHOAL){ const E = F.enter; if(!E) { updateLancer(F); continue; }
       if(E.delay > 0){ E.delay--; continue; }
       F.x = Math.max(F.cfg.x, F.x - 3.6); F.y += Math.max(-1, Math.min(1, F.cfg.y - F.y)); F.t++;

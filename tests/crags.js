@@ -216,6 +216,14 @@ let r;
     return { mid, openAt, o2, east: Math.round(east), won: gameover && win, secs: +(t / 60).toFixed(1), out }; }, `(${toDoor})`);
   check('the shoal: her colour comes back as his air runs down (half back halfway); untouched, he has about a fifth of his air when she\'s whole; she opens her door and the sea sweeps him through (his hands off it: he can\'t walk back) into the pit; the level is won',
     r.mid > 0.35 && r.mid < 0.65 && r.o2 >= 0.12 && r.o2 <= 0.25 && r.east <= 0 && r.won && !r.out, r);
+  r = await p.evaluate(toDoor => { fresh(); r1Break(LEVEL, true); at(R1_SEEP.x - 5, 256); LEVEL.air.o2 = 0.3; go(120); const calm = +LEVEL.air.o2.toFixed(2);
+    at(R1_SEEP.x - 40, 256); LEVEL.air.o2 = 0.3; go(120); const off = +LEVEL.air.o2.toFixed(2);
+    eval(toDoor)(); for (let t = 0; t < 200 && LEVEL.swarm.phase !== 'fight'; t++) go(1);
+    R1_SHOAL.forEach(F => { F.cool = 99999; }); at(R1_SEEP.x - 5, 256); LEVEL.air.o2 = 0.3; const g0 = LEVEL.swarm.gain; go(90);
+    const fight = { gain: +(LEVEL.swarm.gain - g0).toFixed(2), check: Math.round(LEVEL.air.check.x) };
+    return { calm, off, fight, seam: R1_SEEP.seam < R1_SEEP.x && R1_SEEP.seam - R1_DOOR.x < 80 }; }, `(${toDoor})`);
+  check('the air seep: at the nest\'s far end, standing in its bubbles he breathes (0.3 to over 0.6 in two seconds; a step away, nothing), in the shoal\'s fight too, and a blackout there still wakes him at her door; its seam runs to it from near the door',
+    r.calm > 0.6 && r.off < 0.3 && r.fight.gain > 0.2 && Math.abs(r.fight.check - (2462 + 12)) < 2 && r.seam, r);
   r = await p.evaluate(toDoor => { eval(toDoor)(); let hits = 0, woke = null, again = false;
     for (let t = 0; t < 1400 && !again; t++) { const W = LEVEL.swarm; if (W) hits = Math.max(hits, W.hits);
       if (LEVEL.air.out === 80) woke = { x: Math.round(P.x), shut: R1_DOOR.h > 0, shoal: R1_SHOAL.every(F => F.mode === 'gone') };

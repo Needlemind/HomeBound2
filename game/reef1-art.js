@@ -108,12 +108,36 @@ function drawR1Slab(L){
     ctx.fillStyle = REEF_INK; ctx.fillRect(Math.round(c.x), Math.round(c.y) + c.sz - 1, c.sz, 1); }
 }
 
+// the air seep (game/reef1.js, R1_SEEP): a crack in the bed and a stream of bubbles to the surface, wobbling; and
+// the seam along the bed to it, the odd bubble escaping (the clue by her door)
+function drawR1Seep(){
+  const x0 = R1_SEEP.seam, x1 = R1_SEEP.x, bed = 256;
+  for(let x = x0; x <= x1 + 4; x++){ const d = hash2(x, 7) < 0.3 ? 1 : 0;                       // the seam, a hairline crack
+    if(hash2(x, 3) < 0.75) plot(x, bed + d, x > x1 - 6 ? '#0a1014' : '#121a1e'); }
+  for(const [dx, dy, c] of [[-6, -1, '#3a4a50'], [-5, -1, '#4c5e64'], [-4, -2, '#5e7076'], [-3, -1, '#4c5e64'],   // the seep's mouth: a
+      [3, -1, '#4c5e64'], [4, -2, '#5e7076'], [5, -1, '#4c5e64'], [6, -1, '#3a4a50'], [-1, 0, '#05080a'], [0, 0, '#05080a'], [1, 0, '#05080a']])   // pale lip
+    plot(x1 + dx, bed + dy, c);
+  carryGlowAt(x1, bed - 4, 10, 0.12 + Math.sin(frame * 0.07) * 0.03, '#c8f4ff');                  // (a faint shimmer over it)
+  for(let i = 0; i < 26; i++){                                                                   // the stream
+    const span = bed - R1_W, sp = 0.7 + (i % 4) * 0.22, ph = (frame * sp + i * 29) % span, y = bed - 2 - ph, u = ph / span;
+    const x = x1 + Math.sin(ph * 0.11 + i * 1.7) * (1 + u * 4) + ((i * 7) % 5) - 2;
+    ctx.fillStyle = `rgba(214,248,255,${(0.9 - u * 0.45).toFixed(2)})`; const r = (i % 5 === 0) ? 2 : 1;
+    ctx.fillRect(Math.round(x), Math.round(y), r, r);
+    if(r === 2){ ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.fillRect(Math.round(x), Math.round(y), 1, 1); } }
+  for(let i = 0; i < 8; i++){                                                                    // the seam's strays
+    const per = 120, t = (frame + i * 61) % per, n = Math.floor((frame + i * 61) / per);
+    const u = hash2(n * 7 + i, 11) ** 0.6, x = Math.round(x0 + (x1 - 8 - x0) * u);             // (more towards the seep)
+    if(t > 50) continue; const y = bed - 1 - t * 0.5;
+    ctx.fillStyle = `rgba(200,244,255,${(0.55 * (1 - t / 50)).toFixed(2)})`; ctx.fillRect(x + Math.round(Math.sin(t * 0.2)), Math.round(y), 1, 1); }
+}
+
 function drawR1World(L){
   for(const [x, h] of R1_KELP) if(x > camX - 20 && x < camX + VW + 20) r1Kelp(x, h, x * 0.13, false);
   r1Streaks();
   for(const S of R1_SHOALS) drawShoal(S);
   drawR1Door(); drawAlienDoor(R1_DOOR);
   drawR1Slab(L);
+  drawR1Seep();
   drawCarry(R1_CARRY);
   R1_LANCERS.forEach(drawLancer);
   drawR1Swarm(L);

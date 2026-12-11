@@ -869,7 +869,11 @@ empty socket it rolls over). It opens from black, at the foot of the makers' sta
    on every third panel. It is old (the owner's: "older please, the rest of the technology is beaten up and aged, that's
    intentional"): its stone chipped, stains weeping from its roof, cracks, silt drifted along its floor with dead weed,
    stretches of its inlay dead and one flickering, one collar broken and dark, one plaque split and dead, its mouth chipped,
-   cracked and stained. At its west end, where he drops in, a
+   cracked and stained. It is there all along, under the bed, choked to its roof with grey silt, only its collars and
+   the dead line of its inlay showing (the owner's: it "magically appears on screen once Jelly successfully opens the
+   door. That feels a bit glitchy"): when the sea rushes in through her door and down the drop, the water scours it
+   out, west to east, the silt slumping and drawn away east in a murk of grains, the whole length clear before the
+   current comes. At its west end, where he drops in, a
    spout's carved mouth turned on its side, her glyph either side of the hole. Asleep it is dim; it wakes (the mouth
    lights, bubbles seep from it, a pulse runs east along every band, the way the water goes), and the water bursts
    from the mouth: a churning head of foam, bubbles tumbling behind it and spat out ahead, that engulfs him and then
@@ -877,6 +881,14 @@ empty socket it rolls over). It opens from black, at the foot of the makers' sta
    her light braided through it, as in a spout's core. (Before, the same
    day: the coral's chamber, the coral taken in calm and the whole floor giving way, the glow alone for two
    heartbeats. Built, then moved on: the chamber, the vent and the coral belong to level 2 now.)
+**The music (the owner's: "I like the sombre nature of it, but can it be slightly creepier? Lets say 25% more
+atmospheric... The thing that needs to come across is the constricted air part... it's murky, grey. It's the only one
+where the water is this way. After here things get inkier, but not muckier").** The same song (B minor, the C over B),
+slower (70 from 76) and sparser, heard through grey water: a lowpass over it all that closes as his air runs down, the
+world narrowing. His breath in the helmet every two bars, close and muffled; with half his air gone, every bar, quicker
+and nearer; the heartbeat still racing when it runs low. The flute's ghost a shade flat, so it never sits right; now
+and then the tritone (F under B) groaning far below; once in a long while a cold three-note figure far off (B, F, B).
+The murk is this level's alone: later levels go inkier, not muddier.
 **The lancers strike from either side (the owner's, playtesting: "the threat goes up").** Behind one, nearer than
 along its gaze (0.6 of its range), it turns about, end-on and round (the turn its tell: a third of a second), then
 coils and darts as ever.
@@ -959,6 +971,8 @@ motes rising (stronger while he carries one): here it goes. In the grotto's dark
 
 | Date | Change |
 |---|---|
+| 2026-12-11 | The pipe no longer appears from nowhere as her door opens (the owner's: "a bit glitchy"): it is there all along under the bed, choked with silt, and the sea rushing in scours it out, west to east, before the current comes. The LOW ON AIR warning is cleared with his air as she reaches for the door. |
+| 2026-12-11 | The Crags' music, the owner's notes (creepier, a quarter more atmospheric; the constricted air first; murky and grey): slower and sparser, heard through a lowpass that closes as his air runs down; his breath in the helmet, quicker and closer as it goes; the flute's ghost a shade flat; a tritone groaning far below; a cold far-off figure, rarely. The murk is the Crags' alone. |
 | 2026-12-11 | Two discussions of the same day brought together: the crags' work (the coral drawn as the mural's, the Reef's egg, the makers' current at the end, the Reef two levels) and one road. The crags now end in the current into level 2, not the pit; the earlier outline for level 2 (under the water, three flashing together) marked superseded by the owner's dry room; the open questions it raised (the Deep Run's tier, swimming, the passwords) settled. |
 | 2026-12-11 | Barnes's Reef skill is pushing (the owner's; it was swimming through tight gaps), to become clear with level 2, now being designed. Swimming is no longer planned; its proposed old voice line goes with it. Docs only. |
 | 2026-12-11 | The Reef is two levels (the owner's; it was four): the Crags, almost complete, and a second in which he collects the coral and climbs back up to the mural, beginning in a surprisingly dry room. Its level design to be worked out in its own discussion. The thorns, the dark and the coral as separate levels gone, with the passwords THORN and SWIMS; where the swimming skill and the old voice's third line fall is now open. Docs only. |

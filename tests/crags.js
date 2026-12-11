@@ -221,19 +221,19 @@ let r;
   check('the current: it gathers (he waits, held), then carries him east, the wrong way, under the nest and out of the level, his hands off it and his air held; the level won in a few seconds',
     r.still > 20 && r.xs.every((x, i) => i === 0 || x >= r.xs[i - 1]) && r.x > 2700 && r.air < 0.01 && r.won && r.secs < 5, r);
   r = await p.evaluate(toDoor => { const o = window.drawR1Pipe; let n = 0; window.drawR1Pipe = L => { n++; o(L); };
-    fresh(); r1Break(LEVEL, true); at(2560, 256); go(5); camX = 2400; camY = 100; draw(); const before = n;
+    fresh(); r1Break(LEVEL, true); at(2560, 256); go(5); camX = 2400; camY = 100; draw(); const before = n, silted = [2410, 2500, 2700].every(x => r1SiltK(x, r1Scour(LEVEL)) === 1);
     eval(toDoor)(); for (let t = 0; t < 1200 && !(LEVEL.swarm && LEVEL.swarm.phase === 'carried'); t++) { R1_SHOAL.forEach(F => { if (!F.enter) F.cool = 999; }); go(1); }
-    go(30); camX = Math.max(0, Math.min(WW - VW, P.x - VW / 2)); camY = levelPlay().camY(); draw(); const after = n - before; window.drawR1Pipe = o;
-    return { before, after }; }, `(${toDoor})`);
-  check('the pipe: unseen under the bed till her door opens (the bed drawn whole over it), then there, the makers\' conduit the current runs through',
-    r.before === 0 && r.after > 0, r);
+    go(30); const sc = r1Scour(LEVEL), clear = LEVEL.swarm.t < R1_CURRENT.gather && [2410, 2500, 2700, 2770].every(x => r1SiltK(x, sc) < 0.01); camX = Math.max(0, Math.min(WW - VW, P.x - VW / 2)); camY = levelPlay().camY(); draw(); const after = n - before; window.drawR1Pipe = o;
+    return { before, after, silted, clear, sc }; }, `(${toDoor})`);
+  check('the pipe: there all along under the bed, choked with silt, till her door opens; the sea pouring in scours it out, west to east, clear before the current comes (nothing appears from nowhere)',
+    r.before > 0 && r.silted && r.after > 0 && r.clear, r);
   r = await p.evaluate(toDoor => { eval(toDoor)(); let beeps = 0, out = false, back = false, minX = 1e9, opened = false; const o = SND.sfx; SND.sfx = (n, ...a) => { if (n === 'o2' && opened) beeps++; return o(n, ...a); };
     for (let t = 0; t < 1600 && !gameover; t++) { R1_SHOAL.forEach(F => { if (!F.enter) F.cool = 999; }); const W = LEVEL.swarm;
       if (W && W.phase === 'fight' && W.t === R1_FIGHT - 1) W.gain -= LEVEL.air.o2 - 0.002;   // (her colour back with his air all but gone)
       go(1); if (LEVEL.swarm && LEVEL.swarm.phase !== 'fight' && LEVEL.swarm.phase !== 'fail') opened = true;
-      if (opened && LEVEL.air.out) out = true; if (opened && LEVEL.swarm && LEVEL.swarm.phase === 'carried') { if (minX < 1e9 && P.x < minX - 30) back = true; minX = minX < 1e9 ? Math.max(minX, P.x) : P.x; } }
+      if (opened && LEVEL.air.out) out = true; if (opened && toastT > 0 && toast === 'LOW ON AIR!') beeps += 100; if (opened && LEVEL.swarm && LEVEL.swarm.phase === 'carried') { if (minX < 1e9 && P.x < minX - 30) back = true; minX = minX < 1e9 ? Math.max(minX, P.x) : P.x; } }
     SND.sfx = o; return { opened, out, back, beeps, won: gameover && win }; }, `(${toDoor})`);
-  check('his air: off from the moment she is whole and reaches for the door: with all but none left he never blacks out in the rush or the pipe, never wakes back at the door, no warning beeps; the level won',
+  check('his air: off from the moment she is whole and reaches for the door: with all but none left he never blacks out in the rush or the pipe, never wakes back at the door, no warning beeps (and the LOW ON AIR warning cleared); the level won',
     r.opened && !r.out && !r.back && r.beeps === 0 && r.won, r);
   r = await p.evaluate(toDoor => { fresh(); r1Break(LEVEL, true); at(R1_SEEP.x - 5, 256); LEVEL.air.o2 = 0.3; go(120); const calm = +LEVEL.air.o2.toFixed(2);
     at(R1_SEEP.x - 40, 256); LEVEL.air.o2 = 0.3; go(120); const off = +LEVEL.air.o2.toFixed(2);

@@ -249,6 +249,7 @@ const r1Lock = () => ({x: R1_DOOR.x + 6, y: Math.max(R1_DOOR.y + 6, R1_DOOR.y + 
 function r1SwarmEnd(L){ L.swarm = null; R1_DOOR.near = 20; R1.sting = true; JELLY.sting = 0; R1_SHOAL.forEach(F => { F.mode = 'gone'; F.enter = null; }); }
 function r1SwarmTick(L){
   const W = L.swarm, A = L.air; W.t++;
+  if(W.sc !== undefined) W.sc++; else if(W.phase === 'open' && W.t === R1_SILT.start) W.sc = 0;   // the scour's clock: from the sea's rush (the art's: the silt drawn out of the pipe)
   if(W.phase === 'fail'){ JELLY.sting = 1;
     if(W.t >= 50){ W.phase = 'fight'; W.t = 0; W.a0 = Math.max(A.o2, 0.5); R1.sting = false;   // (grey: no sting in her)
       SND.sfx('surge', 1.3, 1, 1.2);
@@ -267,12 +268,13 @@ function r1SwarmTick(L){
       F.x = Math.max(F.cfg.x, F.x - 3.6); F.y += Math.max(-1, Math.min(1, F.cfg.y - F.y)); F.t++;
       if(F.x <= F.cfg.x){ F.enter = null; F.mode = 'hang'; F.t = 0; F.y = F.cfg.y; } }
     if(k >= 1 && A.o2 > 0){ W.phase = 'open'; W.t = 0; JELLY.sting = 0; R1.sting = true; SND.sfx('hum', 1, kitPan(R1_DOOR.x), 0.9);
-      A.off = true; A.reach = null; }                                     // (the owner's: his air off from here: no blacking out in the rush)
+      A.off = true; A.reach = null; if(toastT > 0 && toast === 'LOW ON AIR!') showToast(null); }   // (its warning cleared with it)                                     // (the owner's: his air off from here: no blacking out in the rush)
     return; }
   if(W.phase === 'open'){
     if(W.t === 20){ R1_DOOR.reach = 1; R1_DOOR.open = 21; SND.sfx('grind', 1.25, kitPan(R1_DOOR.x), 0.8); }
     if(W.t > 20) R1_DOOR.h = Math.max(0, R1_DOOR.h - 3);                    // up it goes, fast
-    if(W.t === 26){ SND.sfx('surge', 0.7, -1, 1.4); SND.duck(0.6); R1_SHOAL.forEach(lancerScatter); }
+    if(W.t === 26){ SND.sfx('surge', 0.7, -1, 1.4); SND.sfx('surge', 0.45, 0.4, 0.8); SND.duck(0.6);   // (and, lower, the silt scoured out of the pipe)
+      R1_SHOAL.forEach(lancerScatter); }
     if(W.t > 26){
       P.push = 2; P.pushV = -3.6;                                            // whoosh: the sea rushes in, and takes him
       for(let i = 0; i < 3; i++) parts.push({x: camX + Math.random() * VW, y: camY + 40 + Math.random() * 120, vx: -5 - Math.random() * 3, vy: (Math.random() - 0.5) * 0.6, life: 30, col: '#c8f4ff'});

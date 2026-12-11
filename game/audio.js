@@ -154,6 +154,11 @@ const SND = (() => {
     B.surge = buf(1.8, (d, n) => {  // the tide surging in under the water: a low, muffled push
       for (let i = 0; i < n; i++) { const t = i / SR; d[i] = noise() * Math.sin(Math.PI * t / 1.8) ** 2; } lp(d, 0.05); lp(d, 0.05);
       for (let i = 0; i < n; i++) d[i] *= 5; });
+    B.breath = buf(2.6, (d, n) => { // a breath inside his helmet: in (thin, rising), out (lower, longer), close and muffled
+      let a = 0, b = 0; for (let i = 0; i < n; i++) { const t = i / SR, inh = t < 0.95, u = inh ? t / 0.95 : (t - 1.1) / 1.4;
+        const env = t >= 0.95 && t < 1.1 ? 0 : Math.sin(Math.PI * Math.max(0, Math.min(1, u))) ** 1.6 * (inh ? 0.7 : 1);
+        const k = inh ? 0.05 + 0.05 * u : 0.06 - 0.03 * u, w = noise(); a += k * (w - a); b += 0.006 * (a - b);
+        d[i] = (a - b) * env; } });
     B.flick = buf(0.05, (d, n) => { for (let i = 0; i < n; i++) { const t = i / SR; d[i] = (noise() * 0.5 + Math.sin(2 * Math.PI * 3000 * t) * 0.5) * Math.exp(-t * 120); } });
     B.o2 = buf(0.18, (d, n) => {    // the helmet's low-air chirp
       for (let i = 0; i < n; i++) { const t = i / SR; d[i] = Math.sin(2 * Math.PI * (t < 0.08 ? 1320 : 990) * t) * Math.min(1, t / 0.005) * Math.exp(-((t % 0.09)) * 30) * 0.5; }
@@ -518,6 +523,11 @@ const SND = (() => {
   // water. A pulse under it all the way (the sub, on the eighths); a low, muffled tune on the pulse lead, a flute
   // ghost over it; the harp sparse. No drums (kept for the Reef's last level). Under it the deep's own pressure (the
   // ambience). When his air runs low the heartbeat comes in and races (conchAir, as level 4's).
+  // Murkier and creepier (the owner's: "slightly creepier... 25% more atmospheric... the constricted air part. That's
+  // really what governs this level... it's murky, grey"): slower; the whole song heard through grey water (a lowpass,
+  // `murk`, that closes as his air runs down: the world narrowing); his breath in the helmet, every two bars, quicker
+  // and closer as the air goes; the flute's ghost a shade flat, so it never sits right; a tritone (F under B) groaning
+  // far below now and then; a high cold figure far off, the tritone again, once in a long while.
   const RFC = {
     Bm:    { pad: [59, 62, 66],     arp: [59, 62, 66, 71, 74, 78], bass: 35 },
     'C/B': { pad: [60, 64, 67],     arp: [59, 60, 64, 67, 72, 76], bass: 35 },
@@ -527,8 +537,9 @@ const SND = (() => {
   };
   const RFM_A = [[[66,6],[67,2],[66,8]], [[64,4],[62,4],[60,8]], [[62,6],[64,2],[67,8]], [[66,12],[0,4]]];
   const RFM_B = [[[71,4],[69,4],[67,8]], [[66,6],[67,2],[71,8]], [[72,6],[71,2],[67,8]], [[70,12],[0,4]]];
+  let murk = null, murkF = 0;
   const CRAGS_SONG = {
-    bpm: 76,
+    bpm: 70,
     sec: {
       intro: { ch: ['Bm','C/B','Bm','C/B'] },
       A:     { ch: ['Bm','C/B','G','F#7'], lead: RFM_A, harp: true },
@@ -537,17 +548,23 @@ const SND = (() => {
     },
     order: ['intro','A','B','A','C','B'],
     row(t, S, bar, row) {
-      const c = RFC[S.ch[bar]], race = CNS.air < 0.3, q = row % 4;
-      if (row === 0) c.pad.forEach((m, i) => play(B.pad, r60(m - 12), t + i * 0.04, 0.06, -0.4 + i * 0.27, 16 * ROW, musicBus));
-      if (row % 2 === 0) play(B.sub, r36(c.bass + 12), t, row % 8 === 0 ? 0.2 : 0.11, 0, 1.6 * ROW, musicBus);   // the pulse
-      if (S.harp && row % 8 === 6) play(B.harp, r60(c.arp[(bar * 2 + row) % c.arp.length]), t, 0.05, -0.5, 0, musicBus);
+      const c = RFC[S.ch[bar]], race = CNS.air < 0.3, q = row % 4, air = Math.max(0, Math.min(1, CNS.air)), M = murk || musicBus;
+      if (murk && row % 4 === 0){ const f = 650 + 950 * air; if (Math.abs(f - murkF) > 20){ murkF = f; murk.frequency.setTargetAtTime(f, t, 1.2); } }   // grey water, closing as his air goes
+      if (row === 0) c.pad.forEach((m, i) => play(B.pad, r60(m - 12), t + i * 0.04, 0.065, -0.4 + i * 0.27, 16 * ROW, M));
+      if (row % 2 === 0) play(B.sub, r36(c.bass + 12), t, row % 8 === 0 ? 0.2 : 0.08, 0, 1.6 * ROW, M);   // the pulse
+      if (row === 8 && bar === 2 && (S.glass || !S.lead)) play(B.pulse, r60(41 - 12), t, 0.07, 0, 14 * ROW, M);   // far below: F under B, groaning
+      if (S.harp && row % 8 === 6) play(B.harp, r60(c.arp[(bar * 2 + row) % c.arp.length]), t, 0.045, -0.5, 0, M);
       if ((row === 5 && bar % 2 === 0) || (row === 13 && bar % 2 === 1))
-        play(B.glass, r60(c.arp[(bar * 3 + row) % c.arp.length]), t, 0.03, 0.6 - bar * 0.3, 3 * ROW, musicBus);
-      if (S.glass && row % 2 === 0) { const k = bar * 8 + row / 2; play(B.glass, r60(c.arp[k % c.arp.length] + (k % 16 >= 8 ? 12 : 0)), t, 0.032, -0.6 + (k % 8) / 6, 2 * ROW, musicBus); }
+        play(B.glass, r60(c.arp[(bar * 3 + row) % c.arp.length]), t, 0.026, 0.6 - bar * 0.3, 3 * ROW, M);
+      if (S.glass && row % 2 === 0) { const k = bar * 8 + row / 2; play(B.glass, r60(c.arp[k % c.arp.length] + (k % 16 >= 8 ? 12 : 0)), t, 0.028, -0.6 + (k % 8) / 6, 2 * ROW, M); }
+      if (row === 10 && bar === 3 && Math.random() < 0.35) { const pn = Math.random() < 0.5 ? -0.8 : 0.8;   // a cold figure, far off: B, F, B
+        [[83, 0], [77, 3], [71, 6]].forEach(([m, d2]) => play(B.glass, r60(m), t + d2 * ROW, 0.018, pn, 3 * ROW, revSend)); }
       if (S.lead) { let at = 0; for (const [m, len] of S.lead[bar]) { if (at === row && m) {
-        play(B.pulse, r60(m - 12), t, 0.1, 0.2, len * ROW * 0.9, musicBus);
-        play(B.lead, r60(m), t + ROW * 0.5, 0.04, -0.3, len * ROW * 0.8, musicBus); }
+        play(B.pulse, r60(m - 12), t, 0.1, 0.2, len * ROW * 0.9, M);
+        play(B.lead, r60(m) * 0.991, t + ROW * 0.5, 0.045, -0.3, len * ROW * 0.8, M); }        // its ghost, a shade flat
         at += len; } }
+      const every = air < 0.5 ? 1 : 2;                                                          // his breath: every two bars; every bar as it runs short
+      if (row === 0 && bar % every === 0) play(B.breath, 0.95 + (1 - air) * 0.35, t, 0.05 + (1 - air) * 0.05, 0, 0, musicBus);
       if (race && q === 0) play(B.heart, 0.9, t, CNS.air < 0.1 ? 0.4 : 0.3, 0, 0, musicBus);   // his air low: the heartbeat, racing
       if (race && q === 1) play(B.heart, 1.08, t + ROW * 0.4, 0.18, 0, 0, musicBus);
     },
@@ -636,6 +653,7 @@ const SND = (() => {
     master = ac.createGain(); master.gain.value = 0.7; master.connect(ac.destination);
     const rv = reverb(); revSend = ac.createGain(); revSend.gain.value = 0.35; revSend.connect(rv); rv.connect(master);
     musicBus = ac.createGain(); musicBus.gain.value = 0.6; musicBus.connect(master); musicBus.connect(revSend);
+    murk = ac.createBiquadFilter(); murk.type = 'lowpass'; murk.frequency.value = 1600; murk.Q.value = 0.9; murk.connect(musicBus);   // the crags' grey water
     sfxBus = ac.createGain(); sfxBus.gain.value = 0.7; sfxBus.connect(master);
     const sfxRev = ac.createGain(); sfxRev.gain.value = 0.25; sfxBus.connect(sfxRev); sfxRev.connect(revSend);
     ambBus = ac.createGain(); ambBus.gain.value = 1; ambBus.connect(master);

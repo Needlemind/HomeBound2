@@ -116,7 +116,7 @@ function drawR1World(L){
   drawR1Slab(L);
   drawCarry(R1_CARRY);
   R1_LANCERS.forEach(drawLancer);
-  drawR1Swarm();
+  drawR1Swarm(L);
   drawBigFish(R1_FISH);
   drawR1Dark();
 }

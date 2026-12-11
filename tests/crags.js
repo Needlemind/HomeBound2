@@ -188,21 +188,41 @@ let r;
     for (let t = 0; t < 100 && P.x + P.w / 2 < R1_CARRY.stones[1].x + 4; t++) go(1, ['ArrowRight']); go(3); go(1, ['ArrowDown']); go(1); const held = !!P.carry;
     for (let t = 0; t < 300 && P.x > R1_ARCH.crack[0] + 6; t++) go(1, ['ArrowLeft']); go(3); go(1, ['ArrowDown']); go(1); return held; };
   r = await p.evaluate(fromArch => { fresh({ calm: true }); LEVEL.air.off = true; carrySeat(R1_CARRY, R1_CARRY.stones[0], R1_K[0]);
-    const held = eval(fromArch)(), dropped = !P.carry, empty = R1_SWARM.every(F => F.mode === 'gone'); let seatedAt = -1, burst = false, broke = -1;
+    const held = eval(fromArch)(), dropped = !P.carry, empty = R1_SHOAL.every(F => F.mode === 'gone'); let seatedAt = -1, burst = false, broke = -1;
     for (let t = 0; t < 500; t++) { go(1); if (seatedAt < 0 && R1_K[1].stone) seatedAt = t; if (R1_SPOUTS[1].k > 0.6) burst = true; if (broke < 0 && LEVEL.broke) broke = t; }
     const quiet = R1_SPOUTS[1].k === 0, rubble = R1_CHUNKS.length > 8 && R1_CHUNKS.every(c => c.rest); let opened = false, down = false;
     for (let t = 0; t < 1200 && !LEVEL.swarm; t++) { go(1, ['ArrowLeft']); if (P.y + P.h > 250) down = true; opened = R1_DOOR.reach >= 1; }
     return { held, dropped, empty, seatedAt, burst, broke, quiet, rubble, down, opened, swarm: !!LEVEL.swarm }; }, `(${fromArch})`);
-  check('the nest: empty. The stone from the arch\'s far end, set down over the crack, falls through into the water and rolls west into the vent; the spout bursts up into the arch and breaks the slab out; it dies down, the rubble on the bed; he drops through the hole, walks to her door and she opens it',
-    r.held && r.dropped && r.empty && r.seatedAt > 0 && r.seatedAt < 300 && r.burst && r.broke > r.seatedAt && r.broke < r.seatedAt + 60 && r.quiet && r.rubble && r.down && r.opened && r.swarm, r);
-  r = await p.evaluate(() => { fresh(); STING.n = 1; R1_SPOUTS[1].k = 0; LEVEL.broke = {t: 0}; R1_SLAB.y = -999;
-    at(2480, 256); LEVEL.air.o2 = 0.3; go(2); for (let t = 0; t < 300 && !LEVEL.swarm; t++) go(1, ['ArrowLeft']);
-    const x0 = P.x, s0 = STING.n; let east = 0, t = 0, endAt = -1, greyAt = -1, shoves = 0, p0 = 0;
-    for (; t < 600 && !(gameover && win); t++) { go(1, ['ArrowRight', 'Space']); east = Math.max(east, P.x - x0);
-      if (greyAt < 0 && JELLY.grey) greyAt = t; if (P.push > p0) shoves++; p0 = P.push; if (endAt < 0 && LEVEL.end) endAt = t; }
-    return { n: R1_SWARM.length, came: R1_SWARM.filter(F => F.mode !== 'gone').length, stings: STING.n - s0, greyAt, shoves, east: Math.round(east), endAt, won: gameover && win, out: !!LEVEL.air.out }; });
-  check('the shoal: as she opens her door, lancers stream in from the east (over ten); his hands are off it (he can\'t walk or jump away); she stings two and goes grey; the rest shove him back through the doorway and over the pit\'s lip, in under four seconds; the level is won, never blacked out',
-    r.n > 10 && r.came > 10 && r.stings === 2 && r.greyAt > 0 && r.shoves >= 2 && r.east <= 0 && r.endAt > 0 && r.endAt < 240 && r.won && !r.out, r);
+  check('the nest: empty. The stone from the arch\'s far end, set down over the crack, falls through into the water and rolls west into the vent; the spout bursts up into the arch and breaks the slab out; it dies down, the rubble on the bed; he drops through the hole, walks to her door and she reaches for it',
+    r.held && r.dropped && r.empty && r.seatedAt > 0 && r.seatedAt < 300 && r.burst && r.broke > r.seatedAt && r.broke < r.seatedAt + 60 && r.quiet && r.rubble && r.down && r.swarm, r);
+  // THE SHOAL: she reaches for her door and it throws her off, grey; a shoal comes and he faces it, his hands his
+  //   own; her colour comes back as his air runs down; she opens the door and the sea sweeps him through
+  const toDoor = () => { fresh(); STING.n = 1; R1_SPOUTS[1].k = 0; r1Break(LEVEL, true); LEVEL.air.o2 = 0.8;
+    at(2490, 256); go(2); for (let t = 0; t < 300 && !LEVEL.swarm; t++) go(1, ['ArrowLeft']); };
+  r = await p.evaluate(toDoor => { eval(toDoor)(); const W = LEVEL.swarm, out = { started: !!W, phase: W && W.phase };
+    go(10); out.grey = JELLY.sting >= 1; out.shut = R1_DOOR.h > 0;
+    for (let t = 0; t < 120 && LEVEL.swarm.phase === 'fail'; t++) go(1); out.fightAt = LEVEL.swarm.t;
+    go(150); out.placed = R1_SHOAL.filter(F => !F.enter && F.mode !== 'gone').length;
+    R1_SHOAL.forEach(F => { F.cool = 999; if (F.mode !== 'hang') { F.mode = 'hang'; F.x = F.cfg.x; F.y = F.cfg.y; } }); P.push = 0; go(5);
+    const x0 = P.x; for (let t = 0; t < 30; t++) go(1, ['ArrowRight']); out.walks = Math.round(P.x - x0);
+    out.noSting = !stingReady(); return out; }, `(${toDoor})`);
+  check('the shoal: at her door she reaches, and it throws her off: she goes grey and it stays shut; a shoal of lancers streams in from the east to its places; his hands are his own (he walks), and grey she can\'t sting',
+    r.started && r.phase === 'fail' && r.grey && r.shut && r.placed >= 6 && r.walks > 10 && r.noSting, r);
+  r = await p.evaluate(toDoor => { eval(toDoor)(); let mid = -1, openAt = -1, o2 = -1, t = 0, east = 0, x0 = 0, out = false;
+    for (; t < 1200 && !(gameover && win); t++) { R1_SHOAL.forEach(F => { if (!F.enter) F.cool = 999; });   // (none come at him: his air alone)
+      const W = LEVEL.swarm; if (W && W.phase === 'fight' && W.t === Math.round(R1_FIGHT / 2)) mid = +stingColour().toFixed(2);
+      if (W && W.phase === 'open' && openAt < 0){ openAt = t; o2 = +LEVEL.air.o2.toFixed(2); x0 = P.x; }
+      go(1, openAt >= 0 ? ['ArrowRight'] : []); if (openAt >= 0) east = Math.max(east, P.x - x0); if (LEVEL.air.out) out = true; }
+    return { mid, openAt, o2, east: Math.round(east), won: gameover && win, secs: +(t / 60).toFixed(1), out }; }, `(${toDoor})`);
+  check('the shoal: her colour comes back as his air runs down (half back halfway); untouched, he has about a fifth of his air when she\'s whole; she opens her door and the sea sweeps him through (his hands off it: he can\'t walk back) into the pit; the level is won',
+    r.mid > 0.35 && r.mid < 0.65 && r.o2 >= 0.12 && r.o2 <= 0.25 && r.east <= 0 && r.won && !r.out, r);
+  r = await p.evaluate(toDoor => { eval(toDoor)(); let hits = 0, woke = null, again = false;
+    for (let t = 0; t < 1400 && !again; t++) { const W = LEVEL.swarm; if (W) hits = Math.max(hits, W.hits);
+      if (LEVEL.air.out === 80) woke = { x: Math.round(P.x), shut: R1_DOOR.h > 0, shoal: R1_SHOAL.every(F => F.mode === 'gone') };
+      go(1); if (woke && LEVEL.swarm && LEVEL.swarm.phase === 'fail') again = true; }
+    return { hits, woke, again, won: gameover && win }; }, `(${toDoor})`);
+  check('the shoal: standing there, they get through again and again (each costing air) and he blacks out before she\'s back; he wakes at her door, still shut, and it begins again',
+    r.hits >= 3 && r.woke && Math.abs(r.woke.x - (2462 + 12)) < 2 && r.woke.shut && r.woke.shoal && r.again && !r.won, r);
   r = await p.evaluate(() => { fresh({ calm: true }); LEVEL.air.off = true; const c = R1_ARCH.crack, out = {};
     at((c[0] + c[1]) / 2 - 5, R1_ARCH.top); go(120); out.overCrack = P.grnd && P.y + P.h === R1_ARCH.top;
     at((R1_ARCH.slab[0] + R1_ARCH.slab[1]) / 2 - 5, R1_ARCH.top); go(120); out.onSlab = P.grnd && P.y + P.h === R1_ARCH.top;
@@ -228,13 +248,6 @@ let r;
 
   // 10 THE DOOR, and the way out: past it a low passage runs west under the crag; its floor ends, he sinks into the
   //   dark; the level is won
-  r = await p.evaluate(() => { fresh({ calm: true }); R1_LANCERS.forEach(F => F.mode = 'gone'); at(2540, 256); go(2); let shut = R1_DOOR.h > 0;
-    for (let t = 0; t < 900 && R1_DOOR.h > 0; t++) go(1, ['ArrowLeft']); const opened = R1_DOOR.h <= 0;
-    let ended = false; for (let t = 0; t < 900 && !ended; t++) { go(1, ['ArrowLeft']); ended = !!LEVEL.end; }
-    let won = false; for (let t = 0; t < 400 && !won; t++) { go(1); won = gameover && win; }
-    return { shut, opened, ended, won, x: Math.round(P.x) }; });
-  check('the door: shut until he reaches it, then she opens it; the shoal drives him through and off the lip, and he sinks into the dark; the level is won',
-    r.shut && r.opened && r.ended && r.won, r);
   r = await p.evaluate(() => { fresh({ calm: true }); R1_LANCERS.forEach(F => F.mode = 'gone'); at(2440, 60); go(200); return { reach: R1_DOOR.reach, shut: R1_DOOR.h > 0 }; });
   check('the door: standing on the crag above it, she doesn\'t reach for it', r.reach === 0 && r.shut, r);
   await p.evaluate(() => { fresh({ calm: true }); R1_DOOR.h = 0; R1_DOOR.reach = 1; at(2440, 256); go(2); for (let t = 0; t < 300 && !LEVEL.end; t++) go(1, ['ArrowLeft']); go(50); });

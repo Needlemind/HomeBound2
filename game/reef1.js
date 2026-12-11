@@ -25,9 +25,10 @@
 //                    down off it. At its far end a stone, dry, no use for it in sight. A crack in the arch, too
 //                    narrow for him: the stone goes through it, into the water, and the water whooshes it west into
 //                    the vent; its spout bursts up into the arch and breaks a slab out of it. The hole his way down
-//   8 THE SHOAL      she opens her door, and a shoal of lancers streams in from the east, all at him: she stings two
-//                    and is spent; the rest drive him back through the doorway and down a short passage, and its
-//                    floor ends: he goes down into the dark. No going back: the Reef goes deeper
+//   8 THE SHOAL      she reaches for her door and it throws her off, grey; a shoal of lancers streams in from the
+//                    east and he faces it, dodging; her colour comes back as his air runs out, and she opens the
+//                    door: the sea rushes in and sweeps him through, down a short passage, and its floor ends: he
+//                    goes down into the dark. No going back: the Reef goes deeper
 // Air (the kit's, game/kit.js): 25 seconds a breath; his head out of the water on a crag fills it.
 
 const R1_W = 120;                                             // the surface
@@ -155,7 +156,7 @@ const R1_CARRY = {
 };
 
 // THE CREATURES. The guard in the tunnel; the big fish, strayed out of the Shallows, with weed to crouch in; the
-// drifters. (The nest is empty: its lancers come at the end, a shoal, R1_SWARM below)
+// drifters. (The nest is empty: its lancers come at the end, a shoal, R1_SHOAL below)
 const R1_LANCERS = [
   newLancer({x: 1210, y: 233, dir: -1, range: 90}),           // the guard, in the tunnel: the sting asked for
   newLancer({x: 2150, y: 238, dir: -1, drift: r1Drift}),      // the drifters
@@ -186,6 +187,7 @@ const R1_VIEW = {x: 2480, y: 238};                            // what it looks a
 const R1_VISTAS = [{x: r1Top('c4').x, y: 42, face: 1, focus: -0.12, boost: 6,
   look: [R1_VIEW.x - r1Top('c4').x, 212], lines: ["SOMETHING'S WAITING DOWN THERE."]}];
 R1.hints = [{x: 60, text: 'THE CRAGS REACH THE AIR'}];          // (the nest has none: the crack is the clue)
+const R1_GUIDE_DOOR = {x: R1_DOOR.x + 24, y: 256 - 24};
 R1.guides = [
   {x: r1Top('c1').x, y: 32 - 24}, {x: 500, y: 236 - 24}, {x: R1_K[0].x, y: 256 - 24}, {x: r1Top('c2').x, y: 100 - 24},
   {x: 1180, y: 244 - 24}, {x: r1Top('c3').x, y: 56 - 24}, {x: r1Top('c4').x, y: 42 - 24}, {x: R1_ROCK.x0 - 10, y: 256 - 24},
@@ -193,37 +195,68 @@ R1.guides = [
 ];
 
 // THE SHOAL: the end (the owner's: "use the lancers as a way to finish off this level, there's no going back from
-// here"). The nest is empty. She opens her door, and as it slides up a shoal of lancers streams in from the east,
-// all at him: she stings the first two and is spent, grey; the rest drive him back through the doorway, shove on
-// shove, down the passage and over the pit's lip. His hands are off it from the moment they come (L.swarm).
-const R1_SWARM_N = 14, R1_SWARM_GAP = 13;                    // fish; frames between strikes
-const R1_SWARM = [...Array(R1_SWARM_N)].map((_, i) => ({i, x: 0, y: 0, dir: -1, mode: 'gone', t: 0, a: 1, vy: 0, delay: 0, back: 0, oy: 0}));
-function r1SwarmStart(L){ L.swarm = {t: 0, next: 44, n: 0}; if(L.air) L.air.off = true; P.dir = 1;
-  const R = rng(91);
-  R1_SWARM.forEach(F => Object.assign(F, {x: camX + VW + 16 + R() * 40, y: 200 + R() * 52, dir: -1, mode: 'dart', t: 0, a: 1, vy: 0,
-    delay: 6 + F.i * 3 + Math.floor(R() * 6), back: 0, oy: (R() - 0.5) * 44}));
-  SND.sfx('surge', 1.3, 1, 1.2); SND.duck(0.5); }
-function r1SwarmTick(L){
-  const W = L.swarm; W.t++; const cx = P.x + P.w + 2, cy = P.y + P.h - 10, wall = R1_NC.pit[1] + 4;   // (they follow him in, to the pit's lip)
-  for(const F of R1_SWARM){ if(F.mode === 'gone') continue; F.t++;
-    if(F.mode === 'stung'){ F.y += 0.4; F.x += 0.3; F.a = Math.max(0, F.a - 0.012); if(F.a <= 0) F.mode = 'gone'; continue; }
-    if(F.delay > 0){ F.delay--; continue; }
-    if(F.back > 0){ F.back--; F.x += 1.6; F.y += Math.sin(F.t * 0.3 + F.i) * 0.6; continue; }   // (wheeling off, to come again)
-    const tx = Math.max(wall, cx), ty = cy + F.oy;
-    F.x -= 3.4; F.y += Math.max(-1.2, Math.min(1.2, (ty - F.y) * 0.15));
-    if(F.x <= tx){ F.x = tx;
-      if(W.t >= W.next && Math.abs(F.y - cy) < 12 && cx >= wall - 2){ W.next = W.t + R1_SWARM_GAP;            // it strikes
-        if(W.n < 2){ stingAt(F.x, F.y); F.mode = 'stung'; F.t = 0; if(W.n === 1) JELLY.grey = true; }     // she stings two; spent
-        else { P.push = 16; P.pushV = -1.9; SND.sfx('drop', 1, kitPan(F.x), 0.9);                           // the rest get through:
-          for(let k = 0; k < 5; k++) burst(F.x, F.y, '#c8f4ff', 1); F.back = 14 + F.i % 4 * 4; }           // shoved back, and back
-        W.n++; }
-      else F.back = 6 + (F.i * 5) % 12; } }
+// here"; then: "Jelly should fail to open the door at first (she goes grey), forcing Barnes to confront the shoal.
+// Then, Jelly gets her colour back, as Barnes' air is almost out, she opens the door and whoosh, out they go!").
+// L.swarm.phase:
+//   'fail'   she reaches for her door and it throws her off: the lock flares red, she goes grey, it stays shut
+//   'fight'  a shoal of lancers streams in from the east to their places across the nest and comes for him, as
+//            lancers do (the coil the tell: jump the low ones, stay down under the high); grey, she can't sting.
+//            His hands are his own. Her colour seeps back over R1_FIGHT frames while his air runs down to about
+//            R1_FIGHT_END (each one that gets through takes R1_SHOAL_HIT more: too many and he blacks out, and
+//            wakes at her door to face it again)
+//   'open'   her colour back, she reaches across to the door and it opens, and the sea rushes in through it: he
+//            is swept through (his hands off it), the lancers scattering, down the passage and into the pit
+const R1_FIGHT = 540, R1_FIGHT_END = 0.2, R1_SHOAL_HIT = 0.04;
+const R1_SHOAL = [[2504, 246], [2532, 216], [2560, 238], [2590, 250], [2620, 222], [2652, 242], [2690, 230]]
+  .map(([x, y]) => newLancer({x, y, dir: -1}));
+function r1SwarmStart(L){
+  L.swarm = {phase: 'fail', t: 0, hits: 0, a0: 1};
+  R1_DOOR.reach = 0; R1_DOOR.open = 0; R1_DOOR.near = -999;                 // (shut, and she won't try it again)
+  JELLY.sting = 1; L.air.check = {x: R1_DOOR.x + R1_DOOR.w + 12, y: 256};   // grey; a blackout wakes him here
+  SND.sfx('grind', 0.6, kitPan(R1_DOOR.x), 1); SND.sfx('sting', 0.5, kitPan(R1_DOOR.x), 0.7);
+  for(let k = 0; k < 8; k++) burst(R1_DOOR.x + 6, r1Lock().y, k & 1 ? '#ff5a3a' : '#ffffff', 1);
 }
-function drawR1Swarm(){ for(const F of R1_SWARM) if(F.mode !== 'gone') drawLancer(F); }
+const r1Lock = () => ({x: R1_DOOR.x + 6, y: Math.max(R1_DOOR.y + 6, R1_DOOR.y + R1_DOOR.h - 32)});
+function r1SwarmEnd(L){ L.swarm = null; R1_DOOR.near = 20; R1.sting = true; JELLY.sting = 0; R1_SHOAL.forEach(F => { F.mode = 'gone'; F.enter = null; }); }
+function r1SwarmTick(L){
+  const W = L.swarm, A = L.air; W.t++;
+  if(W.phase === 'fail'){ JELLY.sting = 1;
+    if(W.t >= 50){ W.phase = 'fight'; W.t = 0; W.a0 = Math.max(A.o2, 0.5); R1.sting = false;   // (grey: no sting in her)
+      SND.sfx('surge', 1.3, 1, 1.2);
+      R1_SHOAL.forEach((F, i) => { lancerReset(F); F.mode = 'dart'; F.x = camX + VW + 20 + i * 14; F.y = 200 + (i * 37) % 50; F.enter = {delay: i * 5}; F.cool = 30 + i * 12; }); }
+    return; }
+  if(W.phase === 'fight'){
+    if(A.out){ r1SwarmEnd(L); return; }                                      // blacked out: he'll wake at her door, and it begins again
+    const k = Math.min(1, W.t / R1_FIGHT);
+    JELLY.sting = 1 - k;                                                     // her colour, seeping back: the clock
+    A.o2 = W.a0 - (W.a0 - R1_FIGHT_END) * k - W.hits * R1_SHOAL_HIT;         // his air, running down
+    for(const F of R1_SHOAL){ const E = F.enter; if(!E) { updateLancer(F); continue; }
+      if(E.delay > 0){ E.delay--; continue; }
+      F.x = Math.max(F.cfg.x, F.x - 3.6); F.y += Math.max(-1, Math.min(1, F.cfg.y - F.y)); F.t++;
+      if(F.x <= F.cfg.x){ F.enter = null; F.mode = 'hang'; F.t = 0; F.y = F.cfg.y; } }
+    if(k >= 1 && A.o2 > 0){ W.phase = 'open'; W.t = 0; JELLY.sting = 0; R1.sting = true; SND.sfx('hum', 1, kitPan(R1_DOOR.x), 0.9); }
+    return; }
+  if(W.phase === 'open'){
+    if(W.t === 20){ R1_DOOR.reach = 1; R1_DOOR.open = 21; SND.sfx('grind', 1.25, kitPan(R1_DOOR.x), 0.8); }
+    if(W.t > 20) R1_DOOR.h = Math.max(0, R1_DOOR.h - 3);                    // up it goes, fast
+    if(W.t === 26){ SND.sfx('surge', 0.7, -1, 1.4); SND.duck(0.6); R1_SHOAL.forEach(lancerScatter); }
+    if(W.t > 26){ P.push = 2; P.pushV = -3.6;                                // whoosh: the sea rushes in, and takes him
+      for(let i = 0; i < 3; i++) parts.push({x: camX + Math.random() * VW, y: 200 + Math.random() * 56, vx: -5 - Math.random() * 3, vy: (Math.random() - 0.5) * 0.6, life: 30, col: '#c8f4ff'}); }
+    R1_SHOAL.forEach(F => { if(!F.enter) updateLancer(F); });
+  }
+}
+function drawR1Swarm(L){
+  for(const F of R1_SHOAL) if(F.mode !== 'gone') drawLancer(F);
+  const W = L.swarm; if(!W) return; const lk = r1Lock();
+  if(W.phase === 'fail'){
+    if(W.t < 40 && (W.t >> 2) & 1){ ctx.fillStyle = '#ff5a3a'; ctx.fillRect(R1_DOOR.x + 4, lk.y - 2, 4, 4); visGlow(lk.x, lk.y, 10, 0.4, '#ff5a3a'); }   // the lock: no
+    if(W.t < 18) drawTentacle(lk.x, lk.y, 1 - W.t / 18); }                  // her tentacle, thrown back
+  if(W.phase === 'open' && W.t < 40) drawTentacle(lk.x, lk.y, Math.min(1, W.t / 20));   // her colour back: she reaches across
+}
 
 const PLAY_R1 = {
   start(L){
-    L.air = r1Air(); L.open = {t: 0}; L.end = null; L.reachCarry = false; L.burst = null; L.broke = null; L.swarm = null; L.reachMode = false; R1_SWARM.forEach(F => F.mode = 'gone'); L.burstHit = 0; R1_SLAB.h = 12; R1_SLAB.y = R1_ARCH.top; r1ChunksReset();
+    L.air = r1Air(); L.open = {t: 0}; L.end = null; L.reachCarry = false; L.burst = null; L.broke = null; L.swarm = null; L.reachMode = false; R1_DOOR.near = 20; R1.sting = true; R1_SHOAL.forEach(F => { F.mode = 'gone'; F.enter = null; }); L.burstHit = 0; R1_SLAB.h = 12; R1_SLAB.y = R1_ARCH.top; r1ChunksReset();
     R1_LANCERS.forEach(lancerReset); bigFishReset(R1_FISH); alienDoorReset(R1_DOOR); carryReset(R1_CARRY); R1_SPOUTS.forEach(S => S.k = 0);
     R1_SHOALS.forEach(S => { S.cx = (S.x0 + S.x1) / 2; S.fish.forEach(f => { f.x = S.cx + f.ox; f.y = R1_W + S.depth + f.oy; }); });
     L.steps = {d: 6}; JELLY.grey = false; JELLY.away = false; JELLY.dim = 0;
@@ -232,12 +265,16 @@ const PLAY_R1 = {
   hideHUD: () => true,
   hold(){ const L = LEVEL; return !!L.end || (L.air && L.air.out > 0) || stingHolds() || (R1_DOOR.reach > 0 && R1_DOOR.reach < 1); },
   speed: () => spoutSlows(R1_SPOUTS),
-  move(){ if(!LEVEL.swarm) return movePlayer(this);             // the shoal on him: his hands are off it
+  guideNext(){ const L = LEVEL; if(L.swarm) return null;       // (the shoal: nothing to point at; the slab broken: her door)
+    return L.broke ? R1_GUIDE_DOOR : undefined; },
+  move(){ if(!LEVEL.swarm || LEVEL.swarm.phase !== 'open') return movePlayer(this);   // swept through her door: his hands are off it
     const k0 = {...K}; for(const k in K) K[k] = false; movePlayer(this); Object.assign(K, k0); P.dir = 1; },
   downTaken: () => carryTakesDown(R1_CARRY),
   tick(){
     const L = LEVEL;
+    R1_DOOR.near = L.air.out || L.swarm ? -999 : 20;              // (not while he wakes, nor in the shoal: the scene has the door)
     airTick(L); stingBeatTick(); updateAlienDoor(R1_DOOR);
+    if(L.swarm && L.air.out) r1SwarmEnd(L);                    // blacked out in the shoal: he wakes at her door, and it begins again
     if(L.open && ++L.open.t >= R1_OPEN.fade) L.open = null;
     if(L.end){ L.end.t++; P.vx = 0; P.y = Math.min(P.y + 0.5, R1.h - 30);
       if(L.end.t >= R1_END.fade && !gameover){ gameover = true; win = true; overAt = frame; } }
@@ -256,7 +293,7 @@ const PLAY_R1 = {
     for(const S of R1_SPOUTS) updateSpout(S);
     if(!L.broke && R1_SPOUTS[1].k > 0.6 && ++L.burstHit >= R1_BREAK) r1Break(L); else if(R1_SPOUTS[1].k <= 0.6) L.burstHit = 0;
     if(L.broke) L.broke.t++; r1ChunksTick();
-    if(!L.swarm && !L.reachMode && R1_DOOR.reach >= 1) r1SwarmStart(L);   // her door opening: they come
+    if(!L.swarm && !L.reachMode && R1_DOOR.reach >= 1 && R1_DOOR.h > 0) r1SwarmStart(L);   // she touches her door: it throws her off
     if(L.swarm) r1SwarmTick(L);
     R1_SPOUTS[1].top = L.broke ? R1_ARCH.top - 6 : R1_ARCH.top + 12;   // (into the arch's underside; once it's broken, up through the hole)
     R1_LANCERS.forEach(updateLancer); updateBigFish(R1_FISH);
@@ -267,7 +304,8 @@ const PLAY_R1 = {
     kitSteps(L.steps, false);
   },
   // a lancer that gets through (she's spent): it costs him air, and throws him back (the kit's shove)
-  lancerHit(){ const A = LEVEL.air; if(A && !A.off) A.o2 = Math.max(0, A.o2 - R1_HIT_AIR); },
+  lancerHit(){ const L = LEVEL, A = L.air; if(L.swarm){ L.swarm.hits++; return; }   // (the shoal: the scene keeps his air)
+    if(A && !A.off) A.o2 = Math.max(0, A.o2 - R1_HIT_AIR); },
   // the tide (not while it fades up, not in the air); carrying a stone, he's anchored
   wind: () => !LEVEL.calm && !LEVEL.open && r1Wet() && !LEVEL.end && !P.carry ? r1Push(P.x + P.w / 2) : 0,
   camY(){ const L = LEVEL; if(L.end || (P.x < R1_DOOR.x && P.x > R1_NC.pit[0] - 10 && P.y > 220)) return P.y - VH * 0.55;

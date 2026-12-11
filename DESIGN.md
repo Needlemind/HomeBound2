@@ -777,13 +777,20 @@ empty socket it rolls over). It opens from black, at the foot of the makers' sta
    was met from the west, with the water past a sluice running east to it; then from behind, by a gap in the arch
    and ledges, with a hint.)
 8. *The shoal (the owner's: "use the lancers as a way to finish off this level, there's no going back from
-   here").* She opens her door, and as it slides up a shoal of lancers (fourteen) streams in from the east, all at
-   him, at every height. His hands are off it from that moment. She stings the first two and is spent, grey (so
-   she is never grey while opening a door: the owner's worry that it would mislead). The rest get through, shove on
-   shove, driving him back through the doorway and down the low passage behind it, darkening, to where its floor
-   ends: over the pit's lip, and he sinks into the dark. About three seconds from the door opening to the fall.
-   (Before: three lancers guarded the nest, and the vent's burst scattered them for good, so by the time he was
-   down there was no threat left: "the lancer threat is totally nullified".)
+   here"; then: "Jelly should fail to open the door at first (she goes grey), forcing Barnes to confront the
+   shoal. Then, Jelly gets her colour back, as Barnes' air is almost out, she opens the door and whoosh, out they
+   go!").* At her door she reaches, and it throws her off: the lock flares red, her tentacle is flung back, and she
+   goes grey. It stays shut. A roar, and a shoal of lancers (seven) streams in from the east to places across the
+   nest, at every height, and comes for him as lancers do: the coil is the tell, and he dodges (jump the low ones,
+   stay down under the high), his hands his own. Grey, she can't sting, so each that gets through shoves him and
+   costs air. Her colour is the clock: it seeps back over nine seconds while his air runs down, untouched, to
+   about a fifth. Too many hits (about five) and he blacks out before she's back; he wakes at her door, still
+   shut, and it begins again. Whole again, she reaches across to the door, it slides up, and the sea rushes in
+   through it: he is swept through (his hands off it now), the shoal scattering, down the low passage behind it
+   to where its floor ends, over the pit's lip and into the dark. (Before: she opened the door and the shoal
+   simply drove him through, a scene the player watched; too like the end of the Shallows' level 4, a shock
+   played out on him. Now it's a fight, then a rescue. Before that: three lancers guarded the nest and the vent's
+   burst scattered them for good: "the lancer threat is totally nullified".)
 **The lancers strike from either side (the owner's, playtesting: "the threat goes up").** Behind one, nearer than
 along its gaze (0.6 of its range), it turns about, end-on and round (the turn its tell: a third of a second), then
 coils and darts as ever.
@@ -863,6 +870,7 @@ motes rising (stronger while he carries one): here it goes. In the grotto's dark
 
 | Date | Change |
 |---|---|
+| 2026-12-11 | The Crags' ending, the owner's: Jelly fails to open her door (thrown off, grey); the shoal (seven lancers) comes and he faces it, his hands his own, dodging by the coil; grey, she can't sting, and each that gets through costs air; her colour comes back over nine seconds as his air runs to about a fifth; whole, she opens the door and the sea sweeps him through into the pit. Too many hits and he blacks out, waking at the door to face it again. (It had been watched, not played: too like the Shallows' level 4 ending.) The guide arrow says nothing during it. |
 | 2026-12-11 | The Crags, the owner's playtest: the nest's spout went on too long; now it breaks the slab and falls back at once (no breath to ride at the hole), so the hole reads as the way down. The vista's door looked transparent (softened by the view's depth, its dark the water's); it is drawn again sharp over the veil, with the vent. |
 | 2026-12-11 | The Crags' ending, the owner's: the nest empty; as she opens her door a shoal of lancers (fourteen) streams in from the east; she stings two and goes grey; the rest drive him back through the doorway, down the passage and into the pit, his hands off it. No going back. (The vent's burst had scattered the nest's three lancers for good, so nothing was left by the time he was down.) |
 | 2026-12-11 | The Crags, the owner's playtest of the nest from above: the hint (THE WATER RUNS TO THEM) dropped, "too obvious". No way down off the arch: the gap closed to a crack too narrow for him (wide enough for the stone), the ledges gone. The stone moved to the arch's far end. The vent's spout now bursts up into the arch and breaks out a cracked slab over it (its tell, three hairlines; it shudders, then falls in chunks to the bed): the hole is his only way down, to her door. A stone set down by the crack slides into it. The nest can no longer be forced. |

@@ -77,11 +77,14 @@ function drawMuralIcon(i, x, y, c, h){                 // i: 0 the conch .. 4 th
 
 const MURAL_AREAS = ['shallows', 'reef', 'deeprun', 'wreck', 'city'];
 function muralFound(i){ const F = loadProgress().extra.found; return !!(F && F[i]); }
+// lit on the panel: found, or an earlier area's (one road: by this mural, every area before it is done, whatever
+// the save says, e.g. in test play). before: how many areas come before this mural's (the Reef's: 1, the conch)
+const muralLit = (i, before) => i < (before || 0) || muralFound(i);
 function muralFind(i){ const X = loadProgress().extra; (X.found || (X.found = []))[i] = true; saveProgress(); }
 
 // the end of an area: the timings, in frames from S.at (the new one) and S.hintAt (where next)
 const MURAL_FLASH = 28, MURAL_HOLD = 76, MURAL_DRAIN = 50;
-function muralEndCol(t, S){
+function muralEndCol(t, S){                                                    // (S.before: see muralLit)
   return (i, hi) => {
     if(i > 4) return 0;
     const c = MURAL_INGR[i][hi ? 1 : 0];
@@ -89,11 +92,11 @@ function muralEndCol(t, S){
       if(s < 0) return S.had ? c : MURAL_STONE;
       return s < MURAL_FLASH && ((s >> 2) & 1) ? MURAL_STONE : c; }
     if(S.hint && S.hint.includes(i)){ const s = t - S.hintAt;                    // where next: flashes in (white-hot first),
-      if(s < 0) return muralFound(i) ? c : MURAL_STONE;                         // holds, and drains back to stone
+      if(s < 0) return muralLit(i, S.before) ? c : MURAL_STONE;                  // holds, and drains back to stone
       if(s < MURAL_FLASH) return ((s >> 2) & 1) ? MURAL_STONE : (s < 8 ? '#fff4e0' : c);
       if(s < MURAL_HOLD) return c;
       return mixHex(c, MURAL_STONE, Math.min(1, (s - MURAL_HOLD) / MURAL_DRAIN)); }
-    return muralFound(i) ? c : MURAL_STONE;                                     // found before: lit; the rest: stone
+    return muralLit(i, S.before) ? c : MURAL_STONE;                              // found before (or an earlier area's): lit; the rest: stone
   };
 }
 // where next is flaring: 0..1 (for a glow round each picture S.hint names)

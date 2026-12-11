@@ -154,14 +154,16 @@ let r;
   //    goes dark; then the land tilts and they slide off into the black water; her glow the last colour (teal, deep
   //    green, navy, black); the end, the level won
   r = await p.evaluate(() => { fresh({skip: true}); LEVEL.upOpen = true; at(R2_MURAL.x0 + 80, R2_TOP.ground); const s = {};
+    s.conchBefore = !muralFound(0) && muralLit(0, R2_MURAL_END.before);   // a save without the conch (test play): lit all the same
     s.started = walk(-1, () => !!LEVEL.mural, 300);
+    s.conchDuring = [0, R2_END.lit, R2_END.kelp + 40].every(t => muralEndCol(t, R2_MURAL_END)(0, 0) === MURAL_INGR[0][0]);
     go(R2_END.lit + 2); s.found = muralFound(1);
     let ping = false, tilt = false, sink = false, cols = new Set(), won = false;
     for (let t = 0; t < 1200 && !gameover; t++){ go(1); if (LEVEL.ping > 0) ping = true; if (LEVEL.tilt) tilt = true;
       if (LEVEL.tilt && LEVEL.tilt.phase === 'sink'){ sink = true; cols.add(r2SwallowCol(r2Swallow(LEVEL))); } }
     s.ping = ping; s.tilt = tilt; s.sink = sink; s.cols = [...cols]; s.won = gameover && win; s.kept = JSON.stringify(localStorage).includes('reef'); return s; });
-  check('the mural: she lights the coral on it (found), the ping; the land tilts, they slide into the black water; her glow swallowed, teal to black; the level won',
-    r.started && r.found && r.ping && r.tilt && r.sink && r.cols.length >= 3 && r.won, r);
+  check('the mural: the conch lit on it already (the Shallows done, whatever the save says); she lights the coral on it (found), the ping; the land tilts, they slide into the black water; her glow swallowed, teal to black; the level won',
+    r.conchBefore && r.conchDuring && r.started && r.found && r.ping && r.tilt && r.sink && r.cols.length >= 3 && r.won, r);
   await p.evaluate(() => { fresh({skip: true}); LEVEL.upOpen = true; at(R2_MURAL.x0 + 30, R2_TOP.ground); walk(-1, () => !!LEVEL.mural, 300); camX = Math.max(0, P.x - VW / 2); camY = R2_TOP.ground - VH * 0.6; go(R2_END.lit + 20); }); await shot('mural');
   await p.evaluate(() => { for (let t = 0; t < 900 && !(LEVEL.tilt && LEVEL.tilt.phase === 'slide'); t++) go(1); go(20); }); await shot('tilt');
   await p.evaluate(() => { for (let t = 0; t < 900 && !(LEVEL.tilt && LEVEL.tilt.phase === 'sink'); t++) go(1); go(60); }); await shot('sink');

@@ -278,7 +278,7 @@ function drawR2Mural(L){
   for(let i = 0; i < 10; i++){ const x = sx + 4 + i * 8 + (i * 5) % 3, n = 3 + (i * 7) % 6;   // the coral grown up its foot
     for(let k = 0; k < n; k++){ ctx.fillStyle = k === n - 1 ? '#ee8a58' : k > n - 3 ? '#a43a28' : '#4e1418'; ctx.fillRect(x + (k > n / 2 ? (i & 1 ? 1 : -1) : 0), y0 - 1 - k, 1, 1); } }
   const her = t >= R2_END.reach[1] || L.muralDone, hk = L.muralDone ? 1 : her ? Math.min(1, (t - R2_END.reach[1]) / 30) : 0;
-  const col = E ? muralEndCol(t, R2_MURAL_END) : (i, hi) => i > 4 ? 0 : muralFound(i) ? MURAL_INGR[i][hi ? 1 : 0] : MURAL_STONE;
+  const col = E ? muralEndCol(t, R2_MURAL_END) : (i, hi) => i > 4 ? 0 : muralLit(i, R2_MURAL_END.before) ? MURAL_INGR[i][hi ? 1 : 0] : MURAL_STONE;   // (the conch: always lit)
   drawMuralPanel(M, her, col, hk);
   if(E){ const g = muralHintGlow(t, R2_MURAL_END); if(g > 0){ const [dx, dy] = MURAL_SPOTS[2]; visGlow(M.x + M.w / 2 + dx, M.y + M.h / 2 + dy, 9, 0.5 * g, MURAL_INGR[2][0]); }
     if(t >= R2_END.lit && t < R2_END.lit + 40){ const [dx, dy] = MURAL_SPOTS[1]; visGlow(M.x + M.w / 2 + dx, M.y + M.h / 2 + dy, 10, 0.5 * (1 - (t - R2_END.lit) / 40), MURAL_INGR[1][0]); } }

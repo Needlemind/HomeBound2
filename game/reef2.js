@@ -117,7 +117,7 @@ const r2NearCoral = () => P.grnd && Math.abs(P.x + P.w / 2 - R2_CORAL.x) < 24 &&
 // before), the coral flashes in and stays, the sonar's ping, the kelp flashes and drains back: the Deep Run next
 const R2_MURAL = {x: 236, y: R2_TOP.ground - 62, w: 74, h: 46, x0: 220};
 const R2_END = {reach: [16, 50], lit: 56, ping: 100, kelp: 180, end: 316};
-const R2_MURAL_END = {light: 1, at: R2_END.lit, hint: [2], hintAt: R2_END.kelp};
+const R2_MURAL_END = {light: 1, before: 1, at: R2_END.lit, hint: [2], hintAt: R2_END.kelp};
 const r2AtMural = () => P.grnd && Math.abs(P.y + P.h - R2_TOP.ground) < 1.5 && P.x + P.w / 2 < R2_MURAL.x + R2_MURAL.w / 2 + 6 && P.x < R2_TOP.edge;
 // THE FALL: the land tilts about its east end (the crown's edge), and they are tossed down it into black water
 const R2_TILT = {pivot: R2_TOP.edge, rumble: 24, tip: 70, max: 0.32, surf: 232, sink: 80, fade: [30, 190], end: 230};

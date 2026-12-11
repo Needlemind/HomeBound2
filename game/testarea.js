@@ -1,6 +1,6 @@
 // ═══ The test area: a stretch of shore and shallow water to try the engine in ═══
 // Not part of the story. It exists so the game runs from day one, and so new engine pieces (swimming,
-// currents, the jelly, puzzle parts, the sonar map) have somewhere to be tried before a real area uses them.
+// currents, the jelly, puzzle parts) have somewhere to be tried before a real area uses them.
 // Left: the rocks where the Kestrel came down. Middle: a sheltered pool, deep enough to swim.
 // Right: a reef of ledges stepping up out of the water. Beyond it, THE STONES: stations for carrying stones and
 // setting them in sockets that work spouts (kit.js; for the Shallows' level 3), one rule each, then the way on.

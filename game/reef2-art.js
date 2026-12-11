@@ -176,7 +176,7 @@ function drawR2Glow(L, cx, cy){
   const ck = r2CoralLight(L);                                                       // the coral, through the dark
   if(ck > 0){ const c = r2CoralAt(L) || {x: R2_CORAL.x, y: R2_CORAL.y, s: 2};
     visGlow(c.x, c.y - 8, 8 + 18 * ck, 0.45 * ck, '#ff7a3a');
-    const W = L.wake, form = W ? Math.max(0, Math.min(1, (W.t - R2_WAKE.coral + 50) / 60)) : 1;
+    const W = L.wake, form = W ? Math.max(0, Math.min(1, (W.t - R2_WAKE.orange - 10) / (R2_WAKE.coral - R2_WAKE.orange))) : 1;
     if(form < 1){ ctx.globalAlpha = (1 - form) * ck; ctx.fillStyle = '#ffc08a'; ctx.beginPath(); ctx.arc(c.x, c.y - 8, 1 + 4 * ck, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }   // a circle of colour,
     if(form > 0){ ctx.globalAlpha = Math.min(1, form * 1.4); drawCoralPart(c.x, c.y, c.s, form); ctx.globalAlpha = 1; } }   // becoming the coral
   if(R2_DOOR.h < R2_DOOR.h0 && !L.tilt){ const k = 1 - R2_DOOR.h / R2_DOOR.h0;      // grey daylight through the stair's cracks

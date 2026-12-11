@@ -117,8 +117,8 @@ R2.eggs = newEggs('r2', [{x: R2_NOOK.x1 - 8, y: R2_E.top}]);  // in the crawl sp
 
 // THE DARK ROOM's scene, in frames (the owner's beats): the room barely there; three beats; they crawl out, with great
 // difficulty; she glows; grey for a beat; her light goes out; black; the orange; the coral. Then his to walk
-const R2_WAKE = {rise: 60, crawl: 170, out: 445, grey: 490, out2: 550, black: 610, orange: 720, coral: 800, free: 860};
-const R2_CRAWL = [[170, 24, 372], [230, 40, 372], [260, 40, 372], [320, 58, 372], [345, 58, 372], [385, 72, 360], [405, 72, 360], [445, 92, 360]];   // [t, x, his feet]
+const R2_WAKE = {rise: 40, crawl: 80, out: 235, grey: 255, out2: 290, black: 320, orange: 355, coral: 400, free: 430};   // (about 7 seconds: the owner's, halved)
+const R2_CRAWL = [[80, 24, 372], [114, 40, 372], [131, 40, 372], [165, 58, 372], [179, 58, 372], [201, 72, 360], [212, 72, 360], [235, 92, 360]];   // [t, x, his feet]
 function r2CrawlAt(t){ for(let i = 1; i < R2_CRAWL.length; i++){ const [t1, x1, b1] = R2_CRAWL[i], [t0, x0, b0] = R2_CRAWL[i - 1];
     if(t < t1){ const u = Math.max(0, (t - t0) / (t1 - t0)); return {x: x0 + (x1 - x0) * u, bot: b0 + (b1 - b0) * u, moving: x1 !== x0 || b1 !== b0}; } }
   const L = R2_CRAWL[R2_CRAWL.length - 1]; return {x: L[1], bot: L[2], moving: false}; }

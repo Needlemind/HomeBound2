@@ -752,8 +752,92 @@ becomes clear with level 2, which the owner is designing now. It is still the op
 final level asks him to crawl and carry and never stop), and it sits beside the Shallows' crawl and carry as a thing
 his own body does, not hers. (Before: swimming, through a tight gap or two, with her waiting ahead, and the proposed
 old voice line "YOU WILL HAVE TO RISE WITHOUT HER"; before that, "keeping still", turned down. Swimming is no longer
-planned anywhere.) **Open:** the old voice's third line for it, and where in level 2 he learns it.
+planned anywhere.) **Open:** the old voice's third line for it, and where in level 2 he learns it (both proposed in
+the outline below).
 The Deep Run (the owner's, 2026-12-10) is to be a single, supremely fast, slip-and-slide vertical chase.
+
+**Level 2, outlined (Proposed, 2026-12-11: an outline for the owner to react to, nothing built).** Built on the owner's
+choices: pushing is **blocks that move water** (he pushes the makers' blocks over drains, and a vault fills or
+empties), and the dry room is **a sealed makers' room** the sea never got into. Name proposed: **THE LOCKS**
+(password CORAL, as proposed). It runs *up*: from under the Crags' bed to the reef's crown, in the open air.
+*The idea under it:* in the Crags everything pushed him (the tide, the surge, the lancers' shove, the sea through her
+door, the current). Here, for the first time, he pushes back. That is the skill, and it is what the level is about.
+1. *The arrival.* The current that carried them out of the Crags brings them here. The pipe turns up, and its foam
+   head throws them up through a round pool in a floor of cut stone. The water falls back, and they are in **still,
+   dry air**: a hall of the makers' that is a diving bell, sealed except for the pool at its lowest point (the
+   moon pool), so the air the makers left is still trapped in it. That is why it's dry, and it's an honest
+   surprise (a dry room under the sea). The pipe was built to deliver things *here*: the world helping, on purpose. Dust lies thick
+   and he leaves footprints in it, the first in an age. The bands are dead. As he walks, Jelly's glow wakes them one by one
+   (`makersPulse`). Air: he breathes, the bar fades away (the kit's `airOff`, `airLevel`), and it comes back when
+   he next goes under. The music: the Crags' murk lifts; at first only her hum and the dust, then the level's
+   song, inkier and not muddier (the Crags' rule).
+2. *The first push (learning it, in safety).* A block of the spouts' pale cut stone stands in the passage up from
+   the pool's ledge, her glyph on its face, unlit. Walk into it and keep walking: he braces (a third of a second,
+   his pose leaning, a grind) and it slides, slower than he walks; let go and it stops. He can't pull. Two
+   lessons, each a single move: push the block along to the foot of a ledge, and it's a step up; push the second
+   one off an edge, and it drops into a slot and becomes floor. No air pressing on him, no creature: he learns it the way the
+   landing taught the chute.
+3. *The window (the vista, and the old voice).* A gallery in the bell looks down through the makers' glass into
+   the flooded chamber below: the coral glowing on its rock, mid-floor, everything else soft (the vista's `sharp`
+   draws the coral and its rock sharp through the pulled focus, `engine/vistas.js`). His: "IT'S DRY IN HERE." Then
+   the old voice, for his third skill: **"WILL YOU PUSH ON WITHOUT HER?"** Like "YOU WILL CRAWL IN THE END" and
+   "CAN YOU CARRY THE BURDEN?", it means one thing now and another in the final level, where he pushes on
+   carrying her, and then gives her up. (An alternative, gentler: "WHAT WILL YOU MOVE FOR HER?")
+4. *The glide.* The bell's far end is a tall dry hall, and the way down to the chamber's pool is across it: her
+   chute, for the first time since the Crags' tops, in the makers' air. (Proposed earlier: the chute never under
+   the water, only where there is air.)
+5. *The coral's chamber* (built once and taken out of the Crags: the chamber, its vent and the coral, to use
+   here). Down through the bell's east pool into the chamber, wholly under the water. It's dark and her glow is the light.
+   The vent is his air. The coral glows on its rock, the mural's coral (`drawCoral`). **The sting asked for:** a
+   holder (a creature proposed for the Reef: its head in a hole in the coral rock beside it, mouth working) strikes as
+   she reaches for it; she stings, the reef dims round him for a moment (proposed: where her glow is the light),
+   and it pulls back into its hole and stays there. She takes the coral and flares bright (hope, as at the conch) and puts
+   it in his pack.
+6. *Her door* (one in every level). Out of the chamber, east, to the foot of the locks. She opens it at once: no
+   struggle this time.
+7. *The locks: the climb back up.* A stack of the makers' vaults, each a lock. Each vault has a drain in its
+   floor, water always coming in from above, and a float: a platform of the spouts' stone in a shaft up to the next
+   vault. Seal the drain with a block and the vault fills and the float rises; open it and the water drains away and the float sinks. He walks
+   the bottom as ever (no swimming), so the float is how he rises, and its top is always air.
+   - *Lock 1, learning it:* one block beside the drain. Push it on, step onto the float, and ride up as the water
+     rises over him (the air bar back, and running), his head breaking out at the top.
+   - *Lock 2, the float carries a block too:* vault 2's drain has no block. Vault 1 has two. One seals vault 1's
+     drain; the other has to ride up on the float with him. The "oh": take two up, not one. Go up without it and
+     vault 2 is a dead end. A grille in its floor drops him back into vault 1's water (no trap). Push the first
+     block off its drain, the vault empties and the float comes down, then load it and seal again. **The level's
+     egg** is in that dead end, in a crawl space behind the grille: the wrong way up has a gift (five left for the
+     Deep Run, the Wreck and the Lost City).
+   - *Lock 3, draining to glide* (the doc's own proposal: "a vent draining a flooded vault leaves space to glide
+     across"): he comes up into a vault already full to its roof, dark, her glow the only light. The block in it sits *on* its
+     drain. Push it off: the water drains away, leaving air and a wide gap, and he glides across to the last float.
+     It reverses what he's done twice, but it builds on the locks rather than repeating the Shallows' "undo".
+   - *The crown:* the last vault is small and its roof is broken open to the sky. One push, and the float rises up
+     out of the reef into the open air, the first sky since the Crags' tops: the way made up to the surface.
+8. *The mural.* On the reef's crown, in the open, a ruin of the makers' (a ring of the spouts' stone fallen, coral
+   grown through it), the mural set in it (always the landing's drawing: `drawMuralPanel`). She reaches; the conch
+   lit; the coral flashes in and stays; the sonar pings; the kelp flashes, holds and drains back to stone (the Deep
+   Run next). Proposed (her decline, a step at each mural): as the kelp drains, she flickers grey, longer than
+   ever before, and comes back.
+9. *The way on, into the Deep Run.* Past the mural the reef ends at a drop-off, the water beyond it ink-blue, not
+   grey. He walks to the edge and down a makers' stair into the dark, and the level fades, as the Shallows' last
+   level walked him into the Crags. (The Deep Run's opening is the Deep Run's to settle.)
+
+*Pushing, its rules (Proposed):* he braces, then pushes at half his pace; never pulls; the same in air and water
+(the blocks are heavy, they don't float); a block pushed off an edge falls; one on a drain lights her glyph on it.
+**Nothing lost:** a block pushed where it can't be brought back sinks into the makers' floor and rises again at
+its home (a stone out of reach washes home: the same rule). A float carries blocks and him. *The watchers:* the
+Reef's own (Open). Proposed: small Jelly-coloured fish in the vaults' grilles, facing the next thing to change.
+*Creatures:* the holder, the one new kind (one per level, as proposed); no lancers, no tide (the tide and its zones
+stay the Crags' own). *Pace:* the Crags' under the water (1.35, wading halves it); his own on dry stone.
+
+*How it would be built (with the Crags' parts, not copies).* The makers' look from `game/makers-art.js` (the bell's
+stone, its bands woken by `makersPulse`, plaques, the door's `drawMakersFrame`, the pipe's end with
+`drawMakersConduit` and `drawMakersMouth`); the air from the kit (`newAir`, `airOff`, `airLevel`); the window's
+coral through the vista's `sharp`; the coral from `drawCoral`; her door from `newAlienDoor`. New, and into the kit
+because later areas will want them: **blocks** (`newBlock`, pushing in `movePlayer`'s way) and **vaults** (a water
+level per vault, its drain, its float). If level 2 opens inside the current, as proposed (a second of it before the
+moon pool, so the two levels join), the carried-by-the-current sequence moves into the kit then, as agreed; if it
+opens from black in the bell, it stays the Crags'.
 
 **Decided (the owner's, 2026-12-10):**
 - *Breath:* level 4's helmet air, moved into the kit (`newAir`), each level saying where its air is: the crag tops
@@ -971,6 +1055,7 @@ motes rising (stronger while he carries one): here it goes. In the grotto's dark
 
 | Date | Change |
 |---|---|
+| 2026-12-11 | The Reef's level 2 outlined, proposed, for the owner to react to (nothing built): THE LOCKS. The owner's choices: pushing is blocks that move water; the dry room a sealed makers' room. Proposed: a diving bell the current delivers them into (dry because its air is trapped), pushing learned there in safety, the window's vista with the old voice's third line ("WILL YOU PUSH ON WITHOUT HER?"), a glide in the bell, the coral's chamber (a holder, the sting asked), her door, four locks up to the sky (a float rides each vault's water; a block on a drain fills it; the level's egg on the wrong way up), the mural on the reef's crown, and a drop-off into the Deep Run. Blocks and vaults to go into the kit. |
 | 2026-12-11 | The Crags' reusable parts given their homes (the owner's), so level 2 builds with them rather than copying: the makers' visual language (her glyph, plaques, the conduit, its mouth, the door frame) into `game/makers-art.js`; switching his air off for a scene into the kit's air (`airOff`, `airLevel`, the bar fading); a view's sharp things into the engine's vistas (`sharp`). Nothing seen or played changes (every reference picture identical, pixel for pixel; parity identical). |
 | 2026-12-11 | The pipe no longer appears from nowhere as her door opens (the owner's: "a bit glitchy"): it is there all along under the bed, choked with silt, and the sea rushing in scours it out, west to east, before the current comes. The LOW ON AIR warning is cleared with his air as she reaches for the door. |
 | 2026-12-11 | The Crags' music, the owner's notes (creepier, a quarter more atmospheric; the constricted air first; murky and grey): slower and sparser, heard through a lowpass that closes as his air runs down; his breath in the helmet, quicker and closer as it goes; the flute's ghost a shade flat; a tritone groaning far below; a cold far-off figure, rarely. The murk is the Crags' alone. |

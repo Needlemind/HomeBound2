@@ -543,11 +543,7 @@ const PLAY_SH4 = {
     if(L.air && !L.open && !L.pit && !L.grab && !L.fly && !L.home && !L.follow && !L.mural) drawAirHUD(L); },
   drawOverlay(){ const L = LEVEL;
     if(L.sea){ ctx.fillStyle = `rgba(2,8,14,${Math.min(1, L.sea.t / SH4_SEA.fade).toFixed(2)})`; ctx.fillRect(0, 0, VW, VH); }   // wading in: the area ends (here, not drawHUD: that stops at gameover, and the black sprang back)
-    if(!(L.ping > 0)) return;                                    // the sonar's ping, rippling out from him (as at the landing)
-    const sx = P.x + 5 - camX, sy = P.y + 8 - camY;
-    for(const off of [0, 25, 50]){ const r = (L.ping - off) * 2.2; if(r <= 0 || r > 260) continue;
-      ctx.strokeStyle = `rgba(120,255,200,${Math.max(0, 1 - r / 260).toFixed(2)})`; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.arc(Math.round(sx), Math.round(sy), r, 0, 7); ctx.stroke(); } },
+    if(L.ping > 0) drawMuralPing(L.ping); },                     // the sonar's ping, rippling out from him (game/mural.js)
   endDelay: () => 40,
 };
 function sh4JellyAt(L){                                       // where she floats, off his back (home)

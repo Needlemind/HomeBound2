@@ -159,6 +159,9 @@ const SND = (() => {
         const env = t >= 0.95 && t < 1.1 ? 0 : Math.sin(Math.PI * Math.max(0, Math.min(1, u))) ** 1.6 * (inh ? 0.7 : 1);
         const k = inh ? 0.05 + 0.05 * u : 0.06 - 0.03 * u, w = noise(); a += k * (w - a); b += 0.006 * (a - b);
         d[i] = (a - b) * env; } });
+    B.drip = buf(0.5, (d, n) => {   // a drop of water falling into a still pool, far off: a plink, its pitch falling, a tail
+      for (let i = 0; i < n; i++) { const t = i / SR, f = 1400 * Math.exp(-t * 9) + 520;
+        d[i] = (Math.sin(2 * Math.PI * f * t) * Math.exp(-t * 18) + noise() * 0.15 * Math.exp(-t * 60)) * Math.min(1, t / 0.002); } });
     B.flick = buf(0.05, (d, n) => { for (let i = 0; i < n; i++) { const t = i / SR; d[i] = (noise() * 0.5 + Math.sin(2 * Math.PI * 3000 * t) * 0.5) * Math.exp(-t * 120); } });
     B.o2 = buf(0.18, (d, n) => {    // the helmet's low-air chirp
       for (let i = 0; i < n; i++) { const t = i / SR; d[i] = Math.sin(2 * Math.PI * (t < 0.08 ? 1320 : 990) * t) * Math.min(1, t / 0.005) * Math.exp(-((t % 0.09)) * 30) * 0.5; }
@@ -569,7 +572,28 @@ const SND = (() => {
       if (race && q === 1) play(B.heart, 1.08, t + ROW * 0.4, 0.18, 0, 0, musicBus);
     },
   };
-  const SONGS = { shallows: SHALLOWS_SONG, stacks: STACKS_SONG, spouts: SPOUTS_SONG, conch: CONCH_SONG, crags: CRAGS_SONG, deep: DEEP, shore: SHORE_SONG };   // (deep: the workbench's; shore: the title's, both HOMEBOUND's)
+  // the Reef's level 2 (the owner's: in the dark room "no music this whole time, just distant echoing dripping
+  // water"; the level makes the drips). Silent until the level says (coralMusic(1): her door opens, the level truly
+  // begins); then sparse and open, E minor, the Crags' murk gone (inkier, not muddier): a pad breathing, a slow pulse,
+  // glass high up, a harp now and then, and a long-held line, as if something might come right
+  const CRL = { on: 0 };
+  function coralMusic(k) { CRL.on = k; }
+  const CRL_M = [[[71,8],[67,8]], [[69,12],[0,4]], [[67,6],[66,2],[64,8]], [[66,12],[0,4]]];
+  const CORAL_SONG = {
+    bpm: 64,
+    sec: { intro: { ch: ['Em','C/B','Em','G'] }, A: { ch: ['Em','G','C/B','Bm'], lead: true, harp: true }, B: { ch: ['G','Em','C/B','F#7'], harp: true } },
+    order: ['intro','A','B','A','intro','B'],
+    row(t, S, bar, row) {
+      if (!CRL.on) return;
+      const c = RFC[S.ch[bar]];
+      if (row === 0) c.pad.forEach((m, i) => play(B.pad, r60(m - 12), t + i * 0.06, 0.05, -0.5 + i * 0.33, 16 * ROW, musicBus));
+      if (row % 8 === 0) play(B.sub, r36(c.bass + 12), t, row === 0 ? 0.14 : 0.07, 0, 3 * ROW, musicBus);
+      if (S.harp && (row === 6 || (row === 14 && bar % 2))) play(B.harp, r60(c.arp[(bar * 3 + row) % c.arp.length] + 12), t, 0.035, 0.4 - bar * 0.25, 0, musicBus);
+      if (row % 4 === 2) play(B.glass, r60(c.arp[(bar * 4 + row / 2) % c.arp.length] + 12), t, 0.018, -0.6 + (row % 8) / 5, 2 * ROW, revSend);
+      if (S.lead) { let at = 0; for (const [m, len] of CRL_M[bar]) { if (at === row && m) play(B.lead, r60(m), t, 0.05, -0.2, len * ROW * 0.9, musicBus); at += len; } }
+    },
+  };
+  const SONGS = { shallows: SHALLOWS_SONG, stacks: STACKS_SONG, spouts: SPOUTS_SONG, conch: CONCH_SONG, crags: CRAGS_SONG, coral: CORAL_SONG, deep: DEEP, shore: SHORE_SONG };   // (deep: the workbench's; shore: the title's, both HOMEBOUND's)
   let song = SHORE_SONG, want = 'shore', sec = 0, bar = 0, row = 0, next = 0;
   function scheduleRow(t) { song.row(t, song.sec[song.order[sec]], bar, row); }
   function advance() {
@@ -605,7 +629,7 @@ const SND = (() => {
       if (p.pan) p.pan.value = Math.random() * 1.6 - 0.8;
       s2.connect(g); g.connect(p); p.connect(ambBus); p.connect(revSend); s2.start(now + 0.1);
     }
-    if (now > nextCall) { // distant alien call
+    if (now > nextCall && !(want === 'coral' && !CRL.on)) { // distant alien call (not in the dark room: only the drips)
       nextCall = now + 7 + Math.random() * 9;
       const o = ac.createOscillator(), g = ac.createGain(), p = panner(), t = now + 0.1, f = 700 + Math.random() * 500;
       o.type = 'sine'; p.pan.value = Math.random() * 1.6 - 0.8;
@@ -670,7 +694,7 @@ const SND = (() => {
     setInterval(tick, 25);
   }
 
-  const VOL = { sand: 0.2, stone: 0.08, wade: 0.13, call: 0.15, call2: 0.15, grind: 0.3, hum: 0.28, glint: 0.06, chime: 0.2, egg: 0.24, ping: 0.26, jump: 0.25, land: 0.35, step: 0.12, drop: 0.25, orb: 0.22, scrap: 0.2, splash: 0.35, win: 0.35, chute: 0.3, pinch: 0.3, stomp: 0.35, alarm: 0.22, crash: 0.4, lever: 0.35, rumble: 0.6, swim: 0.18, flick: 0.3, o2: 0.22, heart: 0.55, sting: 0.32, surge: 0.3 };
+  const VOL = { sand: 0.2, stone: 0.08, wade: 0.13, call: 0.15, call2: 0.15, grind: 0.3, hum: 0.28, glint: 0.06, chime: 0.2, egg: 0.24, ping: 0.26, jump: 0.25, land: 0.35, step: 0.12, drop: 0.25, orb: 0.22, scrap: 0.2, splash: 0.35, win: 0.35, chute: 0.3, pinch: 0.3, stomp: 0.35, alarm: 0.22, crash: 0.4, lever: 0.35, rumble: 0.6, swim: 0.18, flick: 0.3, o2: 0.22, heart: 0.55, sting: 0.32, surge: 0.3, drip: 0.2 };
   const VARY = { step: 0.3, sand: 0.35, stone: 0.3, wade: 0.25, scrap: 0.2, orb: 0.06, glint: 0 };
   // pan -1 left to 1 right; v scales its usual volume; wet (0-1) sends more of it into the reverb, so it
   // sounds further off, echoing back across the water
@@ -707,5 +731,5 @@ const SND = (() => {
     return musicOn;
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden && ac && ac.state !== 'running') ac.resume().catch(() => {}); });
-  return { start, sfx, lap, toggleMusic, duck, rain, setSong, wellMood, conchAir, get running() { return !!ac && ac.state === 'running'; } };
+  return { start, sfx, lap, toggleMusic, duck, rain, setSong, wellMood, conchAir, coralMusic, get coralOn() { return CRL.on; }, get running() { return !!ac && ac.state === 'running'; } };
 })();

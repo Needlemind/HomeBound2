@@ -752,7 +752,8 @@ becomes clear with level 2, which the owner is designing now. It is still the op
 final level asks him to crawl and carry and never stop), and it sits beside the Shallows' crawl and carry as a thing
 his own body does, not hers. (Before: swimming, through a tight gap or two, with her waiting ahead, and the proposed
 old voice line "YOU WILL HAVE TO RISE WITHOUT HER"; before that, "keeping still", turned down. Swimming is no longer
-planned anywhere.) Where: the narrow passage after the stair (the owner's level 2, below). **Open:** the old voice's third line.
+planned anywhere.) Where: the narrow passage after the stair (the owner's level 2, below), and the old voice's third line
+there, as he first pushes: "HAVE YOU GOT THE STRENGTH?"
 The Deep Run (the owner's, 2026-12-10) is to be a single, supremely fast, slip-and-slide vertical chase.
 
 **Level 2 (Decided, the owner's, 2026-12-11).** (It replaces the outline proposed earlier the same day: the diving
@@ -782,14 +783,16 @@ then the daylight and the mural; then the fall into the Deep Run.
    fades, from teal to deep green, to navy blue, to black. The darkness swallows them whole. The end of the level
    (and the slip-and-slide into the Deep Run: its opening rhymes with this).
 
-**Open (level 2):** the puzzle room's logic (proposed below); its name; whether he walks to the coral in the dark
-himself (Pillar 1: proposed yes, the orange light the first thing to head for) or watches it; who opens the ancient
-door (proposed: Jelly, her keys, one door in every level); the sting (the rule is one asked for in every level; this
-level has no creature: proposed, none asked here, she has only just come round); an egg (proposed: one, in the puzzle
-room, off the way); the watchers; where the old voice's third line falls (proposed: the first push, as a vista in the
-narrow passage); the sonar's ping at the mural (Decided at every mural: kept); the pace (on dry stone, his own walk and
-run); the music after the dark room.
-**Proposed: the puzzle room.** The pad is set in the floor at the room's right; the glowing stone up on a high ledge
+**Decided (the owner's, 2026-12-11: "I agree with everything"):** he walks to the coral in the dark himself (the
+orange light the first thing to head for); Jelly opens the ancient door (her keys, one door in every level); no
+sting asked in this level (she has only just come round: the rule of one sting a level bends here, on purpose); one
+egg, in the puzzle room, off the way; the puzzle room's logic as proposed below; the sonar's ping kept at the mural;
+on dry stone, his own walk and run. **The old voice comes at the push** (the owner's words), as he first leans into
+the block: **"HAVE YOU GOT THE STRENGTH?"** (its third time, for his third skill). **The ending:** her glow is the
+last colour on screen, swallowed by the water rather than going out (it went out once already, in the dark room).
+**Open:** the level's name; the watchers; the music after the dark room (built: a sparse song that begins as the
+door opens, to be heard).
+**Decided (proposed, agreed): the puzzle room.** The pad is set in the floor at the room's right; the glowing stone up on a high ledge
 above it, out of a jump's reach. Blocks (crag-coloured, as the first) make the steps up to it, pushed into place
 (never pulled, so the order matters; a block pushed where it can't come back sinks into the floor and rises at its
 home: nothing lost). Carrying the stone he can't open the chute (the Shallows' rule), so he climbs down with it and
@@ -1016,6 +1019,7 @@ motes rising (stronger while he carries one): here it goes. In the grotto's dark
 
 | Date | Change |
 |---|---|
+| 2026-12-11 | The Reef's level 2 built, as decided: THE CORAL for now (password CORAL; its name still open). The wake (no music, the drips; they crawl out of the puddle, her glow grey for a beat, then out; the orange in the black becomes the coral); he walks to it himself; she comes round and takes it; her door opens and the music starts; the stair up in grey daylight through cracks; the passage's block (he leans in, the old voice as he first leans, "HAVE YOU GOT THE STRENGTH?", then it gives); the puzzle room (the passage's block off the lip, two blocks as steps to the high east shelf, the glowing stone down to the pad, the camera to the upper door as it opens, her chute from the top shelf to the door's ledge; the egg in a crawl space off the top shelf); the crown in breaking sun, the mural (the coral lit, the Deep Run's hint flashing), the tilt into black water, her glow the last colour. Pushing is the kit's (`newBlock`, `updateBlocks`, `drawBlock`): lean, give, slower than walking; no pulling, not with the stone; pushed off a ledge a block falls; a block pushed where it would strand the puzzle sinks and comes back. Built with the makers' parts, the kit's alien door and carrying, the mural's, and the old voice's drawing (shared with the vistas'). Not built: the watchers; the music is a first go, to be heard. |
 | 2026-12-11 | The Reef's level 2, the owner's design (replacing the proposed outline of the same day): the dark room, no music, dripping water; they crawl out of a puddle, she flickers grey and her light goes out; the coral's orange in the black, she comes round and takes it; the ancient door, the makers' stair up in grey daylight; the first push, a crag-coloured block in a narrow passage; the puzzle room (blocks, height, a glowing stone on a pad that looks like a spout's socket but opens a door on the upper left); out to the mural in breaking sun; the land tilts and they slide into black water, her glow fading to black. Proposed: the puzzle room's logic (the chute in the dry room to the door), and answers for what it leaves open. |
 | 2026-12-11 | The Reef's level 2 outlined, proposed, for the owner to react to (nothing built): THE LOCKS. The owner's choices: pushing is blocks that move water; the dry room a sealed makers' room. Proposed: a diving bell the current delivers them into (dry because its air is trapped), pushing learned there in safety, the window's vista with the old voice's third line ("WILL YOU PUSH ON WITHOUT HER?"), a glide in the bell, the coral's chamber (a holder, the sting asked), her door, four locks up to the sky (a float rides each vault's water; a block on a drain fills it; the level's egg on the wrong way up), the mural on the reef's crown, and a drop-off into the Deep Run. Blocks and vaults to go into the kit. |
 | 2026-12-11 | The Crags' reusable parts given their homes (the owner's), so level 2 builds with them rather than copying: the makers' visual language (her glyph, plaques, the conduit, its mouth, the door frame) into `game/makers-art.js`; switching his air off for a scene into the kit's air (`airOff`, `airLevel`, the bar fading); a view's sharp things into the engine's vistas (`sharp`). Nothing seen or played changes (every reference picture identical, pixel for pixel; parity identical). |

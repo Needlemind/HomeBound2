@@ -12,6 +12,8 @@
 //                                        and drains back to stone. One next, always (the order is fixed): the
 //                                        Shallows {light: 0, hint: [1]}, the Reef {light: 1, hint: [2]}, and so on
 //   muralEndSound(t, S, pan)             its sounds, called every frame of the scene
+//   drawMuralPing(t)                     the sonar's ping (t frames since it sounded), rippling out from him: the
+//                                        ping that ends every area's mural (screen space, in a level's drawOverlay)
 //   MURAL_AREAS                          which area each picture belongs to
 // The order of the game (DESIGN.md section 4): the Shallows, then the Reef, then the Deep Run, the Wreck and the Lost
 // City in any order, then the final level.
@@ -103,4 +105,10 @@ function muralEndSound(t, S, pan){
   if(t === S.at){ SND.sfx('glint', 1, pan, 0.8); SND.sfx('chime', 1.2, 0, 0.6); }
   if(S.hint && t === S.hintAt){ SND.sfx('glint', 0.75, pan, 0.8); SND.sfx('chime', S.hint.length > 1 ? 0.8 : 0.9, pan, 0.5); }   // a lower note: not yet
   if(S.hint && t === S.hintAt + MURAL_HOLD) SND.sfx('hum', 0.5, pan, 0.35, 0.6);
+}
+function drawMuralPing(t){
+  const sx = P.x + 5 - camX, sy = P.y + 8 - camY;
+  for(const off of [0, 25, 50]){ const r = (t - off) * 2.2; if(r <= 0 || r > 260) continue;
+    ctx.strokeStyle = `rgba(120,255,200,${Math.max(0, 1 - r / 260).toFixed(2)})`; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(Math.round(sx), Math.round(sy), r, 0, 7); ctx.stroke(); }
 }

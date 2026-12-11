@@ -854,6 +854,14 @@ empty socket it rolls over). It opens from black, at the foot of the makers' sta
    her light braided through it, as in a spout's core. (Before, the same
    day: the coral's chamber, the coral taken in calm and the whole floor giving way, the glow alone for two
    heartbeats. Built, then moved on: the chamber, the vent and the coral belong to level 2 now.)
+**The music (the owner's: "I like the sombre nature of it, but can it be slightly creepier? Lets say 25% more
+atmospheric... The thing that needs to come across is the constricted air part... it's murky, grey. It's the only one
+where the water is this way. After here things get inkier, but not muckier").** The same song (B minor, the C over B),
+slower (70 from 76) and sparser, heard through grey water: a lowpass over it all that closes as his air runs down, the
+world narrowing. His breath in the helmet every two bars, close and muffled; with half his air gone, every bar, quicker
+and nearer; the heartbeat still racing when it runs low. The flute's ghost a shade flat, so it never sits right; now
+and then the tritone (F under B) groaning far below; once in a long while a cold three-note figure far off (B, F, B).
+The murk is this level's alone: later levels go inkier, not muddier.
 **The lancers strike from either side (the owner's, playtesting: "the threat goes up").** Behind one, nearer than
 along its gaze (0.6 of its range), it turns about, end-on and round (the turn its tell: a third of a second), then
 coils and darts as ever.
@@ -933,6 +941,7 @@ motes rising (stronger while he carries one): here it goes. In the grotto's dark
 
 | Date | Change |
 |---|---|
+| 2026-12-11 | The Crags' music, the owner's notes (creepier, a quarter more atmospheric; the constricted air first; murky and grey): slower and sparser, heard through a lowpass that closes as his air runs down; his breath in the helmet, quicker and closer as it goes; the flute's ghost a shade flat; a tritone groaning far below; a cold far-off figure, rarely. The murk is the Crags' alone. |
 | 2026-12-11 | The Crags' view, the owner's notes: its words now his "THERE'S SOMETHING IN THE WATER." and the ancient voice's "MIND YOU DON'T FALL!"; the vent's mouth drawn sharp with its socket and her door, so where the stone goes reads clearly. |
 | 2026-12-11 | The owner's notes on the pipe and the air. His air is off from the moment she is whole and reaches for her door: before, it could run out in the rush and wake him back at the door mid-scene. The bar fades out, the heartbeat calms. The pipe aged like the rest of the makers' work (chips, stains, cracks, silt and dead weed, dead and flickering inlay, a broken collar), and her glyph made findable: the doors' glyph on plaques of the spouts' pale stone, one split and dead. |
 | 2026-12-11 | The crags' art pass, the owner's notes: the landscape changed this session made consistent (the nest crag's west foot no longer runs down through the sea bed: the bed under it, as everywhere; the egg hollow's roof lumps of the crag's rock, inked, its lip rounded, a coral spike at it; the hidden channel's edge no longer peeking under the bed). The current's channel made the makers' pipe (her doors' stone, the spouts' collars and carved mouth, teal threaded through, glyphs; asleep, then woken, a pulse running east), its water's head a churning wall of foam and bubbles that bursts from the mouth and leads them out. |

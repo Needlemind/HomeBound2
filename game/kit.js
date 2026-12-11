@@ -660,6 +660,10 @@ function drawBigFish(F){
 // that falls out of reach (C.lost(stone), or out of the level) is washed back home.
 // C = {stones: [newCarryStone], sockets: [newSocket], spouts, lost(stone), onSeat(socket, ok), onSputter(pipe),
 //      pinned(stone) (it can't be lifted now), onPinned(stone) (he tried)}
+// The tide (the Reef): a level's C.current(x) (px a frame, + east) rolls a loose stone along the bottom once it's
+// stronger than CARRY_GRIP; a stone rolling over an empty socket drops into it. Carrying one, he's anchored: a level
+// whose tide pushes him leaves him be while P.carry (the Reef's level 1)
+const CARRY_GRIP = 0.15, CARRY_ROLL = 2.2;
 function newCarryStone(o){ return {home: {x: o.x, y: o.y}, w: 8, h: 9, at: o.socket}; }
 function newSocket(o){ return {...o}; }               // {x, y (the ground), pipe}
 const CARRY = defineAbility({
@@ -717,10 +721,13 @@ function updateCarry(C){
       if(s.wash >= 60) s.wash = 0; continue; }
     const wet = LEVEL.water && s.y + 9 > LEVEL.water && (!LEVEL.waterX || (s.x > LEVEL.waterX[0] && s.x < LEVEL.waterX[1]));
     s.vy = Math.min(s.vy + G, wet ? 1.6 : MAXFALL);
+    if(C.current && wet){ const c = C.current(s.x + 4); s.roll = Math.abs(c) > CARRY_GRIP ? c * CARRY_ROLL : 0; s.vx = s.roll; }   // the tide rolls it
     for(const S of C.spouts || []) if(S.k > 0.6 && s.x + 8 > S.x + 3 && s.x < S.x + S.w - 3 && s.y + 9 > S.top - 6 && s.y < S.base){
       if(s.y + 9 > S.top + 4) s.vy = -2.6; else { s.vy = Math.min(s.vy, 0); s.vx = (S.out || 1) * 1.2; } }   // up, and tipped off at the top
     const r = step({x: s.x, y: s.y, w: 8, h: 9, vx: s.vx, vy: s.vy});
     s.x = r.x; s.y = r.y; s.vy = r.vy; s.vx = r.grnd ? 0 : r.vx;
+    if(s.roll && r.grnd){ const k = C.sockets.find(k => !k.stone && Math.abs(s.x + 4 - k.x) < 3 && Math.abs(s.y + 9 - k.y) < 2);   // rolled over an
+      if(k){ s.roll = 0; carrySeat(C, s, k); continue; } }                                                                         // empty socket: in it drops
     if(r.grnd){ const mid = s.x + 4, c = LEVEL.colliders.find(c => Math.abs(c.y - (s.y + 9)) < 1 && s.x + 8 > c.x && s.x < c.x + c.w);   // over an edge, its
       if(c && (mid < c.x || mid > c.x + c.w)) s.x += mid < c.x ? -0.6 : 0.6; }                                                    // middle unheld: it topples off
     if(s.y > LEVEL.h || (C.lost && C.lost(s))){ s.wash = 1; SND.sfx('drop', 0.8, kitPan(s.x), 0.4); }
@@ -951,8 +958,13 @@ function drawAirHUD(L){                                       // the bar, HOMEBO
 // and below its line it sees; 6)}); lancerReset, updateLancer, drawLancer
 const LANCER_COIL = 36, LANCER_SPEED = 4.2, LANCER_LEN = 18;
 const LANCER_MEET = 22;                                         // px short of him that her sting meets a dart
+const LANCER_KNOCK = {t: 7, v: 1.6};                            // her sting's jolt: a step back (about 11px), no more
+const LANCER_SWEPT = 0.55, LANCER_HOME = 0.45;                 // a tide past this sweeps a drifting lancer; how slowly it swims home
+// cfg.drift(x): the level's tide where it hangs (px a frame): past LANCER_SWEPT it's swept along, tumbling and blind,
+// then swims home slowly, blind, and turns to face its way again. lancerScatter(F): something drives it off (not her)
 function newLancer(o){ return {cfg: {range: 110, band: 6, ...o}}; }
-function lancerReset(F){ Object.assign(F, {x: F.cfg.x, y: F.cfg.y, dir: F.cfg.dir, mode: 'hang', t: 0, cool: 0, a: 1, from: F.cfg.x}); }
+function lancerScatter(F){ if(F.mode === 'gone' || F.mode === 'stung' || F.mode === 'scatter') return; F.mode = 'scatter'; F.t = 0; F.dir = F.cfg.dir; }
+function lancerReset(F){ Object.assign(F, {x: F.cfg.x, y: F.cfg.y, dir: F.cfg.dir, mode: 'hang', t: 0, cool: 0, a: 1, from: F.cfg.x, slow: false}); }
 function lancerSees(F){
   const W = LEVEL.water, dx = (P.x + P.w / 2 - F.x) * F.dir, b = F.cfg.band;
   if(P.y + P.h <= W + 4 || isHidden() || dx < -2 || dx > F.cfg.range) return false;
@@ -963,6 +975,10 @@ function lancerSees(F){
 function updateLancer(F){
   if(F.mode === 'gone') return;
   if(F.cool > 0) F.cool--;
+  const cur = F.cfg.drift ? F.cfg.drift(F.x) : 0;                                         // the tide, where it carries them
+  if(F.cfg.drift && (F.mode === 'hang' || F.mode === 'back' || F.mode === 'swept') && Math.abs(cur) > LANCER_SWEPT){
+    if(F.mode !== 'swept'){ F.mode = 'swept'; F.t = 0; } F.t++; F.x += cur * 1.25; F.y = F.cfg.y + Math.sin(F.t * 0.21) * 2; return; }
+  if(F.mode === 'swept'){ F.mode = 'back'; F.t = 0; F.slow = true; }                       // the surge past: it swims home, slowly
   if(F.mode === 'hang'){ F.y = F.cfg.y + Math.sin(frame * 0.05 + F.cfg.x) * 0.6;
     if(F.cool <= 0 && lancerSees(F)){ F.mode = 'coil'; F.t = 0; SND.sfx('flick', 0.5, kitPan(F.x), 0.5); } return; }
   if(F.mode === 'coil'){ F.t++; if(F.t % 9 === 0) SND.sfx('flick', 0.5 + F.t / 60, kitPan(F.x), 0.4);   // the tick, rising
@@ -972,13 +988,18 @@ function updateLancer(F){
     const wetP = LEVEL.water !== undefined && P.y + P.h > LEVEL.water + 4;
     const gap = F.dir > 0 ? P.x - nose : nose - (P.x + P.w);                            // (how far its nose is from him)
     if(wetP && stingReady() && P.y < F.y + 4 && P.y + P.h > F.y - 3 && gap < LANCER_MEET && gap > -P.w){   // she meets it short of him:
-      stingAt(nose, F.y); F.mode = 'stung'; F.t = 0; return; }                           // the lash seen reaching out
+      stingAt(nose, F.y); F.mode = 'stung'; F.t = 0;                                    // the lash seen reaching out;
+      if(P.push <= 0){ P.push = LANCER_KNOCK.t; P.pushV = F.dir * LANCER_KNOCK.v; } return; }   // the jolt stagger him back a step
     if(hit && wetP){
-      if(P.push <= 0){ P.push = 22; P.pushV = F.dir * 2.4; SND.sfx('drop'); } }          // (no sting: a shove, as a shoal's)
+      if(P.push <= 0){ P.push = 22; P.pushV = F.dir * 2.4; SND.sfx('drop');              // (no sting: a shove, as a shoal's;
+        if(LEVEL.play.lancerHit) LEVEL.play.lancerHit(F); } }                            //  and what else it costs is the level's)
     const blocked = LEVEL.colliders.some(c => nose > c.x && nose < c.x + c.w && F.y > c.y && F.y < c.y + c.h);
     if(Math.abs(F.x - F.from) >= F.cfg.range || blocked){ F.mode = 'back'; F.t = 0; } return; }
-  if(F.mode === 'back'){ F.x += Math.sign(F.cfg.x - F.x) * 0.7;                         // missed: back to where it hung
-    if(Math.abs(F.x - F.cfg.x) < 0.8){ F.x = F.cfg.x; F.mode = 'hang'; F.cool = 120; } return; }
+  if(F.mode === 'back'){ const sp = F.slow ? LANCER_HOME : 0.7;                           // missed (or swept): back to where it hung
+    if(F.slow) F.dir = Math.sign(F.cfg.x - F.x) || F.cfg.dir;                            // (swept: it turns and swims home, blind)
+    F.x += Math.sign(F.cfg.x - F.x) * Math.min(sp, Math.abs(F.cfg.x - F.x)); F.y += (F.cfg.y - F.y) * 0.1;
+    if(Math.abs(F.x - F.cfg.x) < 0.5){ F.x = F.cfg.x; F.mode = 'hang'; F.dir = F.cfg.dir; F.cool = F.slow ? 20 : 120; F.slow = false; } return; }
+  if(F.mode === 'scatter'){ F.t++; F.x -= F.dir * 1.8; F.y -= 0.9; F.a = Math.max(0, F.a - 0.015); if(F.a <= 0) F.mode = 'gone'; return; }
   if(F.mode === 'stung'){ F.t++;                                                         // jolted, then away, fading
     if(F.t > 10){ F.x -= F.dir * 2.6; F.y += Math.sin(F.t * 0.3) * 0.6; F.a = Math.max(0, F.a - 0.02); }
     if(F.a <= 0) F.mode = 'gone'; }
@@ -990,7 +1011,8 @@ function drawLancer(F){
   ctx.globalAlpha = F.a;
   for(let i = 0; i < LANCER_LEN; i++){                                    // nose at i = 0, tail at the end
     const u = i / (LANCER_LEN - 1), x = Math.round(F.x - F.dir * (i + back)) + jolt;
-    const wig = F.mode === 'dart' ? Math.sin(i * 0.9 + frame * 1.2) * 0.6 * u : F.mode === 'hang' ? Math.sin(i * 0.5 + frame * 0.12) * 0.4 * u : 0;
+    const wig = F.mode === 'dart' ? Math.sin(i * 0.9 + frame * 1.2) * 0.6 * u : F.mode === 'hang' || F.mode === 'back' ? Math.sin(i * 0.5 + frame * (F.slow ? 0.3 : 0.12)) * (F.slow ? 1 : 0.4) * u
+      : F.mode === 'swept' || F.mode === 'scatter' ? Math.sin(i * 0.4 + F.t * 0.35) * 2.2 * (u - 0.3) : 0;   // (tumbling in the surge, thrashing off)
     const y = Math.round(F.y + coil * Math.sin(u * Math.PI * 2) * 3 + wig);
     const th = u < 0.08 ? 0 : u < 0.2 ? 1 : u < 0.65 ? 2 : u < 0.85 ? 1 : 0;  // thin snout, a deep body, a fine tail
     ctx.fillStyle = '#0a0e16'; ctx.fillRect(x, y - th - 1, 1, th * 2 + 3);

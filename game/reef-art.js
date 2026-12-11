@@ -173,6 +173,24 @@ function drawReefSky(cx, cy, L){
 }
 
 // ── under the water ──
+// lights on the far reef (o.lights): anemones glowing in the haze, a few to a row. Small and faint while the focus
+// is where it should be; when it's pulled away (a vista), each swells to a soft disc the size of the row's blur, a
+// little brighter at its rim: the out-of-focus lights that make the in-focus thing read as in focus
+const REEF_LIGHT_COLS = ['#7affe0', '#ffb070', '#9ad0ff', '#ff8a6a'];
+function reefLights(Hz, i, cx, wy, bed, L){
+  const w = Hz.cv.width, fy = Math.round(wy + (bed - L.water) * (Hz.k < 0.4 ? 0.8 : 0.95)), z = REEF_Z.hazeRows[i];
+  const b = depthBlur(z), x0 = ((-cx * Hz.k) % w + w) % w - w, n = 7 + i * 3;
+  const r = Math.max(0.6, b * 0.9), a = Math.min(0.55, 0.9 / (1 + r * 0.35)) * (i ? 1 : 0.7);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for(let k = 0; k < n; k++){ const lx = hash2(k, 31 + i) * w, ly = fy - 6 - hash2(k, 47 + i) * Hz.cv.height * 0.45;
+    const tw = 0.75 + 0.25 * Math.sin(frame * 0.02 + k * 1.7), col = REEF_LIGHT_COLS[k % REEF_LIGHT_COLS.length];
+    for(let rep = 0; rep < 3; rep++){ const x = x0 + rep * w + lx; if(x < -r - 2 || x > VW + r + 2) continue;
+      ctx.globalAlpha = a * tw; ctx.fillStyle = col;
+      if(r < 1.2){ ctx.fillRect(Math.round(x), Math.round(ly), 1, 1); continue; }
+      ctx.beginPath(); ctx.arc(x, ly, r, 0, 7); ctx.fill();
+      ctx.globalAlpha = a * tw * 0.5; ctx.strokeStyle = col; ctx.lineWidth = Math.max(0.5, r * 0.12); ctx.stroke(); } }
+  ctx.restore();
+}
 function reefWater(L, o = {}){
   const span = o.span || 200, cols = [];
   for(let d = 0; d <= span; d++) cols.push('#' + shGrad([[0, '#3e5452'], [0.15, '#24383c'], [0.45, '#13222a'], [1, '#060c12']], d / span).map(v => v.toString(16).padStart(2, '0')).join(''));
@@ -192,6 +210,7 @@ function reefWater(L, o = {}){
       const fy = Math.round(wy + (bed - L.water) * (Hz.k < 0.4 ? 0.8 : 0.95)), x = ((-cx * Hz.k) % Hz.cv.width + Hz.cv.width) % Hz.cv.width - Hz.cv.width;
       for(let r = 0; x + r * Hz.cv.width < VW; r++) depthDraw(Hz.cv, Math.round(x + r * Hz.cv.width), fy - Hz.cv.height);
       ctx.fillStyle = Hz.col; ctx.fillRect(x0, fy, x1 - x0, VH); }, {baked: true, wrapX: true, fillBelow: Hz.col}));
+    if(o.lights) haze.forEach((Hz, i) => reefLights(Hz, i, cx, wy, bed, L));
   };
   const snow = Array.from({length: 34}, (_, i) => ({x: hash2(i, 3) * 400, y: hash2(i, 7) * 220, k: 0.6 + hash2(i, 9) * 0.6, s: 0.04 + hash2(i, 11) * 0.06}));
   W.front = (cx, cy, x0, x1, wy) => {
@@ -205,7 +224,11 @@ function reefWater(L, o = {}){
       for(let y = Math.max(wy + 2, 0); y < Math.min(VH, wy + 150); y += 2){ const d = y - wy, a = 0.06 * fl * (1 - d / 150);
         if(a <= 0.005) continue; ctx.fillStyle = `rgba(170,190,190,${a.toFixed(3)})`; ctx.fillRect(Math.round(base + d * 0.25), y, w, 2); } }
     const dr = o.drift ? o.drift() : 0;                                        // marine snow, pushed by the tide
-    for(const f of snow){ f.x += dr * f.k * 0.8; const x = ((f.x - cx * f.k) % 400 + 400) % 400 - 40, y = ((f.y + frame * f.s - cy * f.k) % 220 + 220) % 220 - 10;
-      if(y < wy + 3) continue; ctx.fillStyle = f.k > 1 ? 'rgba(200,210,200,0.5)' : 'rgba(170,185,180,0.32)'; ctx.fillRect(Math.round(x), Math.round(y), 1, 1); }
+    const bo = typeof depthBoost === 'function' ? depthBoost() : 1;           // (a vista softening the near: the
+    for(const f of snow){ f.x += dr * f.k * 0.8; const x = ((f.x - cx * f.k) % 400 + 400) % 400 - 40, y = ((f.y + frame * f.s - cy * f.k) % 220 + 220) % 220 - 10;   // near flakes swell into blurs)
+      if(y < wy + 3) continue;
+      if(f.k > 1 && bo > 1.2){ const r = 0.5 + (bo - 1) * 0.45 * (f.k - 0.6), a = 0.5 / (1 + (bo - 1) * 0.5);
+        ctx.fillStyle = `rgba(200,210,200,${a.toFixed(3)})`; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); continue; }
+      ctx.fillStyle = f.k > 1 ? 'rgba(200,210,200,0.5)' : 'rgba(170,185,180,0.32)'; ctx.fillRect(Math.round(x), Math.round(y), 1, 1); }
   };
 }

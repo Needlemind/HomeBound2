@@ -1,24 +1,33 @@
 // ═══ The Reef, level 1: the crags (the shapes and the play; how it looks: game/reef1-art.js) ═══
 // DESIGN.md, The Reef. It opens where the Shallows left him: at the foot of the makers' stair, under the water, the
-// surface at the top of the screen, the dark-bellied clouds over it. The tide buffets him (not much, but noticeable).
-// He walks the bottom (no swimming yet: that's level 3); the crags that break the surface are his air, and from
-// their tops Jelly's chute carries him over the water. Her protection begins: the sting (game/sting.js), her reflex.
-//   0 THE WAY IN     the stair's last steps; the fade up; dark fish, harmless (the Shallows' end), the tide
-//   1 THE FIRST CRAG a climb to the air (the hint: the crags reach the air); from its top, the view (a vista): the
-//                    lancers in the water below. Glide over them, or go down among them
-//   2 THE LANCERS    two hang low, facing him. Step out of a lancer's line while it curls and it misses; or she stings
+// surface at the top of the screen, the dark-bellied clouds over it. He walks the bottom (no swimming yet: that's
+// level 3); the crags that break the surface are his air, and from their tops Jelly's chute carries him over the
+// water. Her protection begins (the sting: game/sting.js), and here it tires her: after a sting she can't sting
+// again until her colour is half back, and a lancer that gets through then costs him air and throws him back.
+// The tide is the level's other creature: it surges west every five seconds and washes back east, and in places
+// it's fierce. The Shallows' stones (carried, seated, blowing a spout) come back, and the tide changes them: a stone
+// in his arms anchors him; a stone set down where the water runs rolls with it.
+//   0 THE WAY IN     the stair's last steps; the fade up (his to walk on); the tide strong in the first stretch
+//   1 THE FIRST CRAG a climb to the air (the hint: the crags reach the air)
+//   2 THE TROUGH     the bed drops into a trough where the water races west: it throws him back. A stone at its mouth:
+//                    carrying it he's anchored, and walks through. In the lee beyond, a socket: seated, it blows a
+//                    spout up the sheer crag past it (the only way on)
 //   3 THE GUARD      a crag too tall to climb or glide over; a low tunnel through its foot, a lancer in it, facing out.
 //                    The only way on: it strikes, she stings, it flees. (One sting asked for in each level.)
-//   4 THE BIG FISH   she has strayed to the reef's edge, grumpy as ever. Let her lunge and Jelly stings her (she flees,
-//                    hurt); crouch in the weed and she grumbles past (DESIGN: now he could sting her, and chooses not to)
-//   5 THE FIELD      three lancers, three ways past: over the line (a shelf), under it (one hangs high), and baiting it
-//                    (let it curl, jump clear, walk past while it glides back)
-//   6 THE DOOR       her door (one in every level), in the foot of the last crag; past it the reef's floor ends, and
-//                    he goes down into the dark: the Reef goes deeper
+//   4 THE BIG FISH   she has strayed to the reef's edge. Let her lunge and Jelly stings her; or crouch in the weed
+//   5 THE VIEW       the last tall crag: from its top, the view (a vista): the nest by the door, the lancers in it,
+//                    a socket among them, and a spout. (The focus pulled hard: the lancers sharp, all else soft)
+//   6 THE DRIFTERS   two lancers in a run of fierce water, facing him; a rock to hide behind. Each surge sweeps them
+//                    off their places, tumbling and blind, and they swim home slowly, blind: follow them through
+//   7 THE NEST       a sluice: the water past it runs east, always, toward the dark under the door. Three lancers
+//                    in it, too many for her. A stone in the sluice: set it down in the run and the water takes it
+//                    under them, into the socket; its spout bursts, and the nest scatters
+//   8 THE DOOR       her door, in the foot of the last crag; past it the reef's floor ends, and he goes down into
+//                    the dark: the Reef goes deeper
 // Air (the kit's, game/kit.js): 25 seconds a breath; his head out of the water on a crag fills it.
 
 const R1_W = 120;                                             // the surface
-const R1 = newLevel(2760, 380, {x: 2700, y: 256});
+const R1 = newLevel(3000, 380, {x: 2940, y: 256});
 LEVEL = R1;
 R1.noExit = true;                                             // it ends in the dark, past the door
 R1.water = R1_W; R1.bed = 256; R1.seed = 31;
@@ -30,104 +39,149 @@ R1.depth = {focus: 0, range: 0.05,                           // (engine/depth.js
   near: {blur: 9, cap: 3, haze: 4, max: 0.8, col: '#05080b'},          // the near crags soft and in shadow,
   far: {blur: 1.6, haze: 0.25, max: 0.3, col: '#1a2a30'}};     // the far ones a little soft, sunk in the water's colour
 R1.sting = true;                                              // her sting (game/sting.js)
+R1.stingRest = 0.5;                                           // and it tires her: no second sting till she's half back
 
-// THE GROUND. The sea bed, stepping down: the stair's foot, the first stretch, past the tunnel, the far reef
-const R1_BED = [[48, 880, 236], [880, 1290, 244], [1290, 2600, 256]];   // [x0, x1, top]
+// THE GROUND. The sea bed, stepping down and up: the stair's foot, the first stretch, the trough, past the tunnel,
+// the far reef
+const R1_BED = [[48, 520, 236], [520, 960, 256], [960, 1300, 244], [1300, 2700, 256]];   // [x0, x1, top]
 kitSolid(0, 212, 24, R1.h - 212, 'stone'); kitSolid(24, 224, 24, R1.h - 224, 'stone');   // the makers' stair's last steps
 for(const [x0, x1, top] of R1_BED) kitSolid(x0, top, x1 - x0, R1.h - top, 'sand');
-const r1Bed = x => { for(const [x0, x1, top] of R1_BED) if(x >= x0 && x < x1) return top; return x < 48 ? (x < 24 ? 212 : 224) : R1.h; };
+const r1Bed = x => { for(const [x0, x1, top] of R1_BED) if(x >= x0 && x < x1) return top; return x < 48 ? (x < 24 ? 212 : 224) : 256; };
 // a crag: tiers of coral rock, each [x0, x1, top], stood in the bed (every rise one he can jump: under the water he
 // jumps 66, on land 68; the tiers are 40 to 46). Its highest tier above the water is where he breathes and glides from
 const R1_CRAGS = {
-  c1: [[300, 470, 196], [320, 450, 156], [340, 430, 116], [358, 412, 76], [372, 398, 32]],     // the first: a real climb, the view
-  c2: [[740, 880, 200], [760, 860, 160], [778, 842, 116]],                                     // low: a breath before the tunnel
-  c3: [[1110, 1290, 204], [1130, 1270, 164], [1150, 1250, 124], [1170, 1230, 80], [1186, 1214, 36]],   // tall: over the fish's water
-  c4: [[1544, 1680, 212], [1558, 1666, 168], [1572, 1652, 124], [1586, 1638, 82], [1600, 1624, 42]],   // tall: over the field
-  c5: [[2020, 2090, 216], [2034, 2076, 176], [2044, 2066, 132]],                               // a breath in the field
-  c6: [[2220, 2400, 216], [2240, 2380, 176], [2256, 2364, 132]],                               // the last breath
+  c1: [[300, 470, 196], [320, 450, 156], [340, 430, 116], [358, 412, 76], [372, 398, 32]],     // the first: a real climb
+  c2: [[800, 960, 140], [816, 944, 100]],                                                      // sheer: the spout's way up
+  c3: [[1310, 1490, 216], [1330, 1470, 176], [1350, 1450, 136], [1370, 1430, 96], [1386, 1414, 56]],   // over the fish's water
+  c4: [[1744, 1880, 212], [1758, 1866, 168], [1772, 1852, 124], [1786, 1838, 82], [1800, 1824, 42]],   // the view
+  c5: [[2240, 2330, 228], [2254, 2316, 188], [2266, 2304, 148], [2278, 2292, 108]],                    // the breath before the nest
 };
 for(const k in R1_CRAGS) for(const [x0, x1, top] of R1_CRAGS[k]) kitSolid(x0, top, x1 - x0, r1Bed(x0) - top + 2, 'crag');
 const r1Top = k => { const t = R1_CRAGS[k][R1_CRAGS[k].length - 1]; return {x: (t[0] + t[1]) / 2, y: t[2]}; };
-// THE GUARD'S CRAG: too tall to climb (sheer; its top far above any jump from the low crag before it) and too high to
-// glide over; a tunnel through its foot, just tall enough for him standing
-const R1_TUN = {x0: 900, x1: 1070, top: 30, roof: 216};
+// THE GUARD'S CRAG: too tall to climb and too high to glide over; a tunnel through its foot, just tall enough for him
+const R1_TUN = {x0: 1100, x1: 1270, top: 30, roof: 216};
 kitSolid(R1_TUN.x0, R1_TUN.top, R1_TUN.x1 - R1_TUN.x0, R1_TUN.roof - R1_TUN.top, 'crag');
-// THE FIELD: a shelf of coral to walk over the first lancer's line (a step up onto it), then the bed again
-const R1_SHELF = {x0: 1700, x1: 1900, top: 216, step: [1684, 236]};
-kitSolid(R1_SHELF.step[0], R1_SHELF.step[1], R1_SHELF.x0 - R1_SHELF.step[0] + 4, 256 - R1_SHELF.step[1] + 2, 'crag');
-kitSolid(R1_SHELF.x0, R1_SHELF.top, R1_SHELF.x1 - R1_SHELF.x0, 10, 'crag');
+// THE DRIFTERS' ROCK: low, a jump; behind it the lancers can't see him (it's in their line), on it he's above it
+const R1_ROCK = {x0: 2040, x1: 2080, top: 228};
+kitSolid(R1_ROCK.x0, R1_ROCK.top, R1_ROCK.x1 - R1_ROCK.x0, 256 - R1_ROCK.top + 2, 'crag');
 // THE LAST CRAG: a wall to the sky, her door in its foot; behind the door a passage, and past it the reef's floor ends:
 // the dark (a floor far down, never seen: he is gone before he reaches it)
-const R1_LAST = {x: 2460, roof: 226, lip: 2600};
+const R1_LAST = {x: 2700, roof: 226, lip: 2840};
 kitSolid(R1_LAST.x, 0, R1.w - R1_LAST.x, R1_LAST.roof, 'crag');
-kitSolid(2700, R1_LAST.roof, R1.w - 2700, R1.h - R1_LAST.roof, 'crag');      // the back of the drop
-kitSolid(R1_LAST.lip, R1.h - 8, 2700 - R1_LAST.lip, 8, 'sand');
-const R1_DOOR = newAlienDoor({x: 2448, y: R1_LAST.roof, h: 256 - R1_LAST.roof});
+kitSolid(2940, R1_LAST.roof, R1.w - 2940, R1.h - R1_LAST.roof, 'crag');      // the back of the drop
+kitSolid(R1_LAST.x, 256, R1_LAST.lip - R1_LAST.x, R1.h - 256, 'sand');       // the passage's floor, to the lip
+kitSolid(R1_LAST.lip, R1.h - 8, 2940 - R1_LAST.lip, 8, 'sand');
+const R1_DOOR = newAlienDoor({x: 2688, y: R1_LAST.roof, h: 256 - R1_LAST.roof});
 R1.solids.push(R1_DOOR);
 
 R1.colliders = [...R1.solids, ...R1.plats];
 R1.spawn = {x: 30, y: 224 - STAND_H};                       // on the stair's last step
 
-// THE CREATURES. Lancers, each with the way past it built round it (see the top); the guard in the tunnel; the big
-// fish, strayed out of the Shallows, with weed to crouch in
-const R1_LANCERS = [
-  newLancer({x: 540, y: 225, dir: -1}),                       // the first two, low, facing the way he comes
-  newLancer({x: 600, y: 225, dir: -1}),
-  newLancer({x: 1010, y: 233, dir: -1, range: 90}),           // the guard, in the tunnel: the sting asked for
-  newLancer({x: 1820, y: 245, dir: -1}),                      // the field: low, under the shelf (go over)
-  newLancer({x: 2010, y: 212, dir: -1}),                      //   high (go under)
-  newLancer({x: 2180, y: 245, dir: -1}),                      //   low, in the open (bait it, jump clear, walk past)
-];
-const R1_GUARD = R1_LANCERS[2];
-const R1_FISH = newBigFish({x0: 1300, x1: 1530, x: 1460, sting: true, hides: true});
-R1.hides = [{x: 1336, y: 256 - 24, w: 28, h: 24}, {x: 1446, y: 256 - 24, w: 28, h: 24}];
-const R1_SHOALS = [newShoal(80, 280, 7, 91, 110, true, 22), newShoal(620, 720, 5, 93, 110, true, 30)];   // dark fish, harmless
-R1_SHOALS.forEach(S => S.fish.forEach(f => f.col = mixHex(f.col, '#0c1620', 0.55)));
-
-// THE TIDE: it surges in (pushing him back, west) every five seconds, then washes out a little; the weed and the
-// snow lean before it comes (the tell), with a low roar. Under the water only. Never strong enough to undo a climb
+// THE TIDE: it surges in (west) every five seconds, then washes out (east) a little; the weed and the snow lean
+// before it comes (the tell), with a low roar. Under the water only. Through the trough the water races west, always,
+// faster than he walks; in the drifters' run the surge is fierce; past the sluice the water runs east always, toward
+// the dark
 const R1_TIDE = {period: 300, in: 90, out: 90, push: 0.36, wash: 0.12, tell: 40};
-// in the first stretch of water, off the stair to the first crag, the tide is stronger: there only, to set the idea
-// (walking into a surge there it stops him a moment); its danger comes in a later level. Eased off over the last 40px
-const R1_TIDE_FIRST = {x1: 300, ease: 40, k: 2.2};
-const r1TideK = (x = P.x + P.w / 2) => x >= R1_TIDE_FIRST.x1 ? 1 : 1 + (R1_TIDE_FIRST.k - 1) * Math.min(1, (R1_TIDE_FIRST.x1 - x) / R1_TIDE_FIRST.ease);
 function r1Tide(f = frame){ const p = ((f % R1_TIDE.period) + R1_TIDE.period) % R1_TIDE.period;
   if(p < R1_TIDE.in) return -R1_TIDE.push * Math.sin(Math.PI * p / R1_TIDE.in);
   if(p < R1_TIDE.in + R1_TIDE.out) return R1_TIDE.wash * Math.sin(Math.PI * (p - R1_TIDE.in) / R1_TIDE.out);
   return 0; }
-const r1TideLean = (x = P.x) => { const p = frame % R1_TIDE.period, k = r1TideK(x); return (p > R1_TIDE.period - R1_TIDE.tell ? (p - (R1_TIDE.period - R1_TIDE.tell)) / R1_TIDE.tell * 0.6 : r1Tide() / R1_TIDE.push) * (0.6 + 0.4 * k); };   // the weed: drawn back east before the surge, then pushed west by it
+// the zones: the surge and the wash there (times the tide's), a run (px a frame, east, always), what rolls a stone
+// (roll), and how far either end it eases in
+const R1_ZONES = [
+  {name: 'first', x0: 0, x1: 300, surge: 2.2, wash: 2.2, ease: 40},      // the first stretch: to set the idea
+  {name: 'trough', x0: 540, x1: 700, surge: 3, wash: 0, run: -0.85, ease: 20},   // the trough: a race west, more than he can walk into
+  {name: 'drift', x0: 2080, x1: 2240, surge: 3, wash: 3, ease: 12},     // the drifters' run
+  {name: 'sluice', x0: 2420, x1: 2700, surge: 0, wash: 0, run: 0.25, roll: 0.5, ease: 8},   // the run past the sluice
+];
+const r1ZoneK = (Z, x) => x < Z.x0 - Z.ease || x > Z.x1 + Z.ease ? 0 : Math.min(1, (x - Z.x0 + Z.ease) / Z.ease, (Z.x1 + Z.ease - x) / Z.ease);
+const r1ZoneAt = x => { for(const Z of R1_ZONES){ const k = r1ZoneK(Z, x); if(k > 0) return {Z, k}; } return null; };
+// the water at x (px a frame, + east): what pushes him
+function r1Current(x, f = frame){ const t = LEVEL.calm ? 0 : r1Tide(f), a = r1ZoneAt(x);   // (calm: the tide stilled, the races still run)
+  if(!a) return t;
+  const m = 1 + ((t < 0 ? a.Z.surge : a.Z.wash) - 1) * a.k;
+  return t * m + (a.Z.run || 0) * a.k; }
+// what rolls a stone along the bottom: only the races (the trough's, the sluice's) and the fierce surge
+function r1Roll(x){ const a = r1ZoneAt(x); if(!a) return 0;
+  if(a.Z.roll) return a.Z.roll * a.k;
+  return a.Z.run || a.Z.surge >= 3 ? r1Current(x) : 0; }
+// what sweeps a lancer: the drifters' run only
+const r1Drift = x => { const a = r1ZoneAt(x); return a && a.Z.name === 'drift' ? r1Current(x) : 0; };
+const r1TideMul = x => { const a = r1ZoneAt(x); return a ? 1 + (Math.max(a.Z.surge, 1) - 1) * a.k : 1; };   // (the look and the sound)
+const r1TideLean = (x = P.x) => { const p = frame % R1_TIDE.period, m = Math.min(2.2, 0.6 + 0.4 * r1TideMul(x)), a = r1ZoneAt(x);
+  if(a && a.Z.run) return Math.max(-2.2, Math.min(1.2, r1Current(x) / R1_TIDE.push * 0.5));   // (a race: always leaning with it)
+  return (p > R1_TIDE.period - R1_TIDE.tell ? (p - (R1_TIDE.period - R1_TIDE.tell)) / R1_TIDE.tell * 0.6 : r1Tide() / R1_TIDE.push) * m; };   // the weed: drawn back east before the surge, then pushed west by it
 const r1Wet = () => P.y + P.h > R1_W + 4;
+
+// THE STONES AND THE SPOUTS. The trough's stone, at its mouth; its socket in the lee, blowing up the sheer crag. The
+// sluice's stone; its socket in the nest, blowing (and scattering the nest)
+const R1_K = [newSocket({x: 760, y: 256}), newSocket({x: 2652, y: 256})];
+const R1_SPOUTS = [
+  newSpout({x: 772, base: 256, top: 92, out: 1, on: () => socketOn(R1_CARRY, R1_K[0])}),   // up the sheer crag
+  newSpout({x: 2660, w: 22, base: 256, top: 104, out: -1, on: () => socketOn(R1_CARRY, R1_K[1]) && LEVEL.burst !== null && LEVEL.burst < R1_BURST}),   // in the nest
+];
+const R1_BURST = 150;                                         // the nest's spout: a burst as its stone seats (it scatters them), then it
+                                                              // dies down (it stands between him and the door)
+const R1_CARRY = {
+  stones: [{x: 500, y: 236}, {x: 2380, y: 256}].map(newCarryStone),
+  sockets: R1_K, spouts: R1_SPOUTS, current: r1Roll,
+  lost: s => s.x > R1_DOOR.x - 10 && !s.socket,             // (past the socket, against the door: washed home)
+  onSeat: k => { if(k === R1_K[1]) LEVEL.burst = 0; },
+};
+
+// THE CREATURES. The guard in the tunnel; the big fish, strayed out of the Shallows, with weed to crouch in; the
+// drifters; the nest
+const R1_LANCERS = [
+  newLancer({x: 1210, y: 233, dir: -1, range: 90}),           // the guard, in the tunnel: the sting asked for
+  newLancer({x: 2150, y: 238, dir: -1, drift: r1Drift}),      // the drifters
+  newLancer({x: 2200, y: 236, dir: -1, drift: r1Drift}),
+  newLancer({x: 2540, y: 240, dir: -1}),                      // the nest
+  newLancer({x: 2590, y: 234, dir: -1}),
+  newLancer({x: 2630, y: 242, dir: -1}),
+];
+const R1_GUARD = R1_LANCERS[0], R1_DRIFTERS = R1_LANCERS.slice(1, 3), R1_NEST = R1_LANCERS.slice(3);
+const R1_FISH = newBigFish({x0: 1500, x1: 1730, x: 1650, sting: true, hides: true});
+R1.hides = [{x: 1536, y: 256 - 24, w: 28, h: 24}, {x: 1646, y: 256 - 24, w: 28, h: 24}];
+const R1_SHOALS = [newShoal(80, 280, 7, 91, 110, true, 22), newShoal(1900, 2030, 5, 93, 110, true, 30)];   // dark fish, harmless
+R1_SHOALS.forEach(S => S.fish.forEach(f => f.col = mixHex(f.col, '#0c1620', 0.55)));
 
 // THE AIR: his head out of the water, standing (a crag's top above the surface)
 const r1HeadOut = () => P.grnd && P.y + 7 < R1_W;
 const r1Air = () => newAir({check: {x: 30, y: 236}, secs: 25, fill: () => r1HeadOut() ? 0.02 : 0, headOut: () => r1HeadOut(), touch: true});
+const R1_HIT_AIR = 0.3;                                       // a lancer that gets through: this much of his air
 
-// the way in: from black, he walking on (as the Shallows ended); the way out: into the dark
-const R1_OPEN = {fade: 90, walk: 60};
+// the way in: from black (his to walk on); the way out: into the dark
+const R1_OPEN = {fade: 90};
 const R1_END = {fade: 110};
 
-const R1_VISTAS = [{x: 385, y: 32, face: 1, look: [190, 150], focus: REEF_Z.haze, lines: ["SOMETHING'S WAITING DOWN THERE."]}];   // (focus: the far reef in the haze, the near world soft)
+// THE VIEW: from the last tall crag, the nest. The focus pulled a little in front of the reef and everything off it
+// softened six times over: the far reef melts, the near crags and snow swell into blurs, the reef itself goes soft;
+// the nest's lancers, the sluice's stone and the socket waiting for it are drawn again sharp over it (game/reef1-art.js): they stand out
+const R1_VIEW = {x: 2536, y: 238};                            // what it looks at (the sluice's stone to the door)
+const R1_VISTAS = [{x: r1Top('c4').x, y: 42, face: 1, focus: -0.12, boost: 6,
+  look: [R1_VIEW.x - r1Top('c4').x, 212], lines: ["SOMETHING'S WAITING DOWN THERE."]}];
 R1.hints = [{x: 60, text: 'THE CRAGS REACH THE AIR'}];
 R1.guides = [
-  {x: r1Top('c1').x, y: 32 - 24}, {x: r1Top('c2').x, y: 116 - 24}, {x: 1000, y: 244 - 24}, {x: r1Top('c3').x, y: 36 - 24},
-  {x: r1Top('c4').x, y: 42 - 24}, {x: 1800, y: 216 - 24}, {x: r1Top('c5').x, y: 132 - 24}, {x: r1Top('c6').x, y: 132 - 24},
-  {x: R1_DOOR.x - 10, y: 256 - 24}, {x: 2620, y: 256 - 24},
+  {x: r1Top('c1').x, y: 32 - 24}, {x: 500, y: 236 - 24}, {x: R1_K[0].x, y: 256 - 24}, {x: r1Top('c2').x, y: 100 - 24},
+  {x: 1180, y: 244 - 24}, {x: r1Top('c3').x, y: 56 - 24}, {x: r1Top('c4').x, y: 42 - 24}, {x: R1_ROCK.x0 - 10, y: 256 - 24},
+  {x: r1Top('c5').x, y: 108 - 24}, {x: 2380, y: 256 - 24}, {x: R1_DOOR.x - 10, y: 256 - 24}, {x: 2800, y: 256 - 24},
 ];
 
 const PLAY_R1 = {
   start(L){
-    L.air = r1Air(); L.open = {t: 0}; L.end = null;
-    R1_LANCERS.forEach(lancerReset); bigFishReset(R1_FISH); alienDoorReset(R1_DOOR);
+    L.air = r1Air(); L.open = {t: 0}; L.end = null; L.reachCarry = false; L.burst = null;
+    R1_LANCERS.forEach(lancerReset); bigFishReset(R1_FISH); alienDoorReset(R1_DOOR); carryReset(R1_CARRY); R1_SPOUTS.forEach(S => S.k = 0);
     R1_SHOALS.forEach(S => { S.cx = (S.x0 + S.x1) / 2; S.fish.forEach(f => { f.x = S.cx + f.ox; f.y = R1_W + S.depth + f.oy; }); });
     L.steps = {d: 6}; JELLY.grey = false; JELLY.away = false; JELLY.dim = 0;
     SND.conchAir(1, false); SND.duck(0); r1LifeReset();
   },
   hideHUD: () => true,
   hold(){ const L = LEVEL; return !!L.end || (L.air && L.air.out > 0) || stingHolds() || (R1_DOOR.reach > 0 && R1_DOOR.reach < 1); },
+  speed: () => spoutSlows(R1_SPOUTS),
+  downTaken: () => carryTakesDown(R1_CARRY),
   tick(){
     const L = LEVEL;
     airTick(L); stingBeatTick(); updateAlienDoor(R1_DOOR);
-    if(L.open && L.open.t < R1_OPEN.walk){ for(const k in K) K[k] = false; K.ArrowRight = true; }   // (walking on, as the Shallows ended)
     if(L.open && ++L.open.t >= R1_OPEN.fade) L.open = null;
     if(L.end){ L.end.t++; P.vx = 0; P.y = Math.min(P.y + 0.5, R1.h - 30);
       if(L.end.t >= R1_END.fade && !gameover){ gameover = true; win = true; overAt = frame; } }
@@ -136,15 +190,25 @@ const PLAY_R1 = {
   update(){
     const L = LEVEL;
     if(!L.open && !(L.air && L.air.off)) updateAir(L);
+    if(L.air && L.air.out > 0 && P.carry){ const s = P.carry; s.held = false; P.carry = null; s.wash = 1; }   // (blacked out: the stone goes home)
+    updateCarry(R1_CARRY);
+    if(L.burst !== null && R1_K[1].stone) L.burst++;
+    if(L.reachCarry && !P.carry){ const s = R1_CARRY.stones.find(s => !s.socket); if(s){ s.held = true; P.carry = s; } }   // (the reach checker)
+    for(const S of R1_SPOUTS) updateSpout(S);
+    if(R1_SPOUTS[1].k > 0.6) R1_NEST.forEach(lancerScatter);   // the nest's spout blows: they scatter
     R1_LANCERS.forEach(updateLancer); updateBigFish(R1_FISH);
     R1_SHOALS.forEach(S => { if(Math.abs(S.cx - P.x) < 400) updateShoal(S); });
-    if(frame % R1_TIDE.period === R1_TIDE.period - 20 && !L.calm) SND.sfx('surge', 1, 0, Math.min(1.4, (r1Wet() ? 1 : 0.4) * (0.6 + 0.4 * r1TideK())));
+    if(frame % R1_TIDE.period === R1_TIDE.period - 20 && !L.calm) SND.sfx('surge', 1, 0, Math.min(1.4, (r1Wet() ? 1 : 0.4) * (0.6 + 0.4 * Math.min(2.2, r1TideMul(P.x + P.w / 2)))));
     r1LifeTick();
     if(!L.end && P.x > R1_LAST.lip + 4 && P.y + P.h > 268){ L.end = {t: 0}; SND.sfx('drop', 0.6); SND.duck(1); }
     kitSteps(L.steps, false);
   },
-  wind: () => !LEVEL.calm && !LEVEL.open && r1Wet() && !LEVEL.end ? r1Tide() * r1TideK() : 0,   // the tide (not while he walks on; stronger in the first stretch)
-  camY(){ return LEVEL.end || P.x > R1_LAST.lip - 40 ? P.y - VH * 0.55 : Math.min(P.y - VH * 0.55, R1_W - 16); },   // (the surface kept in view)
+  // a lancer that gets through (she's spent): it costs him air, and throws him back (the kit's shove)
+  lancerHit(){ const A = LEVEL.air; if(A && !A.off) A.o2 = Math.max(0, A.o2 - R1_HIT_AIR); },
+  // the tide (not while it fades up, not in the air); carrying a stone, he's anchored
+  wind: () => !LEVEL.calm && !LEVEL.open && r1Wet() && !LEVEL.end && !P.carry ? r1Current(P.x + P.w / 2) : 0,
+  camY(){ const L = LEVEL; if(L.end || P.x > R1_LAST.lip - 40) return P.y - VH * 0.55;
+    return Math.min(P.y - VH * 0.55, R1_W - 16) + VIS.cy; },  // (the surface kept in view; a vista's look)
   drawBackground: (cx, cy) => drawReefSky(cx, cy, R1),
   drawWorld(){ drawR1World(LEVEL); },
   drawWorldFront(){ drawR1Front(LEVEL); drawAirReach(LEVEL); drawAlienDoorReach(R1_DOOR); },
@@ -166,31 +230,38 @@ function drawCragsEnd(t){
 }
 
 // what the reach checker (tests/reach.js) should find: the shapes, with the creatures and the tide out of it (the
-// air, the stings and the tide are timed in tests/crags.js). Every crag's top is in reach from the bed; the tunnel is
-// the only way past the guard's crag; past the door only once it is open
+// tide, the stones' rolling, the air and the stings are timed in tests/crags.js). The sheer crag only by its spout;
+// the tunnel the only way past the guard's crag; past the door only once it is open
+const r1Set = (seated, door) => L => { R1_K.forEach(k => k.stone = null);
+  seated.forEach(i => carrySeat(R1_CARRY, R1_CARRY.stones[i], R1_K[i])); if(door) L.burst = R1_BURST;   // (the burst spent)
+  R1_SPOUTS.forEach(S => S.k = S.on() ? 1 : 0);
+  if(door){ R1_DOOR.h = 0; R1_DOOR.reach = 1; } };
 R1.reach = {
   prepare(L){ L.open = null; L.air.off = true; L.calm = true; STING.n = 1;
     R1_LANCERS.forEach(F => F.mode = 'gone'); R1_FISH.mode = 'gone'; R1_FISH.a = 0; },
   goals: [{name: 'the first crag\'s top', x0: 372, x1: 398, y: 32},
-          {name: 'the low crag\'s top', x0: 778, x1: 842, y: 116},
+          {name: 'the trough\'s lee', x0: 742, x1: 798, y: 256},
+          {name: 'the sheer crag\'s top', x0: 816, x1: 944, y: 100},
           {name: 'the guard\'s crag\'s top', x0: R1_TUN.x0, x1: R1_TUN.x1, y: R1_TUN.top},
-          {name: 'through the tunnel', x0: 1070, x1: 1110, y: 244},
-          {name: 'the tall crag\'s top', x0: 1186, x1: 1214, y: 36},
-          {name: 'the weed', x0: 1336, x1: 1364, y: 256},
-          {name: 'the field crag\'s top', x0: 1600, x1: 1624, y: 42},
-          {name: 'the shelf', x0: 1700, x1: 1900, y: 216},
-          {name: 'the breath in the field', x0: 2044, x1: 2066, y: 132},
-          {name: 'the last breath', x0: 2256, x1: 2364, y: 132},
-          {name: 'by the door', x0: 2420, x1: 2446, y: 256},
-          {name: 'past the door', x0: 2470, x1: 2590, y: 256}],   // (last: the way on)
+          {name: 'through the tunnel', x0: 1270, x1: 1300, y: 244},
+          {name: 'the tall crag\'s top', x0: 1386, x1: 1414, y: 56},
+          {name: 'the weed', x0: 1536, x1: 1564, y: 256},
+          {name: 'the view', x0: 1800, x1: 1824, y: 42},
+          {name: 'the rock', x0: R1_ROCK.x0, x1: R1_ROCK.x1, y: R1_ROCK.top},
+          {name: 'the breath before the nest', x0: 2278, x1: 2292, y: 108},
+          {name: 'by the door', x0: 2650, x1: 2686, y: 256},
+          {name: 'past the door', x0: 2710, x1: 2830, y: 256}],   // (last: the way on)
   states: [
-    {name: 'the door shut', set: () => {},
-     expect: {'the first crag\'s top': true, 'the low crag\'s top': true, 'the guard\'s crag\'s top': false, 'through the tunnel': true,
-              'the tall crag\'s top': true, 'the weed': true, 'the field crag\'s top': true, 'the shelf': true, 'the breath in the field': true,
-              'the last breath': true, 'by the door': true, 'past the door': false}},
-    {name: 'the door open', set(){ R1_DOOR.h = 0; R1_DOOR.reach = 1; },
-     expect: {'the first crag\'s top': true, 'the low crag\'s top': true, 'the guard\'s crag\'s top': false, 'through the tunnel': true,
-              'the tall crag\'s top': true, 'the weed': true, 'the field crag\'s top': true, 'the shelf': true, 'the breath in the field': true,
-              'the last breath': true, 'by the door': true, 'past the door': true}},
+    {name: 'nothing seated', set: r1Set([]),
+     expect: {'the first crag\'s top': true, 'the trough\'s lee': true, 'the sheer crag\'s top': false, 'the guard\'s crag\'s top': false,
+              'through the tunnel': false, 'the view': false, 'past the door': false}},
+    {name: 'the trough\'s socket blowing', set: r1Set([0]),
+     expect: {'the first crag\'s top': true, 'the trough\'s lee': true, 'the sheer crag\'s top': true, 'the guard\'s crag\'s top': false,
+              'through the tunnel': true, 'the tall crag\'s top': true, 'the weed': true, 'the view': true, 'the rock': true,
+              'the breath before the nest': true, 'by the door': true, 'past the door': false}},
+    {name: 'both seated (the nest\'s burst spent), the door open', set: r1Set([0, 1], true),
+     expect: {'the first crag\'s top': true, 'the trough\'s lee': true, 'the sheer crag\'s top': true, 'the guard\'s crag\'s top': false,
+              'through the tunnel': true, 'the tall crag\'s top': true, 'the weed': true, 'the view': true, 'the rock': true,
+              'the breath before the nest': true, 'by the door': true, 'past the door': true}},
   ],
 };

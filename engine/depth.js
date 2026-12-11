@@ -13,7 +13,7 @@
 //   haze   how much of col is laid over it, a full step off focus (far: the water or air between; near: shadow)
 // Without LEVEL.depth (or in focus) depthLayer just calls fn: nothing is drawn differently or costs anything.
 // depthFocus(z, frames) eases the focus to another depth (pull focus: the far reef while he looks; him alone in a
-// beat); depthFocusNow() is where it is this frame. A vista spot with `focus: z` pulls focus there as it eases in. It runs off `frame`, so a level needs no tick for it.
+// beat); depthFocusNow() is where it is this frame. A vista spot with `focus: z` pulls focus there as it eases in (and with `boost: n`, softens what's off it n times more). It runs off `frame`, so a level needs no tick for it.
 // The engine draws the world (his plane, z 0) as a depth layer, and him sharp whatever the focus (engine/core.js draw).
 // Blur: the layer is drawn straight onto a small canvas (1/f of the full resolution, smoothed) and scaled back up
 // smooth, so it costs less than drawing it sharp, can be finer than one game pixel, and works in every browser (no
@@ -49,8 +49,11 @@ function depthFocusNow(){
 function depthOff(z){ const D = LEVEL && LEVEL.depth; if(!D) return {d: 0, near: false};
   const k = depthK(z), kf = depthK(depthFocusNow()), d = Math.max(0, Math.abs(k - kf) - (D.range ?? 0.05));
   return {d, near: k > kf}; }
-function depthBlur(z){ const D = LEVEL && LEVEL.depth; if(!D) return 0; const o = depthOff(z), S = (o.near ? D.near : D.far) || {};
-  return Math.min(S.cap ?? Infinity, o.d * (S.blur || 0)); }
+function depthBlur(z){ const D = LEVEL && LEVEL.depth; if(!D) return 0; const o = depthOff(z), S = (o.near ? D.near : D.far) || {}, bo = depthBoost();
+  return Math.min((S.cap ?? Infinity) * bo, o.d * (S.blur || 0) * bo); }
+// a vista spot's boost (engine/vistas.js): while he looks, everything off the focus softens this many times more
+function depthBoost(){ const V = typeof VIS !== 'undefined' ? VIS.cur : null; if(!V || !V.boost || VIS.k <= 0) return 1;
+  const e = VIS.k * VIS.k * (3 - 2 * VIS.k); return 1 + (V.boost - 1) * e; }
 function depthHaze(z){ const D = LEVEL && LEVEL.depth; if(!D) return null; const o = depthOff(z), S = (o.near ? D.near : D.far) || {};
   const a = Math.min(S.max ?? 0.9, o.d * (S.haze || 0)); return a > 0.004 && S.col ? {a, col: S.col} : null; }
 
@@ -99,7 +102,7 @@ function depthStill(){                                      // the focus is the 
   if(DEPTH.pull && depthFocusNow() !== (D.focus || 0)) return false;
   if(DEPTH.pull && frame - DEPTH.pull.t0 < DEPTH.pull.dur) return false;
   const V = typeof VIS !== 'undefined' ? VIS.cur : null;
-  return !(V && V.focus !== undefined && VIS.k > 0);
+  return !(V && (V.focus !== undefined || V.boost) && VIS.k > 0);
 }
 function depthDraw(cv, x, y, o){                            // a still picture, inside a depthLayer(z, fn, {baked: true})
   let e;

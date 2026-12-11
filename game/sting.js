@@ -15,7 +15,9 @@ const STING_LASH = 26;           // frames a lash is out
 const STING_BEAT = 44;           // the first sting in a level: frames held
 const STING = {lashes: [], n: 0, beat: null};
 
-const stingReady = () => !!LEVEL.sting && !JELLY.away;
+const stingReady = () => !!LEVEL.sting && !JELLY.away && !(LEVEL.stingRest && JELLY.sting > LEVEL.stingRest);
+// (LEVEL.stingRest: a level where a sting tires her: until her colour is back past that much grey she can't sting
+// again, and what she'd have met gets through: the Reef's level 1)
 const stingHolds = () => !!STING.beat && STING.beat.t < STING_BEAT;
 // her colour, 0 (grey) to 1 (her own), and how many rows of her it has come back to, from her bell down
 const stingColour = () => 1 - Math.max(0, Math.min(1, JELLY.sting || 0));

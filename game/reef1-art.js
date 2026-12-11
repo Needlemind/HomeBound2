@@ -2,28 +2,42 @@
 // The crags as the Shallows' last view promised them: dark red to burnt orange, spiked, rooted in grey silt, open water
 // between. Kelp and red weed swaying with the tide (leaning back before each surge: the tell); dark fish; the
 // lancers; the big fish; her door in the foot of the last crag, in a frame of the makers' stone; past it the reef's
-// floor ends, and below it nothing but dark.
-//   drawR1World    behind him: kelp, fish, the lancers, the big fish, the door and its frame, the dark past the lip
-//   drawR1Front    in front of him: the weed he hides in, a few kelp stalks
-//   drawR1FG       nearer still (screen space): dark crags sliding past
+// floor ends, and below it nothing but dark. Where the water runs fierce, pale streaks of it, racing with the tide
+// (the trough, the drifters' run) or always east (the sluice): the tell that this water is different. The stones,
+// sockets and spouts are the kit's. The far reef has lights in it (game/reef-art.js), for the view to blur.
+//   drawR1World    behind him: kelp, the streaks, fish, the stones and sockets, the lancers, the big fish, the door and
+//                  its frame, the dark past the lip
+//   drawR1Front    in front of him: the weed he hides in, a few kelp stalks, the spouts, the stone in his hands
+//   drawR1FG       nearer still (screen space): dark crags sliding past; and while he takes in the view, a veil of
+//                  water over everything and the nest drawn again on it, sharp
 
-reefWater(R1, {drift: () => r1Tide() * 1.6 * r1TideK(camX + VW / 2)});            // (the snow pushed by the tide)
+reefWater(R1, {drift: () => r1Current(camX + VW / 2) * 1.6, lights: true});       // (the snow pushed by the tide; the far reef's lights)
 
-const R1_KELP = [[110, 40], [150, 30], [236, 46], [500, 34], [690, 40], [716, 28], [1320, 44], [1400, 36], [1520, 48], [1720, 30],
-  [1950, 42], [2130, 36], [2160, 26], [2420, 40]];                     // [x, height] behind him
-const R1_KELP_FRONT = [[200, 50], [650, 44], [1480, 52], [2140, 46]];  // in front, dark
-const R1_FG = [[420, 90, 70, 37], [1260, 120, 96, 53], [2000, 100, 80, 71]];   // [x, w, h, seed]: near crags, dark, sliding past
+const R1_KELP = [[110, 40], [150, 30], [236, 46], [486, 34], [580, 40], [660, 36], [722, 28], [990, 44], [1060, 36], [1520, 48],
+  [1720, 30], [1950, 42], [2120, 36], [2170, 26], [2360, 40], [2470, 30], [2566, 34]];   // [x, height] behind him
+const R1_KELP_FRONT = [[200, 50], [620, 44], [1500, 52], [2140, 46], [2510, 40]];      // in front, dark
+const R1_FG = [[440, 90, 70, 37], [1290, 120, 96, 53], [2010, 100, 80, 71]];   // [x, w, h, seed]: near crags, dark, sliding past
 // pinned to the world, nearer than he is (engine/depth.js, at the Reef's near depth): each stands at its x, rooted
 // below the sea bed (R1_FG_FOOT), moving faster than the world both ways about the middle of the screen, so as he
 // climbs it sinks away below; out of focus and in shadow. Low enough that on the bed it never hides him
 const R1_FG_FOOT = 318;
-let R1_LIFE = {t: 0};
-function r1LifeReset(){ R1_LIFE = {t: 0}; }
-function r1LifeTick(){ R1_LIFE.t++; }
+let R1_LIFE = {t: 0, flow: {}};
+function r1LifeReset(){ R1_LIFE = {t: 0, flow: {}}; }
+function r1LifeTick(){ R1_LIFE.t++;                            // (each zone's streaks carried along by its water)
+  for(const Z of R1_ZONES) if(Z.name !== 'first') R1_LIFE.flow[Z.name] = (R1_LIFE.flow[Z.name] || 0) + r1Current((Z.x0 + Z.x1) / 2) * 2.2; }
+function r1Streaks(){                                           // the fierce water: pale streaks low over the bed
+  for(const Z of R1_ZONES){ if(Z.name === 'first' || Z.x1 < camX - 10 || Z.x0 > camX + VW + 10) continue;
+    const c = r1Current((Z.x0 + Z.x1) / 2), a = Math.min(0.5, Math.abs(c) * 0.5), w = Z.x1 - Z.x0, off = R1_LIFE.flow[Z.name] || 0;
+    if(a < 0.03) continue;
+    for(let i = 0; i < 16; i++){ const x = Z.x0 + (((hash2(i, 5) * w + off * (0.7 + hash2(i, 6) * 0.6)) % w) + w) % w;
+      const y = 256 - 3 - Math.floor(hash2(i, 9) * 30), len = 3 + Math.round(Math.min(10, Math.abs(c) * 6) * (0.5 + hash2(i, 8)));
+      const fade = Math.min(1, (x - Z.x0) / 12, (Z.x1 - x) / 12); if(fade <= 0) continue;
+      ctx.fillStyle = `rgba(190,215,215,${(a * fade * (0.5 + hash2(i, 7) * 0.5)).toFixed(3)})`; ctx.fillRect(Math.round(x - (c > 0 ? len : 0)), y, len, 1); } }
+}
 
 function r1Kelp(x, h, ph, dark){                                // a stalk leaning with the tide, blades off it
   const bed = r1Bed(x), lean = r1TideLean(x);
-  for(let j = 0; j < h; j++){ const u = j / h, sway = (Math.sin(j * 0.07 + frame * 0.02 + ph) * 3 - lean * 9) * u, xx = Math.round(x + sway), y = bed - j;
+  for(let j = 0; j < h; j++){ const u = j / h, sway = (Math.sin(j * 0.07 + frame * 0.02 + ph) * 3 + lean * 9) * u, xx = Math.round(x + sway), y = bed - j;
     ctx.fillStyle = dark ? '#0c1410' : '#2a3a1e'; ctx.fillRect(xx, y, 2, 1);
     if(j % 5 === 2 && j > 4){ const side = (j / 5 | 0) & 1 ? 1 : -1;
       ctx.fillStyle = dark ? '#101a14' : (j > h * 0.6 ? '#4a5a28' : '#34461e'); ctx.fillRect(xx + (side > 0 ? 2 : -3), y, 3, 1); ctx.fillRect(xx + (side > 0 ? 4 : -4), y + 1, 1, 1); } }
@@ -31,9 +45,9 @@ function r1Kelp(x, h, ph, dark){                                // a stalk leani
 function drawReefWeed(h){                                        // red weed, thick, in front of him: crouched in it he is hidden
   const lean = r1TideLean(h.x);
   for(let i = 0; i < 14; i++){ const bx = h.x + 1 + i * (h.w - 2) / 13, tall = h.h - 2 - ((i * 7) % 9);
-    for(let k = 0; k < tall; k++){ const u = k / tall, x = Math.round(bx + (Math.sin(frame * 0.04 + i * 0.8 + h.x) * 2 - lean * 4) * u * u), y = h.y + h.h - k;
+    for(let k = 0; k < tall; k++){ const u = k / tall, x = Math.round(bx + (Math.sin(frame * 0.04 + i * 0.8 + h.x) * 2 + lean * 4) * u * u), y = h.y + h.h - k;
       plot(x, y, k > tall - 3 ? '#e0603a' : i & 1 ? '#8a2a20' : '#6a1e1a'); }
-    if(i % 3 === 0){ const tx = Math.round(bx - lean * 4), ty = h.y + h.h - tall; plot(tx - 1, ty, '#ff8a5a'); plot(tx + 1, ty + 1, '#c84a2a'); } }
+    if(i % 3 === 0){ const tx = Math.round(bx + lean * 4), ty = h.y + h.h - tall; plot(tx - 1, ty, '#ff8a5a'); plot(tx + 1, ty + 1, '#c84a2a'); } }
 }
 function drawR1Door(){                                           // the makers' frame round her door: posts and a lintel of cut stone
   const D = R1_DOOR, x0 = D.x - 6, top = D.y0 - 10;
@@ -56,8 +70,10 @@ function drawR1Dark(){                                           // past the lip
 
 function drawR1World(L){
   for(const [x, h] of R1_KELP) if(x > camX - 20 && x < camX + VW + 20) r1Kelp(x, h, x * 0.13, false);
+  r1Streaks();
   for(const S of R1_SHOALS) drawShoal(S);
   drawR1Door(); drawAlienDoor(R1_DOOR);
+  drawCarry(R1_CARRY);
   R1_LANCERS.forEach(drawLancer);
   drawBigFish(R1_FISH);
   drawR1Dark();
@@ -65,6 +81,8 @@ function drawR1World(L){
 function drawR1Front(L){
   for(const h of R1.hides) drawReefWeed(h);
   for(const [x, h] of R1_KELP_FRONT) if(x > camX - 20 && x < camX + VW + 20) r1Kelp(x, h, x * 0.09, true);
+  for(const S of R1_SPOUTS) drawSpout(S);
+  if(P.carry) drawCarryStone(P.carry, R1_CARRY);
 }
 function drawR1FG(cx, cy){
   const z = REEF_Z.near, bot = Math.round(depthY(R1_FG_FOOT, z, cy));
@@ -73,4 +91,19 @@ function drawR1FG(cx, cy){
     for(const [x, w, h, seed] of R1_FG){ const sx = Math.round(depthX(x - w / 2, z, cx));
       if(sx > VW + 30 || sx + w + 60 < 0 || bot - h - REEF_CRAG_PAD > VH) continue;
       depthDraw(reefCragImg(seed, w, h), sx - REEF_CRAG_PAD, bot - h - REEF_CRAG_PAD); } }, {baked: true, keep: 0.6});
+  r1ViewSharp(cx, cy);
+}
+// the view (game/reef1.js, R1_VISTAS): everything has gone soft; a veil of the water's dark over it, and the nest
+// drawn again on top, sharp, fading in as the focus pulls: the lancers, the socket waiting among them, the stone
+function r1ViewSharp(cx, cy){
+  const V = VIS.cur; if(!V || !V.boost || VIS.k <= 0) return;
+  const e = VIS.k * VIS.k * (3 - 2 * VIS.k);
+  ctx.fillStyle = `rgba(4,10,16,${(0.38 * e).toFixed(3)})`; ctx.fillRect(0, 0, VW, VH);
+  ctx.save(); ctx.translate(-cx, -cy); ctx.globalAlpha = e;
+  drawSocket(R1_CARRY, R1_K[1]); socketLit(R1_CARRY, R1_K[1]);
+  for(const s of R1_CARRY.stones) if(!s.held && !s.wash && s.x > 2300) drawCarryStone(s, R1_CARRY);   // (the sluice's stone: the answer)
+  for(const F of R1_NEST){ if(F.mode === 'gone') continue; const a0 = F.a; F.a = a0 * e;
+    carryGlowAt(F.x - F.dir * 9, F.y, 12, 0.35 * e, '#ff8a3a');   // (a warm glow off their stripes: lit, picked out)
+    drawLancer(F); F.a = a0; }
+  ctx.restore(); ctx.globalAlpha = 1;
 }

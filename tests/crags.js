@@ -147,6 +147,13 @@ let r;
     return { k, sharp, near: +near.toFixed(2), far: +far.toFixed(2), pulled, worldSoft: +worldSoft.toFixed(2), farSharp, back }; });
   check('depth: z gives pace (-0.2: 1.25 times; 1: half); his plane sharp, the near crags soft, the far haze a little soft; the vista pulls focus to the far reef (the world soft, the far sharp) and lets it go',
     r.k[0] === 1.25 && r.k[1] === 0.5 && r.sharp === 0 && r.near > 1 && r.far > 0 && r.far < r.near && Math.abs(r.pulled - 1.2) < 0.05 && r.worldSoft > 1 && r.farSharp === 0 && r.back === 0, r);
+  r = await p.evaluate(() => { fresh({ calm: true }); const frameDraw = () => { ctx.setTransform(3, 0, 0, 3, 0, 0); const p0 = DEPTH.passes; draw(); return DEPTH.passes - p0; };
+    at(700, R1.water + 40); go(5); frameDraw(); const b0 = DEPTH.bakes; let still = 0;   // (the first frame baked them all)
+    for (let t = 0; t < 40; t++) { go(15, ['ArrowRight']); still += frameDraw(); }
+    at(380, 32); VIS.spots.forEach(s => s.seen = false); let pulling = 0; for (let t = 0; t < 40; t++) { go(5); pulling += frameDraw(); }
+    go(60, ['ArrowLeft']); go(60); const after = frameDraw();
+    return { still, pulling, after, newBakes: DEPTH.bakes - b0 }; });
+  check('depth, baked: while the focus is still the softened layers cost no pass (their pictures were softened once, on the first frame); while the vista pulls focus they\'re drawn live; after, baked again; nothing is baked mid-play', r.still === 0 && r.pulling > 0 && r.after === 0 && r.newBakes === 0, r);
   await p.evaluate(() => { fresh({ calm: true }); at(380, 32); VIS.spots.forEach(s => s.seen = false); go(200); });
   await p.evaluate(() => { ctx.setTransform(3, 0, 0, 3, 0, 0); draw(); });
   await p.screenshot({ path: path.join(OUT, 'crags_focus.png') });

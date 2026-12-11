@@ -902,6 +902,13 @@ hazed for it (`engine/depth.js`). Him always sharp. Focus can be pulled for a st
 its use: the first sting's beat (the world soft behind him and her); the Deep Run (a narrow focus for speed); in the
 final level, as she fails, the world narrowing round them.
 
+**Depth, baked (Decided, the owner's, 2026-12-11): as efficient as it can be.** A still backdrop picture (a stack, a
+cloud, a strip of crags) is softened and hazed once, when the level starts, and the copy kept; while the focus is the
+level's own nothing is softened each frame, so depth costs about what no depth does. Only a moving focus (the Crags'
+vista) or something that moves in itself (the kelp under the Shallows' water, in a pass the size of the kelp) is drawn
+live. Done once, the blur is a true one, and each row of the backdrop has its own depth, from its pace (what slides
+slower looks further off). Stacks and far crags fade into sea mist at their feet.
+
 **The Shallows' depth (Decided, the owner's, 2026-12-11).** All four Shallows levels use the depth mechanic: the
 far stacks and clouds soft and paled by the air between (aerial perspective), the near stacks less so, the water's
 ridges soft; his plane sharp. *A near layer (grass, rocks, kelp in front of him) was tried and taken out:* pinned to
@@ -937,6 +944,7 @@ motes rising (stronger while he carries one): here it goes. In the grotto's dark
 
 | Date | Change |
 |---|---|
+| 2026-12-11 | Depth baked (the owner's: "as efficient as possible"; "can it be better?"). Still backdrop pictures are softened once at level start and kept (`depthDraw`, `depthWarm`, `{baked: true}` in `engine/depth.js`): the Shallows and the Crags now cost about the same with depth as without (headless: SH1 1.4ms against 1.4ms a frame; was 6.5 against 3.6). A true blur (the browser's own where it works, else a script one at 2x), each backdrop row at its own depth from its pace, sea mist at the stacks' and far crags' feet; the vista's focus pull still works (drawn live, each picture bringing its own haze, so nothing jumps). The first frame of a level pays: about 0.1s for the Crags (0.25s without the browser's blur), under the opening black; 8.4MB of copies for all five levels. Play unchanged (parity). |
 | 2026-12-11 | The owner's notes on the Shallows: the near layer is out (the pieces read as pasted in, floating); the depth in the backdrops is kept and pushed further (softer, and paled by the air between). The stones he carries always show her glyph lit, brighter in use; the sockets are carved cradles with lit posts and, while empty, a stone's outline in her light over them, so the drop-off points read on a phone. Play unchanged (parity: every state field identical). |
 | 2026-12-10 | The Shallows get depth and a near layer (the owner's: "pretty rather than intrusive to gameplay"). The four levels' backdrops are softened by depth (`SH_Z`, `SH_DEPTH` in `game/shallows-art.js`); a few out-of-focus grass tufts, rocks and kelp sit in front of him at the frame's foot (`shNear`, `drawShallowsNear`), rooted below his ground so they never cover him. Play unchanged (parity: every state field identical, only the picture differs). |
 | 2026-12-10 | Depth (the owner's): an engine mechanic for depth of field, built (`engine/depth.js`). One number per layer gives its pace, its blur and its haze; a level says what's in focus and how strongly the rest softens; focus can be pulled (a vista's own, or a level's for a beat), the world going soft and him staying sharp. The crags first: the near crags soft and in shadow, the clouds and far crags softened, the haze crags further back; at the first crag's vista the focus pulls to the far reef. Next, the Shallows, to be agreed level by level. |

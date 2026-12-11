@@ -68,8 +68,9 @@ function drawR1Front(L){
 }
 function drawR1FG(cx, cy){
   const z = REEF_Z.near, bot = Math.round(depthY(R1_FG_FOOT, z, cy));
-  depthLayer(z, () => {
+  depthWarm('r1-fg', () => R1_FG.map(([x, w, h, seed]) => [reefCragImg(seed, w, h), z, {keep: 0.6}]));
+  depthLayer(z, () => {                                       // (engine/depth.js: baked while the focus is still)
     for(const [x, w, h, seed] of R1_FG){ const sx = Math.round(depthX(x - w / 2, z, cx));
       if(sx > VW + 30 || sx + w + 60 < 0 || bot - h - REEF_CRAG_PAD > VH) continue;
-      ctx.drawImage(reefCragImg(seed, w, h), sx - REEF_CRAG_PAD, bot - h - REEF_CRAG_PAD); } }, {keep: 0.6});
+      depthDraw(reefCragImg(seed, w, h), sx - REEF_CRAG_PAD, bot - h - REEF_CRAG_PAD); } }, {baked: true, keep: 0.6});
 }

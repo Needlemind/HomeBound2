@@ -116,6 +116,7 @@ function drawR1World(L){
   drawR1Slab(L);
   drawCarry(R1_CARRY);
   R1_LANCERS.forEach(drawLancer);
+  drawR1Swarm();
   drawBigFish(R1_FISH);
   drawR1Dark();
 }
@@ -135,7 +136,7 @@ function drawR1FG(cx, cy){
   r1ViewSharp(cx, cy);
 }
 // the view (game/reef1.js, R1_VISTAS): everything has gone soft; a veil of the water's dark over it, and the nest
-// drawn again on top, sharp, fading in as the focus pulls: the lancers, the socket waiting among them, the stone
+// drawn again on top, sharp, fading in as the focus pulls: the vent waiting by her door (the nest empty)
 function r1ViewSharp(cx, cy){
   const V = VIS.cur; if(!V || !V.boost || VIS.k <= 0) return;
   const e = VIS.k * VIS.k * (3 - 2 * VIS.k);
@@ -143,8 +144,5 @@ function r1ViewSharp(cx, cy){
   ctx.save(); ctx.translate(-cx, -cy); ctx.globalAlpha = e;
   drawSocket(R1_CARRY, R1_K[1]); socketLit(R1_CARRY, R1_K[1]);
   for(const s of R1_CARRY.stones) if(s.socket === R1_K[1]) drawCarryStone(s, R1_CARRY);   // (the arch's stone stays soft: where, not how)
-  for(const F of R1_NEST){ if(F.mode === 'gone') continue; const a0 = F.a; F.a = a0 * e;
-    carryGlowAt(F.x - F.dir * 9, F.y, 12, 0.35 * e, '#ff8a3a');   // (a warm glow off their stripes: lit, picked out)
-    drawLancer(F); F.a = a0; }
   ctx.restore(); ctx.globalAlpha = 1;
 }

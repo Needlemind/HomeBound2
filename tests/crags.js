@@ -163,12 +163,12 @@ let r;
     const normFar = depthBlur(REEF_Z.hazeRows[0]), eye0 = camY;
     VIS.spots.forEach(s => s.seen = false); for (let t = 0; t < 300; t++) go(1);
     const sx = x => x - camX, on = x => sx(x) > 4 && sx(x) < VW - 4;
-    const out = { cur: !!VIS.cur, camX: Math.round(camX), camY: Math.round(camY), nest: R1_NEST.map(F => on(F.x)), stone: on(R1_CARRY.stones[1].x + 4) && R1_CARRY.stones[1].y + 9 > camY,
+    const out = { cur: !!VIS.cur, camX: Math.round(camX), camY: Math.round(camY), stone: on(R1_CARRY.stones[1].x + 4) && R1_CARRY.stones[1].y + 9 > camY,
       socket: on(R1_K[1].x), door: on(R1_DOOR.x), bed: 256 - camY, focus: +depthFocusNow().toFixed(2), boost: +depthBoost().toFixed(1),
       far: +(depthBlur(REEF_Z.hazeRows[0]) / normFar).toFixed(1), world: +depthBlur(0).toFixed(2) };
     go(60, ['ArrowLeft']); go(60); out.after = [+depthFocusNow().toFixed(2), depthBoost()]; return out; });
-  check('the view: from the last tall crag the camera goes to the nest: the three lancers, the socket and the door on screen, the bed in view, the arch\'s stone not (where, not how); focus pulled (the far reef over six times as soft, the reef itself soft); let go after',
-    r.cur && r.nest.every(Boolean) && !r.stone && r.socket && r.door && r.bed > 100 && r.bed < 190 && r.focus === -0.12 && r.boost === 6 && r.far > 6 && r.world > 0.3 && r.after[0] === 0 && r.after[1] === 1, r);
+  check('the view: from the last tall crag the camera goes to the nest: the vent and the door on screen, the bed in view, the arch\'s stone not (where, not how); focus pulled (the far reef over six times as soft, the reef itself soft); let go after',
+    r.cur && !r.stone && r.socket && r.door && r.bed > 100 && r.bed < 190 && r.focus === -0.12 && r.boost === 6 && r.far > 6 && r.world > 0.3 && r.after[0] === 0 && r.after[1] === 1, r);
   r = await p.evaluate(() => { fresh({ calm: true }); const top = r1Top('c4'); at(top.x - 4, 42); go(3); VIS.spots.forEach(s => s.seen = false); go(20);
     camX = Math.max(0, Math.min(WW - VW, P.x - VW / 2)); camY = Math.max(0, Math.min(CAM_MAXY, levelPlay().camY()));
     const ys = [], fr = ctx.fillRect; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.translate(-Math.round(camX), -Math.round(camY));
@@ -188,15 +188,21 @@ let r;
     for (let t = 0; t < 100 && P.x + P.w / 2 < R1_CARRY.stones[1].x + 4; t++) go(1, ['ArrowRight']); go(3); go(1, ['ArrowDown']); go(1); const held = !!P.carry;
     for (let t = 0; t < 300 && P.x > R1_ARCH.crack[0] + 6; t++) go(1, ['ArrowLeft']); go(3); go(1, ['ArrowDown']); go(1); return held; };
   r = await p.evaluate(fromArch => { fresh({ calm: true }); LEVEL.air.off = true; carrySeat(R1_CARRY, R1_CARRY.stones[0], R1_K[0]);
-    const held = eval(fromArch)(), dropped = !P.carry; let seatedAt = -1, saw = false, scattered = -1, burst = false, broke = -1;
-    for (let t = 0; t < 500; t++) { go(1); if (R1_NEST.some(F => F.mode === 'coil' || F.mode === 'dart')) saw = true;
-      if (seatedAt < 0 && R1_K[1].stone) seatedAt = t; if (R1_SPOUTS[1].k > 0.6) burst = true; if (broke < 0 && LEVEL.broke) broke = t;
-      if (scattered < 0 && R1_NEST.every(F => F.mode === 'scatter' || F.mode === 'gone')) scattered = t; }
+    const held = eval(fromArch)(), dropped = !P.carry, empty = R1_SWARM.every(F => F.mode === 'gone'); let seatedAt = -1, burst = false, broke = -1;
+    for (let t = 0; t < 500; t++) { go(1); if (seatedAt < 0 && R1_K[1].stone) seatedAt = t; if (R1_SPOUTS[1].k > 0.6) burst = true; if (broke < 0 && LEVEL.broke) broke = t; }
     const quiet = R1_SPOUTS[1].k === 0, rubble = R1_CHUNKS.length > 8 && R1_CHUNKS.every(c => c.rest); let opened = false, down = false;
-    for (let t = 0; t < 1200 && !opened; t++) { go(1, ['ArrowLeft']); if (P.y + P.h > 250) down = true; opened = R1_DOOR.h <= 0; }
-    return { held, dropped, seatedAt, saw, burst, broke, scattered, quiet, rubble, gone: R1_NEST.map(F => F.mode), down, opened, stings: STING.n }; }, `(${fromArch})`);
-  check('the nest: the stone from the arch\'s far end, set down over the crack, falls through into the water and rolls west under the lancers into the vent (they never see him); the spout bursts up into the arch and breaks the slab out, they scatter; it dies down, the rubble on the bed; he drops through the hole, walks to her door and it opens',
-    r.held && r.dropped && r.seatedAt > 0 && r.seatedAt < 300 && !r.saw && r.burst && r.broke > r.seatedAt && r.broke < r.seatedAt + 60 && r.scattered >= r.seatedAt && r.quiet && r.rubble && r.gone.every(m => m === 'gone') && r.down && r.opened && r.stings === 0, r);
+    for (let t = 0; t < 1200 && !LEVEL.swarm; t++) { go(1, ['ArrowLeft']); if (P.y + P.h > 250) down = true; opened = R1_DOOR.reach >= 1; }
+    return { held, dropped, empty, seatedAt, burst, broke, quiet, rubble, down, opened, swarm: !!LEVEL.swarm }; }, `(${fromArch})`);
+  check('the nest: empty. The stone from the arch\'s far end, set down over the crack, falls through into the water and rolls west into the vent; the spout bursts up into the arch and breaks the slab out; it dies down, the rubble on the bed; he drops through the hole, walks to her door and she opens it',
+    r.held && r.dropped && r.empty && r.seatedAt > 0 && r.seatedAt < 300 && r.burst && r.broke > r.seatedAt && r.broke < r.seatedAt + 60 && r.quiet && r.rubble && r.down && r.opened && r.swarm, r);
+  r = await p.evaluate(() => { fresh(); STING.n = 1; R1_SPOUTS[1].k = 0; LEVEL.broke = {t: 0}; R1_SLAB.y = -999;
+    at(2480, 256); LEVEL.air.o2 = 0.3; go(2); for (let t = 0; t < 300 && !LEVEL.swarm; t++) go(1, ['ArrowLeft']);
+    const x0 = P.x, s0 = STING.n; let east = 0, t = 0, endAt = -1, greyAt = -1, shoves = 0, p0 = 0;
+    for (; t < 600 && !(gameover && win); t++) { go(1, ['ArrowRight', 'Space']); east = Math.max(east, P.x - x0);
+      if (greyAt < 0 && JELLY.grey) greyAt = t; if (P.push > p0) shoves++; p0 = P.push; if (endAt < 0 && LEVEL.end) endAt = t; }
+    return { n: R1_SWARM.length, came: R1_SWARM.filter(F => F.mode !== 'gone').length, stings: STING.n - s0, greyAt, shoves, east: Math.round(east), endAt, won: gameover && win, out: !!LEVEL.air.out }; });
+  check('the shoal: as she opens her door, lancers stream in from the east (over ten); his hands are off it (he can\'t walk or jump away); she stings two and goes grey; the rest shove him back through the doorway and over the pit\'s lip, in under four seconds; the level is won, never blacked out',
+    r.n > 10 && r.came > 10 && r.stings === 2 && r.greyAt > 0 && r.shoves >= 2 && r.east <= 0 && r.endAt > 0 && r.endAt < 240 && r.won && !r.out, r);
   r = await p.evaluate(() => { fresh({ calm: true }); LEVEL.air.off = true; const c = R1_ARCH.crack, out = {};
     at((c[0] + c[1]) / 2 - 5, R1_ARCH.top); go(120); out.overCrack = P.grnd && P.y + P.h === R1_ARCH.top;
     at((R1_ARCH.slab[0] + R1_ARCH.slab[1]) / 2 - 5, R1_ARCH.top); go(120); out.onSlab = P.grnd && P.y + P.h === R1_ARCH.top;
@@ -205,7 +211,7 @@ let r;
     out.zones = [2480, 2560, 2620, 2700].map(x => +r1Roll(x).toFixed(2)); return out; });
   check('the arch: no way down off it: over the crack he stands (it\'s narrower than him), and the cracked slab holds him till the spout breaks it; no socket up there; the slab right over the vent; the water rolls stones west from under the crack to the vent',
     r.overCrack && r.onSlab && r.noSocket && r.under && r.zones.every(v => v <= -0.5), r);
-  r = await p.evaluate(() => { fresh({ calm: true }); R1_NEST.forEach(F => F.mode = 'gone'); carrySeat(R1_CARRY, R1_CARRY.stones[1], R1_K[1]); LEVEL.burst = 0;
+  r = await p.evaluate(() => { fresh({ calm: true }); carrySeat(R1_CARRY, R1_CARRY.stones[1], R1_K[1]); LEVEL.burst = 0;
     const S = R1_SPOUTS[1]; at(S.x + S.w / 2 - 5, 256); const chk0 = { ...LEVEL.air.check }; LEVEL.air.o2 = 0.4; let lifted = 999;
     for (let t = 0; t < 400; t++) { go(1); lifted = Math.min(lifted, P.y); }
     const o2 = LEVEL.air.o2, held = S.k === 1, sameCheck = LEVEL.air.check.x === chk0.x && LEVEL.air.check.y === chk0.y;
@@ -231,7 +237,7 @@ let r;
     let ended = false; for (let t = 0; t < 900 && !ended; t++) { go(1, ['ArrowLeft']); ended = !!LEVEL.end; }
     let won = false; for (let t = 0; t < 400 && !won; t++) { go(1); won = gameover && win; }
     return { shut, opened, ended, won, x: Math.round(P.x) }; });
-  check('the door: shut until he reaches it, then she opens it; past it he walks off the lip and sinks into the dark; the level is won',
+  check('the door: shut until he reaches it, then she opens it; the shoal drives him through and off the lip, and he sinks into the dark; the level is won',
     r.shut && r.opened && r.ended && r.won, r);
   r = await p.evaluate(() => { fresh({ calm: true }); R1_LANCERS.forEach(F => F.mode = 'gone'); at(2440, 60); go(200); return { reach: R1_DOOR.reach, shut: R1_DOOR.h > 0 }; });
   check('the door: standing on the crag above it, she doesn\'t reach for it', r.reach === 0 && r.shut, r);

@@ -15,19 +15,19 @@
 //   3 THE GUARD      a crag too tall to climb or glide over; a low tunnel through its foot, a lancer in it, facing out.
 //                    The only way on: it strikes, she stings, it flees. (One sting asked for in each level.)
 //   4 THE BIG FISH   she has strayed to the reef's edge. Let her lunge and Jelly stings her; or crouch in the weed
-//   5 THE VIEW       the last tall crag: from its top, the view (a vista): the nest by the door, the lancers in it,
-//                    a socket among them, and a spout. (The focus pulled hard: the lancers sharp, all else soft)
+//   5 THE VIEW       the last tall crag: from its top, the view (a vista): the nest by the door, empty, and a vent
+//                    by the door. (The focus pulled hard: the vent sharp, all else soft)
 //   6 THE DRIFTERS   two lancers in a run of fierce water, facing him; a rock to hide behind. Each surge sweeps them
 //                    off their places, tumbling and blind, and they swim home slowly, blind: follow them through
-//   7 THE NEST       her door, in the foot of a tall crag, and three lancers guarding it, too many for her; the
-//                    water races west through the nest, as the tide runs everywhere, past them to a vent by the door.
-//                    No way in along the bed: climb the crag, and an arch of rock runs from its top over the nest to
-//                    the last wall, up in the air, and no way down off it. At its far end a stone, dry, no use for
-//                    it in sight. A crack in the arch, too narrow for him: the stone goes through it, into the water,
-//                    and the water whooshes it west under them into the vent; its spout bursts up into the arch,
-//                    breaks a slab out of it over the vent, and the nest scatters. The hole is his way down
-//   8 THE DOOR       down through the hole to her door; past it a short passage, the floor ends, and he goes down into
-//                    the dark: the Reef goes deeper
+//   7 THE NEST       her door, in the foot of a tall crag, the nest before it empty; the water races west through
+//                    it, as the tide runs everywhere, to a vent by the door. No way in along the bed: climb the crag,
+//                    and an arch of rock runs from its top over the nest to the last wall, up in the air, and no way
+//                    down off it. At its far end a stone, dry, no use for it in sight. A crack in the arch, too
+//                    narrow for him: the stone goes through it, into the water, and the water whooshes it west into
+//                    the vent; its spout bursts up into the arch and breaks a slab out of it. The hole his way down
+//   8 THE SHOAL      she opens her door, and a shoal of lancers streams in from the east, all at him: she stings two
+//                    and is spent; the rest drive him back through the doorway and down a short passage, and its
+//                    floor ends: he goes down into the dark. No going back: the Reef goes deeper
 // Air (the kit's, game/kit.js): 25 seconds a breath; his head out of the water on a crag fills it.
 
 const R1_W = 120;                                             // the surface
@@ -155,16 +155,13 @@ const R1_CARRY = {
 };
 
 // THE CREATURES. The guard in the tunnel; the big fish, strayed out of the Shallows, with weed to crouch in; the
-// drifters; the nest
+// drifters. (The nest is empty: its lancers come at the end, a shoal, R1_SWARM below)
 const R1_LANCERS = [
   newLancer({x: 1210, y: 233, dir: -1, range: 90}),           // the guard, in the tunnel: the sting asked for
   newLancer({x: 2150, y: 238, dir: -1, drift: r1Drift}),      // the drifters
   newLancer({x: 2200, y: 236, dir: -1, drift: r1Drift}),
-  newLancer({x: 2516, y: 240, dir: -1, range: 80}),           // the nest: facing her door, shorter-sighted
-  newLancer({x: 2552, y: 234, dir: -1, range: 80}),
-  newLancer({x: 2586, y: 242, dir: -1, range: 80}),
 ];
-const R1_GUARD = R1_LANCERS[0], R1_DRIFTERS = R1_LANCERS.slice(1, 3), R1_NEST = R1_LANCERS.slice(3);
+const R1_GUARD = R1_LANCERS[0], R1_DRIFTERS = R1_LANCERS.slice(1, 3);
 const R1_FISH = newBigFish({x0: 1500, x1: 1730, x: 1650, sting: true, hides: true});
 R1.hides = [{x: 1536, y: 256 - 24, w: 28, h: 24}, {x: 1646, y: 256 - 24, w: 28, h: 24}];
 const R1_SHOALS = [newShoal(80, 280, 7, 91, 110, true, 22), newShoal(1900, 2030, 5, 93, 110, true, 30)];   // dark fish, harmless
@@ -183,9 +180,9 @@ const R1_END = {fade: 110};
 
 // THE VIEW: from the last tall crag, the nest. The focus pulled a little in front of the reef and everything off it
 // softened six times over: the far reef melts, the near crags and snow swell into blurs, the reef itself goes soft;
-// the nest's lancers, the vent by her door and the door are drawn again sharp over it (game/reef1-art.js): they stand
-// out. (The stone is up on the arch, out of the view: where to go, not how)
-const R1_VIEW = {x: 2560, y: 238};                            // what it looks at (the pit's crag to the water behind)
+// the vent by her door is drawn again sharp over it (game/reef1-art.js): it stands out; the nest is empty (its
+// threat comes at the end). (The stone is up on the arch, out of the view: where to go, not how)
+const R1_VIEW = {x: 2480, y: 238};                            // what it looks at (her door and the vent)
 const R1_VISTAS = [{x: r1Top('c4').x, y: 42, face: 1, focus: -0.12, boost: 6,
   look: [R1_VIEW.x - r1Top('c4').x, 212], lines: ["SOMETHING'S WAITING DOWN THERE."]}];
 R1.hints = [{x: 60, text: 'THE CRAGS REACH THE AIR'}];          // (the nest has none: the crack is the clue)
@@ -195,9 +192,38 @@ R1.guides = [
   {x: r1Top('c5').x, y: 108 - 24}, {x: 2440, y: 60 - 24}, {x: 2600, y: R1_ARCH.top - 24}, {x: 2726, y: R1_ARCH.top - 24}, {x: R1_DOOR.x + 24, y: 256 - 24}, {x: 2430, y: 256 - 24},
 ];
 
+// THE SHOAL: the end (the owner's: "use the lancers as a way to finish off this level, there's no going back from
+// here"). The nest is empty. She opens her door, and as it slides up a shoal of lancers streams in from the east,
+// all at him: she stings the first two and is spent, grey; the rest drive him back through the doorway, shove on
+// shove, down the passage and over the pit's lip. His hands are off it from the moment they come (L.swarm).
+const R1_SWARM_N = 14, R1_SWARM_GAP = 13;                    // fish; frames between strikes
+const R1_SWARM = [...Array(R1_SWARM_N)].map((_, i) => ({i, x: 0, y: 0, dir: -1, mode: 'gone', t: 0, a: 1, vy: 0, delay: 0, back: 0, oy: 0}));
+function r1SwarmStart(L){ L.swarm = {t: 0, next: 44, n: 0}; if(L.air) L.air.off = true; P.dir = 1;
+  const R = rng(91);
+  R1_SWARM.forEach(F => Object.assign(F, {x: camX + VW + 16 + R() * 40, y: 200 + R() * 52, dir: -1, mode: 'dart', t: 0, a: 1, vy: 0,
+    delay: 6 + F.i * 3 + Math.floor(R() * 6), back: 0, oy: (R() - 0.5) * 44}));
+  SND.sfx('surge', 1.3, 1, 1.2); SND.duck(0.5); }
+function r1SwarmTick(L){
+  const W = L.swarm; W.t++; const cx = P.x + P.w + 2, cy = P.y + P.h - 10, wall = R1_NC.pit[1] + 4;   // (they follow him in, to the pit's lip)
+  for(const F of R1_SWARM){ if(F.mode === 'gone') continue; F.t++;
+    if(F.mode === 'stung'){ F.y += 0.4; F.x += 0.3; F.a = Math.max(0, F.a - 0.012); if(F.a <= 0) F.mode = 'gone'; continue; }
+    if(F.delay > 0){ F.delay--; continue; }
+    if(F.back > 0){ F.back--; F.x += 1.6; F.y += Math.sin(F.t * 0.3 + F.i) * 0.6; continue; }   // (wheeling off, to come again)
+    const tx = Math.max(wall, cx), ty = cy + F.oy;
+    F.x -= 3.4; F.y += Math.max(-1.2, Math.min(1.2, (ty - F.y) * 0.15));
+    if(F.x <= tx){ F.x = tx;
+      if(W.t >= W.next && Math.abs(F.y - cy) < 12 && cx >= wall - 2){ W.next = W.t + R1_SWARM_GAP;            // it strikes
+        if(W.n < 2){ stingAt(F.x, F.y); F.mode = 'stung'; F.t = 0; if(W.n === 1) JELLY.grey = true; }     // she stings two; spent
+        else { P.push = 16; P.pushV = -1.9; SND.sfx('drop', 1, kitPan(F.x), 0.9);                           // the rest get through:
+          for(let k = 0; k < 5; k++) burst(F.x, F.y, '#c8f4ff', 1); F.back = 14 + F.i % 4 * 4; }           // shoved back, and back
+        W.n++; }
+      else F.back = 6 + (F.i * 5) % 12; } }
+}
+function drawR1Swarm(){ for(const F of R1_SWARM) if(F.mode !== 'gone') drawLancer(F); }
+
 const PLAY_R1 = {
   start(L){
-    L.air = r1Air(); L.open = {t: 0}; L.end = null; L.reachCarry = false; L.burst = null; L.broke = null; L.burstHit = 0; R1_SLAB.h = 12; R1_SLAB.y = R1_ARCH.top; r1ChunksReset();
+    L.air = r1Air(); L.open = {t: 0}; L.end = null; L.reachCarry = false; L.burst = null; L.broke = null; L.swarm = null; L.reachMode = false; R1_SWARM.forEach(F => F.mode = 'gone'); L.burstHit = 0; R1_SLAB.h = 12; R1_SLAB.y = R1_ARCH.top; r1ChunksReset();
     R1_LANCERS.forEach(lancerReset); bigFishReset(R1_FISH); alienDoorReset(R1_DOOR); carryReset(R1_CARRY); R1_SPOUTS.forEach(S => S.k = 0);
     R1_SHOALS.forEach(S => { S.cx = (S.x0 + S.x1) / 2; S.fish.forEach(f => { f.x = S.cx + f.ox; f.y = R1_W + S.depth + f.oy; }); });
     L.steps = {d: 6}; JELLY.grey = false; JELLY.away = false; JELLY.dim = 0;
@@ -206,6 +232,8 @@ const PLAY_R1 = {
   hideHUD: () => true,
   hold(){ const L = LEVEL; return !!L.end || (L.air && L.air.out > 0) || stingHolds() || (R1_DOOR.reach > 0 && R1_DOOR.reach < 1); },
   speed: () => spoutSlows(R1_SPOUTS),
+  move(){ if(!LEVEL.swarm) return movePlayer(this);             // the shoal on him: his hands are off it
+    const k0 = {...K}; for(const k in K) K[k] = false; movePlayer(this); Object.assign(K, k0); P.dir = 1; },
   downTaken: () => carryTakesDown(R1_CARRY),
   tick(){
     const L = LEVEL;
@@ -228,8 +256,9 @@ const PLAY_R1 = {
     for(const S of R1_SPOUTS) updateSpout(S);
     if(!L.broke && R1_SPOUTS[1].k > 0.6 && ++L.burstHit >= R1_BREAK) r1Break(L); else if(R1_SPOUTS[1].k <= 0.6) L.burstHit = 0;
     if(L.broke) L.broke.t++; r1ChunksTick();
+    if(!L.swarm && !L.reachMode && R1_DOOR.reach >= 1) r1SwarmStart(L);   // her door opening: they come
+    if(L.swarm) r1SwarmTick(L);
     R1_SPOUTS[1].top = L.broke ? R1_ARCH.top - 6 : R1_ARCH.top + 12;   // (into the arch's underside; once it's broken, up through the hole)
-    if(R1_SPOUTS[1].k > 0.6) R1_NEST.forEach(lancerScatter);   // the nest's spout blows: they scatter
     R1_LANCERS.forEach(updateLancer); updateBigFish(R1_FISH);
     R1_SHOALS.forEach(S => { if(Math.abs(S.cx - P.x) < 400) updateShoal(S); });
     if(frame % R1_TIDE.period === R1_TIDE.period - 20 && !L.calm) SND.sfx('surge', 1, 0, Math.min(1.4, (r1Wet() ? 1 : 0.4) * (0.6 + 0.4 * Math.min(2.2, r1TideMul(P.x + P.w / 2)))));
@@ -272,7 +301,7 @@ const r1Set = (seated, door) => L => { R1_K.forEach(k => k.stone = null);
   R1_SPOUTS.forEach(S => S.k = S.on() ? 1 : 0);
   if(door){ R1_DOOR.h = 0; R1_DOOR.reach = 1; } };
 R1.reach = {
-  prepare(L){ L.open = null; L.air.off = true; L.calm = true; STING.n = 1;
+  prepare(L){ L.open = null; L.air.off = true; L.calm = true; STING.n = 1; L.reachMode = true;   // (no shoal: the shapes only)
     R1_LANCERS.forEach(F => F.mode = 'gone'); R1_FISH.mode = 'gone'; R1_FISH.a = 0; },
   goals: [{name: 'the first crag\'s top', x0: 372, x1: 398, y: 32},
           {name: 'the trough\'s lee', x0: 742, x1: 798, y: 256},

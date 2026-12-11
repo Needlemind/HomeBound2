@@ -759,24 +759,30 @@ empty socket it rolls over). It opens from black, at the foot of the makers' sta
 7. *The nest, come at from behind (the owner's, playtesting: "How can the tide pull in the opposite direction
    for that final nest? It really shouldn't... perhaps he climbs up and over the nest").* Past the breath crag, the
    nest crag: a stepped climb to the top, and from it an arch of rock runs out east over the nest, high in the air.
-   Under the nest crag her door, in its makers' frame, facing east; the socket (the vent) just east of it, and the
-   three lancers past that, facing the door, guarding it (80px of sight). The water runs west here as everywhere
+   Under the nest crag her door, in its makers' frame, facing east; the socket (the vent) just east of it. The
+   nest is empty (its lancers come at the end, beat 8). The water runs west here as everywhere
    (it rolls stones; it barely moves him). He can't reach the nest from the west: he climbs up and over. On the
    arch, dry, at its far end, lies a stone, and nothing up there to put it in ("no obvious place to be used").
    **No way down off the arch** (the owner's, after playtesting: "let's not give Barnes a way down"). A crack runs
    through it east of the nest, wider than the stone, narrower than him: he walks over it on his way to the stone.
-   Set down by the crack, the stone slides in and falls through into the water, and the tide rolls it west under
-   the lancers (they face the other way and never see him) into the vent; its spout bursts up into the arch's
+   Set down by the crack, the stone slides in and falls through into the water, and the tide rolls it west into
+   the vent; its spout bursts up into the arch's
    underside, and the slab over it, cracked (three hairlines, the tell), shudders and breaks out: chunks tumble into
-   the water and settle on the bed as rubble. The lancers scatter. The hole is his way down; he drops through by
+   the water and settle on the bed as rubble. The hole is his way down; he drops through by
    the vent and walks to her door, and she opens it from this side. Ridden (through the hole, once it's broken),
    the spout holds him up past the surface, a breath, and he can step out onto the arch. No hint (the owner's: THE
-   WATER RUNS TO THEM made it "too obvious"); the crack is the clue. The view shows the vent and the lancers, not
-   the arch: where, not how. The nest can no longer be forced: the stone is the only way down. (Before: the nest
+   WATER RUNS TO THEM made it "too obvious"); the crack is the clue. The view shows the vent and her door, not
+   the arch: where, not how. The stone is the only way down. (Before: the nest
    was met from the west, with the water past a sluice running east to it; then from behind, by a gap in the arch
    and ledges, with a hint.)
-8. *The door,* and past it a low passage running west under the nest crag, darkening; its floor ends in a pit, and
-   he sinks into the dark.
+8. *The shoal (the owner's: "use the lancers as a way to finish off this level, there's no going back from
+   here").* She opens her door, and as it slides up a shoal of lancers (fourteen) streams in from the east, all at
+   him, at every height. His hands are off it from that moment. She stings the first two and is spent, grey (so
+   she is never grey while opening a door: the owner's worry that it would mislead). The rest get through, shove on
+   shove, driving him back through the doorway and down the low passage behind it, darkening, to where its floor
+   ends: over the pit's lip, and he sinks into the dark. About three seconds from the door opening to the fall.
+   (Before: three lancers guarded the nest, and the vent's burst scattered them for good, so by the time he was
+   down there was no threat left: "the lancer threat is totally nullified".)
 **The lancers strike from either side (the owner's, playtesting: "the threat goes up").** Behind one, nearer than
 along its gaze (0.6 of its range), it turns about, end-on and round (the turn its tell: a third of a second), then
 coils and darts as ever.
@@ -856,6 +862,7 @@ motes rising (stronger while he carries one): here it goes. In the grotto's dark
 
 | Date | Change |
 |---|---|
+| 2026-12-11 | The Crags' ending, the owner's: the nest empty; as she opens her door a shoal of lancers (fourteen) streams in from the east; she stings two and goes grey; the rest drive him back through the doorway, down the passage and into the pit, his hands off it. No going back. (The vent's burst had scattered the nest's three lancers for good, so nothing was left by the time he was down.) |
 | 2026-12-11 | The Crags, the owner's playtest of the nest from above: the hint (THE WATER RUNS TO THEM) dropped, "too obvious". No way down off the arch: the gap closed to a crack too narrow for him (wide enough for the stone), the ledges gone. The stone moved to the arch's far end. The vent's spout now bursts up into the arch and breaks out a cracked slab over it (its tell, three hairlines; it shudders, then falls in chunks to the bed): the hole is his only way down, to her door. A stone set down by the crack slides into it. The nest can no longer be forced. |
 | 2026-12-11 | The Crags, the owner's playtest: "How can the tide pull in the opposite direction for that final nest?" The nest now met from behind: he climbs the nest crag and out along an arch over it; the stone lies on the dry arch with nowhere to go up there; dropped through the arch's gap into the water behind the nest, the tide (west, as everywhere) rolls it under the lancers into the vent by her door. Ledges climb back up from behind. Her door faces east now, and opens from that side; past it a low passage west to a pit and the dark. The view shows the vent and the lancers, not the stone. Fixed on the way: standing on rock above a door no longer wakes it; where two of the tide's places meet the stronger rules (a seam had stalled the stone); the nest's spout lowered so its crest clears the arch, and bobbing on a spout's crest counts as a breath. |
 | 2026-12-11 | The lancers back on the game's pixel (the owner's: the finer painting stood out, "the pixels are smaller than anything else around"): redrawn by hand at the game's resolution with the new detail kept (deeper body, scaled back, stripe, silver flank, eye, gill, raked fins, forked tail); the animation unchanged. |

@@ -62,19 +62,63 @@ function drawR1Door(){                                           // the makers' 
 function drawR1Dark(L){                                          // behind her door: a low passage running west, darkening,
   const roof = R1_NC.roof, C = R1_CHAN;                            // its floor dropping into the channel back east, dark
   if(!L.swarm || !['open', 'drop', 'carried'].includes(L.swarm.phase)){   // (till her door opens, the bed looks whole over it:
-    if(R1_TERRAIN){ const h = C.floor - 256 + 2; for(let x = C.x0; x < R1.w; x += 300){ const w = Math.min(300, R1.w - x);   //  the bed's own
+    if(R1_TERRAIN){ const h = C.floor - 256 + 8; for(let x = C.x0; x < R1.w; x += 300){ const w = Math.min(300, R1.w - x);   //  the bed's own
       ctx.drawImage(R1_TERRAIN, x - 700, 256, w, h, x, 256, w, h); } }                                                  //  ground laid over it)
     const sx = ctx.createLinearGradient(R1_DOOR.x, 0, C.x0, 0);
     sx.addColorStop(0, 'rgba(2,6,10,0.35)'); sx.addColorStop(1, 'rgba(2,6,10,0.9)'); ctx.fillStyle = sx; ctx.fillRect(C.x0, roof, R1_DOOR.x - C.x0, 256 - roof);
     return; }
   const sx = ctx.createLinearGradient(R1_DOOR.x, 0, C.x0, 0);
   sx.addColorStop(0, 'rgba(2,6,10,0.35)'); sx.addColorStop(1, 'rgba(2,6,10,0.9)'); ctx.fillStyle = sx; ctx.fillRect(C.x0, roof, R1_DOOR.x - C.x0, 256 - roof);
-  ctx.fillStyle = 'rgba(2,6,10,0.9)'; ctx.fillRect(C.x0, 256, 2420 - C.x0, C.floor - 256);   // the drop
-  ctx.fillStyle = 'rgba(2,6,10,0.88)'; ctx.fillRect(2420, C.roof, R1.w - 2420, C.floor - C.roof);   // the channel
-  for(let x = 2420; x < 2423; x++) for(let y = 256; y < 264; y++) if(hash2(x, y) < 0.5) plot(x, y, '#1a2329');   // the drop's broken lip
-  for(let x = Math.max(2420, Math.floor(camX)); x < Math.min(R1.w, camX + VW); x++){   // its roof and floor ragged, not a pipe
-    const a = Math.floor(hash2(x >> 1, 61) * 3), b = Math.floor(hash2(x >> 1, 62) * 3);
-    for(let k = 0; k < a; k++) plot(x, C.roof + k, '#0e171c'); for(let k = 0; k < b; k++) plot(x, C.floor - 1 - k, '#0e171c'); }
+  drawR1Pipe(L);
+}
+
+// THE PIPE (the owner's: "an actual alien pipe, using imagery (or rather variations of imagery) from the spouts and
+// the doors. Teal colouring threaded throughout"): the makers' conduit under the bed, hidden till her door opens.
+// Its walls the dark stone of her doors, in panels; a teal inlay running its length in the roof and the floor;
+// collars every 32px of the spouts' pale cut stone, a lit band in each; her glyph (a bell over three strands) on
+// every third panel. At its west end, where he drops in, its mouth: a spout's carved mouth, turned on its side,
+// her glyph either side of the hole. Asleep, it is dim; woken, the mouth lights and a pulse runs east along every
+// band, the way the water goes
+const R1_PIPE = {mouth: R1_CHAN.x0, ribs: 32, wall: 4};
+const r1PipeWake = L => { const W = L.swarm; return !W || W.phase !== 'carried' ? 0 : Math.min(1, W.t / 20); };
+function r1PipeGlow(x, wake){                                    // a band's light at x: dim asleep; woken, pulses run east
+  const run = ((x - frame * 3.2) % 96 + 96) % 96, pulse = Math.max(0, 1 - run / 24);
+  return 0.18 + wake * (0.3 + 0.5 * pulse);
+}
+function r1Glyph(x, y, a){                                       // her glyph, small: a bell over three strands
+  ctx.fillStyle = `rgba(120,255,230,${a.toFixed(2)})`;
+  ctx.fillRect(x - 1, y, 3, 1); ctx.fillRect(x - 2, y + 1, 5, 1); for(const dx of [-2, 0, 2]) ctx.fillRect(x + dx, y + 2 + (dx & 1), 1, 2);
+}
+function drawR1Pipe(L){
+  const C = R1_CHAN, P0 = R1_PIPE, wake = r1PipeWake(L), x0 = Math.max(C.x0, Math.floor(camX) - 4), x1 = Math.min(R1.w, camX + VW + 4);
+  const top = C.roof, bot = C.floor;
+  ctx.fillStyle = '#081016'; ctx.fillRect(C.x0, 256, 2420 - C.x0, bot - 256);                     // the drop: a basin of the same stone
+  ctx.fillStyle = '#0a141a'; ctx.fillRect(2420, top, R1.w - 2420, bot - top);                     // inside: dark, her doors' stone
+  for(let x = x0; x < x1; x++){
+    const k = x - 2420, seam = k >= 0 && k % 16 === 0;
+    if(seam){ ctx.fillStyle = '#050a0e'; ctx.fillRect(x, top, 1, bot - top); }                  // its panels
+    if(x >= 2420){ ctx.fillStyle = '#1a2a34'; ctx.fillRect(x, top - P0.wall, 1, P0.wall);         // the roof: a band of stone over the crust
+      ctx.fillStyle = '#2e5a66'; ctx.fillRect(x, top - 1, 1, 1); }                                   // (lit on its inner face)
+    ctx.fillStyle = '#1a2a34'; ctx.fillRect(x, bot, 1, P0.wall); ctx.fillStyle = '#2e5a66'; ctx.fillRect(x, bot, 1, 1);   // the floor
+    const g = r1PipeGlow(x, wake);                                                                    // the teal thread, roof and floor
+    ctx.fillStyle = `rgba(120,255,230,${g.toFixed(2)})`; if(x >= 2420) ctx.fillRect(x, top - 3, 1, 1); ctx.fillRect(x, bot + 2, 1, 1); }
+  for(let x = 2420 + P0.ribs; x < R1.w; x += P0.ribs){ if(x < x0 - 4 || x > x1 + 4) continue;   // the collars: the spouts' pale cut stone
+    for(let y = top - P0.wall - 2; y < bot + P0.wall + 2; y++){ const inner = y >= top && y < bot;
+      if(inner) continue;
+      ctx.fillStyle = '#2a2630'; ctx.fillRect(x - 2, y, 1, 1); ctx.fillRect(x + 2, y, 1, 1);
+      ctx.fillStyle = y < top ? '#a29eac' : '#7e7a88'; ctx.fillRect(x - 1, y, 1, 1); ctx.fillStyle = '#625e6c'; ctx.fillRect(x, y, 1, 1); ctx.fillStyle = '#7e7a88'; ctx.fillRect(x + 1, y, 1, 1); }
+    const g = r1PipeGlow(x, wake); ctx.fillStyle = `rgba(120,255,230,${Math.min(1, g + 0.15).toFixed(2)})`;
+    ctx.fillRect(x - 1, top - P0.wall, 3, 1); ctx.fillRect(x - 1, bot + P0.wall - 1, 3, 1);           // a lit band in each
+    ctx.fillStyle = '#121e26'; ctx.fillRect(x - 1, top, 3, bot - top);                                // its ring, inside
+    ctx.fillStyle = `rgba(74,224,196,${(g * 0.5).toFixed(2)})`; ctx.fillRect(x, top, 1, bot - top);
+    if(((x - 2420) / P0.ribs) % 3 === 1) r1Glyph(x + 16, top + 11, 0.12 + g * 0.5); }               // her glyph, on every third panel
+  // its mouth, at the west end: a spout's carved mouth on its side, facing east, the hole in it dark; her glyph by it
+  const mx = P0.mouth - 3, my = top + 1, mh = bot - top - 2, g = 0.15 + wake * 0.85;
+  for(let y = my; y < my + mh; y++) for(let i = 0; i < 7; i++){ const edge = y === my || y === my + mh - 1 || i === 0, hole = i >= 3 && y > my + 5 && y < my + mh - 6;
+    ctx.fillStyle = hole ? '#06080c' : edge ? '#2a2630' : i === 1 ? '#a29eac' : y < my + mh / 2 ? '#7e7a88' : '#625e6c'; ctx.fillRect(mx + i, y, 1, 1); }
+  ctx.fillStyle = `rgba(120,255,230,${g.toFixed(2)})`; ctx.fillRect(mx + 4, my + 6, 1, mh - 12);       // light down in the hole
+  r1Glyph(mx + 4, my + 1, g); r1Glyph(mx + 4, my + mh - 5, g);
+  if(wake > 0) visGlow(mx + 5, my + mh / 2, 10 + 6 * wake, 0.25 * wake, JELLY_COL[1]);
 }
 
 // THE CURRENT (the owner's: "this isn't the tide at work, this is something actively forcing them along. The world
@@ -82,31 +126,54 @@ function drawR1Dark(L){                                          // behind her d
 // water, running in lanes of light. It gathers from behind them (the west), its front sweeping past, then runs
 // east with them in it: long streaks in tight parallel lanes, a bright core round him, motes riding it
 const R1_CUR_COL = ['#7ad8ff', '#c8f0ff', '#2a7ac8'];             // its light, its brightest, its body
+// the head: where the water has got to. It bursts from the mouth as the pipe wakes, engulfs him, and then runs just
+// ahead of him all the way: foaming, churning, throwing bubbles
+function r1CurrentHead(L){
+  const W = L.swarm, G = R1_CURRENT, from = R1_PIPE.mouth + 4, to = P.x + P.w + 12;
+  if(W.t < G.gather / 2) return null;                              // (the pipe waking: no water yet)
+  if(W.t < G.gather) return from + (to - from) * ((W.t - G.gather / 2) / (G.gather / 2)) ** 0.6;
+  return to + Math.sin(frame * 0.3) * 1.5;
+}
 function drawR1Current(L){
   const W = L.swarm; if(!W || W.phase !== 'carried') return;
-  const C = R1_CHAN, G = R1_CURRENT, gx = W.t < G.gather ? C.x0 + (P.x + 40 - C.x0) * (W.t / G.gather) : R1.w;   // its front, coming
-  const k = Math.min(1, W.t / G.gather), v = W.v || 0, x0 = Math.max(C.x0, camX - 10), x1 = Math.min(gx, camX + VW + 10);
-  if(x1 <= x0) return;
-  const y0 = C.roof, h = C.floor - C.roof;
-  ctx.globalAlpha = 0.28 * k; ctx.fillStyle = R1_CUR_COL[2]; ctx.fillRect(x0, y0, x1 - x0, h); ctx.globalAlpha = 1;   // the body: blue, not grey
-  for(let lane = 0; lane < 7; lane++){ const y = y0 + 3 + lane * 4, sp = 2 + v * (0.9 + 0.25 * (lane % 3));   // the lanes: streaks, all one way
-    for(let i = 0; i < 10; i++){ const len = 6 + ((lane * 7 + i * 13) % 14);
-      const x = C.x0 + ((i * 53 + lane * 31 + frame * sp) % (R1.w - C.x0 + 40)) - 20;
-      if(x + len < x0 || x > x1) continue;
-      ctx.globalAlpha = (0.35 + 0.4 * ((i + lane) % 2)) * k; ctx.fillStyle = R1_CUR_COL[i % 3 === 0 ? 1 : 0];
-      ctx.fillRect(Math.max(x, x0), y, Math.min(x + len, x1) - Math.max(x, x0), 1); } }
-  ctx.globalAlpha = 1;
-  for(let i = 0; i < 12; i++){ const x = C.x0 + ((i * 97 + frame * (1.5 + v * 1.1)) % (R1.w - C.x0)), y = y0 + 2 + ((i * 11 + (frame >> 3)) % (h - 4));   // motes
-    if(x > x0 && x < x1) plot(x, y, '#ffffff'); }
-  if(gx < R1.w){ ctx.globalAlpha = 0.5 * k; ctx.fillStyle = R1_CUR_COL[1]; ctx.fillRect(gx - 2, y0, 2, h); ctx.globalAlpha = 1; }   // its front
-  visGlow(P.x + P.w / 2, P.y + 11, 20, 0.3 * k, R1_CUR_COL[0]);   // round him, carried
+  const C = R1_CHAN, gx = r1CurrentHead(L); if(gx === null){                           // waking: bubbles seep from the mouth
+    for(let i = 0; i < 5; i++){ const u = ((frame * 0.8 + i * 13) % 20) / 20; plot(R1_PIPE.mouth + 4 + u * 10, C.roof + 6 + ((i * 7) % 18), '#c8f4ff'); } return; }
+  const v = W.v || 0, x0 = Math.max(R1_PIPE.mouth + 4, camX - 10), x1 = Math.min(gx, camX + VW + 10), y0 = C.roof, h = C.floor - C.roof;
+  if(x1 > x0){
+    ctx.globalAlpha = 0.3; ctx.fillStyle = R1_CUR_COL[2]; ctx.fillRect(x0, y0, x1 - x0, h); ctx.globalAlpha = 1;   // the body: clear blue, not grey
+    for(let lane = 0; lane < 7; lane++){ const y = y0 + 3 + lane * 4, sp = 2 + v * (0.9 + 0.25 * (lane % 3));   // lanes of light, all one way
+      for(let i = 0; i < 10; i++){ const len = 6 + ((lane * 7 + i * 13) % 14), x = C.x0 + ((i * 53 + lane * 31 + frame * sp) % (R1.w - C.x0 + 40)) - 20;
+        if(x + len < x0 || x > x1) continue;
+        ctx.globalAlpha = 0.35 + 0.4 * ((i + lane) % 2); ctx.fillStyle = R1_CUR_COL[i % 3 === 0 ? 1 : 0];
+        ctx.fillRect(Math.max(x, x0), y, Math.min(x + len, x1) - Math.max(x, x0), 1); } }
+    ctx.globalAlpha = 1;
+    for(const ph of [0, Math.PI]) for(let x = Math.floor(x0); x < x1; x++){                 // her light threaded through it: two teal
+      const a = x * 0.09 - frame * (0.2 + v * 0.06) + ph, y = Math.round(y0 + h / 2 + Math.sin(a) * 5);   // strands, braided, as in a spout
+      ctx.fillStyle = Math.cos(a) > 0 ? (ph ? 'rgba(255,255,255,0.55)' : 'rgba(168,255,240,0.7)') : 'rgba(74,224,196,0.3)'; ctx.fillRect(x, y, 1, 1); }
+    for(let i = 0; i < 12; i++){ const x = C.x0 + ((i * 97 + frame * (1.5 + v * 1.1)) % (R1.w - C.x0)), y = y0 + 2 + ((i * 11 + (frame >> 3)) % (h - 4));   // motes
+      if(x > x0 && x < x1) plot(x, y, '#ffffff'); } }
+  // the head: a churning wall of foam, bulging and folding, bubbles tumbling behind it and spat out ahead
+  for(let y = y0; y < y0 + h; y++){ const bulge = Math.sin(y * 0.45 + frame * 0.5) * 2 + Math.sin(y * 0.9 - frame * 0.7) * 1.2 + (hash2(y, frame >> 1) - 0.5) * 2;
+    const fx = Math.round(gx + bulge), depth = 5 + Math.floor(hash2(y, frame >> 2) * 5);
+    for(let k = 0; k < depth; k++){ const a = k < 2 ? 0.95 : 0.7 - k * 0.07; if(hash2(fx - k, y + frame) < 0.25 && k > 1) continue;
+      ctx.fillStyle = k < 2 ? `rgba(255,255,255,${a.toFixed(2)})` : `rgba(200,245,255,${a.toFixed(2)})`; ctx.fillRect(fx - k, y, 1, 1); } }
+  for(let i = 0; i < 34; i++){ const r = hash2(i, 401), age = ((frame * (0.9 + r) + i * 7) % 36) / 36;   // bubbles: some 2px rings, most specks
+    const ahead = i < 5, bx = ahead ? gx + 2 + age * 8 : gx - 4 - age * (20 + r * 30), by = y0 + 1 + ((i * 5 + Math.floor(age * 6 * (r - 0.5))) % (h - 2) + h) % (h - 2);
+    if(bx < x0 - 2 && !ahead) continue;
+    if(r > 0.6){ ctx.strokeStyle = `rgba(230,252,255,${(0.8 * (1 - age)).toFixed(2)})`; ctx.lineWidth = 1; ctx.strokeRect(Math.round(bx) + 0.5, Math.round(by) + 0.5, 2, 2); }
+    else plot(Math.round(bx), Math.round(by), r > 0.35 ? '#ffffff' : '#c8f4ff'); }
+  visGlow(gx - 2, y0 + h / 2, 16, 0.3, '#c8f4ff');
+  visGlow(P.x + P.w / 2, P.y + 11, 20, 0.25, R1_CUR_COL[0]);                             // round him, carried
 }
 
 function drawR1Hollow(){                                         // the crawl space under the view crag: dark, darker at
   const H = R1_HOLLOW, g = ctx.createLinearGradient(H.x0 - 4, 0, H.x1, 0);   // its back, where the egg is (game/reef1.js)
   g.addColorStop(0, 'rgba(2,6,10,0)'); g.addColorStop(0.45, 'rgba(2,6,10,0.7)'); g.addColorStop(1, 'rgba(2,6,10,0.82)');
   ctx.fillStyle = g; ctx.fillRect(H.x0 - 4, H.roof - 2, H.x1 - H.x0 + 4, 258 - H.roof);
-  for(let x = H.x0; x < H.x1; x++) if(hash2(x, 7) < 0.35) plot(x, H.roof + (hash2(x, 3) < 0.4 ? 1 : 0), '#0a0f13');   // its roof's ragged underside
+  for(let x = H.x0; x < H.x1; x++){ const d = Math.floor(hash2(x >> 2, 71) * 3.4) + (hash2(x >> 1, 72) < 0.2 ? 1 : 0);   // its roof: lumps of the
+    for(let k = 0; k < d; k++) plot(x, H.roof + k, k === d - 1 ? REEF_INK : shBand(REEF_CRAG_PAL, 0.12 + 0.2 * hash2(x, k))); }   // crag's rock hanging, inked, not a ruled line
+  for(const [dx, dy] of [[0, 0], [1, 0], [0, 1]]) plot(H.x0 + dx, H.roof + dy, REEF_INK);         // its lip, rounded off
+  for(const [dx, dy, c] of [[2, 1, '#8a2a20'], [1, 2, '#c84a2a'], [0, 3, '#e0603a']]) plot(H.x0 + dx, H.roof + dy, c);   // a spike of coral at its lip
   for(const [x, h] of [[H.x0 + 3, 3], [H.x0 + 6, 2], [H.x0 + 11, 2]]) { ctx.fillStyle = '#2c3a3e'; ctx.fillRect(x, 256 - h, 3, h); ctx.fillStyle = REEF_INK; ctx.fillRect(x, 256 - h - 1, 3, 1); }   // rubble at its mouth
 }
 

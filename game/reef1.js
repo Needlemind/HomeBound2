@@ -90,7 +90,8 @@ kitSolid(R1_ROCK.x0, R1_ROCK.top, R1_ROCK.x1 - R1_ROCK.x0, 256 - R1_ROCK.top + 2
 // passage, and its floor drops a little into the current's channel (above: R1_CHAN)
 const R1_NC = {x0: 2370, x1: 2462, roof: 226,
   tiers: [[2370, 216], [2384, 176], [2398, 136], [2412, 96], [2426, 60]]};       // [x0, top]: each tier runs on to x1
-kitSolid(R1_NC.x0, 216, R1_CHAN.x0 - R1_NC.x0, R1.h - 216, 'crag');               // its west foot
+kitSolid(R1_NC.x0, 216, R1_CHAN.x0 - R1_NC.x0, 258 - 216, 'crag');               // its west foot, down to the bed
+kitSolid(R1_NC.x0, 256, R1_CHAN.x0 - R1_NC.x0, R1.h - 256, 'sand');                // (and the bed under it, as everywhere)
 for(const [x0, top] of R1_NC.tiers) kitSolid(x0, top, R1_NC.x1 - x0, R1_NC.roof - top, 'crag');   // (each down to the passage's roof)
 const R1_DOOR = newAlienDoor({x: R1_NC.x1 - 12, y: R1_NC.roof, h: 256 - R1_NC.roof, from: 1, near: 20});   // (he comes at it from the nest)
 R1.solids.push(R1_DOOR);

@@ -220,6 +220,13 @@ let r;
     r.mid > 0.35 && r.mid < 0.65 && r.o2 >= 0.12 && r.o2 <= 0.25 && r.east <= 0 && r.dropped === 296 && r.atX < 2420 && !r.out, r);
   check('the current: it gathers (he waits, held), then carries him east, the wrong way, under the nest and out of the level, his hands off it and his air held; the level won in a few seconds',
     r.still > 20 && r.xs.every((x, i) => i === 0 || x >= r.xs[i - 1]) && r.x > 2700 && r.air < 0.01 && r.won && r.secs < 5, r);
+  r = await p.evaluate(toDoor => { const o = window.drawR1Pipe; let n = 0; window.drawR1Pipe = L => { n++; o(L); };
+    fresh(); r1Break(LEVEL, true); at(2560, 256); go(5); camX = 2400; camY = 100; draw(); const before = n;
+    eval(toDoor)(); for (let t = 0; t < 1200 && !(LEVEL.swarm && LEVEL.swarm.phase === 'carried'); t++) { R1_SHOAL.forEach(F => { if (!F.enter) F.cool = 999; }); go(1); }
+    go(30); camX = Math.max(0, Math.min(WW - VW, P.x - VW / 2)); camY = levelPlay().camY(); draw(); const after = n - before; window.drawR1Pipe = o;
+    return { before, after }; }, `(${toDoor})`);
+  check('the pipe: unseen under the bed till her door opens (the bed drawn whole over it), then there, the makers\' conduit the current runs through',
+    r.before === 0 && r.after > 0, r);
   r = await p.evaluate(toDoor => { fresh(); r1Break(LEVEL, true); at(R1_SEEP.x - 5, 256); LEVEL.air.o2 = 0.3; go(120); const calm = +LEVEL.air.o2.toFixed(2);
     at(R1_SEEP.x - 40, 256); LEVEL.air.o2 = 0.3; go(120); const off = +LEVEL.air.o2.toFixed(2);
     eval(toDoor)(); for (let t = 0; t < 200 && LEVEL.swarm.phase !== 'fight'; t++) go(1);

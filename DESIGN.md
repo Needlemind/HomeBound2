@@ -834,7 +834,16 @@ empty socket it rolls over). It opens from black, at the foot of the makers' sta
    tight lanes of light, its front sweeping past him, motes riding it, a bright core round him, a higher rush than
    the tide's roar and a hum; Jelly brightens as it takes them. It carries them back east, the wrong way, under the
    nest, under the last wall, and off the edge of the screen, his limbs trailing (not walking), his air held, the
-   dark closing as they go: the next Reef level, about two and a half seconds of the current. (Before, the same
+   dark closing as they go: the next Reef level, about two and a half seconds of the current. **The pipe** (the owner's: "We also need that intentionality on the final push of water. Let's make it an actual
+   alien pipe, using imagery (or rather variations of imagery) from the spouts and the doors. Teal colouring threaded
+   throughout. The head of the water needs to be a bit foamy, and bubbly"): the channel is the makers' conduit. Its
+   walls the dark stone of her doors, in panels; a teal inlay along its roof and floor; collars every 32px of the
+   spouts' pale cut stone with a lit band; her glyph on every third panel. At its west end, where he drops in, a
+   spout's carved mouth turned on its side, her glyph either side of the hole. Asleep it is dim; it wakes (the mouth
+   lights, bubbles seep from it, a pulse runs east along every band, the way the water goes), and the water bursts
+   from the mouth: a churning head of foam, bubbles tumbling behind it and spat out ahead, that engulfs him and then
+   runs just ahead of him all the way out; behind it the clear blue body, its lanes of light, and two teal strands of
+   her light braided through it, as in a spout's core. (Before, the same
    day: the coral's chamber, the coral taken in calm and the whole floor giving way, the glow alone for two
    heartbeats. Built, then moved on: the chamber, the vent and the coral belong to level 2 now.)
 **The lancers strike from either side (the owner's, playtesting: "the threat goes up").** Behind one, nearer than
@@ -916,6 +925,7 @@ motes rising (stronger while he carries one): here it goes. In the grotto's dark
 
 | Date | Change |
 |---|---|
+| 2026-12-11 | The crags' art pass, the owner's notes: the landscape changed this session made consistent (the nest crag's west foot no longer runs down through the sea bed: the bed under it, as everywhere; the egg hollow's roof lumps of the crag's rock, inked, its lip rounded, a coral spike at it; the hidden channel's edge no longer peeking under the bed). The current's channel made the makers' pipe (her doors' stone, the spouts' collars and carved mouth, teal threaded through, glyphs; asleep, then woken, a pulse running east), its water's head a churning wall of foam and bubbles that bursts from the mouth and leads them out. |
 | 2026-12-11 | The owner's: the Reef is two levels after all: level 2 holds the coral, the way up to the surface and the Reef's mural. The crags' end reworked: through her door, a short drop into a hidden channel, and a current not the tide's (clear blue, lanes of light, purposeful, the world helping) carries them back east and off the screen. The coral's chamber taken out of the crags (for level 2). The coral in the world is the mural's coral, one drawing (`MURAL_CORAL`, `drawCoral`). Level 2 outlined, proposed. |
 | 2026-12-11 | The coral (the owner's): the pit behind her door replaced by a chamber pushed sideways: the passage steps down west under the nest crag and the bed into the coral's chamber, wholly under the water. The rush carries him across it to the vent at the far end (his air held); the door shuts behind; calm, the vent fills him, no tide. The coral glows on a rock mid-floor; she takes it (the mural's coral found); a moment's calm; the whole floor gives way, no warning; down, the dark closing till only her glow is left for two heartbeats; won. The level is deeper (520). Still open: the Reef's mural. |
 | 2026-12-11 | The Reef is one level, the crags, and goes straight into the Deep Run (the owner's); the four-level plan superseded. Open because of it: the coral and the Reef's mural, the Deep Run's tier, where his swimming is learned, the passwords. The Reef's egg (the owner's: in the big fish's section, to give it a purpose): a crawl space under the view crag's foot on her side, dark, the egg at its back; her water runs to its mouth. Six eggs left for the Deep Run, the Wreck and the Lost City. |

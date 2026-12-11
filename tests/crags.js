@@ -108,6 +108,24 @@ let r;
   r = await p.evaluate(() => { fresh({ calm: true }); JELLY.sting = 0.8; const tired = stingReady(); JELLY.sting = 0.4; return { tired, ready: stingReady() }; });
   check('the sting tires her: till she\'s half back she can\'t sting again', !r.tired && r.ready, r);
 
+  // the lancers strike from either side: behind one (nearer than ahead), it turns about (the tell) and comes for him
+  r = await p.evaluate(() => { fresh({ calm: true }); LEVEL.air.off = true; const F = R1_DRIFTERS[0]; R1_DRIFTERS[1].mode = 'gone';
+    at(F.x + 22, 256); go(1); const seen = []; for (let t = 0; t < 200 && STING.n === 0; t++) { go(1); if (seen[seen.length - 1] !== F.mode) seen.push(F.mode); }
+    return { modes: seen, dir: F.dir, n: STING.n }; });
+  check('the lancers: behind one, it turns about (the tell), coils and darts the other way; she stings it',
+    r.modes[0] === 'turn' && r.modes.includes('coil') && r.modes.includes('dart') && r.dir === 1 && r.n === 1, r);
+  r = await p.evaluate(() => { fresh({ calm: true }); LEVEL.air.off = true; const F = R1_DRIFTERS[0]; R1_DRIFTERS[1].mode = 'gone';
+    at(F.x - 60, 256); go(1); for (let t = 0; t < 100 && F.mode !== 'coil'; t++) go(1);
+    for (let t = 0; t < LANCER_COIL - 8; t++) go(1); go(1, ['Space']); for (let t = 0; t < 30; t++) go(1, ['Space']);
+    let noseFirst = true, sawBack = false, home = null, after = [];
+    for (let t = 0; t < 400; t++) { go(1); if (F.mode === 'back' && F.t > 2) { sawBack = true; if (F.dir !== Math.sign(F.cfg.x - F.x) && Math.abs(F.cfg.x - F.x) > 1) noseFirst = false; }
+      if (sawBack && F.mode !== 'back' && home === null) home = F.dir; if (sawBack && after[after.length - 1] !== F.mode) after.push(F.mode); }
+    return { n: STING.n, sawBack, noseFirst, home, after }; });
+  check('the lancers: one that misses swims home nose first (not gliding backwards), then faces where he was, and comes for him again',
+    r.n <= 1 && r.sawBack && r.noseFirst && r.home === -1 && r.after.includes('coil'), r);
+  await p.evaluate(() => { fresh({ calm: true }); const F = R1_DRIFTERS[0]; R1_DRIFTERS[1].mode = 'gone'; at(F.x + 22, 256); go(1); go(LANCER_TURN >> 1); });
+  await shot('turn');
+
   // 6 THE DRIFTERS: each surge sweeps them off their places, tumbling and blind; they swim home slowly. Leave the
   //   rock as the surge comes and he follows them through clean; leave in the calm and they see him
   r = await p.evaluate(() => { fresh(); LEVEL.air.off = true; at(2000, 256); const D = R1_DRIFTERS, lo = [9999, 9999], seen = new Set();
@@ -174,6 +192,15 @@ let r;
     return { held, seatedAt, saw, burst, scattered, quiet, gone: R1_NEST.map(F => F.mode), opened, stings: STING.n }; });
   check('the nest: the stone set down in the run rolls under the lancers into the socket (they never see him); the spout bursts and they scatter; it dies down, and he walks to the door and it opens',
     r.held && r.seatedAt > 0 && !r.saw && r.burst && r.scattered >= r.seatedAt && r.quiet && r.gone.every(m => m === 'gone') && r.opened && r.stings === 0, r);
+  r = await p.evaluate(() => { fresh({ calm: true }); R1_NEST.forEach(F => F.mode = 'gone'); carrySeat(R1_CARRY, R1_CARRY.stones[1], R1_K[1]); LEVEL.burst = 0;
+    at(2662, 256); const chk0 = { ...LEVEL.air.check }; LEVEL.air.o2 = 0.4; let lifted = 999;
+    for (let t = 0; t < 400; t++) { go(1); lifted = Math.min(lifted, P.y); }
+    const o2 = LEVEL.air.o2, held = R1_SPOUTS[1].k === 1;
+    for (let t = 0; t < 120 && inSpout(R1_SPOUTS[1]); t++) go(1, ['ArrowLeft']); go(30, ['ArrowLeft']); let quiet = -1;
+    for (let t = 0; t < 400 && quiet < 0; t++) { go(1); if (R1_SPOUTS[1].k === 0) quiet = t; }
+    return { o2: +o2.toFixed(2), lifted: Math.round(lifted), held, quiet, sameCheck: LEVEL.air.check.x === chk0.x && LEVEL.air.check.y === chk0.y }; });
+  check('the nest\'s spout: held up in it past the surface he breathes till his air is full (it keeps blowing while he rides it); steered out, it dies down; he still wakes where he last stood',
+    r.o2 === 1 && r.lifted + 7 < 120 && r.held && r.quiet >= 0 && r.quiet < 200 && r.sameCheck, r);
   r = await p.evaluate(() => { fresh({ calm: true }); at(2420, 256); go(2); const H = hits(); let lo = 1;
     for (let t = 0; t < 600 && H.n === 0; t++) { go(1, ['ArrowRight']); lo = Math.min(lo, LEVEL.air.o2); }
     const o2 = LEVEL.air.o2, x0 = P.x; let back = 0; for (let t = 0; t < 30; t++) { go(1); back = Math.min(back, P.x - x0); }

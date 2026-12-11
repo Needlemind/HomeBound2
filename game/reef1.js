@@ -121,7 +121,9 @@ const R1_SPOUTS = [
   newSpout({x: 2660, w: 22, base: 256, top: 104, out: -1, on: () => socketOn(R1_CARRY, R1_K[1]) && LEVEL.burst !== null && LEVEL.burst < R1_BURST}),   // in the nest
 ];
 const R1_BURST = 150;                                         // the nest's spout: a burst as its stone seats (it scatters them), then it
-                                                              // dies down (it stands between him and the door)
+                                                              // dies down (it stands between him and the door); while he rides it, it
+                                                              // keeps blowing (a breath at the top), and dies down a second and a half
+                                                              // after he steers out of it
 const R1_CARRY = {
   stones: [{x: 500, y: 236}, {x: 2380, y: 256}].map(newCarryStone),
   sockets: R1_K, spouts: R1_SPOUTS, current: r1Roll,
@@ -145,8 +147,9 @@ R1.hides = [{x: 1536, y: 256 - 24, w: 28, h: 24}, {x: 1646, y: 256 - 24, w: 28, 
 const R1_SHOALS = [newShoal(80, 280, 7, 91, 110, true, 22), newShoal(1900, 2030, 5, 93, 110, true, 30)];   // dark fish, harmless
 R1_SHOALS.forEach(S => S.fish.forEach(f => f.col = mixHex(f.col, '#0c1620', 0.55)));
 
-// THE AIR: his head out of the water, standing (a crag's top above the surface)
-const r1HeadOut = () => P.grnd && P.y + 7 < R1_W;
+// THE AIR: his head out of the water, standing (a crag's top above the surface), or held up in a spout's plume
+// (it lifts him past the surface: a breath there too; he still wakes where he last stood)
+const r1HeadOut = () => (P.grnd || R1_SPOUTS.some(S => inSpout(S))) && P.y + 7 < R1_W;
 const r1Air = () => newAir({check: {x: 30, y: 236}, secs: 25, fill: () => r1HeadOut() ? 0.02 : 0, headOut: () => r1HeadOut(), touch: true});
 const R1_HIT_AIR = 0.3;                                       // a lancer that gets through: this much of his air
 
@@ -192,7 +195,7 @@ const PLAY_R1 = {
     if(!L.open && !(L.air && L.air.off)) updateAir(L);
     if(L.air && L.air.out > 0 && P.carry){ const s = P.carry; s.held = false; P.carry = null; s.wash = 1; }   // (blacked out: the stone goes home)
     updateCarry(R1_CARRY);
-    if(L.burst !== null && R1_K[1].stone) L.burst++;
+    if(L.burst !== null && R1_K[1].stone) L.burst = inSpout(R1_SPOUTS[1]) ? Math.min(L.burst, R1_BURST - 90) : L.burst + 1;   // (held up in it, it holds: a breath)
     if(L.reachCarry && !P.carry){ const s = R1_CARRY.stones.find(s => !s.socket); if(s){ s.held = true; P.carry = s; } }   // (the reach checker)
     for(const S of R1_SPOUTS) updateSpout(S);
     if(R1_SPOUTS[1].k > 0.6) R1_NEST.forEach(lancerScatter);   // the nest's spout blows: they scatter

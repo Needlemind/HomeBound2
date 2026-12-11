@@ -959,19 +959,26 @@ function drawAirHUD(L){                                       // the bar, HOMEBO
 const LANCER_COIL = 36, LANCER_SPEED = 4.2, LANCER_LEN = 18;
 const LANCER_MEET = 22;                                         // px short of him that her sting meets a dart
 const LANCER_KNOCK = {t: 7, v: 1.6};                            // her sting's jolt: a step back (about 11px), no more
+const LANCER_TURN = 16, LANCER_BACK = 0.6;                     // frames to turn about (the tell); how far behind it senses him (of its range)
 const LANCER_SWEPT = 0.55, LANCER_HOME = 0.45;                 // a tide past this sweeps a drifting lancer; how slowly it swims home
+// Either side: behind one (nearer than along its gaze) it turns about (the turn its tell), then coils as ever; one
+// that misses swims home nose first, then faces where he was.
 // cfg.drift(x): the level's tide where it hangs (px a frame): past LANCER_SWEPT it's swept along, tumbling and blind,
 // then swims home slowly, blind, and turns to face its way again. lancerScatter(F): something drives it off (not her)
 function newLancer(o){ return {cfg: {range: 110, band: 6, ...o}}; }
 function lancerScatter(F){ if(F.mode === 'gone' || F.mode === 'stung' || F.mode === 'scatter') return; F.mode = 'scatter'; F.t = 0; F.dir = F.cfg.dir; }
-function lancerReset(F){ Object.assign(F, {x: F.cfg.x, y: F.cfg.y, dir: F.cfg.dir, mode: 'hang', t: 0, cool: 0, a: 1, from: F.cfg.x, slow: false}); }
+function lancerReset(F){ Object.assign(F, {x: F.cfg.x, y: F.cfg.y, dir: F.cfg.dir, mode: 'hang', t: 0, cool: 0, a: 1, from: F.cfg.x, slow: false, idle: 0, to: F.cfg.dir, face: F.cfg.dir}); }
+// lancerSees: 'ahead' (along its gaze), 'behind' (it senses him at its tail, nearer: it turns about first, the
+// turn its tell), or false
 function lancerSees(F){
   const W = LEVEL.water, dx = (P.x + P.w / 2 - F.x) * F.dir, b = F.cfg.band;
-  if(P.y + P.h <= W + 4 || isHidden() || dx < -2 || dx > F.cfg.range) return false;
+  if(P.y + P.h <= W + 4 || isHidden() || dx > F.cfg.range || dx < -F.cfg.range * LANCER_BACK) return false;
   if(!(P.y < F.y + b && P.y + P.h > F.y - b)) return false;
   const x0 = Math.min(F.x, P.x + P.w / 2), x1 = Math.max(F.x, P.x + P.w / 2);           // nothing in the way
-  return !LEVEL.colliders.some(c => c.x < x1 && c.x + c.w > x0 && c.y < F.y + 1 && c.y + c.h > F.y - 1);
+  if(LEVEL.colliders.some(c => c.x < x1 && c.x + c.w > x0 && c.y < F.y + 1 && c.y + c.h > F.y - 1)) return false;
+  return dx >= -2 ? 'ahead' : 'behind';
 }
+function lancerTurn(F, to){ F.mode = 'turn'; F.t = 0; F.to = to; SND.sfx('flick', 0.4, kitPan(F.x), 0.4); }
 function updateLancer(F){
   if(F.mode === 'gone') return;
   if(F.cool > 0) F.cool--;
@@ -980,7 +987,13 @@ function updateLancer(F){
     if(F.mode !== 'swept'){ F.mode = 'swept'; F.t = 0; } F.t++; F.x += cur * 1.25; F.y = F.cfg.y + Math.sin(F.t * 0.21) * 2; return; }
   if(F.mode === 'swept'){ F.mode = 'back'; F.t = 0; F.slow = true; }                       // the surge past: it swims home, slowly
   if(F.mode === 'hang'){ F.y = F.cfg.y + Math.sin(frame * 0.05 + F.cfg.x) * 0.6;
-    if(F.cool <= 0 && lancerSees(F)){ F.mode = 'coil'; F.t = 0; SND.sfx('flick', 0.5, kitPan(F.x), 0.5); } return; }
+    const s = F.cool <= 0 ? lancerSees(F) : false;
+    if(s === 'ahead'){ F.mode = 'coil'; F.t = 0; F.idle = 0; SND.sfx('flick', 0.5, kitPan(F.x), 0.5); }
+    else if(s === 'behind'){ F.idle = 0; lancerTurn(F, -F.dir); }
+    else if(F.dir !== F.cfg.dir && ++F.idle > 120){ F.idle = 0; lancerTurn(F, F.cfg.dir); }   // nothing there: back to its watch
+    return; }
+  if(F.mode === 'turn'){ F.t++; if(F.t === (LANCER_TURN >> 1)) F.dir = F.to;                // about, nose through its tail
+    if(F.t >= LANCER_TURN){ F.mode = 'hang'; F.t = 0; F.cool = 0; } return; }
   if(F.mode === 'coil'){ F.t++; if(F.t % 9 === 0) SND.sfx('flick', 0.5 + F.t / 60, kitPan(F.x), 0.4);   // the tick, rising
     if(F.t >= LANCER_COIL){ F.mode = 'dart'; F.t = 0; F.from = F.x; SND.sfx('swim', 1.6, kitPan(F.x), 0.8); } return; }
   if(F.mode === 'dart'){ F.t++; F.x += F.dir * LANCER_SPEED;
@@ -995,10 +1008,13 @@ function updateLancer(F){
         if(LEVEL.play.lancerHit) LEVEL.play.lancerHit(F); } }                            //  and what else it costs is the level's)
     const blocked = LEVEL.colliders.some(c => nose > c.x && nose < c.x + c.w && F.y > c.y && F.y < c.y + c.h);
     if(Math.abs(F.x - F.from) >= F.cfg.range || blocked){ F.mode = 'back'; F.t = 0; } return; }
-  if(F.mode === 'back'){ const sp = F.slow ? LANCER_HOME : 0.7;                           // missed (or swept): back to where it hung
-    if(F.slow) F.dir = Math.sign(F.cfg.x - F.x) || F.cfg.dir;                            // (swept: it turns and swims home, blind)
+  if(F.mode === 'back'){ const sp = F.slow ? LANCER_HOME : 0.9;                           // missed (or swept): back to where it hung,
+    if(F.t++ === 0) F.face = F.dir;                                                      // nose first (blind while it swims)
+    F.dir = Math.sign(F.cfg.x - F.x) || F.dir;
     F.x += Math.sign(F.cfg.x - F.x) * Math.min(sp, Math.abs(F.cfg.x - F.x)); F.y += (F.cfg.y - F.y) * 0.1;
-    if(Math.abs(F.x - F.cfg.x) < 0.5){ F.x = F.cfg.x; F.mode = 'hang'; F.dir = F.cfg.dir; F.cool = F.slow ? 20 : 120; F.slow = false; } return; }
+    if(Math.abs(F.x - F.cfg.x) < 0.5){ F.x = F.cfg.x; F.mode = 'hang'; F.idle = 0;
+      F.dir = F.slow ? F.cfg.dir : F.face;                                                // (a miss: facing where he was, and soon at him again)
+      F.cool = F.slow ? 20 : 30; F.slow = false; } return; }
   if(F.mode === 'scatter'){ F.t++; F.x -= F.dir * 1.8; F.y -= 0.9; F.a = Math.max(0, F.a - 0.015); if(F.a <= 0) F.mode = 'gone'; return; }
   if(F.mode === 'stung'){ F.t++;                                                         // jolted, then away, fading
     if(F.t > 10){ F.x -= F.dir * 2.6; F.y += Math.sin(F.t * 0.3) * 0.6; F.a = Math.max(0, F.a - 0.02); }
@@ -1008,10 +1024,11 @@ function drawLancer(F){
   if(F.mode === 'gone' || F.a <= 0) return;
   const coil = F.mode === 'coil' ? Math.min(1, F.t / 14) : 0, jolt = F.mode === 'stung' && F.t < 10 ? ((F.t >> 1) & 1 ? 1 : -1) : 0;
   const flare = F.mode === 'coil' && (F.t > 8 || (F.t >> 1) & 1), back = coil * 4;
+  const sq = F.mode === 'turn' ? Math.max(0.2, Math.abs(Math.cos(Math.PI * F.t / LANCER_TURN))) : 1;   // (turning: end-on, then about)
   ctx.globalAlpha = F.a;
   for(let i = 0; i < LANCER_LEN; i++){                                    // nose at i = 0, tail at the end
-    const u = i / (LANCER_LEN - 1), x = Math.round(F.x - F.dir * (i + back)) + jolt;
-    const wig = F.mode === 'dart' ? Math.sin(i * 0.9 + frame * 1.2) * 0.6 * u : F.mode === 'hang' || F.mode === 'back' ? Math.sin(i * 0.5 + frame * (F.slow ? 0.3 : 0.12)) * (F.slow ? 1 : 0.4) * u
+    const u = i / (LANCER_LEN - 1), x = Math.round(F.x - F.dir * (i * sq + back)) + jolt;
+    const wig = F.mode === 'dart' ? Math.sin(i * 0.9 + frame * 1.2) * 0.6 * u : F.mode === 'back' ? Math.sin(i * 0.5 + frame * 0.3) * 1.1 * u : F.mode === 'hang' || F.mode === 'turn' ? Math.sin(i * 0.5 + frame * 0.12) * 0.4 * u
       : F.mode === 'swept' || F.mode === 'scatter' ? Math.sin(i * 0.4 + F.t * 0.35) * 2.2 * (u - 0.3) : 0;   // (tumbling in the surge, thrashing off)
     const y = Math.round(F.y + coil * Math.sin(u * Math.PI * 2) * 3 + wig);
     const th = u < 0.08 ? 0 : u < 0.2 ? 1 : u < 0.65 ? 2 : u < 0.85 ? 1 : 0;  // thin snout, a deep body, a fine tail
@@ -1021,12 +1038,12 @@ function drawLancer(F){
     if(th) { ctx.fillStyle = '#c8d4de'; ctx.fillRect(x, y + th, 1, 1); }       // the pale belly
     if(th > 1 && i % 2) { ctx.fillStyle = flare ? '#ff8a3a' : '#a8482a'; ctx.fillRect(x, y, 1, 1); }   // its stripe, burning when it coils
   }
-  const tx = Math.round(F.x - F.dir * (LANCER_LEN + back)) + jolt, ty = Math.round(F.y);   // the tail fork
+  const tx = Math.round(F.x - F.dir * (LANCER_LEN * sq + back)) + jolt, ty = Math.round(F.y);   // the tail fork
   ctx.fillStyle = '#3a4658'; ctx.fillRect(tx, ty - 2, 1, 2); ctx.fillRect(tx, ty + 1, 1, 2);
-  const fx = Math.round(F.x - F.dir * (7 + back)) + jolt, fy = Math.round(F.y + coil * Math.sin(7 / 17 * Math.PI * 2) * 3);
+  const fx = Math.round(F.x - F.dir * (7 * sq + back)) + jolt, fy = Math.round(F.y + coil * Math.sin(7 / 17 * Math.PI * 2) * 3);
   ctx.fillStyle = flare ? '#ff6a2a' : '#8a3a22'; ctx.fillRect(fx, fy - 4, 1, 3); ctx.fillRect(fx - F.dir, fy - 2, 1, 1);   // the dorsal fin, flaring
-  if(flare){ ctx.fillRect(fx, fy + 2, 1, 2); ctx.fillRect(Math.round(F.x - F.dir * (12 + back)) + jolt, fy - 3, 1, 2); }
-  const ex = Math.round(F.x - F.dir * (2 + back)) + jolt;                  // its eye, red; brighter as it curls
+  if(flare){ ctx.fillRect(fx, fy + 2, 1, 2); ctx.fillRect(Math.round(F.x - F.dir * (12 * sq + back)) + jolt, fy - 3, 1, 2); }
+  const ex = Math.round(F.x - F.dir * (2 * sq + back)) + jolt;                  // its eye, red; brighter as it curls
   ctx.fillStyle = flare ? '#ffe0a0' : '#c83a2a'; ctx.fillRect(ex, Math.round(F.y) - 1, 1, 1);
   if(F.mode === 'dart') for(let k = 1; k < 4; k++){ ctx.fillStyle = `rgba(200,240,255,${(0.35 - k * 0.08).toFixed(2)})`; ctx.fillRect(Math.round(F.x - F.dir * (LANCER_LEN + 4 + k * 5)), Math.round(F.y) + (k & 1 ? -2 : 2), 4, 1); }   // its wake
   ctx.globalAlpha = 1;

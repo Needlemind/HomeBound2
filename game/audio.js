@@ -262,6 +262,16 @@ const SND = (() => {
         d[i] = (y * 2.4 * st + Math.sin(2 * Math.PI * 47 * t) * 0.3) * env;
         if (t > 2.3) { const u = t - 2.3; d[i] += (Math.sin(2 * Math.PI * 68 * u) * 0.9 + noise() * 0.4) * Math.exp(-u * 18); } }
     });
+    // the Reef's blocks, crag rock (old coral stone: porous, brittle) dragged over stone: short, so the sound stops when
+    // the block does. scrape: one grating drag of it, gritty, crumbs crackling off; give: its first give, a dull
+    // crunch as it breaks free (or lands), grit trickling after
+    B.scrape = buf(0.17, (d, n) => { let y = 0, g = 0;
+      for (let i = 0; i < n; i++) { const t = i / SR, env = Math.min(1, t / 0.012) * Math.exp(-t * 16);
+        y += 0.22 * (noise() - y); g *= 0.86; if (Math.random() < 0.004) g = noise() * 1.4;
+        d[i] = (y * 1.8 * (0.7 + 0.3 * Math.sin(2 * Math.PI * 31 * t)) + g) * env; } lp(d, 0.32); });
+    B.give = buf(0.4, (d, n) => { let g = 0;
+      for (let i = 0; i < n; i++) { const t = i / SR; g *= 0.9; if (Math.random() < (t < 0.05 ? 0.05 : 0.004 * Math.exp(-t * 6))) g = noise() * 1.2;
+        d[i] = Math.sin(2 * Math.PI * (70 - t * 60) * t) * Math.exp(-t * 22) * 0.9 + noise() * Math.exp(-t * 40) * 0.5 + g * Math.exp(-t * 4); } lp(d, 0.25); });
     B.hum = buf(1.9, (d, n) => {     // the alien door: a hum rising through it, air, and a bell as it opens
       let y = 0, p1 = 0, p2 = 0, p3 = 0; for (let i = 0; i < n; i++) { const t = i / SR, f = 170 + 250 * Math.min(1, t / 1.2), env = Math.min(1, t / 0.3) * (t > 1.5 ? Math.max(0, (1.9 - t) / 0.4) : 1);
         p1 += f / SR; p2 += f * 1.006 / SR; p3 += f * 2.003 / SR; y += 0.05 * (noise() - y);
@@ -694,8 +704,8 @@ const SND = (() => {
     setInterval(tick, 25);
   }
 
-  const VOL = { sand: 0.2, stone: 0.08, wade: 0.13, call: 0.15, call2: 0.15, grind: 0.3, hum: 0.28, glint: 0.06, chime: 0.2, egg: 0.24, ping: 0.26, jump: 0.25, land: 0.35, step: 0.12, drop: 0.25, orb: 0.22, scrap: 0.2, splash: 0.35, win: 0.35, chute: 0.3, pinch: 0.3, stomp: 0.35, alarm: 0.22, crash: 0.4, lever: 0.35, rumble: 0.6, swim: 0.18, flick: 0.3, o2: 0.22, heart: 0.55, sting: 0.32, surge: 0.3, drip: 0.2 };
-  const VARY = { step: 0.3, sand: 0.35, stone: 0.3, wade: 0.25, scrap: 0.2, orb: 0.06, glint: 0 };
+  const VOL = { sand: 0.2, stone: 0.08, wade: 0.13, call: 0.15, call2: 0.15, grind: 0.3, hum: 0.28, glint: 0.06, chime: 0.2, egg: 0.24, ping: 0.26, jump: 0.25, land: 0.35, step: 0.12, drop: 0.25, orb: 0.22, scrap: 0.2, splash: 0.35, win: 0.35, chute: 0.3, pinch: 0.3, stomp: 0.35, alarm: 0.22, crash: 0.4, lever: 0.35, rumble: 0.6, swim: 0.18, flick: 0.3, o2: 0.22, heart: 0.55, sting: 0.32, surge: 0.3, drip: 0.2, scrape: 0.22, give: 0.4 };
+  const VARY = { step: 0.3, sand: 0.35, stone: 0.3, wade: 0.25, scrap: 0.2, scrape: 0.25, orb: 0.06, glint: 0 };
   // pan -1 left to 1 right; v scales its usual volume; wet (0-1) sends more of it into the reverb, so it
   // sounds further off, echoing back across the water
   function sfx(name, r, pan = 0, v = 1, wet = 0) {

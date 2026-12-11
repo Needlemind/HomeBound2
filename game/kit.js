@@ -1113,12 +1113,14 @@ const blockUnder = (b, x) => LEVEL.colliders.find(c => c !== b && c.t === 'g' &&
 const blockHit = (b, x, y) => LEVEL.colliders.some(c => c !== b && c.t === 'g' && c.h > 0 && ov(x, y, b.w, b.h, c.x, c.y, c.w, c.h));
 const blockLoaded = b => LEVEL.colliders.some(c => c !== b && c.t === 'g' && Math.abs(c.y + c.h - b.y) < 0.6 && c.x < b.x + b.w && c.x + c.w > b.x)
   || (P.grnd && Math.abs(P.y + P.h - b.y) < 0.6 && P.x < b.x + b.w && P.x + P.w > b.x);
+const blockWet = () => (LEVEL.stepWet || 0) * 0.7;                              // (in the level's room: its reverb)
 function updateBlocks(Ks, o = {}){
   P.pushing = 0; P.pushMove = false;
   const dir = (K['ArrowLeft'] || K['KeyA']) ? -1 : (K['ArrowRight'] || K['KeyD']) ? 1 : 0;
   for(const b of Ks){
     if(b.sink){ b.sink++;                                                    // sinking into the floor, and rising at home
-      if(b.sink === BLOCK_SINK){ if(ov(P.x, P.y, P.w, P.h, b.home.x, b.home.y, b.w, b.h)) b.sink--; else { b.x = b.home.x; b.y = b.home.y; SND.sfx('grind', 0.6, kitPan(b.x), 0.5); } }
+      if(b.sink % 7 === 1 && b.sink !== BLOCK_SINK + 1) SND.sfx('scrape', 0.55, kitPan(b.x), 0.6, blockWet());   // grinding down, and up
+      if(b.sink === BLOCK_SINK){ if(ov(P.x, P.y, P.w, P.h, b.home.x, b.home.y, b.w, b.h)) b.sink--; else { b.x = b.home.x; b.y = b.home.y; } }
       if(b.sink >= BLOCK_SINK * 2) b.sink = 0; continue; }
     // falling, or tipping off an edge
     const mid = b.x + b.w / 2, under = blockUnder(b, mid);
@@ -1127,24 +1129,24 @@ function updateBlocks(Ks, o = {}){
       b.fall = true; b.vy = Math.min(b.vy + G, 6);
       let y = b.y + b.vy; const land = LEVEL.colliders.filter(c => c !== b && c.t === 'g' && c.h > 0 && c.x < b.x + b.w && c.x + c.w > b.x && c.y >= b.y + b.h - 0.6 && c.y < y + b.h + 0.01);
       if(land.length){ y = Math.min(...land.map(c => c.y)) - b.h; b.fall = false; b.vy = 0; b.tip = 0;
-        SND.sfx('land', 0.5, kitPan(b.x), 1.2); SND.sfx('grind', 0.45, kitPan(b.x), 0.6); for(let k = 0; k < 6; k++) burst(b.x + Math.random() * b.w, y + b.h, LEVEL.dust || '#8a8478', 1);
+        SND.sfx('land', 0.5, kitPan(b.x), 1.2); SND.sfx('give', 0.7, kitPan(b.x), 1, blockWet()); for(let k = 0; k < 6; k++) burst(b.x + Math.random() * b.w, y + b.h, LEVEL.dust || '#8a8478', 1);
         b.y = y; if(o.onLand) o.onLand(b); }
       else b.y = y;
       if(b.y > LEVEL.h){ b.sink = 1; } continue; }
     b.fall = false; b.tip = 0;
-    if(o.lost && o.lost(b)){ b.sink = 1; SND.sfx('grind', 0.5, kitPan(b.x), 0.6); continue; }
+    if(o.lost && o.lost(b)){ b.sink = 1; continue; }
     // pushing: on its floor, against its face, walking into it
     const feet = P.y + P.h, touching = dir && P.grnd && !P.carry && Math.abs(feet - (b.y + b.h)) < 3 && P.y < b.y + b.h
       && (dir > 0 ? Math.abs(P.x + P.w - b.x) < 0.8 : Math.abs(P.x - (b.x + b.w)) < 0.8);
     if(!touching){ b.lean = Math.max(0, b.lean - 2); continue; }
     P.pushing = dir;
     const need = o.lean ? o.lean(b) : BLOCK_LEAN;
-    if(b.lean < need){ if(b.lean === 0 && o.onLean) o.onLean(b); b.lean++; if(b.lean === need) SND.sfx('grind', 0.7, kitPan(b.x), 0.7); continue; }
+    if(b.lean < need){ if(b.lean === 0 && o.onLean) o.onLean(b); b.lean++; if(b.lean === need) SND.sfx('give', 1, kitPan(b.x), 0.8, blockWet()); continue; }
     if(blockLoaded(b)) continue;                                                  // (something on it: too heavy)
     const nx = b.x + dir * BLOCK_PUSH;
     if(blockHit(b, nx, b.y)) continue;                                            // against a wall: it won't go
     b.x = nx; b.moved = true; P.pushMove = true; if(o.onPush) o.onPush(b);
-    if(frame % 18 === 0) SND.sfx('grind', 0.9 + Math.random() * 0.2, kitPan(b.x), 0.35);
+    if(frame % 8 === 0) SND.sfx('scrape', 0, kitPan(b.x), 0.8, blockWet());          // (short: it stops when the block does)
     if(frame % 6 === 0) burst(dir > 0 ? b.x : b.x + b.w, b.y + b.h - 1, LEVEL.dust || '#8a8478', 1);
   }
 }

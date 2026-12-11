@@ -902,14 +902,16 @@ hazed for it (`engine/depth.js`). Him always sharp. Focus can be pulled for a st
 its use: the first sting's beat (the world soft behind him and her); the Deep Run (a narrow focus for speed); in the
 final level, as she fails, the world narrowing round them.
 
-**The Shallows' depth and near layer (Decided, the owner's, 2026-12-10): pretty, never in the way.** All four
-Shallows levels use the depth mechanic lightly: the far stacks and clouds and the nearer stacks a touch soft, the
-water's hazy ridges and kelp softer; his plane sharp. Each level also has a near layer (`drawShallowsNear`): a few
-pieces in front of him, out of focus, every 400px or so: tufts of grass and grassy rocks on land, weedy rocks and
-kelp in the water (an anemone on some). They are rooted 60px below the ground he walks on, where it's level, so only
-their tops show, swaying, at the frame's foot; rooted higher in the frame they fade out. Placed that way they never
-cover him (checked by walking every level's ground); if one ever should, or covers an egg, it goes ghostly. Nothing
-of play changes.
+**The Shallows' depth (Decided, the owner's, 2026-12-11).** All four Shallows levels use the depth mechanic: the
+far stacks and clouds soft and paled by the air between (aerial perspective), the near stacks less so, the water's
+ridges soft; his plane sharp. *A near layer (grass, rocks, kelp in front of him) was tried and taken out:* pinned to
+the world they still read as pasted in, floating; nothing of the scene grew them. If a foreground comes back, it is
+made with the level's ground, not placed on it.
+
+**Stones and sockets read on a phone (Decided, the owner's, 2026-12-11).** Her glyph on a stone he carries is always
+lit, teal, breathing, with a soft glow; carried, brighter; seated in a socket that blows, brightest. A socket is a
+carved cradle with a lit post at each end; while it's empty, the outline of a stone hangs over it in her light with
+motes rising (stronger while he carries one): here it goes. In the grotto's dark they show through it.
 
 ---
 
@@ -935,6 +937,7 @@ of play changes.
 
 | Date | Change |
 |---|---|
+| 2026-12-11 | The owner's notes on the Shallows: the near layer is out (the pieces read as pasted in, floating); the depth in the backdrops is kept and pushed further (softer, and paled by the air between). The stones he carries always show her glyph lit, brighter in use; the sockets are carved cradles with lit posts and, while empty, a stone's outline in her light over them, so the drop-off points read on a phone. Play unchanged (parity: every state field identical). |
 | 2026-12-10 | The Shallows get depth and a near layer (the owner's: "pretty rather than intrusive to gameplay"). The four levels' backdrops are softened by depth (`SH_Z`, `SH_DEPTH` in `game/shallows-art.js`); a few out-of-focus grass tufts, rocks and kelp sit in front of him at the frame's foot (`shNear`, `drawShallowsNear`), rooted below his ground so they never cover him. Play unchanged (parity: every state field identical, only the picture differs). |
 | 2026-12-10 | Depth (the owner's): an engine mechanic for depth of field, built (`engine/depth.js`). One number per layer gives its pace, its blur and its haze; a level says what's in focus and how strongly the rest softens; focus can be pulled (a vista's own, or a level's for a beat), the world going soft and him staying sharp. The crags first: the near crags soft and in shadow, the clouds and far crags softened, the haze crags further back; at the first crag's vista the focus pulls to the far reef. Next, the Shallows, to be agreed level by level. |
 | 2026-12-10 | Level 1 of the Reef, the owner's note: the near crags in front of him rose with him as he climbed (pinned to the camera's height). Now pinned to the world, rooted below the sea bed, and moving faster than the world both ways (nearer than he is), so as he climbs they sink away below; set low enough that on the bed they frame the bottom of the screen and never hide him. (Depth of field then proposed: built in the next row.) |

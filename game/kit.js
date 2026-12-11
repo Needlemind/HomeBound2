@@ -727,20 +727,69 @@ function updateCarry(C){
   }
   for(const k of C.sockets) if(k.stone && socketSputters(C, k)){ if(k.sput++ % 34 === 0) SND.sfx('drop', 0.55, kitPan(k.x), 0.5); } else k.sput = 0;
 }
+// How they look (made to read on a phone): her glyph on a stone is always lit, breathing, with a soft glow round it;
+// carried, brighter; seated in a socket that blows, brightest. A socket is a carved cradle in the ground with a lit
+// post at each end, and while it's empty the outline of a stone hangs over it in her light with motes rising from
+// it (stronger while he carries one): here it goes.
+const carryGlowAt = (x, y, r, a, col) => { const ga = ctx.globalAlpha; visGlow(x, y, r, a * ga, col); ctx.globalAlpha = ga; };
+const carryBreath = (x, sp) => 0.5 + 0.5 * Math.sin(frame * sp + x * 0.1);
+function carryStoneAt(s, C){ const sput = s.socket && socketSputters(C, s.socket), jit = sput ? ((frame >> 1) & 1) : 0;
+  return {x: Math.round(s.x), y: Math.round(s.y) - jit, sput, on: s.socket && !sput, br: carryBreath(s.home.x, 0.06)}; }
+function carryStoneLit(s, C, over){                   // her glyph and its glow (over: drawn again over a level's dark)
+  const {x, y, sput, on, br} = carryStoneAt(s, C);
+  const glow = sput ? 0 : on ? 0.55 + 0.15 * br : s.held ? 0.38 : 0.2 + 0.1 * br;
+  if(glow && !over) carryGlowAt(x + 3.5, y + 4.5, on ? 13 : 10, glow, JELLY_COL[1]);                 // (behind the stone)
+  if(glow && over) carryGlowAt(x + 3.5, y + 4.5, on ? 11 : 8, glow * 0.6, JELLY_COL[1]);
+  const ga = ctx.globalAlpha;
+  ctx.fillStyle = sput ? ((frame >> 2) & 1 ? '#ff9a7a' : '#a04a3a') : on || s.held ? '#e8fffa' : JELLY_COL[0];
+  if(!sput && !on && !s.held) ctx.globalAlpha = ga * (0.75 + 0.25 * br);
+  for(const [gx, gy] of STONE_GLYPH) ctx.fillRect(x + gx, y + gy, 1, 1);
+  ctx.globalAlpha = ga;
+  if(on) carryGlowAt(x + 3.5, y + 4.5, 6, 0.35 + 0.2 * br, JELLY_COL[0]);                            // and over its face, seated
+}
 function drawCarryStone(s, C){
   if(s.wash){ ctx.globalAlpha = s.wash < 30 ? 1 - s.wash / 30 : (s.wash - 30) / 30; }
-  const jit = s.socket && socketSputters(C, s.socket) ? ((frame >> 1) & 1) : 0;           // rattling, on a sputtering pipe
+  const {x, y} = carryStoneAt(s, C);
   STONE_ROWS.forEach((r, j) => { for(let k = 0; k < 7; k++){ const c = r[k]; if(c === '.') continue;
-    ctx.fillStyle = c === 'd' ? '#3a3a44' : (k < 3 ? '#8a8694' : '#6a6674'); ctx.fillRect(Math.round(s.x) + k, Math.round(s.y) + j - jit, 1, 1); } });
-  const lit = s.socket && !socketSputters(C, s.socket);
-  for(const [gx, gy] of STONE_GLYPH){ ctx.fillStyle = lit ? JELLY_COL[0] : '#4a4a56'; ctx.fillRect(Math.round(s.x) + gx, Math.round(s.y) + gy - jit, 1, 1); }
-  if(lit) visGlow(s.x + 3, s.y + 4, 8, 0.25, JELLY_COL[1]);
+    ctx.fillStyle = c === 'd' ? '#3a3a44' : (k < 3 ? '#8a8694' : '#6a6674'); ctx.fillRect(x + k, y + j, 1, 1); } });
+  carryStoneLit(s, C);
   if(s.held){                                         // his hands round it: the near one on the side by him, the far
-    const x = Math.round(s.x), y = Math.round(s.y), d = P.dir, nx = d > 0 ? x - 1 : x + 7, fx = d > 0 ? x + 6 : x;   // fingers over the front
+    const d = P.dir, nx = d > 0 ? x - 1 : x + 7, fx = d > 0 ? x + 6 : x;   // fingers over the front
     const hand = (hx, hy, c, hi) => { ctx.fillStyle = HERO_PAL.k; ctx.fillRect(hx - 1, hy - 1, 3, 4); ctx.fillStyle = c; ctx.fillRect(hx, hy, 1, 2); ctx.fillStyle = hi; ctx.fillRect(hx, hy, 1, 1); };
     hand(fx, y + 3, HERO_PAL.r, HERO_PAL.R); hand(nx, y + 5, HERO_PAL.O, HERO_PAL.y);
   }
   ctx.globalAlpha = 1;
+}
+function socketLit(C, k){                             // a socket's lights: its posts' tips; empty, the stone's outline and motes
+  const on = socketOn(C, k), sput = socketSputters(C, k), x = k.x, y = k.y, br = carryBreath(x, 0.07) ;
+  ctx.fillStyle = sput ? ((frame >> 2) & 1 ? '#ff9a7a' : '#7a3a30') : on ? '#e8fffa' : JELLY_COL[0];
+  for(const px of [x - 8, x + 6]){ ctx.fillRect(px, y - 6, 2, 1); ctx.fillRect(px + (px < x ? 1 : 0), y - 4, 1, 2); }
+  if(k.stone){ if(on) carryGlowAt(x, y - 2, 9, 0.3 + 0.15 * br, JELLY_COL[1]); return; }
+  const want = !!P.carry, a = (want ? 0.65 : 0.45) + (want ? 0.3 : 0.25) * br;                        // empty: waiting for one
+  carryGlowAt(x, y - 4, want ? 14 : 10, want ? 0.4 : 0.22, JELLY_COL[1]);
+  const ga = ctx.globalAlpha; ctx.globalAlpha = ga * a; ctx.fillStyle = JELLY_COL[0];
+  const x0 = x - 4, y0 = y - 9;
+  STONE_ROWS.forEach((r, j) => { for(let i = 0; i < 7; i++){ if(r[i] === '.') continue;             // the stone's outline, in her light
+    const edge = j === 0 || j === STONE_ROWS.length - 1 || i === 0 || i === 6 || r[i - 1] === '.' || r[i + 1] === '.' || (STONE_ROWS[j - 1] || '')[i] === '.';
+    if(edge) ctx.fillRect(x0 + i, y0 + j, 1, 1); } });
+  ctx.globalAlpha = ga * a * 0.7; for(const [gx, gy] of STONE_GLYPH) ctx.fillRect(x0 + gx, y0 + gy, 1, 1);
+  for(let i = 0; i < 3; i++){ const u = ((frame * (want ? 0.012 : 0.008) + i / 3 + x * 0.013) % 1);   // motes rising off it
+    ctx.globalAlpha = ga * (1 - u) * (want ? 0.9 : 0.6); ctx.fillRect(Math.round(x - 3 + i * 3 + Math.sin(u * 6 + i) * 1.5), Math.round(y - 4 - u * 18), 1, 1); }
+  ctx.globalAlpha = ga;
+}
+function drawSocket(C, k){                            // a carved cradle cut in the ground, a post at each end
+  const x = k.x, y = k.y;
+  ctx.fillStyle = '#1a1820'; ctx.fillRect(x - 7, y - 2, 14, 3);
+  ctx.fillStyle = '#3a3a44'; ctx.fillRect(x - 6, y - 1, 12, 1);
+  for(const px of [x - 8, x + 6]){ ctx.fillStyle = '#3a3a44'; ctx.fillRect(px, y - 5, 2, 5); ctx.fillStyle = '#6a6674'; ctx.fillRect(px, y - 5, 1, 4); }
+  socketLit(C, k);
+}
+// In a dark level, call this after its darkness (its drawGlow, in screen space): the lights come through it
+function drawCarryLit(C, cx, cy){
+  ctx.save(); ctx.translate(-cx, -cy);
+  for(const k of C.sockets) socketLit(C, k);
+  for(const s of C.stones) if(!s.wash && !s.gulp) carryStoneLit(s, C, true);
+  ctx.restore();
 }
 function drawCarry(C){                                // sockets, pipes, homes, and the stones not in his hands
   const byPipe = {};
@@ -749,9 +798,7 @@ function drawCarry(C){                                // sockets, pipes, homes, 
     for(let i = 1; i < ks.length; i++){ const a = ks[i - 1], b = ks[i];
       for(let x = a.x; x <= b.x; x += 2){ const on = bad ? ((frame >> 2) & 1) : ks.some(k => k.stone);
         ctx.fillStyle = on ? (bad ? '#ff9a7a' : JELLY_COL[1]) : '#2e4a52'; ctx.fillRect(x, a.y + 3 + ((x >> 3) & 1), 1, 1); } } }
-  for(const k of C.sockets){ const on = socketOn(C, k);
-    ctx.fillStyle = '#22202a'; ctx.fillRect(k.x - 5, k.y - 1, 10, 2);
-    ctx.fillStyle = on ? JELLY_COL[0] : socketSputters(C, k) ? '#ff9a7a' : '#4a6a72'; ctx.fillRect(k.x - 6, k.y - 1, 1, 1); ctx.fillRect(k.x + 5, k.y - 1, 1, 1); }
+  for(const k of C.sockets) drawSocket(C, k);
   for(const s of C.stones){ if(s.held || s.gulp) continue;
     const away = s.socket || Math.abs(s.x + 4 - s.home.x) > 2 || Math.abs(s.y + 9 - s.home.y) > 2;
     if(away){ ctx.fillStyle = 'rgba(138,255,232,0.25)'; ctx.fillRect(s.home.x - 4, s.home.y, 8, 1); }   // where it came from

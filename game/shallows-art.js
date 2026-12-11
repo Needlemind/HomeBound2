@@ -315,7 +315,7 @@ const SH_LAYERS = [
    items: [[60, 40, 52], [104, 26, 30], [380, 110, 20, 1], [700, 34, 64], [740, 22, 36]], surf: '#eafaff'},
 ];
 // the Shallows' depths (engine/depth.js), for blur and haze where a level sets LEVEL.depth (their pace is still their k)
-const SH_Z = {far: 8, stacks: 1.9, ridges: 1.2, near: -0.2};
+const SH_Z = {far: 8, stacks: 1.9, ridges: 1.2};
 SH_LAYERS.forEach((Ly, li) => Ly.items = Ly.items.map(([x, w, h, flat], i) => ({x, cv: shStack(101 + li * 17 + i * 5, w, h, {...Ly.look, flat})})));
 
 function drawShallowsBackground(cx, cy, onItem){                   // onItem(layer, i, x, foot, cv): a level's own touch on a stack
@@ -389,7 +389,7 @@ function shDeepWater(L, o){
         if(j % 4 === 1 && j > 3){ const side = (j >> 2) & 1 ? 1 : -1, len = Math.round(4 - u * 2);   // blades, drooping with the current
           for(let q = 1; q <= len; q++){ ctx.fillStyle = q === len ? kl : kc; ctx.fillRect(x + (side > 0 ? 1 + q : -q), y + (q > 2 ? 1 : 0), 1, 2); } } }
       ctx.fillStyle = kl; ctx.fillRect(Math.round(sx + Math.sin(K.h * 0.08 + frame * 0.018 + K.ph) * 6), ny - 4 - K.h, 2, 2); }
-    }); ctx.restore(); };
+    }, {haze: null}); ctx.restore(); };          // (no air haze under the water: it has its own)
   const specks = Array.from({length: 26}, (_, i) => ({x: hash2(i, 3) * 400, y: hash2(i, 7) * 200, k: 0.7 + hash2(i, 9) * 0.5, s: 0.05 + hash2(i, 11) * 0.08}));
   const tops = L.solids.filter(s => s.y > L.water && s.y < bed + 2 && (!L.waterX || (s.x + s.w > L.waterX[0] && s.x < L.waterX[1])));
   W.front = (cx, cy, x0, x1, wy) => {
@@ -430,104 +430,6 @@ function shDeepWater(L, o){
         px = x; } } } };
 }
 
-// ═══ The near layer: things between the camera and him (engine/depth.js, at SH_Z.near) ═══
-// Pretty, never in the way. Each piece stands in the world at its x, rooted well below the floor there, so on
-// the ground it frames the bottom of the screen under his feet and as he climbs it sinks away; sparse; soft and a
-// little in shadow (the level's LEVEL.depth). Anything it would cross (him, an egg) shows through: it fades to a
-// ghost while they overlap. It belongs at the foot of the frame: rooted on a ledge above him, it fades away. Grass and kelp sway; rocks are painted once.
-//   SH_DEPTH                 the Shallows' focus: deep (clear water, daylight): the far a touch soft, the near soft
-//   shNear(L, o)             places a level's pieces: o = {kinds: {land: [...], wet: [...]}, every, from, to, seed,
-//                            skip: [[x0, x1]…], pal, wetPal, rim, below(x): in a cave, the floor is the first ground
-//                            below this height}; on the ground he walks (where it's level), on land or under the water (wet)
-//   drawShallowsNear(L)      draws them; a level calls it first thing in its drawFG
-const SH_DEPTH = {focus: 0, range: 0.05, near: {blur: 5, cap: 1.2, haze: 0.8, max: 0.15, col: '#0a1e2c'}, far: {blur: 0.9}};
-const SH_NEAR_DEEP = 60;                                           // how far below the floor a piece is rooted (its tips stay below his feet)
-const SH_NEAR_PAL = {
-  sand:  ['#5a5446', '#7a725e', '#9c927a', '#bcb298', '#d8d0b6'],   // pale beach stone
-  stack: ['#2a2622', '#3e3830', '#57504a', '#726a60', '#8e867a'],   // the stacks' dark rock
-  wet:   ['#163440', '#1f4652', '#2a5a66', '#3a707a', '#4e8890'],   // stone under the water
-  cave:  ['#05090c', '#0a1216', '#121c22', '#1c2a30', '#2a3c42'],   // the grotto's rock
-};
-function shLowestTop(L, x){ let t = -1; for(const c of L.colliders) if(c.t === 'g' && x >= c.x && x < c.x + c.w && c.y > t && c.h > 4) t = c.y; return t < 0 ? L.h : t; }
-function shSurface(L, x, min = 0){ let t = L.h; for(const c of L.colliders) if(c.t === 'g' && x >= c.x && x < c.x + c.w && c.h > 4 && c.y < t && c.y >= min && c.w > 3) t = c.y; return t; }   // the ground he walks on at x (below min: a cave's floor, not the ground over it)
-const shNearFloor = (L, x, min = 0) => { const t = shSurface(L, x, min);   // ...if it's level for a stretch (not by a cliff's edge): else none
-  for(let d = -60; d <= 60; d += 10) if(Math.abs(shSurface(L, x + d, min) - t) > 14) return null; return t; };
-function shNear(L, o){
-  const R = rng(o.seed || 7), out = [], every = o.every || 440;
-  for(let x = (o.from ?? 160) + R() * 120; x < (o.to ?? L.w - 80); x += every * (0.75 + R() * 0.5)){
-    if((o.skip || []).some(([a, b]) => x > a && x < b)) continue;
-    let floor = null; for(let k = 0; k < 5 && floor === null; k++){ floor = shNearFloor(L, x, o.below ? o.below(x) : 0); if(floor === null) x += 50; }
-    if(floor === null || floor >= L.h) continue;
-    const wet = L.water !== undefined && floor > L.water + 6 && (!L.waterX || (x > L.waterX[0] && x < L.waterX[1]));
-    const kinds = wet ? o.kinds.wet : o.kinds.land; if(!kinds || !kinds.length) continue;
-    const kind = kinds[Math.floor(R() * kinds.length)], seed = Math.floor(R() * 9999);
-    const p = {x: Math.round(x), foot: floor + SH_NEAR_DEEP, kind, seed, wet, h: 0, w: 0, a: 1};
-    if(kind === 'rock' || kind === 'rocks'){ p.w = 56 + Math.floor(R() * 30); p.h = 34 + Math.floor(R() * 16);
-      p.pal = SH_NEAR_PAL[wet ? (o.wetPal || 'wet') : (o.pal || 'sand')];
-      p.cv = shNearRock(seed, p.w, p.h, p.pal, {grass: !wet && o.pal !== 'cave' && o.pal !== 'stack', weed: wet, rim: o.rim}); }
-    else if(kind === 'grass'){ p.w = 44 + Math.floor(R() * 18); p.h = 56 + Math.floor(R() * 18); }
-    else if(kind === 'kelp'){ p.w = 20; p.h = 66 + Math.floor(R() * 20); }
-    out.push(p); }
-  L.near = out; return out;
-}
-// a rounded rock, lit from the upper left, with cracks and specks; grass on top on land, weed and an anemone under water
-function shNearRock(seed, w, h, pal, o = {}){
-  const X = new Pix(w + 8, h + 8), N = noise2(seed, w + 8), R = rng(seed), top = new Array(w + 8).fill(h + 8);
-  const lumps = [[w * (0.3 + R() * 0.15), w * 0.34, h * (0.75 + R() * 0.25)], [w * (0.62 + R() * 0.15), w * 0.3, h * (0.55 + R() * 0.35)]];
-  for(let x = 0; x < w + 8; x++){ let t = h + 8;
-    for(const [cx, hw, hh] of lumps){ const u = (x - 4 - cx) / hw; if(Math.abs(u) < 1) t = Math.min(t, Math.round(h + 8 - hh * Math.sqrt(1 - u * u) - (N(x * 0.3, 1) - 0.5) * 3)); }
-    top[x] = t; }
-  for(let x = 0; x < w + 8; x++) for(let y = top[x]; y < h + 8; y++){
-    const d = y - top[x], side = (top[x + 1] ?? 99) - (top[x - 1] ?? 99);
-    let t = 0.55 - d * 0.018 + (N(x * 0.12, y * 0.12) - 0.5) * 0.35 + (side > 0 ? 0.12 : side < 0 ? -0.12 : 0);
-    if(d < 2) t += 0.3; if(hash2(x * 3, y * 7) < 0.05) t -= 0.25;
-    if(Math.sin(x * 0.2 + y * 0.9 + N(x * 0.05, 3) * 6) > 0.97 && d > 3) t -= 0.35;   // a crack
-    X.set(x, y, pal[Math.max(0, Math.min(4, Math.round(t * 4)))]); }
-  for(let x = 1; x < w + 7; x++){ const t = top[x]; if(t >= h + 6) continue;
-    if(o.grass && hash2(x, seed) < 0.45) for(let k = 1; k < 2 + Math.floor(hash2(x, seed + 1) * 4); k++) X.set(x + (k > 2 ? (x & 1 ? 1 : -1) : 0), t - k, k > 2 ? '#a6b872' : '#6e8a4a');
-    if(o.weed && hash2(x, seed + 2) < 0.3) for(let k = 1; k < 2 + Math.floor(hash2(x, seed + 3) * 5); k++) X.set(x + Math.round(Math.sin(k * 0.8) * 0.6), t - k, k > 3 ? '#4a9a6a' : '#2e6e52');
-    if(o.rim && hash2(x, seed + 4) < 0.7) X.set(x, t, o.rim); }
-  if(o.weed){ const ax = 4 + Math.floor(w * (0.3 + R() * 0.4)), at = top[ax];                 // an anemone
-    for(let k = -2; k <= 2; k++) for(let j = 1; j < 4 - Math.abs(k) + 1; j++) X.set(ax + k, at - j, j > 2 ? '#ffb8c8' : '#e07a96'); }
-  return X.done();
-}
-function shNearGrass(p, sx, by){                                   // dune grass: blades curving up and over, swaying
-  const n = 22;
-  for(let i = 0; i < n; i++){ const r = hash2(p.seed, i), bx = sx + (i / (n - 1) - 0.5) * p.w * 0.8, hh = p.h * (0.55 + r * 0.45);
-    const lean = (i / (n - 1) - 0.5) * 1.6 + (r - 0.5) * 0.6, ph = r * 6;
-    for(let j = 0; j < hh; j++){ const u = j / hh, sway = Math.sin(frame * 0.025 + ph + u * 1.5) * 3 * u * u;
-      const x = Math.round(bx + lean * u * u * 14 + sway), y = Math.round(by - j);
-      ctx.fillStyle = u > 0.82 ? '#d8cc8e' : u > 0.5 ? '#9cb064' : u > 0.2 ? '#6c8c46' : '#4c6a34';
-      ctx.fillRect(x, y, u < 0.35 ? 2 : 1, 1); } }
-}
-function shNearKelp(p, sx, by){                                    // a kelp frond, tall, broad blades, drifting
-  const ph = hash2(p.seed, 3) * 6;
-  for(let j = 0; j < p.h; j++){ const u = j / p.h, sway = Math.sin(frame * 0.016 + ph + u * 2.2) * 7 * u * u, x = Math.round(sx + sway), y = by - j;
-    ctx.fillStyle = '#2c5a3a'; ctx.fillRect(x, y, 2, 1);
-    if(j % 5 === 2 && j > 6){ const side = (j / 5 | 0) & 1 ? 1 : -1, len = Math.round(7 - u * 3);
-      for(let q = 1; q <= len; q++){ ctx.fillStyle = q > len - 2 ? '#7ab26a' : q > 2 ? '#4e8a52' : '#3a7046';
-        ctx.fillRect(x + (side > 0 ? 1 + q : -q), y + Math.round(q * q * 0.08), 1, 2); } } }
-  ctx.fillStyle = '#86c070'; ctx.fillRect(Math.round(sx + Math.sin(frame * 0.016 + ph + 2.2) * 7), by - p.h, 2, 2);
-}
-function drawShallowsNear(L, cx, cy){
-  if(!L.near || !L.near.length) return;
-  const z = SH_Z.near, guards = [{x: P.x - cx, y: P.y - cy, w: P.w, h: P.h}];   // (screen space) what must show through
-  if(L.eggs) for(const e of L.eggs.list) if(!e.got) guards.push({x: e.x - 6 - cx, y: e.y - 12 - cy, w: 12, h: 12});
-  const vis = [];   // pick out what's in frame first: with nothing there, the layer costs nothing
-  for(const p of L.near){
-    const sx = Math.round(depthX(p.x, z, cx)), by = Math.round(depthY(p.foot, z, cy)), hw = p.w / 2 + 14;
-    if(sx + hw < -10 || sx - hw > VW + 10 || by - p.h > VH + 4) continue;
-    const low = Math.max(0, Math.min(1, (by - VH * 0.8) / (VH * 0.06)));   // it belongs at the frame's foot: rooted higher (seen from below), it fades
-    if(low > 0) vis.push({p, sx, by, hw, low}); }
-  if(!vis.length) return;
-  depthLayer(z, () => {
-    for(const {p, sx, by, hw, low} of vis){
-      const box = {x: sx - hw, y: by - p.h - 4, w: hw * 2, h: p.h + 4}, hit = guards.some(g => g.x < box.x + box.w && g.x + g.w > box.x && g.y < box.y + box.h && g.y + g.h > box.y);
-      p.a = frame - (p.seen ?? -9) > 2 ? (hit ? 0.25 : 1) : p.a + ((hit ? 0.25 : 1) - p.a) * 0.12;   // (a ghost while it's over him or an egg)
-      p.seen = frame;
-      ctx.globalAlpha = p.a * low;
-      if(p.cv) ctx.drawImage(p.cv, Math.round(sx - p.w / 2 - 4), by - p.h - 8);
-      else if(p.kind === 'grass') shNearGrass(p, sx, by);
-      else if(p.kind === 'kelp') shNearKelp(p, sx, by);
-      ctx.globalAlpha = 1; } }, {keep: 0.35});
-}
+// The Shallows' focus (engine/depth.js): deep (clear water, daylight). His plane sharp; the far stacks and clouds
+// soft and paled by the air between; the near stacks less so; the water's ridges soft (their haze is their own).
+const SH_DEPTH = {focus: 0, range: 0.05, far: {blur: 1.8, haze: 0.3, max: 0.26, col: '#c8dcea'}};

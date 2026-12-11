@@ -76,5 +76,18 @@ let r;
   check('nothing is lost: a stone dropped down the crack (he can\'t follow) is washed back home', r.washed && r.home[0] === 2630 && r.home[1] === 260, r);
   r = await p.evaluate(() => { fresh(); at(2700, 260); go(2); walkTo(2860, 300); return { won: win }; });
   check('the way on, at the end', r.won, r);
+  // 5 HOW THEY READ (on a phone): her glyph always lit, even in the grotto's dark; an empty socket shows where a stone goes
+  r = await p.evaluate(() => {
+    const px = (wx, wy) => { const d = c.getContext('2d').getImageData(Math.round((wx - camX) * 3 + 1), Math.round((wy - camY) * 3 + 1), 1, 1).data; return [d[0], d[1], d[2]]; };
+    const teal = q => q[1] > q[0] + 50 && q[2] > q[0] + 30 && q[1] > 120;
+    const view = (x, y) => { camX = Math.max(0, Math.min(WW - VW, x - 160)); camY = Math.max(0, Math.min(CAM_MAXY, y - 120)); ctx.setTransform(3, 0, 0, 3, 0, 0); ctx.globalAlpha = 1; draw(); };
+    beginLevel(LEVELS.findIndex(l => l.L === SH4)); go(1); VIS.spots.forEach(q => q.seen = true); LEVEL.open = null;
+    const st = SH4_CARRY.stones[0], k = SH4_K[0]; at(st.x - 40, SH4_F); go(20);
+    view(st.x, st.y); const glyph = px(st.x + 3, st.y + 4);
+    at(k.x - 40, SH4_F); go(20); view(k.x, k.y); const ghost = [[-4, -6], [2, -6], [-2, -9], [0, -9]].map(([dx, dy]) => px(k.x + dx, k.y + dy)).filter(teal).length + [px(k.x - 8, k.y - 6), px(k.x + 6, k.y - 6)].filter(teal).length;
+    carrySeat(SH4_CARRY, st, k); go(2); view(k.x, k.y); const seated = px(st.x + 3, st.y + 4);
+    return { glyph, ghost, seated }; });
+  check('how they read: in the grotto\'s dark her glyph on a stone is lit teal; an empty socket\'s posts and the outline of a stone over it are lit; seated, the glyph is brightest', (r.glyph[1] > r.glyph[0] + 50 && r.glyph[1] > 120) && r.ghost >= 4 && r.seated[0] > 150 && r.seated[1] > 200 && r.seated[1] > r.glyph[1], r);
+  await p.evaluate(() => { camX = Math.max(0, SH4_K[0].x - 160); ctx.setTransform(3, 0, 0, 3, 0, 0); draw(); }); await p.screenshot({ path: path.join(OUT, 'stones_read.png') });
   console.log(errs); await b.close();
 })();

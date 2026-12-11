@@ -170,15 +170,9 @@ const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
   await p.evaluate(() => go(60)); await shot('mural');
   r = await p.evaluate(() => { const before = LEVEL.mural; go(280); const sunk = SH1_WALL.h; let t = 0; for (; t < 400 && !gameover; t++) go(1); return { before, sunk, gameover, win, x: Math.round(P.x), t }; });
   check('end: the mural greys, the back wall sinks into the floor, and he walks out through the gap; the level ends, won', r.before < 270 && r.sunk === 0 && r.gameover && r.win && r.x > 2880, r); await shot('end');
-  r = await p.evaluate(() => { const lv = [SH1, SH2, SH3, SH4].map(L => ({ depth: !!L.depth && L.depth.focus === 0, n: L.near.length, kinds: [...new Set(L.near.map(q => q.kind))].join() }));
-    let covered = [], seen = 0;   // walk every level's ground, the camera as it follows him: no near piece is ever over him
-    for (const lvi of [0, 1, 2, 3]) { beginLevel(lvi); go(1); VIS.spots.forEach(q => q.seen = true); LEVEL.open = null;
-      for (let x = 40; x < LEVEL.w - 40; x += 24) { at(x, shSurface(LEVEL, x + 5)); go(1); snap(); go(1); snap();
-        for (const q of LEVEL.near) if (q.seen === frame) { seen++; if (q.a < 1) covered.push([lvi, x, q.kind + q.x]); } } }
-    return { lv, seen, covered: covered.slice(0, 5) }; });
-  check('near layer: all four Shallows levels have depth and a few near pieces (grass, rock, kelp) at the frame\'s foot; walking their ground, one is in view often and never over him', r.lv.every(l => l.depth && l.n >= 3) && r.seen > 40 && !r.covered.length, r);
-  r = await p.evaluate(() => { beginLevel(1); go(1); VIS.spots.forEach(q => q.seen = true); const q = LEVEL.near.find(n => n.kind === 'grass'); at(q.x - 60, shSurface(LEVEL, q.x)); go(30); return 0; });
-  await shot('near');
+  r = await p.evaluate(() => [SH1, SH2, SH3, SH4].map(L => { const was = LEVEL; LEVEL = L;
+    const o = { sharp: depthBlur(0), far: +depthBlur(SH_Z.far).toFixed(2), stacks: +depthBlur(SH_Z.stacks).toFixed(2), haze: (depthHaze(SH_Z.far) || {}).a }; LEVEL = was; return o; }));
+  check('depth: all four Shallows levels: his plane sharp; the far stacks and clouds soft and paled by the air, the near stacks less so', r.every(o => o.sharp === 0 && o.far > 1.2 && o.stacks > 0.8 && o.stacks < o.far && o.haze > 0.15), r);
   console.log(JSON.stringify(errs.slice(0, 5)));
   await b.close();
 })();

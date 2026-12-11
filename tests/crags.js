@@ -209,19 +209,49 @@ let r;
   check('the shoal: at her door she reaches, and it throws her off: she goes grey and it stays shut; a shoal of lancers streams in from the east to its places; his hands are his own (he walks), and grey she can\'t sting',
     r.started && r.phase === 'fail' && r.grey && r.shut && r.placed >= 6 && r.walks > 10 && r.noSting, r);
   r = await p.evaluate(toDoor => { eval(toDoor)(); let mid = -1, openAt = -1, o2 = -1, t = 0, east = 0, x0 = 0, out = false;
-    for (; t < 1200 && !(gameover && win); t++) { R1_SHOAL.forEach(F => { if (!F.enter) F.cool = 999; });   // (none come at him: his air alone)
+    for (; t < 1200 && !(LEVEL.swarm && LEVEL.swarm.phase === 'carried'); t++) { R1_SHOAL.forEach(F => { if (!F.enter) F.cool = 999; });   // (none come at him: his air alone)
       const W = LEVEL.swarm; if (W && W.phase === 'fight' && W.t === Math.round(R1_FIGHT / 2)) mid = +stingColour().toFixed(2);
       if (W && W.phase === 'open' && openAt < 0){ openAt = t; o2 = +LEVEL.air.o2.toFixed(2); x0 = P.x; }
       go(1, openAt >= 0 ? ['ArrowRight'] : []); if (openAt >= 0) east = Math.max(east, P.x - x0); if (LEVEL.air.out) out = true; }
-    return { mid, openAt, o2, east: Math.round(east), won: gameover && win, secs: +(t / 60).toFixed(1), out }; }, `(${toDoor})`);
-  check('the shoal: her colour comes back as his air runs down (half back halfway); untouched, he has about a fifth of his air when she\'s whole; she opens her door and the sea sweeps him through (his hands off it: he can\'t walk back) into the pit; the level is won',
-    r.mid > 0.35 && r.mid < 0.65 && r.o2 >= 0.12 && r.o2 <= 0.25 && r.east <= 0 && r.won && !r.out, r);
+    const dropped = feet(), atX = Math.round(P.x), air0 = LEVEL.air.o2; let still = 0, xs = [], k = 0;
+    for (; k < 400 && !gameover; k++) { go(1, ['ArrowLeft']); if (LEVEL.swarm && LEVEL.swarm.t < R1_CURRENT.gather && Math.abs(P.x - atX) < 2) still++; if (k % 30 === 0) xs.push(Math.round(P.x)); }
+    return { mid, openAt, o2, east: Math.round(east), dropped, atX, still, xs, air: +Math.abs(LEVEL.air.o2 - air0).toFixed(2), thrill: JELLY.thrill, won: gameover && win, x: Math.round(P.x), secs: +(k / 60).toFixed(1), out }; }, `(${toDoor})`);
+  check('the shoal: her colour comes back as his air runs down (half back halfway); untouched, he has about a fifth of his air when she\'s whole; she opens her door and the sea sweeps him through (his hands off it: he can\'t walk back) down the passage, and he drops a little into the channel under it',
+    r.mid > 0.35 && r.mid < 0.65 && r.o2 >= 0.12 && r.o2 <= 0.25 && r.east <= 0 && r.dropped === 296 && r.atX < 2420 && !r.out, r);
+  check('the current: it gathers (he waits, held), then carries him east, the wrong way, under the nest and out of the level, his hands off it and his air held; the level won in a few seconds',
+    r.still > 20 && r.xs.every((x, i) => i === 0 || x >= r.xs[i - 1]) && r.x > 2700 && r.air < 0.01 && r.won && r.secs < 5, r);
+  r = await p.evaluate(toDoor => { const o = window.drawR1Pipe; let n = 0; window.drawR1Pipe = L => { n++; o(L); };
+    fresh(); r1Break(LEVEL, true); at(2560, 256); go(5); camX = 2400; camY = 100; draw(); const before = n;
+    eval(toDoor)(); for (let t = 0; t < 1200 && !(LEVEL.swarm && LEVEL.swarm.phase === 'carried'); t++) { R1_SHOAL.forEach(F => { if (!F.enter) F.cool = 999; }); go(1); }
+    go(30); camX = Math.max(0, Math.min(WW - VW, P.x - VW / 2)); camY = levelPlay().camY(); draw(); const after = n - before; window.drawR1Pipe = o;
+    return { before, after }; }, `(${toDoor})`);
+  check('the pipe: unseen under the bed till her door opens (the bed drawn whole over it), then there, the makers\' conduit the current runs through',
+    r.before === 0 && r.after > 0, r);
+  r = await p.evaluate(toDoor => { eval(toDoor)(); let beeps = 0, out = false, back = false, minX = 1e9, opened = false; const o = SND.sfx; SND.sfx = (n, ...a) => { if (n === 'o2' && opened) beeps++; return o(n, ...a); };
+    for (let t = 0; t < 1600 && !gameover; t++) { R1_SHOAL.forEach(F => { if (!F.enter) F.cool = 999; }); const W = LEVEL.swarm;
+      if (W && W.phase === 'fight' && W.t === R1_FIGHT - 1) W.gain -= LEVEL.air.o2 - 0.002;   // (her colour back with his air all but gone)
+      go(1); if (LEVEL.swarm && LEVEL.swarm.phase !== 'fight' && LEVEL.swarm.phase !== 'fail') opened = true;
+      if (opened && LEVEL.air.out) out = true; if (opened && LEVEL.swarm && LEVEL.swarm.phase === 'carried') { if (minX < 1e9 && P.x < minX - 30) back = true; minX = minX < 1e9 ? Math.max(minX, P.x) : P.x; } }
+    SND.sfx = o; return { opened, out, back, beeps, won: gameover && win }; }, `(${toDoor})`);
+  check('his air: off from the moment she is whole and reaches for the door: with all but none left he never blacks out in the rush or the pipe, never wakes back at the door, no warning beeps; the level won',
+    r.opened && !r.out && !r.back && r.beeps === 0 && r.won, r);
   r = await p.evaluate(toDoor => { fresh(); r1Break(LEVEL, true); at(R1_SEEP.x - 5, 256); LEVEL.air.o2 = 0.3; go(120); const calm = +LEVEL.air.o2.toFixed(2);
     at(R1_SEEP.x - 40, 256); LEVEL.air.o2 = 0.3; go(120); const off = +LEVEL.air.o2.toFixed(2);
     eval(toDoor)(); for (let t = 0; t < 200 && LEVEL.swarm.phase !== 'fight'; t++) go(1);
     R1_SHOAL.forEach(F => { F.cool = 99999; }); at(R1_SEEP.x - 5, 256); LEVEL.air.o2 = 0.3; const g0 = LEVEL.swarm.gain; go(90);
     const fight = { gain: +(LEVEL.swarm.gain - g0).toFixed(2), check: Math.round(LEVEL.air.check.x) };
     return { calm, off, fight, seam: R1_SEEP.seam < R1_SEEP.x && R1_SEEP.seam - R1_DOOR.x < 80 }; }, `(${toDoor})`);
+  const eg = await p.evaluate(() => { localStorage.clear(); PROGRESS.loaded = false; fresh({ calm: true }); R1_FISH.mode = 'gone'; R1_FISH.a = 0;
+    const E = LEVEL.eggs.list[0], H = R1_HOLLOW; at(1700, 256); go(10); let standIn = false;
+    for (let t = 0; t < 200; t++) { go(1, ['ArrowRight']); if (P.x > H.x0 && !P.crouch) standIn = true; }
+    const stopped = Math.round(P.x + P.w); let t = 0;
+    for (; t < 900 && !E.got; t++) go(1, ['ArrowDown', 'ArrowRight']);
+    for (let k = 0; k < 300 && P.x + P.w > H.x0 - 2; k++) go(1, ['ArrowDown', 'ArrowLeft']);
+    const out = Math.round(P.x + P.w) < H.x0; go(30);
+    const saved = JSON.parse(localStorage.getItem('homebound2-progress') || '{}').extra?.eggs || [];
+    return { id: E.key, standIn, stopped, got: E.got, t, out, saved, fishTo: R1_FISH.cfg.x1, n: LEVEL.eggs.list.length }; });
+  check('the egg: one, under the view crag\'s foot on the big fish\'s side, in a hollow he can\'t walk into (on hands and knees, against the tide, he can); he takes it, crawls out, and it\'s kept; her water reaches its mouth',
+    eg.n === 1 && !eg.standIn && eg.stopped <= 1745 && eg.got && eg.out && eg.saved.includes('r1:0') && eg.fishTo === 1744, eg);
   check('the air seep: at the nest\'s far end, standing in its bubbles he breathes (0.3 to over 0.6 in two seconds; a step away, nothing), in the shoal\'s fight too, and a blackout there still wakes him at her door; its seam runs to it from near the door',
     r.calm > 0.6 && r.off < 0.3 && r.fight.gain > 0.2 && Math.abs(r.fight.check - (2462 + 12)) < 2 && r.seam, r);
   r = await p.evaluate(toDoor => { eval(toDoor)(); let hits = 0, woke = null, again = false;

@@ -207,7 +207,7 @@ const R1_END = {fade: 60};
 // threat comes at the end). (The stone is up on the arch, out of the view: where to go, not how)
 const R1_VIEW = {x: 2480, y: 238};                            // what it looks at (her door and the vent)
 const R1_VISTAS = [{x: r1Top('c4').x, y: 42, face: 1, focus: -0.12, boost: 6,
-  look: [R1_VIEW.x - r1Top('c4').x, 212], lines: ["SOMETHING'S WAITING DOWN THERE."]}];
+  look: [R1_VIEW.x - r1Top('c4').x, 212], lines: ["THERE'S SOMETHING IN THE WATER.", {text: "MIND YOU DON'T FALL!", voice: 'old'}]}];   // (the owner's words)
 R1.hints = [{x: 60, text: 'THE CRAGS REACH THE AIR'}];          // (the nest has none: the crack is the clue)
 const R1_GUIDE_DOOR = {x: R1_DOOR.x + 24, y: 256 - 24};
 R1.guides = [

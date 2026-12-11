@@ -776,8 +776,10 @@ empty socket it rolls over). It opens from black, at the foot of the makers' sta
 4. *The tall crag and the big fish's water,* as before: let her lunge and Jelly stings her; crouch in the weed.
 5. *The view,* moved to the last tall crag (from the first, the nest is the whole level away): the camera goes out
    to the nest by the door and down to the bed: the three lancers, the socket waiting among them, her door.
-   "SOMETHING'S WAITING DOWN THERE." Now it shows it: where to go, not how (the stone, up on the arch, is out of
-   the shot). The focus pulled hard (below).
+   His: "THERE'S SOMETHING IN THE WATER." The ancient voice: "MIND YOU DON'T FALL!" (the owner's words). It shows
+   where to go, not how (the stone, up on the arch, is out of the shot). The focus pulled hard (below); the vent's
+   mouth, its socket and her door drawn sharp over it (the owner's: the spout's base must read as clearly as the
+   socket and the door).
 6. *The drifters:* two lancers in a run of fierce surge, facing him, and a low rock to hide behind (it's in their
    line; on it he's above it). Each surge sweeps them west off their places, tumbling and blind; they swim home
    slowly, blind. Leave the rock as the surge comes (the kelp's lean and the roar are the cue) and he follows them
@@ -931,6 +933,7 @@ motes rising (stronger while he carries one): here it goes. In the grotto's dark
 
 | Date | Change |
 |---|---|
+| 2026-12-11 | The Crags' view, the owner's notes: its words now his "THERE'S SOMETHING IN THE WATER." and the ancient voice's "MIND YOU DON'T FALL!"; the vent's mouth drawn sharp with its socket and her door, so where the stone goes reads clearly. |
 | 2026-12-11 | The owner's notes on the pipe and the air. His air is off from the moment she is whole and reaches for her door: before, it could run out in the rush and wake him back at the door mid-scene. The bar fades out, the heartbeat calms. The pipe aged like the rest of the makers' work (chips, stains, cracks, silt and dead weed, dead and flickering inlay, a broken collar), and her glyph made findable: the doors' glyph on plaques of the spouts' pale stone, one split and dead. |
 | 2026-12-11 | The crags' art pass, the owner's notes: the landscape changed this session made consistent (the nest crag's west foot no longer runs down through the sea bed: the bed under it, as everywhere; the egg hollow's roof lumps of the crag's rock, inked, its lip rounded, a coral spike at it; the hidden channel's edge no longer peeking under the bed). The current's channel made the makers' pipe (her doors' stone, the spouts' collars and carved mouth, teal threaded through, glyphs; asleep, then woken, a pulse running east), its water's head a churning wall of foam and bubbles that bursts from the mouth and leads them out. |
 | 2026-12-11 | The owner's: the Reef is two levels after all: level 2 holds the coral, the way up to the surface and the Reef's mural. The crags' end reworked: through her door, a short drop into a hidden channel, and a current not the tide's (clear blue, lanes of light, purposeful, the world helping) carries them back east and off the screen. The coral's chamber taken out of the crags (for level 2). The coral in the world is the mural's coral, one drawing (`MURAL_CORAL`, `drawCoral`). Level 2 outlined, proposed. |

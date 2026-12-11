@@ -14,7 +14,8 @@
 //                    spout up the sheer crag past it (the only way on)
 //   3 THE GUARD      a crag too tall to climb or glide over; a low tunnel through its foot, a lancer in it, facing out.
 //                    The only way on: it strikes, she stings, it flees. (One sting asked for in each level.)
-//   4 THE BIG FISH   she has strayed to the reef's edge. Let her lunge and Jelly stings her; or crouch in the weed
+//   4 THE BIG FISH   she has strayed to the reef's edge. Let her lunge and Jelly stings her; or crouch in the weed.
+//                    Under the next crag's foot, on her side, a crawl space, dark: one of Jelly's eggs at its back
 //   5 THE VIEW       the last tall crag: from its top, the view (a vista): the nest by the door, empty, and a vent
 //                    by the door. (The focus pulled hard: the vent sharp, all else soft)
 //   6 THE DRIFTERS   two lancers in a run of fierce water, facing him; a rock to hide behind. Each surge sweeps them
@@ -28,7 +29,7 @@
 //   8 THE SHOAL      she reaches for her door and it throws her off, grey; a shoal of lancers streams in from the
 //                    east and he faces it, dodging; her colour comes back as his air runs out, and she opens the
 //                    door: the sea rushes in and sweeps him through, down a short passage, and its floor ends: he
-//                    goes down into the dark. No going back: the Reef goes deeper
+//                    goes down into the dark. No going back: the Reef is this one level, and the dark is the Deep Run's
 // Air (the kit's, game/kit.js): 25 seconds a breath; his head out of the water on a crag fills it.
 
 const R1_W = 120;                                             // the surface
@@ -61,7 +62,14 @@ const R1_CRAGS = {
   c4: [[1744, 1880, 212], [1758, 1866, 168], [1772, 1852, 124], [1786, 1838, 82], [1800, 1824, 42]],   // the view
   c5: [[2240, 2330, 228], [2254, 2316, 188], [2266, 2304, 148], [2278, 2292, 108]],                    // the breath before the nest
 };
-for(const k in R1_CRAGS) for(const [x0, x1, top] of R1_CRAGS[k]) kitSolid(x0, top, x1 - x0, r1Bed(x0) - top + 2, 'crag');
+const R1_HOLLOW = {x0: 1744, x1: 1790, roof: 236};               // (THE HOLLOW, below: under the view crag's foot)
+for(const k in R1_CRAGS) for(const [x0, x1, top] of R1_CRAGS[k]){
+  const H = R1_HOLLOW, over = k === 'c4' && x0 < H.x1;            // (the view crag's tiers over the hollow stop at its roof)
+  if(over){ kitSolid(x0, top, H.x1 - x0, H.roof - top, 'crag'); kitSolid(H.x1, top, x1 - H.x1, r1Bed(x0) - top + 2, 'crag'); }
+  else kitSolid(x0, top, x1 - x0, r1Bed(x0) - top + 2, 'crag'); }
+// THE HOLLOW (the owner's: an egg in the big fish's water, to give it a purpose): under the view crag's foot, on her
+// side, a crawl space (its roof 20px over the bed: on hands and knees), dark, and at its back one of Jelly's eggs
+R1.eggs = newEggs('r1', [{x: R1_HOLLOW.x1 - 8, y: 256}]);
 const r1Top = k => { const t = R1_CRAGS[k][R1_CRAGS[k].length - 1]; return {x: (t[0] + t[1]) / 2, y: t[2]}; };
 // THE GUARD'S CRAG: too tall to climb and too high to glide over; a tunnel through its foot, just tall enough for him
 const R1_TUN = {x0: 1100, x1: 1270, top: 30, roof: 216};
@@ -163,7 +171,7 @@ const R1_LANCERS = [
   newLancer({x: 2200, y: 236, dir: -1, drift: r1Drift}),
 ];
 const R1_GUARD = R1_LANCERS[0], R1_DRIFTERS = R1_LANCERS.slice(1, 3);
-const R1_FISH = newBigFish({x0: 1500, x1: 1730, x: 1650, sting: true, hides: true});
+const R1_FISH = newBigFish({x0: 1500, x1: 1744, x: 1650, sting: true, hides: true});   // (her water runs to the hollow's mouth)
 R1.hides = [{x: 1536, y: 256 - 24, w: 28, h: 24}, {x: 1646, y: 256 - 24, w: 28, h: 24}];
 const R1_SHOALS = [newShoal(80, 280, 7, 91, 110, true, 22), newShoal(1900, 2030, 5, 93, 110, true, 30)];   // dark fish, harmless
 R1_SHOALS.forEach(S => S.fish.forEach(f => f.col = mixHex(f.col, '#0c1620', 0.55)));
@@ -356,6 +364,7 @@ R1.reach = {
           {name: 'through the tunnel', x0: 1270, x1: 1300, y: 244},
           {name: 'the tall crag\'s top', x0: 1386, x1: 1414, y: 56},
           {name: 'the weed', x0: 1536, x1: 1564, y: 256},
+          {name: 'the egg in the hollow', x0: R1_HOLLOW.x1 - 14, x1: R1_HOLLOW.x1, y: 256},
           {name: 'the view', x0: 1800, x1: 1824, y: 42},
           {name: 'the rock', x0: R1_ROCK.x0, x1: R1_ROCK.x1, y: R1_ROCK.top},
           {name: 'the breath before the nest', x0: 2278, x1: 2292, y: 108},
@@ -368,15 +377,15 @@ R1.reach = {
   states: [
     {name: 'nothing seated', set: r1Set([]),
      expect: {'the first crag\'s top': true, 'the trough\'s lee': true, 'the sheer crag\'s top': false, 'the guard\'s crag\'s top': false,
-              'through the tunnel': false, 'the view': false, 'past the door': false}},
+              'through the tunnel': false, 'the egg in the hollow': false, 'the view': false, 'past the door': false}},
     {name: 'the trough\'s socket blowing', set: r1Set([0]),
      expect: {'the first crag\'s top': true, 'the trough\'s lee': true, 'the sheer crag\'s top': true, 'the guard\'s crag\'s top': false,
-              'through the tunnel': true, 'the tall crag\'s top': true, 'the weed': true, 'the view': true, 'the rock': true,
+              'through the tunnel': true, 'the tall crag\'s top': true, 'the weed': true, 'the egg in the hollow': true, 'the view': true, 'the rock': true,
               'the breath before the nest': true, 'the nest crag\'s top': true, 'the arch': true, 'the arch\'s far end': true,
               'under the arch': false, 'by the door': false, 'past the door': false}},
     {name: 'both seated (the nest\'s burst spent), the door open', set: r1Set([0, 1], true),
      expect: {'the first crag\'s top': true, 'the trough\'s lee': true, 'the sheer crag\'s top': true, 'the guard\'s crag\'s top': false,
-              'through the tunnel': true, 'the tall crag\'s top': true, 'the weed': true, 'the view': true, 'the rock': true,
+              'through the tunnel': true, 'the tall crag\'s top': true, 'the weed': true, 'the egg in the hollow': true, 'the view': true, 'the rock': true,
               'the breath before the nest': true, 'the nest crag\'s top': true, 'the arch': true, 'the arch\'s far end': true,
               'under the arch': true, 'by the door': true, 'past the door': true}},
   ],

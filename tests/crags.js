@@ -222,6 +222,17 @@ let r;
     R1_SHOAL.forEach(F => { F.cool = 99999; }); at(R1_SEEP.x - 5, 256); LEVEL.air.o2 = 0.3; const g0 = LEVEL.swarm.gain; go(90);
     const fight = { gain: +(LEVEL.swarm.gain - g0).toFixed(2), check: Math.round(LEVEL.air.check.x) };
     return { calm, off, fight, seam: R1_SEEP.seam < R1_SEEP.x && R1_SEEP.seam - R1_DOOR.x < 80 }; }, `(${toDoor})`);
+  const eg = await p.evaluate(() => { localStorage.clear(); PROGRESS.loaded = false; fresh({ calm: true }); R1_FISH.mode = 'gone'; R1_FISH.a = 0;
+    const E = LEVEL.eggs.list[0], H = R1_HOLLOW; at(1700, 256); go(10); let standIn = false;
+    for (let t = 0; t < 200; t++) { go(1, ['ArrowRight']); if (P.x > H.x0 && !P.crouch) standIn = true; }
+    const stopped = Math.round(P.x + P.w); let t = 0;
+    for (; t < 900 && !E.got; t++) go(1, ['ArrowDown', 'ArrowRight']);
+    for (let k = 0; k < 300 && P.x + P.w > H.x0 - 2; k++) go(1, ['ArrowDown', 'ArrowLeft']);
+    const out = Math.round(P.x + P.w) < H.x0; go(30);
+    const saved = JSON.parse(localStorage.getItem('homebound2-progress') || '{}').extra?.eggs || [];
+    return { id: E.key, standIn, stopped, got: E.got, t, out, saved, fishTo: R1_FISH.cfg.x1, n: LEVEL.eggs.list.length }; });
+  check('the egg: one, under the view crag\'s foot on the big fish\'s side, in a hollow he can\'t walk into (on hands and knees, against the tide, he can); he takes it, crawls out, and it\'s kept; her water reaches its mouth',
+    eg.n === 1 && !eg.standIn && eg.stopped <= 1745 && eg.got && eg.out && eg.saved.includes('r1:0') && eg.fishTo === 1744, eg);
   check('the air seep: at the nest\'s far end, standing in its bubbles he breathes (0.3 to over 0.6 in two seconds; a step away, nothing), in the shoal\'s fight too, and a blackout there still wakes him at her door; its seam runs to it from near the door',
     r.calm > 0.6 && r.off < 0.3 && r.fight.gain > 0.2 && Math.abs(r.fight.check - (2462 + 12)) < 2 && r.seam, r);
   r = await p.evaluate(toDoor => { eval(toDoor)(); let hits = 0, woke = null, again = false;

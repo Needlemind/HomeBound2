@@ -70,6 +70,14 @@ function drawR1Dark(){                                           // behind her d
   for(let x = p1; x < p1 + 3; x++) for(let y = 256; y < 266; y++) if(hash2(x, y) < 0.5) plot(x, y, '#1a2329');   // the lip's broken edge
 }
 
+function drawR1Hollow(){                                         // the crawl space under the view crag: dark, darker at
+  const H = R1_HOLLOW, g = ctx.createLinearGradient(H.x0 - 4, 0, H.x1, 0);   // its back, where the egg is (game/reef1.js)
+  g.addColorStop(0, 'rgba(2,6,10,0)'); g.addColorStop(0.45, 'rgba(2,6,10,0.7)'); g.addColorStop(1, 'rgba(2,6,10,0.82)');
+  ctx.fillStyle = g; ctx.fillRect(H.x0 - 4, H.roof - 2, H.x1 - H.x0 + 4, 258 - H.roof);
+  for(let x = H.x0; x < H.x1; x++) if(hash2(x, 7) < 0.35) plot(x, H.roof + (hash2(x, 3) < 0.4 ? 1 : 0), '#0a0f13');   // its roof's ragged underside
+  for(const [x, h] of [[H.x0 + 3, 3], [H.x0 + 6, 2], [H.x0 + 11, 2]]) { ctx.fillStyle = '#2c3a3e'; ctx.fillRect(x, 256 - h, 3, h); ctx.fillStyle = REEF_INK; ctx.fillRect(x, 256 - h - 1, 3, 1); }   // rubble at its mouth
+}
+
 // the arch's slab over the vent (game/reef1.js, R1_SLAB): painted with the rock, then cut out of it, to be drawn on
 // its own, with the hairline cracks that are its tell; it shudders as the spout hits it, and breaks into chunks
 let R1_SLAB_IMG = null;
@@ -138,6 +146,7 @@ function drawR1World(L){
   drawR1Door(); drawAlienDoor(R1_DOOR);
   drawR1Slab(L);
   drawR1Seep();
+  drawR1Hollow();
   drawCarry(R1_CARRY);
   R1_LANCERS.forEach(drawLancer);
   drawR1Swarm(L);

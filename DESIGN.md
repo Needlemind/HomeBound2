@@ -178,6 +178,8 @@ ingredients together heal Jelly; he needs every one to finish the game.
 - **The Shallows' three:** one in the landing (by the bonus door: the nursery it will hatch in), one in level
   2 (the top of the overhang, seen only by looking back), one in level 3 (the far end of the ledge, in the dark
   under the overhang). None in level 4.
+- **The Reef's one** (the owner's, 2026-12-11): in the crags, a crawl space under the view crag's foot, on the big
+  fish's side, the egg at its dark back. That leaves six for the Deep Run, the Wreck and the Lost City.
 
 ### Tiers: what's open when
 
@@ -669,6 +671,16 @@ doesn't speak; Pillar 1):
   (The same builders as the Lost City and the final building, perhaps; open question 5.)
 
 ### The Reef (Tier 1)
+- **Decided (the owner's, 2026-12-11): the Reef is one level, the crags (built: `game/reef1.js`), and it goes
+  straight into the Deep Run:** its end, the sea sweeping him through her door and down into the dark, is the way
+  in. The four-level plan below (the thorns, the dark, the coral) is superseded; it stays here as the record.
+  **Open, because of it:** where the coral (the Reef's ingredient) and the Reef's mural now come, since the crags
+  end in the dark with neither; whether the Deep Run is still Tier 2 (any order) or now follows the Reef in Tier 1;
+  where Barnes's own skill (swimming through tight gaps, planned for the Reef's level 3) is learned now; and the
+  passwords THORN, SWIMS and CORAL.
+- **Decided (the owner's, 2026-12-11): the Reef's egg** is in the big fish's water, to give that stretch a purpose:
+  a crawl space under the view crag's foot, on her side, its roof 20px over the bed (on hands and knees, against the
+  tide, about four seconds in), dark, the egg glowing faintly at its back. Her water now runs to its mouth.
 - **Decided (the owner's, 2026-12-10):** after the Shallows, always (his training escalating); the Shallows' last
   level walks him into it. Under the water: four levels; the first opens with the surface at the top of the screen
   and goes deeper as it goes on; the other three wholly under the water. At its end, the mural: the conch lit, the
@@ -683,7 +695,7 @@ doesn't speak; Pillar 1):
 - **Decided:** the ingredient is coral: bright and sharp.
 - **Open:** the creatures. (Proposed, below, one new kind per level, each with a tell.)
 
-**Levels (Decided, the owner's, 2026-12-10): four, going down.**
+**Levels (Decided, the owner's, 2026-12-10; superseded 2026-12-11, the Reef is the crags alone): four, going down.**
 1. **The crags.** The surface still in view at the top of the screen. The tide buffets him: not much, but
    noticeable. Jelly's protection begins (the sting, first seen here).
 2. **The thorns** (working name). The surface vanishes as the level goes on. No new skill for Barnes. Jelly's
@@ -875,6 +887,7 @@ motes rising (stronger while he carries one): here it goes. In the grotto's dark
 
 | Date | Change |
 |---|---|
+| 2026-12-11 | The Reef is one level, the crags, and goes straight into the Deep Run (the owner's); the four-level plan superseded. Open because of it: the coral and the Reef's mural, the Deep Run's tier, where his swimming is learned, the passwords. The Reef's egg (the owner's: in the big fish's section, to give it a purpose): a crawl space under the view crag's foot on her side, dark, the egg at its back; her water runs to its mouth. Six eggs left for the Deep Run, the Wreck and the Lost City. |
 | 2026-12-11 | The Crags, the owner's playtest: too easy to black out in the shoal. An air seep at the pool's far end (bubbles from a crack in the bed: standing in them he breathes, slower than at the surface, in the fight too; a blackout still wakes him at the door), and the clue by the door: a hairline seam along the bed leading to it, the odd bubble escaping. |
 | 2026-12-11 | The Crags' ending, the owner's: Jelly fails to open her door (thrown off, grey); the shoal (seven lancers) comes and he faces it, his hands his own, dodging by the coil; grey, she can't sting, and each that gets through costs air; her colour comes back over nine seconds as his air runs to about a fifth; whole, she opens the door and the sea sweeps him through into the pit. Too many hits and he blacks out, waking at the door to face it again. (It had been watched, not played: too like the Shallows' level 4 ending.) The guide arrow says nothing during it. |
 | 2026-12-11 | The Crags, the owner's playtest: the nest's spout went on too long; now it breaks the slab and falls back at once (no breath to ride at the hole), so the hole reads as the way down. The vista's door looked transparent (softened by the view's depth, its dark the water's); it is drawn again sharp over the veil, with the vent. |

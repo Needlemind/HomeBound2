@@ -531,7 +531,7 @@ the nursery, and it opens at the homecoming (section 5).
      ends (the end card: THE SHALLOWS). *Kept quick* (2026-12-10): the area's ending must not lose its pace for the
      Reef's sake, so the wall stands close behind the mural, the sky turns over a short walk, and nothing is held
      after the wall (about 12 seconds from the mural to the end card). The Reef is under the water: its first level opens with the
-     surface at the top of the screen and goes deeper; the other three are wholly under it.
+     surface at the top of the screen and goes deeper; its second climbs him back up to its mural.
      **Decided (the owner's art pass, 2026-12-10): how level 4 looks** (`game/shallows4-art.js`).
      *Her:* the big fish's mother, unmistakably: the same grouper (bulging brow, heavy-lidded eye, thick salmon lips
      turned down at the corners, an underbite with two teeth jutting), grown vast, old and pale (her own colouring,
@@ -700,8 +700,8 @@ doesn't speak; Pillar 1):
 
 ### The Reef (area 2)
 - **Decided (the owner's, 2026-12-10):** after the Shallows, always (his training escalating); the Shallows' last
-  level walks him into it. Under the water: four levels; the first opens with the surface at the top of the screen
-  and goes deeper as it goes on; the other three wholly under the water. At its end, the mural: the conch lit, the
+  level walks him into it. Two levels (changed, the owner's, 2026-12-11; it was four): the Crags, down into the
+  reef from the surface, and a second that climbs him back up to the mural. At its end, the mural: the conch lit, the
   coral flashes in and stays, then the kelp flashes (the Deep Run next), and the way on walks him into it.
   (Changed, 2026-12-11: the next three had flashed together.)
 - **Power:** sting (new). **Requires:** chute, sting.
@@ -714,26 +714,25 @@ doesn't speak; Pillar 1):
 - **Decided:** the ingredient is coral: bright and sharp.
 - **Open:** the creatures. (Proposed, below, one new kind per level, each with a tell.)
 
-**Levels (Decided, the owner's, 2026-12-10): four, going down.**
-1. **The crags.** The surface still in view at the top of the screen. The tide buffets him: not much, but
-   noticeable. Jelly's protection begins (the sting, first seen here).
-2. **The thorns** (working name). The surface vanishes as the level goes on. No new skill for Barnes. Jelly's
-   sting takes on a new depth. (Proposed: the sting becomes something he *uses*, not only something that
-   happens to him: a stung creature flees one way, so he chooses where to let it strike to send it off a
-   passage. Level 3 of the Shallows did the same with the big fish's rule: her grab, then her rest, used as a tool.)
-3. **The dark** (working name). No surface seen at all. Barnes's own skill, and the old voice's third line.
-4. **The coral.** The test, the ingredient, the mural (the conch lit, the coral in, the kelp flashing: the Deep
-   Run next), and the way down into it.
+**Levels (Decided, the owner's, 2026-12-11): two, down and back up.** (Changed: it was four, going down: the
+crags, the thorns, the dark, the coral.) The level design is the owner's, worked out in its own discussion; this
+records the shape only.
+1. **The crags** (built, almost complete; below). The surface in view at the top of the screen; the tide; Jelly's
+   protection begins (the sting, first seen here). It ends with the sea sweeping him through her door into the pit
+   and the dark.
+2. **The second level** (name: Open). He collects the coral and climbs back up to the mural. It begins, to the
+   player's surprise, in a dry room. The mural: the conch lit, the coral in, the kelp flashing (the Deep Run next),
+   and the way on into it.
 
-**Decided (the owner's, 2026-12-10): Barnes's Reef skill is the opposite of standing still,** because the final
-level asks him to crawl and carry and never stop, or she dies: so not "keeping still" (proposed and turned down).
-Swimming, through a tight gap or two. **Proposed: how.** He swims only where it is tight: rock close on both sides
-to kick off, in any direction, through flooded tunnels too low to walk; in open water there is nothing to push
-from and he sinks and walks the bottom as before. So the Reef keeps its shape (no swimming up out of the deep, no
-swimming round a puzzle), and the final level's flooded floors, its corridors and shafts, can be swum up: the
-rhyme. Proposed: the gaps are too tight for her on his back, so she goes ahead and waits, glowing, at the far
-end, and he swims towards her light, for a moment out of her reach. Proposed old voice line: "YOU WILL HAVE TO
-RISE WITHOUT HER" (the same prophecy's shape as the landing's "YOU WILL CRAWL IN THE END").
+**Open (with the two levels):** the proposal that the sting becomes
+something he *uses* (a stung creature flees one way, so he chooses where to let it strike), which was level 2's.
+
+**Decided (changed, the owner's, 2026-12-11): Barnes's Reef skill is pushing.** He learns to push things; how
+becomes clear with level 2, which the owner is designing now. It is still the opposite of standing still (the
+final level asks him to crawl and carry and never stop), and it sits beside the Shallows' crawl and carry as a thing
+his own body does, not hers. (Before: swimming, through a tight gap or two, with her waiting ahead, and the proposed
+old voice line "YOU WILL HAVE TO RISE WITHOUT HER"; before that, "keeping still", turned down. Swimming is no longer
+planned anywhere.) **Open:** the old voice's third line for it, and where in level 2 he learns it.
 The Deep Run (the owner's, 2026-12-10) is to be a single, supremely fast, slip-and-slide vertical chase.
 
 **Decided (the owner's, 2026-12-10):**
@@ -741,7 +740,7 @@ The Deep Run (the owner's, 2026-12-10) is to be a single, supremely fast, slip-a
   that break the surface in level 1; air trapped in vaults inside the reef, and the vents, after. The Reef makes the
   player want breath, so the Deep Run comes as a release. Her tentacle touches his helmet glass this time (it
   trembled short of it in the Shallows) before she draws back. Each Reef level sets its own pace, so wading's
-  halving doesn't make four levels a slog (level 1: about 0.7 of a walk).
+  halving doesn't make the Reef a slog (level 1: about 0.7 of a walk).
 - *The sting:* her reflex, not a button. When a creature commits to a strike her tentacles whip out from his pack,
   white-hot at their tips, sparks and a crackle, and meet it short of him (22px for a lancer: the lash must be
   seen); it jolts and flees. Nothing dies; he never fights; he is never harmed (open question 11: running out of
@@ -755,14 +754,13 @@ The Deep Run (the owner's, 2026-12-10) is to be a single, supremely fast, slip-a
 **Proposed (not yet put to the owner):**
 - *The chute:* never under water, anywhere in the game. Required where there is air: crag top to crag top in level
   1; inside the reef's air vaults after (a vent draining a flooded vault leaves space to glide across).
-- *Where her glow is the light* (levels 3 and 4), a sting dims the reef round him for a moment, never hiding
+- *Where her glow is the light* (the dark after the pit, in level 2), a sting dims the reef round him for a moment, never hiding
   anything needed.
 - *Creatures:* lancers (built, level 1: hang still, curl into an S with a rising tick, dart along their gaze), rays
   overhead (a shadow sweeping the sand), holders (heads in coral holes, mouths working, then a strike). The big
   fish, strayed to the reef's edge in level 1 (built): let her lunge and Jelly stings her; hide in the weed and she
   grumbles past.
-- *Passwords:* SWELL (level 1, in), THORN, a new one for level 3 (STILL no longer fits: stillness is not the skill;
-  proposed SWIMS), CORAL.
+- *Passwords:* SWELL (level 1, in) and CORAL (level 2). (THORN and SWIMS went with the four-level plan.)
 
 **Level 1, the crags, rebuilt (2026-12-11; `game/reef1.js`, its look `game/reef1-art.js`).** The owner's notes on
 the first build: no danger (bar the fish and Jelly's protection, which stay); the tide should play with him more; no
@@ -909,6 +907,8 @@ motes rising (stronger while he carries one): here it goes. In the grotto's dark
 
 | Date | Change |
 |---|---|
+| 2026-12-11 | Barnes's Reef skill is pushing (the owner's; it was swimming through tight gaps), to become clear with level 2, now being designed. Swimming is no longer planned; its proposed old voice line goes with it. Docs only. |
+| 2026-12-11 | The Reef is two levels (the owner's; it was four): the Crags, almost complete, and a second in which he collects the coral and climbs back up to the mural, beginning in a surprisingly dry room. Its level design to be worked out in its own discussion. The thorns, the dark and the coral as separate levels gone, with the passwords THORN and SWIMS; where the swimming skill and the old voice's third line fall is now open. Docs only. |
 | 2026-12-11 | One road (the owner's: Barnes and Jelly deserve a dedicated story; branching saved for a future game). The areas in a fixed order: the Shallows, the Reef, the Deep Run, the Wreck, the Lost City, the final level, then the homecoming: down, the bottom, back up. Pillar 5 rewritten ("one road, told in order"); the tiers gone; each mural flashes one next (the Reef's no longer three at once); an area may use any earlier power. The sonar map removed (the sonar's ping kept at every mural: it will matter in the final level). The Kestrel no longer a hub: seen on the landing's beach at the start and again at the end. Bonus sections removed from every area; the landing's sealed door stays as a clue, and at the homecoming, the very last level, it opens and her eggs hatch: Barnes's new family, up to ten little jellies. Proposed: the air bar gone for good once breath is given, back when it fails; her powers failing in reverse order, the chute last; a step of her decline at each mural. Docs only: nothing built. |
 | 2026-12-11 | The Crags, the owner's playtest: too easy to black out in the shoal. An air seep at the pool's far end (bubbles from a crack in the bed: standing in them he breathes, slower than at the surface, in the fight too; a blackout still wakes him at the door), and the clue by the door: a hairline seam along the bed leading to it, the odd bubble escaping. |
 | 2026-12-11 | The Crags' ending, the owner's: Jelly fails to open her door (thrown off, grey); the shoal (seven lancers) comes and he faces it, his hands his own, dodging by the coil; grey, she can't sting, and each that gets through costs air; her colour comes back over nine seconds as his air runs to about a fifth; whole, she opens the door and the sea sweeps him through into the pit. Too many hits and he blacks out, waking at the door to face it again. (It had been watched, not played: too like the Shallows' level 4 ending.) The guide arrow says nothing during it. |

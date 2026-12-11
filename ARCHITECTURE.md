@@ -264,7 +264,7 @@ game would do it differently, it belongs in `game/`.
 ### Suggested order of work
 
 1. Done: the start page and the test area, running on the engine; the Shallows' four levels; the Reef's first.
-2. Water as a full part of the engine: swimming (the Reef's tight gaps), currents.
+2. Pushing (the Reef's level 2: Barnes's third skill, the owner's).
 3. The areas in order, each walking into the next.
 4. The homecoming: the landing again, the sealed door opening, the eggs hatching.
 

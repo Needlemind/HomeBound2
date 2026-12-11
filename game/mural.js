@@ -43,17 +43,24 @@ function drawMuralPanel(M, her, col, wash){
   MURAL_SPOTS.forEach(([dx, dy], i) => drawMuralIcon(i, Math.round(cx + dx), Math.round(cy + dy), col(i, 0), col(i, 1)));
   if(wash > 0){ ctx.fillStyle = `rgba(120,255,230,${(0.15 * wash * (0.7 + 0.3 * Math.sin(frame * 0.1))).toFixed(2)})`; ctx.fillRect(M.x - 6, M.y - 6, M.w + 12, M.h + 12); }
 }
+// THE CORAL: one drawing, the mural's and the world's (the owner's: "the coral needs to look exactly like the coral
+// strand from the Mural, they have to be identifiably the same thing"). [dx, dy, lit] from its middle: a stem, a
+// branch up each side, a short twig, their tips lit. The mural carves it at 1; the world draws it at 2 (drawCoral)
+const MURAL_CORAL = [[0, -1, 0], [0, 0, 0], [0, 1, 0], [0, 2, 0], [0, 3, 0], [-1, 0, 0], [-2, -1, 0], [-3, -2, 1], [1, -1, 0], [2, -2, 0], [3, -3, 1],
+  [-1, -3, 0], [-1, -4, 1], [0, -2, 0]];
+function drawCoral(x, y, s = 2){                             // the coral itself, in the world: x its middle, y its foot; the mural's
+  const [c, h] = MURAL_INGR[1], top = y - 8 * s, X = dx => x + dx * s - (s >> 1), Y = dy => top + (dy + 4) * s;   // drawing at s
+  ctx.fillStyle = '#2a0c08'; for(const [dx, dy] of MURAL_CORAL) ctx.fillRect(X(dx) - 1, Y(dy) - 1, s + 2, s + 2);   // ink round it
+  for(const [dx, dy, k] of MURAL_CORAL){ ctx.fillStyle = k ? h : c; ctx.fillRect(X(dx), Y(dy), s, s); }
+  ctx.fillStyle = mixHex(c, '#2a0c08', 0.45); for(const [dx, dy] of MURAL_CORAL) if(dy >= 2) ctx.fillRect(X(dx), Y(dy) + s - 1, s, 1);   // shade at its foot
+}
 function drawMuralIcon(i, x, y, c, h){                 // i: 0 the conch .. 4 the flower, 5 cracked away (what combines them)
   const px1 = (x, y, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, 1, 1); };
   const icons = [
     (x, y, c, h) => {                                                                   // a conch: pointed spire, wide body, flared lip
       ['...c...', '..chc..', '.chccc.', 'cccchcc', '.ccccch', '..chccc', '....cc.'].forEach((row, r) => {
         for(let k = 0; k < 7; k++) if(row[k] !== '.') px1(x - 3 + k, y - 3 + r, row[k] === 'h' ? h : c); }); },
-    (x, y, c, h) => {                                                                   // coral: sharp branches
-      ctx.fillStyle = c; ctx.fillRect(x, y - 1, 1, 5);
-      for(let k = 1; k <= 3; k++){ px1(x - k, y + 1 - k, c); px1(x + k, y - k, c); }
-      px1(x - 1, y - 3, c); px1(x - 1, y - 4, c); px1(x, y - 2, c);
-      px1(x - 3, y - 2, h); px1(x + 3, y - 3, h); px1(x - 1, y - 4, h); },
+    (x, y, c, h) => { for(const [dx, dy, k] of MURAL_CORAL) px1(x + dx, y + dy, k ? h : c); },   // coral: sharp branches (MURAL_CORAL)
     (x, y, c, h) => {                                                                   // kelp: one long wavy strand
       for(let i = 0; i < 10; i++) px1(x + Math.round(Math.sin(i * 0.8) * 1.5), y + 4 - i, i > 7 ? h : c);
       px1(x + 2, y, c); px1(x - 2, y - 3, c); },

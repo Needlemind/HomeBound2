@@ -162,6 +162,8 @@ function drawR2Dark(L, cx, cy){
   for(const s of R2_CARRY.stones) r2Hole(g, s.x + 4 - cx, s.y + 4 - cy, 22, s.socket ? 0.6 : 0.4);
   r2Hole(g, R2_PAD.x - cx, R2_PAD.y - 4 - cy, 18, 0.35);
   for(const e of R2.eggs.list) if(!e.got) r2Hole(g, e.x - cx, e.y - 4 - cy, 9, 0.35);
+  { const open = 1 - R2_UPDOOR.h / R2_UPDOOR.h0;                 // the door's ledge and its door: never lost in the dark (the owner's: he couldn't see it)
+    r2Hole(g, (R2_DL.x0 + R2_DL.x1) / 2 - cx, R2_DL.top - 10 - cy, 44 + 10 * open, 0.4 + 0.25 * open); }
   if(R2_UPDOOR.h < R2_UPDOOR.h0) r2Hole(g, R2_UPDOOR.x + 6 - cx, R2_UP.floor - 12 - cy, 36, 0.5 * (1 - R2_UPDOOR.h / R2_UPDOOR.h0));   // daylight from beyond it
   g.globalCompositeOperation = 'source-over';
   ctx.drawImage(R2_VEIL, 0, 0);
@@ -188,6 +190,7 @@ function drawR2Glow(L, cx, cy){
   ctx.save(); ctx.translate(-cx, -cy);
   for(const e of R2.eggs.list) if(!e.got) visGlow(e.x, e.y - 4, 6, 0.18 + 0.06 * Math.sin(frame * 0.05), JELLY_COL[1]);
   r2ChannelLit(L);
+  r2LedgeLit();
   r2LampsLit(L);
   ctx.restore();
 }
@@ -330,10 +333,22 @@ function r2DrawLamps(){
     ctx.fillStyle = '#16323a'; ctx.fillRect(m.x, m.y, 1, 1); }
 }
 function r2LampsLit(L){
-  const n = R2_LAMPS.length;
+  const n = R2_LAMPS.length; if(!(L.lamps > 0)) return;              // (dead till the door opens)
   R2_LAMPS.forEach((m, i) => { const at = i / (n - 1); if(L.lamps < at - 0.001) return;
     const fresh = Math.max(0, 1 - (L.lamps - at) * 6), br = 0.75 + 0.25 * Math.sin(frame * 0.05 - i * 0.7);
     visGlow(m.x, m.y, 6 + 6 * fresh, (0.3 + 0.4 * fresh) * br, JELLY_COL[1]);
     ctx.fillStyle = fresh > 0.3 ? '#ffffff' : '#c8fff0'; ctx.fillRect(m.x, m.y, 1, 1);
     ctx.fillStyle = JELLY_COL[0]; ctx.globalAlpha = 0.7 * br; ctx.fillRect(m.x - 1, m.y, 1, 1); ctx.fillRect(m.x + 1, m.y, 1, 1); ctx.fillRect(m.x, m.y - 1, 1, 1); ctx.fillRect(m.x, m.y + 1, 1, 1); ctx.globalAlpha = 1; });
+}
+
+// THE DOOR'S LEDGE, lit: a band of her light along its front face and a pale lip on its top, so it reads as somewhere
+// to stand, high on the wall (the owner's: he couldn't see it); breathing, brighter once its door is open
+function r2LedgeLit(){
+  const open = 1 - R2_UPDOOR.h / R2_UPDOOR.h0, br = 0.75 + 0.25 * Math.sin(frame * 0.04), x0 = R2_DL.x0, x1 = R2_DL.x1, y = R2_DL.top;
+  visGlow((x0 + x1) / 2 + 6, y + 3, 22, (0.12 + 0.12 * open) * br, JELLY_COL[1]);
+  ctx.globalAlpha = 0.55 + 0.35 * open; ctx.fillStyle = '#b8b4bc'; ctx.fillRect(x0, y, x1 - x0, 1);   // its lip, catching the light
+  ctx.globalAlpha = (0.45 + 0.4 * open) * br; ctx.fillStyle = JELLY_COL[0];
+  for(let x = x0 + 2; x < x1 - 1; x += 3) ctx.fillRect(x, y + 4, 2, 1);                // the inlay along its face
+  ctx.fillRect(x1 - 1, y + 1, 1, R2_DL.h - 2);                                         // its end
+  ctx.globalAlpha = 1;
 }

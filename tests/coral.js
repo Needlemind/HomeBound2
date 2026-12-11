@@ -154,6 +154,7 @@ let r;
   check('his steps: the stone tap (as in his other levels), soft; in the puzzle room in its reverb with an echo each; outside, no echo; the scuff softened',
     r.taps > 5 && r.echoes === r.taps && r.wet > 0.5 && r.scuff < 0.5 && r.outTaps > 5 && r.outEchoes === 0, r);
 
+  await p.evaluate(() => { fresh({skip: true}); LEVEL.k0Landed = true; R2_K0.x = R2_L1.x0 - 20; R2_K0.y = R2_D.floor - 20; at(R2_L1.x0 + 4, R2_L1.top); go(2, ['ArrowLeft']); go(20); }); await shot('ledge');
   await p.evaluate(() => { fresh({skip: true}); const S = R2_CARRY.stones[0]; at(S.x - 1, R2_E.top); go(1); go(1, ['ArrowDown']); go(R2_GLANCE.to + 30); }); await shot('glance');
   await p.evaluate(() => { fresh({skip: true}); at(R2_PAD.x - 30, R2_D.floor); P.carry = R2_CARRY.stones[0]; R2_CARRY.stones[0].held = true; LEVEL.lifted = true; go(2);
     walk(1, () => Math.abs(P.x + 5 - R2_PAD.x) < 6, 200); go(1, ['ArrowDown']); go(R2_TRIP.to - 22); }); await shot('trip');

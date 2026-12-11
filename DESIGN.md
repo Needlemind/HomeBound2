@@ -178,6 +178,8 @@ ingredients together heal Jelly; he needs every one to finish the game.
 - **The Shallows' three:** one in the landing (by the bonus door: the nursery it will hatch in), one in level
   2 (the top of the overhang, seen only by looking back), one in level 3 (the far end of the ledge, in the dark
   under the overhang). None in level 4.
+- **The Reef's one** (the owner's, 2026-12-11; maybe more, now it has two levels): in the crags, a crawl space under the view crag's foot, on the big
+  fish's side, the egg at its dark back. That leaves six for the Deep Run, the Wreck and the Lost City.
 
 ### Tiers: what's open when
 
@@ -669,6 +671,21 @@ doesn't speak; Pillar 1):
   (The same builders as the Lost City and the final building, perhaps; open question 5.)
 
 ### The Reef (Tier 1)
+- **Decided (the owner's, 2026-12-11, later the same day): the Reef is two levels.** Level 1, the crags (built:
+  `game/reef1.js`), ends with the current carrying them out east. **Level 2** is where the coral is found, the way
+  made up to the surface, and the Reef's mural (the mural has to be in the Reef). Not yet designed (an outline is
+  proposed below the four-level plan). Then the Deep Run. (Earlier the same day: one level, the crags alone,
+  straight into the Deep Run; and before that, four levels. The four-level plan below stays as the record.)
+- **Decided (the owner's, 2026-12-11): the coral in the world is the mural's coral,** "identifiably the same thing,
+  otherwise the whole mural concept falls apart": one drawing (`MURAL_CORAL`, `game/mural.js`), carved on the mural
+  at its size and drawn in the world at twice it (`drawCoral`), in the mural's orange, its tips lit, inked round.
+  The same rule should hold for every ingredient (Proposed: the conch already differs, 11 by 9 in the world).
+  **Open:** whether the Deep Run is still Tier 2 (any order) or now follows the Reef in Tier 1;
+  where Barnes's own skill (swimming through tight gaps, planned for the Reef's level 3) is learned now; and the
+  passwords THORN, SWIMS and CORAL.
+- **Decided (the owner's, 2026-12-11): the Reef's egg** is in the big fish's water, to give that stretch a purpose:
+  a crawl space under the view crag's foot, on her side, its roof 20px over the bed (on hands and knees, against the
+  tide, about four seconds in), dark, the egg glowing faintly at its back. Her water now runs to its mouth.
 - **Decided (the owner's, 2026-12-10):** after the Shallows, always (his training escalating); the Shallows' last
   level walks him into it. Under the water: four levels; the first opens with the surface at the top of the screen
   and goes deeper as it goes on; the other three wholly under the water. At its end, the mural: the conch lit, the
@@ -683,7 +700,7 @@ doesn't speak; Pillar 1):
 - **Decided:** the ingredient is coral: bright and sharp.
 - **Open:** the creatures. (Proposed, below, one new kind per level, each with a tell.)
 
-**Levels (Decided, the owner's, 2026-12-10): four, going down.**
+**Levels (Decided, the owner's, 2026-12-10; superseded 2026-12-11, the Reef is the crags alone): four, going down.**
 1. **The crags.** The surface still in view at the top of the screen. The tide buffets him: not much, but
    noticeable. Jelly's protection begins (the sting, first seen here).
 2. **The thorns** (working name). The surface vanishes as the level goes on. No new skill for Barnes. Jelly's
@@ -693,6 +710,15 @@ doesn't speak; Pillar 1):
 3. **The dark** (working name). No surface seen at all. Barnes's own skill, and the old voice's third line.
 4. **The coral.** The test, the ingredient, the mural (as agreed: the conch lit, the coral in, the kelp, pearl and
    flower flashing together).
+
+**Level 2 (Proposed, an outline for the owner; nothing built).** The current sets them down in the coral's chamber
+(the one built and taken out of the crags: wholly under the water, the vent on its far side, the coral glowing mid-
+floor, Jelly taking it in calm). Then the way up: the current that carried them is the level's thread, the world
+helping them, as it now takes them up, not along; but it can't take them all the way, and the gaps between are the
+level. At the top, the surface, and the mural on a rock that breaks it (the coral lit, the kelp, pearl and flower
+flashing together). Questions: does the floor still give way after the coral (it was the owner's beat), and into
+what; is this where the current is first understood (it is helping them) or only felt; and is the swim (his skill,
+tight gaps) learned here, now there is no level 3.
 
 **Decided (the owner's, 2026-12-10): Barnes's Reef skill is the opposite of standing still,** because the final
 level asks him to crawl and carry and never stop, or she dies: so not "keeping still" (proposed and turned down).
@@ -750,8 +776,10 @@ empty socket it rolls over). It opens from black, at the foot of the makers' sta
 4. *The tall crag and the big fish's water,* as before: let her lunge and Jelly stings her; crouch in the weed.
 5. *The view,* moved to the last tall crag (from the first, the nest is the whole level away): the camera goes out
    to the nest by the door and down to the bed: the three lancers, the socket waiting among them, her door.
-   "SOMETHING'S WAITING DOWN THERE." Now it shows it: where to go, not how (the stone, up on the arch, is out of
-   the shot). The focus pulled hard (below).
+   His: "THERE'S SOMETHING IN THE WATER." The ancient voice: "MIND YOU DON'T FALL!" (the owner's words). It shows
+   where to go, not how (the stone, up on the arch, is out of the shot). The focus pulled hard (below); the vent's
+   mouth, its socket and her door drawn sharp over it (the owner's: the spout's base must read as clearly as the
+   socket and the door).
 6. *The drifters:* two lancers in a run of fierce surge, facing him, and a low rock to hide behind (it's in their
    line; on it he's above it). Each surge sweeps them west off their places, tumbling and blind; they swim home
    slowly, blind. Leave the rock as the surge comes (the kelp's lean and the roar are the cue) and he follows them
@@ -791,11 +819,41 @@ empty socket it rolls over). It opens from black, at the foot of the makers' sta
    holding it is part of the fight, not a way out of it. The clue by her door, subtle: a hairline seam along the
    bed runs from near the door to the seep, and now and then a single bubble escapes it, rarely by the door, more
    often towards the seep. (The stone's vent by the door is the makers'; the seep is the sea's.) Whole again, she reaches across to the door, it slides up, and the sea rushes in
-   through it: he is swept through (his hands off it now), the shoal scattering, down the low passage behind it
-   to where its floor ends, over the pit's lip and into the dark. (Before: she opened the door and the shoal
+   through it: he is swept through (his hands off it now), the shoal scattering, down the low passage behind it,
+   which steps down west under the nest crag's foot into a tunnel under the bed, and on into the coral's chamber
+   (beat 9). (Before: she opened the door and the shoal
    simply drove him through, a scene the player watched; too like the end of the Shallows' level 4, a shock
    played out on him. Now it's a fight, then a rescue. Before that: three lancers guarded the nest and the vent's
    burst scattered them for good: "the lancer threat is totally nullified".)
+9. *The current (the owner's, 2026-12-11: "Rather than have the floor collapse entirely, let's have Barnes and Jelly
+   get pushed through the door (as they currently do), fall down a fraction, then get pushed by water in the wrong
+   direction (eastward) and off screen, into the next Reef level... The water that pushes them has to feel different,
+   this isn't the tide at work, this is something actively forcing them along. The world helping them out. Doesn't
+   need to have a creature behind it, but it needs to feel purposeful. Different to the grey water of the Crags").*
+   Behind the door the passage's floor drops a little (about one and a half of him) into a channel under the bed,
+   hidden till the door opens (the bed's own ground is laid over it). The rush lets him go over the drop; he lands;
+   a beat, held; then the other water comes from behind them, from the west: clear and blue, not grey, running in
+   tight lanes of light, its front sweeping past him, motes riding it, a bright core round him, a higher rush than
+   the tide's roar and a hum; Jelly brightens as it takes them. It carries them back east, the wrong way, under the
+   nest, under the last wall, and off the edge of the screen, his limbs trailing (not walking), his air off (the owner's: "Is it possible for Barnes to suffocate whilst whooshing through the door and or pipe? I
+   don't want him to"): from the moment she is whole and reaches for the door his air is switched off, the bar fading
+   out, the heartbeat calm; no blackout, no waking back at the door, from there to the end; the
+   dark closing as they go: the next Reef level, about two and a half seconds of the current. **The pipe** (the owner's: "We also need that intentionality on the final push of water. Let's make it an actual
+   alien pipe, using imagery (or rather variations of imagery) from the spouts and the doors. Teal colouring threaded
+   throughout. The head of the water needs to be a bit foamy, and bubbly"): the channel is the makers' conduit. Its
+   walls the dark stone of her doors, in panels; a teal inlay along its roof and floor; collars every 32px of the
+   spouts' pale cut stone with a lit band; her glyph (the doors' own, as on her lintel) on a plaque of that pale stone
+   on every third panel. It is old (the owner's: "older please, the rest of the technology is beaten up and aged, that's
+   intentional"): its stone chipped, stains weeping from its roof, cracks, silt drifted along its floor with dead weed,
+   stretches of its inlay dead and one flickering, one collar broken and dark, one plaque split and dead, its mouth chipped,
+   cracked and stained. At its west end, where he drops in, a
+   spout's carved mouth turned on its side, her glyph either side of the hole. Asleep it is dim; it wakes (the mouth
+   lights, bubbles seep from it, a pulse runs east along every band, the way the water goes), and the water bursts
+   from the mouth: a churning head of foam, bubbles tumbling behind it and spat out ahead, that engulfs him and then
+   runs just ahead of him all the way out; behind it the clear blue body, its lanes of light, and two teal strands of
+   her light braided through it, as in a spout's core. (Before, the same
+   day: the coral's chamber, the coral taken in calm and the whole floor giving way, the glow alone for two
+   heartbeats. Built, then moved on: the chamber, the vent and the coral belong to level 2 now.)
 **The lancers strike from either side (the owner's, playtesting: "the threat goes up").** Behind one, nearer than
 along its gaze (0.6 of its range), it turns about, end-on and round (the turn its tell: a third of a second), then
 coils and darts as ever.
@@ -875,6 +933,12 @@ motes rising (stronger while he carries one): here it goes. In the grotto's dark
 
 | Date | Change |
 |---|---|
+| 2026-12-11 | The Crags' view, the owner's notes: its words now his "THERE'S SOMETHING IN THE WATER." and the ancient voice's "MIND YOU DON'T FALL!"; the vent's mouth drawn sharp with its socket and her door, so where the stone goes reads clearly. |
+| 2026-12-11 | The owner's notes on the pipe and the air. His air is off from the moment she is whole and reaches for her door: before, it could run out in the rush and wake him back at the door mid-scene. The bar fades out, the heartbeat calms. The pipe aged like the rest of the makers' work (chips, stains, cracks, silt and dead weed, dead and flickering inlay, a broken collar), and her glyph made findable: the doors' glyph on plaques of the spouts' pale stone, one split and dead. |
+| 2026-12-11 | The crags' art pass, the owner's notes: the landscape changed this session made consistent (the nest crag's west foot no longer runs down through the sea bed: the bed under it, as everywhere; the egg hollow's roof lumps of the crag's rock, inked, its lip rounded, a coral spike at it; the hidden channel's edge no longer peeking under the bed). The current's channel made the makers' pipe (her doors' stone, the spouts' collars and carved mouth, teal threaded through, glyphs; asleep, then woken, a pulse running east), its water's head a churning wall of foam and bubbles that bursts from the mouth and leads them out. |
+| 2026-12-11 | The owner's: the Reef is two levels after all: level 2 holds the coral, the way up to the surface and the Reef's mural. The crags' end reworked: through her door, a short drop into a hidden channel, and a current not the tide's (clear blue, lanes of light, purposeful, the world helping) carries them back east and off the screen. The coral's chamber taken out of the crags (for level 2). The coral in the world is the mural's coral, one drawing (`MURAL_CORAL`, `drawCoral`). Level 2 outlined, proposed. |
+| 2026-12-11 | The coral (the owner's): the pit behind her door replaced by a chamber pushed sideways: the passage steps down west under the nest crag and the bed into the coral's chamber, wholly under the water. The rush carries him across it to the vent at the far end (his air held); the door shuts behind; calm, the vent fills him, no tide. The coral glows on a rock mid-floor; she takes it (the mural's coral found); a moment's calm; the whole floor gives way, no warning; down, the dark closing till only her glow is left for two heartbeats; won. The level is deeper (520). Still open: the Reef's mural. |
+| 2026-12-11 | The Reef is one level, the crags, and goes straight into the Deep Run (the owner's); the four-level plan superseded. Open because of it: the coral and the Reef's mural, the Deep Run's tier, where his swimming is learned, the passwords. The Reef's egg (the owner's: in the big fish's section, to give it a purpose): a crawl space under the view crag's foot on her side, dark, the egg at its back; her water runs to its mouth. Six eggs left for the Deep Run, the Wreck and the Lost City. |
 | 2026-12-11 | The Crags, the owner's playtest: too easy to black out in the shoal. An air seep at the pool's far end (bubbles from a crack in the bed: standing in them he breathes, slower than at the surface, in the fight too; a blackout still wakes him at the door), and the clue by the door: a hairline seam along the bed leading to it, the odd bubble escaping. |
 | 2026-12-11 | The Crags' ending, the owner's: Jelly fails to open her door (thrown off, grey); the shoal (seven lancers) comes and he faces it, his hands his own, dodging by the coil; grey, she can't sting, and each that gets through costs air; her colour comes back over nine seconds as his air runs to about a fifth; whole, she opens the door and the sea sweeps him through into the pit. Too many hits and he blacks out, waking at the door to face it again. (It had been watched, not played: too like the Shallows' level 4 ending.) The guide arrow says nothing during it. |
 | 2026-12-11 | The Crags, the owner's playtest: the nest's spout went on too long; now it breaks the slab and falls back at once (no breath to ride at the hole), so the hole reads as the way down. The vista's door looked transparent (softened by the view's depth, its dark the water's); it is drawn again sharp over the veil, with the vent. |

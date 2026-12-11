@@ -31,14 +31,19 @@ const kitPan = x => Math.max(-1, Math.min(1, ((x - camX) / VW) * 2 - 1));
 const kitNear = x => { const d = Math.max(0, camX - x, x - (camX + VW)); return Math.max(0, 1 - d / 320); };
 // footsteps by what's underfoot: sand (mat 'dune' or 'sand'), stone (anything else), or a slosh in the water.
 // S: {d} kept by the level (reset it to {d: 6}); quiet: no steps (a held scene)
-function kitSteps(S, quiet){
+// o (optional): {v, wet, echo, echoV}: louder or softer, more reverb, and an echo off far walls (echo: its delay in
+// frames, echoV its volume): a big empty room (the Reef's level 2)
+function kitSteps(S, quiet, o){
+  if(S.q) S.q = S.q.filter(e => { if(frame < e.at) return true; SND.sfx(e.name, e.rate, e.pan, e.v, 1); return false; });   // echoes due
   if(!P.grnd || Math.abs(P.vx) < 0.3 || quiet){ S.d = 6; return; }
   const wet = LEVEL.water !== undefined && P.y + P.h > LEVEL.water + 2;
   S.d += Math.abs(P.vx); if(S.d < (wet ? 16 : P.crouch ? 13 : 10)) return; S.d = 0;
   if(wet){ SND.sfx('wade', 0, kitPan(P.x + 5) * 0.4); return; }
   const g = LEVEL.colliders.find(c => Math.abs(c.y - (P.y + P.h)) < 1.5 && P.x + P.w > c.x && P.x < c.x + c.w);
   const soft = g && (g.mat === 'dune' || g.mat === 'sand');
-  SND.sfx(soft ? 'sand' : 'stone', 0, kitPan(P.x + 5) * 0.4, P.crouch ? 0.6 : 1);
+  const v = (P.crouch ? 0.6 : 1) * (o && o.v !== undefined ? o.v : 1), name = soft ? 'sand' : 'stone', rate = o ? 0.85 + Math.random() * 0.3 : 0, pan = kitPan(P.x + 5) * 0.4;
+  SND.sfx(name, rate, pan, v, o ? o.wet || 0 : 0);
+  if(o && o.echo) (S.q || (S.q = [])).push({at: frame + o.echo, name, rate: rate * 0.97 || 0.97, pan: -pan, v: v * (o.echoV || 0.3)});
 }
 // water lapping at stone: xs, the edges of rock standing in the water. Louder the nearer he is, from its side
 function kitLap(xs){

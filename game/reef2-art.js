@@ -187,7 +187,28 @@ function drawR2Glow(L, cx, cy){
   if(!L.tilt) drawCarryLit(R2_CARRY, cx, cy);                                        // the stone and the pad, through it
   ctx.save(); ctx.translate(-cx, -cy);
   for(const e of R2.eggs.list) if(!e.got) visGlow(e.x, e.y - 4, 6, 0.18 + 0.06 * Math.sin(frame * 0.05), JELLY_COL[1]);
+  r2ChannelLit(L);
   ctx.restore();
+}
+// THE CHANNEL: cut into the back wall from the pad, along the floor, up the west wall to the upper door: a groove
+// with her light's inlay, dead (r2DrawChannel, under the dark). Lit as the light runs up it (L.chan 0-1), and in the
+// first lift's glance the pad calls (r2ChannelLit, through the dark): rings rising off it, a pulse a little way up
+function r2DrawChannel(){
+  for(let i = 1; i < R2_CHAN.length; i++){ const [x0, y0] = R2_CHAN[i - 1], [x1, y1] = R2_CHAN[i];
+    const x = Math.min(x0, x1), y = Math.min(y0, y1), w = Math.abs(x1 - x0) + 1, h = Math.abs(y1 - y0) + 1;
+    ctx.fillStyle = '#05080a'; ctx.fillRect(x - 1, y - 1, w + 2, h + 2);
+    ctx.fillStyle = '#16323a'; ctx.fillRect(x, y, w, h); }
+}
+function r2ChannelLit(L){
+  const seg = (k0, k1, a) => { if(k1 <= k0) return; for(let d = k0 * R2_CHAN_LEN; d <= k1 * R2_CHAN_LEN; d += 1){ const p = r2ChanAt(d / R2_CHAN_LEN);
+      ctx.fillStyle = `rgba(150,255,232,${a.toFixed(3)})`; ctx.fillRect(Math.round(p.x), Math.round(p.y), 1, 1); } };
+  if(L.chan > 0){ seg(0, L.chan, 0.9); const h = r2ChanAt(L.chan); visGlow(h.x, h.y, 10, L.chan < 1 ? 0.6 : 0.2, JELLY_COL[1]); }
+  const G = L.glance; if(G){ const T = R2_GLANCE, s = G.t - T.to + 10;            // the pad, calling for the stone
+    if(s > 0 && G.t < T.hold + 10){ const a = Math.min(1, s / 15) * (G.t > T.hold ? 1 - (G.t - T.hold) / 10 : 1);
+      visGlow(R2_PAD.x, R2_PAD.y - 4, 16 + 4 * Math.sin(s * 0.15), 0.55 * a, JELLY_COL[1]);
+      for(let r = 0; r < 3; r++){ const u = ((s + r * 20) % 60) / 60; ctx.strokeStyle = `rgba(150,255,232,${(0.5 * (1 - u) * a).toFixed(3)})`;
+        ctx.strokeRect(R2_PAD.x - 5 - u * 4, R2_PAD.y - 10 - u * 22, 10 + u * 8, 2); }
+      const k = ((s % 70) / 70) * 0.35; seg(Math.max(0, k - 0.06), k, 0.6 * a); } }     // a pulse a little way up the channel, towards the door
 }
 // the coral, part made (k 0-1): its pixels come one by one, from its stem out to its lit tips
 function drawCoralPart(x, y, s, k){
@@ -241,6 +262,7 @@ function drawR2World(L){
   // the doors
   drawMakersFrame(R2_DOOR, REEF_STONE, R2_A.floor); drawAlienDoor(R2_DOOR);
   drawAlienDoor(R2_UPDOOR);
+  r2DrawChannel();
   drawMakersGlyph(R2_UPDOOR.x + 6, R2_UP.roof - 8, R2_UPDOOR.reach >= 1 ? 0.7 : 0.12);
   for(const b of R2_BLOCKS) drawBlock(b);
   drawCarry(R2_CARRY);

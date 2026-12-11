@@ -188,6 +188,7 @@ function drawR2Glow(L, cx, cy){
   ctx.save(); ctx.translate(-cx, -cy);
   for(const e of R2.eggs.list) if(!e.got) visGlow(e.x, e.y - 4, 6, 0.18 + 0.06 * Math.sin(frame * 0.05), JELLY_COL[1]);
   r2ChannelLit(L);
+  r2StepMarks();
   ctx.restore();
 }
 // THE CHANNEL: cut into the back wall from the pad, along the floor, up the west wall to the upper door: a groove
@@ -319,4 +320,22 @@ function drawR2Overlay(L){
   const x = J.x - camX + (VW / 2 - (J.x - camX)) * u, y = J.y - camY + (VH * 0.55 - (J.y - camY)) * u;
   if(a > 0.02){ visGlow(x, y, 16 + 8 * (1 - k), 0.55 * a, col); ctx.globalAlpha = a; ctx.fillStyle = col; ctx.fillRect(Math.round(x) - 2, Math.round(y) - 2, 4, 3); ctx.globalAlpha = 1; }
   if(L.end){ ctx.fillStyle = `rgba(0,0,0,${Math.min(1, L.end.t / 30).toFixed(3)})`; ctx.fillRect(0, 0, VW, VH); }
+}
+
+// WHERE THE BLOCKS GO: at the foot of each shelf's wall, a block's outline in her light, as an empty socket shows its
+// stone's (the owner's: seeing the jump up from the second block is possible is the guidance). Breathing; brighter
+// while he pushes; gone once a block stands there
+const R2_STEP_MARKS = () => [{x: R2_L1.x0 - 20, y: R2_D.floor - 20}, {x: R2_L2.x0 - 20, y: R2_L1.top - 20}];
+const r2StepFilled = m => R2_BLOCKS.some(b => !b.sink && Math.abs(b.x - m.x) < 4 && Math.abs(b.y - m.y) < 1);
+function r2StepMarks(){
+  if(LEVEL.upOpen) return;
+  R2_STEP_MARKS().forEach((m, i) => { if(r2StepFilled(m)) return;
+    const br = 0.5 + 0.5 * Math.sin(frame * 0.06 + i * 2), a = (P.pushing ? 0.6 : 0.38) + 0.22 * br;
+    visGlow(m.x + 10, m.y + 10, 14, 0.12 + 0.08 * br, JELLY_COL[1]);
+    ctx.globalAlpha = a; ctx.fillStyle = JELLY_COL[0];
+    for(let k = 0; k < 20; k++){ if((k >> 1) & 1) continue;                      // dashed, its corners whole
+      ctx.fillRect(m.x + k, m.y, 1, 1); ctx.fillRect(m.x + k, m.y + 19, 1, 1); ctx.fillRect(m.x, m.y + k, 1, 1); ctx.fillRect(m.x + 19, m.y + k, 1, 1); }
+    ctx.fillStyle = '#e8fffa'; for(const [dx, dy] of [[0, 0], [19, 0], [0, 19], [19, 19]]) ctx.fillRect(m.x + dx, m.y + dy, 1, 1);
+    ctx.globalAlpha = a * 0.6; drawMakersGlyphSmall(m.x + 10, m.y + 8, 1);         // her mark in it: hers, the makers' step
+    ctx.globalAlpha = 1; });
 }

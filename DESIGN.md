@@ -1019,6 +1019,7 @@ motes rising (stronger while he carries one): here it goes. In the grotto's dark
 
 | Date | Change |
 |---|---|
+| 2026-12-11 | The coral level, the owner's: seeing that the jump up from the second block is possible is the guidance needed. At the foot of each shelf's wall, where a block makes a step, a block's outline in her light with her small glyph in it (as an empty socket shows its stone's), breathing, brighter while he pushes, gone once a block stands there. |
 | 2026-12-11 | The coral level's opening halved (the owner's: too slow): about 7 seconds from black to his first step, was 14; every beat kept (the fade up, the puddle, the crawl out, her grey, the dark, the orange becoming the coral). |
 | 2026-12-11 | The coral level, the owner's first play: his steps were too loud and not his usual (only the engine's scuff): now his usual stone tap with it, soft, with reverb and an echo off the far walls in the two big rooms (a big empty space), closer in the stair and passages, dry outside. After the stone, what next wasn't clear: now the first time he lifts it the camera glances down at the pad, calling (rings rising, a pulse up a channel), and back; a channel is cut from the pad up the west wall to the upper door, and seating the stone sends the light up it to the door, the camera following, and it opens. |
 | 2026-12-11 | The Reef's mural shows the conch lit (the owner's: it's already been collected), whatever the save says: on one road every area before a mural is done, test play and a fresh save included. |

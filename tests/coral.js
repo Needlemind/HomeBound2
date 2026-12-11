@@ -118,6 +118,12 @@ let r;
     r.landedEast && r.back === R2_D.x0 + 40 && r.over && r.pushed && r.onK0 === R2_D.floor - 20 && r.l1 === R2_L1.top && r.pushed1 && r.onK1 === R2_L1.top - 20 && r.l2 === R2_L2.top && r.e === R2_E.top && r.egg, r);
   await shot('top');
 
+  // 7b WHERE THE BLOCKS GO: an outline in her light at each shelf's foot, gone once a block stands there
+  r = await p.evaluate(() => { fresh({skip: true}); const [m0, m1] = R2_STEP_MARKS(), s = {before: [r2StepFilled(m0), r2StepFilled(m1)]};
+    R2_K0.x = m0.x; R2_K0.y = m0.y; R2_K1.x = m1.x; s.after = [r2StepFilled(m0), r2StepFilled(m1)]; return s; });
+  check('where the blocks go: a block\'s outline in her light at the foot of each shelf\'s wall; gone once a block stands there', !r.before[0] && !r.before[1] && r.after[0] && r.after[1], r);
+  await p.evaluate(() => { fresh({skip: true}); at(R2_L1.x0 - 60, R2_D.floor); camX = R2_L1.x0 - 150; camY = R2_D.floor - 160; go(1); }); await shot('marks');
+
   // 8 WHAT CAN'T BE DONE: the shelf's block pushed off its shelf sinks and comes back; the passage's block against the
   //   room's west wall the same; nothing pushed with the stone in his hands; a block on the pad keeps the stone out
   r = await p.evaluate(() => { fresh({skip: true}); const s = {};

@@ -266,22 +266,23 @@ function r1SwarmTick(L){
       if(E.delay > 0){ E.delay--; continue; }
       F.x = Math.max(F.cfg.x, F.x - 3.6); F.y += Math.max(-1, Math.min(1, F.cfg.y - F.y)); F.t++;
       if(F.x <= F.cfg.x){ F.enter = null; F.mode = 'hang'; F.t = 0; F.y = F.cfg.y; } }
-    if(k >= 1 && A.o2 > 0){ W.phase = 'open'; W.t = 0; JELLY.sting = 0; R1.sting = true; SND.sfx('hum', 1, kitPan(R1_DOOR.x), 0.9); }
+    if(k >= 1 && A.o2 > 0){ W.phase = 'open'; W.t = 0; JELLY.sting = 0; R1.sting = true; SND.sfx('hum', 1, kitPan(R1_DOOR.x), 0.9);
+      A.off = true; A.reach = null; }                                     // (the owner's: his air off from here: no blacking out in the rush)
     return; }
   if(W.phase === 'open'){
     if(W.t === 20){ R1_DOOR.reach = 1; R1_DOOR.open = 21; SND.sfx('grind', 1.25, kitPan(R1_DOOR.x), 0.8); }
     if(W.t > 20) R1_DOOR.h = Math.max(0, R1_DOOR.h - 3);                    // up it goes, fast
-    if(W.t === 26){ SND.sfx('surge', 0.7, -1, 1.4); SND.duck(0.6); R1_SHOAL.forEach(lancerScatter); W.o2 = A.o2; }
-    if(W.t > 26){ A.o2 = W.o2;                                               // (his air held: the rush is the scene's)
+    if(W.t === 26){ SND.sfx('surge', 0.7, -1, 1.4); SND.duck(0.6); R1_SHOAL.forEach(lancerScatter); }
+    if(W.t > 26){
       P.push = 2; P.pushV = -3.6;                                            // whoosh: the sea rushes in, and takes him
       for(let i = 0; i < 3; i++) parts.push({x: camX + Math.random() * VW, y: camY + 40 + Math.random() * 120, vx: -5 - Math.random() * 3, vy: (Math.random() - 0.5) * 0.6, life: 30, col: '#c8f4ff'});
       if(P.x + P.w < 2420){ W.phase = 'drop'; W.t = 0; P.push = 0; P.vx = -0.6; SND.duck(1); } }   // over the drop: the rush lets him go
     R1_SHOAL.forEach(F => { if(!F.enter) updateLancer(F); });
     return; }
-  if(W.phase === 'drop'){ A.o2 = W.o2; R1_SHOAL.forEach(F => F.mode = 'gone');
+  if(W.phase === 'drop'){ R1_SHOAL.forEach(F => F.mode = 'gone');
     if(P.grnd && P.y + P.h > R1_CHAN.roof){ W.phase = 'carried'; W.t = 0; SND.sfx('hum', 0.6, -0.8, 0.8); SND.sfx('swim', 0.5, -1, 0.6); }
     return; }
-  if(W.phase === 'carried'){ A.o2 = W.o2;
+  if(W.phase === 'carried'){
     const G = R1_CURRENT, v = W.t < G.gather ? 0 : G.top * Math.min(1, (W.t - G.gather) / G.ramp);
     W.v = v; if(v > 0){ P.push = 2; P.pushV = v; }
     if(W.t === G.gather - 12) SND.sfx('surge', 1.8, -1, 0.9);              // not the tide's roar: higher, a rush building
@@ -323,7 +324,7 @@ const PLAY_R1 = {
     if(L.end){ L.end.t++; P.vx = 0;
       if(L.swarm && L.swarm.phase === 'carried'){ P.push = 2; P.pushV = R1_CURRENT.top; movePlayer(PLAY_R1); }   // (still carried, off the edge)
       if(L.end.t >= R1_END.fade && !gameover){ gameover = true; win = true; overAt = frame; } }
-    if(L.air) SND.conchAir(L.air.o2, false);
+    if(L.air) SND.conchAir(L.air.off && L.swarm ? 1 : L.air.o2, false);   // (the rush: the racing heart let go)
   },
   update(){
     const L = LEVEL;
@@ -358,7 +359,9 @@ const PLAY_R1 = {
   drawWorld(){ drawR1World(LEVEL); },
   drawWorldFront(){ drawR1Front(LEVEL); drawAirReach(LEVEL); drawAlienDoorReach(R1_DOOR); },
   drawFG(cx, cy){ drawR1FG(cx, cy); },
-  drawHUD(){ const L = LEVEL; if(L.air && !L.end) drawAirHUD(L); },
+  drawHUD(){ const L = LEVEL, W = L.swarm; if(!L.air || L.end) return;
+    const a = L.air.off && W ? (W.phase === 'fight' ? 1 : W.phase === 'open' ? Math.max(0, 1 - W.t / 30) : 0) : 1;   // (off: the bar fades away)
+    if(a <= 0) return; ctx.globalAlpha = a; drawAirHUD(L); ctx.globalAlpha = 1; },
   drawOverlay(){ const L = LEVEL;
     const a = L.open ? 1 - L.open.t / R1_OPEN.fade : L.end ? Math.min(1, L.end.t / (R1_END.fade - 10)) : gameover ? 1 : 0;
     if(a > 0){ ctx.fillStyle = `rgba(2,6,10,${a.toFixed(3)})`; ctx.fillRect(0, 0, VW, VH); } },

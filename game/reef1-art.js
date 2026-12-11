@@ -89,33 +89,60 @@ function r1Glyph(x, y, a){                                       // her glyph, s
   ctx.fillStyle = `rgba(120,255,230,${a.toFixed(2)})`;
   ctx.fillRect(x - 1, y, 3, 1); ctx.fillRect(x - 2, y + 1, 5, 1); for(const dx of [-2, 0, 2]) ctx.fillRect(x + dx, y + 2 + (dx & 1), 1, 2);
 }
+// Old, like everything the makers left (the owner's: "older please, the rest of the technology is beaten up and aged,
+// that's intentional"): its stone chipped, stains weeping down from the roof, cracks; silt drifted along its floor
+// with a little dead weed in it; stretches of the teal inlay dead, one flickering; a collar broken, its band out;
+// a plaque split. Her glyph (the doors' own, as on her lintel) on a plaque of the spouts' stone every third panel
+const R1_PIPE_CRACKS = [[2470, 0, 9], [2541, 1, 12], [2618, 0, 7], [2683, 1, 10], [2731, 0, 13]];   // [x, from the floor?, length]
+function r1Plaque(x, y, a, split){                               // her glyph on a plaque of the spouts' pale stone, set in the wall
+  for(let j = 0; j < 11; j++) for(let i = 0; i < 9; i++){ if(split && i + j * 0.4 > 7.5) continue;   // (split: its corner gone)
+    const edge = i === 0 || j === 0 || i === 8 || j === 10;
+    ctx.fillStyle = edge ? '#2a2630' : i === 1 || j === 1 ? '#a29eac' : hash2(x + i, y + j) < 0.12 ? '#4a4652' : '#7e7a88'; ctx.fillRect(x - 4 + i, y + j, 1, 1); }
+  ctx.fillStyle = '#3a3640'; ctx.fillRect(x - 3, y + 2, 7, 7);                                     // recessed
+  ctx.fillStyle = `rgba(120,255,230,${a.toFixed(2)})`;
+  for(const [dx, dy] of [[0, 0], [-1, 1], [1, 1], [0, 2], [-1, 3], [1, 3], [0, 4]]) if(!split || dx + dy < 3) ctx.fillRect(x + dx, y + 3 + dy, 1, 1);
+  if(a > 0.3) visGlow(x, y + 5, 7, a * 0.35, JELLY_COL[1]);
+}
 function drawR1Pipe(L){
   const C = R1_CHAN, P0 = R1_PIPE, wake = r1PipeWake(L), x0 = Math.max(C.x0, Math.floor(camX) - 4), x1 = Math.min(R1.w, camX + VW + 4);
   const top = C.roof, bot = C.floor;
   ctx.fillStyle = '#081016'; ctx.fillRect(C.x0, 256, 2420 - C.x0, bot - 256);                     // the drop: a basin of the same stone
   ctx.fillStyle = '#0a141a'; ctx.fillRect(2420, top, R1.w - 2420, bot - top);                     // inside: dark, her doors' stone
   for(let x = x0; x < x1; x++){
-    const k = x - 2420, seam = k >= 0 && k % 16 === 0;
+    const k = x - 2420, seam = k >= 0 && k % 16 === 0, chipT = hash2(x, 601) < 0.14, chipB = hash2(x, 611) < 0.1;
     if(seam){ ctx.fillStyle = '#050a0e'; ctx.fillRect(x, top, 1, bot - top); }                  // its panels
-    if(x >= 2420){ ctx.fillStyle = '#1a2a34'; ctx.fillRect(x, top - P0.wall, 1, P0.wall);         // the roof: a band of stone over the crust
-      ctx.fillStyle = '#2e5a66'; ctx.fillRect(x, top - 1, 1, 1); }                                   // (lit on its inner face)
-    ctx.fillStyle = '#1a2a34'; ctx.fillRect(x, bot, 1, P0.wall); ctx.fillStyle = '#2e5a66'; ctx.fillRect(x, bot, 1, 1);   // the floor
-    const g = r1PipeGlow(x, wake);                                                                    // the teal thread, roof and floor
-    ctx.fillStyle = `rgba(120,255,230,${g.toFixed(2)})`; if(x >= 2420) ctx.fillRect(x, top - 3, 1, 1); ctx.fillRect(x, bot + 2, 1, 1); }
-  for(let x = 2420 + P0.ribs; x < R1.w; x += P0.ribs){ if(x < x0 - 4 || x > x1 + 4) continue;   // the collars: the spouts' pale cut stone
-    for(let y = top - P0.wall - 2; y < bot + P0.wall + 2; y++){ const inner = y >= top && y < bot;
-      if(inner) continue;
+    if(x >= 2420){ ctx.fillStyle = chipT ? '#101a20' : '#1a2a34'; ctx.fillRect(x, top - P0.wall, 1, P0.wall - (chipT ? 1 : 0));   // the roof, chipped
+      if(!chipT){ ctx.fillStyle = '#2e5a66'; ctx.fillRect(x, top - 1, 1, 1); }
+      if(hash2(x, 603) < 0.1){ const n = 2 + Math.floor(hash2(x, 604) * 12);                   // stains, weeping down from it
+        ctx.fillStyle = 'rgba(34,50,38,0.7)'; ctx.fillRect(x, top, 1, n); ctx.fillStyle = 'rgba(52,62,40,0.6)'; ctx.fillRect(x, top + n, 1, 1); } }
+    ctx.fillStyle = chipB ? '#101a20' : '#1a2a34'; ctx.fillRect(x, bot, 1, P0.wall); if(!chipB){ ctx.fillStyle = '#2e5a66'; ctx.fillRect(x, bot, 1, 1); }   // the floor
+    const seg = x >> 3, dead = hash2(seg, 602) < 0.3, flick = !dead && hash2(seg, 605) < 0.08;
+    let g = r1PipeGlow(x, wake); if(flick) g *= ((frame >> 2) + seg) % 5 < 2 ? 1 : 0.15;         // the teal thread: dead in stretches, one flickering
+    ctx.fillStyle = dead ? '#14262a' : `rgba(120,255,230,${g.toFixed(2)})`; if(x >= 2420 && !chipT) ctx.fillRect(x, top - 3, 1, 1); if(!chipB) ctx.fillRect(x, bot + 2, 1, 1);
+    if(x >= 2420){ const sh = Math.max(0, Math.round(1.6 + 1.6 * Math.sin(x * 0.045) + hash2(x >> 2, 606) * 1.2 - 0.6));   // silt along its floor
+      if(sh > 0){ ctx.fillStyle = '#1e2a2e'; ctx.fillRect(x, bot - sh, 1, sh); ctx.fillStyle = '#2c393c'; ctx.fillRect(x, bot - sh, 1, 1); }
+      if(hash2(x, 607) < 0.03) for(let j = 0; j < 3 + Math.floor(hash2(x, 608) * 3); j++) plot(x + (j & 1), bot - sh - 1 - j, '#1a2418'); } }   // dead weed in it
+  for(const [cx, up, n] of R1_PIPE_CRACKS){ if(cx < x0 - 6 || cx > x1 + 6) continue; let x = cx;   // cracks in its walls
+    for(let j = 0; j < n; j++){ plot(x, up ? bot - 1 - j : top + j, '#03070a'); if(hash2(cx, j) < 0.45) x += hash2(j, cx) < 0.5 ? -1 : 1; } }
+  for(let x = 2420 + P0.ribs, ci = 1; x < R1.w; x += P0.ribs, ci++){ if(x < x0 - 6 || x > x1 + 6) continue;   // the collars: the spouts' pale cut stone
+    const broken = ci === 5;                                                                          // (one broken: its upper half gone, its band out)
+    for(let y = top - P0.wall - 2; y < bot + P0.wall + 2; y++){ if(y >= top && y < bot) continue; if(broken && y < top && y < top - 2 + Math.floor(hash2(x, y) * 3)) continue;
+      const chip = hash2(x + y, 609) < 0.12;
       ctx.fillStyle = '#2a2630'; ctx.fillRect(x - 2, y, 1, 1); ctx.fillRect(x + 2, y, 1, 1);
-      ctx.fillStyle = y < top ? '#a29eac' : '#7e7a88'; ctx.fillRect(x - 1, y, 1, 1); ctx.fillStyle = '#625e6c'; ctx.fillRect(x, y, 1, 1); ctx.fillStyle = '#7e7a88'; ctx.fillRect(x + 1, y, 1, 1); }
-    const g = r1PipeGlow(x, wake); ctx.fillStyle = `rgba(120,255,230,${Math.min(1, g + 0.15).toFixed(2)})`;
-    ctx.fillRect(x - 1, top - P0.wall, 3, 1); ctx.fillRect(x - 1, bot + P0.wall - 1, 3, 1);           // a lit band in each
+      ctx.fillStyle = chip ? '#3a3640' : y < top ? '#a29eac' : '#7e7a88'; ctx.fillRect(x - 1, y, 1, 1); ctx.fillStyle = '#625e6c'; ctx.fillRect(x, y, 1, 1); ctx.fillStyle = chip ? '#4a4652' : '#7e7a88'; ctx.fillRect(x + 1, y, 1, 1); }
+    if(hash2(ci, 610) < 0.6){ ctx.fillStyle = 'rgba(34,50,38,0.6)'; ctx.fillRect(x - 1, top - P0.wall, 3, 1); ctx.fillRect(x + (ci & 1), top, 1, 3 + ci % 4); }   // stained
+    const g = broken ? 0 : r1PipeGlow(x, wake);
+    if(!broken){ ctx.fillStyle = `rgba(120,255,230,${Math.min(1, g + 0.15).toFixed(2)})`; ctx.fillRect(x - 1, top - P0.wall, 3, 1); ctx.fillRect(x - 1, bot + P0.wall - 1, 3, 1); }   // a lit band in each
     ctx.fillStyle = '#121e26'; ctx.fillRect(x - 1, top, 3, bot - top);                                // its ring, inside
-    ctx.fillStyle = `rgba(74,224,196,${(g * 0.5).toFixed(2)})`; ctx.fillRect(x, top, 1, bot - top);
-    if(((x - 2420) / P0.ribs) % 3 === 1) r1Glyph(x + 16, top + 11, 0.12 + g * 0.5); }               // her glyph, on every third panel
+    if(!broken){ ctx.fillStyle = `rgba(74,224,196,${(g * 0.5).toFixed(2)})`; ctx.fillRect(x, top, 1, bot - top); }
+    if(ci % 3 === 1) r1Plaque(x + 16, top + 6, ci === 7 ? 0.08 : 0.2 + g * 0.7, ci === 7); }        // her glyph, every third panel (one split, dead)
   // its mouth, at the west end: a spout's carved mouth on its side, facing east, the hole in it dark; her glyph by it
   const mx = P0.mouth - 3, my = top + 1, mh = bot - top - 2, g = 0.15 + wake * 0.85;
   for(let y = my; y < my + mh; y++) for(let i = 0; i < 7; i++){ const edge = y === my || y === my + mh - 1 || i === 0, hole = i >= 3 && y > my + 5 && y < my + mh - 6;
-    ctx.fillStyle = hole ? '#06080c' : edge ? '#2a2630' : i === 1 ? '#a29eac' : y < my + mh / 2 ? '#7e7a88' : '#625e6c'; ctx.fillRect(mx + i, y, 1, 1); }
+    if((y < my + 2 && i > 4) || (y > my + mh - 3 && i > 5)) continue;                             // (its corners chipped away)
+    ctx.fillStyle = hole ? '#06080c' : edge ? '#2a2630' : i === 1 ? (hash2(i, y) < 0.2 ? '#6a6674' : '#a29eac') : hash2(i + 3, y) < 0.15 ? '#4a4652' : y < my + mh / 2 ? '#7e7a88' : '#625e6c'; ctx.fillRect(mx + i, y, 1, 1); }
+  for(let j = 0; j < 7; j++) plot(mx + 2 + (j > 3 ? 1 : 0), my + 2 + j, '#2a2630');                // a crack down it
+  ctx.fillStyle = 'rgba(34,50,38,0.7)'; ctx.fillRect(mx + 1, my + mh - 6, 2, 5);                    // stained at its foot
   ctx.fillStyle = `rgba(120,255,230,${g.toFixed(2)})`; ctx.fillRect(mx + 4, my + 6, 1, mh - 12);       // light down in the hole
   r1Glyph(mx + 4, my + 1, g); r1Glyph(mx + 4, my + mh - 5, g);
   if(wake > 0) visGlow(mx + 5, my + mh / 2, 10 + 6 * wake, 0.25 * wake, JELLY_COL[1]);

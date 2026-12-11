@@ -227,6 +227,14 @@ let r;
     return { before, after }; }, `(${toDoor})`);
   check('the pipe: unseen under the bed till her door opens (the bed drawn whole over it), then there, the makers\' conduit the current runs through',
     r.before === 0 && r.after > 0, r);
+  r = await p.evaluate(toDoor => { eval(toDoor)(); let beeps = 0, out = false, back = false, minX = 1e9, opened = false; const o = SND.sfx; SND.sfx = (n, ...a) => { if (n === 'o2' && opened) beeps++; return o(n, ...a); };
+    for (let t = 0; t < 1600 && !gameover; t++) { R1_SHOAL.forEach(F => { if (!F.enter) F.cool = 999; }); const W = LEVEL.swarm;
+      if (W && W.phase === 'fight' && W.t === R1_FIGHT - 1) W.gain -= LEVEL.air.o2 - 0.002;   // (her colour back with his air all but gone)
+      go(1); if (LEVEL.swarm && LEVEL.swarm.phase !== 'fight' && LEVEL.swarm.phase !== 'fail') opened = true;
+      if (opened && LEVEL.air.out) out = true; if (opened && LEVEL.swarm && LEVEL.swarm.phase === 'carried') { if (minX < 1e9 && P.x < minX - 30) back = true; minX = minX < 1e9 ? Math.max(minX, P.x) : P.x; } }
+    SND.sfx = o; return { opened, out, back, beeps, won: gameover && win }; }, `(${toDoor})`);
+  check('his air: off from the moment she is whole and reaches for the door: with all but none left he never blacks out in the rush or the pipe, never wakes back at the door, no warning beeps; the level won',
+    r.opened && !r.out && !r.back && r.beeps === 0 && r.won, r);
   r = await p.evaluate(toDoor => { fresh(); r1Break(LEVEL, true); at(R1_SEEP.x - 5, 256); LEVEL.air.o2 = 0.3; go(120); const calm = +LEVEL.air.o2.toFixed(2);
     at(R1_SEEP.x - 40, 256); LEVEL.air.o2 = 0.3; go(120); const off = +LEVEL.air.o2.toFixed(2);
     eval(toDoor)(); for (let t = 0; t < 200 && LEVEL.swarm.phase !== 'fight'; t++) go(1);

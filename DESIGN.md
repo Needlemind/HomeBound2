@@ -769,8 +769,9 @@ empty socket it rolls over). It opens from black, at the foot of the makers' sta
    the vent; its spout bursts up into the arch's
    underside, and the slab over it, cracked (three hairlines, the tell), shudders and breaks out: chunks tumble into
    the water and settle on the bed as rubble. The hole is his way down; he drops through by
-   the vent and walks to her door, and she opens it from this side. Ridden (through the hole, once it's broken),
-   the spout holds him up past the surface, a breath, and he can step out onto the arch. No hint (the owner's: THE
+   the vent and walks to her door, and she opens it from this side. The spout falls back the moment the slab
+   breaks (the owner's: "break the stone platform and then retreat straight away. Dropping down that gap is obvious
+   to the player then"): about half a second up into the arch, half a second to die. No hint (the owner's: THE
    WATER RUNS TO THEM made it "too obvious"); the crack is the clue. The view shows the vent and her door, not
    the arch: where, not how. The stone is the only way down. (Before: the nest
    was met from the west, with the water past a sluice running east to it; then from behind, by a gap in the arch
@@ -862,6 +863,7 @@ motes rising (stronger while he carries one): here it goes. In the grotto's dark
 
 | Date | Change |
 |---|---|
+| 2026-12-11 | The Crags, the owner's playtest: the nest's spout went on too long; now it breaks the slab and falls back at once (no breath to ride at the hole), so the hole reads as the way down. The vista's door looked transparent (softened by the view's depth, its dark the water's); it is drawn again sharp over the veil, with the vent. |
 | 2026-12-11 | The Crags' ending, the owner's: the nest empty; as she opens her door a shoal of lancers (fourteen) streams in from the east; she stings two and goes grey; the rest drive him back through the doorway, down the passage and into the pit, his hands off it. No going back. (The vent's burst had scattered the nest's three lancers for good, so nothing was left by the time he was down.) |
 | 2026-12-11 | The Crags, the owner's playtest of the nest from above: the hint (THE WATER RUNS TO THEM) dropped, "too obvious". No way down off the arch: the gap closed to a crack too narrow for him (wide enough for the stone), the ledges gone. The stone moved to the arch's far end. The vent's spout now bursts up into the arch and breaks out a cracked slab over it (its tell, three hairlines; it shudders, then falls in chunks to the bed): the hole is his only way down, to her door. A stone set down by the crack slides into it. The nest can no longer be forced. |
 | 2026-12-11 | The Crags, the owner's playtest: "How can the tide pull in the opposite direction for that final nest?" The nest now met from behind: he climbs the nest crag and out along an arch over it; the stone lies on the dry arch with nowhere to go up there; dropped through the arch's gap into the water behind the nest, the tide (west, as everywhere) rolls it under the lancers into the vent by her door. Ledges climb back up from behind. Her door faces east now, and opens from that side; past it a low passage west to a pit and the dark. The view shows the vent and the lancers, not the stone. Fixed on the way: standing on rock above a door no longer wakes it; where two of the tide's places meet the stronger rules (a seam had stalled the stone); the nest's spout lowered so its crest clears the arch, and bobbing on a spout's crest counts as a breath. |

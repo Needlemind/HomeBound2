@@ -211,15 +211,11 @@ let r;
     out.zones = [2480, 2560, 2620, 2700].map(x => +r1Roll(x).toFixed(2)); return out; });
   check('the arch: no way down off it: over the crack he stands (it\'s narrower than him), and the cracked slab holds him till the spout breaks it; no socket up there; the slab right over the vent; the water rolls stones west from under the crack to the vent',
     r.overCrack && r.onSlab && r.noSocket && r.under && r.zones.every(v => v <= -0.5), r);
-  r = await p.evaluate(() => { fresh({ calm: true }); carrySeat(R1_CARRY, R1_CARRY.stones[1], R1_K[1]); LEVEL.burst = 0;
-    const S = R1_SPOUTS[1]; at(S.x + S.w / 2 - 5, 256); const chk0 = { ...LEVEL.air.check }; LEVEL.air.o2 = 0.4; let lifted = 999;
-    for (let t = 0; t < 400; t++) { go(1); lifted = Math.min(lifted, P.y); }
-    const o2 = LEVEL.air.o2, held = S.k === 1, sameCheck = LEVEL.air.check.x === chk0.x && LEVEL.air.check.y === chk0.y;
-    for (let t = 0; t < 120 && inSpout(S); t++) go(1, ['ArrowRight']); go(30, ['ArrowRight']); let quiet = -1;
-    for (let t = 0; t < 400 && quiet < 0; t++) { go(1); if (S.k === 0) quiet = t; }
-    return { o2: +o2.toFixed(2), lifted: Math.round(lifted), held, quiet, broke: !!LEVEL.broke, sameCheck, onArch: P.grnd && P.y + P.h === R1_ARCH.top }; });
-  check('the nest\'s spout: held up in it through the hole he breathes till his air is full (it keeps blowing while he rides it; riding it, he still wakes where he last stood); steered out he steps onto the arch, and it dies down',
-    r.o2 === 1 && r.lifted + 7 < 70 && r.held && r.broke && r.quiet >= 0 && r.quiet < 200 && r.sameCheck && r.onArch, r);
+  r = await p.evaluate(() => { fresh({ calm: true }); carrySeat(R1_CARRY, R1_CARRY.stones[1], R1_K[1]); LEVEL.burst = 0; const S = R1_SPOUTS[1];
+    let broke = -1, quiet = -1; for (let t = 0; t < 300 && quiet < 0; t++) { go(1); if (broke < 0 && LEVEL.broke) broke = t; if (broke >= 0 && S.k === 0) quiet = t; }
+    return { broke, quiet, after: quiet - broke }; });
+  check('the nest\'s spout: it breaks the slab out (in about half a second) and falls back at once (gone within half a second after)',
+    r.broke > 0 && r.broke < 40 && r.quiet > r.broke && r.after < 30, r);
   r = await p.evaluate(() => { fresh(); LEVEL.air.off = true; at(2440, 60); go(2);
     for (let t = 0; t < 120; t++) go(1, ['ArrowRight']); const onArch = P.grnd && Math.abs(P.y + P.h - R1_ARCH.top) < 1;
     return { onArch }; });

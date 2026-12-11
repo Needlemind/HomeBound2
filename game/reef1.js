@@ -139,13 +139,13 @@ const r1Wet = () => P.y + P.h > R1_W + 4;
 const R1_K = [newSocket({x: 760, y: 256}), newSocket({x: 2478, y: 256})];
 const R1_SPOUTS = [
   newSpout({x: 772, base: 256, top: 92, out: 1, on: () => socketOn(R1_CARRY, R1_K[0])}),   // up the sheer crag
-  newSpout({x: 2486, w: 22, base: 256, top: R1_ARCH.top + 12, out: 1, on: () => socketOn(R1_CARRY, R1_K[1]) && LEVEL.burst !== null && LEVEL.burst < R1_BURST}),   // in the nest
+  newSpout({x: 2486, w: 22, base: 256, top: R1_ARCH.top + 12, out: 1, on: () => socketOn(R1_CARRY, R1_K[1]) && LEVEL.burst !== null && LEVEL.burst < R1_BURST
+    && !(LEVEL.broke && LEVEL.broke.t > R1_SPENT)}),   // (the slab broken, it falls back at once)   // in the nest
 ];
-const R1_BURST = 150, R1_BREAK = 24;                                         // the nest's spout: a burst as its stone seats (it scatters them), then it
-                                                              // dies down (it stands between him and the door). It blows up into the arch: R1_BREAK frames of it and the
-                                                              // slab over it breaks out. While he rides it, it
-                                                              // keeps blowing (a breath at the top), and dies down a second and a half
-                                                              // after he steers out of it
+const R1_BURST = 150, R1_BREAK = 24, R1_SPENT = 6;            // the nest's spout: a burst as its stone seats; it blows up into the
+                                                              // arch, and R1_BREAK frames of it break the slab over it out; R1_SPENT
+                                                              // frames on, it falls back at once (the owner's: break it and retreat,
+                                                              // and the hole is plainly the way down). (R1_BURST: its longest, unbroken)
 const R1_CARRY = {
   stones: [{x: 500, y: 236}, {x: 2726, y: R1_ARCH.top}].map(newCarryStone),
   sockets: R1_K, spouts: R1_SPOUTS, current: r1Roll,
@@ -251,7 +251,7 @@ const PLAY_R1 = {
     for(const st of R1_CARRY.stones){ const c = R1_ARCH.crack, m = st.x + 4, cm = (c[0] + c[1]) / 2;   // set down by the crack, a stone
       if(!st.held && !st.socket && !st.wash && Math.abs(st.y + 9 - R1_ARCH.top) < 1 && Math.abs(m - cm) < 12 && Math.abs(m - cm) > 0.3)
         st.x += Math.sign(cm - m) * Math.min(0.6, Math.abs(m - cm)); }                               // slides into it (no fiddling)
-    if(L.burst !== null && R1_K[1].stone) L.burst = inSpout(R1_SPOUTS[1]) ? Math.min(L.burst, R1_BURST - 90) : L.burst + 1;   // (held up in it, it holds: a breath)
+    if(L.burst !== null && R1_K[1].stone) L.burst++;
     if(L.reachCarry && !P.carry){ const s = R1_CARRY.stones.find(s => !s.socket); if(s){ s.held = true; P.carry = s; } }   // (the reach checker)
     for(const S of R1_SPOUTS) updateSpout(S);
     if(!L.broke && R1_SPOUTS[1].k > 0.6 && ++L.burstHit >= R1_BREAK) r1Break(L); else if(R1_SPOUTS[1].k <= 0.6) L.burstHit = 0;

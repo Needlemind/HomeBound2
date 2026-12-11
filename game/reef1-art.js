@@ -142,6 +142,7 @@ function r1ViewSharp(cx, cy){
   const e = VIS.k * VIS.k * (3 - 2 * VIS.k);
   ctx.fillStyle = `rgba(4,10,16,${(0.38 * e).toFixed(3)})`; ctx.fillRect(0, 0, VW, VH);
   ctx.save(); ctx.translate(-cx, -cy); ctx.globalAlpha = e;
+  drawR1Door(); drawAlienDoor(R1_DOOR);                         // her door, solid (soft, its dark melted into the water's)
   drawSocket(R1_CARRY, R1_K[1]); socketLit(R1_CARRY, R1_K[1]);
   for(const s of R1_CARRY.stones) if(s.socket === R1_K[1]) drawCarryStone(s, R1_CARRY);   // (the arch's stone stays soft: where, not how)
   ctx.restore(); ctx.globalAlpha = 1;

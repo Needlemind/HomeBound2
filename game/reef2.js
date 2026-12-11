@@ -30,6 +30,8 @@ LEVEL = R2;
 R2.noExit = true;                                             // it ends in the black water
 R2.seed = 47;
 R2.dust = '#6a625c';
+R2.depth = R1.depth;                                         // (engine/depth.js) the Crags' depth: the sky, its clouds and far
+                                                              // crags out of focus behind the crown and the mural, as at its start
 R2.pace = {walk: 1};                                          // dry stone: his own walk and run
 
 // THE SPACES (the rock is everything else). [x0, x1) and [top, floor)

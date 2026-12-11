@@ -134,7 +134,8 @@ function r2HerLight(L){
   k *= 1 - (JELLY.dim || 0);
   return {k, grey: JELLY.grey};
 }
-const r2HerAt = () => ({x: P.x + 5 - P.dir * 4, y: P.y + P.h - STAND_H + 11});
+const r2HerAt = () => jellyLightAt();                          // (the kit's: her light as in the Shallows' level 4)
+const R2_CORAL_LIGHT = ['255,150,80', '200,90,40', '150,60,30'];   // the coral's: her light's look, in its orange
 // the coral's light: the orange puncturing the black, becoming the coral; until it's in his pack
 function r2CoralLight(L){
   if(L.coralGot) return 0; const W = L.wake;
@@ -154,8 +155,8 @@ function drawR2Dark(L, cx, cy){
   else blit(D.after, 1);
   g.globalCompositeOperation = 'destination-out';
   const H = r2HerLight(L), J = r2HerAt();
-  r2Hole(g, J.x - cx, J.y - cy, 30 + 14 * H.k, (H.grey ? 0.45 : 0.85) * H.k);
-  const ck = r2CoralLight(L); if(ck > 0){ const c = r2CoralAt(L) || R2_CORAL; r2Hole(g, c.x - cx, c.y - 8 - cy, 16 + 34 * ck, 0.85 * ck); }
+  r2Hole(g, J.x - cx, J.y - cy, JELLY_LIGHT.r, JELLY_LIGHT.hole * (H.grey ? 0.5 : 1) * H.k);
+  const ck = r2CoralLight(L); if(ck > 0){ const c = r2CoralAt(L) || R2_CORAL; r2Hole(g, c.x - cx, c.y - 8 - cy, JELLY_LIGHT.r, JELLY_LIGHT.hole * ck); }
   if(R2_DOOR.h < R2_DOOR.h0){ const k = 1 - R2_DOOR.h / R2_DOOR.h0;               // her door open: grey daylight in, from the stair
     r2Hole(g, R2_DOOR.x + 14 - cx, R2_A.floor - 24 - cy, 70, 0.55 * k);
     for(const [x, r] of R2_CRACKS) r2Hole(g, x - cx, r2StairY(x) - 14 - cy, r, 0.5 * k); }
@@ -174,10 +175,11 @@ const R2_CRACKS = [[430, 30], [500, 36], [556, 40]];
 function drawR2Glow(L, cx, cy){
   ctx.save(); ctx.translate(-cx, -cy);
   if(!L.tilt){ const H = r2HerLight(L), J = r2HerAt();                              // her glow
-    if(H.k > 0.02) visGlow(J.x, J.y, 12 + 10 * H.k, (H.grey ? 0.16 : 0.32) * H.k, H.grey ? '#9aa0a6' : JELLY_COL[1]); }
+    if(H.k > 0.02){ ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      drawJellyLight(J.x, J.y, jellyLightPulse(), H.k * (H.grey ? 0.5 : 1), H.grey ? ['150,156,160', '110,114,118', '80,84,88'] : null); ctx.restore(); } }
   const ck = r2CoralLight(L);                                                       // the coral, through the dark
   if(ck > 0){ const c = r2CoralAt(L) || {x: R2_CORAL.x, y: R2_CORAL.y, s: 2};
-    visGlow(c.x, c.y - 8, 8 + 18 * ck, 0.45 * ck, '#ff7a3a');
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; drawJellyLight(c.x, c.y - 8, jellyLightPulse(), ck, R2_CORAL_LIGHT); ctx.restore();
     const W = L.wake, form = W ? Math.max(0, Math.min(1, (W.t - R2_WAKE.orange - 10) / (R2_WAKE.coral - R2_WAKE.orange))) : 1;
     if(form < 1){ ctx.globalAlpha = (1 - form) * ck; ctx.fillStyle = '#ffc08a'; ctx.beginPath(); ctx.arc(c.x, c.y - 8, 1 + 4 * ck, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }   // a circle of colour,
     if(form > 0){ ctx.globalAlpha = Math.min(1, form * 1.4); drawCoralPart(c.x, c.y, c.s, form); ctx.globalAlpha = 1; } }   // becoming the coral
@@ -321,7 +323,8 @@ function drawR2Overlay(L){
   ctx.fillStyle = `rgba(0,0,0,${dark.toFixed(3)})`; ctx.fillRect(0, 0, VW, VH);
   const J = r2HerAt(), col = r2SwallowCol(k), u = ease(Math.min(1, Z.s / 70)), a = 1 - k * k;   // (drifting to the screen's middle as the world goes)
   const x = J.x - camX + (VW / 2 - (J.x - camX)) * u, y = J.y - camY + (VH * 0.55 - (J.y - camY)) * u;
-  if(a > 0.02){ visGlow(x, y, 16 + 8 * (1 - k), 0.55 * a, col); ctx.globalAlpha = a; ctx.fillStyle = col; ctx.fillRect(Math.round(x) - 2, Math.round(y) - 2, 4, 3); ctx.globalAlpha = 1; }
+  if(a > 0.02){ const [r, g2, b] = hex(col); ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    drawJellyLight(x, y, jellyLightPulse(), a * 1.6, [r + ',' + g2 + ',' + b, r + ',' + g2 + ',' + b, r + ',' + g2 + ',' + b]); ctx.restore(); ctx.globalAlpha = a; ctx.fillStyle = col; ctx.fillRect(Math.round(x) - 2, Math.round(y) - 2, 4, 3); ctx.globalAlpha = 1; }
   if(L.end){ ctx.fillStyle = `rgba(0,0,0,${Math.min(1, L.end.t / 30).toFixed(3)})`; ctx.fillRect(0, 0, VW, VH); }
 }
 

@@ -1166,3 +1166,17 @@ function drawBlock(b){
 const PUSH = defineAbility({id: 'push', fields: {pushing: 0, pushMove: false},
   reset(){ P.pushing = 0; P.pushMove = false; },
   pose: () => P.pushing && P.grnd ? (P.pushMove ? 'c_run' + P.anim : 'c_idle') : null});
+
+// ── her light round him in the dark (the Shallows' level 4 first; every dark level the same look). Where it comes
+// from (the middle of her body on his back, measured off the hero's sprites); its strength; a smooth teal glow,
+// pulsing gently, drawn additive in screen space; and the hole it makes in a level's darkness (JELLY_LIGHT.hole)
+const JELLY_LIGHT = {r: 40, hole: 0.6, core: 0.24, mid: 0.09};
+const JELLY_LIGHT_TEAL = ['74,224,196', '40,170,150', '26,138,128'];
+function jellyLightAt(){ return {x: P.x + (P.dir > 0 ? -1 : 11), y: P.y + P.h - 17}; }
+const jellyLightPulse = () => 0.85 + 0.15 * Math.sin(frame * 0.07);
+function drawJellyLight(gx, gy, p, m, cols){            // p the pulse, m how strong (0-1), cols three rgb triples (centre to edge)
+  const R = JELLY_LIGHT.r, c = cols || JELLY_LIGHT_TEAL, gr = ctx.createRadialGradient(gx, gy, 0, gx, gy, R);
+  gr.addColorStop(0, `rgba(${c[0]},${(JELLY_LIGHT.core * p * m).toFixed(3)})`);
+  gr.addColorStop(0.4, `rgba(${c[1]},${(JELLY_LIGHT.mid * p * m).toFixed(3)})`); gr.addColorStop(1, `rgba(${c[2]},0)`);
+  ctx.fillStyle = gr; ctx.fillRect(gx - R, gy - R, R * 2, R * 2);
+}

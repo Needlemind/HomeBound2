@@ -344,20 +344,7 @@ function drawSh4Inside(t){
 // how clouded, by where the view is: 0 over the mural's shore, 1 over the reef
 const sh4Mood = cx => Math.max(0, Math.min(1, (cx + VW / 2 - 2520) / 180));
 const sh4Storm = cx => Math.max(0, Math.min(1, (cx + VW / 2 - 2760) / 220));   // and darker still out over the reef: ominous at the end
-let SH4_BANKS = null;
-function sh4Banks(){                                          // heavy cloud banks, grey, painted once (soft, no outline)
-  if(SH4_BANKS) return SH4_BANKS;
-  const NZ = noise2(77, 64);
-  return SH4_BANKS = [0, 1, 2, 3].map(k => { const W = 360, H = 84, T = new Pix(W, H);   // (the owner's: more ominous) heavy, dark-bellied, a thin lit rim
-    for(let y = 0; y < H; y++) for(let x = 0; x < W; x++){
-      const env = Math.sin(Math.PI * x / (W - 1)) ** 0.5;                                       // thinning to nothing at either end
-      const top = H * 0.45 - env * (22 + NZ(x * 0.035, k * 7) * 16 + Math.sin(x * 0.07 + k) * 5);   // billowing on top
-      const bot = H * 0.45 + env * (12 + NZ(x * 0.05 + 40, k * 5) * 16 + (NZ(x * 0.11, k * 3 + 1) - 0.5) * 8);   // ragged underneath, sagging
-      if(y < top || y > bot) continue;
-      const u = (y - top) / (bot - top + 1), t = (u < 0.06 ? 0.85 : 0.55 - u * 0.55) + NZ(x * 0.08, y * 0.1 + k) * 0.18;
-      T.set(x, y, shBand(['#14181f', '#1e232b', '#2a3038', '#384048', '#4a525a', '#646c72'], t)); }
-    return T.done(); });
-}
+const sh4Banks = () => reefBanks();                           // (the clouds are the Reef's, game/reef-art.js: the same sky goes on)
 function drawSh4Weather(cx, cy){
   const m = sh4Mood(cx); if(m <= 0) return;
   const st = sh4Storm(cx), sy = -Math.round(cy * 0.3), hz = SH_HZ + sy;
@@ -374,39 +361,7 @@ function drawSh4Weather(cx, cy){
 }
 // the reef: crags of coral rock rising off the sea bed, lumpy and pitted, bristling with short thick staghorn spikes,
 // dark red to burnt orange, an ink edge, bright points: only the spikes break the surface. Painted once each
-const SH4_CORAL_PAL = ['#2a0a10', '#4e1418', '#7a2420', '#a43a28', '#cc5a34', '#ee8a58'];
-const SH4_CRAG_PAL = ['#14070e', '#220c16', '#341420', '#4a1e28', '#5e2a30', '#74383a'];
-const SH4_CORALS = {}, SH4_CRAG_PAD = 24;
-function sh4CragImg(seed, W, H){
-  const key = seed + ':' + W + ':' + H; if(SH4_CORALS[key]) return SH4_CORALS[key];
-  // (painted on a canvas padded by SH4_CRAG_PAD on the sides and top, so no spike is cut off by its edges)
-  const P = SH4_CRAG_PAD, CW = W + 2 * P, CH = H + P;
-  const R = rng(seed), NZ = noise2(seed, 64), M = new Float32Array(CW * CH).fill(-9), K = new Uint8Array(CW * CH);   // K: 1 crag, 2 spike
-  const body = x => { const u = x / (W - 1), dome = Math.sqrt(Math.max(0, 1 - (2 * u - 1) ** 2));           // the crag's top, lumpy
-    return H - (H * 0.55) * dome - (NZ(x * 0.12, 3) - 0.5) * 12 * dome - (NZ(x * 0.4, 9) - 0.5) * 4; };
-  for(let x = 0; x < W; x++) for(let y = Math.max(0, Math.floor(body(x))); y < H; y++){ const i = (y + P) * CW + x + P; K[i] = 1; M[i] = 0.55 - (y - body(x)) / H * 0.8 + (NZ(x * 0.2, y * 0.2) - 0.5) * 0.4; }
-  const segs = [], tips = [];
-  const grow = (x, y, a, len, th, n) => { const x2 = x + Math.cos(a) * len, y2 = y + Math.sin(a) * len; segs.push([x, y, x2, y2, th, Math.max(0.5, th * 0.6)]);
-    if(n > 0){ const k = 1 + (R() < 0.6 ? 1 : 0); for(let j = 0; j < k; j++) grow(x2, y2, a + (j ? 1 : -1) * (0.35 + R() * 0.5), len * (0.55 + R() * 0.25), th * 0.62, n - 1); }
-    else tips.push([x2, y2, a]); };
-  const n = Math.max(3, Math.round(W / 6));                    // (the owner's: angry, not dense) fewer spikes, each one sharp
-  for(let i = 0; i < n; i++){ const x = W * 0.15 + R() * W * 0.7, y = body(x) + 2, out = (x / W - 0.5) * 1.1;   // (kept off the edges: a spike leaning out was cut off by them)   // spikes off the top, leaning out at its shoulders
-    grow(x, y, -Math.PI / 2 + out + (R() - 0.5) * 0.7, Math.min((y + SH4_CRAG_PAD - 4) / 2.2, 8 + R() * H * 0.24), 1.8 + R() * 1.5, R() < 0.55 ? 2 : 1); }
-  for(const [x1, y1, x2, y2, t1, t2] of segs){ const L = Math.hypot(x2 - x1, y2 - y1) || 1, nx = -(y2 - y1) / L, ny = (x2 - x1) / L;
-    for(let s = 0; s <= L; s += 0.5){ const u = s / L, x = x1 + (x2 - x1) * u, y = y1 + (y2 - y1) * u, r = t1 + (t2 - t1) * u, c = Math.ceil(r);
-      for(let dy = -c; dy <= c; dy++) for(let dx = -c; dx <= c; dx++){ if(dx * dx + dy * dy > r * r + 0.3) continue;
-        const px = Math.round(x + dx) + P, py = Math.round(y + dy) + P; if(px < 0 || py < 0 || px >= CW || py >= CH) continue;
-        const v = -((dx * nx + dy * ny) / (r + 0.01)) * 0.45 + 0.4 + u * 0.35; const i = py * CW + px;
-        if(K[i] !== 2 || v > M[i]){ M[i] = v; K[i] = 2; } } } }
-  for(const [x, y, a] of tips) for(let k = 1; k <= 2; k++){ const px = Math.round(x + Math.cos(a) * k) + P, py = Math.round(y + Math.sin(a) * k) + P; if(px >= 0 && py >= 0 && px < CW && py < CH){ K[py * CW + px] = 2; M[py * CW + px] = 1.2; } }   // the points
-  const T = new Pix(CW, CH), at = (x, y) => x >= 0 && y >= 0 && x < CW && y < CH ? K[y * CW + x] : 0;
-  for(let y = 0; y < CH; y++) for(let x = 0; x < CW; x++){ const k = K[y * CW + x], v = M[y * CW + x];
-    if(k === 2) T.set(x, y, v > 1.1 ? '#ffc08a' : shBand(SH4_CORAL_PAL, 0.1 + v * 0.8 + (hash2(x * 3, y + seed) - 0.5) * 0.1));
-    else if(k === 1){ const pit = hash2(x * 7, y * 3 + seed) < 0.07;                        // the crag: dark, pitted, its top lit
-      T.set(x, y, pit ? SH4_CRAG_PAL[0] : shBand(SH4_CRAG_PAL, v + (at(x, y - 1) ? 0 : 0.35))); }
-    else if(at(x - 1, y) || at(x + 1, y) || at(x, y - 1)) T.set(x, y, '#0c0206'); }      // the ink edge
-  return SH4_CORALS[key] = T.done();
-}
+const SH4_CRAG_PAD = REEF_CRAG_PAD, sh4CragImg = (seed, W, H) => reefCragImg(seed, W, H);   // (the crags are the Reef's, game/reef-art.js)
 // [x (its middle), width, how far its spikes rise above the water (negative: wholly under), seed, in front]
 const SH4_REEF_CORAL = [[3166, 50, 20, 5, 0], [3240, 84, 64, 17, 0], [3336, 100, 86, 29, 0],   // on the sea bed past the stair; open water between
   [3290, 40, -34, 19, 1]];                                   // one nearer, dark, in front of him

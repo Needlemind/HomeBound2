@@ -314,26 +314,45 @@ const SH_LAYERS = [
   {k: 0.34, off: 16, span: 980, look: {body: '#557f9c', light: '#7098b2', shade: '#456c88', cap: '#5c8a66'},
    items: [[60, 40, 52], [104, 26, 30], [380, 110, 20, 1], [700, 34, 64], [740, 22, 36]], surf: '#eafaff'},
 ];
+// the Shallows' depths (engine/depth.js), for blur and haze where a level sets LEVEL.depth. Each is from its pace
+// with the camera (k = 1 / (1 + z)), so what slides slower looks further off: the clouds, the three rows of stacks,
+// the two ridges under the water
+const shZ = k => 1 / k - 1;
+const SH_Z = {clouds: [shZ(0.06), shZ(0.1)], stacks: SH_LAYERS.map(Ly => shZ(Ly.k)), ridges: [shZ(0.35), shZ(0.6)]};
+const SH_MIST = [{foot: 0.62, pow: 1.6}, {foot: 0.5, pow: 1.8}, {foot: 0.36, pow: 2}];   // sea mist at the stacks' feet, far to near
 SH_LAYERS.forEach((Ly, li) => Ly.items = Ly.items.map(([x, w, h, flat], i) => ({x, cv: shStack(101 + li * 17 + i * 5, w, h, {...Ly.look, flat})})));
+const SH_SURF = {};                                                  // the surf at a stack's foot, as a strip per phase (so it bakes)
+function shSurf(w, col, ph){ const k = w + '|' + col + '|' + ph; if(SH_SURF[k]) return SH_SURF[k];
+  const cv = document.createElement('canvas'); cv.width = w + 4; cv.height = 1; const g = cv.getContext('2d'); g.fillStyle = col;
+  for(let i = 0; i < w + 4; i++) if(((i + ph) % 5) < 3) g.fillRect(i, 0, 1, 1);
+  return SH_SURF[k] = cv; }
+function shWarmBackground(){                                         // (engine/depth.js) every picture, baked on the first frame
+  depthWarm('shallows-bg', () => [
+    ...SH_CLOUDS.map(c => [c.cv, SH_Z.clouds[c.k < 0.08 ? 0 : 1]]),
+    ...SH_LAYERS.flatMap((Ly, li) => Ly.items.flatMap(it => [[it.cv, SH_Z.stacks[li], {mist: SH_MIST[li]}],
+      ...(Ly.surf ? [0, 1, 2, 3, 4].map(ph => [shSurf(it.cv.width, Ly.surf, ph), SH_Z.stacks[li], {mist: {foot: SH_MIST[li].foot, pow: 0.01}}]) : [])]))]);
+}
 
 function drawShallowsBackground(cx, cy, onItem){                   // onItem(layer, i, x, foot, cv): a level's own touch on a stack
   const sy = -Math.round(cy * 0.3), hz = SH_HZ + sy;               // at sea level the horizon sits a little above the middle
+  shWarmBackground();
   ctx.drawImage(SH_SKY, 0, sy);
   ctx.drawImage(SH_SUN, Math.round(234 - cx * 0.01), Math.round(18 + sy * 0.2));
-  for(const c of SH_CLOUDS){
-    const span = VW + c.cv.width + 200, x = ((c.x - cx * c.k + frame * 0.03 * (c.k * 6)) % span + span) % span - c.cv.width;
-    ctx.drawImage(c.cv, Math.round(x), Math.round(c.y + sy * 0.4));
-  }
-  for(const Ly of SH_LAYERS){                                          // far to near: nearer slides faster, its foot always
+  const layer = (Ly, li) => {                                        // far to near: nearer slides faster, its foot always
     const foot = hz + Math.round(Ly.off + Math.max(0, 260 - cy) * Ly.k * 0.3);   // and drops further below the horizon as he climbs
     for(const it of Ly.items){
       const x = Math.round(((it.x - cx * Ly.k) % Ly.span + Ly.span) % Ly.span - 120);
       if(x > VW || x + it.cv.width < 0) continue;
-      ctx.drawImage(it.cv, x, foot - it.cv.height);
-      if(onItem) onItem(SH_LAYERS.indexOf(Ly), Ly.items.indexOf(it), x, foot, it.cv);
-      if(Ly.surf) for(let i = 0; i < it.cv.width + 4; i++) if(((i + (frame >> 4)) % 5) < 3){ ctx.fillStyle = Ly.surf; ctx.fillRect(x - 2 + i, foot, 1, 1); }
+      depthDraw(it.cv, x, foot - it.cv.height);
+      if(Ly.surf) depthDraw(shSurf(it.cv.width, Ly.surf, (frame >> 4) % 5), x - 2, foot, {mist: {foot: SH_MIST[li].foot, pow: 0.01}});
+      if(onItem) onItem(li, Ly.items.indexOf(it), x, foot, it.cv);   // (sharp: a level's touch is meant to be seen)
     }
-  }
+  };
+  [0, 1].forEach(b => depthLayer(SH_Z.clouds[b], () => {             // the clouds, in two bands (engine/depth.js: baked)
+    for(const c of SH_CLOUDS){ if((c.k < 0.08 ? 0 : 1) !== b) continue;
+      const span = VW + c.cv.width + 200, x = ((c.x - cx * c.k + frame * 0.03 * (c.k * 6)) % span + span) % span - c.cv.width;
+      depthDraw(c.cv, Math.round(x), Math.round(c.y + sy * 0.4)); } }, {baked: true}));
+  SH_LAYERS.forEach((Ly, li) => depthLayer(SH_Z.stacks[li], () => layer(Ly, li), {baked: true, mist: SH_MIST[li]}));   // the stacks, far to near
   // glints on the sea: nearer rows (lower) slide faster
   for(let r = 0; r < 14; r++){
     const d = 4 + r * 4, k = 0.1 + r * 0.04, y = hz + d;
@@ -363,27 +382,33 @@ function shDeepWater(L, o){
     for(let x = 0; x < w; x++){ const t = top(x); for(let y = Math.max(0, t); y < h; y++) X.set(x, y, y === t ? lit : col); }
     return X.done(); };
   const far = ridge(41, 512, 70, 18, 62, o.haze[0], o.haze[2] || o.haze[0]), near = ridge(57, 640, 50, 8, 40, o.haze[1], o.haze[0]);
-  const kelp = (o.kelp || []).map((x, i) => ({x, h: 26 + (i * 17) % 38, ph: i * 1.7}));
+  const kelp = (o.kelp || []).map((x, i) => ({x, h: 26 + (i * 17) % 38, ph: i * 1.7})), warmKey = 'shallows-ridges-' + (shDeepWater.n = (shDeepWater.n || 0) + 1);
   const W = L.waterLook, bed = L.bed || L.water + 100;
   W.back = (cx, cy, x0, x1, wy) => {
     for(let y = Math.max(0, wy + 1); y < VH; y++){ ctx.fillStyle = cols[Math.min(span, y - wy)]; ctx.fillRect(x0, y, x1 - x0, 1); }
     ctx.save(); ctx.beginPath(); ctx.rect(x0, wy + 1, x1 - x0, VH); ctx.clip();
+    depthWarm(warmKey, () => [[far, SH_Z.ridges[0], {haze: null, wrapX: true, fillBelow: o.haze[0]}], [near, SH_Z.ridges[1], {haze: null, wrapX: true, fillBelow: o.haze[1]}]]);
     const fy = Math.round(wy + (bed - L.water) * 0.72), ny = Math.round(wy + (bed - L.water) * 0.9);
-    const fx = ((-cx * 0.35) % 512 + 512) % 512 - 512;
-    for(let r = 0; fx + r * 512 < VW; r++) ctx.drawImage(far, Math.round(fx + r * 512), fy - 70);
-    const nx = ((-cx * 0.6) % 640 + 640) % 640 - 640;
-    ctx.fillStyle = o.haze[0]; ctx.fillRect(x0, fy, x1 - x0, VH);   // the ridges go on down
-    for(let r = 0; nx + r * 640 < VW; r++) ctx.drawImage(near, Math.round(nx + r * 640), ny - 50);
-    ctx.fillStyle = o.haze[1]; ctx.fillRect(x0, ny, x1 - x0, VH);
+    const fx = ((-cx * 0.35) % 512 + 512) % 512 - 512, nx = ((-cx * 0.6) % 640 + 640) % 640 - 640;
+    depthLayer(SH_Z.ridges[0], () => {                              // the ridges in the haze, each at its depth (engine/depth.js: baked)
+      for(let r = 0; fx + r * 512 < VW; r++) depthDraw(far, Math.round(fx + r * 512), fy - 70);
+      ctx.fillStyle = o.haze[0]; ctx.fillRect(x0, fy, x1 - x0, VH); }, {baked: true, haze: null, wrapX: true, fillBelow: o.haze[0]});   // (it goes on down)
+    depthLayer(SH_Z.ridges[1], () => {
+      for(let r = 0; nx + r * 640 < VW; r++) depthDraw(near, Math.round(nx + r * 640), ny - 50);
+      ctx.fillStyle = o.haze[1]; ctx.fillRect(x0, ny, x1 - x0, VH); }, {baked: true, haze: null, wrapX: true, fillBelow: o.haze[1]});
     const kc = o.haze[3] || o.haze[1], kl = o.haze[4] || kc;
-    for(const K of kelp){                                            // kelp on the nearer ridge, swaying: a stalk, blades off it
-      const sx = ((K.x - cx * 0.6) % 640 + 640) % 640 - 20; if(sx < -12 || sx > VW + 12) continue;
+    let kx0 = Infinity, kx1 = -Infinity, ktop = Infinity;                   // the kelp sways, so it can't bake: a live pass, only where it is
+    const ks = kelp.map(K => ({K, sx: ((K.x - cx * 0.6) % 640 + 640) % 640 - 20})).filter(({sx}) => sx >= -12 && sx <= VW + 12);
+    for(const {K, sx} of ks){ kx0 = Math.min(kx0, sx - 12); kx1 = Math.max(kx1, sx + 14); ktop = Math.min(ktop, ny - 8 - K.h); }
+    if(ks.length) depthLayer(SH_Z.ridges[1], () => {
+    for(const {K, sx} of ks){                                        // kelp on the nearer ridge, swaying: a stalk, blades off it
       for(let j = 0; j < K.h; j++){ const u = j / K.h, sway = Math.sin(j * 0.08 + frame * 0.018 + K.ph) * u * 6, x = Math.round(sx + sway), y = ny - 4 - j;
         ctx.fillStyle = kc; ctx.fillRect(x, y, 2, 1);
         if(j % 4 === 1 && j > 3){ const side = (j >> 2) & 1 ? 1 : -1, len = Math.round(4 - u * 2);   // blades, drooping with the current
           for(let q = 1; q <= len; q++){ ctx.fillStyle = q === len ? kl : kc; ctx.fillRect(x + (side > 0 ? 1 + q : -q), y + (q > 2 ? 1 : 0), 1, 2); } } }
       ctx.fillStyle = kl; ctx.fillRect(Math.round(sx + Math.sin(K.h * 0.08 + frame * 0.018 + K.ph) * 6), ny - 4 - K.h, 2, 2); }
-    ctx.restore(); };
+    }, {haze: null, rect: [kx0, ktop, kx1 - kx0, ny - ktop + 2]});
+    ctx.restore(); };          // (no air haze under the water: it has its own)          // (no air haze under the water: it has its own)
   const specks = Array.from({length: 26}, (_, i) => ({x: hash2(i, 3) * 400, y: hash2(i, 7) * 200, k: 0.7 + hash2(i, 9) * 0.5, s: 0.05 + hash2(i, 11) * 0.08}));
   const tops = L.solids.filter(s => s.y > L.water && s.y < bed + 2 && (!L.waterX || (s.x + s.w > L.waterX[0] && s.x < L.waterX[1])));
   W.front = (cx, cy, x0, x1, wy) => {
@@ -423,3 +448,7 @@ function shDeepWater(L, o){
         if(px !== null && Math.abs(x - px) > 0) ctx.fillRect(Math.min(x, px), T.y - 1 - j, Math.abs(x - px) + 1, 1);   // no gaps in the blade
         px = x; } } } };
 }
+
+// The Shallows' focus (engine/depth.js): deep (clear water, daylight). His plane sharp; the far stacks and clouds
+// soft and paled by the air between; the near stacks less so; the water's ridges soft (their haze is their own).
+const SH_DEPTH = {focus: 0, range: 0.05, far: {blur: 1.8, haze: 0.3, max: 0.26, col: '#c8dcea'}};

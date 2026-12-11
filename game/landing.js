@@ -376,6 +376,7 @@ const PLAY_LANDING = {
   endDelay: () => 30,
 };
 SH1.play = PLAY_LANDING;
+SH1.depth = SH_DEPTH;                                              // (engine/depth.js)
 
 // what the reach checker (tests/reach.js) should find: with the seal shut, the crag's top, the arch and the
 // shore are out of reach (no bypass); open, all of them; and nowhere to get stuck

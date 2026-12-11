@@ -681,143 +681,175 @@ doesn't speak; Pillar 1):
   player can slip past a threat instead of letting her sting it. In the final level hiding is the only
   way, and it already means care (Pillar 7).
 - **Decided:** the ingredient is coral: bright and sharp.
-- **Open:** the creatures.
+- **Open:** the creatures. (Proposed, below, one new kind per level, each with a tell.)
 
-### The Deep Run (Tier 2)
-- **Power:** breath (new). **Requires:** sting, breath. No chute (it's underwater).
-- **Role:** the deep and the dark: long, enclosed, pressing.
-- **Decided:** the ingredient is kelp: a long, green, wavy strand.
-- **Open:** light in the deep (the first brief had "glowing tendrils").
+**Levels (Decided, the owner's, 2026-12-10): four, going down.**
+1. **The crags.** The surface still in view at the top of the screen. The tide buffets him: not much, but
+   noticeable. Jelly's protection begins (the sting, first seen here).
+2. **The thorns** (working name). The surface vanishes as the level goes on. No new skill for Barnes. Jelly's
+   sting takes on a new depth. (Proposed: the sting becomes something he *uses*, not only something that
+   happens to him: a stung creature flees one way, so he chooses where to let it strike to send it off a
+   passage. Level 3 of the Shallows did the same with the big fish's rule: her grab, then her rest, used as a tool.)
+3. **The dark** (working name). No surface seen at all. Barnes's own skill, and the old voice's third line.
+4. **The coral.** The test, the ingredient, the mural (as agreed: the conch lit, the coral in, the kelp, pearl and
+   flower flashing together).
 
-### The Wreck (Tier 2)
-- **Power:** swing (new, proposed). **Requires:** chute, sting, swing. No breath.
-- **Decided:** the ingredient is a pearl: big and shiny.
-- **Open:** whose wreck it is. (A thought: another ship that came for the same cure.)
+**Decided (the owner's, 2026-12-10): Barnes's Reef skill is the opposite of standing still,** because the final
+level asks him to crawl and carry and never stop, or she dies: so not "keeping still" (proposed and turned down).
+Swimming, through a tight gap or two. **Proposed: how.** He swims only where it is tight: rock close on both sides
+to kick off, in any direction, through flooded tunnels too low to walk; in open water there is nothing to push
+from and he sinks and walks the bottom as before. So the Reef keeps its shape (no swimming up out of the deep, no
+swimming round a puzzle), and the final level's flooded floors, its corridors and shafts, can be swum up: the
+rhyme. Proposed: the gaps are too tight for her on his back, so she goes ahead and waits, glowing, at the far
+end, and he swims towards her light, for a moment out of her reach. Proposed old voice line: "YOU WILL HAVE TO
+RISE WITHOUT HER" (the same prophecy's shape as the landing's "YOU WILL CRAWL IN THE END").
+The Deep Run (the owner's, 2026-12-10) is to be a single, supremely fast, slip-and-slide vertical chase.
 
-### The Lost City (Tier 2)
-- **Power:** climb (new, proposed). **Requires:** chute, sting, climb. No breath, no swing.
-- **Decided:** surfaces that answer Jelly: at her touch they shine teal, and he can climb them.
-- **Decided:** the ingredient is a flower, found in a dry place within the city.
-- **Open:** who built it, and why their surfaces answer her; whether its builders also built the final building.
+**Decided (the owner's, 2026-12-10):**
+- *Breath:* level 4's helmet air, moved into the kit (`newAir`), each level saying where its air is: the crag tops
+  that break the surface in level 1; air trapped in vaults inside the reef, and the vents, after. The Reef makes the
+  player want breath, so the Deep Run comes as a release. Her tentacle touches his helmet glass this time (it
+  trembled short of it in the Shallows) before she draws back. Each Reef level sets its own pace, so wading's
+  halving doesn't make four levels a slog (level 1: about 0.7 of a walk).
+- *The sting:* her reflex, not a button. When a creature commits to a strike her tentacles whip out from his pack,
+  white-hot at their tips, sparks and a crackle, and meet it short of him (22px for a lancer: the lash must be
+  seen); it jolts and flees. Nothing dies; he never fights; he is never harmed (open question 11: running out of
+  air is the only way to fail). One sting asked for in each level (a creature across the only way on); every
+  other can be spared. The first sting in a level is a beat: the lash held, and he turns to look back at her.
+- *Its cost, in looks:* her greyest yet, the colour coming back from her bell down over about four seconds;
+  stings close together stack (grey for longer). No score for sparing her.
+- *Music:* no split of `game/audio.js` (it would gain nothing until another game wants the synthesiser).
+  HOMEBOUND's unused songs and their sounds deleted; the Reef's songs added in place, one per level.
 
-### The final level
-See section 9.
+**Proposed (not yet put to the owner):**
+- *The chute:* never under water, anywhere in the game. Required where there is air: crag top to crag top in level
+  1; inside the reef's air vaults after (a vent draining a flooded vault leaves space to glide across).
+- *Where her glow is the light* (levels 3 and 4), a sting dims the reef round him for a moment, never hiding
+  anything needed.
+- *Creatures:* lancers (built, level 1: hang still, curl into an S with a rising tick, dart along their gaze), rays
+  overhead (a shadow sweeping the sand), holders (heads in coral holes, mouths working, then a strike). The big
+  fish, strayed to the reef's edge in level 1 (built): let her lunge and Jelly stings her; hide in the weed and she
+  grumbles past.
+- *Passwords:* SWELL (level 1, in), THORN, a new one for level 3 (STILL no longer fits: stillness is not the skill;
+  proposed SWIMS), CORAL.
 
----
+**Level 1, the crags, rebuilt (2026-12-11; `game/reef1.js`, its look `game/reef1-art.js`).** The owner's notes on
+the first build: no danger (bar the fish and Jelly's protection, which stay); the tide should play with him more; no
+walking on by himself at the start; a vista that implied a threat it never showed; no puzzles; build on the
+Shallows' mechanics, don't repeat them. Rebuilt round two ideas: **the tide as a creature with places** (a race in
+the trough, fierce surges in the drifters' run, the nest's water, running west to the vent like the rest) and **the Shallows' stones,
+changed by it** (carried, a stone anchors him; set down where the water runs, it rolls with it, and drops into an
+empty socket it rolls over). It opens from black, at the foot of the makers' stair, and it is his to walk.
+1. *The first crag:* a real climb to a top far above the water, his first breath. (The hint: THE CRAGS REACH THE AIR.)
+2. *The trough:* the bed drops, and through the trough the water races west faster than he walks (pale streaks, the
+   kelp streaming): he can't get far in. A stone lies at its mouth: carrying it he's anchored (the tide doesn't
+   move him; his pace a tenth slower, as ever with a stone) and walks through. In the lee a socket; seated, its
+   spout blows up the sheer crag past it, the only way on. A stone set down in the race rolls back to the mouth.
+3. *The guard's crag:* the tunnel and its guard, as before: the one sting asked. Her jolt knocks him back a step
+   (about 13px, the owner's: "not too far. This is still early in the game").
+4. *The tall crag and the big fish's water,* as before: let her lunge and Jelly stings her; crouch in the weed.
+5. *The view,* moved to the last tall crag (from the first, the nest is the whole level away): the camera goes out
+   to the nest by the door and down to the bed: the three lancers, the socket waiting among them, her door.
+   "SOMETHING'S WAITING DOWN THERE." Now it shows it: where to go, not how (the stone, up on the arch, is out of
+   the shot). The focus pulled hard (below).
+6. *The drifters:* two lancers in a run of fierce surge, facing him, and a low rock to hide behind (it's in their
+   line; on it he's above it). Each surge sweeps them west off their places, tumbling and blind; they swim home
+   slowly, blind. Leave the rock as the surge comes (the kelp's lean and the roar are the cue) and he follows them
+   through to the next crag unseen; leave in the calm and they see him.
+7. *The nest, come at from behind (the owner's, playtesting: "How can the tide pull in the opposite direction
+   for that final nest? It really shouldn't... perhaps he climbs up and over the nest").* Past the breath crag, the
+   nest crag: a stepped climb to the top, and from it an arch of rock runs out east over the nest, high in the air.
+   Under the nest crag her door, in its makers' frame, facing east; the socket (the vent) just east of it. The
+   nest is empty (its lancers come at the end, beat 8). The water runs west here as everywhere
+   (it rolls stones; it barely moves him). He can't reach the nest from the west: he climbs up and over. On the
+   arch, dry, at its far end, lies a stone, and nothing up there to put it in ("no obvious place to be used").
+   **No way down off the arch** (the owner's, after playtesting: "let's not give Barnes a way down"). A crack runs
+   through it east of the nest, wider than the stone, narrower than him: he walks over it on his way to the stone.
+   Set down by the crack, the stone slides in and falls through into the water, and the tide rolls it west into
+   the vent; its spout bursts up into the arch's
+   underside, and the slab over it, cracked (three hairlines, the tell), shudders and breaks out: chunks tumble into
+   the water and settle on the bed as rubble. The hole is his way down; he drops through by
+   the vent and walks to her door, and she opens it from this side. The spout falls back the moment the slab
+   breaks (the owner's: "break the stone platform and then retreat straight away. Dropping down that gap is obvious
+   to the player then"): about half a second up into the arch, half a second to die. No hint (the owner's: THE
+   WATER RUNS TO THEM made it "too obvious"); the crack is the clue. The view shows the vent and her door, not
+   the arch: where, not how. The stone is the only way down. (Before: the nest
+   was met from the west, with the water past a sluice running east to it; then from behind, by a gap in the arch
+   and ledges, with a hint.)
+8. *The shoal (the owner's: "use the lancers as a way to finish off this level, there's no going back from
+   here"; then: "Jelly should fail to open the door at first (she goes grey), forcing Barnes to confront the
+   shoal. Then, Jelly gets her colour back, as Barnes' air is almost out, she opens the door and whoosh, out they
+   go!").* At her door she reaches, and it throws her off: the lock flares red, her tentacle is flung back, and she
+   goes grey. It stays shut. A roar, and a shoal of lancers (seven) streams in from the east to places across the
+   nest, at every height, and comes for him as lancers do: the coil is the tell, and he dodges (jump the low ones,
+   stay down under the high), his hands his own. Grey, she can't sting, so each that gets through shoves him and
+   costs air. Her colour is the clock: it seeps back over nine seconds while his air runs down, untouched, to
+   about a fifth. Too many hits (about five) and he blacks out before she's back; he wakes at her door, still
+   shut, and it begins again. **The air seep** (the owner's, playtesting: "it's too easy to black out"): at the
+   pool's far end, by the last wall, a crack in the bed streams bubbles to the surface; standing in them he
+   breathes (slower than at the surface: 0.3 to about 0.7 in two seconds). The shoal's last lancer hangs by it, so
+   holding it is part of the fight, not a way out of it. The clue by her door, subtle: a hairline seam along the
+   bed runs from near the door to the seep, and now and then a single bubble escapes it, rarely by the door, more
+   often towards the seep. (The stone's vent by the door is the makers'; the seep is the sea's.) Whole again, she reaches across to the door, it slides up, and the sea rushes in
+   through it: he is swept through (his hands off it now), the shoal scattering, down the low passage behind it
+   to where its floor ends, over the pit's lip and into the dark. (Before: she opened the door and the shoal
+   simply drove him through, a scene the player watched; too like the end of the Shallows' level 4, a shock
+   played out on him. Now it's a fight, then a rescue. Before that: three lancers guarded the nest and the vent's
+   burst scattered them for good: "the lancer threat is totally nullified".)
+**The lancers strike from either side (the owner's, playtesting: "the threat goes up").** Behind one, nearer than
+along its gaze (0.6 of its range), it turns about, end-on and round (the turn its tell: a third of a second), then
+coils and darts as ever.
+**The lancers' look (the owner's: first "too pixelated", then, painted at three times the game's resolution, "a
+little too good, the pixels are smaller than anything else around").** Hand-placed at the game's own pixel, the
+detail kept where it counts: the body seven pixels deep through its middle, an ink outline, the back catching the
+light, a dark scaled back, the rust stripe (burning orange as it coils), a silver flank, a pale belly; a jutting jaw,
+a red eye with dark behind it, a gill mark; a raked dorsal fin, a small second, a pelvic fin, a forked tail; greyed
+when stung. Drawn in slices a pixel wide, moved by the same animation as before. One that misses swims home nose first (it had glided home backwards: "it simply followed me,
+motionless"), then hangs facing where he was, and comes again; with nothing there it turns back to its watch after
+two seconds. Passing one is now a matter of getting clear of its line (above it, out of its reach), not just past it.
+The tide elsewhere as before (a surge every five seconds, stronger in the first stretch). 25 seconds of air a
+breath; five crags break the surface. About 3000px. Every way on is checked by `tests/reach.js` (the sheer crag only
+by its spout; the nest crag and the arch only once the trough's socket blows; below the arch and past the door only once the vent has broken the slab out) and played with key presses by `tests/crags.js`.
 
-## 9. The final level
+**Proposed (not yet put to the owner): her sting tires her, in this level.** Real danger needed a cost; the sting
+as Decided above has none (she's always ready). Here, after a sting she can't sting again until her colour is half
+back (about two and a half seconds; `L.stingRest`), and a lancer that darts at him then gets through: it costs him
+0.2 of his air (was 0.3) and shoves him back (the kit's shove, about 50px). He still isn't hurt, and running out of air is still
+the only way to fail (open question 11), but this bends "he is never harmed". (The nest could be forced this way; now it can't: see the nest above.) So a nest can be forced (she stings
+the first, the second gets through), at the cost of air; the stone is the clean way. To be agreed.
 
-**Decided.** It begins with all her powers: faded, but not yet lifeless. As the level goes on they fail,
-in turn, and both he and the player feel each loss. Then the crawl, carrying her, to the device that will combine the ingredients.
-It is above the water line, in a futuristic building of glass and shining metal. Something blocks him,
-and it costs him dearly to save her. He succeeds. Just.
+**The view's focus (the owner's: "really, really push the depth of field... the lancers pop out as in focus").**
+The vista pulls focus a little in front of the reef (-0.12) and softens everything off it six times more than the
+level's own (a vista's `boost`, `engine/depth.js`): the far reef melts, the near crags and the marine snow swell
+into blurs, and the reef itself goes a little soft. The far reef has lights in it (anemones, `reefLights` in
+`game/reef-art.js`): small and faint in play, under the view they swell into soft discs (bokeh), the thing that
+makes a blur read as a lens. Over it all a veil of the water's dark, and the nest drawn again on top, sharp, its
+lancers' stripes glowing. It is selective focus, not a true focal plane: the lancers stand in the reef's own
+plane, so they're picked out, not optically separated. The vista's eye is now kept on screen when a spot is near
+the top of a level (the view's crag top is above the camera).
 
-### Its shape
-**Decided.** The level rises: from the seabed, up through the building's flooded lower floors, into the
-dry glass and metal above. From her world into one that isn't hers. (This is also what makes breath
-belong here.)
+**Depth (Decided, the owner's, 2026-12-10):** every layer drawn has a depth; what is off the focus is softened and
+hazed for it (`engine/depth.js`). Him always sharp. Focus can be pulled for a story beat or a view. Proposed for
+its use: the first sting's beat (the world soft behind him and her); the Deep Run (a narrow focus for speed); in the
+final level, as she fails, the world narrowing round them.
 
-### The order her powers fail
-**Decided.** In reverse order of how she gave them, peeling back to where they began:
+**Depth, baked (Decided, the owner's, 2026-12-11): as efficient as it can be.** A still backdrop picture (a stack, a
+cloud, a strip of crags) is softened and hazed once, when the level starts, and the copy kept; while the focus is the
+level's own nothing is softened each frame, so depth costs about what no depth does. Only a moving focus (the Crags'
+vista) or something that moves in itself (the kelp under the Shallows' water, in a pass the size of the kelp) is drawn
+live. Done once, the blur is a true one, and each row of the backdrop has its own depth, from its pace (what slides
+slower looks further off). Stacks and far crags fade into sea mist at their feet.
 
-1. **Breath**, as he breaks the surface. She lets go of his helmet. A quiet loss that only later reads
-   as the start.
-2. **Climb and swing**: her newest gifts.
-3. **Sting**: she can't protect him any more; now he must protect her.
-4. **Chute**: the first thing she ever did for him, in HOMEBOUND. The loss that hurts most.
-5. **The last door**: one tentacle, the last of her strength, opening the way to the device. Then
-   she is still, and it is the crawl.
+**The Shallows' depth (Decided, the owner's, 2026-12-11).** All four Shallows levels use the depth mechanic: the
+far stacks and clouds soft and paled by the air between (aerial perspective), the near stacks less so, the water's
+ridges soft; his plane sharp. *A near layer (grass, rocks, kelp in front of him) was tried and taken out:* pinned to
+the world they still read as pasted in, floating; nothing of the scene grew them. If a foreground comes back, it is
+made with the level's ground, not placed on it.
 
-Ending on the door means her last act gives him a way forward rather than failing him.
-
-### Rules for the failures (Pillar 6)
-- **Decided in principle, by Pillar 6:** each failure happens at a safe moment. If the chute fails mid-fall,
-  the fall is short and onto a ledge. Nobody dies because a power was taken.
-- **Decided:** after each failure, a short stretch without it, where he finds his own way round: stairs
-  instead of a swing, hiding instead of stinging. Each loss is followed by a small proof that he can cope.
-- **Decided:** vary how they go. Some dramatic (the chute fizzling during a drop), some quiet: the player
-  presses to swing and nothing happens.
-
-### The crawl
-- **Decided:** he goes on alone, carrying her.
-- **Decided:** carrying her in his arms limits him. He is slower, and he can't jump or climb: he can only
-  move, crouch and hide.
-- **Decided:** the crawl is about endurance and choices, not reflexes. "Trudge" is the right word.
-
-### What blocks him, and the cost
-- **Open:** what stands between him and the device.
-- **Open:** what it costs him. A test to measure ideas against (Decided as a test, not as the answer): the first game was about getting
-  home, so the strongest cost is likely the thing he wanted most there. If saving her means he can never
-  go home, the title turns over in the player's hands.
-- **Decided:** echo a moment from HOMEBOUND, with the roles reversed. **Open:** which moment.
-
----
-
-## 10. Bonus areas and after the ending
-
-- **Decided (a fixed principle):** every area, in Tier 1 and Tier 2, holds sections that need powers not
-  available in that area. They can only be completed after the story ends, with Jelly restored and every
-  power at once. They are bonus areas, not part of the main story.
-- **Decided:** during the story, no section of an area needs a power from outside that area's row in
-  section 6. Bonus sections are visible but closed until the ending.
-- **Decided:** after the ending every area reopens, so all the bonus areas can be reached.
-- **Decided:** the map marks bonus doors clearly from the start, differently from doors that open later
-  in the story (section 5).
-- **Open:** which combinations of powers each bonus area needs. Decide them area by area, keeping the
-  principle above.
-- **Decided:** each bonus area is behind a sealed door with a sign for every power it needs (`newBonusDoor`
-  in the kit). During the story, stopping beside it makes Jelly reach out: the signs light one by one,
-  flicker and die, and she draws back. It says "not yet", never "you're doing it wrong".
-- **Decided:** the Shallows' first bonus door is in the landing: at the foot of a split rock in the calm
-  water behind the sea stack, half under the sea, its light seeping up the crack. Seen in the vista,
-  glided over on the way to the arch, a short wade back from the weed. It needs all five powers.
-- **Decided:** Jelly gets a family. Her eggs, gathered through the story (section 5, "Jelly's eggs"),
-  hatch in the **landing's bonus area**: the nursery. As many hatch as he gathered; they grow up there, and
-  she stays their mother. (Was: baby Jellies to find in a bonus area, proposed at the Reef.) The landing's
-  bonus door carries a carved clutch of eggs over its five power signs, lit last when she reaches for it.
-- **Decided:** Barnes gets something too: small, nice, never needed for the story, and something that
-  could lead into a third game. **Open:** what. Proposed: a builders' star chart in pieces, one behind
-  each bonus door; put together on the Kestrel's sonar screen, it shows a way beyond the ocean.
-
----
-
-## 11. Level design rules
-
-A checklist for every level:
-
-1. Which area is it in, and which powers may it **require**? (Section 6's table. Nothing else.)
-2. Does it introduce, build on, combine or test the area's power?
-3. Mostly logic puzzles; dexterity and speed only as occasional peaks.
-4. Where are its doors, and what does each need? (Decided: one alien door of hers in every level.) Are bonus
-   sections marked for later?
-5. Does it give the map what it needs: geometry, doors, puzzles, pickups?
-6. What does it say about him and Jelly? (The third question.)
-7. Could a player get stuck? If so, change it.
-8. Can every power-dependent section be crossed again later if the player returns after the ending?
-9. No traps: wherever he can fall, there's a way back up (in water: low tops or floating slabs).
-10. Measure gaps against this level's pace: a gap meant to need a power is wider than a running jump here.
-11. Hints and arrows (game/guide.js, the same in every level): a few short hints for what's new; none
-    for puzzles. Every level lists places to head for; HOMEBOUND's yellow arrow points to the next one, but
-    only when the player has found no new ground for 10 seconds; once shown, it stays until he gets there.
-12. Vistas (stand still and the camera drifts out to the view, with a line or two of his thoughts) are
-    marked so nobody misses them: a pool of warm light where he stands, rising motes, and a glowing
-    half-open eye above, which opens as he waits. Use one wherever a puzzle's answer is out of sight. The
-    view comes back to him when he moves, or after 10 seconds (longer only if his thoughts need it).
-    **Decided: the old voice.** A vista line can be a second voice, from the ancient past, pale and
-    flickering. It speaks when Barnes himself learns something, never for Jelly's new powers: crawl (the
-    landing), carry (level 3), and a third at the Reef, still to be worked out. After that, once in each of
-    the other three areas, and it has the last word in the final level. Seven times in all; never just to
-    fill a vista.
-
-### How it's made (Decided)
-All art and sound are made in code, as in HOMEBOUND: no image or audio files. It keeps the game small and
-lets every picture change with the story (her colour, the world fading). The way of working: the owner
-describes and reacts, Claude builds and shows screenshots, and we refine together.
-
-The Amiga is where the look starts, not a limit on it. Skies are smooth gradients, one colour per line
-(as the Amiga's copper did), never dithered. Backdrops come in layers at set depths: everything in one
-layer is the same size and moves at the same speed, and nearer layers sit lower and move faster. Rock is
-bedded like real sea cliff (uneven layers, upright cracks, lit from the upper left), not a pattern of cells.
+**Stones and sockets read on a phone (Decided, the owner's, 2026-12-11).** Her glyph on a stone he carries is always
+lit, teal, breathing, with a soft glow; carried, brighter; seated in a socket that blows, brightest. A socket is a
+carved cradle with a lit post at each end; while it's empty, the outline of a stone hangs over it in her light with
+motes rising (stronger while he carries one): here it goes. In the grotto's dark they show through it.
 
 ---
 
@@ -843,6 +875,24 @@ bedded like real sea cliff (uneven layers, upright cracks, lit from the upper le
 
 | Date | Change |
 |---|---|
+| 2026-12-11 | The Crags, the owner's playtest: too easy to black out in the shoal. An air seep at the pool's far end (bubbles from a crack in the bed: standing in them he breathes, slower than at the surface, in the fight too; a blackout still wakes him at the door), and the clue by the door: a hairline seam along the bed leading to it, the odd bubble escaping. |
+| 2026-12-11 | The Crags' ending, the owner's: Jelly fails to open her door (thrown off, grey); the shoal (seven lancers) comes and he faces it, his hands his own, dodging by the coil; grey, she can't sting, and each that gets through costs air; her colour comes back over nine seconds as his air runs to about a fifth; whole, she opens the door and the sea sweeps him through into the pit. Too many hits and he blacks out, waking at the door to face it again. (It had been watched, not played: too like the Shallows' level 4 ending.) The guide arrow says nothing during it. |
+| 2026-12-11 | The Crags, the owner's playtest: the nest's spout went on too long; now it breaks the slab and falls back at once (no breath to ride at the hole), so the hole reads as the way down. The vista's door looked transparent (softened by the view's depth, its dark the water's); it is drawn again sharp over the veil, with the vent. |
+| 2026-12-11 | The Crags' ending, the owner's: the nest empty; as she opens her door a shoal of lancers (fourteen) streams in from the east; she stings two and goes grey; the rest drive him back through the doorway, down the passage and into the pit, his hands off it. No going back. (The vent's burst had scattered the nest's three lancers for good, so nothing was left by the time he was down.) |
+| 2026-12-11 | The Crags, the owner's playtest of the nest from above: the hint (THE WATER RUNS TO THEM) dropped, "too obvious". No way down off the arch: the gap closed to a crack too narrow for him (wide enough for the stone), the ledges gone. The stone moved to the arch's far end. The vent's spout now bursts up into the arch and breaks out a cracked slab over it (its tell, three hairlines; it shudders, then falls in chunks to the bed): the hole is his only way down, to her door. A stone set down by the crack slides into it. The nest can no longer be forced. |
+| 2026-12-11 | The Crags, the owner's playtest: "How can the tide pull in the opposite direction for that final nest?" The nest now met from behind: he climbs the nest crag and out along an arch over it; the stone lies on the dry arch with nowhere to go up there; dropped through the arch's gap into the water behind the nest, the tide (west, as everywhere) rolls it under the lancers into the vent by her door. Ledges climb back up from behind. Her door faces east now, and opens from that side; past it a low passage west to a pit and the dark. The view shows the vent and the lancers, not the stone. Fixed on the way: standing on rock above a door no longer wakes it; where two of the tide's places meet the stronger rules (a seam had stalled the stone); the nest's spout lowered so its crest clears the arch, and bobbing on a spout's crest counts as a breath. |
+| 2026-12-11 | The lancers back on the game's pixel (the owner's: the finer painting stood out, "the pixels are smaller than anything else around"): redrawn by hand at the game's resolution with the new detail kept (deeper body, scaled back, stripe, silver flank, eye, gill, raked fins, forked tail); the animation unchanged. |
+| 2026-12-11 | The Crags, the owner's playtest: the nest "too tricky" (forcing it left him a tenth of his air; carrying the stone in blacked him out). Eased: the sluice's run no longer pulls him (stones only), the nest's lancers closer on the socket and shorter-sighted (room at the mouth), a lancer that gets through costs 0.2 of his air (was 0.3), a hint (THE WATER RUNS TO THEM). The lancers repainted at three times the game's resolution for detail ("too pixelated"), the animation kept. |
+| 2026-12-11 | The Crags, the owner's playtest: the nest's spout lifted him into the air but his air didn't fill (now a breath: his head out of the water held up in a spout counts, and the nest's spout keeps blowing while he rides it). The lancers ignored him once he was behind them, and one that missed glided home backwards, "following" him: now they turn about to strike from behind (a short turn, the tell), and swim home nose first, then face where he was. |
+| 2026-12-11 | The Crags rebuilt (the owner's notes: no danger, the tide should play with him, no walking on by himself, a vista that never showed its threat, no puzzles, build on the Shallows). The tide given places (a race in the trough, the drifters' fierce run, the sluice's run east); the Shallows' stones changed by it (carried, he's anchored; set down where it runs, it rolls, and drops into a socket it rolls over). Three puzzles: the trough (carry the stone through, seat it, ride its spout), the drifters (go as the surge sweeps them), the nest (let the water take the stone under them). The sting's jolt knocks him back a step (13px). Proposed: her sting tires her here, and a lancer that gets through then costs air (to be agreed). The view moved to the last tall crag and pointed at the nest; its focus pulled hard (`boost`), with bokeh lights in the far reef and swelling snow; its eye kept on screen. A bug from the first build fixed: the kelp and weed leaned the wrong way to the tide. |
+| 2026-12-11 | Depth baked (the owner's: "as efficient as possible"; "can it be better?"). Still backdrop pictures are softened once at level start and kept (`depthDraw`, `depthWarm`, `{baked: true}` in `engine/depth.js`): the Shallows and the Crags now cost about the same with depth as without (headless: SH1 1.4ms against 1.4ms a frame; was 6.5 against 3.6). A true blur (the browser's own where it works, else a script one at 2x), each backdrop row at its own depth from its pace, sea mist at the stacks' and far crags' feet; the vista's focus pull still works (drawn live, each picture bringing its own haze, so nothing jumps). The first frame of a level pays: about 0.1s for the Crags (0.25s without the browser's blur), under the opening black; 8.4MB of copies for all five levels. Play unchanged (parity). |
+| 2026-12-11 | The owner's notes on the Shallows: the near layer is out (the pieces read as pasted in, floating); the depth in the backdrops is kept and pushed further (softer, and paled by the air between). The stones he carries always show her glyph lit, brighter in use; the sockets are carved cradles with lit posts and, while empty, a stone's outline in her light over them, so the drop-off points read on a phone. Play unchanged (parity: every state field identical). |
+| 2026-12-10 | The Shallows get depth and a near layer (the owner's: "pretty rather than intrusive to gameplay"). The four levels' backdrops are softened by depth (`SH_Z`, `SH_DEPTH` in `game/shallows-art.js`); a few out-of-focus grass tufts, rocks and kelp sit in front of him at the frame's foot (`shNear`, `drawShallowsNear`), rooted below his ground so they never cover him. Play unchanged (parity: every state field identical, only the picture differs). |
+| 2026-12-10 | Depth (the owner's): an engine mechanic for depth of field, built (`engine/depth.js`). One number per layer gives its pace, its blur and its haze; a level says what's in focus and how strongly the rest softens; focus can be pulled (a vista's own, or a level's for a beat), the world going soft and him staying sharp. The crags first: the near crags soft and in shadow, the clouds and far crags softened, the haze crags further back; at the first crag's vista the focus pulls to the far reef. Next, the Shallows, to be agreed level by level. |
+| 2026-12-10 | Level 1 of the Reef, the owner's note: the near crags in front of him rose with him as he climbed (pinned to the camera's height). Now pinned to the world, rooted below the sea bed, and moving faster than the world both ways (nearer than he is), so as he climbs they sink away below; set low enough that on the bed they frame the bottom of the screen and never hide him. (Depth of field then proposed: built in the next row.) |
+| 2026-12-10 | Level 1 of the Reef, the owner's notes: the tide stronger in the first stretch of water only (`R1_TIDE_FIRST`: 2.2 times, eased off before the first crag), to set the idea; a surge there stops him a moment. Its danger saved for a later level. |
+| 2026-12-10 | The Reef, level 1, built: THE CRAGS (password SWELL), on the owner's yes to breath (level 4's air moved into the kit, `newAir`, its tentacle now touching his glass) and to the sting as her reflex (`game/sting.js`: she meets a strike short of him, the first sting a beat, her colour back from her bell down over four seconds, stacking; he is never harmed). New in the kit: lancers; the big fish can be stung, and fooled by weed. The tide (a surge every five seconds, the weed leaning first). The Reef's shared look (`game/reef-art.js`: the crags, its sky, its water), taken out of level 4. Music: no split; HOMEBOUND's unused songs deleted from `game/audio.js`, the crags' song added (B minor, slow, no drums, a heartbeat racing when air is low). |
+| 2026-12-10 | The Reef's four levels (the owner's): the crags (the surface in view, the tide buffeting him, her protection begins); the surface vanishing in level 2 (no new skill; the sting takes on a new depth); no surface in level 3, where Barnes learns his skill; level 4 the test and the mural. His skill is the opposite of standing still (the final level asks him to keep moving): swimming, through a tight gap or two ("keeping still" turned down). The Deep Run to be a single, very fast, vertical chase. Breath, the chute, the sting, its cost, the creatures, passwords and music proposed, awaiting answers. |
 | 2026-12-09 | Level 4 rebuilt on the owner's answers: it runs east (only level 3's shaft must match, now one drawing in the kit); it opens mid-fall in the black (the Two Towers' opening), the plunge, he lands crouched and rises. The puzzle is air you can plant: two sealed domes, one stone, the air stays when the stone comes out; the second vent too far without the first pocket. One alien door in every level (a rule now), here before the conch. No new skill (the third stays at the Reef). Spat up a blowhole on the low shore; the makers' board, one per area: he walks to it with the birds following, she lights the conch on it, the sonar pings (replaces the end screen). A stone carried into a blackout goes back where he took it. |
 | 2026-12-10 | Level 4's art pass, on the owner's notes: her mother redrawn as the big fish's mother (the same grouper, vast and pale, barnacled); the rock under the ground and the water re-made (no beds: worn lumps, the sea's colour), weed instead of grass, kelp, snow, seeps; the domes made vaults and the cracks wandering fissures, each with a breathing, leaning shaft of sun, motes and caustics; the blowhole made a real hole that matches level 3's well and breathes; *the mural* locked as the term for the makers' carving at each area's end (was "the board"), standing in an ancient ruin on the shore (the mural itself kept exactly the landing's, one drawing: the owner's correction). New file `game/shallows4-art.js`; level 3's well mouth moved into the kit. |
 | 2026-12-10 | Level 4, the owner's notes: her mother no longer shows herself before he takes the conch. After it the big fish darts in under him, looks round in a panic and zooms away; a beat; then the mother slams up through the rock round him (no rumble or cracks first: they telegraphed her). A sea stack west of the blowhole stops him wandering back along the empty shore. The birds following him faced backwards as they hopped (the flying and sitting pictures are mirrored opposite ways); fixed. The blowhole's spout no longer catches him as he is spat out of it. |

@@ -6,7 +6,7 @@
 
 // A level lists its spots in its LEVELS entry: vistas:[{x, y (the ground he stands on), face (1 right, -1 left),
 // look:[dx,dy] (how far the camera drifts; or a function of the vista's frame returning [dx,dy], to follow
-// something moving), lines:[…what he thinks…]}]. A line can instead be {text, voice:'old'}:
+// something moving), lines:[…what he thinks…], focus (optional: a depth to pull focus to while he looks; engine/depth.js), boost (optional: how many times softer what's off the focus goes)}]. A line can instead be {text, voice:'old'}:
 // not his thought but a voice from the ancient past, pale and flickering (HOMEBOUND 2).
 const VIS={lv:-1, spots:[], cur:null, still:0, t:0, k:0, cx:0, cy:0, hinted:false, duck:0};
 
@@ -68,7 +68,7 @@ function drawVistaMarks(){
       ctx.fillStyle=a>0.6?'#fff4d8':'#ffb040';
       ctx.fillRect(Math.round(s.x-12+i*3.4+Math.sin((frame+i*50)*0.04)*2), Math.round(s.y-2-ph*0.26), 1, a>0.6?2:1); }
     const on=visAt(s)?Math.min(1,VIS.still/60):0, open=0.35+0.65*on;                          // the eye, glowing
-    const ex=Math.round(s.x-5), ey=Math.round(s.y-46+Math.sin(frame*0.05)*1.5), lid=Math.round((1-open)*3);
+    const ex=Math.round(s.x-5), ey=Math.max(Math.round(camY)+4,Math.round(s.y-46+Math.sin(frame*0.05)*1.5)), lid=Math.round((1-open)*3);   // (kept on screen: a spot high in a level)
     visGlow(ex+5.5,ey+3.5,6+on*2,0.28+0.12*pulse+on*0.2);
     VIS_EYE.forEach((row,r)=>{ if(r<lid||r>6-lid) return;                                     // lids cover the top and bottom rows
       const lidRow=lid>0&&(r===lid||r===6-lid);

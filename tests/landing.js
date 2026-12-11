@@ -170,6 +170,13 @@ const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
   await p.evaluate(() => go(60)); await shot('mural');
   r = await p.evaluate(() => { const before = LEVEL.mural; go(280); const sunk = SH1_WALL.h; let t = 0; for (; t < 400 && !gameover; t++) go(1); return { before, sunk, gameover, win, x: Math.round(P.x), t }; });
   check('end: the mural greys, the back wall sinks into the floor, and he walks out through the gap; the level ends, won', r.before < 270 && r.sunk === 0 && r.gameover && r.win && r.x > 2880, r); await shot('end');
+  r = await p.evaluate(() => [SH1, SH2, SH3, SH4].map(L => { const was = LEVEL; LEVEL = L;
+    const o = { sharp: depthBlur(0), stacks: SH_Z.stacks.map(z => +depthBlur(z).toFixed(2)), haze: +(depthHaze(SH_Z.stacks[0]) || {}).a }; LEVEL = was; return o; }));
+  check('depth: all four Shallows levels: his plane sharp; the rows of stacks softer the further off they are (each by its pace), the far ones paled by the air', r.every(o => o.sharp === 0 && o.stacks[0] > o.stacks[1] && o.stacks[1] > o.stacks[2] && o.stacks[2] > 0.8 && o.haze > 0.15), r);
+  r = await p.evaluate(() => { beginLevel(0); go(1); const frameDraw = () => { snap(); const p0 = DEPTH.passes; snap(); return DEPTH.passes - p0; };
+    frameDraw(); const b0 = DEPTH.bakes; let passes = 0; for (let t = 0; t < 30; t++) { go(20, ['ArrowRight']); passes += frameDraw(); }
+    return { passes, newBakes: DEPTH.bakes - b0, x: Math.round(P.x) }; });
+  check('depth, baked: walking the beach the softened backdrop costs no pass, and nothing is baked after the first frame', r.passes === 0 && r.newBakes === 0 && r.x > 600, r);
   console.log(JSON.stringify(errs.slice(0, 5)));
   await b.close();
 })();

@@ -347,6 +347,7 @@ const PLAY_SH2 = {
   },
 };
 SH2.play = PLAY_SH2;
+SH2.depth = SH_DEPTH;                                              // (engine/depth.js)
 
 // what the reach checker (tests/reach.js) should find. The seesaw is checked a state at a time, frozen: as he
 // finds it, the high gate open, nothing past the low gate can be reached; flipped at the first stone, the pillar

@@ -20,7 +20,7 @@ function fitScreen(){
 fitScreen();
 addEventListener('resize',fitScreen);
 addEventListener('orientationchange',()=>setTimeout(fitScreen,200));
-const ctx = c.getContext('2d');
+let ctx = c.getContext('2d');                     // (let: engine/depth.js points it at a layer while one draws)
 ctx.scale(SCALE, SCALE);
 ctx.imageSmoothingEnabled = false;
 
@@ -123,6 +123,7 @@ function reset(){
   score=scoreAtStart; gameover=false; win=false; frame=0; blink=0; parts=[];
   orbs = LEVEL.orbs.map((o,i)=>({...o, got:false, type:(i*7+(o.x>>4))%4, cool:0, loose:false, scored:false}));
   if(GAME.onReset) GAME.onReset();                   // the game clears whatever the last level left behind
+  depthFocusReset();                                  // the focus back to the level's own (engine/depth.js)
   { const B=levelPlay(); if(B.start) B.start(LEVEL); }    // and the level sets itself up
   unlocked=false; nagAt=-999;
   Object.assign(P,{x:SPAWN.x,y:SPAWN.y,vx:0,vy:0,grnd:false,dir:1,anim:0,at:0,inv:0,drop:0,on:'',
@@ -212,19 +213,28 @@ function draw(){
   else { ctx.fillStyle='#000'; ctx.fillRect(0,0,VW,VH); }
   if(LEVEL.water) drawWaterBack(cx,cy);
   const vh=Math.min(VH,WH-cy);                       // the camera can sink below the level in the ending
-  if(vh<VH){ ctx.fillStyle='#010308'; ctx.fillRect(0,vh,VW,VH-vh); }
-  if(B.drawTerrain) B.drawTerrain(cx,cy,vh); else ctx.drawImage(CUR.terrain,cx,cy,VW,vh,0,0,VW,vh);
-
-  ctx.save();
-  ctx.translate(-cx,-cy);                            // world space from here
-  if(GAME.drawPickups) GAME.drawPickups();
-  parts.forEach(p=>{ctx.globalAlpha=Math.min(1,p.life/32);ctx.fillStyle=p.col;ctx.fillRect(p.x|0,p.y|0,2,2);});
-  ctx.globalAlpha=1;
-  if(B.drawWorld) B.drawWorld();
+  // the world, his plane, is a depth layer (engine/depth.js): drawn as ever while it's in focus; softened when a
+  // level pulls focus elsewhere. He and what he carries stay sharp, between the world behind and in front of him
+  depthLayer(0,()=>{
+    if(vh<VH){ ctx.fillStyle='#010308'; ctx.fillRect(0,vh,VW,VH-vh); }
+    if(B.drawTerrain) B.drawTerrain(cx,cy,vh); else ctx.drawImage(CUR.terrain,cx,cy,VW,vh,0,0,VW,vh);
+    ctx.save();
+    ctx.translate(-cx,-cy);                          // world space from here
+    if(GAME.drawPickups) GAME.drawPickups();
+    parts.forEach(p=>{ctx.globalAlpha=Math.min(1,p.life/32);ctx.fillStyle=p.col;ctx.fillRect(p.x|0,p.y|0,2,2);});
+    ctx.globalAlpha=1;
+    if(B.drawWorld) B.drawWorld();
+    ctx.restore();
+  });
+  ctx.save(); ctx.translate(-cx,-cy);
   if(!(B.hidePlayer&&B.hidePlayer())) { abilities('drawBack'); drawPlayer(); abilities('drawFront'); }
-  drawVistaMarks();
-  if(B.drawWorldFront) B.drawWorldFront();
-  ctx.restore();                                     // screen space from here
+  ctx.restore();
+  depthLayer(0,()=>{
+    ctx.save(); ctx.translate(-cx,-cy);
+    drawVistaMarks();
+    if(B.drawWorldFront) B.drawWorldFront();
+    ctx.restore();                                   // screen space from here
+  });
   if(B.drawFG) B.drawFG(cx,cy);                      // things nearer than he is
   if(B.drawLight) B.drawLight(cx,cy);                // darkness, lamps, tints
   if(B.drawGlow) B.drawGlow(cx,cy);                  // things that glow through the dark

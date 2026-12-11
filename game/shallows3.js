@@ -467,6 +467,7 @@ const PLAY_SH3 = {
   },
 };
 SH3.play = PLAY_SH3;
+SH3.depth = SH_DEPTH;                                              // (engine/depth.js)
 
 // what the reach checker (tests/reach.js) should find, socket by socket (the fish away; no scenes). Each spout
 // blows while its socket holds a stone; the throat's and the ledge's sockets sputter if both are filled

@@ -49,16 +49,8 @@ function drawReefWeed(h){                                        // red weed, th
       plot(x, y, k > tall - 3 ? '#e0603a' : i & 1 ? '#8a2a20' : '#6a1e1a'); }
     if(i % 3 === 0){ const tx = Math.round(bx + lean * 4), ty = h.y + h.h - tall; plot(tx - 1, ty, '#ff8a5a'); plot(tx + 1, ty + 1, '#c84a2a'); } }
 }
-function drawR1Door(){                                           // the makers' frame round her door: posts and a lintel of cut stone
-  const D = R1_DOOR, x0 = D.x - 6, top = D.y0 - 10;
-  for(let y = top; y < 256; y++) for(const [px, w] of [[x0, 6], [D.x + D.w, 4]]) for(let i = 0; i < w; i++){
-    const band = (y - top) % 8 === 0, e = i === 0 ? 0.25 : i === w - 1 ? -0.25 : 0;
-    ctx.fillStyle = shBand(REEF_STONE, 0.5 + e + (band ? -0.3 : 0) + (hash2(px + i, y) - 0.5) * 0.15); ctx.fillRect(px + i, y, 1, 1); }
-  for(let i = 0; i < D.w + 12; i++) for(let j = 0; j < 10; j++){ const e = j === 0 ? 0.35 : j === 9 ? -0.3 : 0;
-    ctx.fillStyle = shBand(REEF_STONE, 0.45 + e + (hash2(x0 + i, top + j) - 0.5) * 0.15); ctx.fillRect(x0 + i, top + j, 1, 1); }
-  const g = frame % 120 < 60 ? 0.5 : 0.3; ctx.fillStyle = `rgba(120,255,230,${g})`;          // her glyph on the lintel
-  for(const [dx, dy] of [[0, 0], [-1, 1], [1, 1], [0, 2], [-1, 3], [1, 3], [0, 4]]) ctx.fillRect(D.x + D.w / 2 + dx, top + 3 + dy, 1, 1);
-}
+const drawR1Door = () => drawMakersFrame(R1_DOOR, REEF_STONE, 256);   // the makers' frame round her door (game/makers-art.js)
+
 function drawR1Dark(L){                                          // behind her door: a low passage running west, darkening,
   const roof = R1_NC.roof, C = R1_CHAN;                            // its floor dropping into the channel back east, dark
   const sx = ctx.createLinearGradient(R1_DOOR.x, 0, C.x0, 0);
@@ -97,79 +89,19 @@ function r1SiltMurk(x, sc, top, s){                              // the grains d
 }
 
 // THE PIPE (the owner's: "an actual alien pipe, using imagery (or rather variations of imagery) from the spouts and
-// the doors. Teal colouring threaded throughout"): the makers' conduit under the bed, choked with silt till her door opens.
-// Its walls the dark stone of her doors, in panels; a teal inlay running its length in the roof and the floor;
-// collars every 32px of the spouts' pale cut stone, a lit band in each; her glyph (a bell over three strands) on
-// every third panel. At its west end, where he drops in, its mouth: a spout's carved mouth, turned on its side,
-// her glyph either side of the hole. Asleep, it is dim; woken, the mouth lights and a pulse runs east along every
-// band, the way the water goes
+// the doors. Teal colouring threaded throughout"; then "older please"): the makers' conduit under the bed, choked with
+// silt till her door opens (game/makers-art.js draws it: drawMakersConduit, drawMakersMouth). Here, where it runs:
+// from the basin under the drop east to the level's edge; asleep till the current, woken as it comes; one collar
+// broken, one plaque split, its cracks
 const R1_PIPE = {mouth: R1_CHAN.x0, ribs: 32, wall: 4};
-const r1PipeWake = L => { const W = L.swarm; return !W || W.phase !== 'carried' ? 0 : Math.min(1, W.t / 20); };
-function r1PipeGlow(x, wake){                                    // a band's light at x: dim asleep; woken, pulses run east
-  const run = ((x - frame * 3.2) % 96 + 96) % 96, pulse = Math.max(0, 1 - run / 24);
-  return 0.18 + wake * (0.3 + 0.5 * pulse);
-}
-function r1Glyph(x, y, a){                                       // her glyph, small: a bell over three strands
-  ctx.fillStyle = `rgba(120,255,230,${a.toFixed(2)})`;
-  ctx.fillRect(x - 1, y, 3, 1); ctx.fillRect(x - 2, y + 1, 5, 1); for(const dx of [-2, 0, 2]) ctx.fillRect(x + dx, y + 2 + (dx & 1), 1, 2);
-}
-// Old, like everything the makers left (the owner's: "older please, the rest of the technology is beaten up and aged,
-// that's intentional"): its stone chipped, stains weeping down from the roof, cracks; silt drifted along its floor
-// with a little dead weed in it; stretches of the teal inlay dead, one flickering; a collar broken, its band out;
-// a plaque split. Her glyph (the doors' own, as on her lintel) on a plaque of the spouts' stone every third panel
 const R1_PIPE_CRACKS = [[2470, 0, 9], [2541, 1, 12], [2618, 0, 7], [2683, 1, 10], [2731, 0, 13]];   // [x, from the floor?, length]
-function r1Plaque(x, y, a, split){                               // her glyph on a plaque of the spouts' pale stone, set in the wall
-  for(let j = 0; j < 11; j++) for(let i = 0; i < 9; i++){ if(split && i + j * 0.4 > 7.5) continue;   // (split: its corner gone)
-    const edge = i === 0 || j === 0 || i === 8 || j === 10;
-    ctx.fillStyle = edge ? '#2a2630' : i === 1 || j === 1 ? '#a29eac' : hash2(x + i, y + j) < 0.12 ? '#4a4652' : '#7e7a88'; ctx.fillRect(x - 4 + i, y + j, 1, 1); }
-  ctx.fillStyle = '#3a3640'; ctx.fillRect(x - 3, y + 2, 7, 7);                                     // recessed
-  ctx.fillStyle = `rgba(120,255,230,${a.toFixed(2)})`;
-  for(const [dx, dy] of [[0, 0], [-1, 1], [1, 1], [0, 2], [-1, 3], [1, 3], [0, 4]]) if(!split || dx + dy < 3) ctx.fillRect(x + dx, y + 3 + dy, 1, 1);
-  if(a > 0.3) visGlow(x, y + 5, 7, a * 0.35, JELLY_COL[1]);
-}
+const r1PipeWake = L => { const W = L.swarm; return !W || W.phase !== 'carried' ? 0 : Math.min(1, W.t / 20); };
 function drawR1Pipe(L){
-  const C = R1_CHAN, P0 = R1_PIPE, wake = r1PipeWake(L), x0 = Math.max(C.x0, Math.floor(camX) - 4), x1 = Math.min(R1.w, camX + VW + 4);
-  const top = C.roof, bot = C.floor;
-  ctx.fillStyle = '#081016'; ctx.fillRect(C.x0, 256, 2420 - C.x0, bot - 256);                     // the drop: a basin of the same stone
-  ctx.fillStyle = '#0a141a'; ctx.fillRect(2420, top, R1.w - 2420, bot - top);                     // inside: dark, her doors' stone
-  for(let x = x0; x < x1; x++){
-    const k = x - 2420, seam = k >= 0 && k % 16 === 0, chipT = hash2(x, 601) < 0.14, chipB = hash2(x, 611) < 0.1;
-    if(seam){ ctx.fillStyle = '#050a0e'; ctx.fillRect(x, top, 1, bot - top); }                  // its panels
-    if(x >= 2420){ ctx.fillStyle = chipT ? '#101a20' : '#1a2a34'; ctx.fillRect(x, top - P0.wall, 1, P0.wall - (chipT ? 1 : 0));   // the roof, chipped
-      if(!chipT){ ctx.fillStyle = '#2e5a66'; ctx.fillRect(x, top - 1, 1, 1); }
-      if(hash2(x, 603) < 0.1){ const n = 2 + Math.floor(hash2(x, 604) * 12);                   // stains, weeping down from it
-        ctx.fillStyle = 'rgba(34,50,38,0.7)'; ctx.fillRect(x, top, 1, n); ctx.fillStyle = 'rgba(52,62,40,0.6)'; ctx.fillRect(x, top + n, 1, 1); } }
-    ctx.fillStyle = chipB ? '#101a20' : '#1a2a34'; ctx.fillRect(x, bot, 1, P0.wall); if(!chipB){ ctx.fillStyle = '#2e5a66'; ctx.fillRect(x, bot, 1, 1); }   // the floor
-    const seg = x >> 3, dead = hash2(seg, 602) < 0.3, flick = !dead && hash2(seg, 605) < 0.08;
-    let g = r1PipeGlow(x, wake); if(flick) g *= ((frame >> 2) + seg) % 5 < 2 ? 1 : 0.15;         // the teal thread: dead in stretches, one flickering
-    ctx.fillStyle = dead ? '#14262a' : `rgba(120,255,230,${g.toFixed(2)})`; if(x >= 2420 && !chipT) ctx.fillRect(x, top - 3, 1, 1); if(!chipB) ctx.fillRect(x, bot + 2, 1, 1);
-    if(x >= 2420){ const sh = Math.max(0, Math.round(1.6 + 1.6 * Math.sin(x * 0.045) + hash2(x >> 2, 606) * 1.2 - 0.6));   // silt along its floor
-      if(sh > 0){ ctx.fillStyle = '#1e2a2e'; ctx.fillRect(x, bot - sh, 1, sh); ctx.fillStyle = '#2c393c'; ctx.fillRect(x, bot - sh, 1, 1); }
-      if(hash2(x, 607) < 0.03) for(let j = 0; j < 3 + Math.floor(hash2(x, 608) * 3); j++) plot(x + (j & 1), bot - sh - 1 - j, '#1a2418'); } }   // dead weed in it
-  for(const [cx, up, n] of R1_PIPE_CRACKS){ if(cx < x0 - 6 || cx > x1 + 6) continue; let x = cx;   // cracks in its walls
-    for(let j = 0; j < n; j++){ plot(x, up ? bot - 1 - j : top + j, '#03070a'); if(hash2(cx, j) < 0.45) x += hash2(j, cx) < 0.5 ? -1 : 1; } }
-  for(let x = 2420 + P0.ribs, ci = 1; x < R1.w; x += P0.ribs, ci++){ if(x < x0 - 6 || x > x1 + 6) continue;   // the collars: the spouts' pale cut stone
-    const broken = ci === 5;                                                                          // (one broken: its upper half gone, its band out)
-    for(let y = top - P0.wall - 2; y < bot + P0.wall + 2; y++){ if(y >= top && y < bot) continue; if(broken && y < top && y < top - 2 + Math.floor(hash2(x, y) * 3)) continue;
-      const chip = hash2(x + y, 609) < 0.12;
-      ctx.fillStyle = '#2a2630'; ctx.fillRect(x - 2, y, 1, 1); ctx.fillRect(x + 2, y, 1, 1);
-      ctx.fillStyle = chip ? '#3a3640' : y < top ? '#a29eac' : '#7e7a88'; ctx.fillRect(x - 1, y, 1, 1); ctx.fillStyle = '#625e6c'; ctx.fillRect(x, y, 1, 1); ctx.fillStyle = chip ? '#4a4652' : '#7e7a88'; ctx.fillRect(x + 1, y, 1, 1); }
-    if(hash2(ci, 610) < 0.6){ ctx.fillStyle = 'rgba(34,50,38,0.6)'; ctx.fillRect(x - 1, top - P0.wall, 3, 1); ctx.fillRect(x + (ci & 1), top, 1, 3 + ci % 4); }   // stained
-    const g = broken ? 0 : r1PipeGlow(x, wake);
-    if(!broken){ ctx.fillStyle = `rgba(120,255,230,${Math.min(1, g + 0.15).toFixed(2)})`; ctx.fillRect(x - 1, top - P0.wall, 3, 1); ctx.fillRect(x - 1, bot + P0.wall - 1, 3, 1); }   // a lit band in each
-    ctx.fillStyle = '#121e26'; ctx.fillRect(x - 1, top, 3, bot - top);                                // its ring, inside
-    if(!broken){ ctx.fillStyle = `rgba(74,224,196,${(g * 0.5).toFixed(2)})`; ctx.fillRect(x, top, 1, bot - top); }
-    if(ci % 3 === 1) r1Plaque(x + 16, top + 6, ci === 7 ? 0.08 : 0.2 + g * 0.7, ci === 7); }        // her glyph, every third panel (one split, dead)
-  // its mouth, at the west end: a spout's carved mouth on its side, facing east, the hole in it dark; her glyph by it
-  const mx = P0.mouth - 3, my = top + 1, mh = bot - top - 2, g = 0.15 + wake * 0.85;
-  for(let y = my; y < my + mh; y++) for(let i = 0; i < 7; i++){ const edge = y === my || y === my + mh - 1 || i === 0, hole = i >= 3 && y > my + 5 && y < my + mh - 6;
-    if((y < my + 2 && i > 4) || (y > my + mh - 3 && i > 5)) continue;                             // (its corners chipped away)
-    ctx.fillStyle = hole ? '#06080c' : edge ? '#2a2630' : i === 1 ? (hash2(i, y) < 0.2 ? '#6a6674' : '#a29eac') : hash2(i + 3, y) < 0.15 ? '#4a4652' : y < my + mh / 2 ? '#7e7a88' : '#625e6c'; ctx.fillRect(mx + i, y, 1, 1); }
-  for(let j = 0; j < 7; j++) plot(mx + 2 + (j > 3 ? 1 : 0), my + 2 + j, '#2a2630');                // a crack down it
-  ctx.fillStyle = 'rgba(34,50,38,0.7)'; ctx.fillRect(mx + 1, my + mh - 6, 2, 5);                    // stained at its foot
-  ctx.fillStyle = `rgba(120,255,230,${g.toFixed(2)})`; ctx.fillRect(mx + 4, my + 6, 1, mh - 12);       // light down in the hole
-  r1Glyph(mx + 4, my + 1, g); r1Glyph(mx + 4, my + mh - 5, g);
-  if(wake > 0) visGlow(mx + 5, my + mh / 2, 10 + 6 * wake, 0.25 * wake, JELLY_COL[1]);
+  const C = R1_CHAN, wake = r1PipeWake(L);
+  ctx.fillStyle = '#081016'; ctx.fillRect(C.x0, 256, 2420 - C.x0, C.floor - 256);                // the drop: a basin of the same stone
+  drawMakersConduit({x0: 2420, x1: R1.w, floorX0: C.x0, top: C.roof, bot: C.floor, wall: R1_PIPE.wall, ribs: R1_PIPE.ribs, wake,
+    cracks: R1_PIPE_CRACKS, broken: 5, split: 7});
+  drawMakersMouth(R1_PIPE.mouth - 3, C.roof, C.floor, 0.15 + wake * 0.85, wake);
 }
 
 // THE CURRENT (the owner's: "this isn't the tide at work, this is something actively forcing them along. The world
@@ -318,18 +250,13 @@ function drawR1FG(cx, cy){
     for(const [x, w, h, seed] of R1_FG){ const sx = Math.round(depthX(x - w / 2, z, cx));
       if(sx > VW + 30 || sx + w + 60 < 0 || bot - h - REEF_CRAG_PAD > VH) continue;
       depthDraw(reefCragImg(seed, w, h), sx - REEF_CRAG_PAD, bot - h - REEF_CRAG_PAD); } }, {baked: true, keep: 0.6});
-  r1ViewSharp(cx, cy);
 }
-// the view (game/reef1.js, R1_VISTAS): everything has gone soft; a veil of the water's dark over it, and the nest
-// drawn again on top, sharp, fading in as the focus pulls: the vent's mouth and its socket waiting by her door (the nest empty)
-function r1ViewSharp(cx, cy){
-  const V = VIS.cur; if(!V || !V.boost || VIS.k <= 0) return;
-  const e = VIS.k * VIS.k * (3 - 2 * VIS.k);
-  ctx.fillStyle = `rgba(4,10,16,${(0.38 * e).toFixed(3)})`; ctx.fillRect(0, 0, VW, VH);
-  ctx.save(); ctx.translate(-cx, -cy); ctx.globalAlpha = e;
+// the view (game/reef1.js, R1_VISTAS, its `sharp`): everything has gone soft; the engine lays a veil of the water's dark
+// over it (engine/vistas.js) and this draws the nest again on top, sharp, fading in as the focus pulls: the vent's
+// mouth and its socket waiting by her door (the nest empty)
+function r1ViewSharp(){
   drawR1Door(); drawAlienDoor(R1_DOOR);                         // her door, solid (soft, its dark melted into the water's)
   drawSpout(R1_SPOUTS[1]);                                      // the vent's mouth, sharp too (the owner's: as clear as the socket and the door)
   drawSocket(R1_CARRY, R1_K[1]); socketLit(R1_CARRY, R1_K[1]);
   for(const s of R1_CARRY.stones) if(s.socket === R1_K[1]) drawCarryStone(s, R1_CARRY);   // (the arch's stone stays soft: where, not how)
-  ctx.restore(); ctx.globalAlpha = 1;
 }

@@ -480,12 +480,12 @@ const PLAY_SH4 = {
     updateCarry(SH4_CARRY); sh4Lifted(L, before);
     updatePockets(L);
     if(!L.noScene && !L.pit && !L.fly && !L.home && !L.follow && onTongue()){ L.pit = {t: 0, mY: SH4_MOUTH.deep}; P.vx = 0; }
-    if(!L.pit && !L.fly && !L.home && !L.follow && !(L.air && L.air.off)) updateAir(L);
+    if(!L.pit && !L.fly && !L.home && !L.follow) updateAir(L);   // (off: the kit's airOff, it runs nothing)
     if(L.pit && !L.grab && L.pit.t >= SH4_PIT.rel){             // her waiting: his choice
       const d = !!(K['ArrowDown'] || K['KeyS'] || touchCrouch);
       if(d && !L.pit.prevD && nearConch()){ L.grab = {t: 0}; P.dir = P.x + P.w / 2 < SH4_CONCH.x ? 1 : -1; if(touchCrouch) setTouchCrouch(false); SND.sfx('glint', 1, kitPan(P.x), 0.6); }
       L.pit.prevD = d;
-      if(!onTongue()){ if(!L.air.off) updateAir(L); } }        // (stepped off the tongue: the air runs again)
+      if(!onTongue()) updateAir(L); }        // (stepped off the tongue: the air runs again)
     if(!L.fly) updateSpout(SH4_SPOUT);                           // (not while he flies out of it: it would catch him)
     sh4LifeTick(); flyUpdate(L); followTick(L);
     if(L.follow && !L.mural && !L.muralDone && atMural()){ L.mural = {t: 0}; P.vx = 0; P.runT = 0; }
@@ -601,7 +601,7 @@ function drawConchEnd(t){
 // checks the shapes. Every place on the bottom is in reach; past her door only once it is open; the shore above and
 // the plateau never (no swimming up the well); and he can't get under the shelf into the dark
 SH4.reach = {
-  prepare(L){ L.open = null; L.noScene = true; L.air.off = true; },
+  prepare(L){ L.open = null; L.noScene = true; airOff(L); },
   goals: [{name: 'the well\'s foot', x0: 92, x1: 156, y: SH4_W + 12},
           {name: 'the stone', x0: 330, x1: 350, y: SH4_F},
           {name: 'the skylight\'s dome', x0: 472, x1: 536, y: SH4_W + 12},

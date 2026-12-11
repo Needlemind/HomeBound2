@@ -8,6 +8,9 @@
 // look:[dx,dy] (how far the camera drifts; or a function of the vista's frame returning [dx,dy], to follow
 // something moving), lines:[…what he thinks…], focus (optional: a depth to pull focus to while he looks; engine/depth.js), boost (optional: how many times softer what's off the focus goes)}]. A line can instead be {text, voice:'old'}:
 // not his thought but a voice from the ancient past, pale and flickering (HOMEBOUND 2).
+// sharp (optional): a function drawing, in world space, what must stay sharp while the focus is pulled away (where
+// to go: a door, a socket), drawn over everything softened, under a veil of the water's dark (veil: its strength,
+// 0.38 if not given; veilRGB: its colour, '4,10,16'), fading in with the view (drawVistaSharp, after the level's FG).
 const VIS={lv:-1, spots:[], cur:null, still:0, t:0, k:0, cx:0, cy:0, hinted:false, duck:0};
 
 function vistaReset(){
@@ -75,6 +78,13 @@ function drawVistaMarks(){
       for(let c=0;c<11;c++){ const ch=lidRow?(c>1&&c<9?'k':'.'):row[c]; if(ch==='.') continue;
         ctx.fillStyle=ch==='k'?'#2a1a0a':ch==='K'?'#ffffff':(on>0?'#ffffff':'#ffe8b0'); ctx.fillRect(ex+c,ey+r,1,1); } });
   }
+}
+
+function drawVistaSharp(cx,cy){
+  const s=VIS.cur; if(!s||!s.sharp||VIS.k<=0) return;
+  const e=VIS.k*VIS.k*(3-2*VIS.k), veil=s.veil===undefined?0.38:s.veil;
+  if(veil>0){ ctx.fillStyle=`rgba(${s.veilRGB||'4,10,16'},${(veil*e).toFixed(3)})`; ctx.fillRect(0,0,VW,VH); }
+  ctx.save(); ctx.translate(-cx,-cy); ctx.globalAlpha=e; s.sharp(); ctx.restore(); ctx.globalAlpha=1;
 }
 
 function drawVistaOverlay(){

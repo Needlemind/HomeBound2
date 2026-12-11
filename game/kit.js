@@ -905,12 +905,20 @@ function drawShaftRings(x, w, top, bottom, per, a0 = 0.18){
 // reaches his helmet's glass and rests there a moment before she draws it back (the Reef: nearer to it). At nothing he
 // blacks out (onOut(L): what the level puts right, e.g. a stone sent home), and wakes at the last air he breathed.
 // A level runs updateAir(L) in its update, airTick(L) in its tick (held while out), drawAirHUD(L), drawAirReach(L).
+// airOff(L) switches it off for a scene where he mustn't run out (the Crags' rush, the owner's: "I don't want him to"
+// suffocate, nor "the game to break"): it stops draining, its warning and her reach go, the bar fades out over half
+// a second; airLevel(L) is what the heartbeat should hear (full, while off). airOff(L, false) switches it back on.
 // newAir({check: {x, y} (where he wakes if he never breathed), secs (a breath; 25), fill(L), headOut(L) (no bubbles
 // then), onOut(L), touch})
 function newAir(o){ return {o2: 1, out: 0, beep: 0, low: false, reach: null, check: o.check, secs: o.secs || 25, fill: o.fill, headOut: o.headOut, onOut: o.onOut, touch: !!o.touch}; }
+function airOff(L, on = true){
+  const A = L.air; if(!A) return; A.off = on;
+  if(on){ A.offAt = frame; A.reach = null; if(toastT > 0 && toast === 'LOW ON AIR!') showToast(null); }
+}
+const airLevel = L => !L.air || L.air.off ? 1 : L.air.o2;
 function updateAir(L){
   const A = L.air;
-  if(A.out > 0) return;                                       // (blacked out: the held frames run it, airTick)
+  if(A.out > 0 || A.off) return;                              // (blacked out: the held frames run it, airTick; off: nothing)                                       // (blacked out: the held frames run it, airTick)
   const fill = A.fill(L);
   if(fill){ A.o2 = Math.min(1, A.o2 + fill); A.beep = 0;
     if(P.grnd) A.check = {x: P.x, y: P.y + P.h}; }
@@ -940,8 +948,12 @@ function drawAirReach(L){                                     // her tentacle to
   if(A.touch && A.reach.t === 30) SND.sfx('glint', 0.6, 0, 0.5);   // (a tap on the glass)
   if(k > 0.02) drawTentacle(P.x + 5 + P.dir * 2, P.y + 2, k, 4);
 }
-function drawAirHUD(L){                                       // the bar, HOMEBOUND's, top left
-  const A = L.air, x = 26, y = 6, w = 80, lo = A.o2 < 0.25, fl = lo && (frame >> 3) & 1;
+function drawAirHUD(L){                                       // the bar, HOMEBOUND's, top left (off: fading out)
+  const A = L.air, fade = A.off ? 1 - (frame - (A.offAt === undefined ? -1e9 : A.offAt)) / 30 : 1; if(fade <= 0) return;
+  if(fade < 1){ ctx.globalAlpha = fade; drawAirHUDBar(A); ctx.globalAlpha = 1; } else drawAirHUDBar(A);
+}
+function drawAirHUDBar(A){
+  const x = 26, y = 6, w = 80, lo = A.o2 < 0.25, fl = lo && (frame >> 3) & 1;
   ctx.fillStyle = 'rgba(4,8,18,0.75)'; ctx.fillRect(x - 22, y - 1, w + 26, 8);
   px('AIR', x - 20, y, lo ? (fl ? '#ff5a4a' : '#ffb0a0') : '#8adfff');
   ctx.fillStyle = '#0a1a2a'; ctx.fillRect(x, y, w, 5);

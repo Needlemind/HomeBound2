@@ -236,6 +236,7 @@ function draw(){
     ctx.restore();                                   // screen space from here
   });
   if(B.drawFG) B.drawFG(cx,cy);                      // things nearer than he is
+  drawVistaSharp(cx,cy);                             // a view's sharp things, over the softened world (engine/vistas.js)
   if(B.drawLight) B.drawLight(cx,cy);                // darkness, lamps, tints
   if(B.drawGlow) B.drawGlow(cx,cy);                  // things that glow through the dark
   if(LEVEL.water) drawWaterFront(cx,cy);

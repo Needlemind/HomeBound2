@@ -48,8 +48,11 @@ These are what keep the game focused. Every decision answers to them. **Status: 
    stinging cells, her tentacles. No gadgets, no magic from nowhere.
 4. **Each area is about one new power.** An area introduces one power and is built around it, using
    only the powers it is allowed (section 6). No level asks for a power the player can't have yet.
-5. **Free choice within a fixed story.** The player chooses the order of areas within a tier; the story
-   still arrives in sequence. No choice can leave the player stuck.
+5. **One road, told in order.** The areas come in a fixed sequence, each walking him into the next, so the
+   story and her decline arrive exactly when they are meant to. Freedom lives inside levels (routes, detours,
+   eggs), never between them. No choice can leave the player stuck. (Changed, the owner's, 2026-12-11: it was
+   "free choice within a fixed story", with three middle areas in any order. Branching is saved for a future
+   game; this one is Barnes and Jelly's story, told straight.)
 6. **Loss is a beat, never a trap.** When a power fails, the player should feel bereaved, never
    cheated. Failures happen at safe moments; nobody dies because the game took something away.
 7. **The final level rhymes with everything before it.** Every obstacle there answers to a power the
@@ -104,7 +107,10 @@ If the answer to the third is "nothing", it needs rethinking.
   state from the spaceman himself, every moment of play (Pillar 1).
 
 ### The Kestrel
-- **Decided (brief):** his ship, and the game's hub. Story moments play there between tiers.
+- **Decided (changed, the owner's, 2026-12-11): not a hub.** She is seen twice: on the landing's beach at the
+  start, where he set her down, and on the same beach at the very end, when he comes back there (the homecoming,
+  section 4). Nothing plays aboard her between areas: story beats are played, in the levels (Pillar 1). (It was
+  the game's hub, with story moments between tiers.)
 - **Decided: she looks as she did in HOMEBOUND** (its `game/ship.js`): the chrome teardrop runabout with the
   glass bubble cockpit, swept fin and orange pin-stripe. This time she is whole: he set her down on purpose.
 
@@ -114,23 +120,35 @@ If the answer to the third is "nothing", it needs rethinking.
 
 | Part | What happens | Jelly | Status |
 |---|---|---|---|
-| **Arrival** | He lands on the water world on purpose, to heal her. The sonar map shows the Shallows. | Full colour, but sick | Decided |
-| **Tier 1** | The Shallows, then the Reef, in that order (the owner's, 2026-12-10: his training escalates; the Reef gives Jelly's protection, the sting, before the world opens). An ingredient from each. | Full colour, weakening | Decided (changed) |
-| **First turn** | Both ingredients found, too slowly. Three new areas open. | Losing colour | Decided |
-| **Tier 2** | The Deep Run, the Wreck and the Lost City, in any order. An ingredient from each. | Fading | Decided |
-| **Second turn** | All three found. The final area appears. | Flashes deep purple, then entirely grey; powers flickering | Decided |
+| **Arrival** | He lands on the water world on purpose, to heal her: the Kestrel on the landing's beach. | Full colour, but sick | Decided |
+| **The Shallows** | His training: the chute, crawling, carrying, her keys. The conch. | Full colour, flickering | Decided |
+| **The Reef** | Danger arrives; her sting protects him. The coral. | Full colour, weakening | Decided |
+| **First turn** | Two ingredients found, too slowly. | Losing colour | Decided |
+| **The Deep Run** | Down: her breath, a fast vertical chase into the deep. The kelp. | Fading | Decided (changed) |
+| **The Wreck** | The bottom: swinging through its masts and rigging. The pearl. | Fading | Decided (changed) |
+| **The Lost City** | Up: climbing the makers' city out of the sea. The flower, in a dry place. | Fading further | Decided (changed) |
+| **Second turn** | All five found. The cracked sixth, the final level, ahead. | Flashes deep purple, then entirely grey; powers flickering | Decided |
 | **The final level** | Up from the sea into the building. Her powers fail one by one. The crawl. | Failing, then still | Decided |
 | **The ending** | He reaches the device, puts in the five ingredients, then her, at great cost. Jelly is healed. | Restored | Decided (the cost: Open) |
-| **After the ending** | Every area reopens, with every power, for the bonus areas. | Restored, full colour | Decided |
+| **The homecoming** | The very last level: back to the landing's beach and the Kestrel. The sealed door by the lagoon (the nursery) opens this time, and her eggs hatch: his new family, as many little jellies as eggs he gathered (up to ten). | Restored, full colour | Decided (its shape: Open) |
+
+**Decided (the owner's, 2026-12-11): one road.** The areas in a fixed order: the Shallows, the Reef, the Deep Run,
+the Wreck, the Lost City, the final level, the homecoming. The game goes *down* (the Shallows, under the Reef,
+down the Deep Run), reaches the *bottom* (the Wreck, the deepest and darkest place, the middle of her fading), and
+comes back *up* (the Lost City climbs out of the sea into the makers' building). The Deep Run follows the Reef
+because the Reef makes the player want breath, so it comes as a release; the Lost City comes last because the
+makers built it, the mural and the building alike, and its climb leads straight into the final level's.
+(Before: the Shallows then the Reef, then the middle three in any order.)
 
 ---
 
-## 5. Structure and the map
+## 5. Structure
 
 ### The loop
-**Decided.** He chooses an area on the sonar map. An area is a set of levels on one theme. He works
-through them, using the power that area is about, and finds the area's ingredient at the end. All the
-ingredients together heal Jelly; he needs every one to finish the game.
+**Decided (changed, 2026-12-11).** An area is a set of levels on one theme. He works through them, using the
+power that area is about, and finds the area's ingredient at the end, at its mural; then the way on walks him
+into the next area (as the Shallows' last level walks him into the Reef). All the ingredients together heal
+Jelly; he needs every one to finish the game. (Before: he chose an area on the sonar map.)
 
 ### Ingredients
 - **Decided:** one per area, five in all, each a natural element of this world, each with its own colour:
@@ -146,10 +164,14 @@ ingredients together heal Jelly; he needs every one to finish the game.
 - **Decided (the owner's, 2026-12-10): the mural is central to the game.** Every area ends at one, and it is where
   the player sees what has been found and where to go next, always the same way (`game/mural.js`): what was found
   before is lit; the new ingredient flashes in and stays; then where next flashes in, holds, and drains back to
-  stone. The Shallows' mural: the conch in, the coral flashes (the Reef next). The Reef's: the conch already lit,
-  the coral in, then the kelp, the pearl and the flower flash **together** (three choices open at once). The middle
-  three's murals: whatever is found lit, the new one in; after the third, the cracked sixth (the final level), its
-  hint to be worked out. Found ingredients are kept in the save.
+  stone. One next, always (the order is fixed, section 4): the Shallows' mural, the conch in, the coral flashes
+  (the Reef next); the Reef's, the coral in, the kelp flashes; the Deep Run's, the kelp in, the pearl; the Wreck's,
+  the pearl in, the flower; the Lost City's, the flower in, and then the cracked sixth (the final level), its hint
+  to be worked out. Found ingredients are kept in the save. (Changed, 2026-12-11: the Reef's mural had flashed
+  the kelp, the pearl and the flower together, three choices at once.)
+- **Decided (the owner's, 2026-12-11): the sonar's ping stays** at every mural, as the Shallows' levels have it
+  (the ping rippling out from him as the new ingredient lights). There is no sonar *map* (below); the ping is
+  kept because it will matter in the final level (how: Open).
 - **Decided:** the final level holds no sixth ingredient. It holds the means to combine them: a vat or
   cauldron, or something more science-fiction. He puts the five in, and then Jelly. This is the mural's
   cracked sixth picture: the one thing the carving doesn't show.
@@ -161,43 +183,52 @@ ingredients together heal Jelly; he needs every one to finish the game.
 **Decided** (the owner's). The game's only collectible: Jelly's eggs, scattered across her home world.
 - **Ten in the whole game**, a handful per area (each set of thematically linked levels): three in the
   Shallows, the other seven across the Reef, the Deep Run, the Wreck and the Lost City. **None in the final
-  level.** Off the main path: a detour, a look back, a dark corner. Never needed to finish the story.
+  level or the homecoming.** Off the main path: a detour, a look back, a dark corner. Never needed to finish the story.
 - **The tally:** ten small dark teal eggs at the top of the screen, left of the pause button. Each one he
   gathers lights one of them a little (a soft glow as it lights, then a quiet teal): the player knows how many
   there are, never what they are for. Hidden in scenes and on end screens.
 - **Jelly's shiver:** as each egg reaches his pack she gives a little shiver and a flash of bright colour,
   then settles. Never explained.
 - **Never explained until the end.** Nothing in the story mentions them. He picks them up (a soft note, the egg
-  floating into his pack) and they ride in his backpack, unseen, until the main story is over. Players collect them on trust, as the first game taught them to. After the ending they are
+  floating into his pack) and they ride in his backpack, unseen, until the homecoming. Players collect them on trust, as the first game taught them to. At the homecoming they are
   reframed: she asked him to gather them (lore, section 3).
-- **After the story** they hatch in the landing's bonus area (section 10), as many as he gathered. The
-  hatchlings grow up there; Jelly stays their mother. It is for players invested in the story, not part of
-  the main plot.
+- **Decided (changed, the owner's, 2026-12-11): they hatch at the homecoming,** the very last level, behind the
+  landing's sealed door (the nursery; below), as many as he gathered, up to ten: Barnes gains a new family of
+  little jellies, and Jelly is their mother. This is where the eggs matter, and it pays off the player's trust.
+  The story never needs them (zero eggs still finishes the game), but the ending is richer for each one. (Before:
+  they hatched in a bonus area after the story, outside the main plot.)
 - **Look:** a small translucent egg, her colour curled inside it, pulsing like her bell, glowing faintly so
   a sharp eye spots it. Kept in the save as soon as it is picked up.
-- **The Shallows' three:** one in the landing (by the bonus door: the nursery it will hatch in), one in level
+- **The Shallows' three:** one in the landing (by the sealed door: the nursery it will hatch in), one in level
   2 (the top of the overhang, seen only by looking back), one in level 3 (the far end of the ledge, in the dark
   under the overhang). None in level 4.
 - **The Reef's one** (the owner's, 2026-12-11; maybe more, now it has two levels): in the crags, a crawl space under the view crag's foot, on the big
   fish's side, the egg at its dark back. That leaves six for the Deep Run, the Wreck and the Lost City.
 
-### Tiers: what's open when
+### The nursery: the landing's sealed door
+**Decided (the owner's, 2026-12-11).** The sealed door in the calm water behind the landing's sea stack stays,
+as it is built: carved with a sign for each of her five powers and a clutch of her eggs. In the story it
+answers "not yet": she reaches, its signs light one by one, flicker and die. It is a visual clue to what is
+to come, and the only door in the game that waits. **At the homecoming it works:** she comes to it restored,
+with every power at once, and this time it opens; behind it her eggs hatch (above). (Proposed: the five signs
+light as before and hold, then the clutch, and the stone parts.) It is the landing's egg's place too: the
+nursery it will hatch in.
 
-| When | Open to play | Locked | Shown as unknown |
-|---|---|---|---|
-| Start | The Shallows' first level (the landing) only | Everything else | Final area |
-| The landing complete | The rest of the Shallows | The Reef, Deep Run, Wreck, Lost City | Final area |
-| The Shallows complete (the conch) | The Reef: the Shallows' last level walks him into it | Deep Run, Wreck, Lost City | Final area |
-| The Reef complete (the coral) | Deep Run, Wreck, Lost City, in any order; Shallows and Reef (marked completed) | — | Final area |
-| All three Tier 2 ingredients found | The final area; every finished area (marked completed) | — | — |
-| Inside the final level | Nothing else: he is sealed in | Everything | — |
-| After the ending | Everything, including every bonus area | — | — |
+### The order: what's open when
 
-- **Decided:** the rules in the table above. (Changed, the owner's, 2026-12-10: Tier 1 is in order, the Shallows then the
-  Reef; before, either order.)
-- **Decided:** finished areas stay open, marked as completed on the map. The player can replay them as
-  often as they like (for missed pickups and puzzles, or just to return) without moving the story on.
-  Their bonus sections stay closed until after the ending.
+| When | Open to play | Locked |
+|---|---|---|
+| Start | The landing only | Everything else |
+| Each level complete | The next level; each area's last level walks him into the next area | Everything after it |
+| The Lost City complete (the flower) | The final level | — |
+| Inside the final level | Nothing else: he is sealed in | Everything |
+| The ending | The homecoming | — |
+
+- **Decided (changed, the owner's, 2026-12-11):** the rules in the table above: one road (section 4). (Before:
+  tiers, the middle three in any order.)
+- **Decided (changed):** finished levels can be played again from the level select (and by their passwords), as
+  often as the player likes (for missed eggs and puzzles, or just to return), without moving the story on.
+  (Before: from the sonar map, with bonus sections closed until after the ending; both gone.)
 - **Decided:** Jelly's decline is driven by progress, never by time. Nothing gets worse while the player
   explores, so exploring is never punished.
 - **Decided:** the final level is a point of no return, sealed inside the world itself: once he and Jelly
@@ -205,28 +236,16 @@ ingredients together heal Jelly; he needs every one to finish the game.
   **Open:** how it's sealed (for example a landslide of boulders into the water behind them, or a door
   Jelly can't reopen).
 - **Proposed:** the player is clearly warned before entering that there is no way back, so they can
-  finish anything they want to first.
-- **Decided:** the final area appears on the sonar from the start as static, the one place the map
-  can't read.
+  finish anything they want to first (missed eggs above all, now that they hatch at the homecoming).
+- **Decided:** the final level's place is the mural's cracked sixth picture, the one thing the carving doesn't
+  show.
 
-### The sonar map
-**Decided (brief).** The map is the Kestrel's sonar: a side-on cross-section of the ocean, surface at the
-top and trenches at the bottom, dithered green or amber with scanlines. Unexplored water is dark static;
-charted places resolve into outlines, with a ping as it opens. It is drawn from each area's own geometry,
-not by hand, so it stays right as levels change.
-
-It marks:
-- doors not yet openable, with the symbol of the power each needs;
-- unsolved puzzles and missed pickups;
-- Jelly;
-- currents.
-
-- **Decided:** doors that can only be opened after the ending are marked differently from ones that will
-  open later in the story, so a player never thinks they're stuck.
-- **Decided:** Jelly's colour shows on the map. As she greys, the sonar's own colour loses its warmth.
-  It must never hide information.
-- **Decided:** ocean currents are fast travel between places already found.
-- **Decided:** no sonar buoys.
+### No sonar map
+**Decided (the owner's, 2026-12-11): no sonar map.** A linear game doesn't need one, and the mural already shows
+what has been found and where to go next. Gone with it: the side-on chart of the ocean, its marks (doors waiting
+for powers, missed pickups, Jelly, currents), currents as fast travel, and the final area as static. Kept: the
+sonar's *ping* at every mural (above). (The landing's end card still reads "THE MAP IS STILL TO COME": to be
+changed when the landing is next touched.)
 
 ---
 
@@ -235,8 +254,14 @@ It marks:
 ### Rules
 - **Decided:** powers build up. Each area introduces one power and is built around it; later areas use
   earlier powers too.
-- **Decided:** a Tier 2 area needs only Tier 1's powers plus its own. No middle area depends on another,
-  so any order works.
+- **Decided (changed, 2026-12-11):** with one road, an area may use any power from the areas before it, not
+  only Tier 1's (the rule that no middle area depends on another is gone). The table below is a staircase.
+- **Proposed (2026-12-11):** once the Deep Run gives breath, the air bar is gone for the rest of the game: every
+  second under water after it is her gift, felt (Pillar 1). In the final level, when breath fails, **the air bar
+  comes back** (Pillar 7).
+- **Proposed (2026-12-11):** in the final level her powers fail in the reverse of the order she gave them:
+  climb, swing, breath, sting, and the chute last. The first gift is the last to go: in the first game she
+  carried him, and the chute is the last of that.
 - **Decided:** her tentacles open doors in every area: secret passages, shortcuts, and areas otherwise
   out of reach.
 
@@ -263,7 +288,9 @@ It marks:
 | The final level | ● | ● | ● | ● | ● (then each fails) |
 
 **Decided.** This is the core of the level design. A level may only *require* the powers in its row.
-It may *hint at* others, through doors and places marked on the map for later.
+(Changed, 2026-12-11: rows may now take any earlier power; the Wreck and the Lost City, for instance, could use
+breath. To be settled as each area is designed.) Nothing in a level is shut to wait for a later power: there are
+no bonus sections (section 8). The landing's sealed door is the one exception, and it opens at the homecoming.
 
 ### What each power costs her
 - **Decided:** the cost is in looks only. Each use, strongest for the sting, drains a flicker of her
@@ -277,12 +304,12 @@ It may *hint at* others, through doors and places marked on the map for later.
 | Stage | When | How she looks | Her powers | Status |
 |---|---|---|---|---|
 | **Sick** | The start | Full colour | All work | Decided |
-| **Fading** | After Tier 1 | Losing colour | All work | Decided |
-| **Warning** | At the second turn, just before she goes grey | Flashes deep purple | All work | Decided |
-| **Grey** | After Tier 2 | Entirely grey | All work fully; they only *look* unsteady | Decided |
+| **Fading** | After the Reef (the Deep Run, the Wreck, the Lost City) | Losing colour | All work | Decided |
+| **Warning** | At the second turn (the Lost City's mural), just before she goes grey | Flashes deep purple | All work | Decided |
+| **Grey** | After the Lost City, on the way into the final level | Entirely grey | All work fully; they only *look* unsteady | Decided |
 | **Failing** | The final level | Grey, dimming | Fail one by one | Decided |
 | **Still** | The end of the final level | Lifeless, carried | None | Decided |
-| **Restored** | After the ending | Full colour | All, at once, for the first time | Decided |
+| **Restored** | After the ending, at the homecoming | Full colour | All, at once, for the first time: what opens the nursery | Decided |
 
 - **Decided:** her powers work fully, with no weakening in play, right up to the final level. Her decline
   before then is in how she looks, never in what the player can do. The final level is the only place her
@@ -294,6 +321,9 @@ It may *hint at* others, through doors and places marked on the map for later.
   her colour something to lose.)
 - **Proposed:** the warning colour becomes her signal that something is about to give. In the final level it
   flashes just before each power fails, so the player is warned, never ambushed (Pillar 6), and dreads it.
+- **Proposed (2026-12-11):** with the order fixed, each mural is a step down in her colour, written for where
+  it falls, rather than two turns only: the Reef's flickers longer, the Deep Run's starts the fading, the
+  Wreck's (the bottom) is her lowest before the warning, the Lost City's ends in the purple flash and grey.
 - **Decided:** in the Grey stage her powers may *look* unsteady, so the player starts to doubt her, but they
   never fail or weaken in play before the final level.
 - **Decided:** the first time she unfurls again after the ending is made a moment of, not passed over.
@@ -303,10 +333,12 @@ It may *hint at* others, through doors and places marked on the map for later.
 ## 8. The areas
 
 Each area follows the same pattern: introduce its power safely, build understanding through puzzles,
-combine it with earlier powers, test it, and end at the ingredient. Each holds bonus sections that need powers
-from outside its row, closed until after the ending (section 10).
+combine it with earlier powers, test it, and end at the ingredient, then walk him into the next area.
+**Decided (changed, the owner's, 2026-12-11): no bonus sections.** (Before: every area held sections needing
+all of a healthy Jelly's powers, closed until after the ending.) The only door that waits is the landing's,
+the nursery, and it opens at the homecoming (section 5).
 
-### The Shallows (Tier 1)
+### The Shallows (area 1)
 - **Power:** chute. **Requires:** chute only.
 - **Role:** the tutorial, and the reunion with Jelly. The shortest area: fun, not overly challenging.
 - **Setting (Decided):** the nearest water to where the Kestrel sets down. A dusty-yellow sandy beach;
@@ -346,8 +378,7 @@ from outside its row, closed until after the ending (section 10).
    - **Decided: no traps in the water.** Anything standing in the water is low enough to climb back onto
      from the sea floor (he jumps 42px there, 68 on land), or is a floating slab he can wade under and
      climb back onto from its low end, as in HOMEBOUND's first level.
-   - After it, the sonar map opens on the rest of the Shallows. (The Reef follows the Shallows: the Shallows' last
-     level walks him into it.)
+   - After it, the rest of the Shallows. (The Reef follows the Shallows: the Shallows' last level walks him into it.)
 2. **–4. Three Shallows levels,** escalating to the ingredient, found at the very, very end.
    - **Decided: how they escalate.** Level 2, *trust*: deeper water, the chute used often, the first
      flicker, the seesaw. Level 3, *altitude* (proposed): blowholes that throw him upward while gliding, so
@@ -502,7 +533,7 @@ from outside its row, closed until after the ending (section 10).
      ends (the end card: THE SHALLOWS). *Kept quick* (2026-12-10): the area's ending must not lose its pace for the
      Reef's sake, so the wall stands close behind the mural, the sky turns over a short walk, and nothing is held
      after the wall (about 12 seconds from the mural to the end card). The Reef is under the water: its first level opens with the
-     surface at the top of the screen and goes deeper; the other three are wholly under it.
+     surface at the top of the screen and goes deeper; its second climbs him back up to its mural.
      **Decided (the owner's art pass, 2026-12-10): how level 4 looks** (`game/shallows4-art.js`).
      *Her:* the big fish's mother, unmistakably: the same grouper (bulging brow, heavy-lidded eye, thick salmon lips
      turned down at the corners, an underbite with two teeth jutting), grown vast, old and pale (her own colouring,
@@ -524,7 +555,7 @@ from outside its row, closed until after the ending (section 10).
      *Music:* no song at the bottom; level 3's heartbeat goes on as the level's pulse and races when air runs low.
      Proposed for the sound pass: a muffled echo of the Shallows theme in each dome, drifting down through the crack. At
      the reveal, silence and the heartbeat. When she opens in the sky, the Shallows' own song, bright.
-     *What follows:* the sonar map, when it exists, marks the Shallows completed at the mural. No eggs in this level.
+     *What follows:* the Reef. No eggs in this level.
    - **Decided: level 3, the spouts** (rebuilt around moving stones, `game/shallows3.js`). Short and tough: three
      beats, each adding one idea to the last, then the well. Built on one limit: **carrying a stone, Jelly can't
      open the chute.** The water carries the stone, she carries him, and she can't carry both (the third
@@ -664,32 +695,31 @@ doesn't speak; Pillar 1):
   things, the ingredients. One of the six is cracked away and can't be made out.
 - Jelly reaches towards the mural, and it lights in her colours. The ingredients flash one by one, each
   in its own colour (no two alike), then all drain to colourless: none has been found yet. Barnes's
-  sonar pings: the map opens with
-  the places it has found, the Shallows and the Reef first.
-- The cracked sixth picture is the final area, the one place the sonar shows as static (section 5).
+  sonar pings (the ping that ends every area's mural).
+- The cracked sixth picture is the final area, the one thing the carving doesn't show (section 5).
 - It also plants the game's deepest question without a word: who carved this, and why does it know her?
   (The same builders as the Lost City and the final building, perhaps; open question 5.)
 
-### The Reef (Tier 1)
+### The Reef (area 2)
 - **Decided (the owner's, 2026-12-11, later the same day): the Reef is two levels.** Level 1, the crags (built:
   `game/reef1.js`), ends with the current carrying them out east. **Level 2** is where the coral is found, the way
-  made up to the surface, and the Reef's mural (the mural has to be in the Reef). Not yet designed (an outline is
-  proposed below the four-level plan). Then the Deep Run. (Earlier the same day: one level, the crags alone,
-  straight into the Deep Run; and before that, four levels. The four-level plan below stays as the record.)
+  made up to the surface, and the Reef's mural (the mural has to be in the Reef). Being designed by the owner (the
+  levels, below). Then the Deep Run. (Earlier the same day: one level, the crags alone, straight into the Deep Run;
+  and before that, four levels: the crags, the thorns, the dark, the coral.)
 - **Decided (the owner's, 2026-12-11): the coral in the world is the mural's coral,** "identifiably the same thing,
   otherwise the whole mural concept falls apart": one drawing (`MURAL_CORAL`, `game/mural.js`), carved on the mural
   at its size and drawn in the world at twice it (`drawCoral`), in the mural's orange, its tips lit, inked round.
   The same rule should hold for every ingredient (Proposed: the conch already differs, 11 by 9 in the world).
-  **Open:** whether the Deep Run is still Tier 2 (any order) or now follows the Reef in Tier 1;
-  where Barnes's own skill (swimming through tight gaps, planned for the Reef's level 3) is learned now; and the
-  passwords THORN, SWIMS and CORAL.
+  (Settled since, 2026-12-11: the Deep Run follows the Reef (one road, section 4); Barnes's Reef skill is pushing,
+  not swimming (below); the passwords SWELL and CORAL, proposed.)
 - **Decided (the owner's, 2026-12-11): the Reef's egg** is in the big fish's water, to give that stretch a purpose:
   a crawl space under the view crag's foot, on her side, its roof 20px over the bed (on hands and knees, against the
   tide, about four seconds in), dark, the egg glowing faintly at its back. Her water now runs to its mouth.
 - **Decided (the owner's, 2026-12-10):** after the Shallows, always (his training escalating); the Shallows' last
-  level walks him into it. Under the water: four levels; the first opens with the surface at the top of the screen
-  and goes deeper as it goes on; the other three wholly under the water. At its end, the mural: the conch lit, the
-  coral flashes in and stays, then the next three flash together (three choices now open).
+  level walks him into it. Two levels (changed, the owner's, 2026-12-11; it was four): the Crags, down into the
+  reef from the surface, and a second that climbs him back up to the mural. At its end, the mural: the conch lit, the
+  coral flashes in and stays, then the kelp flashes (the Deep Run next), and the way on walks him into it.
+  (Changed, 2026-12-11: the next three had flashed together.)
 - **Power:** sting (new). **Requires:** chute, sting.
 - **Role:** danger arrives. Creatures that threaten him; she protects him.
 - **Decided:** the sting costs her colour, in looks only (section 6), so the Reef is where the player first
@@ -700,35 +730,29 @@ doesn't speak; Pillar 1):
 - **Decided:** the ingredient is coral: bright and sharp.
 - **Open:** the creatures. (Proposed, below, one new kind per level, each with a tell.)
 
-**Levels (Decided, the owner's, 2026-12-10; superseded 2026-12-11, the Reef is the crags alone): four, going down.**
-1. **The crags.** The surface still in view at the top of the screen. The tide buffets him: not much, but
-   noticeable. Jelly's protection begins (the sting, first seen here).
-2. **The thorns** (working name). The surface vanishes as the level goes on. No new skill for Barnes. Jelly's
-   sting takes on a new depth. (Proposed: the sting becomes something he *uses*, not only something that
-   happens to him: a stung creature flees one way, so he chooses where to let it strike to send it off a
-   passage. Level 3 of the Shallows did the same with the big fish's rule: her grab, then her rest, used as a tool.)
-3. **The dark** (working name). No surface seen at all. Barnes's own skill, and the old voice's third line.
-4. **The coral.** The test, the ingredient, the mural (as agreed: the conch lit, the coral in, the kelp, pearl and
-   flower flashing together).
+**Levels (Decided, the owner's, 2026-12-11): two, down and back up.** (Changed: it was four, going down: the
+crags, the thorns, the dark, the coral.) The level design is the owner's, worked out in its own discussion; this
+records the shape only.
+1. **The crags** (built, almost complete; below). The surface in view at the top of the screen; the tide; Jelly's
+   protection begins (the sting, first seen here). It ends with the makers' current carrying him and
+   Jelly back east, off the screen, into level 2 (beat 9, below).
+2. **The second level** (name: Open). He collects the coral and climbs back up to the mural. It begins, to the
+   player's surprise, in a dry room. The mural: the conch lit, the coral in, the kelp flashing (the Deep Run next),
+   and the way on into it.
 
-**Level 2 (Proposed, an outline for the owner; nothing built).** The current sets them down in the coral's chamber
-(the one built and taken out of the crags: wholly under the water, the vent on its far side, the coral glowing mid-
-floor, Jelly taking it in calm). Then the way up: the current that carried them is the level's thread, the world
-helping them, as it now takes them up, not along; but it can't take them all the way, and the gaps between are the
-level. At the top, the surface, and the mural on a rock that breaks it (the coral lit, the kelp, pearl and flower
-flashing together). Questions: does the floor still give way after the coral (it was the owner's beat), and into
-what; is this where the current is first understood (it is helping them) or only felt; and is the swim (his skill,
-tight gaps) learned here, now there is no level 3.
+(An earlier outline for level 2, proposed in another discussion the same day, set them down in the coral's chamber
+wholly under the water and flashed the next three together. Superseded: level 2 begins in a dry room, and the mural
+flashes one next. The coral's chamber, its vent and the coral, built and taken out of the crags, are there to use.)
 
-**Decided (the owner's, 2026-12-10): Barnes's Reef skill is the opposite of standing still,** because the final
-level asks him to crawl and carry and never stop, or she dies: so not "keeping still" (proposed and turned down).
-Swimming, through a tight gap or two. **Proposed: how.** He swims only where it is tight: rock close on both sides
-to kick off, in any direction, through flooded tunnels too low to walk; in open water there is nothing to push
-from and he sinks and walks the bottom as before. So the Reef keeps its shape (no swimming up out of the deep, no
-swimming round a puzzle), and the final level's flooded floors, its corridors and shafts, can be swum up: the
-rhyme. Proposed: the gaps are too tight for her on his back, so she goes ahead and waits, glowing, at the far
-end, and he swims towards her light, for a moment out of her reach. Proposed old voice line: "YOU WILL HAVE TO
-RISE WITHOUT HER" (the same prophecy's shape as the landing's "YOU WILL CRAWL IN THE END").
+**Open (with the two levels):** the proposal that the sting becomes
+something he *uses* (a stung creature flees one way, so he chooses where to let it strike), which was level 2's.
+
+**Decided (changed, the owner's, 2026-12-11): Barnes's Reef skill is pushing.** He learns to push things; how
+becomes clear with level 2, which the owner is designing now. It is still the opposite of standing still (the
+final level asks him to crawl and carry and never stop), and it sits beside the Shallows' crawl and carry as a thing
+his own body does, not hers. (Before: swimming, through a tight gap or two, with her waiting ahead, and the proposed
+old voice line "YOU WILL HAVE TO RISE WITHOUT HER"; before that, "keeping still", turned down. Swimming is no longer
+planned anywhere.) **Open:** the old voice's third line for it, and where in level 2 he learns it.
 The Deep Run (the owner's, 2026-12-10) is to be a single, supremely fast, slip-and-slide vertical chase.
 
 **Decided (the owner's, 2026-12-10):**
@@ -736,7 +760,7 @@ The Deep Run (the owner's, 2026-12-10) is to be a single, supremely fast, slip-a
   that break the surface in level 1; air trapped in vaults inside the reef, and the vents, after. The Reef makes the
   player want breath, so the Deep Run comes as a release. Her tentacle touches his helmet glass this time (it
   trembled short of it in the Shallows) before she draws back. Each Reef level sets its own pace, so wading's
-  halving doesn't make four levels a slog (level 1: about 0.7 of a walk).
+  halving doesn't make the Reef a slog (level 1: about 0.7 of a walk).
 - *The sting:* her reflex, not a button. When a creature commits to a strike her tentacles whip out from his pack,
   white-hot at their tips, sparks and a crackle, and meet it short of him (22px for a lancer: the lash must be
   seen); it jolts and flees. Nothing dies; he never fights; he is never harmed (open question 11: running out of
@@ -750,14 +774,13 @@ The Deep Run (the owner's, 2026-12-10) is to be a single, supremely fast, slip-a
 **Proposed (not yet put to the owner):**
 - *The chute:* never under water, anywhere in the game. Required where there is air: crag top to crag top in level
   1; inside the reef's air vaults after (a vent draining a flooded vault leaves space to glide across).
-- *Where her glow is the light* (levels 3 and 4), a sting dims the reef round him for a moment, never hiding
+- *Where her glow is the light* (the dark after the pit, in level 2), a sting dims the reef round him for a moment, never hiding
   anything needed.
 - *Creatures:* lancers (built, level 1: hang still, curl into an S with a rising tick, dart along their gaze), rays
   overhead (a shadow sweeping the sand), holders (heads in coral holes, mouths working, then a strike). The big
   fish, strayed to the reef's edge in level 1 (built): let her lunge and Jelly stings her; hide in the weed and she
   grumbles past.
-- *Passwords:* SWELL (level 1, in), THORN, a new one for level 3 (STILL no longer fits: stillness is not the skill;
-  proposed SWIMS), CORAL.
+- *Passwords:* SWELL (level 1, in) and CORAL (level 2). (THORN and SWIMS went with the four-level plan.)
 
 **Level 1, the crags, rebuilt (2026-12-11; `game/reef1.js`, its look `game/reef1-art.js`).** The owner's notes on
 the first build: no danger (bar the fish and Jelly's protection, which stay); the tide should play with him more; no
@@ -920,12 +943,15 @@ motes rising (stronger while he carries one): here it goes. In the grotto's dark
 | 3 | How the final level is sealed behind them | 5 |
 | 4 | Each area's setting, creatures and ingredient | 8 |
 | 5 | Whose wreck; who built the Lost City (and why its surfaces answer her) and the final building | 8 |
-| 6 | Which powers each bonus area needs | 10 |
+| 6 | ~~Which powers each bonus area needs~~ Settled: no bonus areas; the landing's door opens at the homecoming | 5 |
 | 7 | What blocks him in the final building | 9 |
 | 8 | What it costs him | 9 |
 | 9 | Which HOMEBOUND moment the final level echoes | 9 |
 | 10 | ~~What on his backpack shows she's there~~ Settled: she wraps over it | 3 |
 | 11 | What harm means in later areas (the Shallows' fish only push him back) | 8 |
+| 12 | The homecoming's shape: how he gets back to the landing after the ending, what he does there, and what the nursery looks like | 4, 5 |
+| 13 | A player with no eggs: what is behind the nursery door then (it must not feel like a punishment, Pillar 6) | 5 |
+| 14 | How the sonar's ping matters in the final level | 5 |
 
 ---
 
@@ -933,6 +959,10 @@ motes rising (stronger while he carries one): here it goes. In the grotto's dark
 
 | Date | Change |
 |---|---|
+| 2026-12-11 | Two discussions of the same day brought together: the crags' work (the coral drawn as the mural's, the Reef's egg, the makers' current at the end, the Reef two levels) and one road. The crags now end in the current into level 2, not the pit; the earlier outline for level 2 (under the water, three flashing together) marked superseded by the owner's dry room; the open questions it raised (the Deep Run's tier, swimming, the passwords) settled. |
+| 2026-12-11 | Barnes's Reef skill is pushing (the owner's; it was swimming through tight gaps), to become clear with level 2, now being designed. Swimming is no longer planned; its proposed old voice line goes with it. Docs only. |
+| 2026-12-11 | The Reef is two levels (the owner's; it was four): the Crags, almost complete, and a second in which he collects the coral and climbs back up to the mural, beginning in a surprisingly dry room. Its level design to be worked out in its own discussion. The thorns, the dark and the coral as separate levels gone, with the passwords THORN and SWIMS; where the swimming skill and the old voice's third line fall is now open. Docs only. |
+| 2026-12-11 | One road (the owner's: Barnes and Jelly deserve a dedicated story; branching saved for a future game). The areas in a fixed order: the Shallows, the Reef, the Deep Run, the Wreck, the Lost City, the final level, then the homecoming: down, the bottom, back up. Pillar 5 rewritten ("one road, told in order"); the tiers gone; each mural flashes one next (the Reef's no longer three at once); an area may use any earlier power. The sonar map removed (the sonar's ping kept at every mural: it will matter in the final level). The Kestrel no longer a hub: seen on the landing's beach at the start and again at the end. Bonus sections removed from every area; the landing's sealed door stays as a clue, and at the homecoming, the very last level, it opens and her eggs hatch: Barnes's new family, up to ten little jellies. Proposed: the air bar gone for good once breath is given, back when it fails; her powers failing in reverse order, the chute last; a step of her decline at each mural. Docs only: nothing built. |
 | 2026-12-11 | The Crags' view, the owner's notes: its words now his "THERE'S SOMETHING IN THE WATER." and the ancient voice's "MIND YOU DON'T FALL!"; the vent's mouth drawn sharp with its socket and her door, so where the stone goes reads clearly. |
 | 2026-12-11 | The owner's notes on the pipe and the air. His air is off from the moment she is whole and reaches for her door: before, it could run out in the rush and wake him back at the door mid-scene. The bar fades out, the heartbeat calms. The pipe aged like the rest of the makers' work (chips, stains, cracks, silt and dead weed, dead and flickering inlay, a broken collar), and her glyph made findable: the doors' glyph on plaques of the spouts' pale stone, one split and dead. |
 | 2026-12-11 | The crags' art pass, the owner's notes: the landscape changed this session made consistent (the nest crag's west foot no longer runs down through the sea bed: the bed under it, as everywhere; the egg hollow's roof lumps of the crag's rock, inked, its lip rounded, a coral spike at it; the hidden channel's edge no longer peeking under the bed). The current's channel made the makers' pipe (her doors' stone, the spouts' collars and carved mouth, teal threaded through, glyphs; asleep, then woken, a pulse running east), its water's head a churning wall of foam and bubbles that bursts from the mouth and leads them out. |

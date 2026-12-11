@@ -9,8 +9,8 @@
 //   muralEndCol(t, S)                    the end of an area, as a col(i, hi) for drawMuralPanel: what was found
 //                                        before is lit; S.light (the one just found) flashes in at S.at and stays;
 //                                        S.hint (where next: one, or several at once) flashes in at S.hintAt, holds,
-//                                        and drains back to stone. The Shallows: {light: 0, hint: [1]}; the Reef:
-//                                        {light: 1, hint: [2, 3, 4]} (three choices open at once)
+//                                        and drains back to stone. One next, always (the order is fixed): the
+//                                        Shallows {light: 0, hint: [1]}, the Reef {light: 1, hint: [2]}, and so on
 //   muralEndSound(t, S, pan)             its sounds, called every frame of the scene
 //   MURAL_AREAS                          which area each picture belongs to
 // The order of the game (DESIGN.md section 4): the Shallows, then the Reef, then the Deep Run, the Wreck and the Lost

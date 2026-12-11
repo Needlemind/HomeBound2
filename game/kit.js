@@ -10,7 +10,7 @@
 //   puzzle       newSeal: standing stones Jelly touches, in order, to open a seal (game/creature.js can show it)
 //                newSeesaw: two gates linked, every stone flips them (whenever one opens, the other shuts)
 //   doors        newAlienDoor: an alien door in rock; stop near it and Jelly reaches out and it slides up
-//   bonus        newBonusDoor: the sealed door every area has, for after the story (all her powers)
+//   bonus        newBonusDoor: the landing's sealed door (the nursery), opened at the homecoming (all her powers)
 //   eggs         newEggs: Jelly's eggs, a handful in each area; picked up and kept (the engine's GAME hooks run them)
 //   the well     makersShaftImg, drawShaftRings, drawMakersWellMouth: the makers' shaft and its mouth (level 3's well;
 //                level 4 falls out of its foot, and is spat up a blowhole made the same way)
@@ -171,8 +171,8 @@ function drawSeal(Z){                                // carved stone, sliding in
 
 // ── the eggs: Jelly's, a handful in each area ──
 // DESIGN.md, "Jelly's eggs". She asked him to gather them (telepathically: it is never shown). The story never
-// mentions them: he picks them up, they go into his backpack, unseen, and are kept for good (the save). After
-// the story, however many he has hatch in the landing's bonus area. Each sits on the ground: a translucent egg,
+// mentions them: he picks them up, they go into his backpack, unseen, and are kept for good (the save). At the
+// homecoming, the game's last level, however many he has hatch behind the landing's sealed door (the nursery). Each sits on the ground: a translucent egg,
 // her colour curled inside it, pulsing like her bell.
 //   L.eggs = newEggs('sh1', [{x, y}…])   x its middle, y the ground it sits on. game/hb2.js picks them up and
 //   draws them for every level (GAME.goal, GAME.drawPickups, GAME.onReset); eggsTaken() counts them all.
@@ -233,12 +233,12 @@ function drawEggs(E){
 }
 
 // ── the bonus door: carved, sealed, one sign on it for each power it needs ──
-// DESIGN.md section 10: every area holds a place only Jelly restored, with every power, can open, after the
-// story. It's in plain sight. In the story it answers "not yet": stop beside it and she reaches out, its signs light
-// one by one, flicker and die, and she draws back (once each time he comes to it). The way it opens, and what's
-// behind it, come with the bonus areas.
+// DESIGN.md section 5, "The nursery": only the landing has one (no other area has a bonus section). It's in
+// plain sight. In the story it answers "not yet": stop beside it and she reaches out, its signs light one by one,
+// flicker and die, and she draws back (once each time he comes to it). At the homecoming, Jelly restored, it opens
+// and her eggs hatch behind it: that comes with the homecoming.
 //   newBonusDoor({x, y, w, h, needs: ['chute', 'sting', 'breath', 'swing', 'climb'], mark}): x, y its top left;
-//   mark: 'eggs' carves a clutch of her eggs over it (the landing's: the nursery, where they hatch after the story)
+//   mark: 'eggs' carves a clutch of her eggs over it (the landing's: the nursery, where they hatch at the homecoming)
 const POWER_SIGNS = {
   chute:  ['.###.', '#####', '#.#.#', '#.#.#', '.....'],   // her bell
   sting:  ['#.#.#', '.###.', '#####', '.###.', '#.#.#'],   // stinging cells

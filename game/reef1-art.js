@@ -61,19 +61,43 @@ function drawR1Door(){                                           // the makers' 
 }
 function drawR1Dark(L){                                          // behind her door: a low passage running west, darkening,
   const roof = R1_NC.roof, C = R1_CHAN;                            // its floor dropping into the channel back east, dark
-  if(!L.swarm || !['open', 'drop', 'carried'].includes(L.swarm.phase)){   // (till her door opens, the bed looks whole over it:
-    if(R1_TERRAIN){ const h = C.floor - 256 + 8; for(let x = C.x0; x < R1.w; x += 300){ const w = Math.min(300, R1.w - x);   //  the bed's own
-      ctx.drawImage(R1_TERRAIN, x - 700, 256, w, h, x, 256, w, h); } }                                                  //  ground laid over it)
-    const sx = ctx.createLinearGradient(R1_DOOR.x, 0, C.x0, 0);
-    sx.addColorStop(0, 'rgba(2,6,10,0.35)'); sx.addColorStop(1, 'rgba(2,6,10,0.9)'); ctx.fillStyle = sx; ctx.fillRect(C.x0, roof, R1_DOOR.x - C.x0, 256 - roof);
-    return; }
   const sx = ctx.createLinearGradient(R1_DOOR.x, 0, C.x0, 0);
   sx.addColorStop(0, 'rgba(2,6,10,0.35)'); sx.addColorStop(1, 'rgba(2,6,10,0.9)'); ctx.fillStyle = sx; ctx.fillRect(C.x0, roof, R1_DOOR.x - C.x0, 256 - roof);
-  drawR1Pipe(L);
+  drawR1Pipe(L); drawR1Silt(L);
+}
+
+// THE SILT (the owner's: the pipe "magically appears on screen once Jelly successfully opens the door. That feels a
+// bit glitchy"): the pipe is there all along, under the bed, a ruin choked to its roof with grey silt (only its
+// collars and the dead line of its inlay showing). When her door opens and the sea pours in down the drop, the water
+// scours it out, west to east: each stretch's silt slumps and is drawn away east in a murk of grains, the pipe
+// clearing its throat before the current comes. Drawn only: nothing of play changes. Its clock is the swarm's
+// W.sc (r1Scour: frames since the sea rushed in, W.t 26 of 'open')
+const R1_SILT = {start: 26, slope: 0.11, jit: 8, fall: 16};      // the rush's frame; frames per pixel east; a stretch's jitter; how long it slumps
+function r1Scour(L){ const W = L.swarm; return W && W.sc !== undefined ? W.sc : null; }   // frames since the sea rushed in through her door (null: not yet)
+function r1SiltK(x, sc){                                         // how much of the silt at x is left (1 choked, 0 scoured)
+  if(sc === null) return 1;
+  const tx = (x - R1_CHAN.x0) * R1_SILT.slope + hash2(x >> 2, 620) * R1_SILT.jit, u = Math.max(0, Math.min(1, (sc - tx) / R1_SILT.fall));
+  return 1 - u * u * (3 - 2 * u);
+}
+function drawR1Silt(L){
+  const C = R1_CHAN, sc = r1Scour(L), x0 = Math.max(C.x0 + 4, Math.floor(camX) - 4), x1 = Math.min(R1.w, camX + VW + 4), bot = C.floor;
+  for(let x = x0; x < x1; x++){
+    const k = r1SiltK(x, sc), top = x < 2420 ? 256 : C.roof; if(k <= 0.01){ if(sc !== null && sc < 200) r1SiltMurk(x, sc, top, bot); continue; }
+    const s = Math.round(bot - (bot - top) * k + (k > 0.98 && hash2(x, 621) < 0.25 ? 1 + Math.floor(hash2(x, 622) * 2) : 0));   // (a pocket under the roof here and there)
+    for(let y = s; y < bot; y++){ const lay = Math.floor((y + Math.sin(x * 0.07) * 1.5) / 5) & 1, n = hash2(x, y * 3 + 7);
+      ctx.fillStyle = y === s ? '#3a4442' : n < 0.04 ? '#141a1a' : n > 0.97 ? '#465250' : lay ? '#252d2c' : '#2b3433'; ctx.fillRect(x, y, 1, 1); }
+    if(sc !== null && k < 0.99) r1SiltMurk(x, sc, top, s); }
+}
+function r1SiltMurk(x, sc, top, s){                              // the grains drawn off it, east, a murk thinning as it goes
+  const tx = (x - R1_CHAN.x0) * R1_SILT.slope, age = sc - tx; if(age < 0 || age > 40) return;
+  const a = 0.35 * (1 - age / 40);
+  ctx.fillStyle = `rgba(70,80,74,${(a * 0.5).toFixed(3)})`; ctx.fillRect(x, top, 1, Math.max(0, s - top));
+  for(let i = 0; i < 2; i++){ const h = hash2(x * 2 + i, Math.floor(sc / 3)); if(h > 0.35) continue;
+    const y = top + Math.floor(hash2(x + i, 623) * Math.max(1, s - top)); ctx.fillStyle = `rgba(150,160,150,${(a * 1.6).toFixed(3)})`; ctx.fillRect(x + Math.round(age * 0.6), y, 1, 1); }
 }
 
 // THE PIPE (the owner's: "an actual alien pipe, using imagery (or rather variations of imagery) from the spouts and
-// the doors. Teal colouring threaded throughout"): the makers' conduit under the bed, hidden till her door opens.
+// the doors. Teal colouring threaded throughout"): the makers' conduit under the bed, choked with silt till her door opens.
 // Its walls the dark stone of her doors, in panels; a teal inlay running its length in the roof and the floor;
 // collars every 32px of the spouts' pale cut stone, a lit band in each; her glyph (a bell over three strands) on
 // every third panel. At its west end, where he drops in, its mouth: a spout's carved mouth, turned on its side,

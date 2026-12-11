@@ -846,7 +846,11 @@ empty socket it rolls over). It opens from black, at the foot of the makers' sta
    on every third panel. It is old (the owner's: "older please, the rest of the technology is beaten up and aged, that's
    intentional"): its stone chipped, stains weeping from its roof, cracks, silt drifted along its floor with dead weed,
    stretches of its inlay dead and one flickering, one collar broken and dark, one plaque split and dead, its mouth chipped,
-   cracked and stained. At its west end, where he drops in, a
+   cracked and stained. It is there all along, under the bed, choked to its roof with grey silt, only its collars and
+   the dead line of its inlay showing (the owner's: it "magically appears on screen once Jelly successfully opens the
+   door. That feels a bit glitchy"): when the sea rushes in through her door and down the drop, the water scours it
+   out, west to east, the silt slumping and drawn away east in a murk of grains, the whole length clear before the
+   current comes. At its west end, where he drops in, a
    spout's carved mouth turned on its side, her glyph either side of the hole. Asleep it is dim; it wakes (the mouth
    lights, bubbles seep from it, a pulse runs east along every band, the way the water goes), and the water bursts
    from the mouth: a churning head of foam, bubbles tumbling behind it and spat out ahead, that engulfs him and then
@@ -941,6 +945,7 @@ motes rising (stronger while he carries one): here it goes. In the grotto's dark
 
 | Date | Change |
 |---|---|
+| 2026-12-11 | The pipe no longer appears from nowhere as her door opens (the owner's: "a bit glitchy"): it is there all along under the bed, choked with silt, and the sea rushing in scours it out, west to east, before the current comes. The LOW ON AIR warning is cleared with his air as she reaches for the door. |
 | 2026-12-11 | The Crags' music, the owner's notes (creepier, a quarter more atmospheric; the constricted air first; murky and grey): slower and sparser, heard through a lowpass that closes as his air runs down; his breath in the helmet, quicker and closer as it goes; the flute's ghost a shade flat; a tritone groaning far below; a cold far-off figure, rarely. The murk is the Crags' alone. |
 | 2026-12-11 | The Crags' view, the owner's notes: its words now his "THERE'S SOMETHING IN THE WATER." and the ancient voice's "MIND YOU DON'T FALL!"; the vent's mouth drawn sharp with its socket and her door, so where the stone goes reads clearly. |
 | 2026-12-11 | The owner's notes on the pipe and the air. His air is off from the moment she is whole and reaches for her door: before, it could run out in the rush and wake him back at the door mid-scene. The bar fades out, the heartbeat calms. The pipe aged like the rest of the makers' work (chips, stains, cracks, silt and dead weed, dead and flickering inlay, a broken collar), and her glyph made findable: the doors' glyph on plaques of the spouts' pale stone, one split and dead. |

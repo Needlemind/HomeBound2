@@ -188,7 +188,7 @@ function drawR2Glow(L, cx, cy){
   ctx.save(); ctx.translate(-cx, -cy);
   for(const e of R2.eggs.list) if(!e.got) visGlow(e.x, e.y - 4, 6, 0.18 + 0.06 * Math.sin(frame * 0.05), JELLY_COL[1]);
   r2ChannelLit(L);
-  r2StepMarks();
+  r2LampsLit(L);
   ctx.restore();
 }
 // THE CHANNEL: cut into the back wall from the pad, along the floor, up the west wall to the upper door: a groove
@@ -263,7 +263,7 @@ function drawR2World(L){
   // the doors
   drawMakersFrame(R2_DOOR, REEF_STONE, R2_A.floor); drawAlienDoor(R2_DOOR);
   drawAlienDoor(R2_UPDOOR);
-  r2DrawChannel();
+  r2DrawChannel(); r2DrawLamps();
   drawMakersGlyph(R2_UPDOOR.x + 6, R2_UP.roof - 8, R2_UPDOOR.reach >= 1 ? 0.7 : 0.12);
   for(const b of R2_BLOCKS) drawBlock(b);
   drawCarry(R2_CARRY);
@@ -322,20 +322,18 @@ function drawR2Overlay(L){
   if(L.end){ ctx.fillStyle = `rgba(0,0,0,${Math.min(1, L.end.t / 30).toFixed(3)})`; ctx.fillRect(0, 0, VW, VH); }
 }
 
-// WHERE THE BLOCKS GO: at the foot of each shelf's wall, a block's outline in her light, as an empty socket shows its
-// stone's (the owner's: seeing the jump up from the second block is possible is the guidance). Breathing; brighter
-// while he pushes; gone once a block stands there
-const R2_STEP_MARKS = () => [{x: R2_L1.x0 - 20, y: R2_D.floor - 20}, {x: R2_L2.x0 - 20, y: R2_L1.top - 20}];
-const r2StepFilled = m => R2_BLOCKS.some(b => !b.sink && Math.abs(b.x - m.x) < 4 && Math.abs(b.y - m.y) < 1);
-function r2StepMarks(){
-  if(LEVEL.upOpen) return;
-  R2_STEP_MARKS().forEach((m, i) => { if(r2StepFilled(m)) return;
-    const br = 0.5 + 0.5 * Math.sin(frame * 0.06 + i * 2), a = (P.pushing ? 0.6 : 0.38) + 0.22 * br;
-    visGlow(m.x + 10, m.y + 10, 14, 0.12 + 0.08 * br, JELLY_COL[1]);
-    ctx.globalAlpha = a; ctx.fillStyle = JELLY_COL[0];
-    for(let k = 0; k < 20; k++){ if((k >> 1) & 1) continue;                      // dashed, its corners whole
-      ctx.fillRect(m.x + k, m.y, 1, 1); ctx.fillRect(m.x + k, m.y + 19, 1, 1); ctx.fillRect(m.x, m.y + k, 1, 1); ctx.fillRect(m.x + 19, m.y + k, 1, 1); }
-    ctx.fillStyle = '#e8fffa'; for(const [dx, dy] of [[0, 0], [19, 0], [0, 19], [19, 19]]) ctx.fillRect(m.x + dx, m.y + dy, 1, 1);
-    ctx.globalAlpha = a * 0.6; drawMakersGlyphSmall(m.x + 10, m.y + 8, 1);         // her mark in it: hers, the makers' step
-    ctx.globalAlpha = 1; });
+// THE LAMPS: a line of the makers' small lamps set in the back wall, from the door's ledge up to the top shelf's edge,
+// the way her chute carries him (the owner's: he didn't know he could get that far). Dead studs (r2DrawLamps, under the
+// dark); lit one by one from the door as it opens (L.lamps 0-1), and staying lit, breathing (r2LampsLit, through it)
+function r2DrawLamps(){
+  for(const m of R2_LAMPS){ ctx.fillStyle = '#05080a'; ctx.fillRect(m.x - 2, m.y - 2, 5, 5); ctx.fillStyle = '#2a3036'; ctx.fillRect(m.x - 1, m.y - 1, 3, 3);
+    ctx.fillStyle = '#16323a'; ctx.fillRect(m.x, m.y, 1, 1); }
+}
+function r2LampsLit(L){
+  const n = R2_LAMPS.length;
+  R2_LAMPS.forEach((m, i) => { const at = i / (n - 1); if(L.lamps < at - 0.001) return;
+    const fresh = Math.max(0, 1 - (L.lamps - at) * 6), br = 0.75 + 0.25 * Math.sin(frame * 0.05 - i * 0.7);
+    visGlow(m.x, m.y, 6 + 6 * fresh, (0.3 + 0.4 * fresh) * br, JELLY_COL[1]);
+    ctx.fillStyle = fresh > 0.3 ? '#ffffff' : '#c8fff0'; ctx.fillRect(m.x, m.y, 1, 1);
+    ctx.fillStyle = JELLY_COL[0]; ctx.globalAlpha = 0.7 * br; ctx.fillRect(m.x - 1, m.y, 1, 1); ctx.fillRect(m.x + 1, m.y, 1, 1); ctx.fillRect(m.x, m.y - 1, 1, 1); ctx.fillRect(m.x, m.y + 1, 1, 1); ctx.globalAlpha = 1; });
 }

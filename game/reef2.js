@@ -96,7 +96,12 @@ const R2_VOICE = {text: 'HAVE YOU GOT THE STRENGTH?', len: 260};   // the old vo
 const R2_PAD = newSocket({x: 812, y: R2_D.floor});
 const R2_CARRY = {stones: [{x: 1040, y: R2_E.top}].map(newCarryStone), sockets: [R2_PAD],
   onSeat: k => { const L = LEVEL; if(k === R2_PAD && !L.upOpen) L.trip = {t: 0}; }};
-const R2_TRIP = {to: 50, open: 60, hold: 130, back: 170};      // the camera's trip to the door as it opens (the light runs up the channel to it)
+const R2_TRIP = {to: 50, open: 60, lamps: [78, 138], hold: 168, back: 208};   // the camera's trip: up the channel with its light to the door,
+// which opens; then along the lamps as they light, the glide's way, from the door's ledge up to the top shelf's edge (the
+// owner's: he didn't know he could get that far; her chute can); and back to him
+const R2_LAMPS = Array.from({length: 9}, (_, i) => { const u = i / 8;
+  return {x: Math.round(R2_DL.x1 + 4 + (R2_E.x0 - 6 - R2_DL.x1 - 4) * u), y: Math.round(R2_DL.top - 12 - (R2_DL.top - R2_E.top) * u + Math.sin(u * Math.PI) * 6)}; });
+const r2LampAt = k => { const a = R2_LAMPS[0], b = R2_LAMPS[R2_LAMPS.length - 1]; return {x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k}; };
 const R2_GLANCE = {to: 40, hold: 110, back: 150};             // the first lift: the camera glances down at the pad, calling, and back
 // the channel cut from the pad up the room's west wall to the upper door: dead until the stone is seated, then the
 // light runs up it. Its corners, pad to door; r2ChanAt(k) the point k (0-1) along it
@@ -147,7 +152,7 @@ const PLAY_R2 = {
   start(L){
     L.wake = {t: 0}; L.take = null; L.coralGot = false; L.trip = null; L.upOpen = false; L.voice = null; L.pushed = false;
     L.mural = null; L.muralDone = false; L.ping = 0; L.tilt = null; L.end = null; L.shake = 0; L.k0Landed = false;
-    L.glance = null; L.lifted = false; L.chan = 0; L.steps = {d: 6}; L.stepVol = 0.35; L.stepWet = 0.6;
+    L.glance = null; L.lifted = false; L.chan = 0; L.lamps = 0; L.steps = {d: 6}; L.stepVol = 0.35; L.stepWet = 0.6;
     alienDoorReset(R2_DOOR); alienDoorReset(R2_UPDOOR); R2_DOOR.near = -999; R2_UPDOOR.near = -999;
     blocksReset(R2_BLOCKS); carryReset(R2_CARRY);
     JELLY.grey = false; JELLY.away = false; JELLY.dim = 0; JELLY.sting = 0;
@@ -255,14 +260,18 @@ function r2CoralAt(L){                                          // where the cor
   return null;
 }
 function r2TripTick(L){                                         // the stone in the pad: no spout; the light runs up the
-  const Q = L.trip, t = ++Q.t, T = R2_TRIP;                     // channel to the door, the camera with it, and it opens
-  if(t === 1){ Q.cx = camX; Q.cy = camY; SND.sfx('chime', 1.1, kitPan(R2_PAD.x), 0.7); SND.sfx('hum', 0.7, kitPan(R2_PAD.x), 0.5, 0.6); }
+  const Q = L.trip, t = ++Q.t, T = R2_TRIP;                     // channel to the door, the camera with it, and it opens;
+  if(t === 1){ Q.cx = camX; Q.cy = camY; SND.sfx('chime', 1.1, kitPan(R2_PAD.x), 0.7); SND.sfx('hum', 0.7, kitPan(R2_PAD.x), 0.5, 0.6); }   // then the lamps
   L.chan = Math.min(1, t / T.to);
-  const c = r2ChanAt(L.chan), back = {x: P.x - VW / 2 + P.w / 2, y: P.y - VH * 0.55};
-  const k = t < T.to ? ease(t / T.to) : t < T.hold ? 1 : 1 - ease((t - T.hold) / (T.back - T.hold));
-  const tgt = t < T.hold ? {x: c.x - VW / 2, y: c.y - VH * 0.5} : {x: R2_UPDOOR.x + 12 - VW / 2, y: R2_DL.top - VH * 0.5};
-  const from = t < T.hold ? {x: Q.cx, y: Q.cy} : back;
-  camX = Math.max(0, Math.min(WW - VW, from.x + (tgt.x - from.x) * k)); camY = Math.max(0, Math.min(CAM_MAXY, from.y + (tgt.y - from.y) * k));
+  L.lamps = Math.max(0, Math.min(1, (t - T.lamps[0]) / (T.lamps[1] - T.lamps[0])));
+  const lit = Math.floor(L.lamps * (R2_LAMPS.length - 1) + 0.001);
+  if(t >= T.lamps[0] && lit !== Q.lit){ Q.lit = lit; const m = R2_LAMPS[lit]; SND.sfx('glint', 0.8 + lit * 0.06, kitPan(m.x), 0.45, 0.7); }
+  const view = (x, y) => ({x: x - VW / 2, y: y - VH * 0.5}), c = r2ChanAt(L.chan), h = r2LampAt(ease(L.lamps));
+  const door = view(R2_UPDOOR.x + 12, R2_DL.top), shelf = view(h.x, h.y), me = {x: P.x - VW / 2 + P.w / 2, y: P.y - VH * 0.55};
+  const v = t < T.to ? (u => ({x: Q.cx + (view(c.x, c.y).x - Q.cx) * u, y: Q.cy + (view(c.x, c.y).y - Q.cy) * u}))(ease(t / T.to))
+    : t < T.lamps[0] ? door : t < T.hold ? shelf
+    : (u => ({x: shelf.x + (me.x - shelf.x) * u, y: shelf.y + (me.y - shelf.y) * u}))(ease((t - T.hold) / (T.back - T.hold)));
+  camX = Math.max(0, Math.min(WW - VW, v.x)); camY = Math.max(0, Math.min(CAM_MAXY, v.y));
   if(t === T.open){ R2_UPDOOR.reach = 1; SND.sfx('hum', 1, kitPan(R2_UPDOOR.x), 0.8); L.upOpen = true; }
   if(t >= T.back) L.trip = null;
 }
@@ -330,7 +339,7 @@ function drawReefEnd(t){
 const r2Set = (k0, k1, open) => L => { blocksReset(R2_BLOCKS);
   if(k0){ R2_K0.x = R2_L1.x0 - 20; R2_K0.y = R2_D.floor - 20; } else { R2_K0.x = R2_C.lip; R2_K0.y = R2_D.floor - 20; }
   if(k1){ R2_K1.x = R2_L2.x0 - 20; }
-  if(open){ R2_UPDOOR.h = 0; L.upOpen = true; } };
+  if(open){ R2_UPDOOR.h = 0; L.upOpen = true; L.chan = 1; L.lamps = 1; } };
 R2.reach = {
   start: {x: 100, y: R2_A.floor},
   everyStateSpots: true,                                       // (the blocks, moved, are new ground)

@@ -156,19 +156,19 @@ let r;
   await p.evaluate(() => { fresh({ calm: true }); const h = R1.hides[1]; at(h.x + 8, 256); go(1, ['ArrowDown']); R1_FISH.x = h.x - 10; R1_FISH.dir = 1; go(30, ['ArrowDown']); });
   await shot('weed');
 
-  // 8 THE VIEW: on the last tall crag's top, the view: the camera goes to the nest (the sluice's stone to the door,
-  //   the bed on screen, not grey water), its eye kept on screen; the focus pulled hard: the far reef very soft,
+  // 8 THE VIEW: on the last tall crag's top, the view: the camera goes to the nest (the socket, the lancers and her
+  //   door, the bed on screen, not grey water; the arch's stone above, out of it: where, not how), its eye kept on screen; the focus pulled hard: the far reef very soft,
   //   the reef itself soft; let go when he moves
   r = await p.evaluate(() => { fresh({ calm: true }); const top = r1Top('c4'); at(top.x - 4, 42); go(3);
     const normFar = depthBlur(REEF_Z.hazeRows[0]), eye0 = camY;
     VIS.spots.forEach(s => s.seen = false); for (let t = 0; t < 300; t++) go(1);
     const sx = x => x - camX, on = x => sx(x) > 4 && sx(x) < VW - 4;
-    const out = { cur: !!VIS.cur, camX: Math.round(camX), camY: Math.round(camY), nest: R1_NEST.map(F => on(F.x)), stone: on(R1_CARRY.stones[1].x + 4),
+    const out = { cur: !!VIS.cur, camX: Math.round(camX), camY: Math.round(camY), nest: R1_NEST.map(F => on(F.x)), stone: on(R1_CARRY.stones[1].x + 4) && R1_CARRY.stones[1].y + 9 > camY,
       socket: on(R1_K[1].x), door: on(R1_DOOR.x), bed: 256 - camY, focus: +depthFocusNow().toFixed(2), boost: +depthBoost().toFixed(1),
       far: +(depthBlur(REEF_Z.hazeRows[0]) / normFar).toFixed(1), world: +depthBlur(0).toFixed(2) };
     go(60, ['ArrowLeft']); go(60); out.after = [+depthFocusNow().toFixed(2), depthBoost()]; return out; });
-  check('the view: from the last tall crag the camera goes to the nest: the three lancers, the sluice\'s stone, the socket and the door on screen, the bed in view; focus pulled (the far reef over six times as soft, the reef itself soft); let go after',
-    r.cur && r.nest.every(Boolean) && r.stone && r.socket && r.door && r.bed > 100 && r.bed < 190 && r.focus === -0.12 && r.boost === 6 && r.far > 6 && r.world > 0.3 && r.after[0] === 0 && r.after[1] === 1, r);
+  check('the view: from the last tall crag the camera goes to the nest: the three lancers, the socket and the door on screen, the bed in view, the arch\'s stone not (where, not how); focus pulled (the far reef over six times as soft, the reef itself soft); let go after',
+    r.cur && r.nest.every(Boolean) && !r.stone && r.socket && r.door && r.bed > 100 && r.bed < 190 && r.focus === -0.12 && r.boost === 6 && r.far > 6 && r.world > 0.3 && r.after[0] === 0 && r.after[1] === 1, r);
   r = await p.evaluate(() => { fresh({ calm: true }); const top = r1Top('c4'); at(top.x - 4, 42); go(3); VIS.spots.forEach(s => s.seen = false); go(20);
     camX = Math.max(0, Math.min(WW - VW, P.x - VW / 2)); camY = Math.max(0, Math.min(CAM_MAXY, levelPlay().camY()));
     const ys = [], fr = ctx.fillRect; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.translate(-Math.round(camX), -Math.round(camY));
@@ -180,57 +180,73 @@ let r;
     ctx.setTransform(3, 0, 0, 3, 0, 0); draw(); });
   await p.screenshot({ path: path.join(OUT, 'crags_focus.png') });
 
-  // 9 THE NEST: the water past the sluice runs east. Set the sluice's stone down in it and it rolls under the
-  //   lancers (they never see him) into the socket; the spout bursts, they scatter; it dies down, and the door
-  r = await p.evaluate(() => { fresh({ calm: true }); LEVEL.air.off = true; at(2376, 256); P.dir = -1; go(2); go(1, ['ArrowDown']); go(1); const held = !!P.carry;
-    for (let t = 0; t < 300 && P.x + P.w / 2 < 2418; t++) go(1, ['ArrowRight']);
-    P.dir = 1; go(1, ['ArrowDown']); go(1); let seatedAt = -1, saw = false, scattered = -1, burst = false;
+  // 9 THE NEST, from behind: the stone waits on the dry arch over it, with no socket near. Carried to the gap and set
+  //   down, it falls into the water behind the nest, and the tide (west, as everywhere) rolls it under the lancers
+  //   (they never see him) into the socket; the spout bursts, they scatter; it dies down; he drops in behind, walks
+  //   west to her door, and she opens it from this side
+  const fromArch = () => { at(2585, R1_ARCH.top); P.dir = -1; go(2); go(1, ['ArrowDown']); go(1); const held = !!P.carry;
+    for (let t = 0; t < 200 && P.x + P.w < R1_ARCH.gap[0] - 4; t++) go(1, ['ArrowRight']); go(3); go(1, ['ArrowDown']); go(1); return held; };
+  r = await p.evaluate(fromArch => { fresh({ calm: true }); LEVEL.air.off = true; carrySeat(R1_CARRY, R1_CARRY.stones[0], R1_K[0]);
+    const held = eval(fromArch)(), dropped = !P.carry; let seatedAt = -1, saw = false, scattered = -1, burst = false;
     for (let t = 0; t < 500; t++) { go(1); if (R1_NEST.some(F => F.mode === 'coil' || F.mode === 'dart')) saw = true;
       if (seatedAt < 0 && R1_K[1].stone) seatedAt = t; if (R1_SPOUTS[1].k > 0.6) burst = true; if (scattered < 0 && R1_NEST.every(F => F.mode === 'scatter' || F.mode === 'gone')) scattered = t; }
-    const quiet = R1_SPOUTS[1].k === 0; let opened = false;
-    for (let t = 0; t < 900 && !opened; t++) { go(1, ['ArrowRight']); opened = R1_DOOR.h <= 0; }
-    return { held, seatedAt, saw, burst, scattered, quiet, gone: R1_NEST.map(F => F.mode), opened, stings: STING.n }; });
-  check('the nest: the stone set down in the run rolls under the lancers into the socket (they never see him); the spout bursts and they scatter; it dies down, and he walks to the door and it opens',
-    r.held && r.seatedAt > 0 && !r.saw && r.burst && r.scattered >= r.seatedAt && r.quiet && r.gone.every(m => m === 'gone') && r.opened && r.stings === 0, r);
+    const quiet = R1_SPOUTS[1].k === 0; let opened = false, down = false;
+    for (let t = 0; t < 80; t++) go(1, ['ArrowRight']);
+    for (let t = 0; t < 1200 && !opened; t++) { go(1, ['ArrowLeft']); if (P.y + P.h > 250) down = true; opened = R1_DOOR.h <= 0; }
+    return { held, dropped, seatedAt, saw, burst, scattered, quiet, gone: R1_NEST.map(F => F.mode), down, opened, stings: STING.n }; }, `(${fromArch})`);
+  check('the nest: the stone on the dry arch, carried to the gap and set down, falls into the water behind them and rolls west under the lancers into the socket (they never see him); the spout bursts and they scatter; it dies down; he drops in behind, walks west to her door and it opens from this side',
+    r.held && r.dropped && r.seatedAt > 0 && r.seatedAt < 300 && !r.saw && r.burst && r.scattered >= r.seatedAt && r.quiet && r.gone.every(m => m === 'gone') && r.down && r.opened && r.stings === 0, r);
+  r = await p.evaluate(() => { fresh({ calm: true }); const S = R1_SPOUTS[1], k = R1_K[1];
+    const ok = [R1_ARCH.top, 60].every(y => !R1_K.some(q => Math.abs(q.y - y) < 20)), under = S.x > R1_DOOR.x + R1_DOOR.w && S.x + S.w < R1_ARCH.gap[0];
+    return { ok, under, zones: [2480, 2600, 2660, 2700].map(x => +r1Roll(x).toFixed(2)) }; });
+  check('the nest: no socket up on the arch or the crag (the stone has no obvious place up there); the vent under the arch between her door and the gap; the water rolls stones west the whole way from behind the gap to it (no seam)',
+    r.ok && r.under && r.zones.every(v => v <= -0.5), r);
   r = await p.evaluate(() => { fresh({ calm: true }); R1_NEST.forEach(F => F.mode = 'gone'); carrySeat(R1_CARRY, R1_CARRY.stones[1], R1_K[1]); LEVEL.burst = 0;
-    at(2662, 256); const chk0 = { ...LEVEL.air.check }; LEVEL.air.o2 = 0.4; let lifted = 999;
+    const S = R1_SPOUTS[1]; at(S.x + S.w / 2 - 5, 256); const chk0 = { ...LEVEL.air.check }; LEVEL.air.o2 = 0.4; let lifted = 999;
     for (let t = 0; t < 400; t++) { go(1); lifted = Math.min(lifted, P.y); }
-    const o2 = LEVEL.air.o2, held = R1_SPOUTS[1].k === 1;
-    for (let t = 0; t < 120 && inSpout(R1_SPOUTS[1]); t++) go(1, ['ArrowLeft']); go(30, ['ArrowLeft']); let quiet = -1;
-    for (let t = 0; t < 400 && quiet < 0; t++) { go(1); if (R1_SPOUTS[1].k === 0) quiet = t; }
+    const o2 = LEVEL.air.o2, held = S.k === 1;
+    for (let t = 0; t < 120 && inSpout(S); t++) go(1, ['ArrowRight']); go(30, ['ArrowRight']); let quiet = -1;
+    for (let t = 0; t < 400 && quiet < 0; t++) { go(1); if (S.k === 0) quiet = t; }
     return { o2: +o2.toFixed(2), lifted: Math.round(lifted), held, quiet, sameCheck: LEVEL.air.check.x === chk0.x && LEVEL.air.check.y === chk0.y }; });
   check('the nest\'s spout: held up in it past the surface he breathes till his air is full (it keeps blowing while he rides it); steered out, it dies down; he still wakes where he last stood',
     r.o2 === 1 && r.lifted + 7 < 120 && r.held && r.quiet >= 0 && r.quiet < 200 && r.sameCheck, r);
-  r = await p.evaluate(() => { fresh({ calm: true }); at(2420, 256); go(2); const H = hits(); let lo = 1;
-    for (let t = 0; t < 600 && H.n === 0; t++) { go(1, ['ArrowRight']); lo = Math.min(lo, LEVEL.air.o2); }
-    const o2 = LEVEL.air.o2, x0 = P.x; let back = 0; for (let t = 0; t < 30; t++) { go(1); back = Math.min(back, P.x - x0); }
+  r = await p.evaluate(() => { fresh({ calm: true }); at(2660, 256); go(2); const H = hits();
+    for (let t = 0; t < 600 && H.n === 0; t++) go(1, ['ArrowLeft']);
+    const o2 = LEVEL.air.o2, x0 = P.x; let back = 0; for (let t = 0; t < 30; t++) { go(1); back = Math.max(back, Math.abs(P.x - x0)); }
     return { stings: STING.n, hits: H.n, o2: +o2.toFixed(2), back: Math.round(back) }; });
   check('the nest by force: she stings the first, and she\'s spent: the next gets through, costing him air (0.2) and throwing him back',
-    r.stings >= 1 && r.hits === 1 && r.o2 < 0.75 && r.back < -20, r);
-  r = await p.evaluate(() => { fresh(); LEVEL.air.off = true; at(2440, 256); go(2); const x0 = P.x; go(300); const drift = +(P.x - x0).toFixed(2);
+    r.stings >= 1 && r.hits === 1 && r.o2 < 0.75 && r.back > 20, r);
+  r = await p.evaluate(() => { fresh(); LEVEL.air.off = true; at((R1_ARCH.gap[0] + R1_ARCH.gap[1]) / 2 - 5, 256); go(2); const x0 = P.x; go(300); const drift = +(P.x - x0).toFixed(2);
     return { drift, seen: R1_NEST.some(F => F.mode !== 'hang') }; });
-  check('the nest: the sluice\'s run rolls stones but doesn\'t pull him; at its mouth he stands unseen, room to set the stone down and watch it go',
+  check('behind the nest: under the gap he stands unseen, and the water doesn\'t move him',
     Math.abs(r.drift) < 0.5 && !r.seen, r);
-  r = await p.evaluate(() => { const run = carry => { fresh(); at(2376, 256); P.dir = -1; go(2); if (carry) { go(1, ['ArrowDown']); go(1); }
+  r = await p.evaluate(() => { fresh(); LEVEL.air.off = true; at(2440, 60); go(2);
+    for (let t = 0; t < 120; t++) go(1, ['ArrowRight']); const onArch = P.grnd && Math.abs(P.y + P.h - R1_ARCH.top) < 1;
+    return { onArch }; });
+  check('the arch: from the nest crag\'s top he walks out onto it', r.onArch, r);
+  r = await p.evaluate(() => { const run = carry => { fresh(); carrySeat(R1_CARRY, R1_CARRY.stones[0], R1_K[0]); at(2700, 256); P.dir = -1; go(2);
+      if (carry) { const s = R1_CARRY.stones[1]; s.x = P.x - 10; s.y = 247; go(1, ['ArrowDown']); go(1); }
       LEVEL.air.o2 = 1; let t = 0, out = false;
-      for (; t < 1800 && R1_DOOR.h > 0; t++) { go(1, ['ArrowRight']); if (LEVEL.air.out) out = true; if (carry && P.carry && P.x + P.w / 2 + 9 > R1_K[1].x - 4) go(1, ['ArrowDown']); }
+      for (; t < 1800 && R1_DOOR.h > 0; t++) { go(1, ['ArrowLeft']); if (LEVEL.air.out) out = true; if (carry && P.carry && P.x + P.w / 2 - 9 < R1_K[1].x + 4) go(1, ['ArrowDown']); }
       return { through: R1_DOOR.h <= 0, out, secs: +(t / 60).toFixed(1), o2: +LEVEL.air.o2.toFixed(2) }; };
     return { empty: run(false), carrying: run(true) }; });
-  check('the nest by force, from a full breath: walking straight in, or carrying the stone in, he gets through to the door, scared (under half his air left), never blacked out',
+  check('the nest by force, from a full breath: walking straight in from behind, or carrying the stone in, he gets through to the door, scared (under half his air left), never blacked out',
     r.empty.through && !r.empty.out && r.empty.o2 < 0.5 && r.carrying.through && !r.carrying.out && r.carrying.o2 < 0.5, r);
-  await p.evaluate(() => { fresh({ calm: true }); at(2380, 256); P.dir = -1; go(2); go(1, ['ArrowDown']); go(1); for (let t = 0; t < 300 && P.x + P.w / 2 < 2418; t++) go(1, ['ArrowRight']);
-    P.dir = 1; go(1, ['ArrowDown']); go(110); });
+  await p.evaluate(fromArch => { fresh({ calm: true }); carrySeat(R1_CARRY, R1_CARRY.stones[0], R1_K[0]); eval(fromArch)(); go(60); }, `(${fromArch})`);
   await shot('nest');
 
-  // 10 THE DOOR, and the way out: past it the floor ends, he sinks into the dark; the level is won
-  r = await p.evaluate(() => { fresh({ calm: true }); R1_LANCERS.forEach(F => F.mode = 'gone'); at(2620, 256); go(2); let shut = R1_DOOR.h > 0;
-    for (let t = 0; t < 900 && R1_DOOR.h > 0; t++) go(1, ['ArrowRight']); const opened = R1_DOOR.h <= 0;
-    let ended = false; for (let t = 0; t < 900 && !ended; t++) { go(1, ['ArrowRight']); ended = !!LEVEL.end; }
+  // 10 THE DOOR, and the way out: past it a low passage runs west under the crag; its floor ends, he sinks into the
+  //   dark; the level is won
+  r = await p.evaluate(() => { fresh({ calm: true }); R1_LANCERS.forEach(F => F.mode = 'gone'); at(2540, 256); go(2); let shut = R1_DOOR.h > 0;
+    for (let t = 0; t < 900 && R1_DOOR.h > 0; t++) go(1, ['ArrowLeft']); const opened = R1_DOOR.h <= 0;
+    let ended = false; for (let t = 0; t < 900 && !ended; t++) { go(1, ['ArrowLeft']); ended = !!LEVEL.end; }
     let won = false; for (let t = 0; t < 400 && !won; t++) { go(1); won = gameover && win; }
     return { shut, opened, ended, won, x: Math.round(P.x) }; });
   check('the door: shut until he reaches it, then she opens it; past it he walks off the lip and sinks into the dark; the level is won',
     r.shut && r.opened && r.ended && r.won, r);
-  await p.evaluate(() => { fresh({ calm: true }); R1_DOOR.h = 0; at(2800, 256); go(2); for (let t = 0; t < 300 && !LEVEL.end; t++) go(1, ['ArrowRight']); go(50); });
+  r = await p.evaluate(() => { fresh({ calm: true }); R1_LANCERS.forEach(F => F.mode = 'gone'); at(2440, 60); go(200); return { reach: R1_DOOR.reach, shut: R1_DOOR.h > 0 }; });
+  check('the door: standing on the crag above it, she doesn\'t reach for it', r.reach === 0 && r.shut, r);
+  await p.evaluate(() => { fresh({ calm: true }); R1_DOOR.h = 0; R1_DOOR.reach = 1; at(2440, 256); go(2); for (let t = 0; t < 300 && !LEVEL.end; t++) go(1, ['ArrowLeft']); go(50); });
   await shot('dark');
   await p.evaluate(() => { ctx.setTransform(3, 0, 0, 3, 0, 0); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, VW, VH); drawCragsEnd(90); });
   await p.screenshot({ path: path.join(OUT, 'crags_end.png') });

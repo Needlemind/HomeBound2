@@ -59,13 +59,15 @@ function drawR1Door(){                                           // the makers' 
   const g = frame % 120 < 60 ? 0.5 : 0.3; ctx.fillStyle = `rgba(120,255,230,${g})`;          // her glyph on the lintel
   for(const [dx, dy] of [[0, 0], [-1, 1], [1, 1], [0, 2], [-1, 3], [1, 3], [0, 4]]) ctx.fillRect(D.x + D.w / 2 + dx, top + 3 + dy, 1, 1);
 }
-function drawR1Dark(){                                           // past the lip: the floor ends, and below it the dark
-  const x0 = R1_LAST.lip, g = ctx.createLinearGradient(0, 240, 0, 300);
-  g.addColorStop(0, 'rgba(2,6,10,0)'); g.addColorStop(1, 'rgba(2,6,10,1)');
-  ctx.fillStyle = g; ctx.fillRect(x0, 240, 100, 60); ctx.fillStyle = '#02060a'; ctx.fillRect(x0, 300, 100, R1.h - 300);
-  const sx = ctx.createLinearGradient(x0 - 50, 0, x0, 0);                    // and the cave itself darkening toward it
-  sx.addColorStop(0, 'rgba(2,6,10,0)'); sx.addColorStop(1, 'rgba(2,6,10,0.7)'); ctx.fillStyle = sx; ctx.fillRect(x0 - 50, R1_LAST.roof, 50, 256 - R1_LAST.roof);
-  for(let x = x0; x < x0 + 4; x++) for(let y = 256; y < 268; y++) if(hash2(x, y) < 0.5) plot(x, y, '#1a2329');   // the lip's broken edge
+function drawR1Dark(){                                           // behind her door: a low passage running west, darkening,
+  const [p0, p1] = R1_NC.pit, roof = R1_NC.roof;                 // and at its end the floor gone: the pit, and the dark
+  const sx = ctx.createLinearGradient(R1_DOOR.x, 0, p1, 0);
+  sx.addColorStop(0, 'rgba(2,6,10,0.35)'); sx.addColorStop(1, 'rgba(2,6,10,0.9)'); ctx.fillStyle = sx; ctx.fillRect(p1, roof, R1_DOOR.x - p1, 256 - roof);
+  ctx.fillStyle = 'rgba(2,6,10,0.9)'; ctx.fillRect(p0, roof, p1 - p0, 256 - roof);
+  const g = ctx.createLinearGradient(0, 248, 0, 296);
+  g.addColorStop(0, 'rgba(2,6,10,0.9)'); g.addColorStop(1, 'rgba(2,6,10,1)');
+  ctx.fillStyle = g; ctx.fillRect(p0, 248, p1 - p0, 48); ctx.fillStyle = '#02060a'; ctx.fillRect(p0, 296, p1 - p0, R1.h - 296);
+  for(let x = p1; x < p1 + 3; x++) for(let y = 256; y < 266; y++) if(hash2(x, y) < 0.5) plot(x, y, '#1a2329');   // the lip's broken edge
 }
 
 function drawR1World(L){
@@ -101,7 +103,7 @@ function r1ViewSharp(cx, cy){
   ctx.fillStyle = `rgba(4,10,16,${(0.38 * e).toFixed(3)})`; ctx.fillRect(0, 0, VW, VH);
   ctx.save(); ctx.translate(-cx, -cy); ctx.globalAlpha = e;
   drawSocket(R1_CARRY, R1_K[1]); socketLit(R1_CARRY, R1_K[1]);
-  for(const s of R1_CARRY.stones) if(!s.held && !s.wash && s.x > 2300) drawCarryStone(s, R1_CARRY);   // (the sluice's stone: the answer)
+  for(const s of R1_CARRY.stones) if(s.socket === R1_K[1]) drawCarryStone(s, R1_CARRY);   // (the arch's stone stays soft: where, not how)
   for(const F of R1_NEST){ if(F.mode === 'gone') continue; const a0 = F.a; F.a = a0 * e;
     carryGlowAt(F.x - F.dir * 9, F.y, 12, 0.35 * e, '#ff8a3a');   // (a warm glow off their stripes: lit, picked out)
     drawLancer(F); F.a = a0; }

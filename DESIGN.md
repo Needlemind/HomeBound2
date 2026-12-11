@@ -737,7 +737,7 @@ The Deep Run (the owner's, 2026-12-10) is to be a single, supremely fast, slip-a
 the first build: no danger (bar the fish and Jelly's protection, which stay); the tide should play with him more; no
 walking on by himself at the start; a vista that implied a threat it never showed; no puzzles; build on the
 Shallows' mechanics, don't repeat them. Rebuilt round two ideas: **the tide as a creature with places** (a race in
-the trough, fierce surges in the drifters' run, a steady run east past the sluice) and **the Shallows' stones,
+the trough, fierce surges in the drifters' run, the nest's water, running west to the vent like the rest) and **the Shallows' stones,
 changed by it** (carried, a stone anchors him; set down where the water runs, it rolls with it, and drops into an
 empty socket it rolls over). It opens from black, at the foot of the makers' stair, and it is his to walk.
 1. *The first crag:* a real climb to a top far above the water, his first breath. (The hint: THE CRAGS REACH THE AIR.)
@@ -749,22 +749,31 @@ empty socket it rolls over). It opens from black, at the foot of the makers' sta
    (about 13px, the owner's: "not too far. This is still early in the game").
 4. *The tall crag and the big fish's water,* as before: let her lunge and Jelly stings her; crouch in the weed.
 5. *The view,* moved to the last tall crag (from the first, the nest is the whole level away): the camera goes out
-   to the nest by the door and down to the bed: the three lancers, the sluice's stone, the socket waiting for it,
-   the door. "SOMETHING'S WAITING DOWN THERE." Now it shows it. The focus pulled hard (below).
+   to the nest by the door and down to the bed: the three lancers, the socket waiting among them, her door.
+   "SOMETHING'S WAITING DOWN THERE." Now it shows it: where to go, not how (the stone, up on the arch, is out of
+   the shot). The focus pulled hard (below).
 6. *The drifters:* two lancers in a run of fierce surge, facing him, and a low rock to hide behind (it's in their
    line; on it he's above it). Each surge sweeps them west off their places, tumbling and blind; they swim home
    slowly, blind. Leave the rock as the surge comes (the kelp's lean and the roar are the cue) and he follows them
    through to the next crag unseen; leave in the calm and they see him.
-7. *The nest:* past a breath crag, a sluice, and past it the water runs east always, toward the dark under the
-   door (it rolls stones; it doesn't pull him). Three lancers in it, close on the socket and shorter-sighted than
-   the rest (80px), so there's room at the sluice's mouth to set the stone down and watch it go. The hint as he comes
-   to the sluice: THE WATER RUNS TO THEM. (Eased after the owner's playtest, "too tricky": forcing it had left him
-   with a tenth of his air, and carrying the stone in by hand had blacked him out. Now either way through by force
-   leaves him about a sixth.) A stone in the sluice: set down in the run, it rolls under them (they only ever see
-   him) into the socket; its spout bursts (two and a half seconds), they scatter, and it dies down. Ridden, it keeps
-   blowing and holds him up past the surface: a breath (the owner's, playtesting: he took it for a top-up and
-   it should be one); it dies down a second and a half after he steers out. He walks to the door.
-8. *The door,* and past it the dark, as before.
+7. *The nest, come at from behind (the owner's, playtesting: "How can the tide pull in the opposite direction
+   for that final nest? It really shouldn't... perhaps he climbs up and over the nest").* Past the breath crag, the
+   nest crag: a stepped climb to the top, and from it an arch of rock runs out east over the nest, high in the air.
+   Under the nest crag her door, in its makers' frame, facing east; the socket (the vent) just east of it, and the
+   three lancers past that, facing the door, guarding it (80px of sight). The water runs west here as everywhere
+   (it rolls stones; it barely moves him). He can't reach the nest from the west: he climbs up and over. On the
+   arch, dry, lies a stone, and nothing up there to put it in ("no obvious place to be used"). Further out the arch
+   is broken: a gap, and past it ledges, one above another, down to the water behind the nest (and back up). Set
+   down at the gap, the stone falls into the water behind them, and the tide rolls it west under them (they face
+   the other way and never see him) into the socket; its spout bursts (two and a half seconds; its plume breaks the
+   surface, seen from the arch), they scatter, and it dies down. Ridden, it holds him up past the surface, a
+   breath (its crest kept clear of the arch's underside). He drops in behind and walks west to her door, and she
+   opens it from this side. The hint, out on the arch: THE WATER RUNS TO THEM. The view shows the vent and the
+   lancers, not the arch: where, not how. By force still: drop in behind and walk in; she stings the first, the
+   next gets through (air and a shove); from a full breath he reaches the door with under half his air, never
+   blacked out. (Before: the nest was met from the west, with the water past a sluice running east to it.)
+8. *The door,* and past it a low passage running west under the nest crag, darkening; its floor ends in a pit, and
+   he sinks into the dark.
 **The lancers strike from either side (the owner's, playtesting: "the threat goes up").** Behind one, nearer than
 along its gaze (0.6 of its range), it turns about, end-on and round (the turn its tell: a third of a second), then
 coils and darts as ever.
@@ -778,7 +787,7 @@ motionless"), then hangs facing where he was, and comes again; with nothing ther
 two seconds. Passing one is now a matter of getting clear of its line (above it, out of its reach), not just past it.
 The tide elsewhere as before (a surge every five seconds, stronger in the first stretch). 25 seconds of air a
 breath; five crags break the surface. About 3000px. Every way on is checked by `tests/reach.js` (the sheer crag only
-by its spout; past the door only with the nest's burst spent) and played with key presses by `tests/crags.js`.
+by its spout; the nest crag, the arch and behind the nest only once the trough's socket blows; past the door only with the nest's burst spent) and played with key presses by `tests/crags.js`.
 
 **Proposed (not yet put to the owner): her sting tires her, in this level.** Real danger needed a cost; the sting
 as Decided above has none (she's always ready). Here, after a sting she can't sting again until her colour is half
@@ -844,6 +853,7 @@ motes rising (stronger while he carries one): here it goes. In the grotto's dark
 
 | Date | Change |
 |---|---|
+| 2026-12-11 | The Crags, the owner's playtest: "How can the tide pull in the opposite direction for that final nest?" The nest now met from behind: he climbs the nest crag and out along an arch over it; the stone lies on the dry arch with nowhere to go up there; dropped through the arch's gap into the water behind the nest, the tide (west, as everywhere) rolls it under the lancers into the vent by her door. Ledges climb back up from behind. Her door faces east now, and opens from that side; past it a low passage west to a pit and the dark. The view shows the vent and the lancers, not the stone. Fixed on the way: standing on rock above a door no longer wakes it; where two of the tide's places meet the stronger rules (a seam had stalled the stone); the nest's spout lowered so its crest clears the arch, and bobbing on a spout's crest counts as a breath. |
 | 2026-12-11 | The lancers back on the game's pixel (the owner's: the finer painting stood out, "the pixels are smaller than anything else around"): redrawn by hand at the game's resolution with the new detail kept (deeper body, scaled back, stripe, silver flank, eye, gill, raked fins, forked tail); the animation unchanged. |
 | 2026-12-11 | The Crags, the owner's playtest: the nest "too tricky" (forcing it left him a tenth of his air; carrying the stone in blacked him out). Eased: the sluice's run no longer pulls him (stones only), the nest's lancers closer on the socket and shorter-sighted (room at the mouth), a lancer that gets through costs 0.2 of his air (was 0.3), a hint (THE WATER RUNS TO THEM). The lancers repainted at three times the game's resolution for detail ("too pixelated"), the animation kept. |
 | 2026-12-11 | The Crags, the owner's playtest: the nest's spout lifted him into the air but his air didn't fill (now a breath: his head out of the water held up in a spout counts, and the nest's spout keeps blowing while he rides it). The lancers ignored him once he was behind them, and one that missed glided home backwards, "following" him: now they turn about to strike from behind (a short turn, the tell), and swim home nose first, then face where he was. |

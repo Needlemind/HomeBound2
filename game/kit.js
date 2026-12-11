@@ -817,10 +817,13 @@ function drawCarry(C){                                // sockets, pipes, homes, 
 // and touches its lock; it lights, and slides up into the rock. It is itself a solid: push it into L.solids.
 //   const D = newAlienDoor({x, y, w, h, near})   alienDoorReset(D) in play.start; updateAlienDoor(D) in play.update;
 //   drawAlienDoor(D) in drawWorld; drawAlienDoorReach(D) in drawWorldFront. D.reach (0..1), D.open (frames), D.h
+//   from: 1 if he comes at it from the east (its right); the default, from the west. Only when he stands beside it,
+//   on its floor (not on rock above it)
 function newAlienDoor(o){ return {w: 12, h: 60, near: 30, ...o, t: 'g', mat: 'door', y0: o.y, h0: o.h || 60, reach: 0, open: 0}; }
 function alienDoorReset(D){ D.y = D.y0; D.h = D.h0; D.reach = 0; D.open = 0; }
 function updateAlienDoor(D){
-  if(D.reach === 0 && P.grnd && !JELLY.away && P.x + P.w > D.x - D.near && P.x < D.x + D.w){ D.reach = 0.001; P.vx = 0; }
+  if(D.reach === 0 && P.grnd && !JELLY.away && P.x + P.w > D.x - (D.from > 0 ? 0 : D.near) && P.x < D.x + D.w + (D.from > 0 ? D.near : 0)
+     && P.y + P.h > D.y0 - 4 && P.y < D.y0 + D.h0){ D.reach = 0.001; P.vx = 0; }
   if(D.reach > 0 && D.reach < 1){ D.reach = Math.min(1, D.reach + 0.025); if(D.reach >= 1) SND.sfx('hum', 1, kitPan(D.x), 0.8); }
   if(D.reach >= 1 && D.h > 0){ D.open++;
     if(D.open === 21) SND.sfx('grind', 1.25, kitPan(D.x), 0.6);
@@ -832,12 +835,12 @@ function drawAlienDoor(D){
   ctx.fillStyle = '#1a2a34'; ctx.fillRect(D.x, D.y, D.w, D.h);
   ctx.fillStyle = '#2e5a66'; ctx.fillRect(D.x + 1, D.y, 2, D.h);
   for(let y = D.y + 6; y < D.y + D.h; y += 10){ ctx.fillStyle = glow > 0 ? `rgba(120,255,230,${0.4 + glow * 0.6})` : '#3a7a84'; ctx.fillRect(D.x + 3, y, 6, 2); }
-  const ly = D.y + D.h - 34;                                  // the lock: where her tentacle touches
+  const ly = Math.max(D.y + 4, D.y + D.h - 34);                                  // the lock: where her tentacle touches
   ctx.fillStyle = glow > 0 || (frame >> 4) & 1 ? '#8affe8' : '#3a7a84'; ctx.fillRect(D.x + 4, ly, 4, 4);
   if(glow > 0) visGlow(D.x + 6, ly + 2, 12, 0.3 * glow, JELLY_COL[1]);
 }
 function drawAlienDoorReach(D){
-  if(D.reach > 0 && D.h > 0 && (D.reach < 1 || D.open < 40)) drawTentacle(D.x + 6, D.y + D.h - 32, D.reach);
+  if(D.reach > 0 && D.h > 0 && (D.reach < 1 || D.open < 40)) drawTentacle(D.x + 6, Math.max(D.y + 6, D.y + D.h - 32), D.reach);
 }
 
 // ── the makers' well (level 3's well; level 4 begins falling out of its foot). One drawing, so the two can't drift apart.

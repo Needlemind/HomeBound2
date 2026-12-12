@@ -147,18 +147,23 @@ function wkTerrain(){
 }
 // ── the cerise: the makers' field lighting the edges of things (the owner's: "an edge on the objects in the scene,
 // not around the rim of the camera view"). The field holds the sea up overhead, so it lights from above: a bright
-// edge along the top of everything, a fainter one down its sides, none underneath, each two pixels deep. Worked out
+// edge along the top of everything (two pixels), a fainter one down its sides; and underneath, the lowlight (the
+// owner's): bruise-purple, three pixels fading, so the shapes read round. Worked out
 // once from a picture's own shape (its opaque pixels against the clear), as a picture of its own: WK_RIM for the
 // level (drawn after the light, so it glows), and painted into the far pictures behind (lit with them: dimmer, hazed) ──
 const WK_CERISE = [255, 96, 184];
+const WK_BRUISE = [126, 62, 158], WK_LOW_A = [0.85, 0.55, 0.25];   // the lowlight (the owner's): bruise-purple under things, three pixels deep, so they read round
 let WK_RIM = null;
 function wkRimMask(src, a1, a2){
   const W = src.width, H = src.height, s = src.getContext('2d').getImageData(0, 0, W, H).data, out = new ImageData(W, H), d = out.data;
-  const op = (x, y) => x < 0 || y < 0 || x >= W || y >= H || s[(y * W + x) * 4 + 3] > 128;   // (the picture's own borders aren't edges)
-  for(let y = 0; y < H; y++) for(let x = 0; x < W; x++){ if(s[(y * W + x) * 4 + 3] <= 128) continue;
+  const op = (x, y) => x < 0 || y < 0 || x >= W || y >= H || s[(y * W + x) * 4 + 3] > 220;   // (the picture's own borders aren't edges; see-through things, sails and webbing, have none)
+  for(let y = 0; y < H; y++) for(let x = 0; x < W; x++){ if(s[(y * W + x) * 4 + 3] <= 220) continue;
     let a = !op(x, y - 1) ? a1 : !op(x, y - 2) ? a2 : 0;
     if(!op(x - 1, y) || !op(x + 1, y)) a = Math.max(a, a1 * 0.55); else if(a < a2 && (!op(x - 2, y) || !op(x + 2, y))) a = Math.max(a, a2 * 0.5);
-    if(!a) continue; const q = (y * W + x) * 4; d[q] = WK_CERISE[0]; d[q + 1] = WK_CERISE[1]; d[q + 2] = WK_CERISE[2]; d[q + 3] = Math.round(a * 255); }
+    let col = WK_CERISE;
+    if(a < a1){ const db = !op(x, y + 1) ? 1 : !op(x, y + 2) ? 2 : !op(x, y + 3) ? 3 : 0;      // underneath: the lowlight, bruise-purple
+      if(db){ const b = WK_LOW_A[db - 1] * (a1 / 0.9); if(b > a){ a = b; col = WK_BRUISE; } } }
+    if(!a) continue; const q = (y * W + x) * 4; d[q] = col[0]; d[q + 1] = col[1]; d[q + 2] = col[2]; d[q + 3] = Math.round(a * 255); }
   const c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').putImageData(out, 0, 0); return c;
 }
 

@@ -1317,6 +1317,13 @@ rim of the camera view"):** the cerise is rim light on things. The makers' field
 lights from above: a bright cerise edge along the top of everything, a fainter one down the sides, none underneath.
 On his plane it glows (drawn after the light). On the yard behind it is painted in, so it is dimmer and hazed with
 the depth. The screen's edges are plain inky blue, and nothing is drawn over Barnes.
+**Decided (the owner's, 2026-12-12): the palettes, and the lowlight.** The octopuses' colours are **cerise and
+inky blue**; the makers' (and Jelly's) are **teal, white, grey and bruise-purple**. Under things, the opposite of the
+cerise highlight, is **a bruise-purple lowlight** (three pixels, fading), so the scenery reads round. Built: cerise
+along the tops, fainter down the sides, bruise-purple underneath. See-through things (sails, webbing) have no edge.
+**Open (raised with the owner):** the look above calls the cerise the makers' field; with cerise now the
+octopuses' colour, whose is that light? Also, the ship and the octopuses are still painted in their old colours
+(oxblood and rust; ochre).
 **Decided (the owner's art pass, 2026-12-12, after playing the sling; built for the Gangway, `game/wreck-paint.js`
 and `game/wreck-art.js`).** Where it disagrees with the look below, this wins (no timber: nothing is wooden).
 - **The makers, strongly, from the first frame.** Her tunnel opens through their portal (a stepped frame, her glyph on
@@ -1450,6 +1457,7 @@ Wreck is still the old dark placeholder. The old voice and the password (WRECK, 
 
 | Date | Change |
 |---|---|
+| 2026-12-12 | The Wreck's palettes (the owner's): the octopuses cerise and inky blue; the makers' and Jelly's teal, white, grey and bruise-purple. A bruise-purple lowlight under things, opposite the cerise highlight, so the scenery reads round; see-through things have no edge. |
 | 2026-12-12 | The Wreck: the cerise moved from the screen's edges to rim light on the things in the scene (the owner's): lit from above, top edges bright, sides fainter; on the yard behind, painted in and hazed. |
 | 2026-12-12 | The Wreck's art pass (the owner's): the makers strong from the first frame and bolted awkwardly onto the ship they are taking apart; the ship the octopuses', pirate-coded, sci-fi, suckers and tentacle pipes, never wooden; the breaking yard behind in depth (the depth engine); the particles explained as flakes of the ship's skin, shed by the cutting and lifted by the field; the octopus's flash moved off its eyes. `game/wreck-paint.js`. |
 | 2026-12-12 | The Wreck: the swing replaced by THE SLING (the owner's): jump near a ring, her tentacle shoots out like a sticky web, sticks, draws him in and back like an elastic band, and pings him forward; she offers (the glint), he asks (Jump), she does (the same every time). `game/sling.js` replaces `game/swing.js`. |

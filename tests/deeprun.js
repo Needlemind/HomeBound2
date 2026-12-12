@@ -20,7 +20,7 @@ let r;
     window.go = (n, keys) => { for (let i = 0; i < n; i++) { for (const k in K) K[k] = false; (keys || []).forEach(k => K[k] = true); update(); } };
     window.fresh = () => { localStorage.clear(); beginLevel(LEVELS.findIndex(l => l.L === DR)); go(1); };
     // mid-chase: she's on, d behind him, at y
-    window.midChase = (y, d) => { fresh(); const L = LEVEL; L.t = DR_IN.her + 1; P.x = 155; P.y = y; L.deepest = y; L.her.on = true; L.her.y = y - d; SND.deepRunMusic(1, 4); };
+    window.midChase = (y, d) => { fresh(); const L = LEVEL; L.t = DR_IN.her + 1; P.x = 155; P.y = y; L.deepest = y; L.her.on = true; L.her.y = y - d; SND.deepRunMusic(1, 4); drFlockReset(L); };
     window.held = () => levelPlay().hold && levelPlay().hold();
     // the autopilot: steer for the nearest gap under the next rock; dive hard unless the gap is too far across
     window.drBot = () => {
@@ -39,7 +39,9 @@ let r;
     // run the autopilot until done() (or the floor), counting gulps and her nearest
     window.runBot = (done, max = 12000) => { const L = LEVEL, s = window.RUN || (window.RUN = { gulps: 0, minD: 1e9, f: 0 });
       for (let f = 0; f < max && L.mode !== 'floor' && !done(); f++) { const g0 = !!L.gulp; go(1, L.gulp ? [] : drBot()); s.f++;
-        if (!g0 && L.gulp) s.gulps++; if (L.her.on && !L.her.wedged && !L.gulp) s.minD = Math.min(s.minD, P.y - L.her.y); }
+        if (!g0 && L.gulp) s.gulps++; if (L.her.on && !L.her.wedged && !L.gulp) s.minD = Math.min(s.minD, P.y - L.her.y);
+        if (L.mode === 'chase' && !L.gulp) { s.n = (s.n || 0) + 1; if (L.birds.slice(0, DR_FLOCK.lead).every(b => b.y > P.y + P.h)) s.ahead = (s.ahead || 0) + 1;
+          for (const b of L.birds) for (const k of DR_ROCKS) if (!k.slab && b.x > k.x + 1 && b.x < k.x + k.w - 1 && b.y > k.y + 1 && b.y < k.y + k.h - 1) s.inRock = (s.inRock || 0) + 1; } }
       return s; };
   });
   const shot = async n => { await p.evaluate(() => { ctx.setTransform(3, 0, 0, 3, 0, 0); ctx.globalAlpha = 1; draw(); }); await p.screenshot({ path: path.join(OUT, `deeprun_${n}.png`) }); };
@@ -59,9 +61,12 @@ let r;
   await p.evaluate(() => runBot(() => P.y > DR_ST[3].y0 + 600)); await shot('rage');
   await p.evaluate(() => runBot(() => P.y > DR_YN - 400)); await shot('lights');
   r = await p.evaluate(() => { const s = runBot(() => false); go(40); const L = LEVEL;
+    s.leadFrac = +((s.ahead || 0) / s.n).toFixed(2); s.inRock = s.inRock || 0; s.withHim = L.birds.every(b => Math.abs(b.y - P.y) < 120 && Math.abs(b.x - P.x) < 200);
     return { ...s, sec: Math.round(s.f / 60), floor: L.mode === 'floor', crash: !!L.crash, wedged: L.her.wedged, music: SND.deepRunOn, bleach: +JELLY.bleach.toFixed(2), feet: Math.round(P.y + P.h) }; });
   check('the chase: the whole run diving hard and steering for the gaps, no gulps; she wedges in the narrows and crashes, the music cut; on the floor, her colour drained to 0.85',
     r.floor && r.gulps === 0 && r.crash && r.wedged && !r.music && r.bleach === 0.85 && r.minD > 10, r);
+  check('the watchers: all seven down the whole chase with him, three leading ahead (into the gaps) nearly all the time, never through rock',
+    r.withHim && r.leadFrac > 0.9 && r.inRock === 0, { withHim: r.withHim, leadFrac: r.leadFrac, inRock: r.inRock });
   console.log(`      (the run: ${r.f} frames, ${r.sec}s at near-full dive; her nearest ${Math.round(r.minD)}px)`);
 
   // 3 A PLAIN FALL LOSES: no dive, she closes and gulps him; the dark in her, spat out at the last checkpoint, her well above
@@ -111,6 +116,8 @@ let r;
   r = await p.evaluate(() => { for (let t = 0; t < 400 && !LEVEL.mural; t++) go(1, ['ArrowRight']); const s = { mural: !!LEVEL.mural, held: held() };
     go(DR_END.voice[0] + 30); s.voice = !!LEVEL.voice && DR_VOICE.text === 'ARE YOU QUICK ENOUGH?'; s.found = muralFound(2); return s; });
   check('the mural: at it he stops (held); the kelp is found and kept; the old voice: ARE YOU QUICK ENOUGH?', r.mural && r.held && r.voice && r.found, r);
+  r = await p.evaluate(() => { const B = LEVEL.birds; return { up: B.every(b => b.up), onFloor: B.every(b => Math.abs(b.y - DR_PK.floor) < 1 && b.x > DR_SHAFT.x1 && b.x < P.x + 5), facing: B.every(b => b.face) }; });
+  check('the watchers: up out of the puddle into the pocket, all seven, on the makers\' floor behind him, watching him', r.up && r.onFloor && r.facing, r);
   await shot('mural');
   r = await p.evaluate(() => { go(DR_END.end - DR_END.voice[0] - 30 + 2); const s = { bleach: JELLY.bleach, slide: !!LEVEL.slide };
     go(DR_SLIDE + 2); s.helm = LEVEL.helm; s.away = JELLY.away; s.free = !held(); return s; });
@@ -129,6 +136,8 @@ let r;
   await shot('wreck');
   r = { ...r, ...(await p.evaluate(() => { go(DR_VIEW.fade[1]); return { won: gameover && win }; })) };
   check('the tunnel to the lip: the camera goes out to the Wreck\'s first sight; the level won', r.end && r.panned > 40 && r.won, r);
+  r = await p.evaluate(() => ({ ahead: LEVEL.birds.every(b => b.x > P.x + 40) }));
+  check('the watchers fly on ahead of him, out of the tunnel', r.ahead, r);
 
   // 12 THE DOOR\'S PACE, measured: her reach at half speed (about 80 frames)
   r = await p.evaluate(() => { fresh(); const L = LEVEL; L.mode = 'floor'; L.kelpGot = true; L.inPocket = true; L.muralDone = true; L.helm = false; L.safe = true; L.her.gone = true; JELLY.away = false; DR_DOOR.near = 30;

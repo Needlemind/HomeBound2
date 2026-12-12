@@ -626,36 +626,38 @@ const SND = (() => {
   // DRM.lvl stretch by stretch (1 her arrival, 2 the walls, 3 her rage, 4 the lights); cut dead at her crash (0)
   const DRM = { on: 0, lvl: 1 };
   function deepRunMusic(on, lvl) { DRM.on = on; if (lvl != null) DRM.lvl = lvl; }
-  const DRC = { Em: { bass: 28, stab: [64, 67, 71, 74], ac: [40, 43, 47, 52] }, C: { bass: 24, stab: [64, 67, 72, 76], ac: [36, 40, 43, 48] },
-                D: { bass: 26, stab: [66, 69, 74, 78], ac: [38, 42, 45, 50] }, Bm: { bass: 23, stab: [66, 71, 74, 78], ac: [35, 38, 42, 47] } };
-  const DR_ACID = [0, 0, 3, 0, 1, 0, 2, 3, 0, 1, 0, 3, 2, 1, 3, 0], DR_ACC = [1, 0, 1, 0, 0, 1, 0, 1, 1, 0, 0, 1, 0, 1, 1, 0];
+  // E Phrygian: E minor leaning on F (the half step above) and B flat (the tritone). No major lift anywhere: threat
+  const DRC = { Em: { bass: 28, stab: [52, 55, 59] }, F: { bass: 29, stab: [53, 57, 60] }, Bb: { bass: 22, stab: [46, 50, 53] }, Ed: { bass: 28, stab: [52, 55, 58] } };
+  const DR_ACID = [0, 0, 1, 0, 12, 0, 1, 6, 0, 0, 1, 0, 13, 12, 6, 1];                        // chewing on the half step and the tritone
+  const DR_ACC = [1, 0, 1, 0, 1, 0, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1];
+  const DR_GALLOP = [0, 2, 3, 6, 8, 10, 11, 14];                                               // the bass: driving, never bouncing
   const DR_BREAK = { k: [0, 10], s: [4, 12], g: [7, 9, 15] };                                   // the break: kick, snare, ghosts
-  const DR_LEAD = [[[76,6],[74,2],[72,8]], [[71,4],[72,4],[74,8]], [[76,6],[74,2],[71,8]], [[67,12],[0,4]]];   // the Shallows' tune, in E minor
+  const DR_SIREN = [[76, 77], [76, 77], [76, 70], [77, 76]];                                   // the last stretch: a siren, E and F (and the tritone)
   const DEEPRUN_SONG = {
     bpm: 138,
-    sec: { A: { ch: ['Em','Em','C','D'] }, B: { ch: ['Em','C','Bm','D'] } },
+    sec: { A: { ch: ['Em','Em','F','Em'] }, B: { ch: ['Em','Bb','F','Ed'] } },
     order: ['A','A','B','A'],
     row(t, S, bar, row) {
       if (!DRM.on) return;
       const c = DRC[S.ch[bar]], L = DRM.lvl, beat = row % 4 === 0, M = murk || musicBus;
-      if (murk && row === 0) { const f = 500 + 4200 * ((bar + 1) / 4) ** 2 * (L >= 4 ? 1.2 : 1); murk.frequency.setTargetAtTime(f, t, 0.5); }   // the sweep
-      if (beat) play(B.kick, 1, t, 0.42, 0, 0, musicBus);                                       // the heart of it
-      if (L >= 2) { if (DR_BREAK.k.includes(row) && !beat) play(B.kick, 1.05, t, 0.3, 0, 0, musicBus);
-        if (DR_BREAK.s.includes(row)) play(B.snare, 1, t, 0.2, 0.05, 0, musicBus);
-        if (DR_BREAK.g.includes(row)) play(B.snare, 1.15, t, 0.06, -0.1, 0, musicBus); }
-      if (L >= 3 && (row === 4 || row === 12)) play(B.clap, 1, t, 0.14, 0.15, 0, musicBus);
-      play(B.hat, row % 4 === 2 ? 1 : 1.25, t, row % 4 === 2 ? 0.09 : 0.035, 0.35, 0, musicBus);
-      if (L >= 3) play(B.shaker, 1, t + ROW * 0.5, 0.02, -0.35, 0, musicBus);
-      if (row % 4 === 2) play(B.sub, r36(c.bass + 12), t, 0.3, 0, 1.4 * ROW, musicBus);         // the sub, on the off-beats
-      if (row % 8 === 7 && L >= 2) play(B.sub, r36(c.bass + 24), t, 0.14, 0, 0.8 * ROW, musicBus);
-      { const m = c.ac[DR_ACID[row]] + (L >= 3 && DR_ACC[row] ? 12 : 0);                         // the acid line
-        play(B.acid, Math.pow(2, (m - 48) / 12), t, (DR_ACC[row] ? 0.1 : 0.06) * (L >= 3 ? 1.3 : 1), 0.4 * Math.sin(bar + row * 0.5), 0, musicBus); }
-      if (L >= 2 && (row === 2 || row === 6 || row === 10 || row === 14 || (L >= 3 && row === 15)))   // filtered stabs
-        c.stab.forEach((m, i) => play(B.epiano, r60(m - 12), t + i * 0.004, 0.06, -0.4 + i * 0.27, 1.2 * ROW, M));
-      if (L >= 1 && row === 0 && bar % 2 === 0) c.stab.slice(0, 3).forEach((m, i) => play(B.pad, r60(m - 12), t + i * 0.03, 0.04, -0.5 + i * 0.5, 30 * ROW, M));
-      if (L >= 4) { let at = 0; for (const [m, len] of DR_LEAD[bar]) { if (at === row && m) {          // the Shallows' tune, hidden in it
-        play(B.pulse, r60(m), t, 0.07, 0.25, len * ROW * 0.85, musicBus); play(B.lead, r60(m + 12), t, 0.04, -0.25, len * ROW * 0.8, M); } at += len; } }
-      if (bar === 3 && row >= 12 && L >= 2) play(B.snare, 1 + (row - 12) * 0.06, t, 0.06 + (row - 12) * 0.03, 0, 0, musicBus);   // a fill into the phrase
+      if (murk && row === 0) { const f = 380 + 2600 * ((bar + 1) / 4) ** 2 * (L >= 4 ? 1.3 : 1); murk.frequency.setTargetAtTime(f, t, 0.5); }   // the sweep, darker
+      if (beat) play(B.kick, 0.92, t, 0.46, 0, 0, musicBus);                                    // the heart of it
+      if (L >= 2) { if (DR_BREAK.k.includes(row) && !beat) play(B.kick, 0.98, t, 0.32, 0, 0, musicBus);
+        if (DR_BREAK.s.includes(row)) play(B.snare, 0.9, t, 0.22, 0.05, 0, musicBus);
+        if (DR_BREAK.g.includes(row)) play(B.snare, 1.05, t, 0.05, -0.1, 0, musicBus); }
+      if (L >= 3 && (row === 4 || row === 12)) play(B.clap, 0.85, t, 0.13, 0.15, 0, musicBus);
+      play(B.hat, row % 4 === 2 ? 0.9 : 1.15, t, row % 4 === 2 ? 0.07 : 0.03, 0.35, 0, musicBus);
+      if (L >= 3) play(B.shaker, 0.9, t + ROW * 0.5, 0.02, -0.35, 0, musicBus);
+      if (DR_GALLOP.includes(row)) play(B.sub, r36(c.bass + 12 + (row === 14 && bar === 3 ? 1 : 0)), t, row % 4 === 0 ? 0.34 : 0.24, 0, 0.9 * ROW, musicBus);   // the gallop, low
+      if (L >= 2 && row % 8 === 0) play(B.sub, r36(c.bass + 24) * 1.006, t, 0.07, 0.2, 1.8 * ROW, M);   // its grit, an octave up, a hair out
+      { const m = c.bass + 24 + DR_ACID[row] + (L >= 3 && DR_ACC[row] ? 12 : 0);                // the acid line
+        play(B.acid, Math.pow(2, (m - 48) / 12), t, (DR_ACC[row] ? 0.1 : 0.055) * (L >= 3 ? 1.3 : 1), 0.4 * Math.sin(bar + row * 0.5), 0, M); }
+      if (L >= 2 && (row === 3 || row === 6 || row === 11 || (L >= 3 && row === 14)))           // stabs: low, close, a hair detuned
+        c.stab.forEach((m, i) => { play(B.pulse, r60(m - 12), t + i * 0.003, 0.05, -0.3 + i * 0.3, 1.1 * ROW, M); play(B.pulse, r60(m - 12) * 1.012, t, 0.03, 0.3 - i * 0.3, 1.1 * ROW, M); });
+      if (row === 0 && bar % 2 === 0) [c.bass + 24, c.bass + 31].forEach((m, i) => play(B.pad, r60(m), t + i * 0.04, 0.05, -0.4 + i * 0.8, 30 * ROW, M));   // a low drone: root and fifth
+      if (L >= 4 && (row === 0 || row === 8)) { const m = DR_SIREN[bar][row >> 3];               // the siren
+        play(B.lead, r60(m), t, 0.07, -0.3, 7.6 * ROW, musicBus); play(B.lead, r60(m - 12) * 1.008, t, 0.05, 0.3, 7.6 * ROW, M); }
+      if (bar === 3 && row >= 12 && L >= 2) play(B.snare, 0.9 + (row - 12) * 0.08, t, 0.06 + (row - 12) * 0.03, 0, 0, musicBus);   // a fill into the phrase
     },
   };
   const SONGS = { deeprun: DEEPRUN_SONG, shallows: SHALLOWS_SONG, stacks: STACKS_SONG, spouts: SPOUTS_SONG, conch: CONCH_SONG, crags: CRAGS_SONG, coral: CORAL_SONG, deep: DEEP, shore: SHORE_SONG };   // (deep: the workbench's; shore: the title's, both HOMEBOUND's)

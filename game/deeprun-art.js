@@ -4,7 +4,7 @@
 // turned jaws down), vibrating; the water smearing past; the kelp's four lights below; the pocket in the makers' stone.
 //   drawDRBack      the water's dark by depth; the chamber's and the pocket's back walls; her, wedged (behind the slab)
 //   drawDRTerrain   the walls row by row in the chase; the bottom's rock and the makers' floor
-//   drawDRWorld     the rocks, the kelp and its lights, the mural, her door, the fish
+//   drawDRWorld     the rocks, the kelp and its lights, the mural, her door, the watchers
 //   drawDRFront     him head down (and Jelly over his helmet), or her bell on his helmet; Mother; tentacles
 //   drawDRDark      the dark, holed by her light and the kelp's
 //   drawDRGlow      her light, the kelp's lights, the speed
@@ -16,12 +16,17 @@ const DR_DARK_CV = document.createElement('canvas'); DR_DARK_CV.width = VW; DR_D
 const DR_DARK_G = DR_DARK_CV.getContext('2d');
 
 function drTerrain(){ const c = document.createElement('canvas'); c.width = 1; c.height = 1; return c; }
-function drArtReset(L){ L.art = {specks: Array.from({length: 46}, (_, i) => ({x: hash2(i, 81) * VW, y: hash2(i, 82) * VH, z: 0.4 + hash2(i, 83) * 0.8})), warm: 0, bub: []}; }
+function drArtReset(L){ L.art = {specks: Array.from({length: 70}, (_, i) => ({x: hash2(i, 81) * VW, y: hash2(i, 82) * VH, z: 0.4 + hash2(i, 83) * 0.8})),
+  near: Array.from({length: 14}, (_, i) => ({x: hash2(i, 91) * VW, y: hash2(i, 92) * VH, z: -0.35 - hash2(i, 93) * 0.3, w: 1 + (i % 3 === 0 ? 1 : 0)})), warm: 0, bub: []}; }
+// the streaks nearest the camera: between it and him, soft (out of the focus: engine/depth.js), fast, long
+const DR_NEAR = {blur: 1.4, z: -0.5};
 function drArtTick(L){
   const A = L.art; if(!A) return;
   if(A.warm < 4){ const keys = [6, 7, 2, 9]; const k = keys[A.warm]; if(!MO_CACHE[k]) MO_CACHE[k] = motherArt(k / 10); A.warm++; }   // (her pictures, one a frame)
   const v = drHeadDown(L) ? L.v : 0;
   for(const s of A.specks){ s.y -= v * (1 + s.z) + 0.15; s.x += Math.sin((s.y + s.x) * 0.02) * 0.1; if(s.y < -12){ s.y += VH + 24; s.x = Math.random() * VW; } }
+  for(const s of A.near){ s.y -= v * 1.6 * depthK(s.z) + 0.2; s.x -= (L.vx || 0) * 0.6 * depthK(s.z); if(s.x < -4) s.x += VW + 8; if(s.x > VW + 4) s.x -= VW + 8;
+    if(s.y < -60){ s.y += VH + 120; s.x = Math.random() * VW; } }
   if(drHeadDown(L) && frame % 3 === 0) A.bub.push({x: P.x + 3 + Math.random() * 4, y: P.y + 2, life: 50});   // bubbles off his boots, left behind
   for(const b of A.bub){ b.y -= 0.4; b.x += Math.sin(b.life * 0.3) * 0.2; b.life--; } A.bub = A.bub.filter(b => b.life > 0);
 }
@@ -92,8 +97,14 @@ function drawDRTerrain(L, cx, cy){
     ctx.restore(); }
 }
 
-// ── the world: the rocks, the kelp and its lights, the mural, her door, the fish ──
+// ── the world: the rocks, the kelp and its lights, the mural, her door, the watchers ──
 function drawDRRock(k){
+  if(k.slab) return drawDRRock0(k);
+  const l = Math.min(drWL(k.y), drWL(k.y + k.h)), r = Math.max(drWR(k.y), drWR(k.y + k.h));   // in the lane only: the rest is in the wall
+  if(k.x + k.w < l - 2 || k.x > r + 2) return;
+  ctx.save(); ctx.beginPath(); ctx.rect(l - 3, k.y - 2, r - l + 6, k.h + 4); ctx.clip(); drawDRRock0(k); ctx.restore();
+}
+function drawDRRock0(k){
   const x = Math.round(k.x), y = k.y, w = k.w, h = k.h;
   ctx.fillStyle = DR_ROCK.ink; ctx.fillRect(x - 1, y - 1, w + 2, h + 2);
   ctx.fillStyle = DR_ROCK.body; ctx.fillRect(x, y, w, h);
@@ -135,16 +146,15 @@ function drawDRWorld(L){
     if(L.mural){ const g = muralHintGlow(t, DR_MURAL_END); if(g > 0){ const [dx, dy] = MURAL_SPOTS[3]; visGlow(M.x + M.w / 2 + dx, M.y + M.h / 2 + dy, 10, 0.4 * g, MURAL_INGR[3][0]); } }
     drawAlienDoor(DR_DOOR); }
   for(const e of DR.eggs.list) if(!e.got && Math.abs(e.y - camY - VH / 2) < VH) visGlow(e.x, e.y - 4, 6, 0.18 + 0.06 * Math.sin(frame * 0.05), JELLY_COL[1]);
-  drawDRFish(L);
+  drawDRFlock(L);
 }
-function drawDRFish(L){
-  const F = L.fish; if(L.gulp && L.gulp.t > DR_GULP.shut && L.gulp.t < DR_GULP.black) return;
-  const x = Math.round(F.x), y = Math.round(F.y), f = F.vx < -0.05 ? -1 : 1;
-  ctx.fillStyle = '#1a0a04'; ctx.fillRect(x - 4, y - 3, 8, 6);
-  ctx.fillStyle = '#ffa040'; ctx.fillRect(x - 3, y - 2, 6, 4); ctx.fillStyle = '#ffd080'; ctx.fillRect(x - 3, y - 2, 6, 1);
-  ctx.fillStyle = '#ff7a20'; ctx.fillRect(x - 3 * f - (f > 0 ? 2 : 0), y - 2 + ((frame >> 2) & 1), 2, 3);   // its tail, flapping
-  ctx.fillStyle = '#ffffff'; ctx.fillRect(x + (f > 0 ? 1 : -2), y - 2, 2, 2); ctx.fillStyle = '#000'; ctx.fillRect(x + (f > 0 ? 2 : -2), y - 1, 1, 1);   // its eye, too big, startled
-  if(F.mode === 'stuck' && (frame >> 3) & 1){ ctx.fillStyle = '#ffffff'; ctx.fillRect(x - 1, y - 6, 1, 2); ctx.fillRect(x + 1, y - 7, 1, 2); }
+function drawDRFlock(L){                                         // the watchers (game/creature.js's pictures; diving: the Reef's)
+  if(!L.birds || (L.gulp && L.gulp.t > DR_GULP.shut && L.gulp.t < DR_GULP.black)) return;
+  for(const b of L.birds){ const x = Math.round(b.x), y = Math.round(b.y);
+    if(b.up){ if(b.sit && !b.hop) drawBirdRows(b.peck ? BIRD_BLINK : BIRD_SIT, x - 6, y - 15, b.face); else if(L.end && b.flyT > b.i * 6) drawBirdRows(birdFlap(frame + b.i * 3), x - 7, y - 8, !b.face); else drawBirdRows(BIRD_SIT, x - 6, y - 15, b.face); continue; }
+    if(L.inPocket && !b.up) continue;                                                        // (under the puddle, waiting their turn)
+    if(drHeadDown(L) || Math.abs(b.vy) > Math.abs(b.vx) * 1.5) drawBirdRows(R2_BIRD_DIVE, x - 2, y - 5, false);   // head down, wings back
+    else drawBirdRows(birdFlap(frame + b.i * 3), x - 7, y - 4, !b.face); }                   // swimming across: wings beating
 }
 
 // ── in front: him (head down, her over his helmet), or her bell on his helmet; Mother; her reaches ──
@@ -227,8 +237,13 @@ function drawDRGlow(L, cx, cy){
     const gr = ctx.createRadialGradient(h.x - cx, h.y - cy, 0, h.x - cx, h.y - cy, 50); gr.addColorStop(0, `rgba(110,240,130,${(0.6 * a).toFixed(3)})`); gr.addColorStop(1, 'rgba(110,240,130,0)');
     ctx.fillStyle = gr; ctx.fillRect(h.x - cx - 50, h.y - cy - 50, 100, 100); }
   ctx.restore();
+  if(L.birds && !inHer) for(const b of L.birds){ const x = b.x - cx, y = b.y - cy - (b.up ? 8 : 0); if(x < -10 || x > VW + 10 || y < -10 || y > VH + 10 || (L.inPocket && !b.up)) continue;
+    visGlow(x, y, 7, 0.14, JELLY_COL[1]); }                                                   // the watchers: a faint glow of her colour
   if(drHeadDown(L)){ const v = L.v; for(const s of L.art.specks){ const len = Math.max(1, Math.round(v * 2.4 * s.z));   // the water smearing past
-    ctx.fillStyle = `rgba(150,190,200,${(0.08 + 0.1 * s.z).toFixed(2)})`; ctx.fillRect(Math.round(s.x), Math.round(s.y), 1, len); } }
+    ctx.fillStyle = `rgba(150,190,200,${(0.08 + 0.1 * s.z).toFixed(2)})`; ctx.fillRect(Math.round(s.x), Math.round(s.y), 1, len); }
+    const a = Math.max(0, Math.min(1, (v - 0.8) / 1.5));                                     // the near ones, soft, only at speed
+    if(a > 0) depthLayer(DR_NEAR.z, () => { for(const s of L.art.near){ const k = depthK(s.z), len = Math.round(v * 7 * k);
+      ctx.fillStyle = `rgba(170,210,220,${(0.16 * a * k).toFixed(3)})`; ctx.fillRect(Math.round(s.x), Math.round(s.y), s.w + 1, len); } }, {blur: DR_NEAR.blur, haze: null}); }
 }
 // ── the overlay: from black; a gulp's dark (her light in it, the heartbeat); spat out; the ping; the fade ──
 function drawDROverlay(L){

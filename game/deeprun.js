@@ -21,8 +21,8 @@
 //               the mural (the kelp in, the sonar, the pearl next; the old voice: "ARE YOU QUICK ENOUGH?"); she
 //               lights it with the last of her colour, and is white for good; she slides off his helmet onto his back
 //   THE DOOR    hers, at the pocket's east end: she reaches slowly. The tunnel; at its mouth the Wreck's first sight
-// No air: her breath (no bar). No sting asked. No watchers (the owner's). One egg. The light note: a little fish,
-// fleeing her too.
+// No air: her breath (no bar). No sting asked. The watchers: the Reef's flock, with him all the way down (the owner's,
+// changed: they replace the little fish). One egg.
 
 const DR_W = 1240;
 const DR_YN = 17000;                                          // the narrows: the chase's end
@@ -39,7 +39,7 @@ DR.noChute = true;                                            // (no chute in th
 
 // ── THE CHASE: its numbers (px a frame), its stretches ──
 const DR_FALL = {base: 1.7, boost: 2.5, steer: 1.7, slip: 1.5};
-const DR_HER = {creep: 0.1, far: 80, pull: 0.08, from: 320, gulp: 2};   // (boosting clean, she holds about 90 behind: her lips at the screen's top)   // her: what she gains on his plain fall; past far she closes faster
+const DR_HER = {creep: 0.1, far: 70, pull: 0.08, from: 320, gulp: 2};   // (boosting clean, she holds about 78 behind: her jaws at the screen's top)   // her: what she gains on his plain fall; past far she closes faster
 const DR_ST = [                                               // y0, the music's level, her extra speed, the walls' lie
   {id: 'drop',   y0: 0,     lvl: 1, her: 0,    wl: 26, wr: 294},
   {id: 'open',   y0: 2200,  lvl: 1, her: 0,    wl: 22, wr: 298},
@@ -68,23 +68,35 @@ function drWR(y){
   if(y > DR_YN - DR_FUNNEL) x += (DR_NARROW.x1 - x) * Math.min(1, ((y - (DR_YN - DR_FUNNEL)) / DR_FUNNEL)) ** 1.4;
   return x; }
 
-// THE ROCKS: ledges off the walls, boulders, and her rage's loose rock (it starts in the wall and slides out into
-// the lane as he comes). {x, y, w, h}; a loose one also {x0, x1 (where it ends), go}
+// THE ROCKS: ledges off the walls, boulders, and the moving rock. {x, y, w, h}; a moving one also {x1 (where it
+// ends), at (how far above it he sets it going), sp (its speed), go}. Easy to hard, smoothly: in the drop and open
+// water wide ledges pull back into the walls as he comes (the shape learned, nothing lost: the first pull all the way
+// and early, later ones less and later, so by the end of open water he steers past their ends); the walls, ledges that
+// stay, closer and closer; her rage, rock breaking out of the walls into his way; the lights, sparse and fast
 const DR_ROCKS = [];
 { const R = (x, y, w, h, o) => DR_ROCKS.push({x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(h), ...o});
-  const rnd = (i, k) => hash2(i * 7 + 3, k + 53);
-  R(110, 1500, 46, 18); R(190, 1900, 40, 16);                                               // the drop: two, gently
-  for(let i = 0, y = 2500; y < 5400; i++, y += 290){                                         // open water: boulders, alternate
-    const w = 40 + rnd(i, 1) * 34, x = i % 2 ? 60 + rnd(i, 2) * 70 : 170 + rnd(i, 3) * 60; R(x, y, w, 18 + rnd(i, 4) * 12); }
-  for(let i = 0, y = 5800; y < 9900; i++, y += 215){                                         // the walls: the slalom
-    const gap = 86 + rnd(i, 5) * 20, left = i % 2 === 0, h = 14;
+  const rnd = (i, k) => hash2(i * 7 + 3, k + 53), lerp = (a, b, u) => a + (b - a) * Math.max(0, Math.min(1, u));
+  const pull = (left, y, w, h, amt, at) => {                  // a ledge off a wall, pulling back into it by amt of its width
+    const l = drWL(y), r = drWR(y);
+    const sp = (w + 4) * amt / 36;                            // (gone in about 36 frames: just before he's there, at a dive)
+    if(left){ const x = l - 4; R(x, y, w + 4, h, {loose: -1, x1: Math.round(x - (w + 4) * amt), at, sp}); }
+    else { const x = r - w; R(x, y, w + 4, h, {loose: 1, x1: Math.round(x + (w + 4) * amt), at, sp}); } };
+  { const lane = drWR(1100) - drWL(1100); pull(true, 1100, lane * 0.66, 20, 1, 118); pull(false, 1700, lane * 0.66, 20, 1, 116); }   // the drop: two, out of his way
+  for(let i = 0, y = 2500; y < 5400; i++, y += 300){                                         // open water: they pull back less, and later
+    const u = (y - 2500) / 2900, lane = drWR(y) - drWL(y);
+    pull(i % 2 === 0, y, lane * lerp(0.62, 0.58, u), 18, lerp(1, 0.4, u), lerp(114, 96, u));   // (at: once it's on screen, a beat seen first)
+    if(i % 3 === 2) R(150 + rnd(i, 2) * 20, y + 150, 26, 14); }                              // now and then a stone that stays
+  for(let i = 0, y = 5800; y < 9900; i++){                                                    // the walls: the slalom, tightening
+    const u = (y - 5800) / 4100, gap = lerp(114, 96, u) + rnd(i, 5) * 10, left = i % 2 === 0, h = 14;
     if(left) R(0, y, drWR(y) - gap, h, {wall: -1}); else R(drWL(y) + gap, y, 320 - drWL(y) - gap, h, {wall: 1});
-    if(i % 5 === 3) R(140 + rnd(i, 6) * 30, y + 110, 26, 14); }                              // now and then one in the middle
-  for(let i = 0, y = 10200; y < 14200; i++, y += 200){                                       // her rage: loose rock
-    const gap = 84 + rnd(i, 7) * 18, left = i % 2 === 0, h = 18 + rnd(i, 8) * 8, w = 320 - gap - 34;
+    if(i % 5 === 3) R(140 + rnd(i, 6) * 30, y + 120, 26, 14);                                 // now and then one in the middle
+    y += Math.round(lerp(300, 236, u)); }
+  for(let i = 0, y = 10200; y < 14200; i++){                                                  // her rage: loose rock, out into the lane
+    const u = (y - 10200) / 4000, gap = lerp(102, 88, u) + rnd(i, 7) * 10, left = i % 2 === 0, h = 18 + rnd(i, 8) * 8, w = 320 - gap - 34;
     if(left){ const x1 = Math.round(drWR(y) - gap - w); R(Math.round(drWL(y)) - w + 2, y, w, h, {loose: -1, x1}); }   // (from the wall it's in,
     else { const x1 = Math.round(drWL(y) + gap); R(Math.round(drWR(y)) - 2, y, w, h, {loose: 1, x1}); }                  //  out into the lane)
-    if(i % 4 === 2) R(120 + rnd(i, 9) * 80, y + 100, 30, 16); }
+    if(i % 4 === 2) R(120 + rnd(i, 9) * 80, y + 110, 30, 16);
+    y += Math.round(lerp(270, 226, u)); }
   for(let i = 0, y = 14600; y < DR_YN - DR_FUNNEL - 100; i++, y += 330){                     // the lights: sparse, fast
     const w = 34 + rnd(i, 10) * 20; R(i % 2 ? 70 + rnd(i, 11) * 50 : 180 + rnd(i, 12) * 50, y, w, 16); }
   R(0, DR_YN, DR_NARROW.x0, DR_NARROW.h, {slab: true}); R(DR_NARROW.x1, DR_YN, 320 - DR_NARROW.x1, DR_NARROW.h, {slab: true});   // the narrows
@@ -147,7 +159,7 @@ const PLAY_DR = {
     L.her = {y: -9999, on: false, wedged: false, gone: false, jit: 0}; L.gulp = null; L.crash = null; L.flip = 0;
     L.take = null; L.kelpGot = false; L.lunge = null; L.safe = false; L.inPocket = false; L.mural = null; L.muralDone = false;
     L.voice = null; L.ping = 0; L.slide = null; L.helm = true; L.end = null; L.shake = 0; L.flash = 0; L.broken = false;
-    L.fish = {x: 175, y: 90, mode: 'swim', t: 0, at: 0}; L.drip = 60; L.steps = {d: 6};
+    drFlockReset(L); L.drip = 60; L.steps = {d: 6};
     for(const r of DR_ROCKS) if(r.loose){ r.x = r.start; r.go = 0; }
     alienDoorReset(DR_DOOR); DR_DOOR.near = -999;
     JELLY.grey = false; JELLY.away = true; JELLY.dim = 0; JELLY.sting = 0; JELLY.bleach = 0;
@@ -160,7 +172,7 @@ const PLAY_DR = {
   speed: () => inLevelWater() ? 1.8 : 1,                     // (the floor and the crawl: under the water, but her breath; not wading's half)
   move(){ const L = LEVEL; if(drHeadDown(L)) drChase(L); else movePlayer(PLAY_DR); },
   camera(){ const L = LEVEL;
-    if(drHeadDown(L)){ const d = L.her.on ? P.y - L.her.y : 200, want = 96 + Math.max(0, Math.min(90, 90 - d)) * 0.25;   // (his feet: her lips just on screen; lower as she closes)
+    if(drHeadDown(L)){ const d = L.her.on ? P.y - L.her.y : 200, want = 76 + Math.max(0, Math.min(78, 78 - d)) * 0.3;   // (his feet high: more to see coming; her jaws just on screen; lower as she closes)
       L.camK = L.camK == null ? want : L.camK + (want - L.camK) * 0.05;
       camX = 0; camY = Math.max(0, Math.min(CAM_MAXY, P.y - L.camK)); }
     if(L.end){ const u = ease(L.end.t / DR_VIEW.pan); camX = Math.max(0, Math.min(WW - VW, L.end.cx + (DR_LIP + 40 - VW / 2 - L.end.cx) * u)); }
@@ -185,7 +197,7 @@ const PLAY_DR = {
     if(L.flash > 0) L.flash--;
     if(!drHeadDown(L) && !gameover){ updateAlienDoor(DR_DOOR);                  // in the tick: her slow reach holds him still
       if(DR_DOOR.reach > 0 && DR_DOOR.reach < 1) DR_DOOR.reach = Math.max(0.001, DR_DOOR.reach - 0.0125); }   // she reaches slowly now (half her speed)
-    drFishTick(L);
+    drFlockTick(L);
     drArtTick(L);
   },
   update(){
@@ -273,8 +285,8 @@ function drCrash(L){
 // her rage: rock breaking loose from the walls ahead and sliding into his way as he comes
 function drLooseTick(L){
   for(const k of DR_ROCKS){ if(!k.loose) continue;
-    if(!k.go && P.y > k.y - 190 && P.y < k.y){ k.go = 1; SND.sfx('grind', 0.9, kitPan(k.x1), 0.5); SND.sfx('give', 0.8, kitPan(k.x1), 0.5); }
-    if(k.go === 1){ const to = k.x1, nx = k.x + Math.sign(to - k.x) * Math.min(3.2, Math.abs(to - k.x));
+    if(!k.go && P.y > k.y - (k.at || 190) && P.y < k.y){ k.go = 1; SND.sfx('grind', 0.9, kitPan(k.x1), 0.5); SND.sfx('give', 0.8, kitPan(k.x1), 0.5); }
+    if(k.go === 1){ const to = k.x1, nx = k.x + Math.sign(to - k.x) * Math.min(k.sp || 3.2, Math.abs(to - k.x));
       const hits = P.y < k.y + k.h && P.y + P.h > k.y && P.x < nx + k.w && P.x + P.w > nx;   // (it never shoves into him: it waits)
       if(!hits) k.x = nx; if(k.x === to){ k.go = 2; burst(k.x + k.w / 2, k.y, '#4a5a68', 4); } } }
 }
@@ -290,7 +302,7 @@ function drGulpTick(L){
       H.y = DR_YN - 2; H.wedged = true; L.lunge = {t: 0}; L.broken = false; }
     else { P.x = 155; P.y = L.cp; L.v = DR_FALL.base; L.vx = 0; L.on = null; H.y = P.y - 150;
       for(const k of DR_ROCKS) if(k.loose && k.y > L.cp - 40){ k.x = k.start; k.go = 0; } }
-    SND.sfx('plunge', 1.1, 0, 0.8); L.flash = 20; drFishReset(L); }
+    SND.sfx('plunge', 1.1, 0, 0.8); L.flash = 20; drFlockReset(L); }
   if(t >= DR_GULP.out) L.gulp = null;
 }
 
@@ -353,22 +365,59 @@ function drEndTick(L){
   if(t >= DR_VIEW.fade[1] && !gameover){ gameover = true; win = true; overAt = frame; }
 }
 
-// ── the little fish: fleeing her too. Overtakes him, gets stuck, is overtaken; dives into the crawl space ahead of
-// him; pops up in the puddle after them, and stays ──
-function drFishReset(L){ const F = L.fish; F.x = P.x + 20; F.y = P.y + 40; F.mode = 'swim'; F.t = 0; }
-function drFishTick(L){
-  const F = L.fish; F.t++; F.flip = F.vx < 0;
-  let tx, ty, k = 0.08;
-  if(L.inPocket){ tx = DR_SHAFT.x0 + 12; ty = DR_PK.floor + 2 + Math.sin(F.t * 0.08); k = L.fishUp ? 0.1 : 1; L.fishUp = true; }
-  else if(drHeadDown(L)){
-    const c = F.t % 640;
-    if(c < 60 && L.her.on){ F.mode = 'stuck'; tx = F.x + Math.sin(F.t * 0.9) * 1.5; ty = F.y; k = 1; }           // stuck: he goes on without it
-    else if(c < 110){ F.mode = 'dash'; tx = P.x + 5 + 16; ty = P.y + 30; k = 0.12; }
-    else if(c > 420 && c < 520){ F.mode = 'ahead'; tx = P.x + 5 - 20 + Math.sin(F.t * 0.05) * 10; ty = P.y + 70; k = 0.05; }
-    else { F.mode = 'swim'; tx = P.x + 5 + 22 * Math.sin(F.t * 0.013); ty = P.y + 36 + 10 * Math.sin(F.t * 0.021); } }
-  else if(L.kelpGot){ tx = Math.max(F.x, DR_CRAWL.x0 + 30 + Math.min(60, (L.lunge ? L.lunge.t : 99) * 0.6)); ty = DR_CH.floor - 6; k = 0.08; }   // off into the crawl space: the way
-  else { tx = DR_KELP.x + 18 + Math.sin(F.t * 0.04) * 10; ty = DR_CH.floor - 26 + Math.sin(F.t * 0.06) * 4; }
-  const ox = F.x; F.x += (tx - F.x) * k; F.y += (ty - F.y) * k; F.vx = F.x - ox;
+// ── THE WATCHERS: the flock that dove into the sea ahead of him at the end of the Reef (seven, in Jelly's colours),
+// with him all the way down. In the chase, three lead, each steering into the gap under the next rock (the way, for
+// the eye), four flank him; on the floor they circle the kelp's lights; as she lunges they dart into the crawl space
+// ahead of him; in the pocket they pop up out of the puddle one by one, hop out onto the makers' floor and follow,
+// watching; at the end they fly on ahead of him down the tunnel ──
+const DR_FLOCK = {n: 7, lead: 3, max: 4.6, acc: 0.5};
+// where to steer to go under the next rock below y (the middle of the nearest gap to x), or the lane's middle
+function drGapAt(y, x){
+  let next = null; for(const k of DR_ROCKS){ if(k.slab) continue; if(k.y >= y && k.y < y + 200){ next = k; break; } }
+  if(!next) return (drWL(y + 60) + drWR(y + 60)) / 2;
+  const ry = next.y, row = DR_ROCKS.filter(k => !k.slab && Math.abs(k.y - ry) < 30 && k.y >= y), l = drWL(ry) + 2, r = drWR(ry) - 2, iv = []; let at = l;
+  row.sort((p, q) => p.x - q.x).forEach(k => { if(k.x > at) iv.push([at, Math.min(k.x, r)]); at = Math.max(at, k.x + k.w); }); if(at < r) iv.push([at, r]);
+  let best = (l + r) / 2, bd = 1e9; for(const [x0, x1] of iv){ if(x1 - x0 < 16) continue; const c = (x0 + x1) / 2; if(Math.abs(c - x) < bd){ bd = Math.abs(c - x); best = c; } }
+  return best; }
+function drFlockReset(L){ L.birds = Array.from({length: DR_FLOCK.n}, (_, i) => ({x: P.x + 5 + (i - 3) * 9, y: P.y + 20 + (i < DR_FLOCK.lead ? 50 + i * 20 : i * 3),
+  vx: 0, vy: 0, ph: i * 0.9, i, sit: false, up: false, hop: 0, face: true})); L.popT = 0; }
+function drFlockTick(L){
+  const t = frame, n = DR_FLOCK.n;
+  if(L.inPocket) L.popT++;
+  for(const b of L.birds){
+    let tx, ty, swim = true;
+    if(drHeadDown(L)){
+      if(b.i < DR_FLOCK.lead){ ty = P.y + P.h + 44 + b.i * 24; tx = drGapAt(ty, b.x) + (b.i - 1) * 5 + Math.sin(t * 0.07 + b.ph) * 3; }   // leading: into the gap
+      else { const s = b.i % 2 ? 1 : -1; tx = P.x + 5 + s * (13 + (b.i - 3) * 3) + Math.sin(t * 0.05 + b.ph) * 3; ty = P.y + 2 + (b.i - 3) * 7; }   // flanking
+      if(L.her.on && !L.her.wedged && P.y - L.her.y < 40) ty += 14; }                          // she's close: they bolt ahead
+    else if(!L.inPocket){
+      if(L.kelpGot || (L.take && L.take.t > DR_TAKE.pack[0])){                               // the crawl space, ahead of him: the way
+        const into = P.x + 5 > DR_CRAWL.x0 - 4 || L.safe; tx = into ? Math.min(DR_SHAFT.x0 + 6 + (b.i % 3) * 6, P.x + 30 + b.i * 9) : DR_CRAWL.x0 + 10 + b.i * 9;
+        ty = DR_CH.floor - 7 - (b.i % 2) * 3;
+        if(tx >= DR_SHAFT.x0) ty = DR_PK.floor + 4 + (b.i % 3) * 3; }                          // (waiting at the shaft's foot, under the puddle)
+      else { const a = t * 0.025 + b.ph; tx = DR_KELP.x + Math.cos(a) * (30 + b.i * 3); ty = DR_CH.floor - 34 + Math.sin(a * 1.3) * 12; } }   // round the lights
+    else swim = false;
+    if(swim){ b.sit = false; b.up = false;
+      const ax = Math.max(-DR_FLOCK.acc, Math.min(DR_FLOCK.acc, (tx - b.x) * 0.08 - b.vx * 0.3)), ay = Math.max(-DR_FLOCK.acc, Math.min(DR_FLOCK.acc, (ty - b.y) * 0.08 - (b.vy - (drHeadDown(L) ? L.v : 0)) * 0.3));
+      b.vx = Math.max(-DR_FLOCK.max, Math.min(DR_FLOCK.max, b.vx + ax)); b.vy = Math.max(-DR_FLOCK.max, Math.min(DR_FLOCK.max + (drHeadDown(L) ? L.v : 0), b.vy + ay));
+      b.x += b.vx; b.y += b.vy;
+      if(drHeadDown(L)){ for(const k of DR_ROCKS){ if(k.y > b.y + 10) break; if(k.y + k.h < b.y - 10) continue;   // round the rocks, never through
+          if(b.x > k.x - 3 && b.x < k.x + k.w + 3 && b.y > k.y - 6 && b.y < k.y + k.h + 6){ b.x = b.x - k.x < k.x + k.w - b.x ? k.x - 3 : k.x + k.w + 3; b.vx *= 0.5; } }
+        b.x = Math.max(drWL(b.y) + 3, Math.min(drWR(b.y) - 3, b.x)); }
+      else b.x = Math.max(DR_CH.x0 + 4, Math.min(DR_SHAFT.x1 - 4, b.x));
+      if(Math.abs(b.vx) > 0.3) b.face = b.vx > 0;
+      continue; }
+    // the pocket: up out of the puddle, one by one; then on foot (hops), behind him, watching
+    if(!b.up){ if(L.popT < 18 + b.i * 14){ b.x = DR_SHAFT.x0 + 6 + (b.i % 3) * 6; b.y = DR_PK.floor + 6; continue; }
+      b.up = true; b.sit = true; b.hop = 1; b.hx0 = b.x; b.hy0 = DR_PK.floor - 4; b.hx1 = DR_SHAFT.x1 + 6 + b.i * 4; b.face = true;
+      SND.sfx('splash', 1.6 + b.i * 0.05, kitPan(b.x), 0.35); if(b.i % 3 === 0) creatureCall(b.x, 1.1 + b.i * 0.03, 0.5); continue; }
+    if(L.end){ b.sit = false; b.flyT = (b.flyT || 0) + 1; if(b.flyT > b.i * 6){ b.x += 2.2 + (b.i % 3) * 0.25; b.y = Math.max(DR_TUN.roof + 9 + (b.i % 3) * 5, b.y - 0.6) + Math.sin(t * 0.3 + b.ph) * 0.4; b.face = true; } continue; }
+    if(b.hop > 0){ b.hop++; const u = Math.min(1, b.hop / 12); b.x = b.hx0 + (b.hx1 - b.hx0) * u; b.y = b.hy0 + (DR_PK.floor - b.hy0) * u - Math.sin(u * Math.PI) * 7;
+      if(b.hop >= 12){ b.hop = 0; b.y = DR_PK.floor; } continue; }
+    const doorX = DR_DOOR.h > 0 ? DR_DOOR.x - 8 : DR_LIP - 10, want = Math.max(DR_SHAFT.x1 + 6 + (b.i % 3) * 3, Math.min(doorX - b.i * 4, P.x + 5 - 20 - b.i * 13 - (b.i % 2) * 5));   // (loosely: never a queue)
+    b.face = P.x + 5 > b.x;
+    if(Math.abs(want - b.x) > 8 && (t + b.i * 7) % 20 === 0){ b.hop = 1; b.hx0 = b.x; b.hy0 = b.y; b.hx1 = b.x + Math.sign(want - b.x) * Math.min(16, Math.abs(want - b.x)); b.face = b.hx1 > b.x; }
+    b.peck = (t + b.i * 37) % 160 < 8; }
 }
 
 // what the reach checker (tests/reach.js) should find: the bottom (the chase is the level's own, checked by

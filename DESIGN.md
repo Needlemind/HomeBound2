@@ -22,8 +22,8 @@ it keeps. `ARCHITECTURE.md` says how the code is built; this document says what 
 **Decided.** The spaceman from HOMEBOUND lands, on purpose this time, on a water world. Jelly, the
 sentient jellyfish who became his parachute in the first game, is sick. To heal her he must gather
 ingredients from across the ocean, each one guarded by a region he can only cross with a power she gives
-him. But every ingredient he gathers comes too slowly: she fades from full colour to grey, and her powers
-fail. At the end he climbs out of the sea, alone, carrying her, into a building of glass and metal, to
+him. But every ingredient he gathers comes too slowly: she fades from full colour to white, to grey, to a
+bruised purple, and goes still. At the end he climbs out of the sea, alone, carrying her, into a building of glass and metal, to
 reach the place where they can be combined, and give her to it. It costs him dearly. He succeeds. Just.
 
 **The heart of it:** in the first game she carried him. In this one, he carries her.
@@ -93,7 +93,8 @@ If the answer to the third is "nothing", it needs rethinking.
 - **Decided:** her health is shown by her colour, fading to grey as the story goes on (section 7).
 - **Decided:** she never speaks in words. She is read through her colour, movement and timing.
 - **Decided:** when no power is in use she rides on his back. Each power moves her: over his helmet to
-  breathe, a tentacle out to swing. In the crawl she is in his arms instead.
+  breathe, a tentacle out to swing. In the crawl she is in his arms instead, and through the whole of the final level
+  (she is still; section 7).
 - **Decided:** she wraps herself over his backpack and becomes it: her bell over the top, the pack's light
   glowing through her, tentacles hanging below, breathing in two beats. When the chute opens the pack is bare.
   This is the change to his look from HOMEBOUND.
@@ -123,12 +124,12 @@ If the answer to the third is "nothing", it needs rethinking.
 | **Arrival** | He lands on the water world on purpose, to heal her: the Kestrel on the landing's beach. | Full colour, but sick | Decided |
 | **The Shallows** | His training: the chute, crawling, carrying, her keys. The conch. | Full colour, flickering | Decided |
 | **The Reef** | Danger arrives; her sting protects him. The coral. | Full colour, weakening | Decided |
-| **The Deep Run** | Down: her breath, a fast vertical chase into the deep, a short sharp shock. One level. The kelp. | Full colour, flickering: the last time she is whole | Decided (changed) |
-| **First turn** | Three ingredients found, too slowly: after the Deep Run she starts to lose her colour, for good. | Losing colour | Decided (changed, 2026-12-12: it was after the Reef) |
-| **The Wreck** | The bottom: swinging through its masts and rigging; one big exploration of height and danger. One level. The pearl. | Fading | Decided (changed) |
-| **The Lost City** | Up: climbing the makers' city out of the sea; every challenge before it put together, the most taxing level. One level. The flower, in a dry place. | Fading further | Decided (changed) |
-| **Second turn** | All five found. The cracked sixth, the final level, ahead. | Flashes deep purple, then entirely grey; powers flickering | Decided |
-| **The final level** | Up from the sea into the building. Her powers fail one by one. The crawl. | Failing, then still | Decided |
+| **The Deep Run** | Down: her breath, a fast vertical chase into the deep, a short sharp shock. One level. The kelp. | Her colour drains throughout; she ends it white, for good | Decided (changed, 2026-12-12) |
+| **First turn** | Three ingredients found, too slowly. | White, for good | Decided (changed, 2026-12-12: it was after the Reef) |
+| **The Wreck** | The bottom: swinging through its masts and rigging; one big exploration of height and danger. One level. The pearl. | White, turning grey by its end | Decided (changed, 2026-12-12) |
+| **The Lost City** | Up: climbing the makers' city out of the sea; every challenge before it put together, the most taxing level. One level. The flower, in a dry place. | Grey, dulling to a bruised purple by its end | Decided (changed, 2026-12-12) |
+| **Second turn** | All five found, at the end of the Lost City. She goes still. The cracked sixth, the final level, ahead. | Still | Decided (changed, 2026-12-12: she was grey, her powers flickering) |
+| **The final level** | Up from the sea into the building, Barnes alone. She is lifeless in his arms from its start: no powers at all, a burden (a necessary one), not a help. Only his own skills: crawl, carry, push. | Still, carried | Decided (changed, 2026-12-12: her powers had failed one by one there) |
 | **The ending** | He reaches the device, puts in the five ingredients, then her, at great cost. Jelly is healed. | Restored | Decided (the cost: Open) |
 | **The homecoming** | The very last level: back to the landing's beach and the Kestrel. The sealed door by the lagoon (the nursery) opens this time, and her eggs hatch: his new family, as many little jellies as eggs he gathered (up to ten). | Restored, full colour | Decided (its shape: Open) |
 
@@ -150,7 +151,8 @@ one each). Each is an area's single set piece, with its own character:
   style level"), the longest in the game.
 - **The Lost City: the test.** Every challenge before it put together, the most taxing level in the game, and short
   enough to bear ("you wouldn't want much of that").
-- **The final level: the blow.** Grief as one hit ("what a suckerpunch").
+- **The blow: she goes still at the end of the Lost City,** and the final level is grief as one hit ("what a
+  suckerpunch"): he carries her lifeless from its first moment to its end.
 
 The areas shrink as she fades (four levels, two, then one each), so the story quickens without any timer (her decline
 is driven by progress, never time).
@@ -170,13 +172,13 @@ This answers open question 11. (In the Reef, where there is air, running out of 
   level). Tension rises overall, felt fresh each time.
 - *Teach before testing, even in one level.* A new power is learned safely and loved before it is tested: the Wreck
   opens with swing as joy; the Lost City opens with a short, safe stretch of climb before its gauntlet.
-- *Peak difficulty is the Lost City, not the final level.* The final level takes powers away, so it has fewer verbs:
-  its weight is grief, not a test (Pillar 6).
+- *Peak difficulty is the Lost City, not the final level.* The final level has none of her powers, only his own
+  three skills (crawl, carry, push): its weight is grief, not a test (Pillar 6).
 - *Ration "she fails, then recovers".* It has happened six times in seven levels (the stacks' door, the spouts'
   glide, the conch's dark, the Shallows' wall, the Crags' door, the coral level's wake): it risks teaching the player that she always comes back,
-  which the final level has to break. From here, at most one per area, and her cost shown more often in other ways
-  (slower to reach, resting on his shoulder, clinging tighter), the real failure kept for the second turn and the
-  final level. Alongside, Barnes protecting her more as she weakens.
+  which the final level has to break. From the Deep Run on, her colour drains steadily (section 7), so the drain
+  itself is the story: no more failing and coming back, and her cost shown in other ways (slower to reach, resting
+  on his shoulder, clinging tighter), the one real failure kept for the end of the Lost City, when she goes still. Alongside, Barnes protecting her more as she weakens.
 - *Keep the light notes.* Every remaining area has at least one comic or warm creature (as the grumpy big fish and
   the adoring birds are in the Shallows), the final level included, so that lightness is there to lose.
 
@@ -297,11 +299,14 @@ changed when the landing is next touched.)
 - **Decided (changed, 2026-12-11):** with one road, an area may use any power from the areas before it, not
   only Tier 1's (the rule that no middle area depends on another is gone). The table below is a staircase.
 - **Proposed (2026-12-11):** once the Deep Run gives breath, the air bar is gone for the rest of the game: every
-  second under water after it is her gift, felt (Pillar 1). In the final level, when breath fails, **the air bar
+  second under water after it is her gift, felt (Pillar 1). In the final level, without her, **the air bar
   comes back** (Pillar 7).
-- **Proposed (2026-12-11):** in the final level her powers fail in the reverse of the order she gave them:
-  climb, swing, breath, sting, and the chute last. The first gift is the last to go: in the first game she
-  carried him, and the chute is the last of that.
+- **Decided (the owner's, 2026-12-12): no powers at all in the final level.** She goes still at the end of the
+  Lost City and starts the final level in his arms: "a burden (a necessary one), not a help". The final level is
+  built on his own three skills, crawl, carry and push, each foretold by the old voice ("YOU WILL CRAWL IN THE END",
+  "CAN YOU CARRY THE BURDEN?"); every obstacle there is shaped like one her powers once solved, so doing without
+  says how much she did (Pillar 7). (Superseded: her powers failing one by one there, and the proposal that they
+  fail in the reverse of the order she gave them.)
 - **Decided:** her tentacles open doors in every area: secret passages, shortcuts, and areas otherwise
   out of reach.
 
@@ -325,7 +330,7 @@ changed when the landing is next touched.)
 | The Deep Run | | ● | ● new | | |
 | The Wreck | ● | ● | | ● new | |
 | The Lost City | ● | ● | | | ● new |
-| The final level | ● | ● | ● | ● | ● (then each fails) |
+| The final level | | | | | (none: she is still) |
 
 **Decided.** This is the core of the level design. A level may only *require* the powers in its row.
 (Changed, 2026-12-11: rows may now take any earlier power; the Wreck and the Lost City, for instance, could use
@@ -343,29 +348,28 @@ no bonus sections (section 8). The landing's sealed door is the one exception, a
 
 | Stage | When | How she looks | Her powers | Status |
 |---|---|---|---|---|
-| **Sick** | The start | Full colour | All work | Decided |
-| **Fading** | After the Deep Run (the Wreck, the Lost City) | Losing colour, for good | All work | Decided |
-| **Warning** | At the second turn (the Lost City's mural), just before she goes grey | Flashes deep purple | All work | Decided |
-| **Grey** | After the Lost City, on the way into the final level | Entirely grey | All work fully; they only *look* unsteady | Decided |
-| **Failing** | The final level | Grey, dimming | Fail one by one | Decided |
-| **Still** | The end of the final level | Lifeless, carried | None | Decided |
+| **Sick** | The Shallows and the Reef | Full colour, flickering to grey and back | All work | Decided |
+| **Draining** | The Deep Run | Her colour drains throughout the level | All work | Decided (2026-12-12) |
+| **White** | The end of the Deep Run (the first turn), into the Wreck | White, for good (proposed: bleached, milky and clouded, as sick coral bleaches, never white-hot) | All work | Decided (2026-12-12) |
+| **Grey** | By the end of the Wreck, into the Lost City | Grey | All work fully; they may only *look* unsteady | Decided (2026-12-12) |
+| **Bruised** | By the end of the Lost City | The grey dulled to a bruised purple | All work fully | Decided (2026-12-12) |
+| **Still** | The end of the Lost City (the second turn), and the whole of the final level | Lifeless, in his arms | None | Decided (changed, 2026-12-12: it was the end of the final level) |
 | **Restored** | After the ending, at the homecoming | Full colour | All, at once, for the first time: what opens the nursery | Decided |
 
-- **Decided:** her powers work fully, with no weakening in play, right up to the final level. Her decline
-  before then is in how she looks, never in what the player can do. The final level is the only place her
-  powers actually fail, and that is the reveal.
+- **Decided (changed, 2026-12-12):** her powers work fully, with no weakening in play, right up to the moment she
+  goes still at the end of the Lost City. Her decline is in how she looks, never in what the player can do; then
+  all of it at once. (Before: they failed one by one in the final level; a Failing stage and a Warning stage, a
+  purple flash before she went grey, are gone: purple is now her last colour, not a warning.)
 - **Decided (changed):** while sick she stays in full colour, and flickers: drained to grey for a moment,
-  then back. The flickers come more often, and last longer, as the game goes on. Grey, never purple: purple
-  is kept for the warning. The first is at the door that opens the Shallows' level 2; the door always
+  then back. The flickers come more often, and last longer, as the game goes on. Grey, never purple (purple
+  is her last colour). Proposed (2026-12-12): the flickers end with the Reef; from the Deep Run the steady drain is the story. The first is at the door that opens the Shallows' level 2; the door always
   opens. (Earlier: she was dull and flickered back to her old colour. Flickering away from her colour keeps
   her colour something to lose.)
-- **Proposed:** the warning colour becomes her signal that something is about to give. In the final level it
-  flashes just before each power fails, so the player is warned, never ambushed (Pillar 6), and dreads it.
-- **Proposed (2026-12-11):** with the order fixed, each mural is a step down in her colour, written for where
-  it falls, rather than two turns only: the Reef's flickers longer, the Deep Run's starts the fading (for good), the
-  Wreck's (the bottom) is her lowest before the warning, the Lost City's ends in the purple flash and grey.
-- **Decided:** in the Grey stage her powers may *look* unsteady, so the player starts to doubt her, but they
-  never fail or weaken in play before the final level.
+- **Decided (the owner's, 2026-12-12): one step of colour per area from the Deep Run,** each reached by the area's
+  end: white, grey, bruised purple, still. Pillar 6 holds: she goes still at a safe moment (the end of the Lost City,
+  a scene), and nothing the player needs is taken in play.
+- **Decided:** in the Grey and Bruised stages her powers may *look* unsteady, so the player starts to doubt her, but
+  they never fail or weaken in play before she goes still.
 - **Decided:** the first time she unfurls again after the ending is made a moment of, not passed over.
 
 ---
@@ -1089,6 +1093,7 @@ motes rising (stronger while he carries one): here it goes. In the grotto's dark
 
 | Date | Change |
 |---|---|
+| 2026-12-12 | Her decline (the owner's): her colour drains through the Deep Run and she ends it white, for good; grey by the end of the Wreck; a bruised purple by the end of the Lost City, where she goes still. She is lifeless in his arms through the whole final level, until the very end: no powers at all there ("a burden (a necessary one), not a help"), only his own crawl, carry and push. Gone: the Failing and Warning stages, her powers failing one by one, the purple warning flash, the reverse-order proposal. Proposed: her white bleached, never white-hot; the flickers end with the Reef. |
 | 2026-12-12 | Pacing (the owner's): one level each from here: the Deep Run a short sharp shock, after which she loses her colour for good (the first turn moved there from the Reef's end); the Wreck one big exploration of height and danger; the Lost City every challenge put together, the most taxing; the final level grief, one hit. Eleven levels in all. Failure costs ground, never life, from here to the end (open question 11 settled). Proposed: count in minutes, rotate the kind of tension, teach before testing, peak difficulty in the Lost City, ration "she fails, then recovers", a light note in every area. |
 | 2026-12-12 | The coral level: the makers' lift (the owner's choice of three). The way round (crawl, shaft, grate) and the block rising on the lip taken out: the owner found pushing a block into the wall to have it reappear above counterintuitive and untaught. A plate at the lip's end, resting on the floor; a block on it and it hums and rises to the lip (the first push teaches it: the passage's block rides it up, then off its edge to the shelf's foot); empty, it goes down and stays; loaded up top it goes down and up again. It waits for anything under it and won't pin him under the door's ledge; its stop keeps a block from being pushed west off it into the passage. The first shelf starts 20 further east (the plate's room), the second and top shelves with it (the reach checker: closer, the shelf's block let him skip a step). The kit: a level's `canPush(b, dir)` may refuse a push. Seeds only: the lift comes back after the Deep Run. |
 | 2026-12-12 | The coral level: stacking. The first shelf two blocks high; a third block on the room's floor; the passage's lands at the shelf's foot off the lip, and the other must be dropped onto it from the lip: a block lost against the room's west wall rises on the lip, and a way round (a crawl, a shaft with a ledge, a makers' grate into the passage) gets him back up behind it. The lip's roof (the door's ledge carried over it) keeps the shelf out of a jump from it. The shelf's block pushed off its west edge wedges under that ledge: it counts as lost and comes back home (the owner found it a trap: wedged, it couldn't be pushed back). The kit: a block tipping toward a wall stays wedged at the edge; one lost waits to rise while its home is taken by another block. |

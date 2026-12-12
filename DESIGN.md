@@ -1232,6 +1232,126 @@ above in place. To judge in play:
   grab and drag him off ledges and rigging to the deck below (failure costs ground, never life).
 - **The watchers keep their distance.**
 
+**Decided (the owner's, 2026-12-12: "I agree with all of your recommendations"; to refine in play): the outline.**
+
+*The Wreck itself.* A foreign ship that the makers kept, not their own: it came down out of the sky long ago, and
+they raised it, held it up with their clamps and walkways, and built the air pocket round it. Its own look is new
+(bone-ochre ribs, plating, torn membrane sails); the makers' dark stone, pale stone and teal are clamped onto it. So
+the Wreck stays a mystery (whose?) and we learn about the makers from what they did for it (they took in a stranger).
+It rhymes with Barnes, a visitor whose ship the planet is helping.
+
+*The route: high, up, then down.* Her tunnel comes out high in the cavern's west wall, at the bow. Down to the deck;
+up the foremast's rigging; across the tops; down through a breach into the hull, deck by deck, to the hold. **The
+main mast is the spine:** a mast stands on the keel, so it runs from the sky through every deck, and the pearl is
+at its foot.
+
+| # | Chapter | Its job | About |
+|---|---|---|---|
+| 1 | **The Gangway** | Wonder and scale: the glide down from her tunnel onto the makers' causeway, its broken span, the ship's deck under the masts, the first octopus (seen snatching at a watcher), **the first swing**. Ends at the foremast's foot | 2:30 |
+| 2 | **The Shrouds** (foremast) | The swing learned: chains, letting go high for a higher ledge, swing into glide. Octopuses met on ledges | 3:00 |
+| 3 | **The Tops** (across the masts) | Height at its worst: moving anchors, crews, the crow's nest view over the whole Wreck. Ends dropping through the breach | 3:30 |
+| 4 | **The Hull** | The mystery: the makers' frieze; the swing as a tool; hiding; an egg | 3:30 |
+| 5 | **The Hold** | The hoard, the captain, the pearl; **the escape** (the swing's hardest test); the mural | 3:00 |
+
+Twelve to fifteen minutes on a first play. **Checkpoints:** two a chapter, about ninety seconds apart, each **saved**
+(quitting mid-Wreck resumes there) and each **a ratchet**: a one-way piece (a ladder kicked down, a hatch that drops
+shut) so no fall takes him below it; the ladder is then the shortcut back up. **Size without drag:** the first sight
+shows the whole route; the crow's nest looks back at her tunnel and down at the breach; one idea and a change of
+space a chapter; quiet stretches between hard ones; no going back over ground except after a fall.
+
+*The swing (Jelly: a tentacle thrown and caught).* **She catches; he lets go.** Like every power of hers so far it is
+her act, not a button: in the air, below an anchor, in reach and moving towards it, she throws a tentacle and catches
+it. **Left/Right** pump; **Jump** leaps off (when to let go is the skill); **Down** drops straight (as Down lets go of
+the chute). The same on keys and the phone's four buttons. (Fallback, only if play shows her catching what the player
+didn't want: Jump in the air throws.) **What she catches:** one kind of anchor everywhere, the ship's own ring fittings,
+one silhouette, glinting white when in reach (the teal "waking at her touch" is the Lost City's climb). **The rule for
+level design:** the chute goes *down*; the swing goes *across and up*: a swing gap is wider than a running jump (56px),
+its far side as high as the take-off or higher. **Taught** in the Gangway: the causeway's broken span, too wide to
+jump: he jumps, falls short, and she catches a ring on her own and swings him over (taught by being saved, as she
+caught him as the chute in the first game); then two or three swings over hatches where a fall costs one step down,
+and one long, joyful chain over the cargo well. **Built:** the Shrouds, chains, letting go at the top for a higher
+ledge, letting go into a glide; the Tops, moving anchors (a swinging boom, a ring sliding along a stay) and rings
+crews haul away; the Hull, the swing as a tool (his weight on a hanging ring drags it down and lifts a platform; a
+swing into a hanging crate knocks it loose); the escape, all of it at once. **With his other moves:** a run-up gives a
+bigger arc; a glide can end in a catch (she closes her bell to take the ring: glide, catch, swing, leap, glide); the
+chute keeps "every glide is the same length" after a leap, so the swing buys height, not extra glide.
+
+*The octopuses: "Pull 'im down, lads!"* Smaller than Barnes, squat, each a pirate silhouette (an eye shut by an old
+scar, a mantle tip bent like a tricorn, a pearl earring); mottled olive-ochre, the opposite of cerise, never purple
+(hers). **The tell, about a second:** an eye over a ledge's edge or out of a porthole; **orange stripes flashing**
+(as real octopuses flush before they strike); a gurgled "harr" and a tentacle tip tapping the wood. Then the tentacle
+stretches to a fixed, readable reach, a rubbery sagging chain. **The grab:** round his ankle, over the edge, stretching
+like elastic to the deck below; let go just above it (on his backside); it snaps back; the crew cheer from the
+portholes. **The rule: they grab him only on his feet** (ledges, spars, the rigging's footholds); in the air they work
+the anchors (hauling, slackening, swinging the rings), so her grip is never contested. **The sting:** the Reef taught
+that she stings what strikes at him, so she does, and the sting's rest (`L.stingRest`) does the rest: the first grab
+is stung away (a flicker of grey, a foretaste of where she's going); she can't again till her colour is back, and
+**the crews know it**: one draws her sting, the next pulls him down. A careful player avoids grabs to spare her. **Past
+them:** timing (after a reach they rest, blowing a bubble); swinging over a reach zone instead of landing in it;
+hiding behind cargo; plugging their hole (a crate knocked onto the hatch: stuck, grumbling). **The cost:** one tier,
+always; the climb back 15 to 30 seconds, never more than 40, never below the last checkpoint. **Character:** crews
+haul on the shanty's beat ("heave!"), so the music is the timing cue; a bosun toots a whistle through a stretched
+tentacle; the captain is big, lazy and asleep on the hoard; in the escape one stretches so far it ties itself in a
+knot. They are the level's light note.
+
+*The look.* **The roof of the cavern is the sea's underside, held up by the makers' field, and the field glows
+cerise:** a rippling sky of water, the masts' tips touching it, drips falling like slow sparks, shapes drifting past
+in the sea above. **The palette:** one colour, cerise to deep wine shadow, with three exceptions: her white (never
+tinted); the teal of the makers' lamps and inlay and of the watchers, as light; the octopuses' orange flash. **She
+beats the cerise:** drawn after the light, never tinted; her glow is white light on pink-lit things, so it gives them
+back their own colours; the makers' carvings show fully only in her light. As she greys her light cools and shrinks a
+little and the cerise creeps closer ("may only look unsteady"); the anchors' glints never depend on her light. **Air,
+not water:** no caustics or specks; drips, slow motes, creaking timber, swaying ropes, and **open space below him**:
+the first level where height truly frightens.
+
+*Performance.* The art baked once in tiles (about 512px), only those on screen drawn, built while the level fades in;
+the far cave, far masts and the sea above as layers baked once, its ripple two strips scrolling past each other; per
+frame, the tiles, the live things (ropes, tentacles, Jelly, drips from a capped pool) and one low-resolution light pass
+(the cerise, her white hole in it), as the Deep Run's dark. Only the current chapter's octopuses and ropes are run. The
+target: the Deep Run's 11ms a frame, measured chapter by chapter.
+
+*The makers and the mystery,* shown, never written. **The Gangway:** their clamps and walkways round a hull that isn't
+theirs. **The crow's nest:** their field holding up the sea, their great clamps. **The Hull:** a carved frieze along a
+gallery, in the mural's style, lit panel by panel by her light as he passes: a light falling from the sky into the
+sea; the makers gathering round it; raising it; building the dome; setting a pearl beneath its mast; the last panel
+broken away. **The Hold:** the pearl at the mast's foot, like the old sailors' coin under the mast for luck: a natural
+pearl the makers placed as a blessing; the octopuses' hoard built round it, the captain asleep on it. **Taking it:**
+the hoard is full of round shiny things, alike under the cerise; only in her light does the real one show its violet
+sheen (her light finds the ingredient). **Unanswered:** whose ship, where its crew went, what the last panel showed,
+and whether the cerise field has anything to do with what is making the world sick (planted, never answered).
+**Her grey:** at the end of the escape, after her last and hardest hold: he lands on the mural's ledge, she lets go of
+the ring slowly, and she is grey (a still moment; it says holding him up costs her). **The old voice:** once, at the
+mural, in the owner's words (to come; a starting point: "CAN YOU HOLD ON?").
+
+*The shanty.* On the white theme, keeping it colourless (open fifths, thirds bleached to fourths), recast: a rolling
+6/8 lilt; call and response (a lone voice of glass and flute calls her drained tune; a low synthetic crew answers);
+stamping and creaking timber for the beat; a hurdy-gurdy drone; tuning that wavers a little, like a song through a
+hull. **Proposed:** the answering crew is the octopuses, and their song is her tune, the makers' old sailing song: her
+tune older than she is, never explained. **By chapter:** the Gangway, drone, creaks and a far call, as if the ship
+sang; the Shrouds and the Tops, call and response, high and open; the Hull, close and muffled, the response louder near
+the crew (sound as a warning); the Hold, the whole crew singing and stamping round the hoard; the captain awake, double
+time, a "pull 'im down" chant; at the mural, thinning back into the white theme, greyer.
+
+*The watchers.* Always seen, always high: on the mastheads, the makers' clamps, the field's rim. They still face the
+next thing (a teal mark on the far masthead says where the way goes), but from afar, and never come into octopus
+ground; in the Gangway a tentacle snatches at one perched too low, which shows why. Her old colour, teal on cerise:
+what she has lost. They never go down into the hull, so those chapters are lonely; they wait outside the breach at the
+end. **Decided (the owner's): they change shape here, one step away from birds towards jellyfish, without giving the
+game away** (that is for the final level). **Proposed:** it happens in the first moments, in sight: flying out of her
+tunnel ahead of him into the cerise, each in turn flares and changes: the wingbeat becomes a slow pulse, the wings a
+soft translucent canopy over the body, three fine streamers trailing from the tail, a glow in the body that breathes;
+a few feathers drift down. Still the watchers (head, eye and beak, they perch and turn to follow him), but no longer
+quite birds. The field changes them; it doesn't change her.
+
+*Eggs:* two here (of the four left): one out at a yardarm's end that takes a precise leap (the Tops), one in the ship's
+crew's cabin (the Hull).
+
+*Risks to watch in play:* the sting against "pull 'im down" (answered by the rest and the crews); ground lost in the
+longest level (the ratchets, the one-tier rule and saved checkpoints are essential); cerise everywhere flattening
+contrast and tiring the eye (strong value contrast; the cerise's strength varied by chapter, dimmer in the hull);
+scope (the Gangway first, as a slice proving the swing, an octopus, the light and the shanty together); finding the
+way with the watchers far off (the main mast as landmark, the anchors' glints, the crow's nest view).
+
 ---
 
 ## 12. Open questions
@@ -1259,6 +1379,7 @@ above in place. To judge in play:
 
 | Date | Change |
 |---|---|
+| 2026-12-12 | The Wreck's outline agreed (the owner's: all the recommendations, to refine in play): a foreign ship the makers kept; high, up, then down, the main mast as spine; five chapters (the Gangway, the Shrouds, the Tops, the Hull, the Hold), two saved, ratcheting checkpoints each; the swing (she catches, he lets go: Left/Right pump, Jump leaps, Down drops; one anchor kind; across and up); the octopuses (the tell, the grab on his feet only, the sting's rest and the crews, one tier lost); the look (the sea as the roof, held by the makers' cerise field; her white untinted; teal and the octopuses' flash the only other colours); the makers' frieze, the pearl under the mast, what stays unanswered; her grey after the escape's last hold; the shanty by chapter; the watchers high and far. The owner's addition: the watchers change shape here, one step from birds towards jellyfish, without giving the game away (proposed: as they fly out into the cerise). |
 | 2026-12-12 | The Wreck, first decisions (the owner's): one level in chapters with checkpoints; an air pocket under the sea (Jelly off his helmet); swing with the white Jelly; an eerie cerise glow, her white glow above it (angelic); a sea shanty on the white theme, eerie not cheery; the Makers and the Wreck's mystery; enemies return as pirate octopuses with stretchy tentacles that pull him down, never kill; the watchers keep their distance. The story table's first turn now says the white theme (it supersedes the title theme at the kelp). |
 | 2026-12-12 | The Deep Run (the owner's): her bell follows his walk's bob, seated by the frame he's drawn with (the helmet found in each frame), not a fixed height. Nothing else drawn differently (parity identical). |
 | 2026-12-12 | The Deep Run, the owner's note: upright (on the floor, in the pocket, at the mural) her bell sits on his helmet as it does head down: seated by his frames (its crown just over his helmet's, its rim at the helmet's foot, centred, short tentacles at his collar); it was too low and a pixel to the side, over his visor and chest. Her light and her reach come from there. |

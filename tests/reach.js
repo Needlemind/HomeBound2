@@ -47,7 +47,8 @@ const LV = +(process.argv[2] || 0);
         for (const y of tops) { if (had.has(x + ',' + y)) continue;
           for (const crouch of [false, true]) {   // standing, or else on hands and knees (a crawlspace)
             place(x, y); if (crouch) { setCrouch(true); go(['ArrowDown']); go(['ArrowDown']); } else { go(); go(); }
-            if (P.grnd && Math.abs(P.y + P.h - y) < 1.5 && Math.abs(P.x - x) < 1) { const n = { id: nodes.length, x, y, crouch }; nodes.push(n); had.add(x + ',' + y); (rows[y] = rows[y] || []).push(n); break; } } }
+            const inRock = !crouch && L.colliders.some(c => c.t === 'g' && P.x < c.x + c.w && P.x + P.w > c.x && P.y < c.y + c.h - 0.5 && P.y + P.h > c.y + 0.5);   // (standing where he can't: not a spot)
+            if (P.grnd && !inRock && Math.abs(P.y + P.h - y) < 1.5 && Math.abs(P.x - x) < 1) { const n = { id: nodes.length, x, y, crouch }; nodes.push(n); had.add(x + ',' + y); (rows[y] = rows[y] || []).push(n); break; } } }
       }
     }
     const nearest = (x, bot) => { let best = null, bd = 1e9;

@@ -21,11 +21,15 @@
 //                    a crawl space off the top shelf, dark
 //   5 OUT            up a ramp in the rock, out into grey daylight, sun breaking through the clouds; hope
 //   6 THE MURAL      on the reef's crown: the coral lights for good; the sonar pings; the kelp flashes, then dark
-//   7 THE FALL       the land tilts: they are tossed down it into black water. Her glow fades, teal, deep green,
-//                    navy, black: the last colour on screen, swallowed by the water. The end of the Reef
+//   7 THE LEAP       out on the crown the way back seals behind him. After the mural the watchers swoop in and lead
+//                    him east along the reef's back to a cliff top; they dive off; Jelly peels off his pack and
+//                    beckons; he jumps, and no chute: she wraps round his helmet, and they drop the cliff's height
+//                    and into the dark sea like a gannet, with purpose. The end of the Reef
 // No air in it: dry the whole way (the dark room's puddle is the current's last, and they're out of it).
 
-const R2 = newLevel(1120, 400, {x: 0, y: 0});
+// (R2_OY: everything set this far down, for sky over the crown and the ridge east of it)
+const R2_OY = 100;
+const R2 = newLevel(1440, 400 + R2_OY, {x: 0, y: 0});
 LEVEL = R2;
 R2.noExit = true;                                             // it ends in the black water
 R2.seed = 47;
@@ -35,26 +39,41 @@ R2.depth = R1.depth;                                         // (engine/depth.js
 R2.pace = {walk: 1};                                          // dry stone: his own walk and run
 
 // THE SPACES (the rock is everything else). [x0, x1) and [top, floor)
-const R2_A = {x0: 8, x1: 328, top: 282, floor: 360};          // the dark room
-const R2_POOL = {x0: 16, x1: 70, bot: 372, surf: 361};        // its puddle: the current's last, flush with the floor
-const R2_CORAL = {x: 238, y: 352, plinth: [228, 248]};          // the coral on a low rock (x its middle, y its foot)
-const R2_STAIR = {x0: 340, x1: 580, y0: 360, head: 34};       // the makers' stair: a step of 1 to each 2 (run up it)
-const r2StairY = x => R2_STAIR.y0 - Math.floor((x - R2_STAIR.x0) / 2);   // (240 at its top)
-const R2_C = {x0: 580, x1: 760, floor: 240, roof: 214, lip: 774};   // the narrow passage (its floor runs on as a lip)
-const R2_D = {x0: 760, x1: 1060, floor: 330, top: 60};        // the puzzle room
-const R2_L1 = {x0: 850, top: 250}, R2_L2 = {x0: 940, top: 170}, R2_E = {x0: 980, top: 106};   // its shelves, to its east wall
-const R2_DL = {x0: 760, x1: 800, top: 200, h: 8};            // the door's ledge, high on the west wall
-const R2_NOOK = {x0: 1060, x1: 1096, roof: 86};               // the crawl space off the top shelf (the egg)
-const R2_UP = {x0: 600, floor: 200, roof: 174};               // behind the upper door: west, and up the ramp
+const R2_A = {x0: 8, x1: 328, top: 282 + R2_OY, floor: 360 + R2_OY};          // the dark room
+const R2_POOL = {x0: 16, x1: 70, bot: 372 + R2_OY, surf: 361 + R2_OY};        // its puddle: the current's last, flush with the floor
+const R2_CORAL = {x: 238, y: 352 + R2_OY, plinth: [228, 248]};          // the coral on a low rock (x its middle, y its foot)
+const R2_STAIR = {x0: 340, x1: 580, y0: 360 + R2_OY, head: 34};       // the makers' stair: a step of 1 to each 2 (run up it)
+const r2StairY = x => R2_STAIR.y0 - Math.floor((x - R2_STAIR.x0) / 2);   // (240 + R2_OY at its top)
+const R2_C = {x0: 580, x1: 760, floor: 240 + R2_OY, roof: 214 + R2_OY, lip: 774};   // the narrow passage (its floor runs on as a lip)
+const R2_D = {x0: 760, x1: 1060, floor: 330 + R2_OY, top: 60 + R2_OY};        // the puzzle room
+const R2_L1 = {x0: 850, top: 250 + R2_OY}, R2_L2 = {x0: 940, top: 170 + R2_OY}, R2_E = {x0: 980, top: 106 + R2_OY};   // its shelves, to its east wall
+const R2_DL = {x0: 760, x1: 800, top: 200 + R2_OY, h: 8};            // the door's ledge, high on the west wall
+const R2_NOOK = {x0: 1060, x1: 1096, roof: 86 + R2_OY};               // the crawl space off the top shelf (the egg)
+const R2_UP = {x0: 600, floor: 200 + R2_OY, roof: 174 + R2_OY};               // behind the upper door: west, and up the ramp
 const R2_RAMP = {x0: 400, x1: 600, head: 30};
-const r2RampY = x => R2_UP.floor - Math.floor((R2_RAMP.x1 - x) / 2);   // (100 at its top)
-const R2_TOP = {x1: 440, ground: 100, edge: 400};             // the reef's crown, open to the sky (its ground to x 400)
+const r2RampY = x => R2_UP.floor - Math.floor((R2_RAMP.x1 - x) / 2);   // (100 + R2_OY at its top)
+const R2_TOP = {x1: 440, ground: 100 + R2_OY, edge: 400};             // the reef's crown, open to the sky (its ground to x 400)
+// THE RIDGE: the reef's back, east of the crown and over the rooms, climbing a few steps to the cliff top. [x, its ground]
+const R2_RIDGE = [[440, 80], [540, 80], [620, 104], [690, 104], [690, 82], [730, 82], [730, 60], [752, 60], [752, 44], [1000, 36], [1260, 26]].map(([x, y]) => [x, y + R2_OY]);
+function r2RidgeY(x){ const R = R2_RIDGE;
+  for(let i = 1; i < R.length; i++){ const [x0, y0] = R[i - 1], [x1, y1] = R[i]; if(x < x1) return Math.round(y0 + (y1 - y0) * (x - x0) / (x1 - x0)); }
+  return R[R.length - 1][1]; }
+// THE CLIFF: the ridge's end, a sheer drop to the sea. Its face (r2CliffX: where the rock ends, row by row) goes on below
+// the level's foot: the dive is painted on down it (R2_STRIP: the rock from x0 east, painted once, down to h)
+const R2_CLIFF = {x: 1260, top: r2RidgeY(1259)};
+const R2_STRIP = {x0: 1104, w: 180, h: 2700};
+function r2CliffX(y){ const C = R2_CLIFF, d = y - C.top; if(d < 10) return C.x;
+  const k = d % 260; if(k > 150 && k < 162) return C.x + 3;                                    // a ledge, jutting
+  return Math.round(C.x - 2 - 6 * (0.5 + 0.5 * Math.sin(d * 0.029)) - 4 * (0.5 + 0.5 * Math.sin(d * 0.083 + 1.3)) - Math.min(4, (d - 10) * 0.2)); }
+const r2CliffRock = (x, y) => x < r2CliffX(y) && y >= r2RidgeY(x);
 function r2Open(x, y){
+  if(x >= R2_STRIP.x0) return !r2CliffRock(x, y);                                             // the cliff, and the air off it
   if(x < R2_TOP.x1 && y < R2_TOP.ground) return true;                                          // the sky
+  if(x >= R2_TOP.x1 && y < r2RidgeY(x)) return true;                                           // over the ridge
   if(x >= R2_RAMP.x0 && x < R2_TOP.x1 && y < r2RampY(x)) return true;
   if(x >= R2_TOP.x1 && x < R2_RAMP.x1 && y >= r2RampY(x) - R2_RAMP.head && y < r2RampY(x)) return true;   // the ramp
   if(x >= R2_UP.x0 && x < R2_D.x0 && y >= R2_UP.roof && y < R2_UP.floor) return true;           // the upper passage
-  if(x >= R2_A.x0 && x < R2_A.x1 && y >= R2_A.top && y < R2_A.floor) return !(x >= 316 && y < 320);   // the dark room (rock over its door)
+  if(x >= R2_A.x0 && x < R2_A.x1 && y >= R2_A.top && y < R2_A.floor) return !(x >= 316 && y < 320 + R2_OY);   // the dark room (rock over its door)
   if(x >= R2_POOL.x0 && x < R2_POOL.x1 && y >= R2_A.floor && y < R2_POOL.bot) return true;
   if(x >= R2_A.x1 && x < R2_STAIR.x0 && y >= R2_STAIR.y0 - R2_STAIR.head && y < R2_STAIR.y0) return true;
   if(x >= R2_STAIR.x0 && x < R2_STAIR.x1 && y >= r2StairY(x) - R2_STAIR.head && y < r2StairY(x)) return true;
@@ -78,7 +97,7 @@ function r2Open(x, y){
 
 // THE DOORS. Hers, at the dark room's east end (she opens it once the coral is in his pack); the upper one, the
 // makers', in the puzzle room's west wall over its ledge: the pad opens it, not her
-const R2_DOOR = newAlienDoor({x: 316, y: 320, h: 40, near: -999});
+const R2_DOOR = newAlienDoor({x: 316, y: 320 + R2_OY, h: 40, near: -999});
 const R2_UPDOOR = newAlienDoor({x: 748, y: R2_UP.roof, h: R2_UP.floor - R2_UP.roof, near: -999});
 R2.solids.push(R2_DOOR, R2_UPDOOR);
 
@@ -125,7 +144,7 @@ R2.eggs = newEggs('r2', [{x: R2_NOOK.x1 - 8, y: R2_E.top}]);  // in the crawl sp
 // THE DARK ROOM's scene, in frames (the owner's beats): the room barely there; three beats; they crawl out, with great
 // difficulty; she glows; grey for a beat; her light goes out; black; the orange; the coral. Then his to walk
 const R2_WAKE = {rise: 40, crawl: 80, out: 235, grey: 255, out2: 290, black: 320, orange: 355, coral: 400, free: 430};   // (about 7 seconds: the owner's, halved)
-const R2_CRAWL = [[80, 24, 372], [114, 40, 372], [131, 40, 372], [165, 58, 372], [179, 58, 372], [201, 72, 360], [212, 72, 360], [235, 92, 360]];   // [t, x, his feet]
+const R2_CRAWL = [[80, 24, 372], [114, 40, 372], [131, 40, 372], [165, 58, 372], [179, 58, 372], [201, 72, 360], [212, 72, 360], [235, 92, 360]].map(([t, x, b]) => [t, x, b + R2_OY]);   // [t, x, his feet]
 function r2CrawlAt(t){ for(let i = 1; i < R2_CRAWL.length; i++){ const [t1, x1, b1] = R2_CRAWL[i], [t0, x0, b0] = R2_CRAWL[i - 1];
     if(t < t1){ const u = Math.max(0, (t - t0) / (t1 - t0)); return {x: x0 + (x1 - x0) * u, bot: b0 + (b1 - b0) * u, moving: x1 !== x0 || b1 !== b0}; } }
   const L = R2_CRAWL[R2_CRAWL.length - 1]; return {x: L[1], bot: L[2], moving: false}; }
@@ -139,33 +158,51 @@ const R2_MURAL = {x: 236, y: R2_TOP.ground - 62, w: 74, h: 46, x0: 220};
 const R2_END = {reach: [16, 50], lit: 56, ping: 100, kelp: 180, end: 316};
 const R2_MURAL_END = {light: 1, before: 1, at: R2_END.lit, hint: [2], hintAt: R2_END.kelp};
 const r2AtMural = () => P.grnd && Math.abs(P.y + P.h - R2_TOP.ground) < 1.5 && P.x + P.w / 2 < R2_MURAL.x + R2_MURAL.w / 2 + 6 && P.x < R2_TOP.edge;
-// THE FALL: the land tilts about its east end (the crown's edge), and they are tossed down it into black water
-const R2_TILT = {pivot: R2_TOP.edge, rumble: 24, tip: 70, max: 0.32, surf: 232, sink: 80, fade: [30, 190], end: 230};
-// her glow as the water takes it: teal, deep green, navy, black
-const R2_SWALLOW = ['#4ae0c4', '#1f7a4a', '#14305a', '#04060a'];
+// THE WAY BACK SEALS: once he's out on the crown, a makers' slab rises in the ramp's mouth behind him (he turns to see
+// it), and the way down is gone. A solid, rising out of the ramp's floor
+const R2_SEAL = {x: R2_TOP.x1, w: 12, bot: r2RampY(R2_TOP.x1), top: r2RampY(R2_TOP.x1) - R2_RAMP.head, y: -999, h: 0, t: 'g', mat: 'stone'};
+const R2_SEAL_T = {turn: 8, rise: [20, 62], thud: 62, end: 96};
+R2.solids.push(R2_SEAL); R2.colliders.push(R2_SEAL);
+// THE WATCHERS: after the mural a flock of them swoops in over him from the west, and on east along the ridge,
+// waiting for him on its rocks (R2_PERCH, a hop further each time he comes near), to the cliff top
+const R2_PERCH = [522, 662, 808, 992, 1214];
+const R2_FLOCK_OFF = [-24, 8, -10, 22, -2, 14, -17];          // each bird's place about a perch (seven of them)
+// THE LEAP. At the cliff top they go off it first, diving, one by one. Jelly peels off his pack (the Landing's: a loop
+// round his head and out over the drop), and waits there, beckoning. He jumps (his, all of it); she swoops to him and,
+// no chute, wraps round his helmet; he tips head down, and they drop: the cliff speeding past, the sea coming up,
+// and in, like a gannet. Under: his straight line down, the bubbles after him, her light round his head (her breath:
+// the Deep Run next). R2_DIVE in frames and px: the drop's length (the painted cliff run past him), its top speed;
+// under: its frames, the fade
+const R2_HOVER = {x: R2_CLIFF.x + 34, y: R2_CLIFF.top - 32};
+const R2_LEAP = {wake: 120, swoop: 10, wrap: 18, drop: 64};
+const R2_DIVE = {len: 1900, vmax: 14, under: 230, fade: [150, 220]};
 
 R2.hints = [];
 R2.guides = [];
 const R2_G = {coral: {x: R2_CORAL.x, y: R2_A.floor - 24}, door: {x: R2_DOOR.x - 6, y: R2_A.floor - 24}, block: {x: R2_K0.start.x - 8, y: R2_C.floor - 24},
   k0: {x: R2_L1.x0 - 10, y: R2_D.floor - 24}, l1: {x: R2_L1.x0 + 6, y: R2_L1.top - 24}, k1: {x: R2_L2.x0 - 6, y: R2_L1.top - 24},
-  e: {x: 1040, y: R2_E.top - 24}, pad: {x: R2_PAD.x, y: R2_D.floor - 24}, dl: {x: 780, y: R2_DL.top - 24}, out: {x: 420, y: R2_TOP.ground - 24}, mural: {x: R2_MURAL.x + 30, y: R2_TOP.ground - 24}};
+  e: {x: 1040, y: R2_E.top - 24}, pad: {x: R2_PAD.x, y: R2_D.floor - 24}, dl: {x: 780, y: R2_DL.top - 24}, out: {x: 420, y: R2_TOP.ground - 24}, mural: {x: R2_MURAL.x + 30, y: R2_TOP.ground - 24},
+  ridge: k => ({x: R2_PERCH[k] + 30, y: r2RidgeY(R2_PERCH[k] + 30) - 24}), edge: {x: R2_CLIFF.x - 8, y: R2_CLIFF.top - 24}, over: {x: R2_HOVER.x, y: R2_HOVER.y + 6}};
 
 const PLAY_R2 = {
   start(L){
     L.wake = {t: 0}; L.take = null; L.coralGot = false; L.trip = null; L.upOpen = false; L.voice = null; L.pushed = false;
-    L.mural = null; L.muralDone = false; L.ping = 0; L.tilt = null; L.end = null; L.shake = 0; L.k0Landed = false;
+    L.mural = null; L.muralDone = false; L.ping = 0; L.seal = null; L.sealed = false; L.flock = null; L.leap = null; L.noChute = false; L.end = null; L.shake = 0; L.k0Landed = false;
     L.glance = null; L.lifted = false; L.chan = 0; L.lamps = 0; L.steps = {d: 6}; L.stepVol = 0.35; L.stepWet = 0.6;
-    alienDoorReset(R2_DOOR); alienDoorReset(R2_UPDOOR); R2_DOOR.near = -999; R2_UPDOOR.near = -999;
+    alienDoorReset(R2_DOOR); alienDoorReset(R2_UPDOOR); R2_SEAL.h = 0; R2_SEAL.y = -999; R2_DOOR.near = -999; R2_UPDOOR.near = -999;
     blocksReset(R2_BLOCKS); carryReset(R2_CARRY);
     JELLY.grey = false; JELLY.away = false; JELLY.dim = 0; JELLY.sting = 0;
     SND.coralMusic(0); SND.duck(0); r2ArtReset();
   },
   hideHUD: () => true,
-  hold(){ const L = LEVEL; return (!!L.wake && L.wake.t < R2_WAKE.free) || !!L.take || !!L.trip || !!L.glance || !!L.mural || !!L.tilt || (R2_DOOR.reach > 0 && R2_DOOR.reach < 1); },
+  hold(){ const L = LEVEL; return (!!L.wake && L.wake.t < R2_WAKE.free) || !!L.take || !!L.trip || !!L.glance || !!L.mural || !!L.seal || (!!L.leap && L.leap.stage !== 2) || (R2_DOOR.reach > 0 && R2_DOOR.reach < 1); },
+  hidePlayer(){ const L = LEVEL; return !!L.leap && L.leap.stage >= 3; },
   hidePauseBtn(){ const L = LEVEL; return !!L.wake && L.wake.t < R2_WAKE.free; },
   downTaken: () => carryTakesDown(R2_CARRY),
   guideNext(){ const L = LEVEL;
-    if(L.wake || L.take || L.trip || L.glance || L.mural || L.tilt) return null;
+    if(L.wake || L.take || L.trip || L.glance || L.mural || L.seal || (L.leap && L.leap.stage !== 2)) return null;
+    if(L.leap) return R2_G.over;
+    if(L.flock) return P.x + P.w / 2 > R2_PERCH[R2_PERCH.length - 1] - 50 ? R2_G.edge : R2_G.ridge(L.flock.k);
     if(!L.coralGot) return R2_G.coral;
     if(R2_DOOR.h > 0) return R2_G.door;
     if(P.x < R2_D.x0 && P.y + P.h > R2_C.floor - 2 && !L.upOpen) return R2_G.block;
@@ -183,7 +220,9 @@ const PLAY_R2 = {
     if(L.trip) r2TripTick(L);
     if(L.glance) r2GlanceTick(L);
     if(L.mural) r2MuralTick(L);
-    if(L.tilt) r2TiltTick(L);
+    if(L.seal) r2SealTick(L);
+    if(L.flock) r2FlockTick(L);
+    if(L.leap){ r2LeapTick(L); r2SprayTick(L.leap); }
     if(L.ping > 0) L.ping++;
     updateAlienDoor(R2_DOOR); updateAlienDoor(R2_UPDOOR);      // (here: her reach holds the play; the pad's door opens while the camera's on it)
     if(R2_DOOR.open === 21){ SND.coralMusic(1); SND.sfx('rumble', 1.2, kitPan(R2_DOOR.x), 0.4); }   // the level truly begins
@@ -211,7 +250,10 @@ const PLAY_R2 = {
     kitSteps(L.steps, false, r2StepSound());
     if(!L.coralGot && !L.take && r2NearCoral()){ L.take = {t: 0}; P.vx = 0; P.runT = 0; P.dir = P.x + P.w / 2 < R2_CORAL.x ? 1 : -1; }
     if(L.coralGot && R2_DOOR.near < 0 && R2_DOOR.h > 0) R2_DOOR.near = 30;
+    if(L.upOpen && !L.sealed && !L.seal && P.grnd && P.x + P.w < R2_TOP.x1 - 16 && P.y + P.h <= R2_TOP.ground + 1){ L.seal = {t: 0}; P.vx = 0; P.runT = 0; }   // out: the way back seals
     if(L.upOpen && !L.muralDone && !L.mural && r2AtMural()){ L.mural = {t: 0}; P.vx = 0; P.runT = 0; P.dir = -1; }
+    if(L.flock && !L.leap && r2AtCliff()) r2LeapStart(L);
+    if(!L.leap && P.x > R2_CLIFF.x && P.y > R2.h - 60){ P.x = R2_CLIFF.x - 40; P.y = R2_CLIFF.top - P.h; P.vx = 0; P.vy = 0; P.chute = false; P.inv = 60; }   // (off the cliff too soon: back on its top)
   },
   preDraw(){ const L = LEVEL; if(L.shake > 0){ ctx.translate(Math.round(Math.sin(frame * 1.7) * Math.min(2, L.shake / 8)), 0); } },
   drawBackground: (cx, cy) => drawR2Sky(cx, cy),
@@ -294,38 +336,127 @@ function r2MuralTick(L){
   muralEndSound(t, R2_MURAL_END, kitPan(R2_MURAL.x));
   if(t === R2_END.lit) muralFind(1);                           // the coral: found (kept)
   if(t === R2_END.ping){ L.ping = 1; SND.sfx('ping'); }
-  if(t >= R2_END.end){ L.mural = null; L.muralDone = true; L.ping = 0; L.tilt = {t: 0, a: 0, v: 0, x: P.x, y: P.y, phase: 'tilt'}; }   // and the land tilts
+  if(t >= R2_END.end){ L.mural = null; L.muralDone = true; L.ping = 0; r2FlockStart(L); }   // and the watchers come
 }
-// the fall: the land tips about the crown's east edge; he slides down it, west, off its end, into the black water
-const r2SlabY = (x, a) => R2_TOP.ground + (R2_TILT.pivot - x) * Math.tan(a);   // (its west end dropping)
-function r2TiltTick(L){
-  const Z = L.tilt, t = ++Z.t, T = R2_TILT;
-  if(t === 1){ SND.sfx('rumble', 0.7, -0.3, 1); SND.sfx('grind', 0.5, 0, 1); L.shake = 30; SND.coralMusic(0); }
-  if(Z.phase === 'tilt' || Z.phase === 'slide'){
-    if(t > T.rumble){ Z.a = Math.min(T.max, Z.a + 0.0065 + Z.a * 0.03); if(t === T.rumble + 1){ SND.sfx('crash', 0.5, -0.5, 0.7); L.shake = 20; } }
-    if(Z.a > 0.06){ Z.phase = 'slide'; Z.v = Math.min(5, Z.v + 0.09 + Math.sin(Z.a) * 0.25); Z.x -= Z.v * Math.cos(Z.a); }
-    if(Z.x + 5 < 0){ Z.phase = 'fall'; Z.vx = -Z.v * 0.6; Z.vy = Z.v * Math.sin(Z.a); }
-    else { P.x = Z.x; P.y = r2SlabY(Z.x + 5, Z.a) - P.h; }
-    P.dir = -1; P.vx = -1;
-    if(Z.phase === 'slide' && t % 10 === 0) SND.sfx('scrap', 0.6, -0.6, 0.4); }
-  if(Z.phase === 'fall'){ Z.vy = Math.min(Z.vy + G, 7); P.x = Math.max(-2, P.x + Z.vx); P.y += Z.vy;
-    if(P.y + 8 > T.surf){ Z.phase = 'sink'; Z.s = 0; SND.sfx('splash', 0.6, -0.8, 1.2); SND.sfx('surge', 0.5, -0.8, 0.8);
-      for(let k = 0; k < 18; k++) parts.push({x: P.x + 5 + (Math.random() - 0.5) * 12, y: T.surf, vx: (Math.random() - 0.5) * 2, vy: -1 - Math.random() * 2.5, life: 30, col: k & 1 ? '#1a2a34' : '#3a4a54'}); } }
-  if(Z.phase === 'sink'){ Z.s++; P.y += Math.max(0.35, 2.5 - Z.s * 0.1); P.x += Math.sin(Z.s * 0.05) * 0.2;
-    if(Z.s >= T.end && !L.end) L.end = {t: 0}; }
-  const fx = P.x - VW / 2 + 5, fy = P.y - VH * 0.5;                // (held: the camera his, down with him)
-  camX += (Math.max(0, Math.min(WW - VW, fx)) - camX) * 0.12; camY += (Math.max(0, Math.min(CAM_MAXY, fy)) - camY) * 0.1;
+// THE WAY BACK SEALS: he turns at the sound; the slab grinds up out of the ramp's floor and thuds home
+function r2SealTick(L){
+  const Q = L.seal, t = ++Q.t, T = R2_SEAL_T, S = R2_SEAL; P.vx = 0;
+  if(t === T.turn) P.dir = 1;
+  if(t === T.rise[0]){ SND.sfx('grind', 0.75, kitPan(S.x), 0.8); SND.sfx('rumble', 0.9, kitPan(S.x), 0.45); L.shake = 8; }
+  const u = Math.max(0, Math.min(1, (t - T.rise[0]) / (T.rise[1] - T.rise[0])));
+  S.h = Math.round((S.bot - S.top) * ease(u)); S.y = S.h > 0 ? S.bot - S.h : -999;   // (none yet: out of the way)
+  if(t > T.rise[0] && t < T.rise[1] && t % 5 === 0) burst(S.x + 2 + Math.random() * 8, S.y, '#6a625c', 1);
+  if(t === T.thud){ SND.sfx('crash', 0.6, kitPan(S.x), 0.55); SND.sfx('give', 0.7, kitPan(S.x), 0.8); L.shake = 14;
+    for(let k = 0; k < 8; k++) burst(S.x + Math.random() * 12, S.top, '#6a625c', 1); }
+  if(t >= T.end){ L.seal = null; L.sealed = true; }
 }
-// her glow as the water takes her: 0 (teal) to 1 (black), and the colour then
-const r2Swallow = L => !L.tilt || L.tilt.phase !== 'sink' ? 0 : Math.max(0, Math.min(1, (L.tilt.s - R2_TILT.fade[0]) / (R2_TILT.fade[1] - R2_TILT.fade[0])));
-function r2SwallowCol(k){ const n = R2_SWALLOW.length - 1, i = Math.min(n - 1, Math.floor(k * n)), u = k * n - i; return mixHex(R2_SWALLOW[i], R2_SWALLOW[i + 1], Math.min(1, u)); }
 
-// his poses: crawling out of the puddle (and still, crouched, in the black); tossed down the slope; sinking
+// THE WATCHERS. A bird's flight: from where it is, over a rise (via), to a spot; it sits there till it's sent on
+function r2BirdGo(b, to, wait, via){
+  b.from = {x: b.x, y: b.y}; b.to = to; b.wait = wait; b.u = 0; b.go = true;
+  b.via = via || {x: (b.x + to.x) / 2, y: Math.min(b.y, to.y) - 26 - Math.abs(to.x - b.x) * 0.12};
+  b.dur = Math.max(28, Math.hypot(to.x - b.x, to.y - b.y) / 2.4); }
+const r2PerchAt = (k, i) => { const x = R2_PERCH[k] + R2_FLOCK_OFF[i]; return {x, y: r2RidgeY(x)}; };
+function r2FlockStart(L){                                       // swooping in from the west, over his head, on to the first rock
+  L.flock = {k: 0, t: 0, birds: R2_FLOCK_OFF.map((o, i) => { const b = {x: camX - 16 - i * 14, y: camY + 16 + hash2(i, 41) * 36, face: true};
+    r2BirdGo(b, r2PerchAt(0, i), i * 4, {x: P.x + 5 + 30 - i * 6, y: P.y - 46 - hash2(i, 42) * 24}); return b; })};
+  creatureCall(camX + 10, 1, 0.9); }
+function r2FlockTick(L){
+  const F = L.flock; if(!F) return; const t = ++F.t, last = R2_PERCH.length - 1;
+  if(t === 26) creatureCall(P.x + 40, 1.08, 0.8);
+  if(F.k < last && !L.leap && P.x + P.w / 2 > R2_PERCH[F.k] - 46){ F.k++;                     // he's near: on they go, a hop east
+    F.birds.forEach((b, i) => r2BirdGo(b, r2PerchAt(F.k, i), 2 + Math.floor(hash2(i, F.k) * 24)));
+    creatureCall(R2_PERCH[F.k - 1], 0.95 + Math.random() * 0.15, 0.7); }
+  F.birds.forEach((b, i) => {
+    if(b.dive){ r2BirdDive(b, i); return; }
+    if(b.go){ if(b.wait > 0){ b.wait--; return; } b.sit = false;
+      b.u = Math.min(1, b.u + 1 / b.dur); const q = sh2Bez(b.from, b.via, b.to, ease(b.u)); b.x = q.x; b.y = q.y; b.face = b.to.x >= b.from.x;
+      if(b.u >= 1){ b.go = false; b.sit = true; } return; }
+    b.face = P.x + P.w / 2 > b.x; b.peck = ((t + i * 37) % 170) < 10; });
+}
+// off the cliff first: up and out over the drop, and down, folded, head first
+function r2BirdDive(b, i){
+  const D = b.dive; if(b.gone) return; if(D.wait > 0){ D.wait--; return; } const t = ++D.t;
+  if(t === 1){ D.x0 = b.x; D.y0 = b.y; b.sit = false; b.go = false; creatureCall(b.x, 1.05 + i * 0.03, 0.6); }
+  if(t <= 26){ const q = sh2Bez({x: D.x0, y: D.y0}, {x: D.x0 + 24, y: D.y0 - 44}, {x: R2_CLIFF.x + 16 + i * 7, y: R2_CLIFF.top - 50 + (i % 3) * 7}, ease(t / 26));
+    b.x = q.x; b.y = q.y; b.face = true; return; }
+  if(!b.plunge){ b.plunge = true; D.vy = 0.5; }
+  D.vy = Math.min(10, D.vy + 0.45); b.y += D.vy; b.x += 0.3;
+  if(b.y > R2_CLIFF.top + 320) b.gone = true;
+}
+
+// THE LEAP: she peels off his pack (the Landing's: rising, a loop round his head, out over the drop); waits there,
+// beckoning, drifting back towards him and out; he jumps
+const r2Pack = () => ({x: P.x + 5 - P.dir * 5, y: P.y + P.h - STAND_H + 10});
+const r2Head = () => ({x: P.x + 5, y: P.y + P.h - STAND_H - 10});
+const r2DiverAt = () => ({x: P.x + 6, y: P.y + P.h - STAND_H + 8});        // his middle (the hero's frame's)
+const r2AtCliff = () => P.grnd && P.x + P.w / 2 > R2_CLIFF.x - 60 && Math.abs(P.y + P.h - r2RidgeY(P.x + P.w / 2)) < 2;
+function r2LeapStart(L){
+  L.leap = {stage: 1, t: 0, j: {...r2Pack(), s: 0}, spray: [], bubbles: []}; JELLY.away = true; L.noChute = true;
+  P.vx = 0; P.runT = 0; P.dir = 1; SND.sfx('orb');
+  L.flock.birds.forEach((b, i) => { b.dive = {t: 0, wait: 4 + i * 8}; });
+}
+function r2LeapTick(L){
+  const Q = L.leap, J = Q.j, t = ++Q.t, T = R2_LEAP, D = R2_DIVE;
+  if(Q.stage === 1){ P.vx = 0;
+    const pk = r2Pack(), hd = r2Head();
+    if(t < 24){ const u = ease(t / 24); J.x = pk.x + (hd.x - pk.x) * u; J.y = pk.y + (hd.y - pk.y) * u; }
+    else if(t < 80){ const a = (t - 24) / 56 * Math.PI * 2; J.x = hd.x + Math.sin(a) * 18; J.y = hd.y - 2 + Math.sin(a * 2) * 4; }
+    else { const u = ease((t - 80) / 40); J.x = hd.x + (R2_HOVER.x - hd.x) * u; J.y = hd.y + (R2_HOVER.y - hd.y) * u; }
+    J.s = Math.min(1, t / 24);
+    if(t >= T.wake){ Q.stage = 2; Q.t = 0; } return; }
+  if(Q.stage === 2){ const c = t % 300, k = c > 150 && c < 230 ? Math.sin((c - 150) / 80 * Math.PI) : 0, hd = r2Head();
+    J.x = R2_HOVER.x + (hd.x - R2_HOVER.x) * 0.55 * k; J.y = R2_HOVER.y + (hd.y - R2_HOVER.y) * 0.55 * k + Math.sin(frame * 0.08) * 2;
+    if(!P.grnd && P.x + P.w / 2 > R2_CLIFF.x + 1){                                      // he's gone off: his jump, his line
+      Q.stage = 3; Q.t = 0; Q.fx = J.x; Q.fy = J.y; Q.vx = Math.max(1.3, P.vx); Q.vy = P.vy; Q.a = 0; Q.wrap = 0; P.vx = 0; P.vy = 0; }
+    return; }
+  if(Q.stage === 3){                                             // she swoops to him and wraps round his helmet; over the top he tips head down
+    Q.vy = Math.min(Q.vy + G, 8); P.x += Q.vx; P.y += Q.vy; Q.vx *= 0.985;
+    const hd = r2Head();
+    if(t <= T.swoop){ const u = ease(t / T.swoop); J.x = Q.fx + (hd.x - Q.fx) * u; J.y = Q.fy + (hd.y - Q.fy) * u; } else { J.x = hd.x; J.y = hd.y; }
+    Q.wrap = Math.max(0, Math.min(1, (t - T.swoop) / T.wrap));
+    if(t === T.swoop) SND.sfx('chute', 1.35, kitPan(P.x), 0.6);
+    if(t === T.swoop + T.wrap){ SND.sfx('chime', 1.2, kitPan(P.x), 0.6); SND.sfx('glint', 1.5, kitPan(P.x), 0.5); JELLY.thrill = 20; }
+    if(Q.vy > 0) Q.a += (Math.PI - Q.a) * 0.08;
+    const tx = Math.max(R2_STRIP.x0, Math.min(WW - VW, P.x + 5 - VW * 0.45)), ty = Math.max(0, Math.min(CAM_MAXY, P.y - VH * 0.4));
+    camX += (tx - camX) * 0.2; camY += (ty - camY) * 0.15;
+    if(P.y > R2_CLIFF.top + T.drop){ const c = r2DiverAt();
+      Q.stage = 4; Q.t = 0; Q.s = 0; Q.v = Q.vy; Q.cx = camX; Q.cy = camY; Q.sx = c.x - camX; Q.sy = c.y - camY; Q.px = Q.sx; Q.py = Q.sy; Q.surf = VH + 99;
+      Q.wing = [{dx: -30, dy: 34, ph: 0}, {dx: 34, dy: 56, ph: 2}]; SND.sfx('rush', 1, kitPan(P.x), 1); }
+    return; }
+  if(Q.stage === 4){                                             // the drop: the cliff speeding past, the sea coming up
+    Q.v = Math.min(D.vmax, Q.v + 0.16); Q.s += Q.v; Q.a += (Math.PI - Q.a) * 0.12;
+    const u = ease(Math.min(1, t / 50)); Q.px = Q.sx + (R2_CLIFF.x + 34 - Q.cx - Q.sx) * u; Q.py = Q.sy + (VH * 0.36 - Q.sy) * u;
+    const head = Q.py + 12; Q.surf = head + (D.len - Q.s);           // the sea's surface in his plane, coming up to his head;
+    camY = Q.cy + (R2_TOP.ground - 6 - head - Q.cy) * u;                 // the horizon at his eye (the sky's camera: the strip has its own), so
+                                                                          // the near sea meets it as he goes in
+    for(const w of Q.wing) if(!w.in && Q.surf < Q.py + w.dy + 5){ w.in = true; SND.sfx('splash', 1.5, 0.3, 0.5); r2Spray(Q, Q.px + w.dx, Q.surf, 0.45); }   // the birds go in first
+    if(Q.surf <= head){ Q.stage = 5; Q.t = 0; Q.u = 0; L.shake = 12; SND.sfx('plunge', 1, kitPan(P.x), 1); SND.sfx('splash', 0.6, kitPan(P.x), 0.8); r2Spray(Q, Q.px, Q.surf, 1); }
+    return; }
+  if(Q.stage === 5){                                             // in: the water takes his speed, not his line
+    Q.v = Math.max(3.4, Q.v * 0.94); Q.s += Q.v; Q.u += Q.v; Q.surf -= Q.v; Q.a = Math.PI;
+    for(const p of Q.spray) p.y -= Q.v;
+    if(t % 2 === 0) Q.bubbles.push({x: Q.px - 3 + Math.random() * 6, y: Q.py - 6 + Math.random() * 10, r: Math.random() < 0.3 ? 2 : 1, w: Math.random() * 6});
+    for(const b of Q.bubbles){ b.y -= Q.v + 0.6; b.x += Math.sin((b.y + b.w * 9) * 0.12) * 0.3; }
+    Q.bubbles = Q.bubbles.filter(b => b.y > -4);
+    if(t === 36) SND.sfx('surge', 0.6, 0, 0.7);
+    if(t === 96){ SND.sfx('chime', 0.75, 0, 0.45, 0.6); SND.sfx('hum', 0.55, 0, 0.3, 0.6); }
+    if(t >= D.under && !L.end) L.end = {t: 0};
+  }
+}
+// the splash: a narrow column straight up (the gannet's: in clean), a ring out along the surface (k: how big)
+function r2Spray(Q, x, y, k){
+  for(let n = 0; n < 34 * k; n++){ const col = n < 18 * k; Q.spray.push({x: x + (Math.random() - 0.5) * (col ? 4 : 2), y,
+    vx: col ? (Math.random() - 0.5) * 0.5 : (Math.random() < 0.5 ? -1 : 1) * (0.8 + Math.random() * 1.8) * k, vy: col ? -(3 + Math.random() * 5) * k : -(0.5 + Math.random() * 1.5),
+    life: 34 + Math.random() * 20, col: Math.random() < 0.6 ? '#dceef0' : '#8ac8cc', w: col && Math.random() < 0.4 ? 2 : 1}); }
+}
+function r2SprayTick(Q){ for(const p of Q.spray){ p.x += p.vx; p.y += p.vy; p.vy += 0.22; p.life--; } Q.spray = Q.spray.filter(p => p.life > 0); }
+
+// his poses: crawling out of the puddle (and still, crouched, in the black). (The dive draws him itself: r2DrawDiver)
 defineAbility({id: 'r2pose', pose: () => {
   if(LEVEL !== R2) return null;
   const L = LEVEL;
   if(L.wake && L.wake.t < R2_WAKE.free) return L.wake.moving ? 'crawl' + ((L.wake.t >> 3) & 3) : 'crouch0';
-  if(L.tilt) return L.tilt.phase === 'sink' ? 'sink' + ((L.tilt.s >> 4) & 1) : L.tilt.phase === 'fall' ? 'fall' : L.tilt.phase === 'slide' ? 'jump' : null;
   return null; }});
 
 function drawReefEnd(t){
@@ -345,9 +476,9 @@ const r2Set = (k0, k1, open) => L => { blocksReset(R2_BLOCKS);
 R2.reach = {
   start: {x: 100, y: R2_A.floor},
   everyStateSpots: true,                                       // (the blocks, moved, are new ground)
-  prepare(L){ L.wake = null; L.take = null; L.coralGot = true; R2_DOOR.h = 0; R2_DOOR.reach = 1; L.trip = null; L.mural = null; L.muralDone = true; L.tilt = null; L.voice = null; },
+  prepare(L){ L.wake = null; L.take = null; L.coralGot = true; R2_DOOR.h = 0; R2_DOOR.reach = 1; L.trip = null; L.mural = null; L.muralDone = true; L.seal = null; L.sealed = true; L.leap = null; L.flock = null; L.voice = null; },
   goals: [{name: 'the coral', x0: 200, x1: 226, y: R2_A.floor},
-          {name: 'the stair\'s top', x0: 560, x1: 576, y: 240},
+          {name: 'the stair\'s top', x0: 560, x1: 576, y: 240 + R2_OY},
           {name: 'the passage', x0: 600, x1: 630, y: R2_C.floor},
           {name: 'the room\'s floor', x0: 800, x1: 860, y: R2_D.floor},
           {name: 'the first shelf', x0: R2_L1.x0, x1: R2_L1.x0 + 16, y: R2_L1.top},

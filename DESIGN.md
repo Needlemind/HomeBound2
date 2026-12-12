@@ -779,19 +779,32 @@ then the daylight and the mural; then the fall into the Deep Run.
 6. *Out, and the mural.* Through the upper door, out into the daylight. Still grey, as it was when he went into the
    reef, but there is hope here: sunlight breaking through the clouds. The mural stands there. They approach; the
    coral lights up for good; the Deep Run's kelp flashes for a moment, then goes dark.
-7. *The fall.* The land tilts. Barnes and Jelly are tossed down a slippery slope into black water. Even Jelly's glow
-   fades, from teal to deep green, to navy blue, to black. The darkness swallows them whole. The end of the level
-   (and the slip-and-slide into the Deep Run: its opening rhymes with this).
+7. *The leap* (the owner's, 2026-12-12, replacing the fall: "more of an intentional leap than a fall. They go in with
+   purpose"). Once Barnes is out on the crown, the way back down seals shut behind him. After the mural a flock of
+   teal watcher birds swoops in and entices him east; together they head along the reef's back to a cliff top. Jelly
+   peels off his backpack and entices him forward, as she did in the Landing; he jumps (the player's, all of it up to
+   here), and rather than make a parachute she wraps round his helmet, and they drop a great height, the cliff
+   speeding past, and into the dark water like a gannet. (Was: the land tilts, they are tossed down a slope into
+   black water, her glow fading teal to black.)
 
 **Decided (the owner's, 2026-12-11: "I agree with everything"):** he walks to the coral in the dark himself (the
 orange light the first thing to head for); Jelly opens the ancient door (her keys, one door in every level); no
 sting asked in this level (she has only just come round: the rule of one sting a level bends here, on purpose); one
 egg, in the puzzle room, off the way; the puzzle room's logic as proposed below; the sonar's ping kept at the mural;
 on dry stone, his own walk and run. **The old voice comes at the push** (the owner's words), as he first leans into
-the block: **"HAVE YOU GOT THE STRENGTH?"** (its third time, for his third skill). **The ending:** her glow is the
-last colour on screen, swallowed by the water rather than going out (it went out once already, in the dark room).
-**Open:** the level's name; the watchers; the music after the dark room (built: a sparse song that begins as the
-door opens, to be heard).
+the block: **"HAVE YOU GOT THE STRENGTH?"** (its third time, for his third skill). **The ending** (superseded 2026-12-12 by the leap, above): her glow was to be swallowed by the water.
+**Built (2026-12-12), the leap:** the seal, a makers' slab rising in the ramp's mouth as he steps out (he turns at the
+sound); the mural as before; then seven watchers swoop in from the west over his head and wait on the ridge's rocks, a
+hop further east each time he comes near; the ridge climbs a few steps over the rooms to the cliff top. There the
+birds dive off first, one by one, folded, head first; Jelly peels off his pack and waits over the drop, beckoning (no
+chute: she's off him). His jump is his. She swoops in and seals over his helmet, her tentacles streaming back along
+him; over the top of the jump he tips head down, arms back (a gannet), and they drop: the cliff (painted on far below
+the level's foot) runs past, the horizon held at his eye, the sea rising to meet it; in with a narrow splash, two of
+the birds just ahead of them. Under, their line held straight down, the bubbles after them, her light round his
+helmet the brightest thing, thrown on ahead, steady teal (not swallowed: this is her breath, the Deep Run's power,
+given here); then black, her light last. **This moves breath's first showing to the Reef's end** (section 6 says the
+Deep Run; the Deep Run still teaches it). **Open:** the level's name; the music (to be heard); whether the dive should
+hold a beat longer under the water before the end card.
 **Decided (proposed, agreed): the puzzle room.** The pad is set in the floor at the room's right; the glowing stone up on a high ledge
 above it, out of a jump's reach. Blocks (crag-coloured, as the first) make the steps up to it, pushed into place
 (never pulled, so the order matters; a block pushed where it can't come back sinks into the floor and rises at its
@@ -1019,6 +1032,7 @@ motes rising (stronger while he carries one): here it goes. In the grotto's dark
 
 | Date | Change |
 |---|---|
+| 2026-12-12 | The Reef's level 2's ending rebuilt to the owner's design: the leap, not the fall. The way back seals behind him on the crown (a makers' slab rises in the ramp's mouth); after the mural a flock of seven teal watchers swoops in and leads him east along a new ridge over the rooms to a cliff top, hopping ahead; there they dive off first; Jelly peels off his pack and beckons over the drop (the Landing's); his jump; she wraps round his helmet (no chute) and he tips head down; a long painted drop down the cliff face; a gannet's entry into the dark sea; under, straight down, bubbles, her light steady teal round his helmet and thrown ahead; black, her light last. The tilt, the pit and the teal-to-black fade are gone. The level is taller (sky over the crown) and wider (the ridge and cliff); a dive pose for him (legs together, arms back). Sounds: the drop's wind and the gannet's plunge. The reach checker no longer counts a spot where he'd stand inside rock (a crawlspace's roof), which gave a false way up through the reef's back; levels 1-5 read as before. |
 | 2026-12-11 | The blocks' scrape made smooth (the owner's: too staccato): one continuous grating scrape, looped, while a block moves, easing in as it starts and out in a tenth of a second as it stops (and when it sinks home); the crunch as it gives and lands kept. |
 | 2026-12-11 | The blocks' sound, the owner's (it went on too long, even after a block stopped; it should match what they're made of): they are crag rock, the reef's old coral stone, porous and brittle. They had the stone doors' long grind (2.6 seconds, a new one every third of a second, overlapping); now their own short sounds: a gritty grating drag, crumbs crackling off, a sixth of a second each, so it stops when the block does; a dull crunch as it first gives and as it lands; grinding down and up when it sinks home. In the room's reverb. |
 | 2026-12-11 | The coral level, the owner's notes: the scenery behind the mural now has the Crags' depth (the sky's clouds and far crags out of focus, as at the Crags' start). Her glow and the coral's now match the Shallows' level 4 exactly: one look, the kit's (`drawJellyLight`: a smooth teal glow forty pixels across, pulsing gently, lifting the dark by the same amount), the coral's in its orange; dimmer while she's grey. Level 4 draws hers with it too, pixel for pixel as before. Lower, to show her frailty, stays an option for later levels. |

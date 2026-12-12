@@ -276,6 +276,18 @@ const SND = (() => {
     B.give = buf(0.4, (d, n) => { let g = 0;
       for (let i = 0; i < n; i++) { const t = i / SR; g *= 0.9; if (Math.random() < (t < 0.05 ? 0.05 : 0.004 * Math.exp(-t * 6))) g = noise() * 1.2;
         d[i] = Math.sin(2 * Math.PI * (70 - t * 60) * t) * Math.exp(-t * 22) * 0.9 + noise() * Math.exp(-t * 40) * 0.5 + g * Math.exp(-t * 4); } lp(d, 0.25); });
+    // the Reef's end: the dive. rush: the wind of a long drop, rising as it goes, gusting; plunge: the gannet's way in,
+    // a sharp crack on the water, a deep thump, the fizz of the bubbles after him
+    B.rush = buf(3.2, (d, n) => { let y = 0, y2 = 0;
+      for (let i = 0; i < n; i++) { const t = i / SR, u = t / 3.2, k = 0.02 + 0.16 * u * u;
+        y += k * (noise() - y); y2 += 0.01 * (noise() - y2);
+        const env = Math.min(1, t / 0.4) * (0.35 + 0.65 * u) * (1 + 0.25 * Math.sin(2 * Math.PI * 1.3 * t) * Math.sin(2 * Math.PI * 0.7 * t + 1));
+        d[i] = (y * 2.2 + y2 * 3) * env; } });
+    B.plunge = buf(1.4, (d, n) => {
+      for (let i = 0; i < n; i++) { const t = i / SR, f = 70 + 90 * Math.exp(-t * 12);
+        d[i] = noise() * Math.exp(-t * 60) * 1.1 + Math.sin(2 * Math.PI * f * t) * Math.exp(-t * 5) * 0.9
+          + noise() * 0.35 * Math.exp(-t * 2.2) * (0.5 + 0.5 * Math.sin(t * 140 + Math.sin(t * 37) * 3)) * Math.min(1, t / 0.05); }
+      lp(d, 0.3); });
     B.hum = buf(1.9, (d, n) => {     // the alien door: a hum rising through it, air, and a bell as it opens
       let y = 0, p1 = 0, p2 = 0, p3 = 0; for (let i = 0; i < n; i++) { const t = i / SR, f = 170 + 250 * Math.min(1, t / 1.2), env = Math.min(1, t / 0.3) * (t > 1.5 ? Math.max(0, (1.9 - t) / 0.4) : 1);
         p1 += f / SR; p2 += f * 1.006 / SR; p3 += f * 2.003 / SR; y += 0.05 * (noise() - y);
@@ -717,7 +729,7 @@ const SND = (() => {
     setInterval(tick, 25);
   }
 
-  const VOL = { sand: 0.2, stone: 0.08, wade: 0.13, call: 0.15, call2: 0.15, grind: 0.3, hum: 0.28, glint: 0.06, chime: 0.2, egg: 0.24, ping: 0.26, jump: 0.25, land: 0.35, step: 0.12, drop: 0.25, orb: 0.22, scrap: 0.2, splash: 0.35, win: 0.35, chute: 0.3, pinch: 0.3, stomp: 0.35, alarm: 0.22, crash: 0.4, lever: 0.35, rumble: 0.6, swim: 0.18, flick: 0.3, o2: 0.22, heart: 0.55, sting: 0.32, surge: 0.3, drip: 0.2, give: 0.4 };
+  const VOL = { sand: 0.2, stone: 0.08, wade: 0.13, call: 0.15, call2: 0.15, grind: 0.3, hum: 0.28, glint: 0.06, chime: 0.2, egg: 0.24, ping: 0.26, jump: 0.25, land: 0.35, step: 0.12, drop: 0.25, orb: 0.22, scrap: 0.2, splash: 0.35, win: 0.35, chute: 0.3, pinch: 0.3, stomp: 0.35, alarm: 0.22, crash: 0.4, lever: 0.35, rumble: 0.6, swim: 0.18, flick: 0.3, o2: 0.22, heart: 0.55, sting: 0.32, surge: 0.3, drip: 0.2, give: 0.4, rush: 0.32, plunge: 0.45 };
   const VARY = { step: 0.3, sand: 0.35, stone: 0.3, wade: 0.25, scrap: 0.2, orb: 0.06, glint: 0 };
   // pan -1 left to 1 right; v scales its usual volume; wet (0-1) sends more of it into the reverb, so it
   // sounds further off, echoing back across the water

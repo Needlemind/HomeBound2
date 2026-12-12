@@ -4,7 +4,8 @@
 // the stair; the block in the passage (the lean, the old voice as he first leans in, it gives); off the lip, the
 // room; the blocks as steps (and what can't be done: pulling, pushing with the stone, the shelf's block lost); the
 // egg; the stone to the pad (the camera goes to the door as it opens); the glide to the door's ledge; the crown;
-// the mural; the tilt, the black water, her glow the last colour; the end.
+// the crown, the way back sealing; the mural; the watchers along the ridge to the cliff top; the leap, the dive, the
+// sea; the end.
 //   node tests/coral.js     Every line PASS; last line []. Screenshots tests/out/coral_*.png
 const path = require('path'), fs = require('fs');
 const { chromium } = require('playwright');
@@ -27,7 +28,7 @@ let r;
     window.walk = (dir, until, max = 900) => { const k = dir > 0 ? 'ArrowRight' : 'ArrowLeft'; for (let t = 0; t < max && !until(); t++) go(1, [k]); return until(); };
     window.held = () => levelPlay().hold && levelPlay().hold();
   });
-  const { R2_C, R2_D, R2_L1, R2_L2, R2_E } = await p.evaluate(() => ({ R2_C, R2_D, R2_L1, R2_L2, R2_E }));   // (the shapes, for the checks)
+  const { R2_C, R2_D, R2_L1, R2_L2, R2_E, R2_LEAP } = await p.evaluate(() => ({ R2_C, R2_D, R2_L1, R2_L2, R2_E, R2_LEAP }));   // (the shapes, for the checks)
   const shot = async n => { await p.evaluate(() => { ctx.setTransform(3, 0, 0, 3, 0, 0); ctx.globalAlpha = 1; draw(); }); await p.screenshot({ path: path.join(OUT, `coral_${n}.png`) }); };
   const check = (name, ok, detail) => console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${ok ? '' : '  ' + JSON.stringify(detail)}`);
 
@@ -148,7 +149,7 @@ let r;
   // 9b HIS STEPS: the stone tap, soft, with an echo in the big rooms (none outside); the engine's scuff softened
   r = await p.evaluate(() => { const heard = []; const o = SND.sfx; SND.sfx = (n, r, pan, v, wet) => heard.push({n, v: +(v || 1).toFixed(2), wet: +(wet || 0).toFixed(2), f: frame});
     const run = (x, bot, k) => { heard.length = 0; at(x, bot); go(70, [k]); go(30); return heard.filter(h => h.n === 'stone' || h.n === 'step'); };
-    fresh({skip: true}); const room = run(R2_L1.x0 - 12, R2_D.floor, 'ArrowLeft'); LEVEL.upOpen = true; const out = run(290, R2_TOP.ground, 'ArrowRight'); SND.sfx = o;
+    fresh({skip: true}); const room = run(R2_L1.x0 - 12, R2_D.floor, 'ArrowLeft'); LEVEL.upOpen = true; LEVEL.sealed = true; const out = run(290, R2_TOP.ground, 'ArrowRight'); SND.sfx = o;
     const st = room.filter(h => h.n === 'stone'), echoes = st.filter(h => h.wet === 1), scuff = room.find(h => h.n === 'step');
     return {taps: st.length - echoes.length, echoes: echoes.length, wet: st[0] && st[0].wet, scuff: scuff && scuff.v, outEchoes: out.filter(h => h.n === 'stone' && h.wet === 1).length, outTaps: out.filter(h => h.n === 'stone').length}; });
   check('his steps: the stone tap (as in his other levels), soft; in the puzzle room in its reverb with an echo each; outside, no echo; the scuff softened',
@@ -168,23 +169,80 @@ let r;
   check('the glide: off the top shelf\'s west edge her chute opens and carries him to the door\'s ledge; through, up the ramp, out onto the crown', r.chute && r.ledge && r.up && r.crown, r);
   await shot('crown');
 
-  // 11 THE MURAL: he walks to it; she lights the coral on it (found, kept), the ping, the Deep Run's hint flashes and
-  //    goes dark; then the land tilts and they slide off into the black water; her glow the last colour (teal, deep
-  //    green, navy, black); the end, the level won
-  r = await p.evaluate(() => { fresh({skip: true}); LEVEL.upOpen = true; at(R2_MURAL.x0 + 80, R2_TOP.ground); const s = {};
+  // 11 THE SEAL: out on the crown, he turns at the sound; a slab rises in the ramp's mouth behind him and the way back
+  //    down is gone (solid: walking back east he stops at it)
+  r = await p.evaluate(() => { fresh({skip: true}); LEVEL.upOpen = true; R2_UPDOOR.h = 0; const s = {};
+    at(R2_RAMP.x1 - 20, r2RampY(R2_RAMP.x1 - 20)); s.out = walk(-1, () => !!LEVEL.seal, 600); s.inMouth = P.x + P.w > R2_TOP.x1 - 15;
+    let held = 0, turned = false; for (let t = 0; t < 200 && LEVEL.seal; t++){ const x = P.x; go(1, ['ArrowLeft']); if (P.x === x) held++; if (P.dir > 0) turned = true; }
+    s.held = held; s.turned = turned; s.sealed = LEVEL.sealed && R2_SEAL.h === R2_SEAL.bot - R2_SEAL.top;
+    walk(1, () => false, 120); s.stopped = Math.round(P.x + P.w) <= R2_SEAL.x + 1; return s; });
+  check('the seal: out on the crown he turns at the sound; the slab rises in the ramp\'s mouth behind him; the way down is gone (he stops at it)',
+    r.out && !r.inMouth && r.held > 80 && r.turned && r.sealed && r.stopped, r);
+  await p.evaluate(() => { fresh({skip: true}); LEVEL.upOpen = true; at(R2_TOP.x1 - 30, R2_TOP.ground); go(R2_SEAL_T.thud - 4); }); await shot('seal');
+
+  // 12 THE MURAL: he walks to it; she lights the coral on it (found, kept), the ping, the Deep Run's hint flashes and
+  //    goes dark; then the watchers swoop in over him from the west and on east, to the ridge's first rock
+  r = await p.evaluate(() => { fresh({skip: true}); LEVEL.upOpen = true; LEVEL.sealed = true; at(R2_MURAL.x0 + 80, R2_TOP.ground); const s = {};
     s.conchBefore = !muralFound(0) && muralLit(0, R2_MURAL_END.before);   // a save without the conch (test play): lit all the same
     s.started = walk(-1, () => !!LEVEL.mural, 300);
     s.conchDuring = [0, R2_END.lit, R2_END.kelp + 40].every(t => muralEndCol(t, R2_MURAL_END)(0, 0) === MURAL_INGR[0][0]);
     go(R2_END.lit + 2); s.found = muralFound(1);
-    let ping = false, tilt = false, sink = false, cols = new Set(), won = false;
-    for (let t = 0; t < 1200 && !gameover; t++){ go(1); if (LEVEL.ping > 0) ping = true; if (LEVEL.tilt) tilt = true;
-      if (LEVEL.tilt && LEVEL.tilt.phase === 'sink'){ sink = true; cols.add(r2SwallowCol(r2Swallow(LEVEL))); } }
-    s.ping = ping; s.tilt = tilt; s.sink = sink; s.cols = [...cols]; s.won = gameover && win; s.kept = JSON.stringify(localStorage).includes('reef'); return s; });
-  check('the mural: the conch lit on it already (the Shallows done, whatever the save says); she lights the coral on it (found), the ping; the land tilts, they slide into the black water; her glow swallowed, teal to black; the level won',
-    r.conchBefore && r.conchDuring && r.started && r.found && r.ping && r.tilt && r.sink && r.cols.length >= 3 && r.won, r);
-  await p.evaluate(() => { fresh({skip: true}); LEVEL.upOpen = true; at(R2_MURAL.x0 + 30, R2_TOP.ground); walk(-1, () => !!LEVEL.mural, 300); camX = Math.max(0, P.x - VW / 2); camY = R2_TOP.ground - VH * 0.6; go(R2_END.lit + 20); }); await shot('mural');
-  await p.evaluate(() => { for (let t = 0; t < 900 && !(LEVEL.tilt && LEVEL.tilt.phase === 'slide'); t++) go(1); go(20); }); await shot('tilt');
-  await p.evaluate(() => { for (let t = 0; t < 900 && !(LEVEL.tilt && LEVEL.tilt.phase === 'sink'); t++) go(1); go(60); }); await shot('sink');
+    let ping = false; for (let t = 0; t < 600 && LEVEL.mural; t++){ go(1); if (LEVEL.ping > 0) ping = true; } s.ping = ping;
+    const F = LEVEL.flock; s.flock = !!F && F.birds.length; s.fromWest = F && F.birds.every(b => b.x < camX);
+    let over = 0; for (let t = 0; t < 320; t++){ go(1); if (F.birds.some(b => Math.abs(b.x - P.x) < 40 && b.y < P.y)) over++; }
+    s.over = over; s.perched = F.birds.every(b => b.sit && Math.abs(b.x - R2_PERCH[0]) < 30); s.free = !held(); s.kept = JSON.stringify(localStorage).includes('reef'); return s; });
+  check('the mural: the conch lit on it already (the Shallows done, whatever the save says); she lights the coral on it (found), the ping; then the watchers swoop in from the west, over him, on east to the ridge\'s first rock; his again',
+    r.conchBefore && r.conchDuring && r.started && r.found && r.ping && r.flock === 7 && r.fromWest && r.over > 5 && r.perched && r.free, r);
+  await p.evaluate(() => { fresh({skip: true}); LEVEL.upOpen = true; LEVEL.sealed = true; at(R2_MURAL.x0 + 30, R2_TOP.ground); walk(-1, () => !!LEVEL.mural, 300); camX = Math.max(0, P.x - VW / 2); camY = R2_TOP.ground - VH * 0.6; go(R2_END.lit + 20); }); await shot('mural');
+  await p.evaluate(() => { for (let t = 0; t < 600 && LEVEL.mural; t++) go(1); go(50); }); await shot('watchers');
+
+  // 13 THE RIDGE: the birds wait on its rocks, a hop further east each time he comes near, never more than a hop
+  //    ahead; he climbs its steps (his jumps) to the cliff top. Off its edge too soon (no birds yet), he's back on top
+  const ridge = () => p.evaluate(() => { const s = {ks: []};
+    for (let t = 0; t < 2400 && !LEVEL.leap; t++){ const up = r2RidgeY(P.x + P.w + 6) < P.y + P.h - 2;
+      go(1, up && P.grnd ? ['ArrowRight', 'Space'] : ['ArrowRight']); if (LEVEL.flock && s.ks[s.ks.length - 1] !== LEVEL.flock.k) s.ks.push(LEVEL.flock.k);
+      if (LEVEL.flock && LEVEL.flock.birds.some(b => b.sit && b.x > R2_PERCH[LEVEL.flock.k] + 40)) s.ahead = true; }
+    s.leap = !!LEVEL.leap; s.top = feet() === r2RidgeY(P.x + 5) && P.x + 5 > R2_CLIFF.x - 70; return s; });
+  await p.evaluate(() => { fresh({skip: true}); LEVEL.upOpen = true; LEVEL.sealed = true; LEVEL.muralDone = true; at(380, R2_TOP.ground); r2FlockStart(LEVEL); go(150); });
+  r = await ridge();
+  check('the ridge: the birds wait on its rocks, a hop on each time he comes near (every rock, in turn, never further); he climbs its steps to the cliff top, and the leap begins there',
+    JSON.stringify(r.ks) === '[0,1,2,3,4]' && !r.ahead && r.leap && r.top, r);
+  r = await p.evaluate(() => { fresh({skip: true}); LEVEL.upOpen = true; LEVEL.sealed = true; at(R2_CLIFF.x - 30, R2_CLIFF.top); walk(1, () => P.y > R2.h - 50, 900);
+    for (let t = 0; t < 900 && P.y + P.h > R2_CLIFF.top + 2; t++) go(1); return {back: feet() === R2_CLIFF.top && P.x < R2_CLIFF.x, leap: !!LEVEL.leap}; });
+  check('off the cliff too soon (before the mural): back on its top, no leap', r.back && !r.leap, r);
+
+  // 14 THE LEAP: at the cliff top the birds dive off it first, one by one; Jelly peels off his pack, loops his head, out
+  //    over the drop (held), and waits, beckoning (his again; no chute: she's off him). He jumps (his): she swoops to him
+  //    and wraps round his helmet, no chute; over the top of his jump he tips head down; the drop, the cliff run past,
+  //    the sea up to meet his head and the horizon; in (the splash, the birds in first); under, his line held, her light
+  //    round his head steady teal, bubbles after him; black, her light last; the level won
+  await p.evaluate(() => { fresh({skip: true}); LEVEL.upOpen = true; LEVEL.sealed = true; LEVEL.muralDone = true; at(R2_PERCH[4] - 60, r2RidgeY(R2_PERCH[4] - 60)); r2FlockStart(LEVEL); LEVEL.flock.k = 4;
+    LEVEL.flock.birds.forEach((b, i) => { const q = r2PerchAt(4, i); b.x = q.x; b.y = q.y; b.go = false; b.sit = true; }); go(2); });
+  r = await p.evaluate(() => { const s = {}; walk(1, () => !!LEVEL.leap, 200); s.away = JELLY.away; s.hero = GAME.heroSprites() === HERO;
+    let heldN = 0, dove = 0; for (let t = 0; t < R2_LEAP.wake + 5; t++){ if (held()) heldN++; go(1, ['ArrowRight']); dove = LEVEL.flock.birds.filter(b => b.plunge || b.gone).length; }
+    s.held = heldN; s.dove = dove; const J = LEVEL.leap.j; s.over = J.x > R2_CLIFF.x + 10 && J.y < R2_CLIFF.top; s.free = !held() && LEVEL.leap.stage === 2;
+    go(60); s.noChute = !CHUTE.has(); return s; });
+  check('the leap: the birds dive off the cliff first; she peels off his pack and out over the drop (held), then waits there, beckoning; his again, no chute',
+    r.away && r.hero && r.held >= R2_LEAP.wake - 2 && r.dove === 7 && r.over && r.free && r.noChute, r);
+  await shot('coax');
+  r = await p.evaluate(() => { const s = {}; walk(1, () => P.x + 5 > R2_CLIFF.x - 8, 200); go(1, ['ArrowRight', 'Space']); const Q = LEVEL.leap;
+    s.off = false; let wrapAt = -1, chute = false, tipped = -1, minY = 1e9;
+    for (let t = 0; t < 120 && Q.stage < 4; t++){ go(1, ['ArrowRight']); if (Q.stage === 3) s.off = true; if (P.chute) chute = true; minY = Math.min(minY, P.y);
+      if (Q.wrap >= 1 && wrapAt < 0) wrapAt = t; }
+    s.wrapAt = wrapAt; s.chute = chute; s.tipped = +Q.a.toFixed(2); s.jumped = minY < R2_CLIFF.top - 40; s.hidden = levelPlay().hidePlayer();
+    let pass = 0, surfAtHead = false, s0 = Q.s; for (let t = 0; t < 400 && Q.stage === 4; t++){ go(1); pass++; } s.drop = pass; s.ran = Math.round(Q.s - s0); s.len = R2_DIVE.len - 30;
+    s.horizon = Math.abs((R2_TOP.ground - 6 - camY) - (Q.py + 12)) < 2; s.in = Q.stage === 5; s.splash = Q.spray.length > 20; s.birdsIn = Q.wing.every(w => w.in);
+    let lit = 0, bub = 0; for (let t = 0; t < 120; t++){ go(1); bub = Math.max(bub, Q.bubbles.length); } s.bubbles = bub; s.line = Math.abs(Q.a - Math.PI) < 0.01;
+    for (let t = 0; t < 400 && !gameover; t++) go(1); s.won = gameover && win; return s; });
+  check('the jump, his: off the edge, she swoops to him and wraps round his helmet (no chute); over the top he tips head down; the long drop, the cliff run past; the sea meets his head at the horizon; in, the splash, the birds in first; under, his line, bubbles after him; the level won',
+    r.off && r.wrapAt > 0 && r.wrapAt < 40 && !r.chute && r.tipped > 1.5 && r.jumped && r.hidden && r.drop > 100 && r.ran >= r.len && r.horizon && r.in && r.splash && r.birdsIn && r.bubbles >= 8 && r.line && r.won, r);
+  const leapShots = async () => { await p.evaluate(() => { fresh({skip: true}); LEVEL.upOpen = true; LEVEL.sealed = true; LEVEL.muralDone = true; at(R2_CLIFF.x - 40, R2_CLIFF.top); r2FlockStart(LEVEL); LEVEL.flock.k = 4;
+      LEVEL.flock.birds.forEach(b => { b.gone = true; }); r2LeapStart(LEVEL); go(R2_LEAP.wake + 2); walk(1, () => P.x + 5 > R2_CLIFF.x - 8, 200); go(1, ['ArrowRight', 'Space']); go(10, ['ArrowRight']); }); };
+  await leapShots(); await shot('jump');
+  await p.evaluate(() => { for (let t = 0; t < 200 && LEVEL.leap.stage < 4; t++) go(1); go(50); }); await shot('drop');
+  await p.evaluate(() => { for (let t = 0; t < 300 && LEVEL.leap.stage < 5; t++) go(1); go(3); }); await shot('splash');
+  await p.evaluate(() => go(80)); await shot('under');
+  await p.evaluate(() => go(110)); await shot('last');
 
   console.log(JSON.stringify(errs.slice(0, 5)));
   await b.close();

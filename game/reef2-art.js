@@ -2,8 +2,8 @@
 // Inside the reef, the makers' rooms: their dark stone in panels, old and run down (cracked, stained, dust thick on
 // every floor, their bands of light dead), cut stone where the rock meets the rooms, crag rock beyond. The dark is the
 // design: the dark room almost black, the stair in grey daylight from cracks above, the puzzle room dim. Then out,
-// up on the reef's crown, the Crags' sky with the sun breaking through it; the mural; and the land tilting into a pit
-// of black water.
+// up on the reef's crown, the Crags' sky with the sun breaking through it; the mural; the ridge east to the cliff top,
+// the drop off it (painted on down past the level's foot), and the dark sea.
 //   r2Terrain()               the level painted once (the rooms' back walls, cut stone, crag rock, the crown)
 //   drawR2Sky / drawR2Terrain the sky (the Crags', and the sun breaking through); the terrain, the pit under the crown
 //   drawR2World / drawR2Front the puddle, the coral's rock, the doors, the blocks, the stone and pad, the mural; reaches
@@ -15,18 +15,20 @@ const R2_BACK = ['#05080b', '#090e12', '#0e151a', '#141d23', '#1a252c', '#212e35
 const R2_CUT = ['#1c1a20', '#2a272e', '#38343c', '#46424a', '#56525a', '#6a6670'];       // cut stone, where rock meets room
 const R2_ROCK = ['#0c0508', '#160a0e', '#211016', '#2e181e', '#3e2226', '#542e2e', '#6a3c36'];   // crag rock
 const R2_DUST = ['#2a2624', '#36302c', '#443c36'];
-let R2_TERRAIN = null, R2_CROWN = null, R2_PIT = null, R2_DARK = null;
+let R2_TERRAIN = null, R2_DARK = null;
 const R2_LIFE = {motes: []};
 
 // which space a point is in (for the walls and the dark): A the dark room, S the stair, C the passage, D the room,
 // U above (the upper passage and the ramp), N the crawl space, O outside (the crown, the sky)
 function r2Space(x, y){
   if(x < R2_TOP.x1 && y < R2_TOP.ground) return 'O';
+  if(x >= R2_TOP.x1 && y < r2RidgeY(x)) return 'O';
+  if(x >= R2_STRIP.x0 && !r2CliffRock(x, y)) return 'O';
   if(x >= R2_RAMP.x0 && x < R2_TOP.x1 && y < r2RampY(x)) return 'O';
   if(x >= R2_TOP.x1 && x < R2_RAMP.x1 && y < r2RampY(x) && y >= r2RampY(x) - R2_RAMP.head) return 'U';
   if(x >= R2_UP.x0 && x < R2_D.x0 && y >= R2_UP.roof && y < R2_UP.floor) return 'U';
   if(y >= R2_A.top && x < R2_A.x1 + 12 && y < R2_POOL.bot) return 'A';
-  if(x >= R2_STAIR.x0 && x < R2_STAIR.x1 && y > 200) return 'S';
+  if(x >= R2_STAIR.x0 && x < R2_STAIR.x1 && y > 200 + R2_OY) return 'S';
   if(x >= R2_C.x0 && x < R2_D.x0 && y >= R2_C.roof) return 'C';
   if(x >= R2_NOOK.x0) return 'N';
   return 'D';
@@ -84,21 +86,34 @@ function r2Terrain(){
   // the crown's coral: spikes off the outside rock's top, never where he walks (the rims, the cliff)
   for(let x = 2; x < W - 2; x++) for(let y = 2; y < H - 2; y++){
     if(open[y * W + x] !== 2 || open[(y + 1) * W + x] !== 0) continue;
-    if(x > 60 && x < R2_TOP.edge - 6) continue;                                      // (his ground: clear)
+    if(x > 60) continue;                                                             // (his ground, the crown and the ridge: clear)
     if(hash2(x, 91) < 0.25){ const n = 2 + Math.floor(hash2(x, 92) * 6), lean = hash2(x, 93) < 0.5 ? -1 : 1;
       for(let k = 1; k <= n; k++) T.set(x + (k > n / 2 ? lean : 0), y + 1 - k, k === n ? '#ee8a58' : k > n - 2 ? '#a43a28' : '#4e1418'); } }
   R2_TERRAIN = T.done();
-  // the crown, cut out to tilt (its ground and what stands on it), and the pit it falls into
-  const c = document.createElement('canvas'); c.width = R2_TOP.edge; c.height = 44; c.getContext('2d').drawImage(R2_TERRAIN, 0, R2_TOP.ground - 12, R2_TOP.edge, 44, 0, 0, R2_TOP.edge, 44);
-  R2_CROWN = c;
-  const Pt = new Pix(R2_TOP.edge, R2.h - R2_TOP.ground);
-  for(let y = 0; y < Pt.h; y++) for(let x = 0; x < Pt.w; x++){ const wy = y + R2_TOP.ground, d = Math.min(1, y / 120);
-    if(wy >= R2_TILT.surf) { Pt.set(x, y, wy === R2_TILT.surf ? '#0e1a20' : wy < R2_TILT.surf + 3 ? '#060c10' : '#020406'); continue; }   // the black water
-    const wall = x > R2_TOP.edge - 30 - Math.sin(y * 0.08) * 8;                     // its far wall
-    Pt.set(x, y, shBand(wall ? R2_ROCK : R2_BACK, (wall ? 0.4 : 0.3) - d * 0.3 + (N(x * 0.1, y * 0.1) - 0.5) * 0.2)); }
-  R2_PIT = Pt.done();
+  // the cliff, from the strip (painted once, down past the level's foot for the dive): the same rock in the level
+  R2_TERRAIN.getContext('2d').drawImage(r2StripPaint(N), R2_STRIP.x0, 0);
   r2DarkMap();
   return R2_TERRAIN;
+}
+
+// THE CLIFF, painted as a strip from R2_STRIP.x0 east, from the top of the level down to R2_STRIP.h: its face the crag
+// rock outside (top-lit, ink-edged, as the crown's), deep rock behind it; ledges with the crown's coral on them, and the
+// birds' white streaked down the face (it's theirs). In the level (r2Terrain copies it in), and run past him in the dive
+function r2StripPaint(N){
+  const S = R2_STRIP, T = new Pix(S.w, S.h), rock = r2CliffRock;
+  for(let y = 0; y < S.h; y++){ const fx = r2CliffX(y);
+    for(let i = 0; i < S.w; i++){ const x = S.x0 + i; if(!rock(x, y)) continue;
+      const n = N(x * 0.07, y * 0.07), f = N(x * 0.25, y * 0.25), dO = Math.min(fx - 1 - x, y - r2RidgeY(x));
+      if(dO <= 6){ const top = !rock(x, y - 1), up = !rock(x, y - 2);
+        let t = 0.45 + (n - 0.5) * 0.45 + (f - 0.5) * 0.2 + (top ? 0.4 : up ? 0.2 : 0) - dO * 0.04;
+        T.set(i, y, top ? '#140608' : shBand(R2_ROCK, t)); if(top && hash2(x, 3) < 0.5) T.set(i, y, shBand(R2_ROCK, 0.85));
+        if(!top && dO <= 2 && hash2(x, y * 5) < 0.05 + 0.1 * (hash2(0, y >> 4) > 0.7)) T.set(i, y, hash2(x, y) < 0.5 ? '#d8d4cc' : '#a8a49c');   // the birds' white
+        continue; }
+      T.set(i, y, shBand(R2_ROCK, 0.18 + (n - 0.5) * 0.3 + (f - 0.5) * 0.12)); }
+    // the ledges' coral (not on the cliff top: his)
+    if(y > R2_CLIFF.top + 20) for(let i = 0; i < S.w; i++){ const x = S.x0 + i; if(!rock(x, y) || rock(x, y - 1) || hash2(x, 91) > 0.3) continue;
+      const n = 2 + Math.floor(hash2(x, 92) * 5); for(let k = 1; k <= n; k++) T.set(i, y - k, k === n ? '#ee8a58' : k > n - 2 ? '#a43a28' : '#4e1418'); } }
+  return (R2_STRIP.cv = T.done());
 }
 
 // THE DARK: each space's darkness (outside, none), painted into a small map (a pixel every 4) and softened, so the
@@ -128,13 +143,14 @@ function r2Hole(g, x, y, r, a){ if(a <= 0.01 || r <= 1) return; const gr = g.cre
 // her light, now: how strong (0-1), and grey or not. Glowing as they crawl out; grey for a beat; out; back as she
 // comes round to the coral
 function r2HerLight(L){
-  if(L.tilt) return {k: 0, grey: false};
+  if(r2Diving(L)) return {k: 0, grey: false};
   const W = L.wake; let k = 1;
   if(W){ const t = W.t, T = R2_WAKE; k = t < T.crawl ? 0 : Math.min(1, (t - T.crawl) / 50); }
   k *= 1 - (JELLY.dim || 0);
   return {k, grey: JELLY.grey};
 }
-const r2HerAt = () => jellyLightAt();                          // (the kit's: her light as in the Shallows' level 4)
+const r2Diving = L => !!L.leap && L.leap.stage >= 4;           // (the dive: the overlay has it all)
+const r2HerAt = () => { const Q = LEVEL.leap; return Q && Q.stage <= 3 ? {x: Q.j.x, y: Q.j.y} : jellyLightAt(); };   // (the kit's: her light as in the Shallows' level 4; off his pack, hers)
 const R2_CORAL_LIGHT = ['255,150,80', '200,90,40', '150,60,30'];   // the coral's: her light's look, in its orange
 // the coral's light: the orange puncturing the black, becoming the coral; until it's in his pack
 function r2CoralLight(L){
@@ -145,7 +161,7 @@ function r2CoralLight(L){
 }
 
 function drawR2Dark(L, cx, cy){
-  if(L.tilt) return;                                                                // (the fall: the overlay has the dark)
+  if(r2Diving(L)) return;
   const g = R2_VEIL.getContext('2d'), D = R2_DARK, S = D.S, W = L.wake;
   g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, VW, VH); g.imageSmoothingEnabled = true;
   const blit = (m, a) => { g.globalAlpha = a; g.drawImage(m, cx / S, cy / S, VW / S, VH / S, 0, 0, VW, VH); g.globalAlpha = 1; };
@@ -173,8 +189,9 @@ function drawR2Dark(L, cx, cy){
 const R2_CRACKS = [[430, 30], [500, 36], [556, 40]];
 
 function drawR2Glow(L, cx, cy){
+  if(r2Diving(L)) return;
   ctx.save(); ctx.translate(-cx, -cy);
-  if(!L.tilt){ const H = r2HerLight(L), J = r2HerAt();                              // her glow
+  { const H = r2HerLight(L), J = r2HerAt();                                         // her glow
     if(H.k > 0.02){ ctx.save(); ctx.globalCompositeOperation = 'lighter';
       drawJellyLight(J.x, J.y, jellyLightPulse(), H.k * (H.grey ? 0.5 : 1), H.grey ? ['150,156,160', '110,114,118', '80,84,88'] : null); ctx.restore(); } }
   const ck = r2CoralLight(L);                                                       // the coral, through the dark
@@ -183,12 +200,12 @@ function drawR2Glow(L, cx, cy){
     const W = L.wake, form = W ? Math.max(0, Math.min(1, (W.t - R2_WAKE.orange - 10) / (R2_WAKE.coral - R2_WAKE.orange))) : 1;
     if(form < 1){ ctx.globalAlpha = (1 - form) * ck; ctx.fillStyle = '#ffc08a'; ctx.beginPath(); ctx.arc(c.x, c.y - 8, 1 + 4 * ck, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }   // a circle of colour,
     if(form > 0){ ctx.globalAlpha = Math.min(1, form * 1.4); drawCoralPart(c.x, c.y, c.s, form); ctx.globalAlpha = 1; } }   // becoming the coral
-  if(R2_DOOR.h < R2_DOOR.h0 && !L.tilt){ const k = 1 - R2_DOOR.h / R2_DOOR.h0;      // grey daylight through the stair's cracks
+  if(R2_DOOR.h < R2_DOOR.h0){ const k = 1 - R2_DOOR.h / R2_DOOR.h0;      // grey daylight through the stair's cracks
     for(const [x] of R2_CRACKS){ const top = r2StairY(x) - R2_STAIR.head, ph = 0.6 + 0.4 * Math.sin(frame * 0.01 + x);
       for(let y = top; y < r2StairY(x); y += 2){ const u = (y - top) / R2_STAIR.head; ctx.fillStyle = `rgba(170,180,184,${(0.1 * k * ph * (1 - u * 0.6)).toFixed(3)})`; ctx.fillRect(Math.round(x - 2 + u * 6), y, 4 + Math.round(u * 4), 2); }
       ctx.fillStyle = `rgba(200,206,210,${(0.5 * k).toFixed(2)})`; ctx.fillRect(x - 1, top - 1, 3, 1); } }
   ctx.restore();
-  if(!L.tilt) drawCarryLit(R2_CARRY, cx, cy);                                        // the stone and the pad, through it
+  drawCarryLit(R2_CARRY, cx, cy);                                        // the stone and the pad, through it
   ctx.save(); ctx.translate(-cx, -cy);
   for(const e of R2.eggs.list) if(!e.got) visGlow(e.x, e.y - 4, 6, 0.18 + 0.06 * Math.sin(frame * 0.05), JELLY_COL[1]);
   r2ChannelLit(L);
@@ -225,14 +242,17 @@ function drawCoralPart(x, y, s, k){
 
 function drawR2Sky(cx, cy){
   ctx.fillStyle = '#020406'; ctx.fillRect(0, 0, VW, VH);                             // (behind the rooms: never seen)
-  const H = {water: R2_TOP.ground - 6}; if(H.water - cy <= 0) return;
+  const H = {water: R2_TOP.ground - 6};
+  if(H.water - cy < VH){ const wy = Math.max(0, H.water - cy), g = ctx.createLinearGradient(0, H.water - cy, 0, H.water - cy + 160);   // the sea under the horizon,
+    g.addColorStop(0, '#3a4248'); g.addColorStop(0.25, '#1e262c'); g.addColorStop(1, '#070b0e'); ctx.fillStyle = g; ctx.fillRect(0, wy, VW, VH - wy); }   // leaden, dark nearer (off the cliff)
+  if(H.water - cy <= 0) return;
   drawReefSky(cx, cy, H);
   // the sun breaking through: a rift in the cloud, its light pouring down in shafts (the owner's: grey, as it was,
   // "but there's hope here")
   const wy = H.water - cy, sx = Math.round(120 - cx * 0.02), sy = wy - 104, br = 0.75 + 0.25 * Math.sin(frame * 0.008);
   const sg = ctx.createRadialGradient(sx, sy, 0, sx, sy, 46); sg.addColorStop(0, `rgba(255,244,214,${(0.85 * br).toFixed(2)})`); sg.addColorStop(0.3, `rgba(230,222,200,${(0.4 * br).toFixed(2)})`); sg.addColorStop(1, 'rgba(200,200,190,0)');
   ctx.fillStyle = sg; ctx.fillRect(sx - 46, sy - 46, 92, 92);
-  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.beginPath(); ctx.rect(0, 0, VW, wy); ctx.clip();   // (not over the sea)
   for(let i = 0; i < 6; i++){ const a = 0.35 + i * 0.13 + Math.sin(frame * 0.004 + i) * 0.02, w = 0.03 + (i % 3) * 0.012, len = 260;
     const fl = (0.045 + 0.02 * Math.sin(frame * 0.01 + i * 2.1)) * br;
     ctx.fillStyle = `rgba(255,240,210,${fl.toFixed(3)})`; ctx.beginPath(); ctx.moveTo(sx, sy);
@@ -242,16 +262,18 @@ function drawR2Sky(cx, cy){
 
 function drawR2Terrain(cx, cy, vh){
   const L = LEVEL;
+  if(r2Diving(L)){ const Q = L.leap, row = Math.round(Q.cy + Q.s);                    // the dive: the cliff run past them
+    if(row < R2_STRIP.h) ctx.drawImage(R2_STRIP.cv, 0, row, R2_STRIP.w, Math.min(VH, R2_STRIP.h - row), R2_STRIP.x0 - Math.round(Q.cx), 0, R2_STRIP.w, Math.min(VH, R2_STRIP.h - row));
+    return; }
   ctx.drawImage(R2_TERRAIN, cx, cy, VW, vh, 0, 0, VW, vh);
-  if(L.tilt) ctx.drawImage(R2_PIT, -cx, R2_TOP.ground - cy);                         // the land gone: the pit under it
 }
 
-function r2ArtReset(){ R2_LIFE.motes = Array.from({length: 40}, (_, i) => ({x: hash2(i, 5) * R2.w, y: 60 + hash2(i, 6) * 300, p: hash2(i, 7) * 7})); R2_LIFE.drips = 0; }
+function r2ArtReset(){ R2_LIFE.motes = Array.from({length: 40}, (_, i) => ({x: hash2(i, 5) * R2.w, y: 60 + R2_OY + hash2(i, 6) * 300, p: hash2(i, 7) * 7})); R2_LIFE.drips = 0; }
 function r2ArtTick(L){
   // the drips: far off, echoing, now and then (the dark room's only sound; quieter once the song is up)
   const inA = P.x < R2_A.x1 + 40 && P.y > R2_A.top - 40;
   if(--R2_LIFE.drips <= 0){ R2_LIFE.drips = 70 + Math.floor(Math.random() * 150);
-    if(!L.tilt) SND.sfx('drip', 0.7 + Math.random() * 0.6, Math.random() * 1.6 - 0.8, inA ? 0.8 : 0.35, 0.9); }
+    if(!L.leap) SND.sfx('drip', 0.7 + Math.random() * 0.6, Math.random() * 1.6 - 0.8, inA ? 0.8 : 0.35, 0.9); }
 }
 
 function drawR2World(L){
@@ -264,7 +286,7 @@ function drawR2World(L){
   for(let x = p0; x < p1; x++){ const h = 6 + Math.round(Math.sin((x - p0) / (p1 - p0) * Math.PI) * 3);
     for(let y = 0; y < h; y++){ ctx.fillStyle = y === h - 1 ? '#3e2226' : y > h - 3 ? '#2e181e' : '#160a0e'; ctx.fillRect(x, R2_A.floor - 1 - y, 1, 1); } }
   // the makers' marks: her glyph on plaques of the spouts' stone, dead (one split)
-  drawMakersPlaque(120, 300, 0.06, false); drawMakersPlaque(700, 216, 0.1, false); drawMakersPlaque(900, 96, 0.08, true); drawMakersPlaque(828, 236, 0.1, false);
+  drawMakersPlaque(120, 300 + R2_OY, 0.06, false); drawMakersPlaque(700, 216 + R2_OY, 0.1, false); drawMakersPlaque(900, 96 + R2_OY, 0.08, true); drawMakersPlaque(828, 236 + R2_OY, 0.1, false);
   // the doors
   drawMakersFrame(R2_DOOR, REEF_STONE, R2_A.floor); drawAlienDoor(R2_DOOR);
   drawAlienDoor(R2_UPDOOR);
@@ -273,8 +295,14 @@ function drawR2World(L){
   for(const b of R2_BLOCKS) drawBlock(b);
   drawCarry(R2_CARRY);
   drawR2Mural(L);
+  r2DrawSeal();
+  r2DrawFlock(L);
 }
 function drawR2Front(L){
+  const V = L.leap;                                                                 // her, off his pack; then round his helmet
+  if(V && V.stage <= 2) drawFreeJelly(V.j);
+  if(V && V.stage === 3){ const c = r2DiverAt(); r2DrawDiver(c.x, c.y, V.a, V.wrap, 3 + 3 * V.wrap);
+    if(V.t <= R2_LEAP.swoop) drawFreeJelly(V.j); }
   ctx.fillStyle = 'rgba(4,9,12,0.9)'; ctx.fillRect(R2_POOL.x0, R2_POOL.surf + 1, R2_POOL.x1 - R2_POOL.x0, R2_POOL.bot - R2_POOL.surf - 1);   // the puddle, over whatever's in it
   if(P.carry) drawCarryStone(P.carry, R2_CARRY);
   drawAlienDoorReach(R2_DOOR);
@@ -292,12 +320,10 @@ function drawR2Front(L){
 }
 
 // THE MURAL on the crown: the panel (always the landing's drawing: drawMuralPanel) in a door-stone of the makers'
-// stood up on the crown's ground, worn, the coral grown up its foot. When the land tilts, it tilts with it
+// stood up on the crown's ground, worn, the coral grown up its foot
 function drawR2Mural(L){
-  const M = R2_MURAL, E = L.mural, t = E ? E.t : 0, Z = L.tilt;
+  const M = R2_MURAL, E = L.mural, t = E ? E.t : 0;
   if(M.x0 - 40 > camX + VW || M.x + M.w + 40 < camX) return;
-  if(Z){ ctx.save(); ctx.translate(R2_TILT.pivot, R2_TOP.ground); ctx.rotate(Z.a); ctx.translate(-R2_TILT.pivot, -R2_TOP.ground);
-    ctx.drawImage(R2_CROWN, 0, R2_TOP.ground - 12); }                               // (the crown's ground, tilting)
   const y0 = R2_TOP.ground, sx = M.x - 6, sw = M.w + 12, sy = M.y - 6, sh = y0 - sy;
   for(let j = 0; j < sh; j++) for(let i = 0; i < sw; i++){                           // the door-stone: worn, its top broken at the right
     if(i > sw - 18 && j < (i - (sw - 18)) * 0.8) continue;
@@ -310,22 +336,13 @@ function drawR2Mural(L){
   drawMuralPanel(M, her, col, hk);
   if(E){ const g = muralHintGlow(t, R2_MURAL_END); if(g > 0){ const [dx, dy] = MURAL_SPOTS[2]; visGlow(M.x + M.w / 2 + dx, M.y + M.h / 2 + dy, 9, 0.5 * g, MURAL_INGR[2][0]); }
     if(t >= R2_END.lit && t < R2_END.lit + 40){ const [dx, dy] = MURAL_SPOTS[1]; visGlow(M.x + M.w / 2 + dx, M.y + M.h / 2 + dy, 10, 0.5 * (1 - (t - R2_END.lit) / 40), MURAL_INGR[1][0]); } }
-  if(Z) ctx.restore();
 }
 
 function drawR2Overlay(L){
   const W = L.wake;
   if(W && W.t < R2_WAKE.rise){ ctx.fillStyle = `rgba(0,0,0,${(1 - W.t / R2_WAKE.rise).toFixed(3)})`; ctx.fillRect(0, 0, VW, VH); }   // up from black
   if(L.ping > 0) drawMuralPing(L.ping);
-  const Z = L.tilt; if(!Z || Z.phase !== 'sink') return;
-  // the water swallowing them: the world going to black, her glow the last colour on it, teal, deep green, navy, black
-  const k = r2Swallow(L), dark = Math.min(1, Z.s / 50);
-  ctx.fillStyle = `rgba(0,0,0,${dark.toFixed(3)})`; ctx.fillRect(0, 0, VW, VH);
-  const J = r2HerAt(), col = r2SwallowCol(k), u = ease(Math.min(1, Z.s / 70)), a = 1 - k * k;   // (drifting to the screen's middle as the world goes)
-  const x = J.x - camX + (VW / 2 - (J.x - camX)) * u, y = J.y - camY + (VH * 0.55 - (J.y - camY)) * u;
-  if(a > 0.02){ const [r, g2, b] = hex(col); ctx.save(); ctx.globalCompositeOperation = 'lighter';
-    drawJellyLight(x, y, jellyLightPulse(), a * 1.6, [r + ',' + g2 + ',' + b, r + ',' + g2 + ',' + b, r + ',' + g2 + ',' + b]); ctx.restore(); ctx.globalAlpha = a; ctx.fillStyle = col; ctx.fillRect(Math.round(x) - 2, Math.round(y) - 2, 4, 3); ctx.globalAlpha = 1; }
-  if(L.end){ ctx.fillStyle = `rgba(0,0,0,${Math.min(1, L.end.t / 30).toFixed(3)})`; ctx.fillRect(0, 0, VW, VH); }
+  drawR2Dive(L);
 }
 
 // THE LAMPS: a line of the makers' small lamps set in the back wall, from the door's ledge up to the top shelf's edge,
@@ -354,4 +371,88 @@ function r2LedgeLit(){
   for(let x = x0 + 2; x < x1 - 1; x += 3) ctx.fillRect(x, y + 4, 2, 1);                // the inlay along its face
   ctx.fillRect(x1 - 1, y + 1, 1, R2_DL.h - 2);                                         // its end
   ctx.globalAlpha = 1;
+}
+
+// THE SEAL: the makers' slab risen in the ramp's mouth: their dark stone, a dead inlay down it, dust off its top
+function r2DrawSeal(){
+  const S = R2_SEAL; if(S.h <= 0) return;
+  const y = S.y, h = S.bot + 6 - y;                                                // (seated a little into the ramp's floor)
+  ctx.fillStyle = '#0e151a'; ctx.fillRect(S.x, y, S.w, h);
+  ctx.fillStyle = '#212e35'; ctx.fillRect(S.x, y, 1, h); ctx.fillRect(S.x, y, S.w, 1);
+  ctx.fillStyle = '#05080b'; ctx.fillRect(S.x + S.w - 1, y, 1, h);
+  ctx.fillStyle = '#16323a'; for(let k = y + 4; k < S.bot; k += 7) ctx.fillRect(S.x + 4, k, 4, 1);
+  drawMakersGlyph(S.x + 6, y + 6, 0.08);
+}
+
+// THE WATCHERS: the flock (the Shallows' birds' pictures, game/creature.js: Jelly's colours), sitting, flying, and diving
+// off the cliff: wings folded back, head down (R2_BIRD_DIVE), a gannet's plunge
+const R2_BIRD_DIVE = ['S...S', 'SW.WS', '.WWW.', '.WHW.', '.WWW.', '.WWW.', '..W..', '..K..', '..O..', '..O..'];
+function r2DrawFlock(L){
+  const F = L.flock; if(!F) return;
+  F.birds.forEach((b, i) => { if(b.gone) return;
+    if(b.plunge){ drawBirdRows(R2_BIRD_DIVE, b.x - 2, b.y - 5, false); return; }
+    visGlow(b.x, b.y - 8, 8, 0.12, JELLY_COL[1]);
+    if(b.sit) drawBirdRows(b.peck ? BIRD_BLINK : BIRD_SIT, b.x - 6, b.y - 15 + (b.peck ? 2 : 0), b.face);
+    else drawBirdRows(birdFlap(frame + i * 3), b.x - 7, b.y - 14, !b.face); });   // (the flying picture faces the other way)
+}
+
+// THE DIVER: him turned about his middle (a), head down by the end: the dive pose, legs together, arms back; her bell
+// closing round his helmet (wrap 0-1) and sealed over it, her tentacles streaming back along him (tend: longer the
+// faster they go). The turn in eighths of a half turn: pixel art, tumbling
+const R2_HELM = {x: -1, y: -11};                               // his helmet's middle from his, upright (engine/hero.js's frame: 26 x 31)
+function r2DrawDiver(cx, cy, a, wrap, tend){
+  const q = Math.round(a / (Math.PI / 8)) * (Math.PI / 8), cv = HERO[(q > 0.3 ? 'dive' : 'jump') + 'R'];
+  ctx.save(); ctx.translate(Math.round(cx), Math.round(cy)); ctx.rotate(q); ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(cv, -13, -16);
+  if(wrap > 0){ const k = wrap, w = Math.round(16 - 3 * k), h = Math.round(4 + 6 * k), top = R2_HELM.y - 6 - Math.round(4 * (1 - k));
+    CANOPY_COL = JELLY_COL; ctx.globalAlpha = 0.65 + 0.3 * k;                       // (his helmet through her)
+    drawCanopy(R2_HELM.x, top, w, h, Math.round(tend), null); ctx.globalAlpha = 1; }
+  ctx.restore();
+}
+// where her light is, on him, at turn a (his middle at c)
+function r2HelmAt(c, a){ const q = Math.round(a / (Math.PI / 8)) * (Math.PI / 8);
+  return {x: c.x + R2_HELM.x * Math.cos(q) - (R2_HELM.y - 1) * Math.sin(q), y: c.y + R2_HELM.x * Math.sin(q) + (R2_HELM.y - 1) * Math.cos(q)}; }
+
+// THE DIVE, over everything (the sky behind it: drawR2Sky, the camera still; the cliff: drawR2Terrain, the strip run
+// past): the wind's streaks, two of the birds plunging with them, the sea coming up; in; the splash, a gannet's (a
+// narrow column, a ring); under: the dark water, the bubbles after them, the specks rushing up, her light round his
+// head the brightest thing, steady; then black, her light last
+function drawR2Dive(L){
+  const Q = L.leap; if(!Q || Q.stage < 4) return;
+  const D = R2_DIVE, c = {x: Q.px, y: Q.py}, under = Q.stage === 5, surf = Q.surf;
+  if(!under){
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';                          // the wind
+    for(let k = 0; k < 16; k++){ const x = Math.round(Q.px - 90 + hash2(k, 61) * 200), len = 4 + Math.round(Q.v * 1.4), y = ((hash2(k, 62) * 400 - Q.s * (1 + hash2(k, 63))) % 240 + 240) % 240 - 20;
+      ctx.fillStyle = `rgba(200,214,220,${(0.05 + 0.05 * hash2(k, 64)).toFixed(3)})`; ctx.fillRect(x, Math.round(y), 1, len); }
+    ctx.restore(); }
+  // the sea: its surface (screen y surf), the dark water under it
+  if(surf < VH){ const top = Math.max(0, Math.round(surf));
+    const g = ctx.createLinearGradient(0, surf, 0, surf + 220);
+    if(under){ g.addColorStop(0, 'rgba(8,26,32,0.9)'); g.addColorStop(0.4, 'rgba(3,12,16,0.96)'); g.addColorStop(1, 'rgba(1,4,6,1)'); }
+    else { g.addColorStop(0, '#323c42'); g.addColorStop(0.12, '#141e24'); g.addColorStop(1, '#04080a'); }   // (from above: the leaden sea, near, dark)
+    ctx.fillStyle = g; ctx.fillRect(0, top, VW, VH - top);
+    if(surf > -4){ ctx.fillStyle = '#4a6670'; ctx.fillRect(0, Math.round(surf), VW, 1); ctx.fillStyle = '#1e3a44'; ctx.fillRect(0, Math.round(surf) + 1, VW, 1);
+      for(let x = 0; x < VW; x += 3) if(Math.sin(x * 0.4 + frame * 0.1) > 0.85){ ctx.fillStyle = '#8aa6ae'; ctx.fillRect(x, Math.round(surf), 2, 1); } } }
+  // the specks in the water, rushing up past them; the bubbles they leave
+  if(under){ for(let k = 0; k < 40; k++){ const x = hash2(k, 71) * VW, y = ((hash2(k, 72) * 260 - Q.u * (0.6 + hash2(k, 73) * 0.5)) % 220 + 220) % 220 - 10;
+      if(y < surf + 2) continue; ctx.fillStyle = k & 1 ? '#1c3a40' : '#2a4a50'; ctx.fillRect(Math.round(x), Math.round(y), 1, 1 + (Q.v > 5 ? 1 : 0)); }
+    for(const b of Q.bubbles){ if(b.y < surf + 1) continue; ctx.fillStyle = b.r > 1 ? '#5a8a94' : '#8abac2'; ctx.fillRect(Math.round(b.x), Math.round(b.y), b.r, b.r); } }
+  // the two birds with them, plunging (into the sea first)
+  for(const w of Q.wing || []){ if(w.in) continue; drawBirdRows(R2_BIRD_DIVE, Math.round(c.x + w.dx + Math.sin(Q.t * 0.05 + w.ph) * 3) - 2, Math.round(c.y + w.dy) - 5, false); }
+  // the spray: up off the surface where they went in
+  for(const p of Q.spray){ ctx.globalAlpha = Math.min(1, p.life / 20); ctx.fillStyle = p.col; ctx.fillRect(Math.round(p.x), Math.round(p.y), p.w || 1, p.h || 1); } ctx.globalAlpha = 1;
+  // them
+  const hk = r2HelmAt(c, Q.a);
+  if(under){ ctx.save(); ctx.globalCompositeOperation = 'lighter';              // her light round his head, and thrown on ahead of them, down: the way
+    const g = ctx.createLinearGradient(0, hk.y, 0, hk.y + 120); g.addColorStop(0, 'rgba(74,224,196,0.16)'); g.addColorStop(1, 'rgba(74,224,196,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(hk.x - 4, hk.y + 2); ctx.lineTo(hk.x + 4, hk.y + 2); ctx.lineTo(hk.x + 26, hk.y + 120); ctx.lineTo(hk.x - 26, hk.y + 120); ctx.closePath(); ctx.fill();
+    drawJellyLight(hk.x, hk.y, jellyLightPulse(), 1.4 + 0.3 * Math.sin(Q.t * 0.06)); ctx.restore(); }
+  r2DrawDiver(c.x, c.y, Q.a, 1, Math.min(9, 4 + Q.v * 0.4));
+  if(!under) visGlow(hk.x, hk.y, 12, 0.25, JELLY_COL[1]);
+  // the end: black, her light the last thing on it
+  const t = under ? Q.t : 0, k = t < D.fade[0] ? 0 : Math.min(1, (t - D.fade[0]) / (D.fade[1] - D.fade[0]));
+  if(k > 0){ ctx.fillStyle = `rgba(0,0,0,${k.toFixed(3)})`; ctx.fillRect(0, 0, VW, VH);
+    const a = 1 - (L.end ? Math.min(1, L.end.t / 36) : 0);
+    if(a > 0){ ctx.save(); ctx.globalCompositeOperation = 'lighter'; drawJellyLight(hk.x, hk.y, jellyLightPulse(), 1.2 * a); ctx.restore();
+      ctx.globalAlpha = a; ctx.fillStyle = JELLY_COL[0]; ctx.fillRect(Math.round(hk.x) - 2, Math.round(hk.y) - 1, 4, 3); ctx.globalAlpha = 1; } }
 }

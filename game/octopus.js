@@ -1,6 +1,6 @@
 // ═══ The octopuses: pirates (DESIGN.md, the Wreck) ═══
 // "Pull 'im down, lads!", not "kill!". Each lives in a hole (a porthole, a gap under a ledge) and watches a stretch of
-// ground. When he stands in it (on his feet: never in the air, never while she swings him) it shows itself, then
+// ground. When he stands in it (on his feet: never in the air, never while she slings him) it shows itself, then
 // flushes orange stripes and taps its tentacle on the wood (the tell, about a second), then reaches: its tentacle
 // stretches to a fixed reach, a rubbery sagging chain. If he's still there, on his feet, it has him:
 //   her sting first (her reflex, if she's ready: game/sting.js): it lets go, snaps back and sulks a moment;
@@ -22,7 +22,7 @@ function newOcto(o){ const O = {face: 1, look: {}, ...o}; octoReset(O); return O
 function octoReset(O){ O.mode = 'hide'; O.t = 0; O.tip = null; O.cool = 0; O.bub = 0; O.got = 0; }
 const octoHolds = O => O.mode === 'drag';
 const octoFeet = () => ({x: P.x + (P.dir > 0 ? 3 : 7), y: P.y + P.h - 2});
-function octoInZone(O){ const Z = O.zone; return P.grnd && !P.swing && Math.abs(P.y + P.h - Z.y) < 2 && P.x + 5 > Z.x0 && P.x + 5 < Z.x1; }
+function octoInZone(O){ const Z = O.zone; return P.grnd && !P.sling && Math.abs(P.y + P.h - Z.y) < 2 && P.x + 5 > Z.x0 && P.x + 5 < Z.x1; }
 function octoNear(O){ const Z = O.zone; return Math.abs(P.y + P.h - Z.y) < 30 && P.x + 5 > Z.x0 - OCTO.near && P.x + 5 < Z.x1 + OCTO.near; }
 
 function octoTick(O){

@@ -1259,7 +1259,16 @@ shut) so no fall takes him below it; the ladder is then the shortcut back up. **
 shows the whole route; the crow's nest looks back at her tunnel and down at the breach; one idea and a change of
 space a chapter; quiet stretches between hard ones; no going back over ground except after a fall.
 
-**Changed (the owner's, after playing the Gangway):** her tentacle *shoots out like a sticky web* and sticks to the
+**Replaced (the owner's, after playing it: "the swing... feels as though it belongs to a different game"): THE SLING.**
+When he jumps near a ring, she shoots her tentacle at it and it acts like an elastic band: it draws him in under the ring
+and back, she builds up the energy, and ping: they are fired forward. The owner's worry, wanting the player to trigger it
+when happening naturally is what she does best, answered in three beats, each with its owner: **she offers** (a ring in
+her reach glints: her noticing, by herself); **he asks** (Jump near a glinting ring, on the ground or a fresh press in
+the air; pressed while she draws back, it asks for the next ring of a chain); **she does** (the shot, the stick, the
+stretch, the ping: hers, and the same every time, a fixed generous launch that clears the gap the ring is there for; no
+timing to get right). Down before the ping lets go. The one line of help: JUMP BY A RING, as he nears the break. Kept from
+the swing: the sticky-web shot (below). Gone: pumping, letting go, the pendulum.
+(Superseded) **Changed (the owner's, after playing the Gangway):** her tentacle *shoots out like a sticky web* and sticks to the
 ring (a bright blob flying out, two fine strands behind it, a splat of web round the ring as it sticks; a few frames in
 flight, he falls on meanwhile); and the line *never gets short* (40px at least: shorter, she pays it out as he takes it),
 so every swing is long, slow and easily achieved. A fun mechanic, not a punishment.
@@ -1365,8 +1374,8 @@ way with the watchers far off (the main mast as landmark, the anchors' glints, t
 `game/octopus.js`):** playable from her tunnel to the foremast's foot, then an end card ("MORE TO COME"). Out of the
 tunnel the watchers fly ahead and change in turn as they reach the cerise (as proposed above: the pulse, the canopy, three
 streamers, the breathing glow, feathers drifting); they keep high. The glide down to the causeway; its break, with a
-running jump falling short and her first catch on the fallen yard's ring (the only words: JUMP TO LET GO); the forecastle
-(a saved checkpoint) and the snatch at the watcher on the barrel; two hatches, each a swing (a fall costs a step: the
+running jump falling short and the fallen yard's ring (now the sling; the only words: JUMP BY A RING, as he nears it); the forecastle
+(a saved checkpoint) and the snatch at the watcher on the barrel; two hatches, each a sling (a fall costs a step: the
 tween deck, a crate back up); the cargo well, a chain of two rings; its grabber on the far lip (stung the first time, a
 drag into the well if he stands there again while her sting rests). Her white greys with progress (to 1.15 by the
 foremast). The shanty plays from its first stage (drone, far call, stamps, creaks) throughout; its later stages are
@@ -1402,6 +1411,7 @@ Wreck is still the old dark placeholder. The old voice and the password (WRECK, 
 
 | Date | Change |
 |---|---|
+| 2026-12-12 | The Wreck: the swing replaced by THE SLING (the owner's): jump near a ring, her tentacle shoots out like a sticky web, sticks, draws him in and back like an elastic band, and pings him forward; she offers (the glint), he asks (Jump), she does (the same every time). `game/sling.js` replaces `game/swing.js`. |
 | 2026-12-12 | The Wreck, the owner's after the first look: the basic colour inky blue, the cerise only as a glow at its edges (the cerise all over was too much; an art pass once the layout is settled); the swing's tentacle shoots out like a sticky web and sticks to the ring, and the line is never short (40px at least, paid out), every swing easy. |
 | 2026-12-12 | The Wreck, chapter 1 built as the slice: THE GANGWAY (see the Wreck's Built note): the swing (`game/swing.js`), the pirate octopuses (`game/octopus.js`), the cerise light over a painted level, the watchers changing, the shanty's first stage; saved checkpoints; `tests/wreck.js`; `tests/reach.js` swings. Password WRECK a stand-in. |
 | 2026-12-12 | The Wreck's outline agreed (the owner's: all the recommendations, to refine in play): a foreign ship the makers kept; high, up, then down, the main mast as spine; five chapters (the Gangway, the Shrouds, the Tops, the Hull, the Hold), two saved, ratcheting checkpoints each; the swing (she catches, he lets go: Left/Right pump, Jump leaps, Down drops; one anchor kind; across and up); the octopuses (the tell, the grab on his feet only, the sting's rest and the crews, one tier lost); the look (the sea as the roof, held by the makers' cerise field; her white untinted; teal and the octopuses' flash the only other colours); the makers' frieze, the pearl under the mast, what stays unanswered; her grey after the escape's last hold; the shanty by chapter; the watchers high and far. The owner's addition: the watchers change shape here, one step from birds towards jellyfish, without giving the game away (proposed: as they fly out into the cerise). |

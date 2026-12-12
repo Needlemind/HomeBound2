@@ -236,7 +236,7 @@ function drawWKLight(L, cx, cy){
   wkEdges(g, 80, 50, 10, 0.8);                                                                                   // the field's cerise, at the edges
   for(const [x, y] of WK_LAMPS) spot(x, y - 10, 7, [170, 255, 236], 0.7);
   const H = wkHer(); spot(P.x + 5, P.y + 9, H.r / k, H.c, 1);
-  if(P.swing) spot(P.swing.a.x, P.swing.a.y, 5, H.c, 0.7);                                                    // what she holds, in her light
+  if(P.sling) spot(P.sling.a.x, P.sling.a.y, 5, H.c, 0.7);                                                    // what she holds, in her light
   ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.imageSmoothingEnabled = true; ctx.drawImage(WK_LM, 0, 0, VW, VH); ctx.restore();
 }
 const WK_LAMPS = [[250, WK_CW.y], [420, WK_CW.y], [770, WK_CW.y], [1000, WK_CW.y]];
@@ -250,7 +250,7 @@ function wkArtTick(L){
   for(const d of A.drips){ d.vy = Math.min(5, d.vy + 0.06); d.y += d.vy; d.life--;
     for(const c of WK.colliders) if(d.x >= c.x && d.x < c.x + c.w && d.y >= c.y && d.y < c.y + 6){ d.life = 0; d.splash = 8; if(Math.abs(d.x - P.x) < 160 && Math.random() < 0.3) SND.sfx('drip', 0.9 + Math.random() * 0.4, kitPan(d.x), 0.35, 0.6); break; } }
   A.drips = A.drips.filter(d => d.life > 0 && d.y < camY + VH + 20);
-  if(frame % 9 === 0 && !P.swing) A.her.push({x: P.x + 3 + Math.random() * 4, y: P.y + 8, life: 60});           // motes rising off her
+  if(frame % 9 === 0 && !P.sling) A.her.push({x: P.x + 3 + Math.random() * 4, y: P.y + 8, life: 60});           // motes rising off her
   for(const m of A.her){ m.y -= 0.25; m.x += Math.sin(m.life * 0.2) * 0.15; m.life--; } A.her = A.her.filter(m => m.life > 0);
 }
 function drawWKGlow(L, cx, cy){
@@ -264,8 +264,8 @@ function drawWKGlow(L, cx, cy){
     ctx.fillStyle = WK_TEAL(0.9); ctx.fillRect(x - 1, y - 16, 4, 4); ctx.fillStyle = '#e8fffa'; ctx.fillRect(x, y - 15, 1, 1); visGlow(x + 1, y - 14, 9, 0.3, JELLY_COL[1]); }
   // the rings: a white glint on the one she could take (her light on it), steady on the one she holds
   for(const A of WK_RINGS){ if(A.x < cx - 10 || A.x > cx + VW + 10) continue;
-    if(P.swing && P.swing.a === A){ visGlow(A.x, A.y, 6, 0.3, '#ffffff'); continue; }
-    if(swingInReach(A, 18)){ const tw = (frame >> 3) & 1; ctx.fillStyle = '#ffffff'; ctx.fillRect(A.x - 1 - tw, A.y - 4, 1, 1); ctx.fillRect(A.x + 2 + tw, A.y - 4, 1, 1);
+    if(P.sling && P.sling.a === A){ visGlow(A.x, A.y, 6, 0.3, '#ffffff'); continue; }
+    if(slingInReach(A, 18)){ const tw = (frame >> 3) & 1; ctx.fillStyle = '#ffffff'; ctx.fillRect(A.x - 1 - tw, A.y - 4, 1, 1); ctx.fillRect(A.x + 2 + tw, A.y - 4, 1, 1);
       ctx.fillRect(A.x + 3, A.y + 1, 1, 1); visGlow(A.x, A.y, 7, 0.25 + 0.1 * tw, '#ffffff'); } }
   drawOctoGlow(WK_OCTO0); for(const O of WK_OCTOS) drawOctoGlow(O);
   // drips (lit by the field as they fall), feathers, the watchers

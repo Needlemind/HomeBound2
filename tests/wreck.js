@@ -1,9 +1,9 @@
-// The Wreck, area 4: its first chapter, THE GANGWAY (game/wreck.js, its look in game/wreck-art.js; the swing in
-// game/swing.js, the octopuses in game/octopus.js), played with real key presses: out of her tunnel, the watchers
-// changing as they fly out into the cerise; the glide down onto the causeway; the break, a jump that falls short and
-// her catch (the first swing, its one line of help), pumped and leapt off to the far side; the forecastle (a saved
-// checkpoint) and the snatch at the watcher perched too low; a hatch, swung; a fall into the tween deck and the crate
-// back up; the cargo well's grabber: stung the first time, a drag down into the well the second (her sting resting);
+// The Wreck, area 4: its first chapter, THE GANGWAY (game/wreck.js, its look in game/wreck-art.js; the sling in
+// game/sling.js, the octopuses in game/octopus.js), played with real key presses: out of her tunnel, the watchers
+// changing as they fly out; the glide down onto the causeway; the break (the one line of help as he nears it; a
+// running jump by the ring and she slings him over; Down lets go before the ping); the forecastle (a saved
+// checkpoint) and the snatch at the watcher perched too low; a hatch, slung; the well's chain of two (Jump asked
+// mid-sling, or after the ping); a fall into the tween deck and the crate back up; the cargo well's grabber: stung the first time, a drag down into the well the second (her sting resting);
 // Restart back to the checkpoint; resuming a saved Wreck there; the chapter's end at the foremast's foot.
 //   node tests/wreck.js     Every line PASS; last line []. Screenshots tests/out/wreck_*.png
 const path = require('path'), fs = require('fs');
@@ -19,13 +19,13 @@ let r;
   await p.evaluate(() => {
     window.go = (n, keys) => { for (let i = 0; i < n; i++) { for (const k in K) K[k] = false; (keys || []).forEach(k => K[k] = true); update(); } };
     window.fresh = () => { localStorage.clear(); beginLevel(LEVELS.findIndex(l => l.L === WK)); go(1); };
-    window.stand = (x, y) => { P.x = x; P.y = y - STAND_H; P.vx = 0; P.vy = 0; P.grnd = true; P.chute = false; P.swing = null; P.fling = 0; P.leaveB = y; P.apexY = P.y;
+    window.stand = (x, y) => { P.x = x; P.y = y - STAND_H; P.vx = 0; P.vy = 0; P.grnd = true; P.chute = false; P.sling = null; P.shot = null; P.fling = 0; P.leaveB = y; P.apexY = P.y;
       camX = Math.max(0, Math.min(WW - VW, P.x - VW / 2)); camY = Math.max(0, Math.min(CAM_MAXY, P.y - VH * 0.55)); };
-    // run right and jump at the edge x; true once she has caught a ring
-    window.jumpFor = (edge, max = 300) => { for (let i = 0; i < max; i++) { const k = ['ArrowRight']; if (P.grnd && P.x + 10 > edge) k.push('Space'); go(1, k); if (P.swing) return true; } return false; };
-    // pump with the swing and leap when it's swinging east hard enough; then hold right till he lands
-    window.swingOver = () => { for (let i = 0; i < 400 && P.swing; i++) { const s = P.swing, k = [s.w > 0 ? 'ArrowRight' : 'ArrowLeft']; if (s.ang > 0.6 && s.w > 0) k.push('Space'); go(1, k); }
-      for (let i = 0; i < 300 && !P.grnd; i++) go(1, ['ArrowRight']); };
+    // run right and jump at the edge x; true once her tentacle has stuck to a ring
+    window.jumpFor = (edge, max = 300) => { for (let i = 0; i < max; i++) { const k = ['ArrowRight']; if (P.grnd && P.x + 10 > edge) k.push('Space'); go(1, k); if (P.sling) return true; } return false; };
+    // hold right through the sling and the flight till he lands (again: frames after the ping to ask for the next ring)
+    window.slingOver = (again) => { let t = 0; for (let i = 0; i < 400 && P.sling; i++) go(1, ['ArrowRight']);
+      for (let i = 0; i < 400 && !P.grnd; i++, t++) go(1, again !== undefined && t === again ? ['ArrowRight', 'Space'] : ['ArrowRight']); };
     window.feet = () => Math.round(P.y + P.h);
   });
   const {WK_CW, WK_LOW, WK_RUB, WK_FC, WK_DECK, WK_TW, WK_HOLES, WK_CP} = await p.evaluate(() => ({WK_CW, WK_LOW, WK_RUB, WK_FC, WK_DECK, WK_TW, WK_HOLES, WK_CP}));   // (its shapes, for the checks)
@@ -41,15 +41,15 @@ let r;
   r = await p.evaluate(() => { for (let i = 0; i < 1500 && !(P.grnd && feet() === WK_CW.y); i++) go(1, ['ArrowRight']); return {feet: feet(), x: Math.round(P.x), grnd: P.grnd}; });
   check('out of the tunnel, the glide down onto the causeway', r.grnd && r.feet === 600, r);
 
-  // 2 THE BREAK: a running jump falls short; she catches the ring; the one line of help; pumped and leapt to the far side
-  r = await p.evaluate(() => { stand(470, WK_CW.y); go(1); const caught = jumpFor(WK_CW.gap0 - 4); const a = {caught, ring: P.swing && WK_RINGS.indexOf(P.swing.a), toast: toastT > 0 ? toast : ''};
-    go(6); return a; });
-  check('the break: jumping for the far side, she catches the ring on the fallen yard; he is told how to let go', r.caught && r.ring === 0 && /LET GO/.test(r.toast), r);
-  await shot('swing');
-  r = await p.evaluate(() => { swingOver(); return {feet: feet(), x: Math.round(P.x)}; });
-  check('pumping and leaping at the right moment carries him over to the causeway beyond the break', r.feet === WK_CW.y && r.x > WK_CW.gap1, r);
-  r = await p.evaluate(() => { stand(500, WK_CW.y); go(1); jumpFor(WK_CW.gap0 - 4); go(4, ['ArrowDown']); for (let i = 0; i < 400 && !P.grnd; i++) go(1); return {feet: feet(), x: Math.round(P.x)}; });
-  check('letting go straight down (Down) drops him to the ledge under the break (the rubble back up): ground, never a life', r.feet === WK_LOW.y || r.feet === WK_RUB.y, r);
+  // 2 THE BREAK: told as he nears it; a running jump by the ring; she shoots, it sticks, draws back, and pings him over
+  r = await p.evaluate(() => { fresh(); go(200); stand(420, WK_CW.y); go(1); for (let i = 0; i < 200 && P.x + 5 < WK_CW.gap0 - 60; i++) go(1, ['ArrowRight']); const told = toastT > 0 ? toast : ''; const caught = jumpFor(WK_CW.gap0 - 4);
+    const a = {told, caught, ring: P.sling && WK_RINGS.indexOf(P.sling.a)}; go(14, ['ArrowRight']); return a; });
+  check('the break: as he nears it he is told to jump by a ring; jumping, her tentacle shoots out and sticks to the ring on the fallen yard', /JUMP BY A RING/.test(r.told) && r.caught && r.ring === 0, r);
+  await shot('sling');
+  r = await p.evaluate(() => { slingOver(); return {feet: feet(), x: Math.round(P.x)}; });
+  check('she draws back and pings him forward: over the break, onto the causeway beyond', r.feet === WK_CW.y && r.x > WK_CW.gap1, r);
+  r = await p.evaluate(() => { stand(500, WK_CW.y); go(1); jumpFor(WK_CW.gap0 - 4); go(4); go(1, ['ArrowDown']); for (let i = 0; i < 400 && !P.grnd; i++) go(1); return {feet: feet(), x: Math.round(P.x)}; });
+  check('Down before the ping lets go: he drops to the ledge under the break (the rubble back up): ground, never a life', r.feet === WK_LOW.y || r.feet === WK_RUB.y, r);
 
   // 3 THE FORECASTLE: the checkpoint is saved; the snatch at the watcher perched too low
   r = await p.evaluate(() => { fresh(); go(1400); stand(WK_FC.x0 + 10, WK_FC.y); go(40, ['ArrowRight']); return {cp: LEVEL.cp, saved: loadProgress().extra.wreck.cp}; });
@@ -61,19 +61,24 @@ let r;
   check('the snatch: in sight of it, an octopus in the forecastle porthole reaches for the watcher on the barrel; it flees high, and never at him',
     r.sat && r.on && r.fled && r.done && r.gone, r);
 
-  // 4 THE WAIST: a hatch swung; a fall into the tween deck costs one step and the crate takes him back up
-  r = await p.evaluate(() => { stand(1440, WK_DECK.y); go(2); const caught = jumpFor(1496); const ring = P.swing && WK_RINGS.indexOf(P.swing.a); swingOver(); return {caught, ring, feet: feet(), x: Math.round(P.x)}; });
-  check('the first hatch: she takes the ring on the stay and he swings over', r.caught && r.ring === 1 && r.feet === WK_DECK.y && r.x + 10 > 1582, r);   // (on the deck beyond it: his feet past its edge)
+  // 4 THE WAIST: a hatch slung; the well's chain of two; a fall into the tween deck costs one step, the crate back up
+  r = await p.evaluate(() => { stand(1440, WK_DECK.y); go(2); const caught = jumpFor(1496); const ring = P.sling && WK_RINGS.indexOf(P.sling.a); slingOver(); return {caught, ring, feet: feet(), x: Math.round(P.x)}; });
+  check('the first hatch: she takes the ring on the stay and slings him over', r.caught && r.ring === 1 && r.feet === WK_DECK.y && r.x > 1580, r);
+  r = await p.evaluate(() => { const out = []; for (const again of [-1, 6, 20]) { fresh(); LEVEL.octoOff = true; stand(1800, WK_DECK.y); go(2); jumpFor(1876); const rings = [];
+      for (let i = 0; i < 400 && !(P.grnd && i > 3); i++) { if (P.sling && !rings.includes(WK_RINGS.indexOf(P.sling.a))) rings.push(WK_RINGS.indexOf(P.sling.a));
+        go(1, (again < 0 ? P.sling && P.sling.t === 8 : !P.sling && SLG.snap === null && SLG.lastT === frame - again) ? ['ArrowRight', 'Space'] : ['ArrowRight']); }
+      out.push({rings: rings.join(), feet: feet(), x: Math.round(P.x)}); } return out; });
+  check('the cargo well: a chain of two, asked for mid-sling or just after the ping, carries him to its far lip', r.every(o => o.rings === '3,4' && o.feet === WK_DECK.y && o.x > 2100), r);
   await shot('deck');
   r = await p.evaluate(() => { stand(1530, WK_TW.y); go(2); let up = false;
     for (let i = 0; i < 400 && !up; i++) { const k = [];                          // to the crate, up onto it, straight up, then left over the deck
-      if (P.swing) { swingOver(); if (P.grnd && feet() === WK_DECK.y) { up = true; break; } continue; }   // (jumping up into the hatch, she may take its ring: out by the swing)
+      if (P.sling) { slingOver(); if (P.grnd && feet() === WK_DECK.y) { up = true; break; } continue; }   // (jumping up into the hatch, she may take its ring: out by the sling)
       if (P.grnd && feet() === WK_TW.y) { k.push('ArrowLeft'); if (P.x < 1528) k.push('Space'); }
       else if (P.grnd && feet() === WK_TW.y - 30) k.push('Space');
       else if (!P.grnd && feet() < WK_DECK.y) k.push('ArrowLeft');
       go(1, k); if (P.grnd && feet() === WK_DECK.y) up = true; }
     return {up, x: Math.round(P.x), feet: feet()}; });
-  check('in the tween deck under the hatch: up the crate and back onto the deck (or she takes the hatch\'s ring and he swings out)', r.up, r);
+  check('in the tween deck under the hatch: up the crate and back onto the deck (or she takes the hatch\'s ring and slings him out)', r.up, r);
   await p.evaluate(() => stand(1560, WK_TW.y)); await shot('tween');
 
   // 5 THE WELL'S GRABBER: first, she stings it; the second, while her sting rests, it drags him down into the well

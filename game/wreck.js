@@ -2,17 +2,17 @@
 // DESIGN.md, The Wreck (the owner's outline, agreed 2026-12-12): one level, the biggest in the game, in five chapters
 // with checkpoints, in an air pocket under the sea. A foreign ship the makers kept, lit by the cerise of their field
 // that holds the sea up as the cavern's roof; Jelly white on his back, the purest light in the place, turning grey by
-// its end. Her new power, the swing (game/swing.js); the pirate octopuses (game/octopus.js); the shanty.
-// Built so far, chapter 1 (the slice that proves the swing, an octopus, the light and the shanty together):
+// its end. Her new power, the sling (game/sling.js); the pirate octopuses (game/octopus.js); the shanty.
+// Built so far, chapter 1 (the slice that proves the sling, an octopus, the light and the shanty together):
 //   THE GANGWAY  out of her tunnel high in the cavern's west wall, the watchers flying out ahead and changing as they
 //                go into the cerise (one step from birds towards jellyfish: DESIGN.md); the glide down onto the
 //                makers' causeway; its broken span, too wide to jump, a fallen yard of the ship's lodged on the arch
-//                above it with a ring hanging: she catches it (the first swing: she saves him); the causeway's end over
+//                above it with a ring hanging: he jumps by it and she slings him over (the first sling); the causeway's end over
 //                the bow; the forecastle (a checkpoint), where an octopus snatches at a watcher perched too low; the
-//                waist: two hatches, each a swing (a fall costs one step down into the tween deck, a crate to climb
+//                waist: two hatches, each a sling (a fall costs one step down into the tween deck, a crate to climb
 //                back by), then the cargo well, a chain of two rings; past the first grabber, on the well's far lip;
 //                the foremast's foot (the end of the chapter)
-// Failure costs ground, never life. No air (it's air). Chute, sting and swing (DESIGN.md, section 6).
+// Failure costs ground, never life. No air (it's air). Chute, sting and sling (DESIGN.md, section 6).
 
 const WK_W = 2800, WK_H = 1100;
 const WK = newLevel(WK_W, WK_H, {x: 0, y: 0});
@@ -36,9 +36,9 @@ const WK_BULK = [1620, 1820];                                 // the tween deck'
 const WK_CRATES = [{x0: 1500, x1: 1520}, {x0: 1660, x1: 1680}, {x0: 1880, x1: 1900}];   // to climb back by (tops 30 above the floor)
 const WK_MAST = {x: 2180, w: 16, top: 120};                   // the foremast
 const WK_END = 2168;                                          // its foot: the chapter's end
-// the anchors: the ship's own ring fittings (game/swing.js), each hung from something of the ship's
+// the anchors: the ship's own ring fittings (game/sling.js), each hung from something of the ship's
 const WK_RINGS = [
-  {x: 628, y: 534, from: 'spar'},                             // the fallen yard on the makers' arch: the first swing
+  {x: 628, y: 534, from: 'spar'},                             // the fallen yard on the makers' arch: the first sling
   {x: 1540, y: 702, from: 'stay'},                            // the hatches: on pendants from the low stay
   {x: 1720, y: 692, from: 'stay'},
   {x: 1930, y: 690, from: 'stay'},                            // the cargo well: a chain of two
@@ -95,7 +95,7 @@ function wkSaved(){ const X = loadProgress().extra; return X.wreck || (X.wreck =
 
 const PLAY_WK = {
   start(L){
-    L.t = 0; L.fin = null; L.snatch = null; L.snatched = false; L.swungOnce = false; L.drips = []; L.feathers = []; L.steps = {d: 6};
+    L.t = 0; L.fin = null; L.snatch = null; L.snatched = false; L.told = false; L.drips = []; L.feathers = []; L.steps = {d: 6};
     L.cp = Math.min(wkSaved().cp || 0, WK_CP.length - 1); L.octoOff = false; L.grey0 = 1;
     for(const O of [WK_OCTO0, ...WK_OCTOS]) octoReset(O);
     JELLY.grey = false; JELLY.away = false; JELLY.dim = 0; JELLY.sting = 0; JELLY.bleach = 1;   // white, for good (the Deep Run's end)
@@ -122,6 +122,7 @@ const PLAY_WK = {
     kitSteps(L.steps, false, {v: 0.8, wet: 0.15});
     for(let i = WK_CP.length - 1; i > L.cp; i--) if(P.grnd && Math.abs(wkFeet() - WK_CP[i].y) < 1.5 && P.x + 5 > WK_CP[i].at){ L.cp = i; wkSaved().cp = i; saveProgress(); TL('ev', 'checkpoint', {i}); break; }
     if(!L.snatched && !L.snatch && P.grnd && P.x + 5 > WK_FC.x0 + 190 && P.x < 1600 && L.birds[WK_FLOCK.low].sit){ L.snatch = {t: 0}; }   // he's in sight of it, it's sat: the snatch
+    if(!L.told && P.grnd && Math.abs(wkFeet() - WK_CW.y) < 1.5 && P.x + 5 > WK_CW.gap0 - 70 && P.x < WK_CW.gap0){ L.told = true; showToast(TOUCH ? 'TAP JUMP BY A RING' : 'JUMP BY A RING', 200); }
     if(!L.fin && wkOnDeck() && P.x + 5 >= WK_END){ L.fin = {t: 0}; P.vx = 0; P.runT = 0; }
   },
   drawBackground: (cx, cy) => drawWKBack(LEVEL, cx, cy),
@@ -136,13 +137,13 @@ const PLAY_WK = {
 };
 WK.play = PLAY_WK;
 
-// the first catch is hers: he jumps for the far side of the break, falls short, and she takes the ring. Then the one
-// thing he's told: how to let go
-WK.onSwing = (A, n) => { const L = LEVEL; if(n === 1 && !L.swungOnce){ L.swungOnce = true; JELLY.thrill = 26; showToast(TOUCH ? 'TAP JUMP TO LET GO' : 'JUMP TO LET GO', 200); } };
+// the one thing he's told, as he nears the break and the ring on the fallen yard glints: jump by it (the sling,
+// game/sling.js: she offers, he asks, she does)
+WK.onSling = null;                                              // (no shiver: her shiver's sprites are her old teal)
 
 // back to the last checkpoint (Restart Level; resuming a saved Wreck): him there, nothing held, the octopuses back home
 function wkToCheckpoint(L, quiet){
-  const C = WK_CP[L.cp]; P.x = C.x; P.y = C.y - STAND_H; P.vx = 0; P.vy = 0; P.grnd = true; P.dir = 1; P.swing = null; P.fling = 0;
+  const C = WK_CP[L.cp]; P.x = C.x; P.y = C.y - STAND_H; P.vx = 0; P.vy = 0; P.grnd = true; P.dir = 1; P.sling = null; P.shot = null; P.fling = 0;
   P.chute = false; P.fold = 0; P.leaveB = C.y; P.apexY = P.y; if(P.crouch) setCrouch(false);
   for(const O of WK_OCTOS) octoReset(O);
   if(L.cp >= 1){ L.snatched = true; L.snatch = null; }                       // (the forecastle's scene has played)
@@ -214,7 +215,7 @@ function wkFlockTick(L){
 }
 
 // what the reach checker (tests/reach.js) should find: the chapter from her tunnel to the foremast's foot, the
-// swings with it (it lets go of each ring at many moments); the octopuses left out (they cost ground, never a way)
+// slings with it (it asks for each ring at many moments); the octopuses left out (they cost ground, never a way)
 WK.reach = {
   start: {x: 26, y: WK_LIP.y},
   prepare(L){ L.octoOff = true; L.snatched = true; L.snatch = null; L.fin = null; for(const O of WK_OCTOS) octoReset(O); JELLY.away = false; },

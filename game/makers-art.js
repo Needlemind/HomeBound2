@@ -10,7 +10,7 @@
 //   drawMakersGlyphSmall(x, y, a)    her glyph, small: a bell over three strands (beside a spout's mouth, a conduit's)
 //   drawMakersPlaque(x, y, a, split) her glyph on a plaque of the spouts' stone, set in a wall (split: a corner gone)
 //   drawMakersBlock(b, a)            a block (game/kit.js's newBlock) as theirs: her doors' dark stone, a cap and a plinth of
-//                                    the spouts' pale stone, a teal inlay round its face, her glyph on a plaque (a: how lit)
+//                                    the spouts' pale stone, a teal inlay round its face, her glyph parted at its waist on a plaque (a: how lit)
 //   drawMakersBlockLit(b, a)         its glyph and inlay again, through a level's dark, and a halo
 //   makersPulse(x, wake)             a band of their light at x: dim asleep; woken, pulses running east
 //   drawMakersConduit(c)             a conduit: panels of her doors' stone, a teal inlay, the spouts' collars, plaques;
@@ -22,8 +22,9 @@ const MAKERS_PALE = {ink: '#2a2630', lit: '#a29eac', face: '#7e7a88', shade: '#6
 const MAKERS_DARK = {inner: '#0a141a', seam: '#050a0e', band: '#1a2a34', edge: '#2e5a66', chip: '#101a20', ring: '#121e26', dead: '#14262a'};   // her doors' stone
 const MAKERS_STAIN = 'rgba(34,50,38,0.7)';
 const MAKERS_GLYPH = [[0, 0], [-1, 1], [1, 1], [0, 2], [-1, 3], [1, 3], [0, 4]];   // her glyph, as on her lintels
+const MAKERS_GLYPH_PARTED = [[0, 0], [-1, 1], [1, 1], [-1, 3], [1, 3], [0, 4]];   // the blocks': her glyph parted at its waist
 
-function drawMakersGlyph(x, y, a){ ctx.fillStyle = MAKERS_TEAL(a); for(const [dx, dy] of MAKERS_GLYPH) ctx.fillRect(x + dx, y + dy, 1, 1); }
+function drawMakersGlyph(x, y, a, pts = MAKERS_GLYPH){ ctx.fillStyle = MAKERS_TEAL(a); for(const [dx, dy] of pts) ctx.fillRect(x + dx, y + dy, 1, 1); }
 function drawMakersGlyphSmall(x, y, a){                         // a bell over three strands
   ctx.fillStyle = MAKERS_TEAL(a);
   ctx.fillRect(x - 1, y, 3, 1); ctx.fillRect(x - 2, y + 1, 5, 1); for(const dx of [-2, 0, 2]) ctx.fillRect(x + dx, y + 2 + (dx & 1), 1, 2);
@@ -132,14 +133,14 @@ function drawMakersBlock(b, a){
   ctx.fillStyle = MAKERS_TEAL(0.12 + 0.35 * a); ctx.fillRect(2, 4, 1, h - 8); ctx.fillRect(w - 3, 4, 1, h - 8);   // the inlay down its sides
   const px = Math.floor(w / 2), py = 5;                                                             // the plaque, her glyph
   ctx.fillStyle = S.ink; ctx.fillRect(px - 3, py - 1, 7, 9); ctx.fillStyle = S.face; ctx.fillRect(px - 2, py - 1, 5, 1); ctx.fillStyle = S.deep; ctx.fillRect(px - 2, py, 5, 7);
-  drawMakersGlyph(px, py + 1, 0.25 + 0.7 * a);
+  drawMakersGlyph(px, py + 1, 0.25 + 0.7 * a, MAKERS_GLYPH_PARTED);
   ctx.fillStyle = D.seam; let cx = 4 + (sx % 3); for(let j = 4; j < h - 4; j++){ if(cx < px - 3 || cx > px + 3) ctx.fillRect(cx, j, 1, 1); if(hash2(sx, j) < 0.3) cx += hash2(j, sy) < 0.5 ? -1 : 1; cx = Math.max(3, Math.min(w - 4, cx)); }   // a crack
   ctx.restore();
 }
 function drawMakersBlockLit(b, a){
   const x = Math.round(b.x), y = Math.round(b.y), cut = makersBlockCut(b); if(cut > b.h - 12) return;
   const px = x + Math.floor(b.w / 2), py = y + cut + 6;
-  drawMakersGlyph(px, py, 0.25 + 0.6 * a);
+  drawMakersGlyph(px, py, 0.25 + 0.6 * a, MAKERS_GLYPH_PARTED);
   ctx.fillStyle = MAKERS_TEAL(0.06 + 0.2 * a); ctx.fillRect(x + 2, y + cut + 4, 1, b.h - cut - 8); ctx.fillRect(x + b.w - 3, y + cut + 4, 1, b.h - cut - 8);
   visGlow(px, py + 2, 6 + 3 * a, 0.12 + 0.25 * a, JELLY_COL[1]);
 }

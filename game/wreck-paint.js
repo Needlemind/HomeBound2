@@ -4,17 +4,21 @@
 // its bow, a gantry over its waist, probes in its hull, cut-lines glowing where they've opened it, a plate peeled off
 // and hung up, inventory tags). The ship itself is the octopuses': pirate-coded, sci-fi, not wooden: bulging plates
 // like a mantle's skin, rows of suckers, tentacle pipes, tentacle masts and yards, torn black membrane sails with
-// their emblem (a skull over curling arms), an octopus figurehead, ink cannons, cargo pods banded in tarnished brass,
-// dim orange glands for lamps (the octopuses' colour). Painted in their own colours; the level's light tints them.
+// their emblem (a skull over curling arms), an octopus figurehead, ink cannons, cargo pods of inky blue, banded,
+// dim cerise glands for lamps (their colours, the owner's: cerise and inky blue, bruise-purple shadows). Painted in their own colours; the level's light tints them.
 //   wkTerrain()      the whole level, once (2800 by 1100; tiles when the level grows), and WK_EMIT, what glows
 // Its primitives: wkTent (a tentacle or tentacle pipe along points: shaded tube, bands, suckers along one side),
 // wkBez/wkCurl (points along a curve, a curl), wkSucker, wkPlates (the hull's plates, pixel by pixel), wkPod,
 // wkSuckerPort, wkEmblem, wkMembrane (a torn sail), wkMakersPanel (their wall), wkMakersBeam (their pale stone).
 
 const WK_C = {ink: '#16121a'};
-const WK_S = {ink: '#140a0e', plateD: '#3c1e24', plate: '#5a3034', plateL: '#7c4a46', plateH: '#9a6458', rust: '#6e4630', spot: '#4a2a20',
-  suck: '#d6b0a0', suckL: '#f0d6c6', suckD: '#9a6e66', suckIn: '#2a1218', brass: '#a4843e', brassL: '#d4b464', brassD: '#5e4a22',
-  pipe: '#6c3c48', pipeL: '#94606a', pipeD: '#3e2230', flesh: '#26141a', fleshL: '#3e2430', mem: 'rgba(26,14,30,0.82)', memL: 'rgba(70,44,72,0.7)'};
+// the octopuses' colours (the owner's): cerise and inky blue, bruise-purple in the shadows. Their skin cerise, patched
+// with inky blue where it shifts colour; their pipes and tubes bruise-purple; suckers pale pink; their cargo and the
+// bands on it inky blue; their inks a deep purple (not black: the makers' black is theirs, and the edge light tells
+// the two apart by it, wkRimMask)
+const WK_S = {ink: '#1c0826', plateD: '#3e1038', plate: '#7a2058', plateL: '#b63680', plateH: '#e85aa4', rust: '#2c3a7c', spot: '#1e2458',
+  suck: '#ffbcd8', suckL: '#fff0f6', suckD: '#b4628e', suckIn: '#2c0a26', brass: '#3a4a9a', brassL: '#7e94e0', brassD: '#1c2456',
+  pipe: '#56286e', pipeL: '#8a4aa8', pipeD: '#2e1242', flesh: '#220a26', fleshL: '#3e1a48', mem: 'rgba(14,12,38,0.82)', memL: 'rgba(70,40,100,0.7)'};
 const WK_TEAL = (a) => `rgba(120,255,230,${a.toFixed(2)})`;
 const WK_EMIT = [];                                             // what glows: [x, y, w, h, kind] (drawn in its own light: wreck-art.js)
 const wkN = noise2(71, 256);                                    // value noise (engine/paint.js), period 256
@@ -65,18 +69,18 @@ function wkSuckerPort(g, x, y, r, gun){
   if(gun){ g.strokeStyle = WK_S.brassD; g.lineWidth = 2; g.beginPath(); g.arc(x, y, r - 2.5, 0, 6.3); g.stroke(); g.strokeStyle = WK_S.brassL; g.lineWidth = 1; g.beginPath(); g.arc(x, y, r - 2.5, 3.6, 5.2); g.stroke();
     g.fillStyle = '#000'; g.beginPath(); g.arc(x, y, r - 4, 0, 6.3); g.fill(); }
 }
-// a cargo pod: a rounded capsule banded in tarnished brass (the crates: their box is the ground; the pod fills it)
+// a cargo pod: a rounded capsule of inky blue, banded (the crates: their box is the ground; the pod fills it)
 function wkPod(g, x, y, w, h){
   const r = Math.min(5, w / 2 - 1);
   for(let j = 0; j < h; j++){ const e = j < r ? r - Math.sqrt(r * r - (r - j) ** 2) : j > h - 2 ? 1 : 0;
     for(let i = Math.ceil(e); i < w - Math.ceil(e); i++){ const u = i / (w - 1), k = 1 - Math.abs(u - 0.38) * 2.2 - j / h * 0.3;
-      g.fillStyle = i === Math.ceil(e) || i === w - 1 - Math.ceil(e) ? WK_S.ink : k > 0.75 ? '#a0704a' : k > 0.3 ? WK_S.rust : '#4a2c22'; g.fillRect(x + i, y + j, 1, 1); } }
+      g.fillStyle = i === Math.ceil(e) || i === w - 1 - Math.ceil(e) ? WK_S.ink : k > 0.75 ? '#5a70c8' : k > 0.3 ? WK_S.rust : '#18204a'; g.fillRect(x + i, y + j, 1, 1); } }
   for(const by of [Math.round(h * 0.28), Math.round(h * 0.7)]){ g.fillStyle = WK_S.brassD; g.fillRect(x + 1, y + by, w - 2, 2); g.fillStyle = WK_S.brass; g.fillRect(x + 2, y + by, w - 4, 1); g.fillStyle = WK_S.brassL; g.fillRect(x + 3, y + by, 2, 1); }
   g.fillStyle = WK_S.brassL; g.fillRect(x + Math.floor(w / 2) - 1, y, 2, 1);
 }
 // their emblem: a skull over curling arms (the octopuses' jolly roger), in bone on black
 function wkEmblem(g, x, y, s){
-  const B = '#d8ccb4', D = '#8a7e6a';
+  const B = '#ffe8f2', D = '#c87aa4';
   for(const k of [-1.5, -0.5, 0.5, 1.5]) wkTent(g, wkCurl(x + k * 3 * s, y + 5 * s, Math.PI / 2 + k * 0.4, 2.2 * s, 0.8, k < 0 ? 1 : -1), 1.3 * s, 0.4, {col: {ink: '#120a10', d: D, b: B, l: '#fff6e0'}});
   g.fillStyle = B; g.beginPath(); g.ellipse(x, y, 5 * s, 4.6 * s, 0, 0, 6.3); g.fill(); g.fillRect(x - 3 * s, y + 2 * s, 6 * s, 3 * s);
   g.fillStyle = '#120a10'; g.beginPath(); g.ellipse(x - 2 * s, y, 1.5 * s, 1.7 * s, 0, 0, 6.3); g.ellipse(x + 2 * s, y, 1.5 * s, 1.7 * s, 0, 0, 6.3); g.fill();
@@ -94,7 +98,7 @@ function wkMembrane(g, x0, x1, y, h, emblem){
   if(emblem) wkEmblem(g, Math.round((x0 + x1) / 2), Math.round(y + h * 0.36), emblem);
 }
 // ── the hull's plates: overlapping scales of armour like a mantle's skin, each bulging, its lower edge rounded, rows
-// hanging over the rows below; mottled, rust in places, a spot here and there. Pixel by pixel (an ImageData: fast) ──
+// hanging over the rows below; mottled, patched inky blue where the skin shifts colour, a spot here and there. Pixel by pixel (an ImageData: fast) ──
 // inside(x, y): whether that pixel is hull. R: a scale's radius (its rows R * 0.75 apart)
 function wkPlates(g, x0, y0, x1, y1, inside, R = 13){
   const W = x1 - x0, H = y1 - y0, img = g.createImageData(W, H), d = img.data, ph = Math.round(R * 0.75), pw = R * 2 - 2;
@@ -148,11 +152,13 @@ function wkTerrain(){
 // ── the cerise: the makers' field lighting the edges of things (the owner's: "an edge on the objects in the scene,
 // not around the rim of the camera view"). The field holds the sea up overhead, so it lights from above: a bright
 // edge along the top of everything (two pixels), a fainter one down its sides; and underneath, the lowlight (the
-// owner's): bruise-purple, three pixels fading, so the shapes read round. Worked out
+// owner's): bruise-purple, three pixels fading, so the shapes read round. On the makers' work (told by its colour: their
+// greys and teal-blacks, the ship's are saturated) the edge is theirs: white-teal on top, teal down the sides, black under. Worked out
 // once from a picture's own shape (its opaque pixels against the clear), as a picture of its own: WK_RIM for the
 // level (drawn after the light, so it glows), and painted into the far pictures behind (lit with them: dimmer, hazed) ──
 const WK_CERISE = [255, 96, 184];
-const WK_BRUISE = [126, 62, 158], WK_LOW_A = [0.85, 0.55, 0.25];   // the lowlight (the owner's): bruise-purple under things, three pixels deep, so they read round
+const WK_BRUISE = [126, 62, 158], WK_LOW_A = [0.85, 0.55, 0.25];
+const WK_MK_HI = [214, 255, 246], WK_TEAL_C = [120, 255, 230], WK_BLACK = [0, 0, 0];   // the makers' (the owner's: teal, white, black): a white-teal edge on top, teal down the sides, black under   // the lowlight (the owner's): bruise-purple under things, three pixels deep, so they read round
 let WK_RIM = null;
 function wkRimMask(src, a1, a2){
   const W = src.width, H = src.height, s = src.getContext('2d').getImageData(0, 0, W, H).data, out = new ImageData(W, H), d = out.data;
@@ -160,9 +166,12 @@ function wkRimMask(src, a1, a2){
   for(let y = 0; y < H; y++) for(let x = 0; x < W; x++){ if(s[(y * W + x) * 4 + 3] <= 220) continue;
     let a = !op(x, y - 1) ? a1 : !op(x, y - 2) ? a2 : 0;
     if(!op(x - 1, y) || !op(x + 1, y)) a = Math.max(a, a1 * 0.55); else if(a < a2 && (!op(x - 2, y) || !op(x + 2, y))) a = Math.max(a, a2 * 0.5);
-    let col = WK_CERISE;
-    if(a < a1){ const db = !op(x, y + 1) ? 1 : !op(x, y + 2) ? 2 : !op(x, y + 3) ? 3 : 0;      // underneath: the lowlight, bruise-purple
-      if(db){ const b = WK_LOW_A[db - 1] * (a1 / 0.9); if(b > a){ a = b; col = WK_BRUISE; } } }
+    const p = (y * W + x) * 4, r = s[p], gg = s[p + 1], bb = s[p + 2], mk = Math.max(r, gg, bb) - Math.min(r, gg, bb) < 22 || (gg >= r && gg + 16 >= bb);
+    const top = !op(x, y - 1) || !op(x, y - 2);                                                                      // (the makers': grey, white, black and teal)
+    let col = mk ? (top ? WK_MK_HI : WK_TEAL_C) : WK_CERISE;
+    if(a < a1){ const db = !op(x, y + 1) ? 1 : !op(x, y + 2) ? 2 : !op(x, y + 3) ? 3 : 0;      // underneath: the lowlight, bruise-purple (the makers': black)
+      if(db){ const b = WK_LOW_A[db - 1] * (a1 / 0.9); if(b > a){ a = b; col = mk ? WK_BLACK : WK_BRUISE; } } }
+    if(mk && col !== WK_BLACK) a *= 0.8;
     if(!a) continue; const q = (y * W + x) * 4; d[q] = col[0]; d[q + 1] = col[1]; d[q + 2] = col[2]; d[q + 3] = Math.round(a * 255); }
   const c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').putImageData(out, 0, 0); return c;
 }
@@ -221,8 +230,8 @@ function wkPaint(g){
     const keep = ctx; ctx = g; drawMakersPlaque((ax0 + ax1) / 2, top - 38, 0.4, true); ctx = keep; WK_EMIT.push([(ax0 + ax1) / 2, top - 35, 0, 0, 'glyph']); }
   { const yard = wkBez([488, 470], [580, 480], [700, 500], [800, 520]);
     wkTent(g, yard, 6, 2.5, {band: 9, suck: 7, side: 1});
-    g.fillStyle = '#b48a80'; g.beginPath(); g.ellipse(487, 470, 2.5, 6, 0.15, 0, 6.3); g.fill();                     // its cut end: the flesh, the rim aglow
-    g.fillStyle = '#7a4a48'; g.beginPath(); g.ellipse(488, 470, 1.2, 3.5, 0.15, 0, 6.3); g.fill();
+    g.fillStyle = '#ff9ac8'; g.beginPath(); g.ellipse(487, 470, 2.5, 6, 0.15, 0, 6.3); g.fill();                     // its cut end: the flesh, the rim aglow
+    g.fillStyle = '#a02a6a'; g.beginPath(); g.ellipse(488, 470, 1.2, 3.5, 0.15, 0, 6.3); g.fill();
     WK_EMIT.push([486, 464, 2, 12, 'cut']); }
 
   // ═══ THE SHIP: the octopuses' (and the makers' inspection bolted onto it) ═══
@@ -278,13 +287,13 @@ function wkPaint(g){
   { const Dk = WK_DECK, T = WK_TW.y;
     R(Dk.x0, Dk.y + Dk.h, Dk.x1 - Dk.x0, T - Dk.y - Dk.h, WK_S.flesh);
     for(let x = Dk.x0 + 10; x < Dk.x1; x += 52){ g.strokeStyle = WK_S.fleshL; g.lineWidth = 4; g.beginPath(); g.moveTo(x, T); g.quadraticCurveTo(x + 26, Dk.y + Dk.h - 12, x + 52, T); g.stroke();
-      g.strokeStyle = '#4e3038'; g.lineWidth = 1; g.beginPath(); g.moveTo(x + 2, T); g.quadraticCurveTo(x + 26, Dk.y + Dk.h - 10, x + 50, T); g.stroke();
+      g.strokeStyle = '#5a2a66'; g.lineWidth = 1; g.beginPath(); g.moveTo(x + 2, T); g.quadraticCurveTo(x + 26, Dk.y + Dk.h - 10, x + 50, T); g.stroke();
       if(hash2(x, 700) > 0.5) WK_EMIT.push([x + 26, Dk.y + Dk.h + 14, 0, 0, 'gland']); }
     for(let x = Dk.x0 + 30; x < Dk.x1; x += 97) wkTent(g, wkBez([x, Dk.y + Dk.h], [x + 6, Dk.y + Dk.h + 16], [x - 8, Dk.y + Dk.h + 22], [x + 4, Dk.y + Dk.h + 30]), 1.5, 0.8, {band: 4});   // tubes hanging
     R(Dk.x0, T, Dk.x1 - Dk.x0, 1, WK_S.plateH); R(Dk.x0, T + 1, Dk.x1 - Dk.x0, 2, WK_S.plateL); R(Dk.x0, T + 3, Dk.x1 - Dk.x0, 1, WK_S.ink);
     for(let x = Dk.x0; x < Dk.x1; x += 6) wkSucker(g, x + 3, T + 2, 0.9);
     // its bulkheads: membrane walls on cartilage ribs
-    for(const [b, w] of [...WK_BULK.map(b => [b, 10]), [2080, 20]]){ R(b, Dk.y + Dk.h, w, T - Dk.y - Dk.h, '#3a2028');
+    for(const [b, w] of [...WK_BULK.map(b => [b, 10]), [2080, 20]]){ R(b, Dk.y + Dk.h, w, T - Dk.y - Dk.h, '#2e1238');
       for(let x = b + 2; x < b + w; x += 4) R(x, Dk.y + Dk.h, 1, T - Dk.y - Dk.h, WK_S.fleshL); R(b, Dk.y + Dk.h, 1, T - Dk.y - Dk.h, WK_S.ink); R(b + w - 1, Dk.y + Dk.h, 1, T - Dk.y - Dk.h, WK_S.ink); }
     wkSuckerPort(g, 2092, 796, 6);                                                                                   // the grabber's hole
     for(const C of WK_CRATES) wkPod(g, C.x0, T - 30, C.x1 - C.x0, 30);
@@ -344,7 +353,7 @@ function wkRing(g, x, y){
 function wkMast(g, cx, top, foot, r, yards, s){
   for(const sd of [-1, 1]) for(const k of [0, 1]) wkTent(g, [[cx + sd * 2, top + 40 + k * 10], [cx + sd * (66 + k * 22), foot - 6]], 0.9, 0.9, {band: 5});   // shrouds
   for(const sd of [-1, 1]) for(let y = top + 70; y < foot - 20; y += 16){ const u = (y - top - 40) / (foot - 6 - top - 40);       // webbing between
-    g.strokeStyle = 'rgba(60,32,44,0.8)'; g.lineWidth = 1; g.beginPath(); g.moveTo(cx + sd * (2 + u * 64), y); g.quadraticCurveTo(cx + sd * (2 + u * 75), y + 3, cx + sd * (2 + u * 86), y); g.stroke(); }
+    g.strokeStyle = 'rgba(60,30,80,0.8)'; g.lineWidth = 1; g.beginPath(); g.moveTo(cx + sd * (2 + u * 64), y); g.quadraticCurveTo(cx + sd * (2 + u * 75), y + 3, cx + sd * (2 + u * 86), y); g.stroke(); }
   const spine = [];
   for(let y = foot; y >= top; y -= 1){ const u = (foot - y) / (foot - top); spine.push([cx + Math.sin(u * 5) * 1.5, y]); }
   const curl = wkCurl(cx, top, -Math.PI / 2, 9 * s, 1.1, 1).slice(1);

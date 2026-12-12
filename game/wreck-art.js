@@ -1,7 +1,7 @@
 // ═══ The Wreck: how it looks (the shapes and the play: game/wreck.js) ═══
 // DESIGN.md, The Wreck, the look (changed by the owner): inky blue, the makers' field's cerise only as an edge of light
 // on the things in the scene (WK_RIM, wreck-paint.js), never round the screen; three exceptions: her white (never tinted), the teal of the makers' lamps and inlay and
-// of the watchers (light of their own), the octopuses' orange flash. Everything is painted in its own colours (bone,
+// of the watchers (light of their own), the octopuses' white flash on their cerise. Everything is painted in its own colours (bone,
 // the makers' stone, the ship's skin) and then lit: one low-resolution light map multiplied over the screen, inky blue,
 // darker low down and in the hull, with a white hole cut round her, so near her things have their own colours back. What has a
 // light of its own is drawn after it.
@@ -77,7 +77,7 @@ function wkBgPaint(){
     { const [c, g] = wkCv(260, 170); ctx = g;
       for(const x of [40, 180]){ wkMakersBeam(g, x, 128, 36, 42, {collar: 12}); g.fillStyle = S.shade; g.beginPath(); g.arc(x + 18, 128, 14, Math.PI, 0); g.fill(); }
       wkTent(g, [...wkBez([0, 120], [80, 112], [160, 118], [222, 110]), ...wkCurl(222, 110, -0.2, 9, 1.1, -1).slice(1)], 12, 2, {band: 10, suck: 8, side: 1});
-      g.fillStyle = '#b48a80'; g.beginPath(); g.ellipse(2, 120, 4, 12, 0, 0, 6.3); g.fill();                         // cut off at the deck
+      g.fillStyle = '#ff9ac8'; g.beginPath(); g.ellipse(2, 120, 4, 12, 0, 0, 6.3); g.fill();                         // cut off at the deck
       wkMakersBeam(g, 120, 0, 12, 20); g.strokeStyle = S.shade; g.lineWidth = 6; g.beginPath(); g.moveTo(126, 18); g.lineTo(118, 64); g.stroke();
       g.strokeStyle = S.lit; g.lineWidth = 1; g.beginPath(); g.moveTo(124, 18); g.lineTo(116, 64); g.stroke();
       wkMakersBeam(g, 108, 62, 18, 12, {collar: 6}); B.mastHead = [117, 76]; B.mastCut = [116, 104]; B.mast = c; }
@@ -199,8 +199,8 @@ function drawWKLight(L, cx, cy){
   const spot = (x, y, r, c, a) => { const sx = (x - cx) / k, sy = (y - cy) / k; if(sx < -r || sx > 80 + r || sy < -r || sy > 50 + r) return;
     const q = g.createRadialGradient(sx, sy, 0, sx, sy, r); q.addColorStop(0, wkRGB(c, a)); q.addColorStop(0.55, wkRGB(c, a * 0.55)); q.addColorStop(1, wkRGB(c, 0)); g.fillStyle = q; g.fillRect(sx - r, sy - r, r * 2, r * 2); };
   for(const [x, y] of WK_LAMPS) spot(x, y - 10, 7, [170, 255, 236], 0.7);
-  for(const [x, y, w, h, kd] of WK_EMIT){ if(kd === 'lamp') spot(x, y + 6, 9, [170, 255, 236], 0.6); else if(kd === 'gland') spot(x, y, 4, [255, 160, 100], 0.4); else if(kd === 'cut' && w * h > 30) spot(x + w / 2, y + h / 2, 5, [170, 255, 236], 0.35); }
-  for(const O of [WK_OCTO0, ...WK_OCTOS]) if(octoOut(O) > 0) spot(O.x + O.face * 6, O.y, 5, [255, 214, 160], 0.55);   // an octopus out of its hole: its own dim glow, so it's seen in the dark
+  for(const [x, y, w, h, kd] of WK_EMIT){ if(kd === 'lamp') spot(x, y + 6, 9, [170, 255, 236], 0.6); else if(kd === 'gland') spot(x, y, 4, [255, 110, 190], 0.4); else if(kd === 'cut' && w * h > 30) spot(x + w / 2, y + h / 2, 5, [170, 255, 236], 0.35); }
+  for(const O of [WK_OCTO0, ...WK_OCTOS]) if(octoOut(O) > 0) spot(O.x + O.face * 6, O.y, 5, [255, 190, 226], 0.55);   // an octopus out of its hole: its own dim glow, so it's seen in the dark
   const H = wkHer(); spot(P.x + 5, P.y + 9, H.r / k, H.c, 1);
   if(P.sling) spot(P.sling.a.x, P.sling.a.y, 5, H.c, 0.7);                                                    // what she holds, in her light
   ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.imageSmoothingEnabled = true; ctx.drawImage(WK_LM, 0, 0, VW, VH); ctx.restore();
@@ -210,9 +210,9 @@ const WK_LAMPS = [[250, WK_CW.y], [420, WK_CW.y], [770, WK_CW.y], [1000, WK_CW.y
 // ── what has its own light ──
 // The flakes in the air (DESIGN.md, the Wreck's look: the owner's question, what are they?): flakes of her skin. The
 // makers' cutting sheds them, and their field lifts them, so they rise, turning (a glint as one catches her light),
-// rust and the cream of her suckers. They come off the glowing cuts in her side as he passes, and the cutter in the
+// cerise, the pink of her suckers, inky blue. They come off the glowing cuts in her side as he passes, and the cutter in the
 // yard behind sparks as it works. The drips falling are the sea's, from overhead.
-const WK_FLAKE = [[176, 112, 84], [226, 196, 176], [150, 84, 72]];
+const WK_FLAKE = [[214, 70, 150], [255, 196, 222], [80, 96, 190]];   // her skin's colours: cerise, sucker-pink, inky blue
 function wkFlake(i, y){ return {i, x: hash2(i, 661) * VW, y, z: 0.3 + hash2(i, 663) * 0.7, ph: hash2(i, 664) * 6, spin: 0.03 + hash2(i, 665) * 0.08, c: Math.floor(hash2(i, 666) * 3)}; }
 function wkDrawFlake(x, y, f, a){ const s = Math.sin(f.ph), c = WK_FLAKE[f.c], glint = s > 0.97;
   ctx.fillStyle = glint ? `rgba(255,240,228,${Math.min(1, a * 2.2).toFixed(2)})` : `rgba(${c[0]},${c[1]},${c[2]},${(a * (0.55 + 0.45 * Math.abs(s))).toFixed(2)})`;
@@ -248,7 +248,7 @@ function drawWKGlow(L, cx, cy){
       if(w * h > 20 || (frame + x) % 3 === 0) visGlow(x + w / 2, y + h / 2, 6, 0.12, JELLY_COL[1]); }
     else if(kind === 'lamp'){ ctx.fillStyle = WK_TEAL(0.9); ctx.fillRect(x - 2, y - 2, 4, 3); ctx.fillStyle = '#e8fffa'; ctx.fillRect(x - 1, y - 2, 2, 1); visGlow(x, y, 10, 0.3, JELLY_COL[1]); }
     else if(kind === 'tip'){ const on = (frame + x) % 90 < 50; ctx.fillStyle = WK_TEAL(on ? 0.9 : 0.3); ctx.fillRect(x - 1, y - 1, 2, 2); if(on) visGlow(x, y, 6, 0.25, JELLY_COL[1]); }
-    else if(kind === 'gland'){ const a = 0.35 + 0.15 * Math.sin(frame * 0.03 + x); ctx.fillStyle = `rgba(255,150,80,${a.toFixed(2)})`; ctx.fillRect(x - 1, y - 1, 3, 2); visGlow(x, y, 7, a * 0.4, '#ff9a50'); } }
+    else if(kind === 'gland'){ const a = 0.35 + 0.15 * Math.sin(frame * 0.03 + x); ctx.fillStyle = `rgba(255,90,176,${a.toFixed(2)})`; ctx.fillRect(x - 1, y - 1, 3, 2); visGlow(x, y, 7, a * 0.4, '#ff5ab0'); } }
   for(const [x, y] of WK_LAMPS){ if(x < cx - 20 || x > cx + VW + 20) continue; ctx.fillStyle = WK_TEAL(0.9); ctx.fillRect(x - 2, y - 17, 5, 3); ctx.fillStyle = '#e8fffa'; ctx.fillRect(x, y - 16, 1, 1); visGlow(x, y - 16, 9, 0.3, JELLY_COL[1]); }
   // the rings: a white glint on the one she could take (her light on it), steady on the one she holds
   for(const A of WK_RINGS){ if(A.x < cx - 10 || A.x > cx + VW + 10) continue;

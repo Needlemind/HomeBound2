@@ -1,7 +1,7 @@
 // ═══ The octopuses: pirates (DESIGN.md, the Wreck) ═══
 // "Pull 'im down, lads!", not "kill!". Each lives in a hole (a porthole, a gap under a ledge) and watches a stretch of
 // ground. When he stands in it (on his feet: never in the air, never while she slings him) it shows itself, then
-// flushes orange stripes and taps its tentacle on the wood (the tell, about a second), then reaches: its tentacle
+// flushes white bands and taps its tentacle on the hull (the tell, about a second), then reaches: its tentacle
 // stretches to a fixed reach, a rubbery sagging chain. If he's still there, on his feet, it has him:
 //   her sting first (her reflex, if she's ready: game/sting.js): it lets go, snaps back and sulks a moment;
 //   tired (her colour not back past the level's L.stingRest) she can't, and it drags him: round the ankle, over the
@@ -16,7 +16,8 @@
 //   drawOcto(O) in play.drawWorld; drawOctoGlow(O) after the level's light (its flash is its own light)
 
 const OCTO = {near: 40, peek: 24, flash: 32, reach: 12, len: 118, sulk: 40, rest: 60, again: 8, drag: 54, laugh: 70};
-const OCTO_COL = {ink: '#1a1608', dark: '#4a3f1c', body: '#8a7a3a', lit: '#b4a458', spot: '#c8b874', suck: '#e6d8a8', eye: '#f0ead0', pup: '#101008'};
+// their colours (the owner's): cerise, inky blue, bruise-purple in the shadows
+const OCTO_COL = {ink: '#1c0826', dark: '#5a2a72', body: '#c43a84', lit: '#f06cb0', spot: '#2c3a8c', suck: '#ffc4de', eye: '#f4f0ff', pup: '#0c0a24'};
 
 function newOcto(o){ const O = {face: 1, look: {}, ...o}; octoReset(O); return O; }
 function octoReset(O){ O.mode = 'hide'; O.t = 0; O.tip = null; O.cool = 0; O.bub = 0; O.got = 0; }
@@ -78,7 +79,7 @@ function octoOut(O){
 function drawOcto(O){
   const out = octoOut(O), f = O.face, C = OCTO_COL;
   // its eye in the dark of the hole, even hidden
-  if(out <= 0){ if((frame + O.x) % 200 > 8){ plot(O.x + f, O.y, '#6a5a2a'); plot(O.x + f * 3, O.y, '#6a5a2a'); } return; }
+  if(out <= 0){ if((frame + O.x) % 200 > 8){ plot(O.x + f, O.y, '#c04a8c'); plot(O.x + f * 3, O.y, '#c04a8c'); } return; }
   const bx = Math.round(O.x + f * 6 * out), by = Math.round(O.y + 1 + (O.mode === 'stung' && O.t < 10 ? (O.t & 2) - 1 : 0) + (O.mode === 'laugh' ? Math.round(Math.sin(O.t * 0.8)) : 0));
   // arms, curling below it
   for(let k = 0; k < 5; k++){ const ax = bx - 4 + k * 2; let x0 = ax, y0 = by + 4;
@@ -111,14 +112,15 @@ function drawOctoArm(O, bx, by){
     x0 = x; y0 = y; }
   if(O.mode === 'drag' || (O.mode === 'reach' && O.t >= OCTO.reach - 2)){ plot(e.x - 2, e.y - 1, C.body); plot(e.x + 2, e.y - 1, C.body); plot(e.x - 2, e.y + 1, C.dark); plot(e.x + 2, e.y + 1, C.dark); }   // round his ankle
 }
-// its tell: orange stripes flashing across its mantle (its own light: drawn after the level's)
+// its tell: white bands flashing across its mantle (its own light: drawn after the level's)
 function drawOctoGlow(O){
   if(O.mode !== 'flash' && !(O.mode === 'reach' && O.t < 6)) return;
   const on = O.mode === 'reach' || ((O.t >> 2) & 1), bx = Math.round(O.x + O.face * 6), by = Math.round(O.y + 1);
   if(!on) return;
-  // its warning: bands of orange across its mantle, over its eyes and under them, never on them (the owner saw three
+  // its warning: bands of white across its mantle, over its eyes and under them, never on them (the owner saw three
   // bars across its eyes: the eyes stay its own, the whites watching through the flash)
-  ctx.fillStyle = '#ff8a2a'; for(const [dy, w] of [[-6, 2], [-4, 5], [2, 5]]) ctx.fillRect(bx - w, by + dy, w * 2 + 1, 1);
-  ctx.fillStyle = '#ffd27a'; ctx.fillRect(bx - 1, by - 6, 2, 1); ctx.fillRect(bx - 4, by + 2, 2, 1); ctx.fillRect(bx + 3, by - 4, 2, 1);
-  visGlow(bx, by - 2, 10, 0.35, '#ff8a2a');
+  // (white on its cerise: the one thing on it brighter than itself, so the tell reads)
+  ctx.fillStyle = '#ffe4f2'; for(const [dy, w] of [[-6, 2], [-4, 5], [2, 5]]) ctx.fillRect(bx - w, by + dy, w * 2 + 1, 1);
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(bx - 1, by - 6, 2, 1); ctx.fillRect(bx - 4, by + 2, 2, 1); ctx.fillRect(bx + 3, by - 4, 2, 1);
+  visGlow(bx, by - 2, 10, 0.4, '#ff5ab0');
 }

@@ -129,6 +129,7 @@ const PLAY_WK = {
   drawTerrain: (cx, cy, vh) => drawWKTerrain(LEVEL, cx, cy, vh),
   drawWorld(){ drawWKWorld(LEVEL); },
   drawWorldFront(){ drawWKFront(LEVEL); },
+  drawFG(cx, cy){ drawWKFG(LEVEL, cx, cy); },
   drawLight(cx, cy){ drawWKLight(LEVEL, cx, cy); },
   drawGlow(cx, cy){ drawWKGlow(LEVEL, cx, cy); },
   drawCaption(){ drawWKCaption(LEVEL); },
@@ -136,6 +137,8 @@ const PLAY_WK = {
   endDelay: () => 20,
 };
 WK.play = PLAY_WK;
+// its depth (engine/depth.js): his plane sharp; the breaking yard behind softened and hazed into the air, the chains nearer than him blurred dark
+WK.depth = {focus: 0, range: 0.05, near: {blur: 8, cap: 3, haze: 2, max: 0.6, col: '#03050c'}, far: {blur: 2, haze: 0.9, max: 0.7, col: '#6a6478'}};
 
 // the one thing he's told, as he nears the break and the ring on the fallen yard glints: jump by it (the sling,
 // game/sling.js: she offers, he asks, she does)

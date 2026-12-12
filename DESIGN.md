@@ -1312,6 +1312,40 @@ overkill"):** the basic colour is **an inky blue**, and the cerise glow is **onl
 inky blue by height, darker in the hull; cerise at the screen's edges, as a tint and a faint glow). Jelly reads white,
 which is right. The rest of the look below stands except where it says cerise; a full art pass comes once the layout is
 settled.
+**Decided (the owner's art pass, 2026-12-12, after playing the sling; built for the Gangway, `game/wreck-paint.js`
+and `game/wreck-art.js`).** Where it disagrees with the look below, this wins (no timber: nothing is wooden).
+- **The makers, strongly, from the first frame.** Her tunnel opens through their portal (a stepped frame, her glyph on
+  its lintel); the cliff and the wall under it are their panelling, threads running down it; their causeway has lamp
+  posts; their arch stands over the break.
+- **The makers' work on the ship, bolted on awkwardly: they are pulling it apart to inspect it.** Their clamp bites
+  round its bow; their gantry stands over its waist, lamps hung from it on chains, and a plate of its hull peeled off
+  and hung on a hook, tagged; probes are driven into its side, trailing conduit; a panel is cut out of it, the cut
+  glowing; their cradle is under its keel; their inventory plaques are on the figurehead and the masts. The yard
+  that broke the causeway is a severed arm, its cut end glowing.
+- **The ship is the octopuses': pirate-coded, sci-fi, octopus-like, never wooden.** Its hull is overlapping scales of
+  armour like a mantle's skin (oxblood, rust, cream spots), with sucker-rivets and rows of great suckers. It has
+  tentacle pipes along its side and ink cannons in sucker-rimmed ports. Its figurehead is an octopus's head, its arms
+  down the stem. The decks are plated with a tread of little suckers, and the hatches have curled lips and ragged
+  iris petals. Inside, the tween deck is flesh, with cartilage ribs, hanging tubes and dim orange glands for lamps
+  (the octopuses' colour). The cargo is pods banded in tarnished brass. The rails are curled tentacle tips. The
+  masts are tentacles reaching up, their yards are arms, and their sails are torn black membranes with the
+  octopuses' emblem (a skull over curling arms). The cables are beaded with suckers, and the rings are brass sucker
+  rings.
+- **Depth: what's going on back there** (the depth engine, `WK.depth`).
+  - The makers' breaking yard: the rest of the octopuses' fleet, taken apart.
+  - Far off is their terraced wall, with a few windows lit.
+  - Nearer is the yard itself. It holds a slice of hull held in one of their scanning rings, a frame of plates and
+    an arm hung on chains, and a tentacle mast in a cradle under a cutter whose beam goes on and off, sparking.
+    Their pylons stand among them.
+  - Nearer still are their gantry towers, with lamps and cables slung between them.
+  - A few chains hang out of the dark between him and the camera.
+  - It is all softened and hazed into the air by its depth.
+- **The particles: flakes of the ship's skin.** The makers' cutting sheds them and their field lifts them, so they
+  rise, turning, rust and cream, with a glint as one catches the light. They come off the glowing cuts in its side as
+  he passes, and the cutter in the yard sparks as it works. The drips falling are the sea's.
+- **The octopuses:** their warning flash is bands of orange across the mantle, above and below the eyes, never on
+  them (the owner saw three bars across its eyes). One out of its hole has a dim glow of its own, so it is seen in
+  the dark.
 *The look.* **The roof of the cavern is the sea's underside, held up by the makers' field, and the field glows
 cerise:** a rippling sky of water, the masts' tips touching it, drips falling like slow sparks, shapes drifting past
 in the sea above. **The palette:** one colour, cerise to deep wine shadow, with three exceptions: her white (never
@@ -1411,6 +1445,7 @@ Wreck is still the old dark placeholder. The old voice and the password (WRECK, 
 
 | Date | Change |
 |---|---|
+| 2026-12-12 | The Wreck's art pass (the owner's): the makers strong from the first frame and bolted awkwardly onto the ship they are taking apart; the ship the octopuses', pirate-coded, sci-fi, suckers and tentacle pipes, never wooden; the breaking yard behind in depth (the depth engine); the particles explained as flakes of the ship's skin, shed by the cutting and lifted by the field; the octopus's flash moved off its eyes. `game/wreck-paint.js`. |
 | 2026-12-12 | The Wreck: the swing replaced by THE SLING (the owner's): jump near a ring, her tentacle shoots out like a sticky web, sticks, draws him in and back like an elastic band, and pings him forward; she offers (the glint), he asks (Jump), she does (the same every time). `game/sling.js` replaces `game/swing.js`. |
 | 2026-12-12 | The Wreck, the owner's after the first look: the basic colour inky blue, the cerise only as a glow at its edges (the cerise all over was too much; an art pass once the layout is settled); the swing's tentacle shoots out like a sticky web and sticks to the ring, and the line is never short (40px at least, paid out), every swing easy. |
 | 2026-12-12 | The Wreck, chapter 1 built as the slice: THE GANGWAY (see the Wreck's Built note): the swing (`game/swing.js`), the pirate octopuses (`game/octopus.js`), the cerise light over a painted level, the watchers changing, the shanty's first stage; saved checkpoints; `tests/wreck.js`; `tests/reach.js` swings. Password WRECK a stand-in. |

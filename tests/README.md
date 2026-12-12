@@ -46,7 +46,7 @@ states it explores; the rest take seconds to half a minute each.)
 
 Level numbers for `reach.js`: 0 the landing (`landing.js`), 1 the stacks (`shallows2.js`), 2 the spouts
 (`shallows3.js`), 3 the conch (`shallows4.js`, `shallows4-art.js`), 4 the crags (`reef1.js`, `reef1-art.js`),
-5 the coral (`reef2.js`, `reef2-art.js`), 6 the Deep Run (`deeprun.js`, `deeprun-art.js`), 7 the Wreck (`wreck.js`, `wreck-art.js`). Shared art:
+5 the coral (`reef2.js`, `reef2-art.js`), 6 the Deep Run (`deeprun.js`, `deeprun-art.js`), 7 the Wreck (`wreck.js`, `wreck-paint.js`, `wreck-art.js`). Shared art:
 `shallows-art.js` (0 to 3), `makers-art.js` (2 and 3), `reef-art.js` (4 and 5).
 
 ## Proving a tidy-up changed nothing

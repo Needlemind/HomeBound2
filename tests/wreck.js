@@ -58,7 +58,7 @@ let r;
     return {sat, on, mode: WK_OCTO0.mode}; });
   await shot('snatch');
   r = {...r, ...(await p.evaluate(() => { go(80); const b = LEVEL.birds[WK_FLOCK.low]; return {fled: b.flee === 1, done: LEVEL.snatched, gone: b.py < 400, held: P.grnd}; }))};
-  check('the snatch: in sight of it, an octopus in the forecastle porthole reaches for the watcher on the barrel; it flees high, and never at him',
+  check('the snatch: in sight of it, an octopus in the forecastle porthole reaches for the watcher on the cargo pod; it flees high, and never at him',
     r.sat && r.on && r.fled && r.done && r.gone, r);
 
   // 4 THE WAIST: a hatch slung; the well's chain of two; a fall into the tween deck costs one step, the crate back up

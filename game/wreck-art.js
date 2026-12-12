@@ -5,208 +5,176 @@
 // plank, the makers' stone) and then lit: one low-resolution light map multiplied over the screen, inky blue, darker low
 // down and in the hull, cerise at the edges, with a white hole cut round her, so near her things have their own colours back. What has a
 // light of its own is drawn after it.
-//   wkTerrain       the level painted once (the cliff and her tunnel; the causeway, its piers and arches, the break and
-//                   the makers' arch with the fallen yard; their clamp round the bow; the ship: hull, forecastle,
-//                   waist, hatches, the tween deck, the cargo well, rails, the foremast and its yards, sails, shrouds and
-//                   stays, the rings; the main mast beyond; their cradle under the keel)
-//   drawWKBack      the cavern: its air, the far pillars and shafts, the sea overhead rippling
+//   (the level itself, painted once: game/wreck-paint.js)
+//   drawWKBack      the cavern behind, in depth: the makers' breaking yard (below); the sea overhead
+//   drawWKFG        nearer than he is: chains hanging out of the dark
 //   drawWKTerrain   the painted level, the part on screen
 //   drawWKWorld     the octopuses
 //   drawWKLight     the light map, multiplied
 //   drawWKGlow      what has its own light: the makers' teal, the rings' glints, the octopuses' flash, the watchers,
-//                   drips and motes, her glow
+//                   drips, the flakes in the air (below), her glow
 //   drawWKOverlay   from black; the chapter's end
 
-const WK_C = {ink: '#16121a', rock: '#5c5862', rockD: '#3c3842', rockL: '#7e7a84',
-  bone: '#dcd2b4', boneS: '#aca084', boneD: '#706650', plank: '#8c7e66', plankD: '#5c503f', plankL: '#ab9b7c', hull: '#4a3e30', inside: '#2a221c', beam: '#1e1812'};
-const WK_TEAL = (a) => `rgba(120,255,230,${a.toFixed(2)})`;
-const WK_EMIT = [];                                             // the makers' inlay and lamps: [x, y, w, h, kind] (drawn in their own light)
-const wkN = noise2(71, 256);                                    // value noise (engine/paint.js), period 256
-
-// ── painted once ──
-function wkRockPat(g){ const c = document.createElement('canvas'); c.width = 64; c.height = 64; const p = c.getContext('2d');
-  for(let y = 0; y < 64; y++) for(let x = 0; x < 64; x++){ const n = wkN(x * 0.09, y * 0.16) * 0.55 + wkN(x * 0.3 + 40, y * 0.3) * 0.35 + hash2(x, y + 900) * 0.1;
-    p.fillStyle = n < 0.36 ? WK_C.rockD : n > 0.66 ? WK_C.rockL : WK_C.rock; p.fillRect(x, y, 1, 1); }
-  return g.createPattern(c, 'repeat'); }
-function wkTerrain(){
-  const c = document.createElement('canvas'); c.width = WK_W; c.height = WK_H; const g = c.getContext('2d');
-  const keep = ctx; ctx = g; WK_EMIT.length = 0;
-  try { wkPaint(g); } finally { ctx = keep; }
-  return c;
+// ── the cavern behind him, in depth (engine/depth.js; WK.depth): the makers' breaking yard. What's going on back
+// there: the rest of the octopuses' fleet, or what's left of it, taken apart. Far off (z 4) the makers' terraced
+// wall, its windows lit; nearer (z 1.5) the yard: a slice of hull held in one of their scanning rings, a frame of
+// plates hung up on chains, a tentacle mast laid in a cradle under a cutter (its beam on and off: drawWKGlow), their
+// pylons; nearer still (z 0.5) their gantry towers, lamps on them, cables slung between; and (z -0.3) a few chains
+// hanging out of the dark between him and the camera. All painted once and baked (depthWarm), so it costs a
+// drawImage a picture. The air over it all: shafts of the field's light down from the sea overhead ──
+const WK_Z = {wall: 4, yard: 1.5, towers: 0.5, near: -0.3};
+const WK_FOOT = {wall: 900, yard: 770, towers: 1060};       // where each stands (world y of its foot)
+const WK_YARD = [{x: 60, k: 'pylon'}, {x: 420, k: 'hull'}, {x: 760, k: 'pylon'}, {x: 1060, k: 'crane'}, {x: 1420, k: 'mast'}, {x: 1800, k: 'hullB'}, {x: 2120, k: 'pylon'}, {x: 2460, k: 'crane'}, {x: 2820, k: 'hull'}];
+const WK_NEAR = [{x: 330, y: 500}, {x: 1260, y: 560}, {x: 1980, y: 500}, {x: 2620, y: 530}];   // the near chains (the y of their hooks)
+const WK_BG = {};
+function wkCv(w, h){ const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; }
+function wkBgPaint(){
+  if(WK_BG.wall) return WK_BG;
+  const B = WK_BG, keep = ctx;
+  try {
+    // the air: shafts of the field's light from the sea (drawn as it is, faintly)
+    { const [c, g] = wkCv(640, 300); for(let k = 0; k < 5; k++){ const x = hash2(k, 653) * 640, w = 30 + hash2(k, 654) * 50;
+        const gr = g.createLinearGradient(0, 0, 0, 300); gr.addColorStop(0, 'rgba(255,255,255,0.12)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr;
+        g.beginPath(); g.moveTo(x, 0); g.lineTo(x + w, 0); g.lineTo(x + w + 60, 300); g.lineTo(x + 60, 300); g.fill(); } B.air = c; }
+    // the far wall: their terraces stepping up either side of the yard, arched windows (some lit), great pillars
+    { const [c, g] = wkCv(640, 200), R = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); }; B.wallWin = [];
+      const top = x => 14 + Math.round((70 + 90 * wkN(x * 0.008, 21) - 40 * Math.abs(Math.sin(x / 640 * Math.PI * 2))) / 19) * 19;   // their terraces' skyline, stepped
+      for(let x = 0; x < 640; x++){ const t = Math.max(0, Math.min(190, top(x))); R(x, t, 1, 200 - t, '#8c889a'); R(x, t, 1, 2, '#aeaabc'); }
+      g.globalCompositeOperation = 'source-atop';
+      for(let y = 14, r = 0; y < 200; y += 38, r++){ R(0, y, 640, 3, '#aeaabc'); R(0, y + 3, 640, 6, '#6e6a7e'); R(0, y + 9, 640, 1, '#545066');
+        for(let x = (r & 1) * 20; x < 640; x += 40){ if(hash2(x, y) < 0.3) continue; R(x + 8, y + 16, 8, 14, '#545066');
+          g.fillStyle = '#545066'; g.beginPath(); g.arc(x + 12, y + 16, 4, Math.PI, 0); g.fill(); if(hash2(x, y + 1) < 0.15) B.wallWin.push([x + 12, y + 24]); } }
+      for(let x = 40; x < 640; x += 128){ R(x, 0, 14, 200, '#aeaabc'); R(x + 12, 0, 2, 200, '#6e6a7e'); R(x - 1, 0, 1, 200, '#545066'); }
+      g.globalCompositeOperation = 'source-over'; B.wallWin = B.wallWin.filter(([x, y]) => top(x) < y - 4); B.wall = c; }
+    // the yard's floor: their dark paving, a pale edge, a cradle rail
+    { const [c, g] = wkCv(320, 24); g.fillStyle = '#4a4658'; g.fillRect(0, 0, 320, 24); g.fillStyle = '#8a8698'; g.fillRect(0, 0, 320, 1);
+      for(let x = 0; x < 320; x += 40){ g.fillStyle = '#5a566a'; g.fillRect(x, 1, 1, 23); } B.floor = c; }
+    const S = MAKERS_PALE;
+    // a slice of the octopuses' hull, held upright in a scanning ring on a plinth (its cut face showing her ribs)
+    { const [c, g] = wkCv(200, 210); ctx = g; B.hullGlow = [];
+      wkMakersBeam(g, 24, 192, 152, 18, {collar: 30});
+      g.strokeStyle = S.shade; g.lineWidth = 9; g.beginPath(); g.ellipse(100, 104, 90, 92, 0, 0, 6.3); g.stroke();
+      wkPlates(g, 36, 30, 166, 188, (x, y) => ((x - 104) / 62) ** 2 + ((y - 110) / 78) ** 2 < 1 && x > 46, 16);
+      g.fillStyle = WK_S.flesh; g.beginPath(); g.ellipse(48, 110, 6, 76, 0, 0, 6.3); g.fill();
+      for(let y = 44; y < 180; y += 12){ g.fillStyle = WK_S.fleshL; g.fillRect(44, y, 8, 3); }
+      for(let k = 0; k < 6; k++) wkSucker(g, 140 + (k & 1) * 6, 60 + k * 20, 4);
+      wkSuckerPort(g, 104, 92, 9);
+      g.strokeStyle = S.face; g.lineWidth = 5; g.beginPath(); g.ellipse(100, 104, 90, 92, 0, 0, 6.3); g.stroke();
+      g.strokeStyle = S.lit; g.lineWidth = 1; g.beginPath(); g.ellipse(100, 104, 93, 95, 0, 3.6, 5.6); g.stroke();
+      for(let a = 0; a < 6.28; a += 0.524){ const x = 100 + Math.cos(a) * 90, y = 104 + Math.sin(a) * 92; wkMakersBeam(g, Math.round(x) - 4, Math.round(y) - 4, 8, 8); B.hullGlow.push([Math.round(x), Math.round(y)]); }
+      B.hull = c; const [c2, g2] = wkCv(200, 210); g2.translate(200, 0); g2.scale(-1, 1); g2.drawImage(c, 0, 0); B.hullB = c2; B.hullBGlow = B.hullGlow.map(([x, y, k]) => [199 - x, y, k]); }
+    // a frame of theirs with what they've taken off her hung on chains: plates, an arm, a cannon's port
+    { const [c, g] = wkCv(190, 250); ctx = g; B.craneGlow = [];
+      for(const x of [14, 164]) wkMakersBeam(g, x, 20, 12, 230, {collar: 34});
+      wkMakersBeam(g, 6, 12, 178, 10, {collar: 24});
+      const chain = (x, y1) => { for(let y = 22; y < y1; y += 4){ g.fillStyle = (y >> 2) & 1 ? '#7a7688' : '#56526a'; g.fillRect(x - ((y >> 2) & 1), y, 2 + ((y >> 2) & 1), 3); } };
+      chain(46, 86); wkPlates(g, 30, 86, 64, 130, (x, y) => y < 128 - Math.abs(x - 47) * 0.3, 14);
+      chain(96, 60); wkTent(g, [...wkBez([96, 60], [96, 110], [104, 150], [96, 180]), ...wkCurl(96, 180, Math.PI / 2, 6, 1, 1).slice(1)], 7, 1.2, {band: 8, suck: 7, side: 1});
+      chain(140, 100); wkSuckerPort(g, 140, 112, 10, true);
+      for(const [x, y] of [[62, 92], [112, 86], [154, 104]]){ ctx = g; drawMakersPlaque(x, y, 0.3, false); B.craneGlow.push([x, y + 3, 'glyph']); }
+      B.craneGlow.push([20, 30], [170, 30], [95, 16]); B.crane = c; }
+    // a tentacle mast laid in their cradles under a cutter (its beam: drawWKGlow)
+    { const [c, g] = wkCv(260, 170); ctx = g;
+      for(const x of [40, 180]){ wkMakersBeam(g, x, 128, 36, 42, {collar: 12}); g.fillStyle = S.shade; g.beginPath(); g.arc(x + 18, 128, 14, Math.PI, 0); g.fill(); }
+      wkTent(g, [...wkBez([0, 120], [80, 112], [160, 118], [222, 110]), ...wkCurl(222, 110, -0.2, 9, 1.1, -1).slice(1)], 12, 2, {band: 10, suck: 8, side: 1});
+      g.fillStyle = '#b48a80'; g.beginPath(); g.ellipse(2, 120, 4, 12, 0, 0, 6.3); g.fill();                         // cut off at the deck
+      wkMakersBeam(g, 120, 0, 12, 20); g.strokeStyle = S.shade; g.lineWidth = 6; g.beginPath(); g.moveTo(126, 18); g.lineTo(118, 64); g.stroke();
+      g.strokeStyle = S.lit; g.lineWidth = 1; g.beginPath(); g.moveTo(124, 18); g.lineTo(116, 64); g.stroke();
+      wkMakersBeam(g, 108, 62, 18, 12, {collar: 6}); B.mastHead = [117, 76]; B.mastCut = [116, 104]; B.mast = c; }
+    // a pylon of theirs: a pale column, plaques, its threads
+    { const [c, g] = wkCv(70, 260); ctx = g; wkMakersBeam(g, 22, 20, 26, 240, {collar: 40}); wkMakersBeam(g, 14, 8, 42, 12);
+      wkMakersBeam(g, 8, 250, 54, 10); B.pylonGlow = [];
+      for(const y of [50, 130, 210]){ drawMakersPlaque(35, y, 0.3, false); B.pylonGlow.push([35, y + 3, 'glyph']); } B.pylonGlow.push([35, 4]); B.pylon = c; }
+    // their gantry towers: lattices, platforms with lamps, cables slung between (a tile: they go on)
+    { const [c, g] = wkCv(360, 520); B.towerLamps = [];
+      const L = (x0, y0, x1, y1, w, col) => { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); };
+      const tx = 90, tw = 26;
+      L(tx, 30, tx, 520, 3, '#3e3a4c'); L(tx + tw, 30, tx + tw, 520, 3, '#3e3a4c'); L(tx + 1, 30, tx + 1, 520, 1, '#6a6680');
+      for(let y = 40; y < 520; y += 24){ L(tx, y, tx + tw, y + 24, 1, '#3e3a4c'); L(tx + tw, y, tx, y + 24, 1, '#3e3a4c'); L(tx, y, tx + tw, y, 2, '#3e3a4c'); }
+      for(const y of [120, 300]){ g.fillStyle = '#3e3a4c'; g.fillRect(tx - 14, y, tw + 28, 5); g.fillStyle = '#6a6680'; g.fillRect(tx - 14, y, tw + 28, 1); B.towerLamps.push([tx - 10, y - 3], [tx + tw + 10, y - 3]); }
+      g.fillStyle = '#3e3a4c'; g.fillRect(tx - 6, 22, tw + 12, 10); B.towerLamps.push([tx + tw / 2, 18]);
+      g.strokeStyle = '#34303f'; g.lineWidth = 1.5;
+      for(const [y0, sag] of [[60, 70], [126, 40]]){ g.beginPath(); g.moveTo(tx + tw, y0); g.quadraticCurveTo(tx + tw + 180, y0 + sag * 2, 360 + tx, y0); g.stroke();
+        g.beginPath(); g.moveTo(tx - 360 + tw, y0); g.quadraticCurveTo(tx + tw - 180, y0 + sag * 2, tx, y0); g.stroke(); }
+      B.towers = c; }
+    // a near chain, hanging from the dark, a hook at its foot
+    { const [c, g] = wkCv(26, 420); for(let y = 0; y < 384; y += 5){ g.fillStyle = (y / 5) & 1 ? '#262230' : '#14121c'; (y / 5) & 1 ? g.fillRect(11, y, 3, 6) : g.fillRect(9, y, 7, 6); }
+      g.strokeStyle = '#1e1a26'; g.lineWidth = 3; g.beginPath(); g.moveTo(12, 382); g.lineTo(12, 398); g.arc(6, 398, 6, 0, Math.PI * 0.85); g.stroke(); B.near = c; }   // a hook
+    for(const k of ['hull', 'hullB', 'crane', 'mast', 'pylon']) B[k] = wkShrink(B[k]);
+    for(const k of ['hullGlow', 'hullBGlow', 'craneGlow', 'pylonGlow']) B[k] = B[k].map(([x, y, q]) => [Math.round(x / 2), Math.round(y / 2), q]);
+    B.mastHead = B.mastHead.map(v => Math.round(v / 2)); B.mastCut = B.mastCut.map(v => Math.round(v / 2));
+  } finally { ctx = keep; }
+  return B;
 }
-function wkPaint(g){
-  const R = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
-  // the cavern below everything: dark, a floor far down (the ship's cradle stands on it)
-  const fl = g.createLinearGradient(0, 860, 0, WK_H); fl.addColorStop(0, 'rgba(30,26,34,0)'); fl.addColorStop(1, 'rgba(22,18,26,0.9)'); R(0, 860, WK_W, WK_H - 860, fl);
-  // ── the cliff over her tunnel, the wall under its mouth ──
-  const pat = wkRockPat(g);
-  g.fillStyle = pat; g.fillRect(0, 0, 110, WK_LIP.roof); g.fillRect(0, WK_LIP.y, WK_LIP.x1, WK_H - WK_LIP.y);
-  for(let y = 0; y < WK_LIP.roof; y++){ const e = 110 - Math.floor(hash2(7, y >> 2) * 3); R(e, y, 110 - e, 1, WK_C.rockL); R(108, y, 2, 1, WK_C.rockL); }
-  for(let y = WK_LIP.y; y < WK_H; y++){ R(WK_LIP.x1 - 2, y, 2, 1, WK_C.rockL); }
-  R(110, WK_LIP.y, WK_LIP.x1 - 110, 2, WK_C.rockL);
-  // her tunnel: the makers' conduit, dark panels and pale collars, its thread
-  { const t0 = WK_LIP.roof, t1 = WK_LIP.y; R(0, t0, 110, t1 - t0, MAKERS_DARK.inner);
-    for(let x = 0; x < 110; x += 28){ R(x, t0, 4, t1 - t0, MAKERS_PALE.face); R(x, t0, 1, t1 - t0, MAKERS_PALE.lit); R(x + 3, t0, 1, t1 - t0, MAKERS_PALE.ink); }
-    R(0, t0, 110, 3, MAKERS_PALE.shade); R(0, t1 - 3, 110, 3, MAKERS_PALE.face); R(0, t1 - 3, 110, 1, MAKERS_PALE.lit);
-    R(104, t0 - 4, 8, t1 - t0 + 4, MAKERS_PALE.face); R(104, t0 - 4, 1, t1 - t0 + 4, MAKERS_PALE.lit); R(111, t0 - 4, 1, t1 - t0 + 4, MAKERS_PALE.ink);   // its mouth's frame
-    WK_EMIT.push([0, t0 + 12, 104, 1, 'thread']); }
-  // ── the causeway: the makers' pale cut stone over their dark, a collar every 48, its thread; piers and arches below ──
-  const piers = [[300, 20], [450, 20], [800, 22], [960, 20]];
-  for(const [px, pw] of piers){ const pg = g.createLinearGradient(0, WK_CW.y, 0, WK_CW.y + 380); pg.addColorStop(0, MAKERS_PALE.face); pg.addColorStop(1, 'rgba(98,94,108,0)');
-    g.fillStyle = pg; g.fillRect(px, WK_CW.y + WK_CW.h, pw, 380); R(px, WK_CW.y + WK_CW.h, 1, 380, 'rgba(162,158,172,0.6)'); R(px + pw - 1, WK_CW.y + WK_CW.h, 1, 380, 'rgba(42,38,48,0.8)');
-    for(let y = WK_CW.y + 40; y < WK_CW.y + 360; y += 34) R(px, y, pw, 2, 'rgba(42,38,48,0.5)'); }
-  const arch = (x0, x1) => { const cx = (x0 + x1) / 2, rw = (x1 - x0) / 2; g.strokeStyle = MAKERS_PALE.shade; g.lineWidth = 5;
-    g.beginPath(); g.ellipse(cx, WK_CW.y + WK_CW.h, rw, 40, 0, 0, Math.PI); g.stroke(); g.strokeStyle = MAKERS_PALE.lit; g.lineWidth = 1;
-    g.beginPath(); g.ellipse(cx, WK_CW.y + WK_CW.h - 2, rw + 2, 42, 0, 0.1, Math.PI - 0.1); g.stroke(); };
-  arch(170, 300); arch(320, 450); arch(822, 960); arch(980, 1110);
-  for(const [a, b] of [[WK_CW.x0, WK_CW.gap0], [WK_CW.gap1, WK_CW.x1]]){
-    R(a, WK_CW.y, b - a, WK_CW.h, MAKERS_DARK.inner); R(a, WK_CW.y + 9, b - a, 1, MAKERS_DARK.band);
-    for(let x = a; x < b; x++){ const ch = hash2(x, 601) < 0.07; R(x, WK_CW.y, 1, 1, ch ? MAKERS_PALE.chip : MAKERS_PALE.lit); R(x, WK_CW.y + 1, 1, 3, ch ? MAKERS_PALE.chip : MAKERS_PALE.face); R(x, WK_CW.y + 4, 1, 1, MAKERS_PALE.ink); }
-    for(let x = a + 24; x < b - 4; x += 48){ R(x, WK_CW.y, 5, WK_CW.h, MAKERS_PALE.face); R(x, WK_CW.y, 1, WK_CW.h, MAKERS_PALE.lit); R(x + 4, WK_CW.y, 1, WK_CW.h, MAKERS_PALE.ink); }
-    R(a, WK_CW.y + WK_CW.h - 1, b - a, 1, WK_C.ink);
-    for(let x = a; x < b; x += 16) if(hash2(x, 602) > 0.22) WK_EMIT.push([x + 1, WK_CW.y + 7, 14, 1, 'thread']); }
-  // the break: jagged ends, cracks, rubble on the ledge below it
-  for(const [ex, s] of [[WK_CW.gap0, -1], [WK_CW.gap1, 1]]) for(let k = 0; k < 7; k++){ const d = Math.floor(hash2(ex, k + 610) * 4);
-    R(s < 0 ? ex - d : ex, WK_CW.y + k * 2, d, 2, 'rgba(0,0,0,0)'); g.clearRect(s < 0 ? ex - d : ex, WK_CW.y + k * 2, d, 2);
-    R(s < 0 ? ex - d - 1 : ex + d, WK_CW.y + k * 2, 1, 2, MAKERS_PALE.chip); }
-  g.strokeStyle = MAKERS_DARK.seam; g.lineWidth = 1; g.beginPath(); g.moveTo(WK_CW.gap0 - 30, WK_CW.y + 2); g.lineTo(WK_CW.gap0 - 18, WK_CW.y + 8); g.lineTo(WK_CW.gap0 - 6, WK_CW.y + 5); g.stroke();
-  R(WK_LOW.x0, WK_LOW.y, WK_LOW.x1 - WK_LOW.x0, 16, MAKERS_DARK.inner); R(WK_LOW.x0, WK_LOW.y, WK_LOW.x1 - WK_LOW.x0, 2, MAKERS_PALE.face); R(WK_LOW.x0, WK_LOW.y, WK_LOW.x1 - WK_LOW.x0, 1, MAKERS_PALE.lit);
-  for(let k = 0; k < 14; k++){ const x = WK_LOW.x0 + 20 + hash2(k, 620) * 290, w = 4 + hash2(k, 621) * 8, h = 2 + hash2(k, 622) * 4;
-    if(x + w > WK_RUB.x0 - 2 && x < WK_RUB.x1 + 2) continue; R(x, WK_LOW.y - h, w, h, MAKERS_PALE.shade); R(x, WK_LOW.y - h, w, 1, MAKERS_PALE.lit); }
-  R(WK_RUB.x0, WK_RUB.y, WK_RUB.x1 - WK_RUB.x0, WK_LOW.y - WK_RUB.y, MAKERS_PALE.shade);
-  for(let y = WK_RUB.y; y < WK_LOW.y; y += 6) for(let x = WK_RUB.x0; x < WK_RUB.x1; x += 7){ R(x + ((y >> 1) & 3), y, 6, 1, MAKERS_PALE.ink); }
-  R(WK_RUB.x0, WK_RUB.y, WK_RUB.x1 - WK_RUB.x0, 1, MAKERS_PALE.lit);
-  // the makers' arch over the break, and the ship's fallen yard lodged on it (what broke the span)
-  { const S = MAKERS_PALE, ax0 = 538, ax1 = 702, top = 516;
-    for(const px of [ax0, ax1 - 10]){ R(px, top, 10, WK_CW.y - top, S.face); R(px, top, 1, WK_CW.y - top, S.lit); R(px + 9, top, 1, WK_CW.y - top, S.ink);
-      for(let y = top + 8; y < WK_CW.y; y += 12) R(px, y, 10, 1, S.shade); }
-    g.strokeStyle = S.face; g.lineWidth = 9; g.beginPath(); g.ellipse((ax0 + ax1) / 2, top, (ax1 - ax0) / 2 - 5, 30, 0, Math.PI, 2 * Math.PI); g.stroke();
-    g.strokeStyle = S.lit; g.lineWidth = 1; g.beginPath(); g.ellipse((ax0 + ax1) / 2, top, (ax1 - ax0) / 2 - 1, 34, 0, Math.PI, 2 * Math.PI); g.stroke();
-    g.strokeStyle = S.ink; g.beginPath(); g.ellipse((ax0 + ax1) / 2, top, (ax1 - ax0) / 2 - 9, 26, 0, Math.PI, 2 * Math.PI); g.stroke();
-    drawMakersPlaque((ax0 + ax1) / 2, top - 38, 0.4, true);
-    WK_EMIT.push([(ax0 + ax1) / 2, top - 35, 0, 0, 'glyph']); }
-  wkSpar(g, 486, 468, 786, 512, 6, true);
-  // ── the makers' clamp round the bow: a great arc of their pale stone, their thread in it ──
-  { const cx = 1130, cy = 612, r = 148; g.lineCap = 'butt';
-    g.strokeStyle = MAKERS_PALE.shade; g.lineWidth = 14; g.beginPath(); g.arc(cx, cy, r, Math.PI * 1.06, Math.PI * 1.82); g.stroke();
-    g.strokeStyle = MAKERS_PALE.face; g.lineWidth = 10; g.beginPath(); g.arc(cx, cy, r + 1, Math.PI * 1.06, Math.PI * 1.82); g.stroke();
-    g.strokeStyle = MAKERS_PALE.lit; g.lineWidth = 1; g.beginPath(); g.arc(cx, cy, r + 6, Math.PI * 1.07, Math.PI * 1.81); g.stroke();
-    g.strokeStyle = MAKERS_PALE.ink; g.beginPath(); g.arc(cx, cy, r - 6, Math.PI * 1.07, Math.PI * 1.81); g.stroke();
-    for(let a = 1.1; a < 1.8; a += 0.09){ const x = cx + Math.cos(a * Math.PI) * r, y = cy + Math.sin(a * Math.PI) * r; R(x - 1, y - 1, 3, 3, MAKERS_DARK.band); if(hash2(a * 100, 630) > 0.3) WK_EMIT.push([x, y, 1, 1, 'dot']); } }
-  // ── the ship ──
-  wkHull(g);
-  // the waist: deck slabs, hatch coamings; the tween deck under it; the cargo well
-  { const D = WK_DECK, T = WK_TW.y;
-    R(D.x0, D.y + D.h, D.x1 - D.x0, T - D.y - D.h, WK_C.inside);                                              // the tween deck's space
-    for(let x = D.x0; x < D.x1; x += 44){ R(x, D.y + D.h, 3, T - D.y - D.h, '#3a3028'); R(x, D.y + D.h, 1, T - D.y - D.h, '#4a4034'); }   // its ribs, inside
-    for(let y = D.y + D.h + 6; y < T; y += 7) R(D.x0, y, D.x1 - D.x0, 1, 'rgba(10,8,6,0.35)');                  // planking
-    for(let x = D.x0 + 20; x < D.x1; x += 40) R(x, D.y + D.h, 6, 4, WK_C.beam);                                 // beams' ends overhead
-    let x = D.x0; const slab = (a, b) => { R(a, D.y, b - a, D.h, WK_C.plankD); for(let k = a; k < b; k++){ const s = hash2(k >> 3, 640) < 0.5; R(k, D.y, 1, 1, WK_C.plankL); R(k, D.y + 1, 1, 2, s ? WK_C.plank : '#968870'); }
-      for(let k = a + 9; k < b; k += 18) R(k, D.y + 1, 1, 2, WK_C.plankD); R(a, D.y + D.h - 1, b - a, 1, WK_C.beam); };
-    for(const H of WK_HOLES){ slab(x, H.x0); x = H.x1; } slab(x, D.x1);
-    for(const H of WK_HOLES){ for(const ex of [H.x0 - 4, H.x1]){ R(ex, D.y - 3, 4, 3, WK_C.boneS); R(ex, D.y - 3, 4, 1, WK_C.bone); } }   // the coamings
-    R(D.x0, T, D.x1 - D.x0, 2, WK_C.plankL); R(D.x0, T + 2, D.x1 - D.x0, 2, WK_C.plank);                          // its floor
-    for(const b of WK_BULK){ R(b, D.y + D.h, 10, T - D.y - D.h, WK_C.plankD); for(let y = D.y + D.h; y < T; y += 6) R(b, y, 10, 1, WK_C.beam); R(b, D.y + D.h, 1, T - D.y - D.h, WK_C.plank); }
-    R(2080, D.y + D.h, 20, T - D.y - D.h, WK_C.plankD); for(let y = D.y + D.h; y < T; y += 6) R(2080, y, 20, 1, WK_C.beam); R(2080, D.y + D.h, 1, T - D.y - D.h, WK_C.plank);
-    wkPorthole(g, 2092, 796);
-    for(const C of WK_CRATES) wkCrate(g, C.x0, T - 30, C.x1 - C.x0, 30);
-    wkCrate(g, 1940, T - 16, 18, 16); wkCrate(g, 1560, T - 12, 14, 12);
-    wkBarrel(g, 1446, D.y - 16); }
-  // the forecastle: its deck, its east face, the porthole the snatching octopus lives in
-  { const F = WK_FC; for(let k = F.x0; k < F.x1; k++){ R(k, F.y, 1, 1, WK_C.plankL); R(k, F.y + 1, 1, 2, hash2(k >> 3, 641) < 0.5 ? WK_C.plank : '#968870'); }
-    R(F.x1 - 6, F.y, 6, WK_DECK.y - F.y, WK_C.plankD); for(let y = F.y + 3; y < WK_DECK.y; y += 6) R(F.x1 - 6, y, 6, 1, WK_C.beam); R(F.x1 - 1, F.y, 1, WK_DECK.y - F.y, WK_C.beam);
-    wkPorthole(g, 1416, 730); }
-  // rails: the ship's rib tips standing up along her decks, a rope between them
-  const rail = (a, b, y) => { for(let x = a + 4; x < b - 2; x += 22){ R(x, y - 9, 2, 9, WK_C.boneS); R(x, y - 9, 1, 9, WK_C.bone); R(x - 1, y - 10, 4, 2, WK_C.bone); }
-    g.strokeStyle = WK_C.boneD; g.lineWidth = 1; for(let x = a + 4; x < b - 24; x += 22){ g.beginPath(); g.moveTo(x + 1, y - 8); g.quadraticCurveTo(x + 12, y - 5, x + 23, y - 8); g.stroke(); } };
-  rail(WK_FC.x0 + 10, WK_FC.x1 - 8, WK_FC.y);
-  { let x = WK_DECK.x0; for(const H of WK_HOLES){ rail(x, H.x0 - 6, WK_DECK.y); x = H.x1 + 6; } rail(x, WK_MAST.x - 30, WK_DECK.y); rail(WK_MAST.x + 40, WK_W, WK_DECK.y); }
-  // ── the masts: the foremast (his way up, next), the main mast beyond; yards, torn sails, shrouds, stays ──
-  wkMast(g, WK_MAST.x, WK_MAST.top, WK_DECK.y, WK_MAST.w, [[600, 158], [430, 108], [290, 78], [180, 48]]);
-  wkMast(g, 2620, 60, WK_DECK.y, 20, [[540, 190], [370, 140], [220, 96], [120, 56]]);
-  g.strokeStyle = 'rgba(30,24,20,0.9)'; g.lineWidth = 1;
-  g.beginPath(); g.moveTo(WK_STAY.x0, WK_STAY.y0); g.lineTo(WK_STAY.x1, WK_STAY.y1); g.stroke();                 // the low stay
-  g.beginPath(); g.moveTo(1112, 640); g.lineTo(WK_MAST.x + 8, WK_MAST.top + 20); g.stroke();                      // the forestay
-  g.beginPath(); g.moveTo(WK_MAST.x + 8, WK_MAST.top + 6); g.lineTo(2620, 70); g.stroke();                         // to the main mast
-  // the rings, on their pendants (the fallen yard's, the stay's, the course yard's)
-  for(const A of WK_RINGS){ const top = A.from === 'spar' ? 496 : A.from === 'stay' ? wkStayY(A.x) : 600;
-    g.strokeStyle = 'rgba(40,32,26,0.95)'; g.beginPath(); g.moveTo(A.x + 0.5, top); g.lineTo(A.x + 0.5, A.y - 4); g.stroke();
-    wkRing(g, A.x, A.y); }
+// (the yard's pictures are painted large and kept at half size: things that far off are smaller)
+function wkShrink(c, k = 0.5){ const [o, g] = wkCv(Math.round(c.width * k), Math.round(c.height * k)); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(c, 0, 0, o.width, o.height); return o; }
+function wkYardPic(k){ const B = WK_BG; return {pylon: [B.pylon, B.pylonGlow], hull: [B.hull, B.hullGlow], hullB: [B.hullB, B.hullBGlow], crane: [B.crane, B.craneGlow], mast: [B.mast, []]}[k]; }
+// (drawn at the game's own resolution, onto a canvas of its own, and put on the screen in one go: it's all far off
+// and soft, and drawn at three times the size it cost twice the Deep Run's whole frame)
+let WK_BGC = null;
+function drawWKBack(L, cx, cy){
+  if(!WK_BGC){ WK_BGC = document.createElement('canvas'); WK_BGC.width = VW; WK_BGC.height = VH; }
+  const main = ctx; ctx = WK_BGC.getContext('2d'); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  try { wkBackLayers(L, cx, cy); } finally { ctx = main; }
+  main.save(); main.imageSmoothingEnabled = false; main.drawImage(WK_BGC, 0, 0, VW, VH); main.restore();
 }
-function wkRing(g, x, y){ g.strokeStyle = WK_C.boneD; g.lineWidth = 3; g.beginPath(); g.arc(x + 0.5, y + 0.5, 3.5, 0, 6.3); g.stroke();
-  g.strokeStyle = WK_C.bone; g.lineWidth = 1; g.beginPath(); g.arc(x + 0.5, y + 0.5, 3.5, Math.PI * 0.9, Math.PI * 1.9); g.stroke(); }
-// a spar of the ship's: bone, jointed, tapering at its ends
-function wkSpar(g, x0, y0, x1, y1, w, broken){
-  const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0)), nx = -(y1 - y0) / n, ny = (x1 - x0) / n;
-  for(let i = 0; i <= n; i++){ const u = i / n, x = x0 + (x1 - x0) * u, y = y0 + (y1 - y0) * u, half = w / 2 * (broken && u < 0.08 ? 0.6 : Math.min(1, 0.45 + Math.sin(u * Math.PI) * 0.8));
-    const joint = i % 34 < 2;
-    for(let s = -half; s <= half; s += 0.8){ const k = s / half; g.fillStyle = joint ? WK_C.boneD : k < -0.4 ? WK_C.bone : k > 0.5 ? WK_C.boneD : WK_C.boneS; g.fillRect(Math.round(x + nx * s), Math.round(y + ny * s), 1, 1); } }
+function wkBackLayers(L, cx, cy){
+  const B = wkBgPaint(), Z = WK_Z;
+  depthWarm('wreck', () => [[B.wall, Z.wall, {wrapX: true, fillBelow: '#8c889a'}], [B.floor, Z.yard, {wrapX: true, fillBelow: '#4a4658'}],
+    ...['pylon', 'hull', 'hullB', 'crane', 'mast'].map(k => [wkYardPic(k)[0], Z.yard]), [B.towers, Z.towers, {wrapX: true}], [B.near, Z.near]]);
+  const gr = ctx.createLinearGradient(0, 0, 0, VH); gr.addColorStop(0, '#bcb4c0'); gr.addColorStop(0.45, '#7a7484'); gr.addColorStop(1, '#3a3442'); ctx.fillStyle = gr; ctx.fillRect(0, 0, VW, VH);
+  const tile = (w, k) => ((-cx * k) % w + w) % w - w;
+  { const x0 = Math.round(tile(640, 0.12)); for(let x = x0; x < VW; x += 640) ctx.drawImage(B.air, x, Math.round(-20 - (cy - 450) * 0.1)); }
+  const S = wkSeaCanvas(), sy = Math.round(30 - (cy - 470) * 0.22) - 44;                                     // the sea overhead, rippling
+  if(sy > -44){ ctx.fillStyle = '#ece6ee'; if(sy > 0) ctx.fillRect(0, 0, VW, sy);
+    const a = -Math.round(cx * 0.3 + frame * 0.12) % 320, b = -Math.round(cx * 0.3 - frame * 0.08) % 320;
+    for(let x = a - 320; x < VW; x += 320) ctx.drawImage(S, x, sy);
+    ctx.globalAlpha = 0.45; for(let x = b - 320; x < VW; x += 320) ctx.drawImage(S, x, sy + 3); ctx.globalAlpha = 1; }
+  depthLayer(Z.wall, () => { const y = Math.round(depthY(WK_FOOT.wall, Z.wall, cy)) - 200, x0 = Math.round(tile(640, depthK(Z.wall)));
+    for(let x = x0; x < VW; x += 640) depthDraw(B.wall, x, y); }, {baked: true, wrapX: true, fillBelow: '#8c889a'});
+  depthLayer(Z.yard, () => { const fy = Math.round(depthY(WK_FOOT.yard, Z.yard, cy)), x0 = Math.round(tile(320, depthK(Z.yard)));
+    for(let x = x0; x < VW; x += 320) depthDraw(B.floor, x, fy, {wrapX: true, fillBelow: '#4a4658'});
+    for(const Y of WK_YARD){ const [cv] = wkYardPic(Y.k), x = Math.round(depthX(Y.x, Z.yard, cx) - cv.width / 2);
+      if(x > VW || x + cv.width < 0) continue; depthDraw(cv, x, fy - cv.height + 2, {}); } }, {baked: true});
+  depthLayer(Z.towers, () => { const y = Math.round(depthY(WK_FOOT.towers, Z.towers, cy)) - 520, x0 = Math.round(tile(360, depthK(Z.towers)));
+    for(let x = x0; x < VW; x += 360) depthDraw(B.towers, x, y); }, {baked: true, wrapX: true});
 }
-function wkMast(g, x, top, foot, w, yards){
-  for(let y = top; y < foot; y++){ const seg = (y - top) % 40, j = seg < 2, b = seg === 3;
-    g.fillStyle = j ? WK_C.boneD : WK_C.boneS; g.fillRect(x, y, w, 1); if(!j){ g.fillStyle = WK_C.bone; g.fillRect(x + 2, y, Math.floor(w * 0.35), 1); g.fillStyle = WK_C.boneD; g.fillRect(x + w - 3, y, 3, 1); }
-    if(b){ g.fillStyle = WK_C.bone; g.fillRect(x - 1, y, w + 2, 1); }
-    g.fillStyle = WK_C.ink; g.fillRect(x - 1, y, 1, 1); g.fillRect(x + w, y, 1, 1); }
-  g.fillStyle = WK_C.boneS; g.fillRect(x - 4, top - 4, w + 8, 5); g.fillStyle = WK_C.bone; g.fillRect(x - 4, top - 4, w + 8, 1);
-  const cx = x + w / 2;
-  // shrouds, from near the head to the rails either side, ratlines across them
-  g.strokeStyle = 'rgba(34,28,22,0.85)'; g.lineWidth = 1;
-  for(const s of [-1, 1]) for(const k of [0, 1, 2]){ g.beginPath(); g.moveTo(cx + s * 2, top + 30 + k * 6); g.lineTo(cx + s * (70 + k * 14), foot - 4); g.stroke(); }
-  for(const s of [-1, 1]) for(let y = top + 60; y < foot - 10; y += 12){ const u = (y - top - 30) / (foot - 4 - top - 30); g.beginPath(); g.moveTo(cx + s * (2 + u * 68), y); g.lineTo(cx + s * (2 + u * 96), y); g.stroke(); }
-  for(const [y, half] of yards){ wkSpar(g, cx - half, y, cx + half, y, 5, false);
-    // a torn sail under it: a pale membrane, ragged, holed (it glows as the field's light passes through: drawn lit)
-    const h = 40 + (half % 30), sy = y + 3;
-    for(let k = -half + 8; k < half - 8; k++){ const rag = Math.floor(h * (0.55 + 0.45 * wkN((cx + k) * 0.07, y * 0.1)) - Math.abs(k) * 0.12);
-      for(let j = 0; j < rag; j++){ if(hash2(cx + k, sy + j) < 0.08 + j / rag * 0.25) continue; if(wkN((cx + k) * 0.05, (sy + j) * 0.08) > 0.78) continue;
-        g.fillStyle = `rgba(206,198,214,${(0.22 + 0.12 * (1 - j / rag)).toFixed(2)})`; g.fillRect(cx + k, sy + j, 1, 1); } } }
+// nearer than he is: the chains (drawFG)
+function drawWKFG(L, cx, cy){
+  const B = WK_BG; if(!B.near) return;
+  depthLayer(WK_Z.near, () => { for(const N of WK_NEAR){ const x = Math.round(depthX(N.x, WK_Z.near, cx)) - 13, y = Math.round(depthY(N.y, WK_Z.near, cy)) - 392;
+    if(x > VW || x < -26 || y > VH) continue; depthDraw(B.near, x, y); } }, {baked: true});
 }
-function wkHull(g){
-  const R = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); }, keel = 1062;
-  // her side: the forecastle's from its deck, the waist's from the tween deck's floor, to the keel; the bow's stem curving
-  const sideTop = x => x < WK_FC.x1 ? WK_FC.y + 3 : WK_TW.y + 4, stem = y => WK_FC.x0 + Math.pow(Math.max(0, (y - WK_FC.y) / (keel - WK_FC.y)), 1.8) * 90;
-  for(let y = WK_FC.y + 3; y < keel; y++){ const x0 = Math.round(stem(y)), row = (y - WK_FC.y) % 7;
-    for(let x = x0; x < WK_W; x += 1){ if(y < sideTop(x)) continue;
-      const rib = (x - 1130) % 44 < 4, c = rib ? ((x - 1130) % 44 === 1 ? WK_C.boneS : WK_C.boneD) : row === 0 ? WK_C.beam : (hash2(x >> 4, y >> 3) < 0.5 ? WK_C.hull : '#54473a');
-      R(x, y, 1, 1, c); }
-    R(x0, y, 1, 1, WK_C.ink); R(x0 + 1, y, 1, 1, WK_C.boneS); }
-  for(let x = WK_FC.x0 + 40; x < WK_W; x++){ R(x, keel, 1, 3, WK_C.ink); R(x, keel - 1, 1, 1, WK_C.boneD); }
-  // the makers' cradle under her keel: pale blocks, their thread
-  for(const cx of [1300, 1700, 2100, 2500]){ R(cx, keel + 3, 90, WK_H - keel - 3, MAKERS_PALE.shade); R(cx, keel + 3, 90, 2, MAKERS_PALE.lit); R(cx, keel + 3, 1, WK_H, MAKERS_PALE.lit); R(cx + 89, keel + 3, 1, WK_H, MAKERS_PALE.ink);
-    WK_EMIT.push([cx + 6, keel + 12, 78, 1, 'thread']); }
+// what of it has its own light (drawn in drawWKGlow, after the light): the far windows, their lamps, the yard's
+// teal, the cutter's beam (on, off), its sparks
+function drawWKBackGlow(L, cx, cy){
+  const B = WK_BG, Z = WK_Z; if(!B.wall) return;
+  { const y0 = Math.round(depthY(WK_FOOT.wall, Z.wall, cy)) - 200, x0 = Math.round(((-cx * depthK(Z.wall)) % 640 + 640) % 640 - 640);
+    for(let ox = x0; ox < VW; ox += 640) for(const [x, y] of B.wallWin){ const sx = ox + x, sy = y0 + y; if(sx < 0 || sx >= VW || sy < 0 || sy >= VH) continue;
+      ctx.fillStyle = WK_TEAL(0.16 + 0.1 * Math.sin(frame * 0.02 + x * 0.7)); ctx.fillRect(sx, sy, 1, 2); } }
+  { const y0 = Math.round(depthY(WK_FOOT.towers, Z.towers, cy)) - 520, x0 = Math.round(((-cx * depthK(Z.towers)) % 360 + 360) % 360 - 360);
+    for(let ox = x0; ox < VW; ox += 360) for(const [x, y] of B.towerLamps){ const sx = ox + x, sy = y0 + y; if(sx < -6 || sx > VW + 6 || sy < -6 || sy > VH + 6) continue;
+      ctx.fillStyle = WK_TEAL(0.55); ctx.fillRect(sx - 1, sy - 1, 2, 2); visGlow(sx, sy, 6, 0.18, JELLY_COL[1]); } }
+  const fy = Math.round(depthY(WK_FOOT.yard, Z.yard, cy));
+  for(const Y of WK_YARD){ const [cv, pts] = wkYardPic(Y.k), ox = Math.round(depthX(Y.x, Z.yard, cx) - cv.width / 2), oy = fy - cv.height + 2;
+    if(ox > VW || ox + cv.width < 0) continue;
+    for(const [x, y, k] of pts){ if(k === 'glyph') drawMakersGlyph(ox + x, oy + y, 0.25); else if(k === 'cut'){ ctx.fillStyle = WK_TEAL(0.3 + 0.15 * Math.sin(frame * 0.07 + y)); ctx.fillRect(ox + x, oy + y, 1, 2); }
+      else { ctx.fillStyle = WK_TEAL(0.3 + 0.2 * makersPulse(x + y, 1)); ctx.fillRect(ox + x, oy + y, 1, 1); } }
+    if(Y.k === 'mast'){ const cyc = (frame + 40) % 320, on = cyc < 200, [hx, hy] = B.mastHead, [tx, ty] = B.mastCut;
+      if(on){ const f = 0.6 + 0.3 * Math.sin(frame * 0.9); ctx.fillStyle = WK_TEAL(f); ctx.fillRect(ox + hx, oy + hy, 1, ty - hy);
+        ctx.fillStyle = `rgba(232,255,250,${(f * 0.8).toFixed(2)})`; ctx.fillRect(ox + tx - 1, oy + ty - 1, 3, 2);
+        visGlow(ox + tx, oy + ty, 10, 0.35, JELLY_COL[1]); visGlow(ox + hx, oy + hy, 5, 0.25, JELLY_COL[1]);
+        L.art.sparks.push({x: ox + tx + (Math.random() - 0.5) * 3, y: oy + ty, vx: (Math.random() - 0.5) * 0.8, vy: -0.4 - Math.random() * 0.6, life: 18 + Math.random() * 14}); } } }
+  for(const s of L.art.sparks){ ctx.fillStyle = s.life > 14 ? '#e8fffa' : WK_TEAL(s.life / 20); ctx.fillRect(Math.round(s.x), Math.round(s.y), 1, 1); }
 }
-function wkPorthole(g, x, y){ g.fillStyle = WK_C.boneS; g.beginPath(); g.arc(x, y, 6, 0, 6.3); g.fill(); g.fillStyle = WK_C.ink; g.beginPath(); g.arc(x, y, 4, 0, 6.3); g.fill();
-  g.fillStyle = WK_C.bone; g.fillRect(x - 5, y - 4, 2, 1); }
-function wkCrate(g, x, y, w, h){ g.fillStyle = WK_C.plank; g.fillRect(x, y, w, h); g.fillStyle = WK_C.plankL; g.fillRect(x, y, w, 1); g.fillStyle = WK_C.plankD;
-  for(let k = y + 5; k < y + h; k += 5) g.fillRect(x, k, w, 1); g.fillStyle = WK_C.boneS; g.fillRect(x, y, 2, h); g.fillRect(x + w - 2, y, 2, h); g.fillStyle = WK_C.ink; g.fillRect(x, y + h - 1, w, 1); }
-function wkBarrel(g, x, y){ for(let j = 0; j < 16; j++){ const w = 10 + Math.round(Math.sin(j / 15 * Math.PI) * 3); g.fillStyle = j % 5 === 1 ? WK_C.boneS : j < 3 ? WK_C.plankL : WK_C.plank; g.fillRect(x + 7 - w / 2, y + j, w, 1); } }
-
-// ── the cavern: its air, far pillars of the makers' holding up the dome, shafts of the field's light; the sea overhead ──
-let WK_FAR = null, WK_SEA = null;
-function wkFarCanvas(){
-  if(WK_FAR) return WK_FAR; const c = document.createElement('canvas'); c.width = 640; c.height = 300; const g = c.getContext('2d');
-  for(let k = 0; k < 7; k++){ const x = 40 + k * 92 + hash2(k, 650) * 30, w = 8 + hash2(k, 651) * 10, a = 0.1 + hash2(k, 652) * 0.12;   // far pillars, up into the light
-    g.fillStyle = `rgba(150,146,156,${a.toFixed(2)})`; g.fillRect(x, 0, w, 300); for(let y = 20 + k * 7; y < 300; y += 46){ g.fillStyle = `rgba(70,66,76,${a.toFixed(2)})`; g.fillRect(x - 2, y, w + 4, 3); } }
-  for(let k = 0; k < 5; k++){ const x = hash2(k, 653) * 640, w = 30 + hash2(k, 654) * 50;                                              // shafts of the field's light
-    const gr = g.createLinearGradient(0, 0, 0, 300); gr.addColorStop(0, 'rgba(255,255,255,0.1)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr;
-    g.beginPath(); g.moveTo(x, 0); g.lineTo(x + w, 0); g.lineTo(x + w + 60, 300); g.lineTo(x + 60, 300); g.fill(); }
-  for(let x = 0; x < 640; x++){ const h = 40 + wkN(x * 0.02, 3) * 34 + wkN(x * 0.07, 9) * 12; g.fillStyle = 'rgba(40,36,46,0.85)'; g.fillRect(x, 300 - h, 1, h); }   // far rock, the cavern's floor
-  return (WK_FAR = c); }
+let WK_SEA = null;
 function wkSeaCanvas(){
   if(WK_SEA) return WK_SEA; const c = document.createElement('canvas'); c.width = 320; c.height = 44; const g = c.getContext('2d');
   for(let y = 0; y < 44; y++) for(let x = 0; x < 320; x++){ const u = y / 44, s = Math.sin(x * 0.059 + Math.sin(y * 0.4) * 2 + y * 0.25) + Math.sin(x * 0.137 - y * 0.31);
     const v = 0.55 + 0.45 * (1 - u) + (s > 1.1 ? 0.25 : s < -1.2 ? -0.18 : 0); const k = Math.max(0, Math.min(255, Math.round(140 + v * 100)));
     g.fillStyle = `rgba(${k},${k - 6},${k},${(1 - u * u).toFixed(2)})`; g.fillRect(x, y, 1, 1); }
   return (WK_SEA = c); }
-function drawWKBack(L, cx, cy){
-  const gr = ctx.createLinearGradient(0, 0, 0, VH); gr.addColorStop(0, '#bcb4c0'); gr.addColorStop(0.45, '#625c68'); gr.addColorStop(1, '#221e28'); ctx.fillStyle = gr; ctx.fillRect(0, 0, VW, VH);
-  const F = wkFarCanvas(), fy = Math.round(-40 - (cy - 450) * 0.18), fx = -Math.round(cx * 0.22) % 640;
-  for(let x = fx; x < VW; x += 640) ctx.drawImage(F, x, fy);
-  const S = wkSeaCanvas(), sy = Math.round(30 - (cy - 470) * 0.22) - 44;                                     // the sea overhead, rippling
-  if(sy > -44){ ctx.fillStyle = '#ece6ee'; if(sy > 0) ctx.fillRect(0, 0, VW, sy);
-    const a = -Math.round(cx * 0.3 + frame * 0.12) % 320, b = -Math.round(cx * 0.3 - frame * 0.08) % 320;
-    for(let x = a - 320; x < VW; x += 320) ctx.drawImage(S, x, sy);
-    ctx.globalAlpha = 0.45; for(let x = b - 320; x < VW; x += 320) ctx.drawImage(S, x, sy + 3); ctx.globalAlpha = 1; }
-}
+
 function drawWKTerrain(L, cx, cy, vh){ const T = CUR.terrain; if(!T || T.width < 2) return; ctx.drawImage(T, cx, cy, VW, vh, 0, 0, VW, vh); }
 
 // ── the world: the octopuses ──
@@ -235,6 +203,8 @@ function drawWKLight(L, cx, cy){
     const q = g.createRadialGradient(sx, sy, 0, sx, sy, r); q.addColorStop(0, wkRGB(c, a)); q.addColorStop(0.55, wkRGB(c, a * 0.55)); q.addColorStop(1, wkRGB(c, 0)); g.fillStyle = q; g.fillRect(sx - r, sy - r, r * 2, r * 2); };
   wkEdges(g, 80, 50, 10, 0.8);                                                                                   // the field's cerise, at the edges
   for(const [x, y] of WK_LAMPS) spot(x, y - 10, 7, [170, 255, 236], 0.7);
+  for(const [x, y, w, h, kd] of WK_EMIT){ if(kd === 'lamp') spot(x, y + 6, 9, [170, 255, 236], 0.6); else if(kd === 'gland') spot(x, y, 4, [255, 160, 100], 0.4); else if(kd === 'cut' && w * h > 30) spot(x + w / 2, y + h / 2, 5, [170, 255, 236], 0.35); }
+  for(const O of [WK_OCTO0, ...WK_OCTOS]) if(octoOut(O) > 0) spot(O.x + O.face * 6, O.y, 5, [255, 214, 160], 0.55);   // an octopus out of its hole: its own dim glow, so it's seen in the dark
   const H = wkHer(); spot(P.x + 5, P.y + 9, H.r / k, H.c, 1);
   if(P.sling) spot(P.sling.a.x, P.sling.a.y, 5, H.c, 0.7);                                                    // what she holds, in her light
   ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.imageSmoothingEnabled = true; ctx.drawImage(WK_LM, 0, 0, VW, VH); ctx.restore();
@@ -242,10 +212,23 @@ function drawWKLight(L, cx, cy){
 const WK_LAMPS = [[250, WK_CW.y], [420, WK_CW.y], [770, WK_CW.y], [1000, WK_CW.y]];
 
 // ── what has its own light ──
-function wkArtReset(L){ L.art = {motes: Array.from({length: 26}, (_, i) => ({x: hash2(i, 661) * VW, y: hash2(i, 662) * VH, z: 0.3 + hash2(i, 663) * 0.7})), drips: [], dripT: 30, her: []}; }
+// The flakes in the air (DESIGN.md, the Wreck's look: the owner's question, what are they?): flakes of her skin. The
+// makers' cutting sheds them, and their field lifts them, so they rise, turning (a glint as one catches her light),
+// rust and the cream of her suckers. They come off the glowing cuts in her side as he passes, and the cutter in the
+// yard behind sparks as it works. The drips falling are the sea's, from overhead.
+const WK_FLAKE = [[176, 112, 84], [226, 196, 176], [150, 84, 72]];
+function wkFlake(i, y){ return {i, x: hash2(i, 661) * VW, y, z: 0.3 + hash2(i, 663) * 0.7, ph: hash2(i, 664) * 6, spin: 0.03 + hash2(i, 665) * 0.08, c: Math.floor(hash2(i, 666) * 3)}; }
+function wkDrawFlake(x, y, f, a){ const s = Math.sin(f.ph), c = WK_FLAKE[f.c], glint = s > 0.97;
+  ctx.fillStyle = glint ? `rgba(255,240,228,${Math.min(1, a * 2.2).toFixed(2)})` : `rgba(${c[0]},${c[1]},${c[2]},${(a * (0.55 + 0.45 * Math.abs(s))).toFixed(2)})`;
+  ctx.fillRect(Math.round(x), Math.round(y), Math.abs(s) > 0.45 ? 2 : 1, 1); }
+function wkArtReset(L){ L.art = {flakes: Array.from({length: 30}, (_, i) => wkFlake(i, hash2(i, 662) * VH)), shed: [], sparks: [], drips: [], dripT: 30, her: []}; }
 function wkArtTick(L){
   const A = L.art; if(!A) return;
-  for(const m of A.motes){ m.y += 0.08 * m.z; m.x += Math.sin((frame + m.y * 3) * 0.01) * 0.05; if(m.y > VH + 2) m.y -= VH + 4; }
+  for(const f of A.flakes){ f.y -= 0.1 * f.z + 0.04; f.x += Math.sin((frame + f.ph * 40) * 0.013) * 0.08; f.ph += f.spin; if(f.y < -3) Object.assign(f, wkFlake(f.i + frame, VH + 2)); }
+  if(frame % 7 === 0) for(const [x, y, w, h, k] of WK_EMIT) if(k === 'cut' && x + w > camX && x < camX + VW && y > camY && y < camY + VH && Math.random() < 0.35)   // shed off the cuts in her
+    A.shed.push({x: x + Math.random() * w, y: y + Math.random() * h, vx: (Math.random() - 0.5) * 0.2, life: 240, ph: Math.random() * 6, spin: 0.05 + Math.random() * 0.1, c: Math.random() < 0.6 ? 0 : 1});
+  for(const f of A.shed){ f.y -= 0.18; f.x += f.vx + Math.sin(f.life * 0.05) * 0.06; f.ph += f.spin; f.life--; } A.shed = A.shed.filter(f => f.life > 0);
+  for(const s of A.sparks){ s.x += s.vx; s.y += s.vy; s.vy += 0.03; s.life--; } A.sparks = A.sparks.filter(s => s.life > 0).slice(-40);
   if(--A.dripT <= 0){ A.dripT = 14 + Math.floor(Math.random() * 30); A.drips.push({x: camX + Math.random() * VW, y: camY - 4, vy: 1 + Math.random(), life: 260}); }   // drips from the sea overhead, falling like slow sparks
   for(const d of A.drips){ d.vy = Math.min(5, d.vy + 0.06); d.y += d.vy; d.life--;
     for(const c of WK.colliders) if(d.x >= c.x && d.x < c.x + c.w && d.y >= c.y && d.y < c.y + 6){ d.life = 0; d.splash = 8; if(Math.abs(d.x - P.x) < 160 && Math.random() < 0.3) SND.sfx('drip', 0.9 + Math.random() * 0.4, kitPan(d.x), 0.35, 0.6); break; } }
@@ -254,14 +237,21 @@ function wkArtTick(L){
   for(const m of A.her){ m.y -= 0.25; m.x += Math.sin(m.life * 0.2) * 0.15; m.life--; } A.her = A.her.filter(m => m.life > 0);
 }
 function drawWKGlow(L, cx, cy){
+  drawWKBackGlow(L, cx, cy);
   ctx.save(); ctx.translate(-cx, -cy);
   // the makers' teal: their thread (pulses running east), their lamps, the arch's glyph, the clamp's studs
   for(const [x, y, w, h, kind] of WK_EMIT){ if(x + w < cx - 4 || x > cx + VW + 4 || y < cy - 8 || y > cy + VH + 8) continue;
     if(kind === 'thread'){ for(let i = 0; i < w; i += 2){ const a = makersPulse(x + i, 1) * 0.8; ctx.fillStyle = WK_TEAL(a); ctx.fillRect(x + i, y, 2, 1); } }
     else if(kind === 'dot'){ ctx.fillStyle = WK_TEAL(0.35 + 0.25 * Math.sin(frame * 0.04 + x)); ctx.fillRect(x, y, 1, 1); }
-    else if(kind === 'glyph') drawMakersGlyph(x, y, 0.45 + 0.15 * Math.sin(frame * 0.05)); }
-  for(const [x, y] of WK_LAMPS){ if(x < cx - 20 || x > cx + VW + 20) continue; ctx.fillStyle = MAKERS_PALE.shade; ctx.fillRect(x, y - 12, 2, 12);
-    ctx.fillStyle = WK_TEAL(0.9); ctx.fillRect(x - 1, y - 16, 4, 4); ctx.fillStyle = '#e8fffa'; ctx.fillRect(x, y - 15, 1, 1); visGlow(x + 1, y - 14, 9, 0.3, JELLY_COL[1]); }
+    else if(kind === 'vthread'){ for(let i = 0; i < h; i += 2){ const a = makersPulse(x * 0.3 + i, 1) * 0.7; ctx.fillStyle = WK_TEAL(a); ctx.fillRect(x, y + i, 1, 2); } }
+    else if(kind === 'glyph') drawMakersGlyph(x, y, 0.45 + 0.15 * Math.sin(frame * 0.05));
+    else if(kind === 'cut'){ const f = 0.5 + 0.25 * Math.sin(frame * 0.06 + x * 0.3 + y * 0.2); ctx.fillStyle = WK_TEAL(f); ctx.fillRect(x, y, Math.max(1, w), Math.max(1, h));   // where they've cut her: aglow
+      if(((frame >> 2) + x + y) % 23 === 0){ ctx.fillStyle = '#e8fffa'; ctx.fillRect(x + (w > 1 ? (frame * 7) % w : 0), y + (h > 1 ? (frame * 7) % h : 0), 1, 1); }
+      if(w * h > 20 || (frame + x) % 3 === 0) visGlow(x + w / 2, y + h / 2, 6, 0.12, JELLY_COL[1]); }
+    else if(kind === 'lamp'){ ctx.fillStyle = WK_TEAL(0.9); ctx.fillRect(x - 2, y - 2, 4, 3); ctx.fillStyle = '#e8fffa'; ctx.fillRect(x - 1, y - 2, 2, 1); visGlow(x, y, 10, 0.3, JELLY_COL[1]); }
+    else if(kind === 'tip'){ const on = (frame + x) % 90 < 50; ctx.fillStyle = WK_TEAL(on ? 0.9 : 0.3); ctx.fillRect(x - 1, y - 1, 2, 2); if(on) visGlow(x, y, 6, 0.25, JELLY_COL[1]); }
+    else if(kind === 'gland'){ const a = 0.35 + 0.15 * Math.sin(frame * 0.03 + x); ctx.fillStyle = `rgba(255,150,80,${a.toFixed(2)})`; ctx.fillRect(x - 1, y - 1, 3, 2); visGlow(x, y, 7, a * 0.4, '#ff9a50'); } }
+  for(const [x, y] of WK_LAMPS){ if(x < cx - 20 || x > cx + VW + 20) continue; ctx.fillStyle = WK_TEAL(0.9); ctx.fillRect(x - 2, y - 17, 5, 3); ctx.fillStyle = '#e8fffa'; ctx.fillRect(x, y - 16, 1, 1); visGlow(x, y - 16, 9, 0.3, JELLY_COL[1]); }
   // the rings: a white glint on the one she could take (her light on it), steady on the one she holds
   for(const A of WK_RINGS){ if(A.x < cx - 10 || A.x > cx + VW + 10) continue;
     if(P.sling && P.sling.a === A){ visGlow(A.x, A.y, 6, 0.3, '#ffffff'); continue; }
@@ -278,7 +268,8 @@ function drawWKGlow(L, cx, cy){
   else visGlow(P.x + 5, P.y - 18, 16, 0.22, '#ffffff');
   ctx.restore();
   ctx.save(); ctx.globalCompositeOperation = 'lighter'; wkEdges(ctx, VW, VH, 34, 0.1); ctx.restore();                 // and its glow
-  for(const m of L.art.motes){ ctx.fillStyle = `rgba(200,214,255,${(0.25 * m.z).toFixed(2)})`; ctx.fillRect(Math.round((m.x - cx * 0.1 * m.z) % VW + VW) % VW, Math.round(m.y), 1, 1); }
+  for(const f of L.art.flakes) wkDrawFlake(((f.x - cx * 0.15 * f.z) % VW + VW) % VW, f.y, f, 0.3 * f.z);   // the flakes, rising
+  for(const f of L.art.shed) wkDrawFlake(f.x - cx, f.y - cy, f, 0.5 * Math.min(1, f.life / 60));
 }
 
 // the watchers, changed: a soft canopy for wings, pulsing; three streamers trailing; a glow that breathes. Still the

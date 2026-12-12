@@ -116,7 +116,9 @@ function drawOctoGlow(O){
   if(O.mode !== 'flash' && !(O.mode === 'reach' && O.t < 6)) return;
   const on = O.mode === 'reach' || ((O.t >> 2) & 1), bx = Math.round(O.x + O.face * 6), by = Math.round(O.y + 1);
   if(!on) return;
-  ctx.fillStyle = '#ff8a2a'; for(const dy of [-5, -2, 1]) ctx.fillRect(bx - 5, by + dy, 11, 1);
-  ctx.fillStyle = '#ffd27a'; ctx.fillRect(bx - 3, by - 5, 2, 1); ctx.fillRect(bx + 2, by - 2, 2, 1);
+  // its warning: bands of orange across its mantle, over its eyes and under them, never on them (the owner saw three
+  // bars across its eyes: the eyes stay its own, the whites watching through the flash)
+  ctx.fillStyle = '#ff8a2a'; for(const [dy, w] of [[-6, 2], [-4, 5], [2, 5]]) ctx.fillRect(bx - w, by + dy, w * 2 + 1, 1);
+  ctx.fillStyle = '#ffd27a'; ctx.fillRect(bx - 1, by - 6, 2, 1); ctx.fillRect(bx - 4, by + 2, 2, 1); ctx.fillRect(bx + 3, by - 4, 2, 1);
   visGlow(bx, by - 2, 10, 0.35, '#ff8a2a');
 }

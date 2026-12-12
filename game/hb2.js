@@ -1,6 +1,6 @@
 // ═══ HOMEBOUND 2: the game's wiring ═══
 // The list of areas, and GAME: the game-wide hooks the engine calls (see ARCHITECTURE.md).
-// For now: the Shallows' four levels (the landing, the stacks, the spouts, the conch), the Reef's first two (the crags, the coral), then the test area; placeholder pickups, HUD and title.
+// For now: the Shallows' four levels (the landing, the stacks, the spouts, the conch), the Reef's two (the crags, the coral), the Deep Run, then the test area; placeholder pickups, HUD and title.
 // Everything here is the sequel's to change; nothing in engine/ needs to.
 
 LEVELS.push(
@@ -16,7 +16,9 @@ LEVELS.push(
    build(){ this.terrain = r1Terrain(); }},
   {L:R2, num:6, name:'THE CORAL', password:'CORAL', hint:'', song:'coral', drawEnd: t => drawReefEnd(t),
    build(){ this.terrain = r2Terrain(); }},
-  {L:TA, num:7, name:'TEST AREA', password:'BENCH', hint:'THE WORKBENCH: A PLACE TO TRY THINGS', song:'deep',
+  {L:DR, num:7, name:'THE DEEP RUN', password:'DEPTH', hint:'', song:'deeprun', drawEnd: t => drawDeepRunEnd(t),
+   build(){ this.terrain = drTerrain(); }},
+  {L:TA, num:8, name:'TEST AREA', password:'BENCH', hint:'THE WORKBENCH: A PLACE TO TRY THINGS', song:'deep',
    build(){ this.terrain = buildTestTerrain(TA); }},
 );
 
@@ -64,7 +66,7 @@ Object.assign(GAME, {
   },
   drawBanners(){ const B = levelPlay(); if(!gameover && !(B.hidePauseBtn && B.hidePauseBtn()) && !(B.hold && B.hold())) drawEggTally(); },   // Jelly's eggs, ten dark ones lit as he finds them (game/kit.js)
   guide: () => guideTarget(),
-  onReset(){ guideReset(); if(LEVEL.eggs) eggsReset(LEVEL.eggs); },
+  onReset(){ JELLY.bleach = 0; guideReset(); if(LEVEL.eggs) eggsReset(LEVEL.eggs); },
   drawEnd(t){
     if(CUR.drawEnd) return CUR.drawEnd(t);
     ctx.fillStyle = 'rgba(2,6,14,0.85)'; ctx.fillRect(60, 60, VW - 120, 70);

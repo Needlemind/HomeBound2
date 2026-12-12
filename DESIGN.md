@@ -1128,6 +1128,23 @@ thinking:** no puzzles; everything in it must read at a glance. The tension is s
 - **Pace:** the chase is its own (the fall). On the floor and in the pocket, his walk a little quicker than the
   Shallows' (Proposed: 1.08), under the test area's ceiling.
 - **Password:** DEPTH (the owner's).
+
+**Built (2026-12-12), the blockout (`game/deeprun.js`, `game/deeprun-art.js`):** playable end to end, every beat
+above in place. To judge in play:
+- **The chase runs about 1:55 diving hard the whole way** (the test's autopilot, never caught; her nearest about
+  27px). The table above adds up to 2:40. A person steering by eye will be slower, and every catch costs a stretch, so
+  it may land near the table; if it feels short, the trench is longer (`DR_YN`), not slower.
+- **Her pressure:** she keeps pace with a hard dive and gains on a plain fall; held back about 90px she sits with her
+  lips at the screen's top, and she closes faster the further back she is (so she is always in the picture). A plain
+  fall from the walls stretch is caught in about eight seconds.
+- **Checkpoints** every 2,200px (about 20 seconds), not at the stretches' starts, so a catch costs less than the table
+  said.
+- **The lunge:** standing about, she takes him (gulped, back by the kelp, wedged again, the lunge over); running east
+  he has about three seconds to duck into the crawl space.
+- **Her door, slow:** her reach takes twice as long as in the Reef (about 1.3 seconds), Barnes held.
+- **Not built yet:** her daughter at her side for a second; the narrow focus (him sharp, the walls blurred); the
+  Wreck's first sight is a placeholder hull and mast; her look in the chase is the Shallows' Mother turned jaws down
+  with her eye shut, vibrating.
 - **Makers:** the pocket's flat floor, the mural's frame, the tunnel and her door in their visual language
   (`game/makers-art.js`).
 
@@ -1158,6 +1175,7 @@ thinking:** no puzzles; everything in it must read at a glance. The tension is s
 
 | Date | Change |
 |---|---|
+| 2026-12-12 | The Deep Run built as a blockout, playable end to end: the drop, the five stretches (the egg's nook in the walls, loose rock in her rage, the trench pinching to the narrows), her crash, the kelp in its four lights, the lunge and the crawl space, the pocket, the mural with the old voice, her white for good and her slide to his back, her slow door, the tunnel, a placeholder Wreck. The chase is about 1:55 at a full dive (the table says 2:40). Its song (`deeprun`), her bleach (`JELLY.bleach`). Not built: her daughter, the narrow focus, the Wreck's real look. |
 | 2026-12-12 | The Deep Run designed (the owner's): one level, a flight for his life, run on instinct. Mother (the Even Bigger Fish) bears down from the top of the screen, eyes squeezed shut, raging (her daughter, stung in the Crags, seen at her side for a second); Barnes head down throughout, steering, Jump to dive harder; losing ground is her gaining, and a catch is a gulp and a spit back to the last checkpoint. Breath is relied on, not taught (her gift, not his skill; no skill for him here); no sting asked. The stretches: the drop, open water, the walls, her rage, the lights; she crashes into the narrows (too big, eyes shut); the kelp in the centre of its four lights; the crawl space as she lunges; the air pocket, the mural (the old voice: "ARE YOU QUICK ENOUGH?"), her white for good as she lights it, the tunnel, her door, the Wreck's first sight. Her colour drains with depth to a milky white. A little fleeing fish for the light note. No watchers. One egg (five placed, five left: the stale "six" fixed). Electronic music, Daft Punk meets the Prodigy, cut dead at the crash. Password DEPTH. |
 | 2026-12-12 | Her decline (the owner's): her colour drains through the Deep Run and she ends it white, for good; grey by the end of the Wreck; a bruised purple by the end of the Lost City, where she goes still. She is lifeless in his arms through the whole final level, until the very end: no powers at all there ("a burden (a necessary one), not a help"), only his own crawl, carry and push. Gone: the Failing and Warning stages, her powers failing one by one, the purple warning flash, the reverse-order proposal. Proposed: her white bleached, never white-hot; the flickers end with the Reef. |
 | 2026-12-12 | Pacing (the owner's): one level each from here: the Deep Run a short sharp shock, after which she loses her colour for good (the first turn moved there from the Reef's end); the Wreck one big exploration of height and danger; the Lost City every challenge put together, the most taxing; the final level grief, one hit. Eleven levels in all. Failure costs ground, never life, from here to the end (open question 11 settled). Proposed: count in minutes, rotate the kind of tension, teach before testing, peak difficulty in the Lost City, ration "she fails, then recovers", a light note in every area. |

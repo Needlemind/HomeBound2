@@ -4,7 +4,7 @@
 // backpack (his sprites, dressed), and her tentacle reaching out (used for doors). Her colour will carry her health; for now she is
 // at full colour.
 
-const JELLY = { health: 1, grey: false, dim: 0, sting: 0 };   // sting: her cost after a sting (game/sting.js), 0 none, 1 grey, more stacked   // dim: 0..1, her light going out (not grey: still her colours, darker)            // health: 1 = full colour; falls as the story goes on (not yet used)
+const JELLY = { health: 1, grey: false, dim: 0, sting: 0, bleach: 0 };   // bleach: 0..1, her colour drained for good (the Deep Run on: milky white at 1)   // sting: her cost after a sting (game/sting.js), 0 none, 1 grey, more stacked   // dim: 0..1, her light going out (not grey: still her colours, darker)            // health: 1 = full colour; falls as the story goes on (not yet used)
 // grey: true for the frames she flickers (her sickness showing: drained to grey, then back), set by a level
 
 // her colours: bright edge, body, deep
@@ -86,6 +86,16 @@ const HERO_JELLY_STUNG = [2, 5, 7].map(cut => { const keep = {...HERO_PAL};
   const out = packs.map(buildHeroSprites);
   for(const k of Object.keys(HERO_PAL)) if(!(k in keep)) delete HERO_PAL[k];
   Object.assign(HERO_PAL, keep); return out; });
+// and bleached (JELLY.bleach, 0..1: the Deep Run drains her, and from its mural on she is white for good; DESIGN.md
+// section 7): her teal giving way to a milky, clouded white, as sick coral bleaches, never white-hot. Five steps
+const JELLY_MILK = ['#eef1ec', '#c7cfcb', '#8e9a97'];
+const jMix = (a, b, u) => { const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), A = p(a), B = p(b);
+  return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * u).toString(16).padStart(2, '0')).join(''); };
+function jellyBleachCols(b){ return JELLY_COL.map((c, i) => jMix(c, JELLY_MILK[i], Math.max(0, Math.min(1, b)))); }
+const HERO_JELLY_BLEACH = [0.2, 0.4, 0.6, 0.8, 1].map(b => { const keep = {...HERO_PAL}, C = jellyBleachCols(b);
+  Object.assign(HERO_PAL, {h: C[0], j: C[1], J: C[2], t: jMix('#2ab8a0', '#a4aeab', b), g: jMix('#e8fffa', '#f6f8f4', b), G: jMix('#7af0d8', '#d2dad6', b)});
+  const out = JELLY_PACK.map(buildHeroSprites); Object.assign(HERO_PAL, keep); return out; });
+const jellyBleachStep = () => Math.min(5, Math.round((JELLY.bleach || 0) * 5));   // 0 her own colour, 5 white
 GAME.heroSprites = () => {
   if(P.chute || P.fold > 0 || JELLY.away) return HERO;
   const th = JELLY.thrill || 0;
@@ -93,6 +103,7 @@ GAME.heroSprites = () => {
   if(JELLY.sting > 0 && !JELLY.grey){ const step = Math.floor(stingColour() * 4);   // stung: grey, her colour seeping back
     return (step <= 0 ? HERO_JELLY_GREY : step >= 4 ? HERO_JELLY : HERO_JELLY_STUNG[step - 1])[(frame >> 4) & 1]; }
   const dim = JELLY.dim || 0;
+  if(jellyBleachStep() > 0 && !JELLY.grey && dim <= 0.3) return HERO_JELLY_BLEACH[jellyBleachStep() - 1][(frame >> 4) & 1];
   return (JELLY.grey ? HERO_JELLY_GREY : dim > 0.75 ? HERO_JELLY_DIM[1] : dim > 0.3 ? HERO_JELLY_DIM[0] : HERO_JELLY)[(frame >> 4) & 1];
 };
 
@@ -105,7 +116,7 @@ function drawTentacle(tx, ty, t, arc = 10){
   for(let i = 1; i <= n; i++){
     const u = i / n, wave = Math.sin(u * 7 - frame * 0.25) * 3 * (1 - u) * t;
     const x = sx + (ex - sx) * u, y = sy + (ey - sy) * u + wave - Math.sin(u * Math.PI) * arc * t;
-    const C = JELLY.grey ? JELLY_GREY : JELLY_COL; line(px0, py0, x, y, i > n - 3 ? C[0] : C[1]);
+    const C = JELLY.grey ? JELLY_GREY : JELLY.bleach > 0 ? jellyBleachCols(JELLY.bleach) : JELLY_COL; line(px0, py0, x, y, i > n - 3 ? C[0] : C[1]);
     px0 = x; py0 = y;
   }
   if(t >= 1 && (frame >> 2) & 1) plot(ex, ey, '#ffffff');

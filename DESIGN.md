@@ -125,7 +125,7 @@ If the answer to the third is "nothing", it needs rethinking.
 | **The Shallows** | His training: the chute, crawling, carrying, her keys. The conch. | Full colour, flickering | Decided |
 | **The Reef** | Danger arrives; her sting protects him. The coral. | Full colour, weakening | Decided |
 | **The Deep Run** | Down: her breath, a fast vertical chase into the deep, a short sharp shock. One level. The kelp. | Her colour drains throughout; she ends it white, for good | Decided (changed, 2026-12-12) |
-| **First turn** | Three ingredients found, too slowly. | White, for good | Decided (changed, 2026-12-12: it was after the Reef) |
+| **First turn** | Three ingredients found, too slowly. The title theme plays as he takes the kelp and finds the Wreck: the turning point. | White, for good | Decided (changed, 2026-12-12: it was after the Reef) |
 | **The Wreck** | The bottom: swinging through its masts and rigging; one big exploration of height and danger. One level. The pearl. | White, turning grey by its end | Decided (changed, 2026-12-12) |
 | **The Lost City** | Up: climbing the makers' city out of the sea; every challenge before it put together, the most taxing level. One level. The flower, in a dry place. | Grey, dulling to a bruised purple by its end | Decided (changed, 2026-12-12) |
 | **Second turn** | All five found, at the end of the Lost City. She goes still. The cracked sixth, the final level, ahead. | Still | Decided (changed, 2026-12-12: she was grey, her powers flickering) |
@@ -1074,7 +1074,16 @@ from her bell in the middle of the screen, under the subtitle, swaying slowly as
 screen's centrepiece. Under the logo the working title, *The Call of the Ocean*. The scroller tells the
 premise and the keys; it stays quiet on what's ahead (pillar 1: nothing given away).
 
-**The jukebox (Decided, the owner's, 2026-12-12).** From the title (J; a JUKEBOX box on a phone): the title's song,
+**The title theme (Decided, the owner's, 2026-12-12).** HOMEBOUND 2's own title music, about a minute, triumph at its
+heart; it plays again when he takes the kelp and finds the Wreck, the game's turning point. It is HOMEBOUND's own tune
+turned major (the first game's theme in D minor, here D major), and it travels the game in a minute: dawn on the
+Shallows' lift (D, then E over D), the tune called once far off and echoed across the water; the Reef (its B minor
+and Phrygian C, its pulse, its tune); the Deep (E Phrygian, the Run's gallop and acid at well under its pace, its
+siren turned into a climb out, with a snare roll); then the theme in full, flute and a soft horn over harp and a light
+march; its answer climbing to the high B and landing home on D; and the Shallows' lift again, their tune quoted, round
+to the start. HOMEBOUND's title song (`shore`) is retired.
+
+**The jukebox (Decided, the owner's, 2026-12-12).** From the title (J; a JUKEBOX box on a phone): the title theme,
 then each level's own song once, in the order the levels come, with the music's spectrum underneath in the
 copper's colours. A level's song is open once that level has been reached (the save's furthest level), so the list
 never gives away what's ahead; while the game is being made (test play) every song is open. A song a level
@@ -1107,6 +1116,7 @@ scripts plays in its calm state (the coral room lit; his air full). Each song sh
 
 | Date | Change |
 |---|---|
+| 2026-12-12 | The title theme (the owner's): HOMEBOUND 2's own, replacing HOMEBOUND's `shore`. HOMEBOUND's tune turned major, about a minute (1:05), through the Shallows, the Reef and the Deep to a triumph and home; a soft horn added for it. It plays again as he takes the kelp and finds the Wreck. In the jukebox: HOMEBOUND 2, THE THEME. |
 | 2026-12-12 | The jukebox (the owner's): each song's length, one pass through it before it loops (the conch's heartbeat 0:15, the rest 1:20 to 1:35), and the playing one's place in it, read from the music itself. |
 | 2026-12-12 | The jukebox, after the owner's playtest (songs didn't always start; the list couldn't be scrolled on a phone). Found: with the music off (M, or the phone's note button) it played nothing and didn't say why; on a phone its rows were too small for a fingertip. Now choosing a song turns the music on (and the jukebox says when it's off); on a phone the list scrolls with a swipe (with momentum, and a bar showing where you are), the rows are taller, BACK sits in the top corner. The coral's song is left as it is: its first bars are nearly silent, as in its level. |
 | 2026-12-12 | The title (the owner's): Barnes under Jelly's bell moved from the top left, half behind the logo, to the middle of the screen under the subtitle, the centrepiece; hanging on and swaying slowly as she drifts, no longer falling past. The start prompt and options moved down to make room. |

@@ -12,7 +12,7 @@
 
 const JB = {cur: 0, playing: 0, loud: 0, scroll: 0, vel: 0, drag: null, peaks: new Float32Array(32), bins: new Uint8Array(256)};
 function jukeTracks(){
-  const out = [{song: GAME.titleSong, name: 'THE TITLE', note: 'FROM HOMEBOUND', lvl: -1}], seen = {[GAME.titleSong]: 1};
+  const out = [{song: GAME.titleSong, name: 'HOMEBOUND 2', note: 'THE THEME', lvl: -1}], seen = {[GAME.titleSong]: 1};
   LEVELS.forEach((E, i) => { if(E.noJukebox || !E.song || seen[E.song]) return; seen[E.song] = 1;
     out.push({song: E.song, name: E.name, note: `LEVEL ${E.num}`, lvl: i}); });
   return out;

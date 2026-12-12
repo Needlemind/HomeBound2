@@ -229,7 +229,7 @@ const PLAY_R2 = {
     if(!L.upOpen && !P.carry && !r2Stacked()){ const f = P.y + P.h, up = [R2_K0, R2_K2].find(b => b.y + b.h === R2_C.floor && !b.sink);   // the stack:
       if(f === R2_C.floor && P.x < R2_C.lip) return up ? {x: up.x - 8, y: R2_C.floor - 24} : R2_G.k0;   // in the passage: behind its block (off the lip)
       if(P.x < R2_D.x0) return {x: R2_SHAFT.x1 + 4, y: R2_C.floor - 24};                                 // the way round: up into the passage
-      const foot = [R2_K0, R2_K2].find(b => b.y + b.h === R2_D.floor && b.x + b.w >= R2_L1.x0 - 1);
+      const foot = [R2_K0, R2_K2].find(b => b.y + b.h === R2_D.floor && b.x + b.w >= R2_L1.x0 - 4);   // (off the lip it lands a pixel or two short of the wall)
       if(!foot) return R2_G.k0;                                                                   // one to the first shelf's foot
       return up ? R2_G.round : {x: R2_D.x0 + 6, y: R2_D.floor - 24}; }                            // then the other up on top (round,
                                                                                                   // or to the wall: it rises on the lip)

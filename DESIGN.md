@@ -245,7 +245,8 @@ Jelly; he needs every one to finish the game. (Before: he chose an area on the s
   2 (the top of the overhang, seen only by looking back), one in level 3 (the far end of the ledge, in the dark
   under the overhang). None in level 4.
 - **The Reef's one** (the owner's, 2026-12-11; maybe more, now it has two levels): in the crags, a crawl space under the view crag's foot, on the big
-  fish's side, the egg at its dark back. That leaves six for the Deep Run, the Wreck and the Lost City.
+  fish's side, the egg at its dark back. With the coral level's (in the crawl space off the top shelf) that makes five placed,
+  and five left: one in the Deep Run (below), so four for the Wreck and the Lost City (proposed: two each).
 
 ### The nursery: the landing's sealed door
 **Decided (the owner's, 2026-12-11).** The sealed door in the calm water behind the landing's sea stack stays,
@@ -849,7 +850,7 @@ the level's foot) runs past, the horizon held at his eye, the sea rising to meet
 the birds just ahead of them. Under, their line held straight down, the bubbles after them, her light round his
 helmet the brightest thing, thrown on ahead, steady teal (not swallowed: this is her breath, the Deep Run's power,
 given here); then black, her light last. **This moves breath's first showing to the Reef's end** (section 6 says the
-Deep Run; the Deep Run still teaches it). **Open:** the level's name; the music (to be heard); whether the dive should
+Deep Run; the Deep Run relies on it: changed 2026-12-12, breath is her gift, not a skill to teach, below). **Open:** the level's name; the music (to be heard); whether the dive should
 hold a beat longer under the water before the end card.
 **Built (2026-12-12), the makers' lift (the owner's choice, replacing the way round):** the first shelf is two blocks
 high; a third block waits on the room's floor. At the lip's end, between it and the shelf's foot, a plate of her doors'
@@ -1089,6 +1090,102 @@ copper's colours. A level's song is open once that level has been reached (the s
 never gives away what's ahead; while the game is being made (test play) every song is open. A song a level
 scripts plays in its calm state (the coral room lit; his air full). Each song shows its length (one pass through it, before it loops), and the one playing its place in it. Choosing a song turns the music on if it was off. On a phone the list scrolls with a swipe; a tap plays.
 
+### The Deep Run (area 3)
+**Decided (the owner's, 2026-12-12): one level, a flight for his life.** "A single, supremely fast, slip-and-slide
+vertical chase", short and sharp: about three and a half to four minutes. It picks up the Reef's plunge (Barnes head
+down, her body sealed over his helmet) and he stays head down for the whole chase. **Run on instinct, not logical
+thinking:** no puzzles; everything in it must read at a glance. The tension is speed.
+- **Power:** breath (her body sealed over his helmet). **Not a skill to learn and nothing to teach** (the owner's):
+  it is her power, the one that will be taken away by the end; the level simply relies on it (one unbroken stretch
+  under the water that no air could cross). No air bar, from the Reef's dive on. **Requires:** breath only (the table
+  allows the sting; this level asks for none). No skill of Barnes's here: he is simply fleeing for his life.
+- **The chase: the Even Bigger Fish, Mother,** bearing down from the top of the screen: the shock of it is that the
+  player last saw her as his rescue. She positively vibrates with raging power, **her eyes squeezed shut**, charging
+  blind (her look to be found in play-testing). **Why:** the player can guess. In the Crags Jelly stung her daughter;
+  for a second as she comes out of the black her daughter is seen at her side, grey-blotched, sulking. She's a mother.
+  Never said. She is a real threat here, not a rescue in disguise (it would be the third, and wear the trick out).
+- **How he moves:** head down throughout (the Reef's gannet pose); the camera falls with him, like an old Amiga
+  scroller turned to scroll south. Left and Right steer; **holding Jump dives harder** (faster, away from her, but
+  less warning of what comes up). No brake, no Up: the same on keys and a phone's four buttons. Speed is sold by the
+  picture, not the pixels a frame: water smearing past, streaks, her bow wave, him and Jelly streaming, the walls
+  blurring (depth: a narrow focus, him sharp).
+- **Losing ground (how the Deep Run answers "failure costs ground"):** the distance between him and her mouth is the
+  ground. Anything he clips checks him (a ledge's top, a boulder) and every check lets her gain. If she reaches him
+  she gulps him and spits him out, as she does: he is back at the last checkpoint (one at the start of each stretch,
+  so a catch costs 20 to 40 seconds at most), she back at the top of the screen. Never death, never a trap.
+- **Reading it at speed:** he sits high on the screen (a little over a third of the way down), her jaws just above
+  him, so there's room to see what's coming; obstacles are bold silhouettes lit by her teal thrown ahead; the
+  watchers lead into the gaps; the kelp's lights glow up out of the black from far below, always something to steer at.
+- **Easy to hard, smoothly (the owner's, after first play: it started too easy, then got far too hard too fast):**
+  wide ledges in the drop and open water pull back into the walls as he comes, the first all the way, each later one
+  less and a little later, so by the end of open water he is steering past their ends; then ledges that stay, closer
+  and closer; then her rage's rock breaking out into his way; the lights a breath before the end.
+- **Its shape (Proposed, to tune in play):**
+
+| Stretch | About | What happens |
+|---|---|---|
+| The drop | 0:20 | The dive goes on in silence, the watchers round him; two wide ledges ahead pull back into the walls; a rumble; she comes out of the black, her daughter at her side for a second; the music hits |
+| Open water | 0:30 | Wide ledges from alternate sides, pulling back less and later each time; steering learned at speed; she closes |
+| The walls | 0:40 | Ledges from alternate sides: a slalom. The egg in a side nook (taking it costs ground) |
+| Her rage | 0:40 | She smashes the walls behind; rock breaks loose ahead and tumbles into his way: she makes the obstacles |
+| The lights | 0:30 | The fastest: steering at the kelp's glow; the trench pinches to the narrows |
+| The crash | 0:30 | He slips through the narrows; she, eyes shut, too big for them, slams in and wedges (as she was too big for the blowhole). He lands and rights himself, takes the kelp; she breaks loose and lunges; he runs east and crawls into a tiny crawl space as her jaws slam at its mouth (too big again) |
+| The pocket | 0:50 | Up out of a puddle into an air pocket: silence, drips. The makers' flat floor; the mural; her white; the tunnel; her door; the Wreck's first sight |
+
+- **The kelp (the owner's):** magic alien kelp, lit by green, teal, yellow and blue lights at the very end of the
+  run; he takes it from the centre of the lights. Its green flares through her milky bell as it goes into his pack
+  (hope), and goes.
+- **Her drain:** her colour drains with depth (progress, never time): teal to a bleached, milky, clouded white, as
+  sick coral bleaches, never white-hot. Nearly white by the kelp. **At the mural she lights it with the last of her
+  colour, and it doesn't come back: white, for good** (the first turn, in a still moment, Pillar 6). Then she slides
+  off his helmet onto his back, slowly: her cost shown where no clock is running ("slower to reach"). No flicker, no
+  failing and recovering: the drain is the story.
+- **The mural:** in the air pocket, the first stillness of the level (the music cut dead at her crash). The conch and
+  the coral lit, the kelp flashes in and stays, the sonar pings, the pearl flashes (the Wreck next). **The old voice**
+  speaks here, its once for the area (the owner's words): **"ARE YOU QUICK ENOUGH?"**
+- **Her keys:** a makers' door at the tunnel's end, into the Wreck; she opens it slowly, white, Barnes waiting for her.
+  Beyond it the first sight of the Wreck (a new level transition: the Wreck's start seen at the end of this level).
+- **The watchers (the owner's, changed after first play: they replace the little fish):** the flock that dove into the
+  sea ahead of him at the end of the Reef travels with him all the way down. In the chase three lead, each steering
+  into the gap under the next rock (the way, for the eye), four flank him; on the floor they circle the kelp's lights;
+  as she lunges they dart into the crawl space ahead of him (the way again). The light note: in the pocket they pop
+  up out of the puddle one by one and hop out onto the makers' floor, then follow him, watching, and sit behind him at
+  the mural; at the end they fly on ahead of him down the tunnel to the Wreck.
+- **The egg:** one, in a side nook in the walls (above). Off the way; never needed.
+- **The music (the owner's):** heart-racing electronic, "Daft Punk mixed with the Prodigy": a fast breakbeat, filtered
+  synth stabs, an acid line. **Threatening, not jolly** (the owner's, after first play): E Phrygian, E minor leaning on
+  F (the half step) and B flat (the tritone), no major chord anywhere; a low galloping bass, the acid line chewing on
+  the half step and the tritone, low detuned stabs, a low drone; in the last stretch a siren between E and F. (The
+  Shallows' tune is gone from it: it made it jolly.) It hits as she comes, and cuts dead at her crash; then silence
+  and drips in the pocket.
+- **Pace:** the chase is its own (the fall). On the floor and in the pocket, his walk a little quicker than the
+  Shallows' (Proposed: 1.08), under the test area's ceiling.
+- **Password:** DEPTH (the owner's).
+
+**Built (2026-12-12), the blockout (`game/deeprun.js`, `game/deeprun-art.js`):** playable end to end, every beat
+above in place. To judge in play:
+- **The chase runs about 1:50 diving hard the whole way** (the test's autopilot, never caught). The table above adds up
+  to 2:40. A person steering by eye will be slower, and every catch costs ground, so it may land near the table; if it
+  feels short, the trench is longer (`DR_YN`), not slower.
+- **The curve, measured** (a rougher bot: it sees only what's on screen, decides every quarter second, aims up to 12px
+  off): her nearest about 76px in the drop, 50 in open water, 45 in the walls, 15 to 30 in her rage, 72 in the lights.
+  No catches for it; a person will be caught, mostly in her rage.
+- **Her pressure:** she keeps pace with a hard dive and gains on a plain fall; held back about 78px her jaws are just on
+  screen, and she closes faster the further back she is (so she is always in the picture). A plain fall from the walls
+  stretch is caught in about eight seconds.
+- **Speed:** specks in the water rush past; nearer the camera, long soft streaks out of the focus (the depth engine,
+  `engine/depth.js`), only at speed.
+- **Checkpoints** every 2,200px (about 20 seconds), not at the stretches' starts, so a catch costs less than the table
+  said.
+- **The lunge:** standing about, she takes him (gulped, back by the kelp, wedged again, the lunge over); running east
+  he has about three seconds to duck into the crawl space.
+- **Her door, slow:** her reach takes twice as long as in the Reef (about 1.3 seconds), Barnes held.
+- **Not built yet:** her daughter at her side for a second; the walls blurred (the near streaks are); the
+  Wreck's first sight is a placeholder hull and mast; her look in the chase is the Shallows' Mother turned jaws down
+  with her eye shut, vibrating.
+- **Makers:** the pocket's flat floor, the mural's frame, the tunnel and her door in their visual language
+  (`game/makers-art.js`).
+
 ---
 
 ## 12. Open questions
@@ -1117,6 +1214,9 @@ scripts plays in its calm state (the coral room lit; his air full). Each song sh
 | Date | Change |
 |---|---|
 | 2026-12-12 | The title theme (the owner's): HOMEBOUND 2's own, replacing HOMEBOUND's `shore`. HOMEBOUND's tune turned major, about a minute (1:05), through the Shallows, the Reef and the Deep to a triumph and home; a soft horn added for it. It plays again as he takes the kelp and finds the Wreck. In the jukebox: HOMEBOUND 2, THE THEME. |
+| 2026-12-12 | The Deep Run, the owner's notes after first play. Easy to hard smoothly: wide ledges in the drop and open water pull back into the walls as he comes (less and later each time), the walls' ledges start further apart and tighten, her rage's too; he sits higher on the screen to see more coming, her jaws just above. Long soft streaks near the camera at speed (the depth engine). The watchers replace the little fish: the Reef's flock with him all the way down, leading into the gaps, round the kelp's lights, into the crawl space, up out of the puddle into the pocket, watching at the mural, flying on down the tunnel. The music threatening, not jolly: E Phrygian, a galloping bass, a siren in the last stretch; the Shallows' tune taken out of it. |
+| 2026-12-12 | The Deep Run built as a blockout, playable end to end: the drop, the five stretches (the egg's nook in the walls, loose rock in her rage, the trench pinching to the narrows), her crash, the kelp in its four lights, the lunge and the crawl space, the pocket, the mural with the old voice, her white for good and her slide to his back, her slow door, the tunnel, a placeholder Wreck. The chase is about 1:55 at a full dive (the table says 2:40). Its song (`deeprun`), her bleach (`JELLY.bleach`). Not built: her daughter, the narrow focus, the Wreck's real look. |
+| 2026-12-12 | The Deep Run designed (the owner's): one level, a flight for his life, run on instinct. Mother (the Even Bigger Fish) bears down from the top of the screen, eyes squeezed shut, raging (her daughter, stung in the Crags, seen at her side for a second); Barnes head down throughout, steering, Jump to dive harder; losing ground is her gaining, and a catch is a gulp and a spit back to the last checkpoint. Breath is relied on, not taught (her gift, not his skill; no skill for him here); no sting asked. The stretches: the drop, open water, the walls, her rage, the lights; she crashes into the narrows (too big, eyes shut); the kelp in the centre of its four lights; the crawl space as she lunges; the air pocket, the mural (the old voice: "ARE YOU QUICK ENOUGH?"), her white for good as she lights it, the tunnel, her door, the Wreck's first sight. Her colour drains with depth to a milky white. A little fleeing fish for the light note. No watchers. One egg (five placed, five left: the stale "six" fixed). Electronic music, Daft Punk meets the Prodigy, cut dead at the crash. Password DEPTH. |
 | 2026-12-12 | The jukebox (the owner's): each song's length, one pass through it before it loops (the conch's heartbeat 0:15, the rest 1:20 to 1:35), and the playing one's place in it, read from the music itself. |
 | 2026-12-12 | The jukebox, after the owner's playtest (songs didn't always start; the list couldn't be scrolled on a phone). Found: with the music off (M, or the phone's note button) it played nothing and didn't say why; on a phone its rows were too small for a fingertip. Now choosing a song turns the music on (and the jukebox says when it's off); on a phone the list scrolls with a swipe (with momentum, and a bar showing where you are), the rows are taller, BACK sits in the top corner. The coral's song is left as it is: its first bars are nearly silent, as in its level. |
 | 2026-12-12 | The title (the owner's): Barnes under Jelly's bell moved from the top left, half behind the logo, to the middle of the screen under the subtitle, the centrepiece; hanging on and swaying slowly as she drifts, no longer falling past. The start prompt and options moved down to make room. |

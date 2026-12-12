@@ -570,6 +570,47 @@ const SND = (() => {
       if (S.lead) { let at = 0; for (const [m, len] of CRL_M[bar]) { if (at === row && m) play(B.lead, r60(m), t, 0.05, -0.2, len * ROW * 0.9, musicBus); at += len; } }
     },
   };
+  // THE DEEP RUN (the owner's: "a heart racing electronic soundtrack. Think Daft Punk mixed with the Prodigy"). E
+  // minor, 138: a breakbeat over a four-to-the-floor kick, a sub on the off-beats, an acid line squelching, filtered
+  // chord stabs whose filter (the crags' murk, reused) sweeps open over each phrase, and, in the lights, the Shallows'
+  // tune hidden in the lead, so it's still this game's. Silent until she comes (deepRunMusic(1)); the level raises
+  // DRM.lvl stretch by stretch (1 her arrival, 2 the walls, 3 her rage, 4 the lights); cut dead at her crash (0)
+  const DRM = { on: 0, lvl: 1 };
+  function deepRunMusic(on, lvl) { DRM.on = on; if (lvl != null) DRM.lvl = lvl; }
+  // E Phrygian: E minor leaning on F (the half step above) and B flat (the tritone). No major lift anywhere: threat
+  const DRC = { Em: { bass: 28, stab: [52, 55, 59] }, F: { bass: 29, stab: [53, 57, 60] }, Bb: { bass: 22, stab: [46, 50, 53] }, Ed: { bass: 28, stab: [52, 55, 58] } };
+  const DR_ACID = [0, 0, 1, 0, 12, 0, 1, 6, 0, 0, 1, 0, 13, 12, 6, 1];                        // chewing on the half step and the tritone
+  const DR_ACC = [1, 0, 1, 0, 1, 0, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1];
+  const DR_GALLOP = [0, 2, 3, 6, 8, 10, 11, 14];                                               // the bass: driving, never bouncing
+  const DR_BREAK = { k: [0, 10], s: [4, 12], g: [7, 9, 15] };                                   // the break: kick, snare, ghosts
+  const DR_SIREN = [[76, 77], [76, 77], [76, 70], [77, 76]];                                   // the last stretch: a siren, E and F (and the tritone)
+  const DEEPRUN_SONG = {
+    bpm: 138,
+    sec: { A: { ch: ['Em','Em','F','Em'] }, B: { ch: ['Em','Bb','F','Ed'] } },
+    order: ['A','A','B','A'],
+    row(t, S, bar, row) {
+      if (!DRM.on) return;
+      const c = DRC[S.ch[bar]], L = DRM.lvl, beat = row % 4 === 0, M = murk || musicBus;
+      if (murk && row === 0) { const f = 380 + 2600 * ((bar + 1) / 4) ** 2 * (L >= 4 ? 1.3 : 1); murk.frequency.setTargetAtTime(f, t, 0.5); }   // the sweep, darker
+      if (beat) play(B.kick, 0.92, t, 0.46, 0, 0, musicBus);                                    // the heart of it
+      if (L >= 2) { if (DR_BREAK.k.includes(row) && !beat) play(B.kick, 0.98, t, 0.32, 0, 0, musicBus);
+        if (DR_BREAK.s.includes(row)) play(B.snare, 0.9, t, 0.22, 0.05, 0, musicBus);
+        if (DR_BREAK.g.includes(row)) play(B.snare, 1.05, t, 0.05, -0.1, 0, musicBus); }
+      if (L >= 3 && (row === 4 || row === 12)) play(B.clap, 0.85, t, 0.13, 0.15, 0, musicBus);
+      play(B.hat, row % 4 === 2 ? 0.9 : 1.15, t, row % 4 === 2 ? 0.07 : 0.03, 0.35, 0, musicBus);
+      if (L >= 3) play(B.shaker, 0.9, t + ROW * 0.5, 0.02, -0.35, 0, musicBus);
+      if (DR_GALLOP.includes(row)) play(B.sub, r36(c.bass + 12 + (row === 14 && bar === 3 ? 1 : 0)), t, row % 4 === 0 ? 0.34 : 0.24, 0, 0.9 * ROW, musicBus);   // the gallop, low
+      if (L >= 2 && row % 8 === 0) play(B.sub, r36(c.bass + 24) * 1.006, t, 0.07, 0.2, 1.8 * ROW, M);   // its grit, an octave up, a hair out
+      { const m = c.bass + 24 + DR_ACID[row] + (L >= 3 && DR_ACC[row] ? 12 : 0);                // the acid line
+        play(B.acid, Math.pow(2, (m - 48) / 12), t, (DR_ACC[row] ? 0.1 : 0.055) * (L >= 3 ? 1.3 : 1), 0.4 * Math.sin(bar + row * 0.5), 0, M); }
+      if (L >= 2 && (row === 3 || row === 6 || row === 11 || (L >= 3 && row === 14)))           // stabs: low, close, a hair detuned
+        c.stab.forEach((m, i) => { play(B.pulse, r60(m - 12), t + i * 0.003, 0.05, -0.3 + i * 0.3, 1.1 * ROW, M); play(B.pulse, r60(m - 12) * 1.012, t, 0.03, 0.3 - i * 0.3, 1.1 * ROW, M); });
+      if (row === 0 && bar % 2 === 0) [c.bass + 24, c.bass + 31].forEach((m, i) => play(B.pad, r60(m), t + i * 0.04, 0.05, -0.4 + i * 0.8, 30 * ROW, M));   // a low drone: root and fifth
+      if (L >= 4 && (row === 0 || row === 8)) { const m = DR_SIREN[bar][row >> 3];               // the siren
+        play(B.lead, r60(m), t, 0.07, -0.3, 7.6 * ROW, musicBus); play(B.lead, r60(m - 12) * 1.008, t, 0.05, 0.3, 7.6 * ROW, M); }
+      if (bar === 3 && row >= 12 && L >= 2) play(B.snare, 0.9 + (row - 12) * 0.08, t, 0.06 + (row - 12) * 0.03, 0, 0, musicBus);   // a fill into the phrase
+    },
+  };
   // ── The title theme (the owner's: "a sweeping title track... echoes the Shallows, the Reef, and even the Deep Run
   // (though not as thumping or fast)... about a minute long... triumph at its heart". It plays again when he takes the
   // kelp and finds the Wreck: the game's turning point). D major, 88. HOMEBOUND's own tune turned major (TT_A: A, D,
@@ -648,7 +689,7 @@ const SND = (() => {
       if (S.full && row === 0) play(B.horn, r60(c.bass + 24), t, 0.04, 0.5, 14 * ROW, musicBus);   // the horns' held root, wide
     },
   };
-  const SONGS = { shallows: SHALLOWS_SONG, stacks: STACKS_SONG, spouts: SPOUTS_SONG, conch: CONCH_SONG, crags: CRAGS_SONG, coral: CORAL_SONG, deep: DEEP, title: TITLE_SONG };   // (deep: the workbench's, HOMEBOUND's)
+  const SONGS = { deeprun: DEEPRUN_SONG, shallows: SHALLOWS_SONG, stacks: STACKS_SONG, spouts: SPOUTS_SONG, conch: CONCH_SONG, crags: CRAGS_SONG, coral: CORAL_SONG, deep: DEEP, title: TITLE_SONG };   // (deep: the workbench's, HOMEBOUND's)
   let song = TITLE_SONG, want = 'title', sec = 0, bar = 0, row = 0, next = 0;
   function scheduleRow(t) { song.row(t, song.sec[song.order[sec]], bar, row); }
   function advance() {
@@ -691,7 +732,7 @@ const SND = (() => {
       if (p.pan) p.pan.value = Math.random() * 1.6 - 0.8;
       s2.connect(g); g.connect(p); p.connect(ambBus); p.connect(revSend); s2.start(now + 0.1);
     }
-    if (now > nextCall && !(want === 'coral' && !CRL.on)) { // distant alien call (not in the dark room: only the drips)
+    if (now > nextCall && !(want === 'coral' && !CRL.on) && want !== 'deeprun') { // distant alien call (not in the dark room: only the drips)
       nextCall = now + 7 + Math.random() * 9;
       const o = ac.createOscillator(), g = ac.createGain(), p = panner(), t = now + 0.1, f = 700 + Math.random() * 500;
       o.type = 'sine'; p.pan.value = Math.random() * 1.6 - 0.8;
@@ -805,5 +846,5 @@ const SND = (() => {
   function songLength(name) { const S = SONGS[name]; return S ? passRows(S) * 60 / S.bpm / 4 : 0; }
   function songPos() { return ((sec * 4 + bar) * (song.rows || 16) + row) * ROW; }
   function spectrum(out) { if (!scope || !ac || ac.state !== 'running') return false; scope.getByteFrequencyData(out); return true; }
-  return { start, sfx, spectrum, songLength, songPos, lap, toggleMusic, duck, rain, setSong, wellMood, conchAir, coralMusic, drag, get coralOn() { return CRL.on; }, get song() { return want; }, get musicOn() { return musicOn; }, get running() { return !!ac && ac.state === 'running'; } };
+  return { start, sfx, spectrum, songLength, songPos, lap, toggleMusic, duck, rain, setSong, wellMood, conchAir, coralMusic, deepRunMusic, drag, get deepRunOn() { return DRM.on; }, get coralOn() { return CRL.on; }, get song() { return want; }, get musicOn() { return musicOn; }, get running() { return !!ac && ac.state === 'running'; } };
 })();

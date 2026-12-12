@@ -142,10 +142,10 @@ let r;
   check('the other order: Down through the grate, the crawl to the room; its block to the first shelf\'s foot; round, up; the passage\'s pushed off onto it, two high',
     r.through && r.inRoom && r.k2 && r.up && r.pushed && r.stacked, r);
 
-  // 8 WHAT CAN'T BE DONE: the shelf's block won't go off its shelf's west edge (the door's ledge over it); the lip's low roof: no jump from
+  // 8 WHAT CAN'T BE DONE: the shelf's block pushed off its west edge (it wedges under the door's ledge) comes back home; the lip's low roof: no jump from
   //   it to the first shelf; nothing pushed with the stone in his hands; a block on the pad keeps the stone out
   r = await p.evaluate(() => { fresh({skip: true}); const s = {};
-    R2_K1.x = R2_L1.x0 + 2; at(R2_K1.x + R2_K1.w + 4, R2_L1.top); go(200, ['ArrowLeft']); go(60); s.k1Kept = R2_K1.y + R2_K1.h === R2_L1.top && !R2_K1.sink && R2_K1.x >= R2_DL.x1 - 1;
+    R2_K1.x = R2_L1.x0 + 2; at(R2_K1.x + R2_K1.w + 4, R2_L1.top); go(200, ['ArrowLeft']); go(200); s.k1Home = R2_K1.x === R2_K1.start.x && R2_K1.y === R2_K1.start.y;
     fresh({skip: true}); R2_K0.x = R2_D.x0 + 20; R2_K0.y = R2_D.floor - 20; at(R2_C.x0 + 70, R2_C.floor); let best = 999;
     for (let t = 0; t < 200; t++){ go(1, P.x + P.w > R2_C.lip - 2 && P.grnd ? ['ArrowRight', 'Space'] : ['ArrowRight']); best = Math.min(best, feet()); if (feet() === R2_L1.top && P.x > R2_L1.x0 - 6) s.made = true; if (feet() > R2_D.floor - 2) break; }
     s.lipRoof = !s.made && best > R2_L1.top;
@@ -153,8 +153,8 @@ let r;
     const x0 = R2_K2.x; go(120, ['ArrowRight']); s.noCarryPush = R2_K2.x === x0;
     fresh({skip: true}); R2_K2.x = R2_PAD.x - 10; go(2); s.padHidden = R2_CARRY.sockets.length === 0;
     return s; });
-  check('what can\'t be done: the shelf\'s block won\'t go off its shelf (the door\'s ledge over its edge); from the lip (its low roof) no jump reaches the first shelf; no pushing with the stone in his hands; the pad under a block takes no stone',
-    r.k1Kept && r.lipRoof && r.noCarryPush && r.padHidden, r);
+  check('what can\'t be done: the shelf\'s block pushed off its west edge (wedged under the door\'s ledge) sinks and comes back home; from the lip (its low roof) no jump reaches the first shelf; no pushing with the stone in his hands; the pad under a block takes no stone',
+    r.k1Home && r.lipRoof && r.noCarryPush && r.padHidden, r);
 
   // 9 THE STONE AND THE PAD: the stone from the top shelf (lifting it holds nothing: no glance, the stones are known by
   //   now) carried down to the pad; it seats (no spout); the camera goes to the upper door as it opens, holds, comes back; his again

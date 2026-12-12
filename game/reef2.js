@@ -267,7 +267,7 @@ const PLAY_R2 = {
       onLean: b => { if(b === R2_K0 && !L.voice) L.voice = {t: 0}; },             // the old voice, as he first leans in
       onPush: b => { L.pushed = true; },
       lost: b => b !== R2_K1 ? (b.y + b.h === R2_D.floor && b.x < R2_D.x0 + 1) || (b.x + b.w <= R2_D.x0 && b.y + b.h > R2_C.floor + 1)   // (the room's west wall, the crawl, the shaft:
-        : b === R2_K1 ? b.y + b.h > R2_L1.top + 1 : false,
+        : b === R2_K1 ? b.y + b.h > R2_L1.top + 1 || b.x + b.w / 2 < R2_L1.x0 : false,   // (the shelf's: off it, or wedged over its edge under the door's ledge: home)
     });
     if(L.voice) L.voice.t++;
     kitSteps(L.steps, false, r2StepSound());

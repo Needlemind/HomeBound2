@@ -123,10 +123,10 @@ If the answer to the third is "nothing", it needs rethinking.
 | **Arrival** | He lands on the water world on purpose, to heal her: the Kestrel on the landing's beach. | Full colour, but sick | Decided |
 | **The Shallows** | His training: the chute, crawling, carrying, her keys. The conch. | Full colour, flickering | Decided |
 | **The Reef** | Danger arrives; her sting protects him. The coral. | Full colour, weakening | Decided |
-| **First turn** | Two ingredients found, too slowly. | Losing colour | Decided |
-| **The Deep Run** | Down: her breath, a fast vertical chase into the deep. The kelp. | Fading | Decided (changed) |
-| **The Wreck** | The bottom: swinging through its masts and rigging. The pearl. | Fading | Decided (changed) |
-| **The Lost City** | Up: climbing the makers' city out of the sea. The flower, in a dry place. | Fading further | Decided (changed) |
+| **The Deep Run** | Down: her breath, a fast vertical chase into the deep, a short sharp shock. One level. The kelp. | Full colour, flickering: the last time she is whole | Decided (changed) |
+| **First turn** | Three ingredients found, too slowly: after the Deep Run she starts to lose her colour, for good. | Losing colour | Decided (changed, 2026-12-12: it was after the Reef) |
+| **The Wreck** | The bottom: swinging through its masts and rigging; one big exploration of height and danger. One level. The pearl. | Fading | Decided (changed) |
+| **The Lost City** | Up: climbing the makers' city out of the sea; every challenge before it put together, the most taxing level. One level. The flower, in a dry place. | Fading further | Decided (changed) |
 | **Second turn** | All five found. The cracked sixth, the final level, ahead. | Flashes deep purple, then entirely grey; powers flickering | Decided |
 | **The final level** | Up from the sea into the building. Her powers fail one by one. The crawl. | Failing, then still | Decided |
 | **The ending** | He reaches the device, puts in the five ingredients, then her, at great cost. Jelly is healed. | Restored | Decided (the cost: Open) |
@@ -139,6 +139,46 @@ comes back *up* (the Lost City climbs out of the sea into the makers' building).
 because the Reef makes the player want breath, so it comes as a release; the Lost City comes last because the
 makers built it, the mural and the building alike, and its climb leads straight into the final level's.
 (Before: the Shallows then the Reef, then the middle three in any order.)
+
+### Pacing
+**Decided (the owner's, 2026-12-12): one level each from here on.** The Deep Run, the Wreck and the Lost City are
+one level each, then the final level and the homecoming: eleven levels in all (the Shallows four, the Reef two, then
+one each). Each is an area's single set piece, with its own character:
+- **The Deep Run: the shock.** Short and sharp; the last time she is whole. After it she starts to lose her colour
+  for good (the first turn).
+- **The Wreck: the exploration.** One big level of height and danger (the owner's: "kind of like a Prince of Persia
+  style level"), the longest in the game.
+- **The Lost City: the test.** Every challenge before it put together, the most taxing level in the game, and short
+  enough to bear ("you wouldn't want much of that").
+- **The final level: the blow.** Grief as one hit ("what a suckerpunch").
+
+The areas shrink as she fades (four levels, two, then one each), so the story quickens without any timer (her decline
+is driven by progress, never time).
+
+**Decided (the owner's, 2026-12-12): failure costs ground, never life,** from here to the end. Once breath is given
+the air bar is gone, so air can no longer be how he fails. A fall drops him to a lower deck, ledge or level of the
+place, and the climb back is the cost, as the Shallows' fish knock him back: height stays frightening because a fall
+loses real progress, and still nothing kills him, nothing is a trap, and nothing is taken that can't be won back.
+This answers open question 11. (In the Reef, where there is air, running out of it stays the way to fail.)
+
+**Proposed (2026-12-12):**
+- *Count in minutes, not levels.* Six of eleven levels come before the second ingredient, so the later levels are
+  chapters, long and built in beats as the Crags is, and the rhythm is in play time. Rough targets: the Deep Run three
+  to four minutes; the Wreck the longest; the Lost City medium and dense; the final level medium, nothing wasted.
+- *Rotate the kind of tension, don't stack it.* Each area leads with one pressure and lets the last go: air and
+  creatures (the Reef), speed (the Deep Run), height and mystery (the Wreck), mastery (the Lost City), grief (the final
+  level). Tension rises overall, felt fresh each time.
+- *Teach before testing, even in one level.* A new power is learned safely and loved before it is tested: the Wreck
+  opens with swing as joy; the Lost City opens with a short, safe stretch of climb before its gauntlet.
+- *Peak difficulty is the Lost City, not the final level.* The final level takes powers away, so it has fewer verbs:
+  its weight is grief, not a test (Pillar 6).
+- *Ration "she fails, then recovers".* It has happened six times in seven levels (the stacks' door, the spouts'
+  glide, the conch's dark, the Shallows' wall, the Crags' door, the coral level's wake): it risks teaching the player that she always comes back,
+  which the final level has to break. From here, at most one per area, and her cost shown more often in other ways
+  (slower to reach, resting on his shoulder, clinging tighter), the real failure kept for the second turn and the
+  final level. Alongside, Barnes protecting her more as she weakens.
+- *Keep the light notes.* Every remaining area has at least one comic or warm creature (as the grumpy big fish and
+  the adoring birds are in the Shallows), the final level included, so that lightness is there to lose.
 
 ---
 
@@ -304,7 +344,7 @@ no bonus sections (section 8). The landing's sealed door is the one exception, a
 | Stage | When | How she looks | Her powers | Status |
 |---|---|---|---|---|
 | **Sick** | The start | Full colour | All work | Decided |
-| **Fading** | After the Reef (the Deep Run, the Wreck, the Lost City) | Losing colour | All work | Decided |
+| **Fading** | After the Deep Run (the Wreck, the Lost City) | Losing colour, for good | All work | Decided |
 | **Warning** | At the second turn (the Lost City's mural), just before she goes grey | Flashes deep purple | All work | Decided |
 | **Grey** | After the Lost City, on the way into the final level | Entirely grey | All work fully; they only *look* unsteady | Decided |
 | **Failing** | The final level | Grey, dimming | Fail one by one | Decided |
@@ -322,7 +362,7 @@ no bonus sections (section 8). The landing's sealed door is the one exception, a
 - **Proposed:** the warning colour becomes her signal that something is about to give. In the final level it
   flashes just before each power fails, so the player is warned, never ambushed (Pillar 6), and dreads it.
 - **Proposed (2026-12-11):** with the order fixed, each mural is a step down in her colour, written for where
-  it falls, rather than two turns only: the Reef's flickers longer, the Deep Run's starts the fading, the
+  it falls, rather than two turns only: the Reef's flickers longer, the Deep Run's starts the fading (for good), the
   Wreck's (the bottom) is her lowest before the warning, the Lost City's ends in the purple flash and grey.
 - **Decided:** in the Grey stage her powers may *look* unsteady, so the player starts to doubt her, but they
   never fail or weaken in play before the final level.
@@ -340,7 +380,8 @@ the nursery, and it opens at the homecoming (section 5).
 
 ### The Shallows (area 1)
 - **Power:** chute. **Requires:** chute only.
-- **Role:** the tutorial, and the reunion with Jelly. The shortest area: fun, not overly challenging.
+- **Role:** the tutorial, and the reunion with Jelly. Fun, not overly challenging. (Its four levels make it the longest area
+  by count; the later areas are one level each, longer in play: section 4, pacing.)
 - **Setting (Decided):** the nearest water to where the Kestrel sets down. A dusty-yellow sandy beach;
   water that only reaches Barnes's waist; a run of stone pillars rising out of it. A bright day with fluffy,
   friendly clouds. Lots of depth and parallax. The brightest, most colourful place in the game, as Jelly
@@ -840,7 +881,7 @@ when the stone goes on.)
   halving doesn't make the Reef a slog (level 1: about 0.7 of a walk).
 - *The sting:* her reflex, not a button. When a creature commits to a strike her tentacles whip out from his pack,
   white-hot at their tips, sparks and a crackle, and meet it short of him (22px for a lancer: the lash must be
-  seen); it jolts and flees. Nothing dies; he never fights; he is never harmed (open question 11: running out of
+  seen); it jolts and flees. Nothing dies; he never fights; he is never harmed (open question 11, now settled: failure costs ground, never life; here running out of
   air is the only way to fail). One sting asked for in each level (a creature across the only way on); every
   other can be spared. The first sting in a level is a beat: the lash held, and he turns to look back at her.
 - *Its cost, in looks:* her greyest yet, the colour coming back from her bell down over about four seconds;
@@ -1037,7 +1078,7 @@ motes rising (stronger while he carries one): here it goes. In the grotto's dark
 | 8 | What it costs him | 9 |
 | 9 | Which HOMEBOUND moment the final level echoes | 9 |
 | 10 | ~~What on his backpack shows she's there~~ Settled: she wraps over it | 3 |
-| 11 | What harm means in later areas (the Shallows' fish only push him back) | 8 |
+| 11 | ~~What harm means in later areas~~ Settled: failure costs ground, never life (a fall drops him lower; the climb back is the cost) | 4 |
 | 12 | The homecoming's shape: how he gets back to the landing after the ending, what he does there, and what the nursery looks like | 4, 5 |
 | 13 | A player with no eggs: what is behind the nursery door then (it must not feel like a punishment, Pillar 6) | 5 |
 | 14 | How the sonar's ping matters in the final level | 5 |
@@ -1048,6 +1089,7 @@ motes rising (stronger while he carries one): here it goes. In the grotto's dark
 
 | Date | Change |
 |---|---|
+| 2026-12-12 | Pacing (the owner's): one level each from here: the Deep Run a short sharp shock, after which she loses her colour for good (the first turn moved there from the Reef's end); the Wreck one big exploration of height and danger; the Lost City every challenge put together, the most taxing; the final level grief, one hit. Eleven levels in all. Failure costs ground, never life, from here to the end (open question 11 settled). Proposed: count in minutes, rotate the kind of tension, teach before testing, peak difficulty in the Lost City, ration "she fails, then recovers", a light note in every area. |
 | 2026-12-12 | The coral level: the makers' lift (the owner's choice of three). The way round (crawl, shaft, grate) and the block rising on the lip taken out: the owner found pushing a block into the wall to have it reappear above counterintuitive and untaught. A plate at the lip's end, resting on the floor; a block on it and it hums and rises to the lip (the first push teaches it: the passage's block rides it up, then off its edge to the shelf's foot); empty, it goes down and stays; loaded up top it goes down and up again. It waits for anything under it and won't pin him under the door's ledge; its stop keeps a block from being pushed west off it into the passage. The first shelf starts 20 further east (the plate's room), the second and top shelves with it (the reach checker: closer, the shelf's block let him skip a step). The kit: a level's `canPush(b, dir)` may refuse a push. Seeds only: the lift comes back after the Deep Run. |
 | 2026-12-12 | The coral level: stacking. The first shelf two blocks high; a third block on the room's floor; the passage's lands at the shelf's foot off the lip, and the other must be dropped onto it from the lip: a block lost against the room's west wall rises on the lip, and a way round (a crawl, a shaft with a ledge, a makers' grate into the passage) gets him back up behind it. The lip's roof (the door's ledge carried over it) keeps the shelf out of a jump from it. The shelf's block pushed off its west edge wedges under that ledge: it counts as lost and comes back home (the owner found it a trap: wedged, it couldn't be pushed back). The kit: a block tipping toward a wall stays wedged at the edge; one lost waits to rise while its home is taken by another block. |
 | 2026-12-12 | The coral level, the owner's notes before stacking: consistency. The camera's glance at the pad on the first lift taken out (the stones are known by now). The pad's pipe drawn as every other socket's (the kit's dotted crack under the ground, lit as the light runs; no groove, no extra light round the pad). The walk to the cliff given the Crags' verticality: crags stand on the ridge, tier on tier, painted with the Crags' own painter (one to climb over, a dip, a tall stack of three, a low one, the cliff's own stack); the cliff face in the dive painted the same; the level 60px taller for the sky over them; the watchers perch on their tops. |

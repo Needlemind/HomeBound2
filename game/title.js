@@ -3,7 +3,8 @@
 // running across the letters, the spaceman drifting down under his canopy, and a sine scroller along the bottom.
 // The sequel's: the logo's lower half is the sea (the original's was the earth), and a big chrome 2 beside it in
 // the original's sunset colours, the first game's earth carried in its numeral; the bars in the sea's colours and
-// hers; the Shallows' sky and stacks drifting behind; Barnes under Jelly's bell (in the first game she carried him).
+// hers; the Shallows' sky and stacks drifting behind; Barnes under Jelly's bell in the middle of the screen,
+// swaying (in the first game she carried him).
 // Its options: start (or the level select, once a level is reached), P the password, J the jukebox
 // (game/jukebox.js), T test play while it is being made; on a phone, boxes for each.
 
@@ -120,10 +121,6 @@ const JUKE_BTN = {x: (VW - 56) >> 1, y: 150, w: 56, h: 11};
 
 GAME.drawTitle = t => {
   drawTitleSea(t);
-  // Barnes drifting down under her bell, behind the logo, over and over (as the spaceman did in the first game)
-  { const cyc = (t * 0.35) % 300, hy = cyc - 60, hx = 30 + Math.sin(t * 0.02) * 6;
-    drawCanopy(hx + 5 + Math.sin(t * 0.06) * 1.5, hy - 26, 26, 11, 6, {x: hx + 5, y: hy - 1});
-    ctx.drawImage(HERO.hangR, Math.round(hx) - 7, Math.round(hy) - 8); }
   drawTitleBars(t, 44, 16);                                        // the bars stay in the logo's band, clear of the subtitle
   // the logo: the word, and the big 2 beside it, rising past its letters
   const W = TITLE_LOGO.word, T2 = TITLE_LOGO.two, gap = 4, wide = W.width + gap + T2.width;
@@ -133,17 +130,21 @@ GAME.drawTitle = t => {
   drawGlinted(W, TITLE_LOGO.wordInk, lx, ly, gx);
   drawGlinted(T2, TITLE_LOGO.twoInk, tx, ty, gx - (tx - lx));
   pxc(TITLE_SUB, 74, '#8ad0ff');
+  // Barnes in the middle, under her bell: hanging on, swaying slowly as she drifts, the bell a beat ahead of him
+  { const sway = Math.sin(t * 0.015), hx = (VW >> 1) - 5 + sway * 12, hy = 110 + Math.sin(t * 0.03) * 1.5;
+    drawCanopy(hx + 5 + Math.sin(t * 0.015 + 0.5) * 2, hy - 26, 26, 11, 6, {x: hx + 5, y: hy - 1});
+    ctx.drawImage(HERO.hangR, Math.round(hx) - 7, Math.round(hy) - 8); }
   // what to press
   const best = bestLevel();
-  if((t >> 5) & 1) pxc(best > 0 ? (TOUCH ? 'TAP TO CHOOSE A LEVEL' : 'PRESS FIRE TO CHOOSE A LEVEL') : (TOUCH ? 'TAP TO START' : 'PRESS FIRE TO START'), 110, '#ffffff');
-  if(!SND.running && !TOUCH) pxc('PRESS ANY KEY FOR SOUND', 122, '#8a94c8');
+  if((t >> 5) & 1) pxc(best > 0 ? (TOUCH ? 'TAP TO CHOOSE A LEVEL' : 'PRESS FIRE TO CHOOSE A LEVEL') : (TOUCH ? 'TAP TO START' : 'PRESS FIRE TO START'), 136, '#ffffff');
+  if(!SND.running && !TOUCH) pxc('PRESS ANY KEY FOR SOUND', 146, '#8a94c8');
   if(TOUCH){
     drawBox(PASS_BTN, 'PASSWORD', false, t);
     drawBox(JUKE_BTN, 'JUKEBOX', false, t, '#8affe8');
     if(GAME.testPlay) drawBox(TEST_BTN, 'TEST PLAY', false, t, '#ffc060');
   } else {
     const opts = ['P PASSWORD', 'J JUKEBOX', ...(GAME.testPlay ? ['T TEST PLAY'] : [])];
-    pxc(opts.join('     '), 142, '#8a94c8');
+    pxc(opts.join('     '), 157, '#8a94c8');
   }
   drawTitleScroller(t, 174);
 };

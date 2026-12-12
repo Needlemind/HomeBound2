@@ -1,9 +1,9 @@
 // ═══ The Wreck: how it looks (the shapes and the play: game/wreck.js) ═══
-// DESIGN.md, The Wreck, the look (changed by the owner after the first look): inky blue, the makers' field's cerise only
-// as a glow at its edges; three exceptions: her white (never tinted), the teal of the makers' lamps and inlay and
+// DESIGN.md, The Wreck, the look (changed by the owner): inky blue, the makers' field's cerise only as an edge of light
+// on the things in the scene (WK_RIM, wreck-paint.js), never round the screen; three exceptions: her white (never tinted), the teal of the makers' lamps and inlay and
 // of the watchers (light of their own), the octopuses' orange flash. Everything is painted in its own colours (bone,
-// plank, the makers' stone) and then lit: one low-resolution light map multiplied over the screen, inky blue, darker low
-// down and in the hull, cerise at the edges, with a white hole cut round her, so near her things have their own colours back. What has a
+// the makers' stone, the ship's skin) and then lit: one low-resolution light map multiplied over the screen, inky blue,
+// darker low down and in the hull, with a white hole cut round her, so near her things have their own colours back. What has a
 // light of its own is drawn after it.
 //   (the level itself, painted once: game/wreck-paint.js)
 //   drawWKBack      the cavern behind, in depth: the makers' breaking yard (below); the sea overhead
@@ -100,6 +100,7 @@ function wkBgPaint(){
     // a near chain, hanging from the dark, a hook at its foot
     { const [c, g] = wkCv(26, 420); for(let y = 0; y < 384; y += 5){ g.fillStyle = (y / 5) & 1 ? '#262230' : '#14121c'; (y / 5) & 1 ? g.fillRect(11, y, 3, 6) : g.fillRect(9, y, 7, 6); }
       g.strokeStyle = '#1e1a26'; g.lineWidth = 3; g.beginPath(); g.moveTo(12, 382); g.lineTo(12, 398); g.arc(6, 398, 6, 0, Math.PI * 0.85); g.stroke(); B.near = c; }   // a hook
+    for(const k of ['wall', 'hull', 'hullB', 'crane', 'mast', 'pylon', 'towers']){ const r = wkRimMask(B[k], 0.75, 0.3); B[k].getContext('2d').drawImage(r, 0, 0); }   // the cerise on their edges too
     for(const k of ['hull', 'hullB', 'crane', 'mast', 'pylon']) B[k] = wkShrink(B[k]);
     for(const k of ['hullGlow', 'hullBGlow', 'craneGlow', 'pylonGlow']) B[k] = B[k].map(([x, y, q]) => [Math.round(x / 2), Math.round(y / 2), q]);
     B.mastHead = B.mastHead.map(v => Math.round(v / 2)); B.mastCut = B.mastCut.map(v => Math.round(v / 2));
@@ -181,14 +182,10 @@ function drawWKTerrain(L, cx, cy, vh){ const T = CUR.terrain; if(!T || T.width <
 function drawWKWorld(L){ drawOcto(WK_OCTO0); for(const O of WK_OCTOS) drawOcto(O); }
 function drawWKFront(L){ }
 
-// ── the light: inky blue, darker low down and in the hull; the makers' cerise only as a glow at the edges; her white
-// cut into it (the owner's, after the first look: the cerise all over was too much) ──
+// ── the light: inky blue, darker low down and in the hull; her white cut into it (the owner's: the cerise all over was
+// too much; it's an edge on things, drawn after the light, in drawWKGlow) ──
 const WK_LM = document.createElement('canvas'); WK_LM.width = 80; WK_LM.height = 50; const WK_LG = WK_LM.getContext('2d');
 const wkInk = y => { const u = Math.max(0, Math.min(1, (y - 250) / 750)); return [Math.round(112 - 64 * u), Math.round(132 - 72 * u), Math.round(206 - 92 * u)]; };   // inky blue by height
-const WK_CERISE = [255, 96, 184];
-// the cerise at the screen's edges, as a light map's tint (e: its width in map pixels) or as a glow over the scene
-function wkEdges(g, w, h, e, a){ for(const [x0, y0, x1, y1, rx, ry, rw, rh] of [[0, 0, e, 0, 0, 0, e, h], [w, 0, w - e, 0, w - e, 0, e, h], [0, 0, 0, e, 0, 0, w, e], [0, h, 0, h - e, 0, h - e, w, e]]){
-  const q = g.createLinearGradient(x0, y0, x1, y1); q.addColorStop(0, wkRGB(WK_CERISE, a)); q.addColorStop(1, wkRGB(WK_CERISE, 0)); g.fillStyle = q; g.fillRect(rx, ry, rw, rh); } }
 const wkRGB = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
 function wkHer(){ const ash = Math.max(0, Math.min(1, JELLY.bleach - 1)); return {r: 62 - 12 * ash, c: [255 - 30 * ash, 255 - 26 * ash, 252 - 18 * ash]}; }   // her light: cooling and a little smaller as she greys
 function drawWKLight(L, cx, cy){
@@ -201,7 +198,6 @@ function drawWKLight(L, cx, cy){
   box(WK_DECK.x0, WK_TW.y + 4, WK_DECK.x1, WK_H, 'rgba(30,38,84,0.6)');                                            //  the bow's, the waist's
   const spot = (x, y, r, c, a) => { const sx = (x - cx) / k, sy = (y - cy) / k; if(sx < -r || sx > 80 + r || sy < -r || sy > 50 + r) return;
     const q = g.createRadialGradient(sx, sy, 0, sx, sy, r); q.addColorStop(0, wkRGB(c, a)); q.addColorStop(0.55, wkRGB(c, a * 0.55)); q.addColorStop(1, wkRGB(c, 0)); g.fillStyle = q; g.fillRect(sx - r, sy - r, r * 2, r * 2); };
-  wkEdges(g, 80, 50, 10, 0.8);                                                                                   // the field's cerise, at the edges
   for(const [x, y] of WK_LAMPS) spot(x, y - 10, 7, [170, 255, 236], 0.7);
   for(const [x, y, w, h, kd] of WK_EMIT){ if(kd === 'lamp') spot(x, y + 6, 9, [170, 255, 236], 0.6); else if(kd === 'gland') spot(x, y, 4, [255, 160, 100], 0.4); else if(kd === 'cut' && w * h > 30) spot(x + w / 2, y + h / 2, 5, [170, 255, 236], 0.35); }
   for(const O of [WK_OCTO0, ...WK_OCTOS]) if(octoOut(O) > 0) spot(O.x + O.face * 6, O.y, 5, [255, 214, 160], 0.55);   // an octopus out of its hole: its own dim glow, so it's seen in the dark
@@ -238,6 +234,8 @@ function wkArtTick(L){
 }
 function drawWKGlow(L, cx, cy){
   drawWKBackGlow(L, cx, cy);
+  if(WK_RIM){ const vh = Math.min(VH, WK_H - cy); ctx.drawImage(WK_RIM, cx, cy, VW, vh, 0, 0, VW, vh);   // the field's cerise on the edges of things
+    ctx.save(); ctx.translate(-cx, -cy); abilities('drawBack'); drawPlayer(); abilities('drawFront'); ctx.restore(); }   // (and him over it: it lights what's behind him)
   ctx.save(); ctx.translate(-cx, -cy);
   // the makers' teal: their thread (pulses running east), their lamps, the arch's glyph, the clamp's studs
   for(const [x, y, w, h, kind] of WK_EMIT){ if(x + w < cx - 4 || x > cx + VW + 4 || y < cy - 8 || y > cy + VH + 8) continue;
@@ -267,7 +265,6 @@ function drawWKGlow(L, cx, cy){
     for(const m of L.art.her){ ctx.fillStyle = `rgba(${H.c.join(',')},${(m.life / 60 * 0.8).toFixed(2)})`; ctx.fillRect(Math.round(m.x), Math.round(m.y), 1, 1); } }
   else visGlow(P.x + 5, P.y - 18, 16, 0.22, '#ffffff');
   ctx.restore();
-  ctx.save(); ctx.globalCompositeOperation = 'lighter'; wkEdges(ctx, VW, VH, 34, 0.1); ctx.restore();                 // and its glow
   for(const f of L.art.flakes) wkDrawFlake(((f.x - cx * 0.15 * f.z) % VW + VW) % VW, f.y, f, 0.3 * f.z);   // the flakes, rising
   for(const f of L.art.shed) wkDrawFlake(f.x - cx, f.y - cy, f, 0.5 * Math.min(1, f.life / 60));
 }

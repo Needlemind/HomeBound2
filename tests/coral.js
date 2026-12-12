@@ -132,19 +132,16 @@ let r;
   check('what can\'t be done: the shelf\'s block pushed off its shelf comes back; the passage\'s block against the room\'s west wall comes back to where it landed; no pushing with the stone in his hands; the pad under a block takes no stone',
     r.k1Home && r.k0Back && r.noCarryPush && r.padHidden, r);
 
-  // 9 THE STONE AND THE PAD: the stone from the top shelf carried down to the pad; it seats (no spout); the camera
-  //   goes to the upper door as it opens, holds, comes back; his again
+  // 9 THE STONE AND THE PAD: the stone from the top shelf (lifting it holds nothing: no glance, the stones are known by
+  //   now) carried down to the pad; it seats (no spout); the camera goes to the upper door as it opens, holds, comes back; his again
   r = await p.evaluate(() => { fresh({skip: true}); const s = {}, S = R2_CARRY.stones[0];
-    at(S.x - 1, R2_E.top); go(1); go(1, ['ArrowDown']); s.lifted = P.carry === S; go(1); s.glance = !!LEVEL.glance; let onPad = 0; const px = P.x;
-    for (let t = 0; t < R2_GLANCE.back + 5; t++){ if (t === R2_GLANCE.back - 3) s.stayed = Math.abs(P.x - px) < 0.5; go(1, ['ArrowLeft']); if (Math.abs(camX + VW / 2 - R2_PAD.x) < 60 && camY + VH > R2_D.floor) onPad++; }
-    s.onPad = onPad; s.after = !held();
-    go(1, ['ArrowDown']); go(4); go(1, ['ArrowDown']); go(2); s.once = !LEVEL.glance;   // set down and lifted again: no second glance
+    at(S.x - 1, R2_E.top); go(1); go(1, ['ArrowDown']); s.lifted = P.carry === S; go(1); s.noGlance = !held(); const px = P.x; go(10, ['ArrowLeft']); s.walks = P.x < px - 3;
     at(R2_PAD.x - 30, R2_D.floor); P.carry = S; go(2); walk(1, () => Math.abs(P.x + 5 - R2_PAD.x) < 6, 200); go(1, ['ArrowDown']); go(4);
     s.seated = !!LEVEL.trip; let cam = 0, shelf = 0; const cx0 = camX;
     for (let t = 0; t < R2_TRIP.back + 10; t++){ go(1); if (t === 30) s.chanMid = LEVEL.chan > 0.4 && LEVEL.chan < 0.8; if (Math.abs(camX + VW / 2 - R2_UPDOOR.x) < 60 && camY < R2_D.floor - VH * 0.6) cam++; if (Math.abs(camX + VW / 2 - R2_E.x0) < 30 && Math.abs(camY + VH / 2 - R2_E.top) < 30) shelf++; }
     s.cam = cam; s.shelf = shelf; s.lamps = LEVEL.lamps; s.chan = LEVEL.chan; s.open = R2_UPDOOR.h === 0 || R2_UPDOOR.reach >= 1; go(80); s.open2 = R2_UPDOOR.h === 0; s.free = !held(); return s; });
-  check('the stone and the pad: lifted on the top shelf, the camera glances down at the pad (calling) and back, him held, once only; set on the pad it seats; the light runs up the channel to the upper door, the camera with it, and it opens; the lamps light one by one from its ledge up to the top shelf\'s edge, the camera with them (the glide\'s way); back; his again',
-    r.lifted && r.glance && r.onPad > 50 && r.stayed && r.after && r.once && r.chanMid && r.chan === 1 && r.shelf > 20 && r.lamps === 1 && r.seated && r.cam > 40 && r.open2 && r.free, r);
+  check('the stone and the pad: lifted on the top shelf, nothing holds him (no glance); set on the pad it seats; the light runs up the channel to the upper door, the camera with it, and it opens; the lamps light one by one from its ledge up to the top shelf\'s edge, the camera with them (the glide\'s way); back; his again',
+    r.lifted && r.noGlance && r.walks && r.chanMid && r.chan === 1 && r.shelf > 20 && r.lamps === 1 && r.seated && r.cam > 40 && r.open2 && r.free, r);
 
   // 9b HIS STEPS: the stone tap, soft, with an echo in the big rooms (none outside); the engine's scuff softened
   r = await p.evaluate(() => { const heard = []; const o = SND.sfx; SND.sfx = (n, r, pan, v, wet) => heard.push({n, v: +(v || 1).toFixed(2), wet: +(wet || 0).toFixed(2), f: frame});
@@ -156,8 +153,7 @@ let r;
     r.taps > 5 && r.echoes === r.taps && r.wet > 0.5 && r.scuff < 0.5 && r.outTaps > 5 && r.outEchoes === 0, r);
 
   await p.evaluate(() => { fresh({skip: true}); LEVEL.k0Landed = true; R2_K0.x = R2_L1.x0 - 20; R2_K0.y = R2_D.floor - 20; at(R2_L1.x0 + 4, R2_L1.top); go(2, ['ArrowLeft']); go(20); }); await shot('ledge');
-  await p.evaluate(() => { fresh({skip: true}); const S = R2_CARRY.stones[0]; at(S.x - 1, R2_E.top); go(1); go(1, ['ArrowDown']); go(R2_GLANCE.to + 30); }); await shot('glance');
-  await p.evaluate(() => { fresh({skip: true}); at(R2_PAD.x - 30, R2_D.floor); P.carry = R2_CARRY.stones[0]; R2_CARRY.stones[0].held = true; LEVEL.lifted = true; go(2);
+  await p.evaluate(() => { fresh({skip: true}); at(R2_PAD.x - 30, R2_D.floor); P.carry = R2_CARRY.stones[0]; R2_CARRY.stones[0].held = true; go(2);
     walk(1, () => Math.abs(P.x + 5 - R2_PAD.x) < 6, 200); go(1, ['ArrowDown']); go(R2_TRIP.to - 22); }); await shot('trip');
   await p.evaluate(() => { go(R2_TRIP.lamps[1] - R2_TRIP.to + 30); }); await shot('trip2');
 
@@ -216,7 +212,7 @@ let r;
   //    and wraps round his helmet, no chute; over the top of his jump he tips head down; the drop, the cliff run past,
   //    the sea up to meet his head and the horizon; in (the splash, the birds in first); under, his line held, her light
   //    round his head steady teal, bubbles after him; black, her light last; the level won
-  await p.evaluate(() => { fresh({skip: true}); LEVEL.upOpen = true; LEVEL.sealed = true; LEVEL.muralDone = true; at(R2_PERCH[4] - 60, r2RidgeY(R2_PERCH[4] - 60)); r2FlockStart(LEVEL); LEVEL.flock.k = 4;
+  await p.evaluate(() => { fresh({skip: true}); LEVEL.upOpen = true; LEVEL.sealed = true; LEVEL.muralDone = true; at(R2_PERCH[4] - 36, r2RidgeY(R2_PERCH[4] - 36)); r2FlockStart(LEVEL); LEVEL.flock.k = 4;
     LEVEL.flock.birds.forEach((b, i) => { const q = r2PerchAt(4, i); b.x = q.x; b.y = q.y; b.go = false; b.sit = true; }); go(2); });
   r = await p.evaluate(() => { const s = {}; walk(1, () => !!LEVEL.leap, 200); s.away = JELLY.away; s.hero = GAME.heroSprites() === HERO;
     let heldN = 0, dove = 0; for (let t = 0; t < R2_LEAP.wake + 5; t++){ if (held()) heldN++; go(1, ['ArrowRight']); dove = LEVEL.flock.birds.filter(b => b.plunge || b.gone).length; }

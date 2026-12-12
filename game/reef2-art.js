@@ -91,7 +91,10 @@ function r2Terrain(){
       for(let k = 1; k <= n; k++) T.set(x + (k > n / 2 ? lean : 0), y + 1 - k, k === n ? '#ee8a58' : k > n - 2 ? '#a43a28' : '#4e1418'); } }
   R2_TERRAIN = T.done();
   // the cliff, from the strip (painted once, down past the level's foot for the dive): the same rock in the level
-  R2_TERRAIN.getContext('2d').drawImage(r2StripPaint(N), R2_STRIP.x0, 0);
+  const g = R2_TERRAIN.getContext('2d');
+  g.drawImage(r2CragPaint(R2_TOP.x1, R2_STRIP.x0 + 8, 0, H, (x, y) => !r2Open(x, y) && y < r2BedY(x) + 40,
+    (x, y) => x < R2_STRIP.x0 && (y < r2RidgeY(x) || !r2Open(x, y) && y < r2BedY(x) + 10)), R2_TOP.x1, 0);   // the ridge's crags (to the strip)
+  g.drawImage(r2StripPaint(N), R2_STRIP.x0, 0);
   r2DarkMap();
   return R2_TERRAIN;
 }
@@ -99,6 +102,17 @@ function r2Terrain(){
 // THE CLIFF, painted as a strip from R2_STRIP.x0 east, from the top of the level down to R2_STRIP.h: its face the crag
 // rock outside (top-lit, ink-edged, as the crown's), deep rock behind it; ledges with the crown's coral on them, and the
 // birds' white streaked down the face (it's theirs). In the level (r2Terrain copies it in), and run past him in the dive
+// THE CRAGS' LOOK on the ridge and the cliff: the rock in [x0, x1) x [y0, y1) (rock(x, y)) handed to the Crags' own
+// painter (buildReefTerrain: tiers rounded, strata, top lit, crust, ink, staghorn off the faces), kept where keep(x, y)
+// (its skin and what grows off it; deeper, the rock as it was). A canvas the region's size, at (x0, y0)
+function r2CragPaint(x0, x1, y0, y1, rock, keep){
+  const w = x1 - x0, h = y1 - y0, solids = [];
+  for(let i = 0; i < w; i++){ let a = -1;
+    for(let j = 0; j <= h; j++){ const r = j < h && rock(x0 + i, y0 + j); if(r && a < 0) a = j; if(!r && a >= 0){ solids.push({x: i, y: a, w: 1, h: j - a, mat: 'crag'}); a = -1; } } }
+  const cv = buildReefTerrain({w, h, seed: 23, solids}), g = cv.getContext('2d'), img = g.getImageData(0, 0, w, h), d = img.data;
+  for(let j = 0; j < h; j++) for(let i = 0; i < w; i++) if(!keep(x0 + i, y0 + j)) d[(j * w + i) * 4 + 3] = 0;
+  g.putImageData(img, 0, 0); return cv;
+}
 function r2StripPaint(N){
   const S = R2_STRIP, T = new Pix(S.w, S.h), rock = r2CliffRock;
   for(let y = 0; y < S.h; y++){ const fx = r2CliffX(y);
@@ -107,13 +121,18 @@ function r2StripPaint(N){
       if(dO <= 6){ const top = !rock(x, y - 1), up = !rock(x, y - 2);
         let t = 0.45 + (n - 0.5) * 0.45 + (f - 0.5) * 0.2 + (top ? 0.4 : up ? 0.2 : 0) - dO * 0.04;
         T.set(i, y, top ? '#140608' : shBand(R2_ROCK, t)); if(top && hash2(x, 3) < 0.5) T.set(i, y, shBand(R2_ROCK, 0.85));
-        if(!top && dO <= 2 && hash2(x, y * 5) < 0.05 + 0.1 * (hash2(0, y >> 4) > 0.7)) T.set(i, y, hash2(x, y) < 0.5 ? '#d8d4cc' : '#a8a49c');   // the birds' white
         continue; }
       T.set(i, y, shBand(R2_ROCK, 0.18 + (n - 0.5) * 0.3 + (f - 0.5) * 0.12)); }
     // the ledges' coral (not on the cliff top: his)
     if(y > R2_CLIFF.top + 20) for(let i = 0; i < S.w; i++){ const x = S.x0 + i; if(!rock(x, y) || rock(x, y - 1) || hash2(x, 91) > 0.3) continue;
       const n = 2 + Math.floor(hash2(x, 92) * 5); for(let k = 1; k <= n; k++) T.set(i, y - k, k === n ? '#ee8a58' : k > n - 2 ? '#a43a28' : '#4e1418'); } }
-  return (R2_STRIP.cv = T.done());
+  const cv = T.done(), g = cv.getContext('2d'), S2 = R2_STRIP;
+  const near = (x, y) => y < r2RidgeY(x) + 12 || x >= r2CliffX(y) - 12;                 // (its skin: by the air)
+  g.drawImage(r2CragPaint(S2.x0, S2.x0 + S2.w, 0, S2.h, rock,
+    (x, y) => !rock(x, y) || near(x, y)), 0, 0);
+  for(let y = R2_CLIFF.top + 20; y < S2.h; y++){ const fx = r2CliffX(y) - 1;           // the birds' white, down the face
+    if(hash2(fx, y * 5) < 0.05 + 0.1 * (hash2(0, y >> 4) > 0.7)){ g.fillStyle = hash2(fx, y) < 0.5 ? '#d8d4cc' : '#a8a49c'; g.fillRect(fx - S2.x0, y, 1, 1); } }
+  return (R2_STRIP.cv = cv);
 }
 
 // THE DARK: each space's darkness (outside, none), painted into a small map (a pixel every 4) and softened, so the
@@ -177,7 +196,6 @@ function drawR2Dark(L, cx, cy){
     r2Hole(g, R2_DOOR.x + 14 - cx, R2_A.floor - 24 - cy, 70, 0.55 * k);
     for(const [x, r] of R2_CRACKS) r2Hole(g, x - cx, r2StairY(x) - 14 - cy, r, 0.5 * k); }
   for(const s of R2_CARRY.stones) r2Hole(g, s.x + 4 - cx, s.y + 4 - cy, 22, s.socket ? 0.6 : 0.4);
-  r2Hole(g, R2_PAD.x - cx, R2_PAD.y - 4 - cy, 18, 0.35);
   for(const e of R2.eggs.list) if(!e.got) r2Hole(g, e.x - cx, e.y - 4 - cy, 9, 0.35);
   { const open = 1 - R2_UPDOOR.h / R2_UPDOOR.h0;                 // the door's ledge and its door: never lost in the dark (the owner's: he couldn't see it)
     r2Hole(g, (R2_DL.x0 + R2_DL.x1) / 2 - cx, R2_DL.top - 10 - cy, 44 + 10 * open, 0.4 + 0.25 * open); }
@@ -213,25 +231,16 @@ function drawR2Glow(L, cx, cy){
   r2LampsLit(L);
   ctx.restore();
 }
-// THE CHANNEL: cut into the back wall from the pad, along the floor, up the west wall to the upper door: a groove
-// with her light's inlay, dead (r2DrawChannel, under the dark). Lit as the light runs up it (L.chan 0-1), and in the
-// first lift's glance the pad calls (r2ChannelLit, through the dark): rings rising off it, a pulse a little way up
-function r2DrawChannel(){
-  for(let i = 1; i < R2_CHAN.length; i++){ const [x0, y0] = R2_CHAN[i - 1], [x1, y1] = R2_CHAN[i];
-    const x = Math.min(x0, x1), y = Math.min(y0, y1), w = Math.abs(x1 - x0) + 1, h = Math.abs(y1 - y0) + 1;
-    ctx.fillStyle = '#05080a'; ctx.fillRect(x - 1, y - 1, w + 2, h + 2);
-    ctx.fillStyle = '#16323a'; ctx.fillRect(x, y, w, h); }
+// THE CHANNEL: the pad's pipe, as every socket's in the game (the kit's: a crack of dots under the ground), here
+// running west under the floor and on up the room's west wall to the upper door. Dead (r2DrawChannel, under the dark);
+// lit as the light runs along it (L.chan 0-1) and staying lit (r2ChannelLit, through the dark)
+function r2ChanDots(k0, k1, col){
+  for(let d = k0 * R2_CHAN_LEN; d <= k1 * R2_CHAN_LEN; d += 2){ const p = r2ChanAt(d / R2_CHAN_LEN), up = p.y < R2_D.floor;
+    ctx.fillStyle = col; ctx.fillRect(Math.round(p.x) + (up ? ((Math.round(p.y) >> 3) & 1) : 0), Math.round(p.y) + (up ? 0 : ((Math.round(p.x) >> 3) & 1)), 1, 1); }
 }
+function r2DrawChannel(){ r2ChanDots(0, 1, '#2e4a52'); }
 function r2ChannelLit(L){
-  const seg = (k0, k1, a) => { if(k1 <= k0) return; for(let d = k0 * R2_CHAN_LEN; d <= k1 * R2_CHAN_LEN; d += 1){ const p = r2ChanAt(d / R2_CHAN_LEN);
-      ctx.fillStyle = `rgba(150,255,232,${a.toFixed(3)})`; ctx.fillRect(Math.round(p.x), Math.round(p.y), 1, 1); } };
-  if(L.chan > 0){ seg(0, L.chan, 0.9); const h = r2ChanAt(L.chan); visGlow(h.x, h.y, 10, L.chan < 1 ? 0.6 : 0.2, JELLY_COL[1]); }
-  const G = L.glance; if(G){ const T = R2_GLANCE, s = G.t - T.to + 10;            // the pad, calling for the stone
-    if(s > 0 && G.t < T.hold + 10){ const a = Math.min(1, s / 15) * (G.t > T.hold ? 1 - (G.t - T.hold) / 10 : 1);
-      visGlow(R2_PAD.x, R2_PAD.y - 4, 16 + 4 * Math.sin(s * 0.15), 0.55 * a, JELLY_COL[1]);
-      for(let r = 0; r < 3; r++){ const u = ((s + r * 20) % 60) / 60; ctx.strokeStyle = `rgba(150,255,232,${(0.5 * (1 - u) * a).toFixed(3)})`;
-        ctx.strokeRect(R2_PAD.x - 5 - u * 4, R2_PAD.y - 10 - u * 22, 10 + u * 8, 2); }
-      const k = ((s % 70) / 70) * 0.35; seg(Math.max(0, k - 0.06), k, 0.6 * a); } }     // a pulse a little way up the channel, towards the door
+  if(L.chan > 0){ r2ChanDots(0, L.chan, JELLY_COL[1]); const h = r2ChanAt(L.chan); visGlow(h.x, h.y, 10, L.chan < 1 ? 0.6 : 0.2, JELLY_COL[1]); }
 }
 // the coral, part made (k 0-1): its pixels come one by one, from its stem out to its lit tips
 function drawCoralPart(x, y, s, k){

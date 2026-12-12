@@ -28,7 +28,7 @@
 // No air in it: dry the whole way (the dark room's puddle is the current's last, and they're out of it).
 
 // (R2_OY: everything set this far down, for sky over the crown and the ridge east of it)
-const R2_OY = 100;
+const R2_OY = 160;
 const R2 = newLevel(1440, 400 + R2_OY, {x: 0, y: 0});
 LEVEL = R2;
 R2.noExit = true;                                             // it ends in the black water
@@ -53,11 +53,16 @@ const R2_UP = {x0: 600, floor: 200 + R2_OY, roof: 174 + R2_OY};               //
 const R2_RAMP = {x0: 400, x1: 600, head: 30};
 const r2RampY = x => R2_UP.floor - Math.floor((R2_RAMP.x1 - x) / 2);   // (100 + R2_OY at its top)
 const R2_TOP = {x1: 440, ground: 100 + R2_OY, edge: 400};             // the reef's crown, open to the sky (its ground to x 400)
-// THE RIDGE: the reef's back, east of the crown and over the rooms, climbing a few steps to the cliff top. [x, its ground]
-const R2_RIDGE = [[440, 80], [540, 80], [620, 104], [690, 104], [690, 82], [730, 82], [730, 60], [752, 60], [752, 44], [1000, 36], [1260, 26]].map(([x, y]) => [x, y + R2_OY]);
-function r2RidgeY(x){ const R = R2_RIDGE;
+// THE RIDGE: the reef's back, east of the crown and over the rooms, to the cliff top. Its bed (R2_RIDGE: [x, its
+// ground]) dips and climbs; on it the crags stand as the Crags' do (R2_CRAGS: [x0, x1, top], tier on tier, each a
+// jump up), painted by the Crags' own painter: a stack to climb over, a dip, a tall stack, a low one, and the cliff's
+// own stack, sheer on its sea side. His ground (r2RidgeY): the bed, or the highest tier over it
+const R2_RIDGE = [[440, 80], [600, 80], [600, 124], [716, 124], [716, 84], [748, 84], [748, 44], [1000, 40], [1260, 38]].map(([x, y]) => [x, y + R2_OY]);
+const R2_CRAGS = [[476, 560, 44], [492, 544, 6], [800, 940, 4], [818, 920, -34], [836, 900, -70], [1020, 1076, 2], [1120, 1260, 0], [1140, 1260, -40], [1170, 1260, -78]].map(([x0, x1, t]) => [x0, x1, t + R2_OY]);
+function r2BedY(x){ const R = R2_RIDGE;
   for(let i = 1; i < R.length; i++){ const [x0, y0] = R[i - 1], [x1, y1] = R[i]; if(x < x1) return Math.round(y0 + (y1 - y0) * (x - x0) / (x1 - x0)); }
   return R[R.length - 1][1]; }
+function r2RidgeY(x){ let y = r2BedY(x); for(const [x0, x1, t] of R2_CRAGS) if(x >= x0 && x < x1 && t < y) y = t; return y; }
 // THE CLIFF: the ridge's end, a sheer drop to the sea. Its face (r2CliffX: where the rock ends, row by row) goes on below
 // the level's foot: the dive is painted on down it (R2_STRIP: the rock from x0 east, painted once, down to h)
 const R2_CLIFF = {x: 1260, top: r2RidgeY(1259)};
@@ -123,10 +128,9 @@ const R2_TRIP = {to: 50, open: 60, lamps: [78, 138], hold: 168, back: 208};   //
 const R2_LAMPS = Array.from({length: 9}, (_, i) => { const u = i / 8;
   return {x: Math.round(R2_DL.x1 + 4 + (R2_E.x0 - 6 - R2_DL.x1 - 4) * u), y: Math.round(R2_DL.top - 12 - (R2_DL.top - R2_E.top) * u + Math.sin(u * Math.PI) * 6)}; });
 const r2LampAt = k => { const a = R2_LAMPS[0], b = R2_LAMPS[R2_LAMPS.length - 1]; return {x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k}; };
-const R2_GLANCE = {to: 40, hold: 110, back: 150};             // the first lift: the camera glances down at the pad, calling, and back
 // the channel cut from the pad up the room's west wall to the upper door: dead until the stone is seated, then the
 // light runs up it. Its corners, pad to door; r2ChanAt(k) the point k (0-1) along it
-const R2_CHAN = [[R2_PAD.x - 9, R2_D.floor - 3], [806, R2_D.floor - 3], [806, R2_DL.top - 4], [R2_UPDOOR.x + 12, R2_DL.top - 4]];
+const R2_CHAN = [[R2_PAD.x, R2_D.floor + 3], [806, R2_D.floor + 3], [806, R2_DL.top - 4], [R2_UPDOOR.x + 12, R2_DL.top - 4]];
 const R2_CHAN_LEN = R2_CHAN.slice(1).reduce((s, q, i) => s + Math.abs(q[0] - R2_CHAN[i][0]) + Math.abs(q[1] - R2_CHAN[i][1]), 0);
 function r2ChanAt(k){ let d = k * R2_CHAN_LEN;
   for(let i = 1; i < R2_CHAN.length; i++){ const [x0, y0] = R2_CHAN[i - 1], [x1, y1] = R2_CHAN[i], l = Math.abs(x1 - x0) + Math.abs(y1 - y0);
@@ -165,7 +169,7 @@ const R2_SEAL_T = {turn: 8, rise: [20, 62], thud: 62, end: 96};
 R2.solids.push(R2_SEAL); R2.colliders.push(R2_SEAL);
 // THE WATCHERS: after the mural a flock of them swoops in over him from the west, and on east along the ridge,
 // waiting for him on its rocks (R2_PERCH, a hop further each time he comes near), to the cliff top
-const R2_PERCH = [522, 662, 808, 992, 1214];
+const R2_PERCH = [518, 658, 868, 1048, 1214];
 const R2_FLOCK_OFF = [-24, 8, -10, 22, -2, 14, -17];          // each bird's place about a perch (seven of them)
 // THE LEAP. At the cliff top they go off it first, diving, one by one. Jelly peels off his pack (the Landing's: a loop
 // round his head and out over the drop), and waits there, beckoning. He jumps (his, all of it); she swoops to him and,
@@ -188,19 +192,19 @@ const PLAY_R2 = {
   start(L){
     L.wake = {t: 0}; L.take = null; L.coralGot = false; L.trip = null; L.upOpen = false; L.voice = null; L.pushed = false;
     L.mural = null; L.muralDone = false; L.ping = 0; L.seal = null; L.sealed = false; L.flock = null; L.leap = null; L.noChute = false; L.end = null; L.shake = 0; L.k0Landed = false;
-    L.glance = null; L.lifted = false; L.chan = 0; L.lamps = 0; L.steps = {d: 6}; L.stepVol = 0.35; L.stepWet = 0.6;
+    L.chan = 0; L.lamps = 0; L.steps = {d: 6}; L.stepVol = 0.35; L.stepWet = 0.6;
     alienDoorReset(R2_DOOR); alienDoorReset(R2_UPDOOR); R2_SEAL.h = 0; R2_SEAL.y = -999; R2_DOOR.near = -999; R2_UPDOOR.near = -999;
     blocksReset(R2_BLOCKS); carryReset(R2_CARRY);
     JELLY.grey = false; JELLY.away = false; JELLY.dim = 0; JELLY.sting = 0;
     SND.coralMusic(0); SND.duck(0); r2ArtReset();
   },
   hideHUD: () => true,
-  hold(){ const L = LEVEL; return (!!L.wake && L.wake.t < R2_WAKE.free) || !!L.take || !!L.trip || !!L.glance || !!L.mural || !!L.seal || (!!L.leap && L.leap.stage !== 2) || (R2_DOOR.reach > 0 && R2_DOOR.reach < 1); },
+  hold(){ const L = LEVEL; return (!!L.wake && L.wake.t < R2_WAKE.free) || !!L.take || !!L.trip || !!L.mural || !!L.seal || (!!L.leap && L.leap.stage !== 2) || (R2_DOOR.reach > 0 && R2_DOOR.reach < 1); },
   hidePlayer(){ const L = LEVEL; return !!L.leap && L.leap.stage >= 3; },
   hidePauseBtn(){ const L = LEVEL; return !!L.wake && L.wake.t < R2_WAKE.free; },
   downTaken: () => carryTakesDown(R2_CARRY),
   guideNext(){ const L = LEVEL;
-    if(L.wake || L.take || L.trip || L.glance || L.mural || L.seal || (L.leap && L.leap.stage !== 2)) return null;
+    if(L.wake || L.take || L.trip || L.mural || L.seal || (L.leap && L.leap.stage !== 2)) return null;
     if(L.leap) return R2_G.over;
     if(L.flock) return P.x + P.w / 2 > R2_PERCH[R2_PERCH.length - 1] - 50 ? R2_G.edge : R2_G.ridge(L.flock.k);
     if(!L.coralGot) return R2_G.coral;
@@ -218,7 +222,6 @@ const PLAY_R2 = {
     if(L.wake) r2WakeTick(L);
     if(L.take) r2TakeTick(L);
     if(L.trip) r2TripTick(L);
-    if(L.glance) r2GlanceTick(L);
     if(L.mural) r2MuralTick(L);
     if(L.seal) r2SealTick(L);
     if(L.flock) r2FlockTick(L);
@@ -246,7 +249,6 @@ const PLAY_R2 = {
         : b === R2_K1 ? b.y + b.h > R2_L1.top + 1 : false,
     });
     if(L.voice) L.voice.t++;
-    if(P.carry && !L.lifted){ L.lifted = true; if(!L.upOpen) L.glance = {t: 0}; }   // the first lift: where it goes
     kitSteps(L.steps, false, r2StepSound());
     if(!L.coralGot && !L.take && r2NearCoral()){ L.take = {t: 0}; P.vx = 0; P.runT = 0; P.dir = P.x + P.w / 2 < R2_CORAL.x ? 1 : -1; }
     if(L.coralGot && R2_DOOR.near < 0 && R2_DOOR.h > 0) R2_DOOR.near = 30;
@@ -318,16 +320,6 @@ function r2TripTick(L){                                         // the stone in 
   camX = Math.max(0, Math.min(WW - VW, v.x)); camY = Math.max(0, Math.min(CAM_MAXY, v.y));
   if(t === T.open){ R2_UPDOOR.reach = 1; SND.sfx('hum', 1, kitPan(R2_UPDOOR.x), 0.8); L.upOpen = true; }
   if(t >= T.back) L.trip = null;
-}
-function r2GlanceTick(L){                                       // the first lift: the camera glances down at the pad, and back
-  const Q = L.glance, t = ++Q.t, T = R2_GLANCE; P.vx = 0;
-  if(t === 1){ Q.cx = camX; Q.cy = camY; }
-  if(t === T.to - 6) SND.sfx('glint', 0.8, kitPan(R2_PAD.x), 0.7, 0.7);
-  if(t === T.to + 20) SND.sfx('glint', 0.95, kitPan(R2_PAD.x), 0.5, 0.8);
-  const tgt = {x: R2_PAD.x + 30 - VW / 2, y: R2_D.floor - VH * 0.6};
-  const k = t < T.to ? ease(t / T.to) : t < T.hold ? 1 : 1 - ease((t - T.hold) / (T.back - T.hold));
-  camX = Math.max(0, Math.min(WW - VW, Q.cx + (tgt.x - Q.cx) * k)); camY = Math.max(0, Math.min(CAM_MAXY, Q.cy + (tgt.y - Q.cy) * k));
-  if(t >= T.back) L.glance = null;
 }
 function r2MuralTick(L){
   const E = L.mural, t = ++E.t; P.vx = 0; P.dir = -1;
@@ -487,15 +479,17 @@ R2.reach = {
           {name: 'the egg', x0: R2_NOOK.x1 - 14, x1: R2_NOOK.x1, y: R2_E.top},
           {name: 'the door\'s ledge', x0: R2_DL.x0, x1: R2_DL.x1, y: R2_DL.top},
           {name: 'the upper passage', x0: 620, x1: 700, y: R2_UP.floor},
-          {name: 'the crown', x0: 300, x1: 380, y: R2_TOP.ground}],
+          {name: 'the crown', x0: 300, x1: 380, y: R2_TOP.ground},
+          {name: 'the tall stack', x0: 840, x1: 896, y: r2RidgeY(860)},
+          {name: 'the cliff top', x0: R2_CLIFF.x - 40, x1: R2_CLIFF.x - 8, y: R2_CLIFF.top}],
   states: [
     {name: 'the blocks where they lie (the passage\'s out on the floor)', set: r2Set(false, false, false),
-     expect: {'the coral': true, 'the stair\'s top': true, 'the room\'s floor': true, 'the first shelf': false, 'the second shelf': false, 'the top shelf': false, 'the door\'s ledge': false, 'the crown': false}},
+     expect: {'the coral': true, 'the stair\'s top': true, 'the room\'s floor': true, 'the first shelf': false, 'the second shelf': false, 'the top shelf': false, 'the door\'s ledge': false, 'the crown': false, 'the cliff top': false}},
     {name: 'the passage\'s block at the first shelf\'s foot', set: r2Set(true, false, false),
-     expect: {'the first shelf': true, 'the second shelf': false, 'the top shelf': false, 'the door\'s ledge': false, 'the crown': false}},
+     expect: {'the first shelf': true, 'the second shelf': false, 'the top shelf': false, 'the door\'s ledge': false, 'the crown': false, 'the cliff top': false}},
     {name: 'both blocks placed, the door shut', set: r2Set(true, true, false),
-     expect: {'the first shelf': true, 'the second shelf': true, 'the top shelf': true, 'the egg': true, 'the door\'s ledge': true, 'the upper passage': false, 'the crown': false}},
+     expect: {'the first shelf': true, 'the second shelf': true, 'the top shelf': true, 'the egg': true, 'the door\'s ledge': true, 'the upper passage': false, 'the crown': false, 'the cliff top': false}},
     {name: 'both blocks placed, the door open', set: r2Set(true, true, true),
-     expect: {'the top shelf': true, 'the door\'s ledge': true, 'the upper passage': true, 'the crown': true}},
+     expect: {'the top shelf': true, 'the door\'s ledge': true, 'the upper passage': true, 'the crown': true, 'the tall stack': true, 'the cliff top': true}},
   ],
 };

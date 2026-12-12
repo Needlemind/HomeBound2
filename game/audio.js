@@ -710,6 +710,7 @@ const SND = (() => {
     master = ac.createGain(); master.gain.value = 0.7; master.connect(ac.destination);
     const rv = reverb(); revSend = ac.createGain(); revSend.gain.value = 0.35; revSend.connect(rv); rv.connect(master);
     musicBus = ac.createGain(); musicBus.gain.value = 0.6; musicBus.connect(master); musicBus.connect(revSend);
+    scope = ac.createAnalyser(); scope.fftSize = 512; scope.smoothingTimeConstant = 0.72; musicBus.connect(scope);   // the jukebox's spectrum: it only listens
     murk = ac.createBiquadFilter(); murk.type = 'lowpass'; murk.frequency.value = 1600; murk.Q.value = 0.9; murk.connect(musicBus);   // the crags' grey water
     sfxBus = ac.createGain(); sfxBus.gain.value = 0.7; sfxBus.connect(master);
     const sfxRev = ac.createGain(); sfxRev.gain.value = 0.25; sfxBus.connect(sfxRev); sfxRev.connect(revSend);
@@ -766,5 +767,9 @@ const SND = (() => {
     return musicOn;
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden && ac && ac.state !== 'running') ac.resume().catch(() => {}); });
-  return { start, sfx, lap, toggleMusic, duck, rain, setSong, wellMood, conchAir, coralMusic, drag, get coralOn() { return CRL.on; }, get running() { return !!ac && ac.state === 'running'; } };
+  // the music's spectrum, for the jukebox (game/jukebox.js): fills out (a Uint8Array) with 0-255 per band, low to
+  // high; false while there is no sound yet
+  let scope = null;
+  function spectrum(out) { if (!scope || !ac || ac.state !== 'running') return false; scope.getByteFrequencyData(out); return true; }
+  return { start, sfx, spectrum, lap, toggleMusic, duck, rain, setSong, wellMood, conchAir, coralMusic, drag, get coralOn() { return CRL.on; }, get song() { return want; }, get running() { return !!ac && ac.state === 'running'; } };
 })();

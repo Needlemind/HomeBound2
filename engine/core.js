@@ -91,7 +91,8 @@ const HERO = buildHeroSprites();
 // LEVELS: the game's levels in order, each {L (the level data), name, num, hint, password, song, bridge, vistas,
 //   build() (paints bg and terrain the first time it's played), …anything else the game wants}.
 // GAME: game-wide hooks and settings (id, titleSong, opening, newRun, onReset, goal, drawPickups, drawHUD,
-//   drawBanners, guide, drawEnd, drawTitle, menuBackdrop, password, morePasswords, plannedLevels, testPlay).
+//   drawBanners, guide, drawEnd, drawTitle, menuBackdrop, password, morePasswords, plannedLevels, testPlay,
+//   titleKey(e) and titleTap(p): the game's own title options, asked first; return true if handled).
 // MODES: full-screen modes other than play, title, password and level select (the intro, the bridges):
 //   MODES[name]={update, draw, key(e), tap(e), rain()}.
 const LEVELS=[], GAME={}, MODES={};

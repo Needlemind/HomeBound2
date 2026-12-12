@@ -25,7 +25,8 @@ document.addEventListener('keydown',e=>{
   if(mode==='pass'){ passKey(e); return; }
   if(mode==='select'){ selKey(e); return; }
   if(mode==='play'&&paused){ pauseKey(e); return; }
-  if(mode==='title'){ if(e.repeat) return; if(e.code==='Space'||e.code==='Enter') startGame(); else if(e.code==='KeyP') openPass(); else if(e.code==='KeyT'&&GAME.testPlay) openSelect(true); return; }
+  if(mode==='title'){ if(e.repeat) return; if(GAME.titleKey&&GAME.titleKey(e)) return;   // the game's own title options first
+    if(e.code==='Space'||e.code==='Enter') startGame(); else if(e.code==='KeyP') openPass(); else if(e.code==='KeyT'&&GAME.testPlay) openSelect(true); return; }
   K[e.code]=true;
   { const B=levelPlay(); if(B.key) B.key(e); }
   if(e.code==='KeyQ'){ quitToTitle(); return; }
@@ -51,6 +52,7 @@ document.addEventListener('pointerup',e=>{
   if(mode==='select'){ if(e.target===c) selTap(canvasXY(e)); return; }
   if(mode==='play'&&e.target===c){ const q=canvasXY(e); if(paused) pauseTap(q); else if(!gameover&&inBox(q,PAUSE_BTN,6)) openPause(); return; }
   if(mode==='title'){ const id=e.target&&e.target.id; if(id==='bM') return; SND.start();
+    if(e.target===c&&GAME.titleTap&&GAME.titleTap(canvasXY(e))) return;              // the game's own title buttons first
     if(e.target===c&&onTestBtn(e)) openSelect(true); else if(id==='bL'||id==='bR'||(e.target===c&&onPassBtn(e))) openPass(); else startGame(); }
 });
 c.addEventListener('click',()=>{ if(mode==='play'&&canReplay()) advance(); });

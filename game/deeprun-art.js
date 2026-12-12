@@ -132,22 +132,6 @@ function drawDRRock0(k){
   if(k.y >= DR_ST[4].y0) return drawDRMade(k, 0, true, 0);                                    // a fallen block of theirs
   drawDRRaw(k, 0);                                                                            // a boulder
 }
-function drKelpPts(x, y, s, sway){                               // the mural's kelp, at s (one drawing: the mural's and the world's)
-  const pts = []; for(let i = 0; i < 10; i++) pts.push([x + Math.round((Math.sin(i * 0.8) * 1.5 + sway * i / 9) * s), y - (i + 1) * s, i > 7]);
-  pts.push([x + 2 * s, y - 5 * s, false]); pts.push([x - 2 * s, y - 8 * s, false]); return pts; }
-function drawKelp(x, y, s, glow){
-  const [c, h] = MURAL_INGR[2], sway = Math.sin(frame * 0.04) * 1.2;
-  ctx.fillStyle = '#04140a'; for(const [px, py] of drKelpPts(x, y, s, sway)) ctx.fillRect(px - 1, py - 1, s + 2, s + 2);
-  for(const [px, py, lit] of drKelpPts(x, y, s, sway)){ ctx.fillStyle = lit || glow > 0.5 ? h : c; ctx.fillRect(px, py, s, s); }
-}
-function drawKelpBed(x, y){                                      // the kelp in its lights: three fronds, deep green to a bright tip
-  const fr = [[-3, 26, 0], [0, 34, 1.7], [3, 22, 3.1]];
-  for(const [dx, h, ph] of fr){
-    for(let i = 0; i < h; i++){ const u = i / h, sw = Math.sin(frame * 0.045 + ph + u * 2.2) * 3 * u, px = Math.round(x + dx + sw), py = Math.round(y - 1 - i);
-      ctx.fillStyle = '#03110a'; ctx.fillRect(px - 1, py, 4, 1);
-      ctx.fillStyle = u > 0.8 ? '#c8ffb0' : u > 0.45 ? '#5ad07a' : '#1f7a44'; ctx.fillRect(px, py, 2, 1);
-      if(i % 7 === 4){ ctx.fillStyle = '#2f9a56'; ctx.fillRect(px + (i % 14 === 4 ? 2 : -2), py, 2, 1); } } }   // its little leaves
-}
 function drawDRWorld(L){
   const cy = camY;
   for(const k of DR_ROCKS){ if(k.y > cy + VH + 4) break; if(k.y + k.h < cy - 4 || k.slab) continue; drawDRRock(k); }
@@ -196,7 +180,7 @@ function drTentacle(s, e, t){
   for(let i = 1; i <= n; i++){ const u = i / n, x = s.x + (ex - s.x) * u + Math.sin(u * 7 - frame * 0.25) * 2 * (1 - u) * t, y = s.y + (ey - s.y) * u - Math.sin(u * Math.PI) * 8 * t;
     line(x0, y0, x, y, i > n - 3 ? C[0] : C[1]); x0 = x; y0 = y; } }
 function drawDRFront(L){
-  if(camY + VH > DR_YN){ const kp = drKelpAt(L); if(kp){ if(L.take && L.take.t >= DR_TAKE.pull[0]) drawKelp(Math.round(kp.x), Math.round(kp.y), 2, 0); else drawKelpBed(kp.x, kp.y); } }   // in front: he lands on it
+  if(camY + VH > DR_YN){ const kp = drKelpAt(L); if(kp){ drawKelpStrand(Math.round(kp.x), Math.round(kp.y) - 5, 2); } }   // in front: he lands on it
   if(drHeadDown(L) && !(L.gulp && L.gulp.t >= DR_GULP.shut && L.gulp.t < DR_GULP.out)){
     for(const b of L.art.bub){ ctx.fillStyle = b.life > 25 ? '#8abac2' : '#4a7a84'; ctx.fillRect(Math.round(b.x), Math.round(b.y), 1, 1); }
     const flip = L.mode === 'flip' ? Math.PI * (1 - ease(L.flip / DR_FLIP)) : Math.PI - L.vx * 0.24;

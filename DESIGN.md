@@ -1143,7 +1143,7 @@ thinking:** no puzzles; everything in it must read at a glance. The tension is s
 | The crash | 0:30 | He slips through the narrows; she, eyes shut, too big for them, slams in and wedges (as she was too big for the blowhole). He lands and rights himself, takes the kelp; she breaks loose and lunges; he runs east and crawls into a tiny crawl space as her jaws slam at its mouth (too big again) |
 | The pocket | 0:50 | Up out of a puddle into an air pocket: the white theme clear now, drips. The makers' flat floor; the mural; her white; the tunnel; her door; the Wreck's first sight |
 
-- **The kelp (the owner's):** magic alien kelp, lit by green, teal, yellow and blue lights at the very end of the
+- **The kelp (the owner's):** the mural's kelp exactly (one drawing, as the coral is), magic alien kelp, lit by green, teal, yellow and blue lights at the very end of the
   run; he takes it from the centre of the lights. Its green flares through her milky bell as it goes into his pack
   (hope), and goes.
 - **Her drain:** her colour drains with depth (progress, never time): teal to a bleached, milky, clouded white, as
@@ -1243,6 +1243,7 @@ above in place. To judge in play:
 
 | Date | Change |
 |---|---|
+| 2026-12-12 | The Deep Run's kelp (the owner's): the kelp he picks up matches its picture on the mural, as the coral does: one drawing (`MURAL_KELP`, `drawKelpStrand`, in game/mural.js), the mural's at 1, the world's at 2, standing in its basin and carried the same through her taking it (was three swaying fronds). |
 | 2026-12-12 | The Deep Run's mural (the owner's): the pearl flickers in and fades back to stone at the Reef's kelp's timing (80 frames after the sonar ping, was 90), its glow the same; the kelp glows a moment as it locks in, as the coral did; the conch and coral stay lit throughout. |
 | 2026-12-12 | The Deep Run's art pass (the owner's): the level in the makers' visual language, more of it the deeper he goes (the owner's choice: raw rock at the top with their sliding slabs; buried pieces; their lining in runs with collars and a pulsing thread; beams; fallen blocks; far pillars; the narrows their throat; their hall at the bottom). The kelp's four lights made lamps (crystals in cages on posts, pools of light, motes; a basin for the kelp; her glyph great over the shrine, flaring as it's taken). The mural aged with wrack (seaweed blades, dripping, a heap at its foot, a tide line, barnacles). The crawl space a duct, the tunnel their conduit, her door in their frame. Drawing kept as cheap as before (the rock one textured shape a side, the bottom's back drawn once). |
 | 2026-12-12 | The jukebox (the owner's): THE WHITE THEME added, after the Deep Run's song, played whole (horn and heartbeat, as at the mural). A level can list other songs (`also`). |

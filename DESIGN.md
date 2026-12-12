@@ -818,7 +818,7 @@ under it, and for him if he'd be pinned under the door's ledge. A stop on its we
 pushed into the passage (he'd be stuck east of it). The lip's roof (the door's ledge, carried on over the plate) still
 stops a jump to the shelf. A block lost against the room's west wall rises on the floor under the lip. The other order
 works too (the room's block under the raised lift to the foot first, then the lift brings the passage's down for him
-to push along and ride up). *Seeds only* (the owner's): the lift's technology and a puzzle built on it come back after
+to push along and ride up). *How it looks* (the owner's: it must sell the idea, as an early echo of the lost city): the well's own shaft sunk in the back wall, rings of light in it; two standing stones framing it (the well mouth's pylons, grown into posts); the plate rimmed in the spouts' pale stone, her glyph in it; it rides a braided column of her light from a socket in the floor. As it hums, the rings and the posts' bands light from the floor up; asleep, they glow faintly, so it can be found in the dark. *Seeds only* (the owner's): the lift's technology and a puzzle built on it come back after
 the Deep Run. *Why not the way round* (the crawl, shaft and grate, built and taken out the same day): pushing the
 room's block into the west wall to have it rise on the lip was a lesson never taught, and its rising made no sense.
 **Decided (proposed, agreed): the puzzle room.** The pad is set in the floor at the room's right; the glowing stone up on a high ledge

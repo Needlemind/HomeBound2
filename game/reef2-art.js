@@ -527,5 +527,7 @@ function drawR2Dive(L){
   if(k > 0){ ctx.fillStyle = `rgba(0,0,0,${k.toFixed(3)})`; ctx.fillRect(0, 0, VW, VH);
     const a = 1 - (L.end ? Math.min(1, L.end.t / 36) : 0);
     if(a > 0){ ctx.save(); ctx.globalCompositeOperation = 'lighter'; drawJellyLight(hk.x, hk.y, jellyLightPulse(), 1.2 * a); ctx.restore();
-      ctx.globalAlpha = a; ctx.fillStyle = JELLY_COL[0]; ctx.fillRect(Math.round(hk.x) - 2, Math.round(hk.y) - 1, 4, 3); ctx.globalAlpha = 1; } }
+      const core = ctx.createRadialGradient(hk.x, hk.y, 0, hk.x, hk.y, 6);                       // her heart: a soft bright core, no hard edge
+      core.addColorStop(0, `rgba(190,255,240,${(0.85 * a).toFixed(3)})`); core.addColorStop(0.45, `rgba(74,224,196,${(0.4 * a).toFixed(3)})`); core.addColorStop(1, 'rgba(74,224,196,0)');
+      ctx.fillStyle = core; ctx.beginPath(); ctx.arc(hk.x, hk.y, 6, 0, 7); ctx.fill(); } }
 }

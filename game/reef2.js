@@ -121,7 +121,7 @@ R2.solids.push(R2_DOOR, R2_UPDOOR);
 // foot. The room's, pushed onto the lift, rides up too, and off its edge lands on the first: two high, the first
 // shelf's step. On the room's floor, pushed against its west wall, one can't be brought back: it sinks and rises
 // on the floor under the lip. The shelf's, pushed off its shelf, rises on it again
-const R2_BLOCK_PAL = ['#14070e', '#2a1218', '#3e1c22', '#56282c', '#6c3634', '#844a40'];   // old crag-coloured stone
+const R2_BLOCK_PAL = ['#14070e', '#2a1218', '#3e1c22', '#56282c', '#6c3634', '#844a40'];   // (the kit's look; drawn as the makers' instead: drawMakersBlock)
 const R2_K0 = newBlock({x: 640, y: R2_C.floor - 20, pal: R2_BLOCK_PAL});
 const R2_K2 = newBlock({x: 786, y: R2_D.floor - 20, pal: R2_BLOCK_PAL});
 const R2_RISE = {x: 786, y: R2_D.floor - 20};                   // where one lost in the room rises: on its floor, under the lip

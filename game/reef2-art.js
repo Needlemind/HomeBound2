@@ -230,6 +230,7 @@ function drawR2Glow(L, cx, cy){
   for(const e of R2.eggs.list) if(!e.got) visGlow(e.x, e.y - 4, 6, 0.18 + 0.06 * Math.sin(frame * 0.05), JELLY_COL[1]);
   r2ChannelLit(L);
   r2LiftLit(L);
+  for(const b of R2_BLOCKS) drawMakersBlockLit(b, r2BlockLit(L, b));
   r2LedgeLit();
   r2LampsLit(L);
   ctx.restore();
@@ -338,6 +339,9 @@ function r2DrawLift(L){ const F = R2_LIFT, c = r2LiftCharge(L), y = Math.round(F
   ctx.fillStyle = P0.face; ctx.fillRect(F.x + F.w / 2 - 3, y + F.h, 6, 1); ctx.fillStyle = P0.ink; ctx.fillRect(F.x + F.w / 2 - 2, y + F.h + 1, 4, 1);   // where her light meets it
   ctx.fillStyle = P0.shade; ctx.fillRect(F.x, y - 2, 2, 2); ctx.fillStyle = P0.lit; ctx.fillRect(F.x, y - 2, 2, 1);   // the stop
 }
+// the blocks, the makers' own: their glyphs breathe; brighter leant on, pushed, or riding her light
+function r2BlockLit(L, b){ const S = L.lift, rides = S && (S.m === 'up' || S.m === 'down') && r2OnLift(b);
+  return Math.min(1, 0.25 + 0.15 * Math.sin(frame * 0.04 + b.start.x) + (b.lean > 0 ? 0.35 : 0) + (rides ? 0.5 : 0)); }
 function r2LiftLit(L){ const F = R2_LIFT, c = r2LiftCharge(L), mid = F.x + F.w / 2;               // through the dark: halos
   visGlow(mid, F.y + 3, 10, 0.12 + 0.3 * c, JELLY_COL[1]);
   if(F.y < F.lo - 1) for(let yy = F.y + 16; yy < R2_D.floor; yy += 16) visGlow(mid, yy, 8, 0.22, JELLY_COL[1]);
@@ -361,7 +365,7 @@ function drawR2World(L){
   r2DrawChannel(); r2DrawLamps();
   drawMakersGlyph(R2_UPDOOR.x + 6, R2_UP.roof - 8, R2_UPDOOR.reach >= 1 ? 0.7 : 0.12);
   r2DrawLift(L);
-  for(const b of R2_BLOCKS) drawBlock(b);
+  for(const b of R2_BLOCKS) drawMakersBlock(b, r2BlockLit(L, b));
   drawCarry(R2_CARRY);
   drawR2Mural(L);
   r2DrawSeal();

@@ -770,6 +770,11 @@ const SND = (() => {
   // the music's spectrum, for the jukebox (game/jukebox.js): fills out (a Uint8Array) with 0-255 per band, low to
   // high; false while there is no sound yet
   let scope = null;
+  // a song's length: one pass through its sections (it then loops), and where the playing one is in its pass, both in
+  // seconds (the jukebox's clock: read from the sequencer, so it keeps step with the music, paused audio and all)
+  const passRows = S => S.order.length * 4 * (S.rows || 16);
+  function songLength(name) { const S = SONGS[name]; return S ? passRows(S) * 60 / S.bpm / 4 : 0; }
+  function songPos() { return ((sec * 4 + bar) * (song.rows || 16) + row) * ROW; }
   function spectrum(out) { if (!scope || !ac || ac.state !== 'running') return false; scope.getByteFrequencyData(out); return true; }
-  return { start, sfx, spectrum, lap, toggleMusic, duck, rain, setSong, wellMood, conchAir, coralMusic, drag, get coralOn() { return CRL.on; }, get song() { return want; }, get running() { return !!ac && ac.state === 'running'; } };
+  return { start, sfx, spectrum, songLength, songPos, lap, toggleMusic, duck, rain, setSong, wellMood, conchAir, coralMusic, drag, get coralOn() { return CRL.on; }, get song() { return want; }, get musicOn() { return musicOn; }, get running() { return !!ac && ac.state === 'running'; } };
 })();

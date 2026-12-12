@@ -10,7 +10,7 @@
 // conch's heartbeat steady, the crags' water clear), the Deep Run's at its height (SND.deepRunMusic, once it's in).
 // Leaving puts the title's song back.
 
-const JB = {cur: 0, playing: 0, at: 0, loud: 0, peaks: new Float32Array(32), bins: new Uint8Array(256)};
+const JB = {cur: 0, playing: 0, loud: 0, scroll: 0, vel: 0, drag: null, peaks: new Float32Array(32), bins: new Uint8Array(256)};
 function jukeTracks(){
   const out = [{song: GAME.titleSong, name: 'THE TITLE', note: 'FROM HOMEBOUND', lvl: -1}], seen = {[GAME.titleSong]: 1};
   LEVELS.forEach((E, i) => { if(E.noJukebox || !E.song || seen[E.song]) return; seen[E.song] = 1;
@@ -18,66 +18,98 @@ function jukeTracks(){
   return out;
 }
 const jukeOpen = T => !!GAME.testPlay || T.lvl <= bestLevel();
-function openJukebox(){ mode = 'jukebox'; titleT = 0; JB.cur = JB.playing = 0; JB.at = frame; JB.peaks.fill(0); JB.loud = 0; SND.sfx('step'); }
+function openJukebox(){ mode = 'jukebox'; titleT = 0; JB.cur = JB.playing = 0; JB.scroll = JB.vel = 0; JB.drag = null; JB.peaks.fill(0); JB.loud = 0; SND.sfx('step'); }
 function jukePlay(i){
   const T = jukeTracks()[i]; if(!T || !jukeOpen(T)) return;
   SND.conchAir(1, false); SND.coralMusic(T.song === 'coral' ? 1 : 0);
   if(SND.deepRunMusic) SND.deepRunMusic(T.song === 'deeprun' ? 1 : 0, 4);   // the Deep Run's: at its height (once it's in)
-  SND.setSong(T.song); JB.playing = i; JB.at = frame;
+  if(!SND.musicOn){ SND.toggleMusic(); showToast('MUSIC ON'); }          // choosing a song is asking to hear it
+  SND.setSong(T.song); JB.playing = i;
 }
 function jukeLeave(){ SND.coralMusic(0); if(SND.deepRunMusic) SND.deepRunMusic(0, 1); SND.setSong(GAME.titleSong); mode = 'title'; titleT = 0; }
 
-const JB_VIS = 7;                                       // rows shown; more scroll, the window following the choice
-const jbTop = n => Math.max(0, Math.min(JB.cur - 3, n - JB_VIS));
-const JB_ROW = slot => ({x: 48, y: 32 + slot * 11, w: VW - 96, h: 10});
-const JB_BACK = {x: (VW - 44) >> 1, y: 160, w: 44, h: 11};
+// The list: rows on a scroll (JB.scroll, in rows). Keys move the choice and the list follows it; on a phone a finger
+// drags the list (with a little momentum), a tap plays a song, and the rows are taller, for a fingertip.
+const JB_L = () => TOUCH ? {top: 28, pitch: 15, h: 14, vis: 6} : {top: 32, pitch: 11, h: 10, vis: 7};
+const JB_X = 48, JB_W = VW - 96;
+const jbClock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;   // m:ss
+const jbMax = () => Math.max(0, jukeTracks().length - JB_L().vis);
+const jbClamp = v => Math.max(0, Math.min(jbMax(), v));
+function jbFollow(){ const L = JB_L();                  // the choice in view, at least one row in from the edge where there is more
+  if(JB.cur < JB.scroll + 1) JB.scroll = jbClamp(JB.cur - 1);
+  else if(JB.cur > JB.scroll + L.vis - 2) JB.scroll = jbClamp(JB.cur - L.vis + 2);
+  JB.vel = 0; }
+const jbRowAt = p => { const L = JB_L();                 // the track under a point in the list, or -1
+  if(p.x < JB_X - 14 || p.x > JB_X + JB_W + 14 || p.y < L.top || p.y >= L.top + L.vis * L.pitch) return -1;
+  const i = Math.floor((p.y - L.top) / L.pitch + JB.scroll); return i < jukeTracks().length ? i : -1; };
+const JB_BACK = () => TOUCH ? {x: 6, y: 4, w: 44, h: 14} : {x: (VW - 44) >> 1, y: 160, w: 44, h: 11};
 MODES.jukebox = {
-  update(){ titleT++; },
+  update(){ titleT++;
+    if(!JB.drag && JB.vel){ JB.scroll = jbClamp(JB.scroll + JB.vel); JB.vel *= 0.9; if(Math.abs(JB.vel) < 0.01) JB.vel = 0; } },
   key(e){
     if(e.repeat && !/Arrow/.test(e.code)) return;
     const k = e.code, n = jukeTracks().length;
     if(k === 'Escape' || k === 'ArrowLeft' || k === 'KeyJ') jukeLeave();
-    else if(k === 'ArrowUp' || k === 'KeyW'){ JB.cur = (JB.cur + n - 1) % n; SND.sfx('step'); }
-    else if(k === 'ArrowDown' || k === 'KeyS'){ JB.cur = (JB.cur + 1) % n; SND.sfx('step'); }
+    else if(k === 'ArrowUp' || k === 'KeyW'){ JB.cur = (JB.cur + n - 1) % n; jbFollow(); SND.sfx('step'); }
+    else if(k === 'ArrowDown' || k === 'KeyS'){ JB.cur = (JB.cur + 1) % n; jbFollow(); SND.sfx('step'); }
     else if(k === 'Enter' || k === 'Space' || k === 'ArrowRight') jukePlay(JB.cur);
     else if(k === 'KeyM') showToast(SND.toggleMusic() ? 'MUSIC ON' : 'MUSIC OFF');
   },
-  tap(e){
+  down(e){                                              // a finger on the list: it may be a tap, or the start of a drag
     if(e.target !== c) return;
     const p = canvasXY(e);
-    if(inBox(p, JB_BACK, 3)){ jukeLeave(); return; }
-    const n = jukeTracks().length, top = jbTop(n);
-    for(let s = 0; s < Math.min(JB_VIS, n); s++) if(inBox(p, JB_ROW(s), 1)){ JB.cur = top + s; jukePlay(top + s); return; }
+    if(jbRowAt(p) >= 0) JB.drag = {y0: p.y, s0: JB.scroll, y: p.y, moved: false, v: 0};
+  },
+  move(e){
+    const D = JB.drag; if(!D) return;
+    const p = canvasXY(e), L = JB_L();
+    if(Math.abs(p.y - D.y0) > 3) D.moved = true;
+    if(D.moved){ const s = jbClamp(D.s0 - (p.y - D.y0) / L.pitch); D.v = s - JB.scroll; JB.scroll = s; }
+  },
+  tap(e){
+    const D = JB.drag; JB.drag = null;
+    if(D && D.moved){ JB.vel = Math.max(-0.6, Math.min(0.6, D.v)); return; }   // the end of a drag: let it run on a little
+    if(e.target !== c) return;
+    const p = canvasXY(e);
+    if(inBox(p, JB_BACK(), 3)){ jukeLeave(); return; }
+    const i = jbRowAt(p); if(i >= 0){ JB.cur = i; jukePlay(i); }
   },
   draw(){
-    const t = titleT;
+    const t = titleT, L = JB_L();
     dimTitleBg(t);
     drawTitleBars(t, 23, 1);                                                    // the copper under the heading, never through it
     pxs('JUKEBOX', (VW - textW('JUKEBOX') * 2) >> 1, 5, 2, ['#ffffff', '#c0fff4', '#4ae0c4', '#1a9aa8', '#0a6478']);
-    const tracks = jukeTracks();
-    const top = jbTop(tracks.length);
+    const tracks = jukeTracks(), listH = L.vis * L.pitch;
+    ctx.save(); ctx.beginPath(); ctx.rect(0, L.top, VW, listH); ctx.clip();       // the rows scroll under the list's edges
     tracks.forEach((T, i) => {
-      if(i < top || i >= top + JB_VIS) return;
-      const b = JB_ROW(i - top), open = jukeOpen(T), sel = i === JB.cur, on = i === JB.playing;
+      const y = Math.round(L.top + (i - JB.scroll) * L.pitch); if(y <= L.top - L.pitch || y >= L.top + listH) return;
+      const b = {x: JB_X, y, w: JB_W, h: L.h}, ty = y + ((L.h - 5) >> 1), open = jukeOpen(T), sel = i === JB.cur, on = i === JB.playing;
       if(sel){ ctx.fillStyle = 'rgba(26,42,80,0.9)'; ctx.fillRect(b.x, b.y, b.w, b.h);
         ctx.fillStyle = (t >> 4) & 1 ? '#ff6ae0' : '#3a4a80'; ctx.fillRect(b.x, b.y + b.h - 1, b.w, 1); }
-      px(String(i + 1).padStart(2, '0'), b.x + 4, b.y + 3, open ? '#ffc060' : '#3a4268');
-      px(open ? T.name : '? ? ?', b.x + 22, b.y + 3, open ? (on ? '#8affe8' : '#ffffff') : '#3a4268');
-      if(open) px(T.note, b.x + b.w - 4 - textW(T.note), b.y + 3, on ? '#4ae0c4' : '#5a6898');
-      if(on && open) for(let k = 0; k < 3; k++){                                   // playing: three little bars, bouncing
+      else if(TOUCH){ ctx.fillStyle = 'rgba(16,24,52,0.55)'; ctx.fillRect(b.x, b.y, b.w, b.h); }   // a phone's rows read as things to tap
+      px(String(i + 1).padStart(2, '0'), b.x + 4, ty, open ? '#ffc060' : '#3a4268');
+      px(open ? T.name : '? ? ?', b.x + 22, ty, open ? (on ? '#8affe8' : '#ffffff') : '#3a4268');
+      if(open){ const len = jbClock(SND.songLength(T.song));                      // the song's length, and the level it's from
+        px(len, b.x + b.w - 4 - textW(len), ty, on ? '#8affe8' : '#8a94c8');
+        px(T.note, b.x + b.w - 34 - textW(T.note), ty, on ? '#4ae0c4' : '#5a6898'); }
+      if(on && open && SND.musicOn) for(let k = 0; k < 3; k++){                  // playing: three little bars, bouncing
         const h = 2 + Math.round(Math.abs(Math.sin(t * 0.18 + k * 1.7)) * 4);
-        ctx.fillStyle = '#4ae0c4'; ctx.fillRect(b.x - 10 + k * 3, b.y + 8 - h, 2, h); }
+        ctx.fillStyle = '#4ae0c4'; ctx.fillRect(b.x - 10 + k * 3, ty + 6 - h, 2, h); }
     });
-    const arrow = (y, dir) => { ctx.fillStyle = (t >> 4) & 1 ? '#ffc060' : '#8a6030';    // more above, or below
-      for(let k = 0; k < 3; k++) ctx.fillRect(VW - 44 - k, y + (dir < 0 ? k : 2 - k), 1 + 2 * k, 1); };
-    if(top > 0) arrow(29, -1);
-    if(top + JB_VIS < tracks.length) arrow(32 + JB_VIS * 11, 1);
+    ctx.restore();
+    if(tracks.length > L.vis){                                                  // where the list is: a bar at its right
+      const bx = JB_X + JB_W + 6, th = Math.max(8, Math.round(listH * L.vis / tracks.length));
+      const ty = L.top + Math.round((listH - th) * JB.scroll / jbMax());
+      ctx.fillStyle = '#1a2448'; ctx.fillRect(bx, L.top, 2, listH);
+      ctx.fillStyle = JB.drag && JB.drag.moved ? '#ffc060' : '#8a94c8'; ctx.fillRect(bx, ty, 2, th);
+    }
     // now playing, and for how long
-    const T = tracks[JB.playing], secs = Math.floor((frame - JB.at) / 60);
-    const y0 = 32 + JB_VIS * 11 + 6;
-    pxc(`NOW PLAYING   ${T.name}   ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`, y0, '#8affff');
+    const T = tracks[JB.playing], len = SND.songLength(T.song), at = Math.min(len, SND.songPos());
+    const y0 = L.top + listH + 5;
+    if(SND.musicOn) pxc(`NOW PLAYING   ${T.name}   ${jbClock(at)} / ${jbClock(len)}`, y0, '#8affff');
+    else pxc(TOUCH ? 'MUSIC OFF - TAP A SONG TO TURN IT ON' : 'MUSIC OFF - M TO TURN IT ON', y0, '#ffc060');
     // the spectrum: 32 bars over the music's bands, low to high
-    const live = SND.spectrum(JB.bins), n = 32, bw = 6, gap = 2, x0 = (VW - n * (bw + gap) + gap) >> 1, base = y0 + 40, hmax = 30;
+    const live = SND.spectrum(JB.bins), n = 32, bw = 6, gap = 2, x0 = (VW - n * (bw + gap) + gap) >> 1, hmax = TOUCH ? 28 : 30, base = y0 + 10 + hmax;
     const band = i => { const lo = Math.round(Math.pow(100, i / n)), hi = Math.max(lo, Math.round(Math.pow(100, (i + 1) / n)) - 1);
       let m = 0; if(live) for(let k = lo; k <= hi; k++) m = Math.max(m, JB.bins[k]); return m; };   // bands on a log scale, about 90Hz to 9kHz
     const bands = Array.from({length: n}, (_, i) => band(i));
@@ -93,7 +125,7 @@ MODES.jukebox = {
       ctx.fillStyle = '#0a2a34'; ctx.fillRect(x0 + i * (bw + gap), base, bw, 1);
     }
     if(!live) pxc(TOUCH ? 'TAP A SONG FOR SOUND' : 'PRESS ANY KEY FOR SOUND', base - 14, '#5a6898');
-    drawBox(JB_BACK, 'BACK', false, t);
-    pxc(TOUCH ? 'TAP A SONG TO PLAY IT' : 'UP DOWN TO CHOOSE   ENTER TO PLAY   ESC BACK', 186, '#8a94c8');
+    drawBox(JB_BACK(), 'BACK', false, t);
+    pxc(TOUCH ? 'SWIPE TO SCROLL   TAP A SONG TO PLAY IT' : 'UP DOWN TO CHOOSE   ENTER TO PLAY   ESC BACK', 186, '#8a94c8');
   },
 };

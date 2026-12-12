@@ -1078,7 +1078,7 @@ premise and the keys; it stays quiet on what's ahead (pillar 1: nothing given aw
 then each level's own song once, in the order the levels come, with the music's spectrum underneath in the
 copper's colours. A level's song is open once that level has been reached (the save's furthest level), so the list
 never gives away what's ahead; while the game is being made (test play) every song is open. A song a level
-scripts plays in its calm state (the coral room lit; his air full).
+scripts plays in its calm state (the coral room lit; his air full). Each song shows its length (one pass through it, before it loops), and the one playing its place in it. Choosing a song turns the music on if it was off. On a phone the list scrolls with a swipe; a tap plays.
 
 ---
 
@@ -1107,6 +1107,8 @@ scripts plays in its calm state (the coral room lit; his air full).
 
 | Date | Change |
 |---|---|
+| 2026-12-12 | The jukebox (the owner's): each song's length, one pass through it before it loops (the conch's heartbeat 0:15, the rest 1:20 to 1:35), and the playing one's place in it, read from the music itself. |
+| 2026-12-12 | The jukebox, after the owner's playtest (songs didn't always start; the list couldn't be scrolled on a phone). Found: with the music off (M, or the phone's note button) it played nothing and didn't say why; on a phone its rows were too small for a fingertip. Now choosing a song turns the music on (and the jukebox says when it's off); on a phone the list scrolls with a swipe (with momentum, and a bar showing where you are), the rows are taller, BACK sits in the top corner. The coral's song is left as it is: its first bars are nearly silent, as in its level. |
 | 2026-12-12 | The title (the owner's): Barnes under Jelly's bell moved from the top left, half behind the logo, to the middle of the screen under the subtitle, the centrepiece; hanging on and swaying slowly as she drifts, no longer falling past. The start prompt and options moved down to make room. |
 | 2026-12-12 | The title screen and the jukebox (the owner's request). The title is HOMEBOUND's Amiga title made the sequel's: chrome HOMEBOUND with Jelly's teal sea in its lower half and a big 2 in the original's sunset and earth, copper bars, a glint, a sine scroller telling the premise and keys, Barnes under her canopy, the Shallows' sea behind. The jukebox (J on the title): the title's song and each level's own, unlocked as levels are reached (all open in test play), with a spectrum. The title's song is still HOMEBOUND's `shore`: HOMEBOUND 2 has no title theme yet. |
 | 2026-12-12 | Her decline (the owner's): her colour drains through the Deep Run and she ends it white, for good; grey by the end of the Wreck; a bruised purple by the end of the Lost City, where she goes still. She is lifeless in his arms through the whole final level, until the very end: no powers at all there ("a burden (a necessary one), not a help"), only his own crawl, carry and push. Gone: the Failing and Warning stages, her powers failing one by one, the purple warning flash, the reverse-order proposal. Proposed: her white bleached, never white-hot; the flickers end with the Reef. |

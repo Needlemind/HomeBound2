@@ -34,7 +34,7 @@ function drArtTick(L){
 // where her light is: his helmet (head down: the bottom of him)
 function drHelm(){ const L = LEVEL;
   if(drHeadDown(L)) return {x: P.x + 5, y: P.y + P.h - 1};
-  return {x: P.x + 5 + (P.dir > 0 ? 1 : -1), y: P.y + P.h - (P.crouch ? 15 : 19)}; }
+  return {x: P.x + 5, y: P.y + P.h - (P.crouch ? 18 : 24)}; }                               // (upright: his helmet's middle, measured off his frames: 29 to 20 above his feet, 23 to 14 crouched)
 const drCols = () => jellyBleachCols(JELLY.bleach);
 function drLightRGB(){ const b = JELLY.bleach, mix = (a, c) => a.split(',').map((v, i) => Math.round(+v + (+c.split(',')[i] - v) * b)).join(',');
   return [mix('180,255,240', DR_MILK_RGB), mix('80,230,200', DR_MILK_RGB), mix('30,140,130', '150,160,158')]; }
@@ -174,7 +174,8 @@ function drDrawDiver(cx, cy, a, tend){
   CANOPY_COL = drCols(); ctx.globalAlpha = 0.85; drawCanopy(R2_HELM.x, R2_HELM.y - 6, 13, 10, Math.round(tend), null); ctx.globalAlpha = 1; CANOPY_COL = JELLY_COL;
   ctx.restore();
 }
-function drHelmBell(){ const h = drHelm(); CANOPY_COL = drCols(); ctx.globalAlpha = 0.8; drawCanopy(h.x, h.y - 6, 13, 10, 2, null); ctx.globalAlpha = 1; CANOPY_COL = JELLY_COL; }
+const DR_BELL = {w: 13, h: 9, up: 5, tend: 1};                  // her bell sealed over his helmet, upright: its crown just over his, its rim at the helmet's foot
+function drHelmBell(){ const h = drHelm(); CANOPY_COL = drCols(); ctx.globalAlpha = 0.8; drawCanopy(h.x, h.y - DR_BELL.up, DR_BELL.w, DR_BELL.h, DR_BELL.tend, null); ctx.globalAlpha = 1; CANOPY_COL = JELLY_COL; }
 function drTentacle(s, e, t){
   const C = drCols(), n = 20, ex = s.x + (e.x - s.x) * t, ey = s.y + (e.y - s.y) * t; let x0 = s.x, y0 = s.y;
   for(let i = 1; i <= n; i++){ const u = i / n, x = s.x + (ex - s.x) * u + Math.sin(u * 7 - frame * 0.25) * 2 * (1 - u) * t, y = s.y + (ey - s.y) * u - Math.sin(u * Math.PI) * 8 * t;
@@ -187,7 +188,7 @@ function drawDRFront(L){
     drDrawDiver(P.x + 5, P.y + 11, flip, 4 + L.v * 1.5); }
   else if(L.helm && !(L.gulp && L.gulp.t >= DR_GULP.shut && L.gulp.t < DR_GULP.out) && !L.slide) drHelmBell();
   if(L.slide){ const u = ease(L.slide.t / DR_SLIDE), h = drHelm(), pk = {x: P.x + 5 - P.dir * 5, y: P.y + P.h - 12};   // off his helmet, down onto his back
-    CANOPY_COL = drCols(); drawCanopy(h.x + (pk.x - h.x) * u, h.y - 6 + (pk.y - h.y) * u, 13 - 4 * u, 10 - 4 * u, 2, null); CANOPY_COL = JELLY_COL; }
+    CANOPY_COL = drCols(); drawCanopy(h.x + (pk.x - h.x) * u, h.y - DR_BELL.up + (pk.y - h.y) * u, DR_BELL.w - 4 * u, DR_BELL.h - 3 * u, DR_BELL.tend + Math.round(u), null); CANOPY_COL = JELLY_COL; }
   if(L.take){ const t = L.take.t, T = DR_TAKE, r = t < T.reach[1] ? (t - T.reach[0]) / (T.reach[1] - T.reach[0]) : t < T.pull[1] ? 1 : Math.max(0, 1 - (t - T.pull[1]) / 30);
     if(r > 0) drTentacle(drHelm(), {x: DR_KELP.x, y: DR_KELP.y - 16}, Math.min(1, r)); }
   if(L.mural){ const t = L.mural.t, T = DR_END, r = t < T.reach[0] ? 0 : t < T.reach[1] ? (t - T.reach[0]) / (T.reach[1] - T.reach[0]) : t < T.drain[1] ? 1 : Math.max(0, 1 - (t - T.drain[1]) / 30);

@@ -1067,6 +1067,20 @@ lit, teal, breathing, with a soft glow; carried, brighter; seated in a socket th
 carved cradle with a lit post at each end; while it's empty, the outline of a stone hangs over it in her light with
 motes rising (stronger while he carries one): here it goes. In the grotto's dark they show through it.
 
+**The title screen (Decided, the owner's, 2026-12-12): HOMEBOUND's, the Amiga way, made the sequel's.** The
+original's chrome logo, copper bars, glint and sine scroller, kept as a family resemblance: HOMEBOUND in chrome, sky
+above and (the sequel's own) Jelly's teal sea below, and a big 2 beside it in the original's sunset and earth. The
+bars in Jelly's teal, the deep's blue and the sunset. Behind it the Shallows' sea, drifting, darkened. Barnes hangs
+from her bell in the middle of the screen, under the subtitle, swaying slowly as she drifts: the two of them the
+screen's centrepiece. Under the logo the working title, *The Call of the Ocean*. The scroller tells the
+premise and the keys; it stays quiet on what's ahead (pillar 1: nothing given away).
+
+**The jukebox (Decided, the owner's, 2026-12-12).** From the title (J; a JUKEBOX box on a phone): the title's song,
+then each level's own song once, in the order the levels come, with the music's spectrum underneath in the
+copper's colours. A level's song is open once that level has been reached (the save's furthest level), so the list
+never gives away what's ahead; while the game is being made (test play) every song is open. A song a level
+scripts plays in its calm state (the coral room lit; his air full). Each song shows its length (one pass through it, before it loops), and the one playing its place in it. Choosing a song turns the music on if it was off. On a phone the list scrolls with a swipe; a tap plays.
+
 ### The Deep Run (area 3)
 **Decided (the owner's, 2026-12-12): one level, a flight for his life.** "A single, supremely fast, slip-and-slide
 vertical chase", short and sharp: about three and a half to four minutes. It picks up the Reef's plunge (Barnes head
@@ -1162,20 +1176,6 @@ above in place. To judge in play:
   with her eye shut, vibrating.
 - **Makers:** the pocket's flat floor, the mural's frame, the tunnel and her door in their visual language
   (`game/makers-art.js`).
-
-**The title screen (Decided, the owner's, 2026-12-12): HOMEBOUND's, the Amiga way, made the sequel's.** The
-original's chrome logo, copper bars, glint and sine scroller, kept as a family resemblance: HOMEBOUND in chrome, sky
-above and (the sequel's own) Jelly's teal sea below, and a big 2 beside it in the original's sunset and earth. The
-bars in Jelly's teal, the deep's blue and the sunset. Behind it the Shallows' sea, drifting, darkened. Barnes hangs
-from her bell in the middle of the screen, under the subtitle, swaying slowly as she drifts: the two of them the
-screen's centrepiece. Under the logo the working title, *The Call of the Ocean*. The scroller tells the
-premise and the keys; it stays quiet on what's ahead (pillar 1: nothing given away).
-
-**The jukebox (Decided, the owner's, 2026-12-12).** From the title (J; a JUKEBOX box on a phone): the title's song,
-then each level's own song once, in the order the levels come, with the music's spectrum underneath in the
-copper's colours. A level's song is open once that level has been reached (the save's furthest level), so the list
-never gives away what's ahead; while the game is being made (test play) every song is open. A song a level
-scripts plays in its calm state (the coral room lit; his air full). Each song shows its length (one pass through it, before it loops), and the one playing its place in it. Choosing a song turns the music on if it was off. On a phone the list scrolls with a swipe; a tap plays.
 
 ---
 

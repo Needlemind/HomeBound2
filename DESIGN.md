@@ -1259,6 +1259,10 @@ shut) so no fall takes him below it; the ladder is then the shortcut back up. **
 shows the whole route; the crow's nest looks back at her tunnel and down at the breach; one idea and a change of
 space a chapter; quiet stretches between hard ones; no going back over ground except after a fall.
 
+**Changed (the owner's, after playing the Gangway):** her tentacle *shoots out like a sticky web* and sticks to the
+ring (a bright blob flying out, two fine strands behind it, a splat of web round the ring as it sticks; a few frames in
+flight, he falls on meanwhile); and the line *never gets short* (40px at least: shorter, she pays it out as he takes it),
+so every swing is long, slow and easily achieved. A fun mechanic, not a punishment.
 *The swing (Jelly: a tentacle thrown and caught).* **She catches; he lets go.** Like every power of hers so far it is
 her act, not a button: in the air, below an anchor, in reach and moving towards it, she throws a tentacle and catches
 it. **Left/Right** pump; **Jump** leaps off (when to let go is the skill); **Down** drops straight (as Down lets go of
@@ -1294,6 +1298,11 @@ haul on the shanty's beat ("heave!"), so the music is the timing cue; a bosun to
 tentacle; the captain is big, lazy and asleep on the hoard; in the escape one stretches so far it ties itself in a
 knot. They are the level's light note.
 
+**Changed (the owner's, after the first look: "I hate the cerise, it's too much... I was wrong about the cerise, it's
+overkill"):** the basic colour is **an inky blue**, and the cerise glow is **only at its edges** (built: the light map
+inky blue by height, darker in the hull; cerise at the screen's edges, as a tint and a faint glow). Jelly reads white,
+which is right. The rest of the look below stands except where it says cerise; a full art pass comes once the layout is
+settled.
 *The look.* **The roof of the cavern is the sea's underside, held up by the makers' field, and the field glows
 cerise:** a rippling sky of water, the masts' tips touching it, drips falling like slow sparks, shapes drifting past
 in the sea above. **The palette:** one colour, cerise to deep wine shadow, with three exceptions: her white (never
@@ -1393,6 +1402,7 @@ Wreck is still the old dark placeholder. The old voice and the password (WRECK, 
 
 | Date | Change |
 |---|---|
+| 2026-12-12 | The Wreck, the owner's after the first look: the basic colour inky blue, the cerise only as a glow at its edges (the cerise all over was too much; an art pass once the layout is settled); the swing's tentacle shoots out like a sticky web and sticks to the ring, and the line is never short (40px at least, paid out), every swing easy. |
 | 2026-12-12 | The Wreck, chapter 1 built as the slice: THE GANGWAY (see the Wreck's Built note): the swing (`game/swing.js`), the pirate octopuses (`game/octopus.js`), the cerise light over a painted level, the watchers changing, the shanty's first stage; saved checkpoints; `tests/wreck.js`; `tests/reach.js` swings. Password WRECK a stand-in. |
 | 2026-12-12 | The Wreck's outline agreed (the owner's: all the recommendations, to refine in play): a foreign ship the makers kept; high, up, then down, the main mast as spine; five chapters (the Gangway, the Shrouds, the Tops, the Hull, the Hold), two saved, ratcheting checkpoints each; the swing (she catches, he lets go: Left/Right pump, Jump leaps, Down drops; one anchor kind; across and up); the octopuses (the tell, the grab on his feet only, the sting's rest and the crews, one tier lost); the look (the sea as the roof, held by the makers' cerise field; her white untinted; teal and the octopuses' flash the only other colours); the makers' frieze, the pearl under the mast, what stays unanswered; her grey after the escape's last hold; the shanty by chapter; the watchers high and far. The owner's addition: the watchers change shape here, one step from birds towards jellyfish, without giving the game away (proposed: as they fly out into the cerise). |
 | 2026-12-12 | The Wreck, first decisions (the owner's): one level in chapters with checkpoints; an air pocket under the sea (Jelly off his helmet); swing with the white Jelly; an eerie cerise glow, her white glow above it (angelic); a sea shanty on the white theme, eerie not cheery; the Makers and the Wreck's mystery; enemies return as pirate octopuses with stretchy tentacles that pull him down, never kill; the watchers keep their distance. The story table's first turn now says the white theme (it supersedes the title theme at the kelp). |

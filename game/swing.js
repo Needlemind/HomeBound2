@@ -1,7 +1,9 @@
 // ═══ The swing: her tentacle thrown and caught (DESIGN.md, the Wreck) ═══
 // The Wreck's power. Like every power of hers it is her act, not a button: when he is in the air, below an anchor,
-// in reach of it and moving towards it (not still rising hard), she throws a tentacle from his pack and catches it,
-// and he swings beneath it. Left and Right pump; Jump (a fresh press) leaps off with the swing's speed, so when to
+// in reach of it and moving towards it (not still rising hard), she shoots a tentacle from his pack like a sticky web
+// (`P.shot`, a few frames in flight; he falls on meanwhile); it sticks to the ring, and he swings beneath it. The line
+// is never short (`SWING.minR`: shorter, she pays it out as he takes it), so every swing is long, slow and easy: a joy,
+// not a test (the owner's). Left and Right pump; Jump (a fresh press) leaps off with the swing's speed, so when to
 // let go is the skill; Down drops straight, as Down lets go of the chute. Landing on something ends it too, so an arc
 // that sweeps his feet onto a ledge sets him down there. If she is the chute when an anchor comes in reach she closes
 // her bell to take it (glide, catch, swing, leap, glide). The leap's speed is his until the chute opens: the chute
@@ -12,7 +14,8 @@
 // (a level glints it). P.swing while swinging: {a (the anchor), r, ang (from straight down, + to the east), w, t}.
 
 const SWING = {reach: 58, g: 0.32, pump: 0.05, damp: 0.996, maxA: 1.5, offVy: -1.8, flingMax: 3.4, flingK: 0.985,
-  again: 40, rise: -1.5, throwT: 6, minR: 16, hy: 6};
+  again: 40, rise: -1.5, minR: 40, payOut: 1.2, hy: 6,
+  shotV: 11, shotMiss: 22, stickT: 14};     // the shot: px a frame; how far past her reach before it falls short; the splat's frames
 const SWG = {last: null, lastT: -999, jumpWas: false, n: 0};
 const swingPt = () => ({x: P.x + 5, y: P.y + SWING.hy});                 // where her tentacle leaves his pack (the pendulum's bob)
 const swingJump = () => !!(K['Space'] || K['ArrowUp'] || K['KeyW']);
@@ -31,13 +34,21 @@ function swingPick(){
     if(d < bd){ bd = d; best = A; } }
   return best;
 }
+// the shot: her tentacle flying out to A; it sticks when it gets there (swingCatch), unless he has landed or gone far
+function swingShoot(A){ P.shot = {a: A, t: 0, d: 0}; SND.sfx('flick', 1.25, kitPan(A.x), 0.7); }
+function swingShotTick(){
+  const Q = P.shot; if(!Q) return; Q.t++;
+  const h = swingPt(), d = Math.hypot(Q.a.x - h.x, Q.a.y - h.y); Q.d = Math.min(d, Q.t * SWING.shotV);
+  if(d > SWING.reach + SWING.shotMiss){ P.shot = null; return; }        // (gone too far meanwhile: it falls short)
+  if(Q.d >= d){ P.shot = null; swingCatch(Q.a); }
+}
 function swingCatch(A){
-  const h = swingPt(), r = Math.max(SWING.minR, Math.hypot(h.x - A.x, h.y - A.y)), ang = Math.atan2(h.x - A.x, h.y - A.y);
+  const h = swingPt(), d = Math.hypot(h.x - A.x, h.y - A.y), r = Math.max(8, d), ang = Math.atan2(h.x - A.x, h.y - A.y);
   const vt = P.vx * Math.cos(ang) - P.vy * Math.sin(ang);
   if(P.chute){ P.chute = false; P.fold = 8; P.foldX = P.x; P.foldY = P.y; }   // she closes her bell to take it
   P.fling = 0; P.runT = 0;
-  P.swing = {a: A, r, ang, w: vt / r, t: 0};
-  SND.sfx('flick', 0.7, kitPan(A.x), 0.7); SND.sfx('chute', 1.6, kitPan(A.x), 0.25);
+  P.swing = {a: A, r, len: Math.max(SWING.minR, d), ang, w: vt / r, t: 0};   // (len: the line's length; shorter, paid out)
+  SND.sfx('snap', 1.4, kitPan(A.x), 0.5); SND.sfx('chute', 1.6, kitPan(A.x), 0.25);   // it sticks
   SWG.n++; TL('ev', 'swing', {x: Math.round(A.x), y: Math.round(A.y)});
   if(LEVEL.onSwing) LEVEL.onSwing(A, SWG.n);
 }
@@ -52,6 +63,7 @@ function swingLetGo(leap){
 // one frame of the pendulum: set his speed so the engine's step carries him along the arc (and stops him at a wall)
 function swingStep(){
   const S = P.swing, A = S.a, dir = swingDir();
+  if(S.r < S.len) S.r = Math.min(S.len, S.r + SWING.payOut);              // paying out the line
   const acc = (-SWING.g * Math.sin(S.ang) + dir * SWING.pump * Math.cos(S.ang)) / S.r;
   S.w = (S.w + acc) * SWING.damp;
   let ang = S.ang + S.w;
@@ -64,9 +76,9 @@ function swingStep(){
 
 const SWING_ABILITY = defineAbility({
   id: 'swing',
-  fields: {swing: null, fling: 0},
+  fields: {swing: null, fling: 0, shot: null},
   has: () => !!LEVEL.anchors && !LEVEL.noSwing && !P.carry && !JELLY.away,
-  reset(){ P.swing = null; P.fling = 0; SWG.last = null; SWG.lastT = -999; SWG.jumpWas = swingJump(); SWG.n = 0; },
+  reset(){ P.swing = null; P.fling = 0; P.shot = null; SWG.last = null; SWG.lastT = -999; SWG.jumpWas = swingJump(); SWG.n = 0; },
   onInput(down){
     const j = swingJump();
     if(P.swing){ if(j && !SWG.jumpWas) swingLetGo(true); else if(down) swingLetGo(false); }
@@ -79,30 +91,44 @@ const SWING_ABILITY = defineAbility({
       if(Math.abs(P.fling) < 0.3) P.fling = 0; }
     return false;
   },
-  onLand(){ if(P.swing){ P.swing = null; SWG.last = null; } P.fling = 0; },
+  onLand(){ if(P.swing){ P.swing = null; SWG.last = null; } P.fling = 0; P.shot = null; },
   onAir(inWater){
+    if(P.shot){ swingShotTick(); return; }
     if(P.swing || inWater || !SWING_ABILITY.has() || P.vy < SWING.rise) return;
-    const A = swingPick(); if(A) swingCatch(A);
+    const A = swingPick(); if(A) swingShoot(A);
   },
   onTick(){
+    if(P.shot && (P.grnd || !SWING_ABILITY.has())) P.shot = null;
     const S = P.swing; if(!S) return; S.t++;
     const h = swingPt(), dx = h.x - S.a.x, dy = h.y - S.a.y, d = Math.hypot(dx, dy);   // where the step really put him
-    if(d > S.r + 6 || d < S.r * 0.5){ swingLetGo(false); return; }      // (knocked off the arc: she lets go)
+    if(d > S.r + 6 + SWING.payOut || d < S.r * 0.5){ swingLetGo(false); return; }      // (knocked off the arc: she lets go)
     const real = Math.atan2(dx, dy); if(Math.abs(real - S.ang) > 0.02){ S.w *= -0.25; S.ang = real; }   // a wall: a bump, back
   },
   pose: () => P.swing ? 'hang' : null,
-  drawBack(){ if(P.swing) drawSwingLine(P.swing); },
+  drawBack(){ if(P.swing) drawSwingLine(P.swing); else if(P.shot) drawSwingShot(P.shot); },
 });
 
-// her tentacle, from his pack to the ring, taut (a little sag), her colour (bleached in the Wreck); flung out over its
-// first frames; wrapped twice round the ring
+// her tentacle: shot out like a sticky web (a bright blob at its head, two fine strands wavering behind it); stuck,
+// two strands taut to the ring and a splat of web round it, spreading as it sticks, then holding
+const swingCols = () => JELLY.grey ? JELLY_GREY : JELLY.bleach > 0 ? jellyBleachCols(JELLY.bleach) : JELLY_COL;
+const swingFrom = () => ({x: Math.round(P.x) + (P.dir > 0 ? -2 : 12), y: Math.round(P.y) + 6});
+function swingStrands(from, ex, ey, sag, wob, C){
+  const n = Math.max(4, Math.round(Math.hypot(ex - from.x, ey - from.y) / 4)); let a = from, b = from;
+  for(let i = 1; i <= n; i++){ const v = i / n, s = Math.sin(v * Math.PI), w = wob * s * Math.sin(v * 9 + frame * 0.9);
+    const x = from.x + (ex - from.x) * v, y = from.y + (ey - from.y) * v + sag * s;
+    const pa = {x: x + w, y: y - 0.5}, pb = {x: x - w, y: y + 0.5};
+    line(a.x, a.y, pa.x, pa.y, C[0]); line(b.x, b.y, pb.x, pb.y, C[1]); a = pa; b = pb; } }
+function drawSwingShot(Q){
+  const C = swingCols(), from = swingFrom(), A = Q.a, d = Math.hypot(A.x - from.x, A.y - from.y) || 1, u = Math.min(1, Q.d / d);
+  const ex = from.x + (A.x - from.x) * u, ey = from.y + (A.y - from.y) * u;
+  swingStrands(from, ex, ey, 2, 1.2, C);
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(Math.round(ex) - 1, Math.round(ey) - 1, 3, 3); ctx.fillStyle = C[0]; ctx.fillRect(Math.round(ex), Math.round(ey), 1, 1);
+}
 function drawSwingLine(S){
-  const from = {x: Math.round(P.x) + (P.dir > 0 ? -2 : 12), y: Math.round(P.y) + 6}, A = S.a, u = Math.min(1, (S.t + 1) / SWING.throwT);
-  const C = JELLY.grey ? JELLY_GREY : JELLY.bleach > 0 ? jellyBleachCols(JELLY.bleach) : JELLY_COL;
-  const ex = from.x + (A.x - from.x) * u, ey = from.y + (A.y + 2 - from.y) * u, n = 14;
-  let x0 = from.x, y0 = from.y;
-  for(let i = 1; i <= n; i++){ const v = i / n, sag = Math.sin(v * Math.PI) * (u < 1 ? 4 : 1.5);
-    const x = from.x + (ex - from.x) * v, y = from.y + (ey - from.y) * v + sag;
-    line(x0, y0, x, y, C[1]); line(x0 + 1, y0, x + 1, y, i & 1 ? C[0] : C[2]); x0 = x; y0 = y; }
-  if(u >= 1){ plot(A.x - 2, A.y + 1, C[0]); plot(A.x + 2, A.y + 1, C[0]); plot(A.x - 1, A.y + 3, C[1]); plot(A.x + 1, A.y + 3, C[1]); }
+  const C = swingCols(), from = swingFrom(), A = S.a;
+  swingStrands(from, A.x, A.y + 1, 1, S.t < 6 ? (6 - S.t) * 0.4 : 0, C);
+  const k = Math.min(1, (S.t + 1) / SWING.stickT), r = 2 + Math.round(k * 3);       // the splat: strands spreading round the ring
+  for(let i = 0; i < 6; i++){ const a = i / 6 * Math.PI * 2 + 0.3, rr = r - (i & 1);
+    line(A.x, A.y, A.x + Math.cos(a) * rr, A.y + Math.sin(a) * rr, i & 1 ? C[1] : C[0]); }
+  if(k < 1){ ctx.fillStyle = '#ffffff'; ctx.fillRect(A.x - 1, A.y - 1, 3, 3); }
 }

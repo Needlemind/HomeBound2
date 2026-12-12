@@ -1,9 +1,9 @@
 // ═══ The Wreck: how it looks (the shapes and the play: game/wreck.js) ═══
-// DESIGN.md, The Wreck, the look: one colour, cerise to deep wine shadow, the light of the makers' field that holds the
-// sea up as the cavern's roof; three exceptions: her white (never tinted), the teal of the makers' lamps and inlay and
+// DESIGN.md, The Wreck, the look (changed by the owner after the first look): inky blue, the makers' field's cerise only
+// as a glow at its edges; three exceptions: her white (never tinted), the teal of the makers' lamps and inlay and
 // of the watchers (light of their own), the octopuses' orange flash. Everything is painted in its own colours (bone,
-// plank, the makers' stone) and then lit: one low-resolution light map multiplied over the screen, cerise, wine low
-// down and in the hull, with a white hole cut round her, so near her things have their own colours back. What has a
+// plank, the makers' stone) and then lit: one low-resolution light map multiplied over the screen, inky blue, darker low
+// down and in the hull, cerise at the edges, with a white hole cut round her, so near her things have their own colours back. What has a
 // light of its own is drawn after it.
 //   wkTerrain       the level painted once (the cliff and her tunnel; the causeway, its piers and arches, the break and
 //                   the makers' arch with the fallen yard; their clamp round the bow; the ship: hull, forecastle,
@@ -213,21 +213,27 @@ function drawWKTerrain(L, cx, cy, vh){ const T = CUR.terrain; if(!T || T.width <
 function drawWKWorld(L){ drawOcto(WK_OCTO0); for(const O of WK_OCTOS) drawOcto(O); }
 function drawWKFront(L){ }
 
-// ── the light: cerise, wine low down and in the hull; her white cut into it ──
+// ── the light: inky blue, darker low down and in the hull; the makers' cerise only as a glow at the edges; her white
+// cut into it (the owner's, after the first look: the cerise all over was too much) ──
 const WK_LM = document.createElement('canvas'); WK_LM.width = 80; WK_LM.height = 50; const WK_LG = WK_LM.getContext('2d');
-const wkCerise = y => { const u = Math.max(0, Math.min(1, (y - 250) / 750)); return [Math.round(255 - 95 * u), Math.round(118 - 74 * u), Math.round(190 - 82 * u)]; };
+const wkInk = y => { const u = Math.max(0, Math.min(1, (y - 250) / 750)); return [Math.round(112 - 64 * u), Math.round(132 - 72 * u), Math.round(206 - 92 * u)]; };   // inky blue by height
+const WK_CERISE = [255, 96, 184];
+// the cerise at the screen's edges, as a light map's tint (e: its width in map pixels) or as a glow over the scene
+function wkEdges(g, w, h, e, a){ for(const [x0, y0, x1, y1, rx, ry, rw, rh] of [[0, 0, e, 0, 0, 0, e, h], [w, 0, w - e, 0, w - e, 0, e, h], [0, 0, 0, e, 0, 0, w, e], [0, h, 0, h - e, 0, h - e, w, e]]){
+  const q = g.createLinearGradient(x0, y0, x1, y1); q.addColorStop(0, wkRGB(WK_CERISE, a)); q.addColorStop(1, wkRGB(WK_CERISE, 0)); g.fillStyle = q; g.fillRect(rx, ry, rw, rh); } }
 const wkRGB = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
 function wkHer(){ const ash = Math.max(0, Math.min(1, JELLY.bleach - 1)); return {r: 62 - 12 * ash, c: [255 - 30 * ash, 255 - 26 * ash, 252 - 18 * ash]}; }   // her light: cooling and a little smaller as she greys
 function drawWKLight(L, cx, cy){
   const g = WK_LG, k = 4;
-  const gr = g.createLinearGradient(0, 0, 0, 50); gr.addColorStop(0, wkRGB(wkCerise(cy), 1)); gr.addColorStop(1, wkRGB(wkCerise(cy + VH), 1)); g.fillStyle = gr; g.fillRect(0, 0, 80, 50);
+  const gr = g.createLinearGradient(0, 0, 0, 50); gr.addColorStop(0, wkRGB(wkInk(cy), 1)); gr.addColorStop(1, wkRGB(wkInk(cy + VH), 1)); g.fillStyle = gr; g.fillRect(0, 0, 80, 50);
   const box = (x0, y0, x1, y1, col) => { g.fillStyle = col; g.fillRect((x0 - cx) / k, (y0 - cy) / k, (x1 - x0) / k, (y1 - y0) / k); };
   box(0, WK_LIP.roof, 112, WK_LIP.y, 'rgba(60,70,80,0.85)');                                                   // her tunnel: dim
-  box(WK_DECK.x0, WK_DECK.y + WK_DECK.h, WK_DECK.x1, WK_TW.y + 2, 'rgba(96,26,66,0.75)');                       // the tween deck: wine, dark
-  box(WK_FC.x0, WK_FC.y + 4, WK_FC.x1, WK_H, 'rgba(70,18,50,0.6)');                                              // her side, low down:
-  box(WK_DECK.x0, WK_TW.y + 4, WK_DECK.x1, WK_H, 'rgba(70,18,50,0.6)');                                            //  the bow's, the waist's
+  box(WK_DECK.x0, WK_DECK.y + WK_DECK.h, WK_DECK.x1, WK_TW.y + 2, 'rgba(22,30,70,0.8)');                        // the tween deck: dark
+  box(WK_FC.x0, WK_FC.y + 4, WK_FC.x1, WK_H, 'rgba(30,38,84,0.6)');                                              // her side, low down:
+  box(WK_DECK.x0, WK_TW.y + 4, WK_DECK.x1, WK_H, 'rgba(30,38,84,0.6)');                                            //  the bow's, the waist's
   const spot = (x, y, r, c, a) => { const sx = (x - cx) / k, sy = (y - cy) / k; if(sx < -r || sx > 80 + r || sy < -r || sy > 50 + r) return;
     const q = g.createRadialGradient(sx, sy, 0, sx, sy, r); q.addColorStop(0, wkRGB(c, a)); q.addColorStop(0.55, wkRGB(c, a * 0.55)); q.addColorStop(1, wkRGB(c, 0)); g.fillStyle = q; g.fillRect(sx - r, sy - r, r * 2, r * 2); };
+  wkEdges(g, 80, 50, 10, 0.8);                                                                                   // the field's cerise, at the edges
   for(const [x, y] of WK_LAMPS) spot(x, y - 10, 7, [170, 255, 236], 0.7);
   const H = wkHer(); spot(P.x + 5, P.y + 9, H.r / k, H.c, 1);
   if(P.swing) spot(P.swing.a.x, P.swing.a.y, 5, H.c, 0.7);                                                    // what she holds, in her light
@@ -263,7 +269,7 @@ function drawWKGlow(L, cx, cy){
       ctx.fillRect(A.x + 3, A.y + 1, 1, 1); visGlow(A.x, A.y, 7, 0.25 + 0.1 * tw, '#ffffff'); } }
   drawOctoGlow(WK_OCTO0); for(const O of WK_OCTOS) drawOctoGlow(O);
   // drips (lit by the field as they fall), feathers, the watchers
-  for(const d of L.art.drips){ ctx.fillStyle = 'rgba(255,190,230,0.75)'; ctx.fillRect(Math.round(d.x), Math.round(d.y), 1, 2); }
+  for(const d of L.art.drips){ ctx.fillStyle = 'rgba(190,210,255,0.7)'; ctx.fillRect(Math.round(d.x), Math.round(d.y), 1, 2); }
   for(const f of L.feathers){ ctx.fillStyle = (f.life >> 3) & 1 ? JELLY_COL[1] : JELLY_COL[2]; ctx.fillRect(Math.round(f.x), Math.round(f.y), 1 + (f.r > 3 ? 1 : 0), 1); }
   for(const b of L.birds) drawWKWatcher(b);
   // her: the purest light in the place, white, a little bloom, motes rising off her
@@ -271,7 +277,8 @@ function drawWKGlow(L, cx, cy){
     for(const m of L.art.her){ ctx.fillStyle = `rgba(${H.c.join(',')},${(m.life / 60 * 0.8).toFixed(2)})`; ctx.fillRect(Math.round(m.x), Math.round(m.y), 1, 1); } }
   else visGlow(P.x + 5, P.y - 18, 16, 0.22, '#ffffff');
   ctx.restore();
-  for(const m of L.art.motes){ ctx.fillStyle = `rgba(255,214,236,${(0.25 * m.z).toFixed(2)})`; ctx.fillRect(Math.round((m.x - cx * 0.1 * m.z) % VW + VW) % VW, Math.round(m.y), 1, 1); }
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; wkEdges(ctx, VW, VH, 34, 0.1); ctx.restore();                 // and its glow
+  for(const m of L.art.motes){ ctx.fillStyle = `rgba(200,214,255,${(0.25 * m.z).toFixed(2)})`; ctx.fillRect(Math.round((m.x - cx * 0.1 * m.z) % VW + VW) % VW, Math.round(m.y), 1, 1); }
 }
 
 // the watchers, changed: a soft canopy for wings, pulsing; three streamers trailing; a glow that breathes. Still the
@@ -307,12 +314,12 @@ function drawWKWatcher(b){
 function drawWKCaption(L){
   const t = L.t, [a0, a1] = WK_IN.card; if(t < a0 || t > a1 || L.cp > 0) return;
   const a = Math.min(1, (t - a0) / 30, (a1 - t) / 30); ctx.globalAlpha = a;
-  ctx.fillStyle = 'rgba(14,2,10,0.55)'; ctx.fillRect(0, VH - 30, VW, 22);
-  pxc('THE WRECK', VH - 27, '#ffc8e4'); pxc('THE GANGWAY', VH - 18, '#e8e4ec'); ctx.globalAlpha = 1;
+  ctx.fillStyle = 'rgba(2,6,18,0.55)'; ctx.fillRect(0, VH - 30, VW, 22);
+  pxc('THE WRECK', VH - 27, '#c8d8ff'); pxc('THE GANGWAY', VH - 18, '#e8e4ec'); ctx.globalAlpha = 1;
 }
 function drawWKOverlay(L){
   let a = 0; if(L.t < WK_IN.fade) a = 1 - L.t / WK_IN.fade;
   if(L.fin){ const [f0, f1] = WK_FIN.fade; a = Math.max(a, Math.min(1, Math.max(0, (L.fin.t - f0) / (f1 - f0)))); }
   if(gameover && win) a = 1;
-  if(a > 0){ ctx.fillStyle = `rgba(8,2,6,${a.toFixed(2)})`; ctx.fillRect(0, 0, VW, VH); }
+  if(a > 0){ ctx.fillStyle = `rgba(2,4,12,${a.toFixed(2)})`; ctx.fillRect(0, 0, VW, VH); }
 }

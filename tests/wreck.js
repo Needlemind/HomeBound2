@@ -63,7 +63,7 @@ let r;
 
   // 4 THE WAIST: a hatch swung; a fall into the tween deck costs one step and the crate takes him back up
   r = await p.evaluate(() => { stand(1440, WK_DECK.y); go(2); const caught = jumpFor(1496); const ring = P.swing && WK_RINGS.indexOf(P.swing.a); swingOver(); return {caught, ring, feet: feet(), x: Math.round(P.x)}; });
-  check('the first hatch: she takes the ring on the stay and he swings over', r.caught && r.ring === 1 && r.feet === WK_DECK.y && r.x > 1580, r);
+  check('the first hatch: she takes the ring on the stay and he swings over', r.caught && r.ring === 1 && r.feet === WK_DECK.y && r.x + 10 > 1582, r);   // (on the deck beyond it: his feet past its edge)
   await shot('deck');
   r = await p.evaluate(() => { stand(1530, WK_TW.y); go(2); let up = false;
     for (let i = 0; i < 400 && !up; i++) { const k = [];                          // to the crate, up onto it, straight up, then left over the deck

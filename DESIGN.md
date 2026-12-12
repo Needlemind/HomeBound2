@@ -1152,7 +1152,8 @@ thinking:** no puzzles; everything in it must read at a glance. The tension is s
   off his helmet onto his back, slowly: her cost shown where no clock is running ("slower to reach"). No flicker, no
   failing and recovering: the drain is the story.
 - **The mural:** in the air pocket, the first stillness of the level (no chase; the white theme playing, whole from the moment she lights the mural). The conch and
-  the coral lit, the kelp flashes in and stays, the sonar pings, the pearl flashes (the Wreck next). **The old voice**
+  the coral lit, the kelp flashes in and stays, the sonar pings, the pearl flashes (the Wreck next), as the Reef's kelp did and at its timing
+  (80 frames after the ping: white-hot, flickering, held, then drained back to stone; the owner's). **The old voice**
   speaks here, its once for the area (the owner's words): **"ARE YOU QUICK ENOUGH?"**
 - **Her keys:** a makers' door at the tunnel's end, into the Wreck; she opens it slowly, white, Barnes waiting for her.
   Beyond it the first sight of the Wreck (a new level transition: the Wreck's start seen at the end of this level).
@@ -1242,6 +1243,7 @@ above in place. To judge in play:
 
 | Date | Change |
 |---|---|
+| 2026-12-12 | The Deep Run's mural (the owner's): the pearl flickers in and fades back to stone at the Reef's kelp's timing (80 frames after the sonar ping, was 90), its glow the same; the kelp glows a moment as it locks in, as the coral did; the conch and coral stay lit throughout. |
 | 2026-12-12 | The Deep Run's art pass (the owner's): the level in the makers' visual language, more of it the deeper he goes (the owner's choice: raw rock at the top with their sliding slabs; buried pieces; their lining in runs with collars and a pulsing thread; beams; fallen blocks; far pillars; the narrows their throat; their hall at the bottom). The kelp's four lights made lamps (crystals in cages on posts, pools of light, motes; a basin for the kelp; her glyph great over the shrine, flaring as it's taken). The mural aged with wrack (seaweed blades, dripping, a heap at its foot, a tide line, barnacles). The crawl space a duct, the tunnel their conduit, her door in their frame. Drawing kept as cheap as before (the rock one textured shape a side, the bottom's back drawn once). |
 | 2026-12-12 | The jukebox (the owner's): THE WHITE THEME added, after the Deep Run's song, played whole (horn and heartbeat, as at the mural). A level can list other songs (`also`). |
 | 2026-12-12 | The white theme (the owner's), in place of the triumph from the kelp to the Wreck, which would have played over her lunge and her loss: her tune with the colour drained out (the title theme's tune at half pace, every third bleached to a fourth, open fifths, no thirds), growing as she drains: muffled glass under the water, clear in the air pocket, whole as she lights the mural. A game-wide motif: the music carries it from here on (section 7). Its song `white`; `deeprunwin` gone. |

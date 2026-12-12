@@ -164,7 +164,8 @@ function drawDRWorld(L){
     const M = DR_MURAL, t = L.mural ? L.mural.t : L.muralDone ? 9999 : 0;
     ctx.fillStyle = MAKERS_PALE.ink; ctx.fillRect(M.x - 1, M.y - 1, M.w + 2, M.h + 2);            // (its stone: drawn once with the hall)
     drawMuralPanel(M, L.muralDone || (L.mural && t >= DR_END.reach[1]), muralEndCol(t, DR_MURAL_END), L.mural && t >= DR_END.reach[1] && t < DR_END.drain[1] ? 0.7 : 0);
-    if(L.mural){ const g = muralHintGlow(t, DR_MURAL_END); if(g > 0){ const [dx, dy] = MURAL_SPOTS[3]; visGlow(M.x + M.w / 2 + dx, M.y + M.h / 2 + dy, 10, 0.4 * g, MURAL_INGR[3][0]); } }
+    if(L.mural){ const g = muralHintGlow(t, DR_MURAL_END); if(g > 0){ const [dx, dy] = MURAL_SPOTS[3]; visGlow(M.x + M.w / 2 + dx, M.y + M.h / 2 + dy, 9, 0.5 * g, MURAL_INGR[3][0]); }   // the pearl, where next (as the Reef's kelp)
+      if(t >= DR_END.lit && t < DR_END.lit + 40){ const [dx, dy] = MURAL_SPOTS[2]; visGlow(M.x + M.w / 2 + dx, M.y + M.h / 2 + dy, 10, 0.5 * (1 - (t - DR_END.lit) / 40), MURAL_INGR[2][0]); } }   // the kelp, locked in
     drawDRWrack(L);
     drawMakersConduit({x0: DR_TUN.x0, x1: DR_TUN.x1, top: DR_TUN.roof, bot: DR_PK.floor, wall: 4, ribs: 42, wake: Math.min(1, DR_DOOR.open / 60), plaqueEvery: 2, broken: 3, split: 1,
       cracks: [[DR_TUN.x0 + 30, false, 8], [DR_TUN.x0 + 110, true, 6]]});                   // the tunnel: their conduit, waking as her door opens

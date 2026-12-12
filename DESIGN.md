@@ -245,7 +245,8 @@ Jelly; he needs every one to finish the game. (Before: he chose an area on the s
   2 (the top of the overhang, seen only by looking back), one in level 3 (the far end of the ledge, in the dark
   under the overhang). None in level 4.
 - **The Reef's one** (the owner's, 2026-12-11; maybe more, now it has two levels): in the crags, a crawl space under the view crag's foot, on the big
-  fish's side, the egg at its dark back. That leaves six for the Deep Run, the Wreck and the Lost City.
+  fish's side, the egg at its dark back. With the coral level's (in the crawl space off the top shelf) that makes five placed,
+  and five left: one in the Deep Run (below), so four for the Wreck and the Lost City (proposed: two each).
 
 ### The nursery: the landing's sealed door
 **Decided (the owner's, 2026-12-11).** The sealed door in the calm water behind the landing's sea stack stays,
@@ -849,7 +850,7 @@ the level's foot) runs past, the horizon held at his eye, the sea rising to meet
 the birds just ahead of them. Under, their line held straight down, the bubbles after them, her light round his
 helmet the brightest thing, thrown on ahead, steady teal (not swallowed: this is her breath, the Deep Run's power,
 given here); then black, her light last. **This moves breath's first showing to the Reef's end** (section 6 says the
-Deep Run; the Deep Run still teaches it). **Open:** the level's name; the music (to be heard); whether the dive should
+Deep Run; the Deep Run relies on it: changed 2026-12-12, breath is her gift, not a skill to teach, below). **Open:** the level's name; the music (to be heard); whether the dive should
 hold a beat longer under the water before the end card.
 **Built (2026-12-12), the makers' lift (the owner's choice, replacing the way round):** the first shelf is two blocks
 high; a third block waits on the room's floor. At the lip's end, between it and the shelf's foot, a plate of her doors'
@@ -1066,6 +1067,70 @@ lit, teal, breathing, with a soft glow; carried, brighter; seated in a socket th
 carved cradle with a lit post at each end; while it's empty, the outline of a stone hangs over it in her light with
 motes rising (stronger while he carries one): here it goes. In the grotto's dark they show through it.
 
+### The Deep Run (area 3)
+**Decided (the owner's, 2026-12-12): one level, a flight for his life.** "A single, supremely fast, slip-and-slide
+vertical chase", short and sharp: about three and a half to four minutes. It picks up the Reef's plunge (Barnes head
+down, her body sealed over his helmet) and he stays head down for the whole chase. **Run on instinct, not logical
+thinking:** no puzzles; everything in it must read at a glance. The tension is speed.
+- **Power:** breath (her body sealed over his helmet). **Not a skill to learn and nothing to teach** (the owner's):
+  it is her power, the one that will be taken away by the end; the level simply relies on it (one unbroken stretch
+  under the water that no air could cross). No air bar, from the Reef's dive on. **Requires:** breath only (the table
+  allows the sting; this level asks for none). No skill of Barnes's here: he is simply fleeing for his life.
+- **The chase: the Even Bigger Fish, Mother,** bearing down from the top of the screen: the shock of it is that the
+  player last saw her as his rescue. She positively vibrates with raging power, **her eyes squeezed shut**, charging
+  blind (her look to be found in play-testing). **Why:** the player can guess. In the Crags Jelly stung her daughter;
+  for a second as she comes out of the black her daughter is seen at her side, grey-blotched, sulking. She's a mother.
+  Never said. She is a real threat here, not a rescue in disguise (it would be the third, and wear the trick out).
+- **How he moves:** head down throughout (the Reef's gannet pose); the camera falls with him, like an old Amiga
+  scroller turned to scroll south. Left and Right steer; **holding Jump dives harder** (faster, away from her, but
+  less warning of what comes up). No brake, no Up: the same on keys and a phone's four buttons. Speed is sold by the
+  picture, not the pixels a frame: water smearing past, streaks, her bow wave, him and Jelly streaming, the walls
+  blurring (depth: a narrow focus, him sharp).
+- **Losing ground (how the Deep Run answers "failure costs ground"):** the distance between him and her mouth is the
+  ground. Anything he clips checks him (a ledge's top, a boulder) and every check lets her gain. If she reaches him
+  she gulps him and spits him out, as she does: he is back at the last checkpoint (one at the start of each stretch,
+  so a catch costs 20 to 40 seconds at most), she back at the top of the screen. Never death, never a trap.
+- **Reading it at speed:** he sits a little above the middle of the screen, her jaws above him; obstacles are bold
+  silhouettes lit by her teal thrown ahead; the kelp's lights glow up out of the black from far below, always
+  something to steer at.
+- **Its shape (Proposed, to tune in play):**
+
+| Stretch | About | What happens |
+|---|---|---|
+| The drop | 0:20 | The dive goes on in silence; a rumble; she comes out of the black, her daughter at her side for a second; the music hits |
+| Open water | 0:30 | Few rocks; steering learned at speed; she closes |
+| The walls | 0:40 | Ledges from alternate sides: a slalom. The egg in a side nook (taking it costs ground) |
+| Her rage | 0:40 | She smashes the walls behind; rock breaks loose ahead and tumbles into his way: she makes the obstacles |
+| The lights | 0:30 | The fastest: steering at the kelp's glow; the trench pinches to the narrows |
+| The crash | 0:30 | He slips through the narrows; she, eyes shut, too big for them, slams in and wedges (as she was too big for the blowhole). He lands and rights himself, takes the kelp; she breaks loose and lunges; he runs east and crawls into a tiny crawl space as her jaws slam at its mouth (too big again) |
+| The pocket | 0:50 | Up out of a puddle into an air pocket: silence, drips. The makers' flat floor; the mural; her white; the tunnel; her door; the Wreck's first sight |
+
+- **The kelp (the owner's):** magic alien kelp, lit by green, teal, yellow and blue lights at the very end of the
+  run; he takes it from the centre of the lights. Its green flares through her milky bell as it goes into his pack
+  (hope), and goes.
+- **Her drain:** her colour drains with depth (progress, never time): teal to a bleached, milky, clouded white, as
+  sick coral bleaches, never white-hot. Nearly white by the kelp. **At the mural she lights it with the last of her
+  colour, and it doesn't come back: white, for good** (the first turn, in a still moment, Pillar 6). Then she slides
+  off his helmet onto his back, slowly: her cost shown where no clock is running ("slower to reach"). No flicker, no
+  failing and recovering: the drain is the story.
+- **The mural:** in the air pocket, the first stillness of the level (the music cut dead at her crash). The conch and
+  the coral lit, the kelp flashes in and stays, the sonar pings, the pearl flashes (the Wreck next). **The old voice**
+  speaks here, its once for the area (the owner's words): **"ARE YOU QUICK ENOUGH?"**
+- **Her keys:** a makers' door at the tunnel's end, into the Wreck; she opens it slowly, white, Barnes waiting for her.
+  Beyond it the first sight of the Wreck (a new level transition: the Wreck's start seen at the end of this level).
+- **The light note:** a little startled fish, fleeing her too: it overtakes him, gets stuck, is overtaken. When they
+  come up into the pocket it pops up in the puddle after them, and stays when they go on.
+- **Watchers: none** (the owner's: no bird could get down here and stay; they come back in later levels).
+- **The egg:** one, in a side nook in the walls (above). Off the way; never needed.
+- **The music (the owner's):** heart-racing electronic, "Daft Punk mixed with the Prodigy": a fast breakbeat, filtered
+  synth chords, an acid line, the Shallows' motif hidden in the lead so it is still this game's. It hits as she comes,
+  and cuts dead at her crash; then silence and drips in the pocket.
+- **Pace:** the chase is its own (the fall). On the floor and in the pocket, his walk a little quicker than the
+  Shallows' (Proposed: 1.08), under the test area's ceiling.
+- **Password:** DEPTH (the owner's).
+- **Makers:** the pocket's flat floor, the mural's frame, the tunnel and her door in their visual language
+  (`game/makers-art.js`).
+
 ---
 
 ## 12. Open questions
@@ -1093,6 +1158,7 @@ motes rising (stronger while he carries one): here it goes. In the grotto's dark
 
 | Date | Change |
 |---|---|
+| 2026-12-12 | The Deep Run designed (the owner's): one level, a flight for his life, run on instinct. Mother (the Even Bigger Fish) bears down from the top of the screen, eyes squeezed shut, raging (her daughter, stung in the Crags, seen at her side for a second); Barnes head down throughout, steering, Jump to dive harder; losing ground is her gaining, and a catch is a gulp and a spit back to the last checkpoint. Breath is relied on, not taught (her gift, not his skill; no skill for him here); no sting asked. The stretches: the drop, open water, the walls, her rage, the lights; she crashes into the narrows (too big, eyes shut); the kelp in the centre of its four lights; the crawl space as she lunges; the air pocket, the mural (the old voice: "ARE YOU QUICK ENOUGH?"), her white for good as she lights it, the tunnel, her door, the Wreck's first sight. Her colour drains with depth to a milky white. A little fleeing fish for the light note. No watchers. One egg (five placed, five left: the stale "six" fixed). Electronic music, Daft Punk meets the Prodigy, cut dead at the crash. Password DEPTH. |
 | 2026-12-12 | Her decline (the owner's): her colour drains through the Deep Run and she ends it white, for good; grey by the end of the Wreck; a bruised purple by the end of the Lost City, where she goes still. She is lifeless in his arms through the whole final level, until the very end: no powers at all there ("a burden (a necessary one), not a help"), only his own crawl, carry and push. Gone: the Failing and Warning stages, her powers failing one by one, the purple warning flash, the reverse-order proposal. Proposed: her white bleached, never white-hot; the flickers end with the Reef. |
 | 2026-12-12 | Pacing (the owner's): one level each from here: the Deep Run a short sharp shock, after which she loses her colour for good (the first turn moved there from the Reef's end); the Wreck one big exploration of height and danger; the Lost City every challenge put together, the most taxing; the final level grief, one hit. Eleven levels in all. Failure costs ground, never life, from here to the end (open question 11 settled). Proposed: count in minutes, rotate the kind of tension, teach before testing, peak difficulty in the Lost City, ration "she fails, then recovers", a light note in every area. |
 | 2026-12-12 | The coral level, the owner's: the lamps along the glide's way (door's ledge to top shelf) taken out, and the camera's trip with them: the first shelf is an easy hop to the door's ledge, so they marked one way of two. The trip is now the channel's light to the door, it opens, a beat, back to him. The lift: a block only sends it up if it doesn't overhang the lip's side (one did, caught under the lip, and the lift stuck half way with the block held: a trap); anything stopping it on the way up sends it back down, and it never stops between. |

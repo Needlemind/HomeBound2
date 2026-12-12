@@ -1121,7 +1121,7 @@ thinking:** no puzzles; everything in it must read at a glance. The tension is s
 | Her rage | 0:40 | She smashes the walls behind; rock breaks loose ahead and tumbles into his way: she makes the obstacles |
 | The lights | 0:30 | The fastest: steering at the kelp's glow; the trench pinches to the narrows |
 | The crash | 0:30 | He slips through the narrows; she, eyes shut, too big for them, slams in and wedges (as she was too big for the blowhole). He lands and rights himself, takes the kelp; she breaks loose and lunges; he runs east and crawls into a tiny crawl space as her jaws slam at its mouth (too big again) |
-| The pocket | 0:50 | Up out of a puddle into an air pocket: silence, drips. The makers' flat floor; the mural; her white; the tunnel; her door; the Wreck's first sight |
+| The pocket | 0:50 | Up out of a puddle into an air pocket: the triumph clear now, drips. The makers' flat floor; the mural; her white; the tunnel; her door; the Wreck's first sight |
 
 - **The kelp (the owner's):** magic alien kelp, lit by green, teal, yellow and blue lights at the very end of the
   run; he takes it from the centre of the lights. Its green flares through her milky bell as it goes into his pack
@@ -1131,7 +1131,7 @@ thinking:** no puzzles; everything in it must read at a glance. The tension is s
   colour, and it doesn't come back: white, for good** (the first turn, in a still moment, Pillar 6). Then she slides
   off his helmet onto his back, slowly: her cost shown where no clock is running ("slower to reach"). No flicker, no
   failing and recovering: the drain is the story.
-- **The mural:** in the air pocket, the first stillness of the level (the music cut dead at her crash). The conch and
+- **The mural:** in the air pocket, the first stillness of the level (no chase; the triumph playing on). The conch and
   the coral lit, the kelp flashes in and stays, the sonar pings, the pearl flashes (the Wreck next). **The old voice**
   speaks here, its once for the area (the owner's words): **"ARE YOU QUICK ENOUGH?"**
 - **Her keys:** a makers' door at the tunnel's end, into the Wreck; she opens it slowly, white, Barnes waiting for her.
@@ -1147,8 +1147,12 @@ thinking:** no puzzles; everything in it must read at a glance. The tension is s
   synth stabs, an acid line. **Threatening, not jolly** (the owner's, after first play): E Phrygian, E minor leaning on
   F (the half step) and B flat (the tritone), no major chord anywhere; a low galloping bass, the acid line chewing on
   the half step and the tritone, low detuned stabs, a low drone; in the last stretch a siren between E and F. (The
-  Shallows' tune is gone from it: it made it jolly.) It hits as she comes, and cuts dead at her crash; then silence
-  and drips in the pocket.
+  Shallows' tune is gone from it: it made it jolly.) It hits as she comes, and cuts dead at her crash: silence on the
+  floor until the kelp is his. **Then the triumph (the owner's):** a variation on the title song's triumph (HOMEBOUND's
+  title, section C: its chords and its tune in long notes), on the chase's breakbeat, the tune answered by a phrase
+  that climbs higher and turns on A; muffled under the water through the lunge and the crawl space, opening out bright
+  as he comes up into the air pocket, and playing on through the mural, her door and the tunnel until the Wreck is in
+  sight and the level ends.
 - **Pace:** the chase is its own (the fall). On the floor and in the pocket, his walk a little quicker than the
   Shallows' (Proposed: 1.08), under the test area's ceiling.
 - **Password:** DEPTH (the owner's).
@@ -1204,6 +1208,7 @@ above in place. To judge in play:
 
 | Date | Change |
 |---|---|
+| 2026-12-12 | The Deep Run (the owner's): once the kelp is his, the music turns to a variation on the title song's triumph (section C), on the chase's breakbeat, muffled under the water and clear in the air pocket, until the Wreck is in sight. Its own song, `deeprunwin`; the pocket no longer silent. |
 | 2026-12-12 | The Deep Run, the owner's notes after first play. Easy to hard smoothly: wide ledges in the drop and open water pull back into the walls as he comes (less and later each time), the walls' ledges start further apart and tighten, her rage's too; he sits higher on the screen to see more coming, her jaws just above. Long soft streaks near the camera at speed (the depth engine). The watchers replace the little fish: the Reef's flock with him all the way down, leading into the gaps, round the kelp's lights, into the crawl space, up out of the puddle into the pocket, watching at the mural, flying on down the tunnel. The music threatening, not jolly: E Phrygian, a galloping bass, a siren in the last stretch; the Shallows' tune taken out of it. |
 | 2026-12-12 | The Deep Run built as a blockout, playable end to end: the drop, the five stretches (the egg's nook in the walls, loose rock in her rage, the trench pinching to the narrows), her crash, the kelp in its four lights, the lunge and the crawl space, the pocket, the mural with the old voice, her white for good and her slide to his back, her slow door, the tunnel, a placeholder Wreck. The chase is about 1:55 at a full dive (the table says 2:40). Its song (`deeprun`), her bleach (`JELLY.bleach`). Not built: her daughter, the narrow focus, the Wreck's real look. |
 | 2026-12-12 | The Deep Run designed (the owner's): one level, a flight for his life, run on instinct. Mother (the Even Bigger Fish) bears down from the top of the screen, eyes squeezed shut, raging (her daughter, stung in the Crags, seen at her side for a second); Barnes head down throughout, steering, Jump to dive harder; losing ground is her gaining, and a catch is a gulp and a spit back to the last checkpoint. Breath is relied on, not taught (her gift, not his skill; no skill for him here); no sting asked. The stretches: the drop, open water, the walls, her rage, the lights; she crashes into the narrows (too big, eyes shut); the kelp in the centre of its four lights; the crawl space as she lunges; the air pocket, the mural (the old voice: "ARE YOU QUICK ENOUGH?"), her white for good as she lights it, the tunnel, her door, the Wreck's first sight. Her colour drains with depth to a milky white. A little fleeing fish for the light note. No watchers. One egg (five placed, five left: the stale "six" fixed). Electronic music, Daft Punk meets the Prodigy, cut dead at the crash. Password DEPTH. |

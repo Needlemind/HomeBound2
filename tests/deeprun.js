@@ -50,7 +50,7 @@ let r;
   // 1 THE DROP: from black, head down; the quiet (no music, no her); the rumble; she comes out of the black, the music with her
   r = await p.evaluate(() => { fresh(); const s = {}; s.mode = LEVEL.mode; s.y0 = P.y;
     go(DR_IN.her - 5, ['Space']); s.quiet = !LEVEL.her.on && !SND.deepRunOn; s.fell = Math.round(P.y - s.y0);
-    go(10, ['Space']); s.on = LEVEL.her.on; s.music = SND.deepRunOn; s.d = Math.round(P.y - LEVEL.her.y); s.bleach = +JELLY.bleach.toFixed(3); return s; });
+    go(10, ['Space']); s.on = LEVEL.her.on; s.music = SND.deepRunOn && SND.song === 'deeprun'; s.d = Math.round(P.y - LEVEL.her.y); s.bleach = +JELLY.bleach.toFixed(3); return s; });
   check('the drop: head down from the start, falling; the quiet (no music, no Mother) till the rumble; she comes, the music with her, out of the black above',
     r.mode === 'chase' && r.fell > 300 && r.quiet && r.on && r.music && r.d > 200 && r.bleach > 0, r);
   await p.evaluate(() => { go(60, ['Space']); }); await shot('drop');
@@ -87,8 +87,9 @@ let r;
   check('the floor: he rights himself over the chamber and lands; at the kelp, in the middle of its lights, she takes it (a held moment)', r.mode === 'floor' && r.take && r.held, r);
   await p.evaluate(() => go(DR_TAKE.reach[1])); await shot('kelp');
   await p.evaluate(() => go(DR_TAKE.flare[0] - DR_TAKE.reach[1] + 20)); await shot('flare');
-  r = await p.evaluate(() => { go(DR_TAKE.end); return { got: LEVEL.kelpGot, lunge: !!LEVEL.lunge, bleach: +JELLY.bleach.toFixed(2) }; });
+  r = await p.evaluate(() => { const s = { before: SND.song }; go(DR_TAKE.end); return { ...s, got: LEVEL.kelpGot, lunge: !!LEVEL.lunge, bleach: +JELLY.bleach.toFixed(2), song: SND.song, clear: SND.deepRunClearOn }; });
   check('the kelp: in his pack; her colour drained to 0.9; her lunge begins', r.got && r.lunge && r.bleach === 0.9, r);
+  check('the music: silent from her crash until the kelp is his, then the title\'s triumph, varied, muffled under the water', r.before === 'deeprun' && r.song === 'deeprunwin' && r.clear === 0, r);
 
   // 6 HER LUNGE, caught in the open: standing about, her jaws come down on him; gulped, back by the kelp, wedged again, the lunge again
   r = await p.evaluate(() => { const s = {}; for (let t = 0; t < DR_LUNGE.hit + 4 && !LEVEL.gulp; t++) go(1); s.gulp = !!LEVEL.gulp && LEVEL.gulp.floor;
@@ -110,6 +111,8 @@ let r;
   r = await p.evaluate(() => { for (let t = 0; t < 200; t++) go(1, ['ArrowRight', 'ArrowDown']);
     for (let t = 0; t < 200 && !LEVEL.inPocket; t++) go(1, t % 30 < 10 ? ['ArrowRight', 'Space'] : ['ArrowRight']); return { pocket: LEVEL.inPocket, feet: Math.round(P.y + P.h), floor: DR_PK.floor }; });
   check('the pocket: through the crawl, up out of the water, onto the makers\' flat floor', r.pocket && r.feet === r.floor, r);
+  r = await p.evaluate(() => ({ song: SND.song, clear: SND.deepRunClearOn }));
+  check('the music: still the triumph, clear now in the air', r.song === 'deeprunwin' && r.clear === 1, r);
   await shot('pocket');
 
   // 9 THE MURAL: the kelp in; the ping; the old voice ("ARE YOU QUICK ENOUGH?"); white, for good; kept; she slides to his back
@@ -134,8 +137,8 @@ let r;
   r = await p.evaluate(() => { const s = {}; let t = 0; for (; t < 600 && !LEVEL.end; t++) go(1, ['ArrowRight']); s.end = !!LEVEL.end; const c0 = camX;
     go(DR_VIEW.pan + 10); s.panned = Math.round(camX - c0); return s; });
   await shot('wreck');
-  r = { ...r, ...(await p.evaluate(() => { go(DR_VIEW.fade[1]); return { won: gameover && win }; })) };
-  check('the tunnel to the lip: the camera goes out to the Wreck\'s first sight; the level won', r.end && r.panned > 40 && r.won, r);
+  r = { ...r, ...(await p.evaluate(() => { const song = SND.song; go(DR_VIEW.fade[1]); return { won: gameover && win, song }; })) };
+  check('the tunnel to the lip: the camera goes out to the Wreck\'s first sight, the triumph still playing; the level won', r.end && r.panned > 40 && r.won && r.song === 'deeprunwin', r);
   r = await p.evaluate(() => ({ ahead: LEVEL.birds.every(b => b.x > P.x + 40) }));
   check('the watchers fly on ahead of him, out of the tunnel', r.ahead, r);
 

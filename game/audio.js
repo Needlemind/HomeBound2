@@ -660,7 +660,41 @@ const SND = (() => {
       if (bar === 3 && row >= 12 && L >= 2) play(B.snare, 0.9 + (row - 12) * 0.08, t, 0.06 + (row - 12) * 0.03, 0, 0, musicBus);   // a fill into the phrase
     },
   };
-  const SONGS = { deeprun: DEEPRUN_SONG, shallows: SHALLOWS_SONG, stacks: STACKS_SONG, spouts: SPOUTS_SONG, conch: CONCH_SONG, crags: CRAGS_SONG, coral: CORAL_SONG, deep: DEEP, shore: SHORE_SONG };   // (deep: the workbench's; shore: the title's, both HOMEBOUND's)
+  // THE DEEP RUN, WON (the owner's): from the kelp in his pack to the Wreck in sight, a variation on the title's
+  // triumph (SHORE_SONG's section C: its chords, its tune in long notes, doubled an octave up), on the Deep Run's
+  // breakbeat; T2 answers the tune, climbing higher, and turns on A to lead back in; T3 the tune again, doubled up. Heard through murk: muffled
+  // under the water (the floor, the crawl space), opening out bright in the air pocket (SND.deepRunClear(1))
+  const DRW = { clear: 0 };
+  function deepRunClear(on) { DRW.clear = on ? 1 : 0; }
+  const MEL_CV = [[[74,8],[77,8]], [[79,8],[81,8]], [[82,12],[81,4]], [[81,8],[73,8]]];
+  const DEEPRUN_WIN_SONG = {
+    bpm: 150,
+    sec: { T1: { ch: ['Bb','C','Dm','Dm'], lead: MEL_C }, T2: { ch: ['Bb','C','Dm','A'], lead: MEL_CV, oct: true, harpsi: true },
+           T3: { ch: ['Bb','C','Dm','Dm'], lead: MEL_C, oct: true, harpsi: true } },
+    order: ['T1','T2','T3','T2'],
+    row(t, S, bar, row) {
+      const c = CH[S.ch[bar]], beat = row % 4 === 0, M = murk || musicBus;
+      if (murk && row === 0) murk.frequency.setTargetAtTime(DRW.clear ? 16000 : 900, t, DRW.clear ? 0.8 : 0.3);   // under the water, then the air
+      if (beat) play(B.kick, 1, t, 0.4, 0, 0, M);
+      if (DR_BREAK.k.includes(row) && !beat) play(B.kick, 1.05, t, 0.28, 0, 0, M);                 // the chase's break, now carrying him
+      if (DR_BREAK.s.includes(row)) play(B.snare, 1, t, 0.18, 0.05, 0, M);
+      if (row === 4 || row === 12) play(B.clap, 1, t, 0.12, 0.1, 0, M);
+      if (row % 4 === 2) play(B.hat, 1.1, t, 0.07, 0.35, 0, M); play(B.shaker, 1, t, beat ? 0.025 : 0.015, -0.3, 0, M);
+      if (row % 2 === 0) play(B.sub, r36(c.bass + 12 + (row % 4 === 2 ? 12 : 0)), t, row % 4 === 2 ? 0.22 : 0.3, 0, 1.6 * ROW, M);   // the title's octave-jumping bass
+      play(B.harp, r60(c.arp[ARP[row]]), t, beat ? 0.09 : 0.05, -0.55, 0, M);                     // its harp
+      { const tones = [c.pad[0] - 12, c.pad[1] - 12, c.pad[2] - 12, c.pad[0], c.pad[1], c.pad[2]];   // its acid
+        play(B.acid, Math.pow(2, (tones[ACID16[row]] - 48) / 12), t, beat ? 0.08 : 0.05, 0.45 * Math.sin(bar * 2 + row * 0.4), 0, M); }
+      if (row === 2 || row === 6 || row === 10 || row === 14) c.pad.forEach((m, i) => play(B.epiano, r60(m), t + i * 0.006, 0.035, -0.3 + i * 0.3, 1.5 * ROW, M));
+      if (row === 0 && bar % 2 === 0) c.pad.forEach((m, i) => play(B.pad, r60(m - 12), t + i * 0.03, 0.035, -0.5 + i * 0.5, 30 * ROW, M));
+      { let at = 0; for (const [m, len] of S.lead[bar]) { if (at === row && m) {                    // the tune, the triumph's
+        play(B.lead, r60(m), t, 0.12, 0.3, len * ROW * 0.85, M);
+        play(B.pulse, r60(m + (S.oct ? 12 : 0)), t, S.oct ? 0.06 : 0.05, -0.3, len * ROW * 0.8, M);
+        if (S.harpsi) play(B.harpsi, r60(m - 12), t, 0.08, 0.45, 0, M); }
+        at += len; } }
+      if (bar === 3 && row >= 12) play(B.snare, 1 + (row - 12) * 0.05, t, 0.06 + (row - 12) * 0.03, 0, 0, M);   // a fill into the phrase
+    },
+  };
+  const SONGS = { deeprun: DEEPRUN_SONG, deeprunwin: DEEPRUN_WIN_SONG, shallows: SHALLOWS_SONG, stacks: STACKS_SONG, spouts: SPOUTS_SONG, conch: CONCH_SONG, crags: CRAGS_SONG, coral: CORAL_SONG, deep: DEEP, shore: SHORE_SONG };   // (deep: the workbench's; shore: the title's, both HOMEBOUND's)
   let song = SHORE_SONG, want = 'shore', sec = 0, bar = 0, row = 0, next = 0;
   function scheduleRow(t) { song.row(t, song.sec[song.order[sec]], bar, row); }
   function advance() {
@@ -703,7 +737,7 @@ const SND = (() => {
       if (p.pan) p.pan.value = Math.random() * 1.6 - 0.8;
       s2.connect(g); g.connect(p); p.connect(ambBus); p.connect(revSend); s2.start(now + 0.1);
     }
-    if (now > nextCall && !(want === 'coral' && !CRL.on) && want !== 'deeprun') { // distant alien call (not in the dark room: only the drips)
+    if (now > nextCall && !(want === 'coral' && !CRL.on) && want !== 'deeprun' && want !== 'deeprunwin') { // distant alien call (not in the dark room: only the drips)
       nextCall = now + 7 + Math.random() * 9;
       const o = ac.createOscillator(), g = ac.createGain(), p = panner(), t = now + 0.1, f = 700 + Math.random() * 500;
       o.type = 'sine'; p.pan.value = Math.random() * 1.6 - 0.8;
@@ -817,5 +851,5 @@ const SND = (() => {
   function songLength(name) { const S = SONGS[name]; return S ? passRows(S) * 60 / S.bpm / 4 : 0; }
   function songPos() { return ((sec * 4 + bar) * (song.rows || 16) + row) * ROW; }
   function spectrum(out) { if (!scope || !ac || ac.state !== 'running') return false; scope.getByteFrequencyData(out); return true; }
-  return { start, sfx, spectrum, songLength, songPos, lap, toggleMusic, duck, rain, setSong, wellMood, conchAir, coralMusic, deepRunMusic, drag, get deepRunOn() { return DRM.on; }, get coralOn() { return CRL.on; }, get song() { return want; }, get musicOn() { return musicOn; }, get running() { return !!ac && ac.state === 'running'; } };
+  return { start, sfx, spectrum, songLength, songPos, lap, toggleMusic, duck, rain, setSong, wellMood, conchAir, coralMusic, deepRunMusic, deepRunClear, drag, get deepRunOn() { return DRM.on; }, get deepRunClearOn() { return DRW.clear; }, get coralOn() { return CRL.on; }, get song() { return want; }, get musicOn() { return musicOn; }, get running() { return !!ac && ac.state === 'running'; } };
 })();

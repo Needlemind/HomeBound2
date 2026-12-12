@@ -15,6 +15,7 @@
 //   start:   {x, y}            where he begins (default: the level's spawn)
 //   prepare(L)                 called before every move tried: put the level as it is mid-play (Jelly awake…)
 //   goals:   [{name, x0, x1, y}]   ground to reach (y: its top)
+//   everyStateSpots: true      find the spots in every state, not just the first (game/reef2.js: its blocks)
 //   states:  [{name, set(L), start, expect: {goal name: true/false}}]   e.g. the seal shut, then open; start
 //            ({x, y}: ground) begins that state somewhere else, e.g. past the first step of a puzzle
 const path = require('path'), fs = require('fs');
@@ -37,14 +38,18 @@ const LV = +(process.argv[2] || 0);
       P.x = x; P.y = bot - P.h; P.vx = 0; P.vy = 0; P.apexY = P.y; P.leaveB = bot; P.chute = false; P.fold = 0; P.runT = 0; P.grnd = true; };
     const fresh = st => { L.play.start(L); if (R.prepare) R.prepare(L); if (st) st.set(L); gameover = false; VIS.cur = null; VIS.k = 0; VIS.spots.forEach(s => s.seen = true); };
 
-    // 1. every spot he can stand on, every 6px, on every surface
-    const STEP = 6, nodes = [], rows = {};
-    fresh(R.states[0]);
-    for (let x = 0; x <= WW - P.w; x += STEP) {
-      const tops = new Set(L.colliders.filter(c => c.x < x + P.w - 1 && c.x + c.w > x + 1).map(c => Math.round(c.y)));
-      for (const y of tops) for (const crouch of [false, true]) {   // standing, or else on hands and knees (a crawlspace)
-        place(x, y); if (crouch) { setCrouch(true); go(['ArrowDown']); go(['ArrowDown']); } else { go(); go(); }
-        if (P.grnd && Math.abs(P.y + P.h - y) < 1.5 && Math.abs(P.x - x) < 1) { const n = { id: nodes.length, x, y, crouch }; nodes.push(n); (rows[y] = rows[y] || []).push(n); break; } }
+    // 1. every spot he can stand on, every 6px, on every surface: in the first state, or with everyStateSpots in
+    //    every state (a block moved is new ground)
+    const STEP = 6, nodes = [], rows = {}, had = new Set();
+    for (const st of R.everyStateSpots ? R.states : [R.states[0]]) { fresh(st);
+      for (let x = 0; x <= WW - P.w; x += STEP) {
+        const tops = new Set(L.colliders.filter(c => c.x < x + P.w - 1 && c.x + c.w > x + 1).map(c => Math.round(c.y)));
+        for (const y of tops) { if (had.has(x + ',' + y)) continue;
+          for (const crouch of [false, true]) {   // standing, or else on hands and knees (a crawlspace)
+            place(x, y); if (crouch) { setCrouch(true); go(['ArrowDown']); go(['ArrowDown']); } else { go(); go(); }
+            const inRock = !crouch && L.colliders.some(c => c.t === 'g' && P.x < c.x + c.w && P.x + P.w > c.x && P.y < c.y + c.h - 0.5 && P.y + P.h > c.y + 0.5);   // (standing where he can't: not a spot)
+            if (P.grnd && !inRock && Math.abs(P.y + P.h - y) < 1.5 && Math.abs(P.x - x) < 1) { const n = { id: nodes.length, x, y, crouch }; nodes.push(n); had.add(x + ',' + y); (rows[y] = rows[y] || []).push(n); break; } } }
+      }
     }
     const nearest = (x, bot) => { let best = null, bd = 1e9;
       for (const y in rows) { if (Math.abs(+y - bot) > 2) continue; for (const n of rows[y]) { const d = Math.abs(n.x - x); if (d < bd) { bd = d; best = n; } } }

@@ -12,6 +12,8 @@
 //                                        and drains back to stone. One next, always (the order is fixed): the
 //                                        Shallows {light: 0, hint: [1]}, the Reef {light: 1, hint: [2]}, and so on
 //   muralEndSound(t, S, pan)             its sounds, called every frame of the scene
+//   drawMuralPing(t)                     the sonar's ping (t frames since it sounded), rippling out from him: the
+//                                        ping that ends every area's mural (screen space, in a level's drawOverlay)
 //   MURAL_AREAS                          which area each picture belongs to
 // The order of the game (DESIGN.md section 4): the Shallows, then the Reef, then the Deep Run, the Wreck and the Lost
 // City in any order, then the final level.
@@ -75,11 +77,14 @@ function drawMuralIcon(i, x, y, c, h){                 // i: 0 the conch .. 4 th
 
 const MURAL_AREAS = ['shallows', 'reef', 'deeprun', 'wreck', 'city'];
 function muralFound(i){ const F = loadProgress().extra.found; return !!(F && F[i]); }
+// lit on the panel: found, or an earlier area's (one road: by this mural, every area before it is done, whatever
+// the save says, e.g. in test play). before: how many areas come before this mural's (the Reef's: 1, the conch)
+const muralLit = (i, before) => i < (before || 0) || muralFound(i);
 function muralFind(i){ const X = loadProgress().extra; (X.found || (X.found = []))[i] = true; saveProgress(); }
 
 // the end of an area: the timings, in frames from S.at (the new one) and S.hintAt (where next)
 const MURAL_FLASH = 28, MURAL_HOLD = 76, MURAL_DRAIN = 50;
-function muralEndCol(t, S){
+function muralEndCol(t, S){                                                    // (S.before: see muralLit)
   return (i, hi) => {
     if(i > 4) return 0;
     const c = MURAL_INGR[i][hi ? 1 : 0];
@@ -87,11 +92,11 @@ function muralEndCol(t, S){
       if(s < 0) return S.had ? c : MURAL_STONE;
       return s < MURAL_FLASH && ((s >> 2) & 1) ? MURAL_STONE : c; }
     if(S.hint && S.hint.includes(i)){ const s = t - S.hintAt;                    // where next: flashes in (white-hot first),
-      if(s < 0) return muralFound(i) ? c : MURAL_STONE;                         // holds, and drains back to stone
+      if(s < 0) return muralLit(i, S.before) ? c : MURAL_STONE;                  // holds, and drains back to stone
       if(s < MURAL_FLASH) return ((s >> 2) & 1) ? MURAL_STONE : (s < 8 ? '#fff4e0' : c);
       if(s < MURAL_HOLD) return c;
       return mixHex(c, MURAL_STONE, Math.min(1, (s - MURAL_HOLD) / MURAL_DRAIN)); }
-    return muralFound(i) ? c : MURAL_STONE;                                     // found before: lit; the rest: stone
+    return muralLit(i, S.before) ? c : MURAL_STONE;                              // found before (or an earlier area's): lit; the rest: stone
   };
 }
 // where next is flaring: 0..1 (for a glow round each picture S.hint names)
@@ -103,4 +108,10 @@ function muralEndSound(t, S, pan){
   if(t === S.at){ SND.sfx('glint', 1, pan, 0.8); SND.sfx('chime', 1.2, 0, 0.6); }
   if(S.hint && t === S.hintAt){ SND.sfx('glint', 0.75, pan, 0.8); SND.sfx('chime', S.hint.length > 1 ? 0.8 : 0.9, pan, 0.5); }   // a lower note: not yet
   if(S.hint && t === S.hintAt + MURAL_HOLD) SND.sfx('hum', 0.5, pan, 0.35, 0.6);
+}
+function drawMuralPing(t){
+  const sx = P.x + 5 - camX, sy = P.y + 8 - camY;
+  for(const off of [0, 25, 50]){ const r = (t - off) * 2.2; if(r <= 0 || r > 260) continue;
+    ctx.strokeStyle = `rgba(120,255,200,${Math.max(0, 1 - r / 260).toFixed(2)})`; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(Math.round(sx), Math.round(sy), r, 0, 7); ctx.stroke(); }
 }

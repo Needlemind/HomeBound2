@@ -260,14 +260,14 @@ function drawGrottoDark(L, cx, cy){
   { const tk = sh4Torch(L.open); if(tk > 0) sh4TorchCut(g, cx, cy, tk); }                         // his torch, while it lasts
   const her = !JELLY.grey && !(L.air && L.air.out > 40);       // her glow round him (out, when she flickers)
   const hk = sh4HerLight(L);                                     // (fading out before the slam)
-  if(her && hk > 0 && !L.home && !L.follow && !L.mural){ const j = sh4JellyLight(); sh4Hole(g, j.x - cx, j.y - cy, 40, 0.6 * hk); }
+  if(her && hk > 0 && !L.home && !L.follow && !L.mural){ const j = sh4JellyLight(); sh4Hole(g, j.x - cx, j.y - cy, JELLY_LIGHT.r, JELLY_LIGHT.hole * hk); }
   ctx.drawImage(SH4_DARK, 0, 0);
   if(L.grab && hk < 1 && L.grab.t < SH4_GRAB.burst){ ctx.fillStyle = `rgba(0,4,8,${(0.45 * (1 - hk)).toFixed(3)})`; ctx.fillRect(0, 0, VW, VH); }   // and the whole place sinks into the black: a breath, then the slam
 }
 // over the dark: the shafts themselves, faintly (the light in the water), motes turning in them, caustics where
 // they land (a net of light, wandering), and a sparkle where the skylight's falls on the dome's water
 // where she is on his back (the middle of her body, measured off the hero's sprites): her light comes from there
-function sh4JellyLight(){ return {x: P.x + (P.dir > 0 ? -1 : 11), y: P.y + P.h - 17}; }
+function sh4JellyLight(){ return jellyLightAt(); }   // (the kit's)
 function drawGrottoLight(L, cx, cy){
   if(SH4_DT - 6 - cy >= VH) return;
   { const tk = sh4Torch(L.open); if(tk > 0 && L.open.wet > SH4_OPEN.fade * 0.5) sh4TorchTint(cx, cy, tk); }
@@ -275,10 +275,7 @@ function drawGrottoLight(L, cx, cy){
   { const her = !JELLY.grey && !(L.air && L.air.out > 40);                                      // her light, teal, round him: it's
     if(her && !L.home && !L.follow && !L.mural && (!L.open || L.open.wet)){                       // hers, not a lamp (strongest once
       const k = L.open ? Math.max(0, Math.min(1, ((L.open.down || 0) - SH4_LOOK.fail) / 50)) : 1, p = (0.85 + 0.15 * Math.sin(frame * 0.07)) * sh4HerLight(L);   // the torch has died)
-      const j = sh4JellyLight(), gx = j.x - cx, gy = j.y - cy, gr = ctx.createRadialGradient(gx, gy, 0, gx, gy, 40);
-      gr.addColorStop(0, `rgba(74,224,196,${(0.24 * p * (0.25 + 0.75 * k)).toFixed(3)})`);
-      gr.addColorStop(0.4, `rgba(40,170,150,${(0.09 * p * (0.25 + 0.75 * k)).toFixed(3)})`); gr.addColorStop(1, 'rgba(26,138,128,0)');
-      ctx.fillStyle = gr; ctx.fillRect(gx - 40, gy - 40, 80, 80); } }
+      const j = sh4JellyLight(); drawJellyLight(j.x - cx, j.y - cy, p, 0.25 + 0.75 * k); } }   // (the kit's)
   for(const k of SH4_CRACKS){ const S = sh4Shaft(k); if(S.x1 + S.w1 < cx - 20 || S.x0 - S.w1 > cx + VW + 20) continue;
     sh4Streaks(ctx, S, cx, cy, k.sky ? 0.2 : 0.2, (a) => `rgba(210,250,225,${a.toFixed(3)})`);
     for(let i = 0; i < (k.sky ? 22 : 8); i++){                                                  // motes, drifting down and across

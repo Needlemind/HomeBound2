@@ -14,6 +14,8 @@
 //   eggs         newEggs: Jelly's eggs, a handful in each area; picked up and kept (the engine's GAME hooks run them)
 //   the well     makersShaftImg, drawShaftRings, drawMakersWellMouth: the makers' shaft and its mouth (level 3's well;
 //                level 4 falls out of its foot, and is spat up a blowhole made the same way)
+//   blocks       newBlock: a square of old stone he leans into and pushes (the Reef's skill, from its level 2): it
+//                slides, falls off edges, and a block pushed where it can't be brought back sinks and rises at home
 //   (the mural is game/mural.js)
 //
 // A level sets L.water (the surface) and L.bed (the sea floor) if it has water.
@@ -29,14 +31,19 @@ const kitPan = x => Math.max(-1, Math.min(1, ((x - camX) / VW) * 2 - 1));
 const kitNear = x => { const d = Math.max(0, camX - x, x - (camX + VW)); return Math.max(0, 1 - d / 320); };
 // footsteps by what's underfoot: sand (mat 'dune' or 'sand'), stone (anything else), or a slosh in the water.
 // S: {d} kept by the level (reset it to {d: 6}); quiet: no steps (a held scene)
-function kitSteps(S, quiet){
+// o (optional): {v, wet, echo, echoV}: louder or softer, more reverb, and an echo off far walls (echo: its delay in
+// frames, echoV its volume): a big empty room (the Reef's level 2)
+function kitSteps(S, quiet, o){
+  if(S.q) S.q = S.q.filter(e => { if(frame < e.at) return true; SND.sfx(e.name, e.rate, e.pan, e.v, 1); return false; });   // echoes due
   if(!P.grnd || Math.abs(P.vx) < 0.3 || quiet){ S.d = 6; return; }
   const wet = LEVEL.water !== undefined && P.y + P.h > LEVEL.water + 2;
   S.d += Math.abs(P.vx); if(S.d < (wet ? 16 : P.crouch ? 13 : 10)) return; S.d = 0;
   if(wet){ SND.sfx('wade', 0, kitPan(P.x + 5) * 0.4); return; }
   const g = LEVEL.colliders.find(c => Math.abs(c.y - (P.y + P.h)) < 1.5 && P.x + P.w > c.x && P.x < c.x + c.w);
   const soft = g && (g.mat === 'dune' || g.mat === 'sand');
-  SND.sfx(soft ? 'sand' : 'stone', 0, kitPan(P.x + 5) * 0.4, P.crouch ? 0.6 : 1);
+  const v = (P.crouch ? 0.6 : 1) * (o && o.v !== undefined ? o.v : 1), name = soft ? 'sand' : 'stone', rate = o ? 0.85 + Math.random() * 0.3 : 0, pan = kitPan(P.x + 5) * 0.4;
+  SND.sfx(name, rate, pan, v, o ? o.wet || 0 : 0);
+  if(o && o.echo) (S.q || (S.q = [])).push({at: frame + o.echo, name, rate: rate * 0.97 || 0.97, pan: -pan, v: v * (o.echoV || 0.3)});
 }
 // water lapping at stone: xs, the edges of rock standing in the water. Louder the nearer he is, from its side
 function kitLap(xs){
@@ -1089,4 +1096,92 @@ function drawLancer(F){
   ctx.imageSmoothingEnabled = was;
   if(F.mode === 'dart') for(let k = 1; k < 4; k++){ ctx.fillStyle = `rgba(200,240,255,${(0.35 - k * 0.08).toFixed(2)})`; ctx.fillRect(Math.round(F.x - F.dir * (LANCER_LEN + 4 + k * 5)), Math.round(F.y) + (k & 1 ? -2 : 2), 4, 1); }   // its wake
   ctx.globalAlpha = 1;
+}
+
+// ── blocks (the Reef's level 2: Barnes's third skill, pushing). A square of old stone standing in the level as a solid.
+// Walk into one and keep walking: he leans in (B.lean frames: the first time, half a beat), then it gives and slides,
+// slower than he walks; let go and it stops. He can't pull, and not with his hands full (a stone), nor one with
+// anything on it. Pushed past an edge (its middle over nothing) it tips off and falls, landing heavily: blocks fall
+// onto blocks. Nothing is lost: the level's lost(b) says when one is where it can't be brought back, and then it sinks
+// into the floor and rises again at its home (b.home: set it when its home changes, e.g. where it first landed).
+//   const K = newBlock({x, y (its top), w, h, pal})   push it into L.solids; blocksReset(Ks) in play.start;
+//   updateBlocks(Ks, {lost(b), lean(b), onPush(b), onLand(b), canPush(b, dir)}) in play.update; drawBlock(b) in drawWorld
+const BLOCK_PUSH = 0.55, BLOCK_LEAN = 14, BLOCK_SINK = 34;
+function newBlock(o){ return {w: 20, h: 20, ...o, t: 'g', mat: 'stone', start: {x: o.x, y: o.y}}; }
+function blocksReset(Ks){ for(const b of Ks) Object.assign(b, {x: b.start.x, y: b.start.y, home: {x: b.start.x, y: b.start.y}, vy: 0, lean: 0, tip: 0, fall: false, sink: 0, moved: false}); P.pushing = 0; P.pushMove = false; }
+const blockUnder = (b, x) => LEVEL.colliders.find(c => c !== b && c.t === 'g' && c.h > 0 && Math.abs(c.y - (b.y + b.h)) < 0.6 && c.x <= x && c.x + c.w >= x);
+const blockHit = (b, x, y) => LEVEL.colliders.some(c => c !== b && c.t === 'g' && c.h > 0 && ov(x, y, b.w, b.h, c.x, c.y, c.w, c.h));
+const blockLoaded = b => LEVEL.colliders.some(c => c !== b && c.t === 'g' && Math.abs(c.y + c.h - b.y) < 0.6 && c.x < b.x + b.w && c.x + c.w > b.x)
+  || (P.grnd && Math.abs(P.y + P.h - b.y) < 0.6 && P.x < b.x + b.w && P.x + P.w > b.x);
+const blockWet = () => (LEVEL.stepWet || 0) * 0.7;                              // (in the level's room: its reverb)
+function updateBlocks(Ks, o = {}){
+  P.pushing = 0; P.pushMove = false; let dragged = null;
+  const dir = (K['ArrowLeft'] || K['KeyA']) ? -1 : (K['ArrowRight'] || K['KeyD']) ? 1 : 0;
+  for(const b of Ks){
+    if(b.sink){ b.sink++;                                                    // sinking into the floor, and rising at home
+      if(b.sink !== BLOCK_SINK) dragged = dragged || b;                              // grinding down, and up (the drag's scrape)
+      if(b.sink === BLOCK_SINK){ if(ov(P.x, P.y, P.w, P.h, b.home.x, b.home.y, b.w, b.h) || Ks.some(c => c !== b && ov(c.x, c.y, c.w, c.h, b.home.x, b.home.y, b.w, b.h))) b.sink--; else { b.x = b.home.x; b.y = b.home.y; } }   // (home taken: it waits)
+      if(b.sink >= BLOCK_SINK * 2) b.sink = 0; continue; }
+    // falling, or tipping off an edge
+    const mid = b.x + b.w / 2, under = blockUnder(b, mid);
+    if(!under){ const any = LEVEL.colliders.find(c => c !== b && c.t === 'g' && c.h > 0 && Math.abs(c.y - (b.y + b.h)) < 0.6 && c.x < b.x + b.w && c.x + c.w > b.x);
+      const away = any && !b.fall ? (mid < any.x + any.w / 2 ? -1 : 1) : 0;         // over the edge: it tips off (unless a wall's
+      if(away && !blockHit(b, b.x + away * 1.2, b.y)){ b.x += away * 1.2; b.tip = away; continue; }   // there: wedged, it stays, pushable)
+      if(!away){ b.fall = true; b.vy = Math.min(b.vy + G, 6);
+      let y = b.y + b.vy; const land = LEVEL.colliders.filter(c => c !== b && c.t === 'g' && c.h > 0 && c.x < b.x + b.w && c.x + c.w > b.x && c.y >= b.y + b.h - 0.6 && c.y < y + b.h + 0.01);
+      if(land.length){ y = Math.min(...land.map(c => c.y)) - b.h; b.fall = false; b.vy = 0; b.tip = 0;
+        SND.sfx('land', 0.5, kitPan(b.x), 1.2); SND.sfx('give', 0.7, kitPan(b.x), 1, blockWet()); for(let k = 0; k < 6; k++) burst(b.x + Math.random() * b.w, y + b.h, LEVEL.dust || '#8a8478', 1);
+        b.y = y; if(o.onLand) o.onLand(b); }
+      else b.y = y;
+      if(b.y > LEVEL.h){ b.sink = 1; } continue; } }
+    b.fall = false; b.tip = 0;
+    if(o.lost && o.lost(b)){ b.sink = 1; continue; }
+    // pushing: on its floor, against its face, walking into it
+    const feet = P.y + P.h, touching = dir && P.grnd && !P.carry && Math.abs(feet - (b.y + b.h)) < 3 && P.y < b.y + b.h
+      && (dir > 0 ? Math.abs(P.x + P.w - b.x) < 0.8 : Math.abs(P.x - (b.x + b.w)) < 0.8);
+    if(!touching){ b.lean = Math.max(0, b.lean - 2); continue; }
+    P.pushing = dir;
+    const need = o.lean ? o.lean(b) : BLOCK_LEAN;
+    if(b.lean < need){ if(b.lean === 0 && o.onLean) o.onLean(b); b.lean++; if(b.lean === need) SND.sfx('give', 1, kitPan(b.x), 0.8, blockWet()); continue; }
+    if(blockLoaded(b)) continue;                                                  // (something on it: too heavy)
+    if(o.canPush && !o.canPush(b, dir)) continue;                                // (the level's say: it won't go that way)
+    const nx = b.x + dir * BLOCK_PUSH;
+    if(blockHit(b, nx, b.y)) continue;                                            // against a wall: it won't go
+    b.x = nx; b.moved = true; P.pushMove = true; if(o.onPush) o.onPush(b);
+    dragged = b;
+    if(frame % 6 === 0) burst(dir > 0 ? b.x : b.x + b.w, b.y + b.h - 1, LEVEL.dust || '#8a8478', 1);
+  }
+  SND.drag && SND.drag(dragged ? 1 : 0, dragged ? kitPan(dragged.x) : 0, blockWet());   // one smooth scrape while one moves, easing out as it stops
+}
+// how it looks: old cut stone of the level's palette (pal: dark to light), chipped at its corners, a crack, worn;
+// sinking, it goes down into the floor and comes up again at home
+function drawBlock(b){
+  const pal = b.pal || ['#1a0e12', '#2e1a1e', '#46282a', '#5e3836', '#7a4a42', '#94604e'];
+  let x = Math.round(b.x), y = Math.round(b.y), h = b.h, cut = 0;
+  if(b.sink){ const s = b.sink < BLOCK_SINK ? b.sink / BLOCK_SINK : 2 - b.sink / BLOCK_SINK; cut = Math.round(b.h * s); }
+  for(let j = 0; j < h - cut; j++) for(let i = 0; i < b.w; i++){
+    if((i === 0 || i === b.w - 1) && (j === 0 || j === h - 1)) continue;                      // its corners worn off
+    if(hash2(b.start.x + i, j) < 0.05 && (i < 2 || j < 2)) continue;                            // chipped
+    const edge = i === 0 || j === 0 || i === b.w - 1 || j === h - 1, lit = j === 1 || i === 1, n = hash2(b.start.x * 7 + i, j * 3 + b.start.y);
+    let k = edge ? 0 : lit ? 4 : 2 + (n < 0.3 ? -1 : n > 0.85 ? 1 : 0) + (j > h * 0.6 ? -1 : 0) + (i > b.w * 0.7 ? -1 : 0);
+    ctx.fillStyle = pal[Math.max(0, Math.min(pal.length - 1, k))]; ctx.fillRect(x + i, y + cut + j, 1, 1); }
+  if(cut < h - 4){ ctx.fillStyle = pal[0]; let cx = x + 6 + (b.start.x % 7); for(let j = 3; j < Math.min(h - 3, h - cut - 1); j++){ ctx.fillRect(cx, y + cut + j, 1, 1); if(hash2(b.start.x, j) < 0.4) cx += hash2(j, b.start.y) < 0.5 ? -1 : 1; } }   // a crack down it
+}
+// his pose leaning into one: arms out, as if carrying (engine/hero.js: the c_ poses); still while he leans
+const PUSH = defineAbility({id: 'push', fields: {pushing: 0, pushMove: false},
+  reset(){ P.pushing = 0; P.pushMove = false; },
+  pose: () => P.pushing && P.grnd ? (P.pushMove ? 'c_run' + P.anim : 'c_idle') : null});
+
+// ── her light round him in the dark (the Shallows' level 4 first; every dark level the same look). Where it comes
+// from (the middle of her body on his back, measured off the hero's sprites); its strength; a smooth teal glow,
+// pulsing gently, drawn additive in screen space; and the hole it makes in a level's darkness (JELLY_LIGHT.hole)
+const JELLY_LIGHT = {r: 40, hole: 0.6, core: 0.24, mid: 0.09};
+const JELLY_LIGHT_TEAL = ['74,224,196', '40,170,150', '26,138,128'];
+function jellyLightAt(){ return {x: P.x + (P.dir > 0 ? -1 : 11), y: P.y + P.h - 17}; }
+const jellyLightPulse = () => 0.85 + 0.15 * Math.sin(frame * 0.07);
+function drawJellyLight(gx, gy, p, m, cols){            // p the pulse, m how strong (0-1), cols three rgb triples (centre to edge)
+  const R = JELLY_LIGHT.r, c = cols || JELLY_LIGHT_TEAL, gr = ctx.createRadialGradient(gx, gy, 0, gx, gy, R);
+  gr.addColorStop(0, `rgba(${c[0]},${(JELLY_LIGHT.core * p * m).toFixed(3)})`);
+  gr.addColorStop(0.4, `rgba(${c[1]},${(JELLY_LIGHT.mid * p * m).toFixed(3)})`); gr.addColorStop(1, `rgba(${c[2]},0)`);
+  ctx.fillStyle = gr; ctx.fillRect(gx - R, gy - R, R * 2, R * 2);
 }

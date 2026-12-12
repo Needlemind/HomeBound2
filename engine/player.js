@@ -129,7 +129,7 @@ function movePlayer(B){
 
   if(P.grnd&&moving){
     if(++P.at>=(inWater?6:Math.max(1,Math.round(3/paceNow())))){P.at=0;   // legs keep time with his speed
-     P.anim=(P.anim+1)%8; if(P.anim===0||P.anim===4) SND.sfx('step');}
+     P.anim=(P.anim+1)%8; if(P.anim===0||P.anim===4) SND.sfx('step',0,0,LEVEL.stepVol===undefined?1:LEVEL.stepVol,LEVEL.stepWet||0);}   // (a level can soften them, or give them its room's reverb)
     if(runAmount()>0.9&&pace().run>=0.3&&!inWater&&(frame&7)===0) burst(P.x+5-P.dir*4,P.y+P.h-1,LEVEL.dust||'#a8a098',1);   // kicking up dust
   } else if(P.grnd){P.anim=0;P.at=0;}
   if(P.inv>0)P.inv--;

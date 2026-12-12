@@ -96,10 +96,14 @@ function drawVistaOverlay(){
     let al=Math.min(1,(t-a)/30,(b-t)/30)*e; if(al<=0) return;
     const text=typeof ln==='string'?ln:ln.text;
     if(ln.voice!=='old'){ ctx.globalAlpha=al; pxc(text,VH-16,'#ffd8a8'); ctx.globalAlpha=1; return; }
-    // a voice from the ancient past: cold and pale, and it doesn't hold steady. Now and then it dims for a
-    // moment, or slips a pixel and leaves a faint echo behind
-    const n=hash2(frame>>1,7), x=Math.round((VW-textW(text))/2), slip=n>0.08&&n<0.15?1:0;
-    if(n<0.08) al*=0.35;
-    if(slip){ ctx.globalAlpha=al*0.35; px(text,x-1,VH-16,'#4a8a88'); }
-    ctx.globalAlpha=al; px(text,x+slip,VH-16,'#d4f0ea'); ctx.globalAlpha=1; });
+    drawOldVoice(text,VH-16,al); });
+}
+// a voice from the ancient past: cold and pale, and it doesn't hold steady. Now and then it dims for a moment, or
+// slips a pixel and leaves a faint echo behind. (A level can speak with it outside a view too: the Reef's level 2,
+// as he first pushes)
+function drawOldVoice(text,y,al){
+  const n=hash2(frame>>1,7), x=Math.round((VW-textW(text))/2), slip=n>0.08&&n<0.15?1:0;
+  if(n<0.08) al*=0.35;
+  if(slip){ ctx.globalAlpha=al*0.35; px(text,x-1,y,'#4a8a88'); }
+  ctx.globalAlpha=al; px(text,x+slip,y,'#d4f0ea'); ctx.globalAlpha=1;
 }

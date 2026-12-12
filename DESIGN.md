@@ -172,8 +172,8 @@ This answers open question 11. (In the Reef, where there is air, running out of 
   opens with swing as joy; the Lost City opens with a short, safe stretch of climb before its gauntlet.
 - *Peak difficulty is the Lost City, not the final level.* The final level takes powers away, so it has fewer verbs:
   its weight is grief, not a test (Pillar 6).
-- *Ration "she fails, then recovers".* It has happened five times in six levels (the stacks' door, the spouts' glide,
-  the conch's dark, the Shallows' wall, the Crags' door): it risks teaching the player that she always comes back,
+- *Ration "she fails, then recovers".* It has happened six times in seven levels (the stacks' door, the spouts'
+  glide, the conch's dark, the Shallows' wall, the Crags' door, the coral level's wake): it risks teaching the player that she always comes back,
   which the final level has to break. From here, at most one per area, and her cost shown more often in other ways
   (slower to reach, resting on his shoulder, clinging tighter), the real failure kept for the second turn and the
   final level. Alongside, Barnes protecting her more as she weakens.
@@ -777,9 +777,9 @@ records the shape only.
 1. **The crags** (built, almost complete; below). The surface in view at the top of the screen; the tide; Jelly's
    protection begins (the sting, first seen here). It ends with the makers' current carrying him and
    Jelly back east, off the screen, into level 2 (beat 9, below).
-2. **The second level** (name: Open). He collects the coral and climbs back up to the mural. It begins, to the
-   player's surprise, in a dry room. The mural: the conch lit, the coral in, the kelp flashing (the Deep Run next),
-   and the way on into it.
+2. **The second level** (name: Open). It begins, to the player's surprise, in a dry room, in the dark, where the
+   coral is found; then he pushes his way up and out to the mural (the conch lit, the coral in, the kelp flashing:
+   the Deep Run next), and the land tips him into it (the owner's design, below).
 
 (An earlier outline for level 2, proposed in another discussion the same day, set them down in the coral's chamber
 wholly under the water and flashed the next three together. Superseded: level 2 begins in a dry room, and the mural
@@ -793,8 +793,85 @@ becomes clear with level 2, which the owner is designing now. It is still the op
 final level asks him to crawl and carry and never stop), and it sits beside the Shallows' crawl and carry as a thing
 his own body does, not hers. (Before: swimming, through a tight gap or two, with her waiting ahead, and the proposed
 old voice line "YOU WILL HAVE TO RISE WITHOUT HER"; before that, "keeping still", turned down. Swimming is no longer
-planned anywhere.) **Open:** the old voice's third line for it, and where in level 2 he learns it.
+planned anywhere.) Where: the narrow passage after the stair (the owner's level 2, below), and the old voice's third line
+there, as he first pushes: "HAVE YOU GOT THE STRENGTH?"
 The Deep Run (the owner's, 2026-12-10) is to be a single, supremely fast, slip-and-slide vertical chase.
+
+**Level 2 (Decided, the owner's, 2026-12-11).** (It replaces the outline proposed earlier the same day: the diving
+bell, four locks, a holder; superseded.) The coral comes first, in the dark; then pushing; then one big puzzle room;
+then the daylight and the mural; then the fall into the Deep Run.
+1. *The dark room.* A single room, almost black: the walls barely made out, dusty, old and run down. A flat puddle
+   of water on its left. **No music, the whole time:** only distant dripping water, echoing. Creepy. After three beats
+   Barnes and Jelly crawl out of the puddle, with great difficulty (the current brought them; the level opens from
+   black, so the Crags' current stays the Crags' own). Jelly is glowing teal. Then she flickers grey for a beat, long
+   enough for a player to see something's wrong: the glow the wrong colour, dull. **Then her light goes out.**
+2. *The coral.* The black is punctured by an orange light. The circle of colour animates into the shape of the
+   coral (the mural's coral: `MURAL_CORAL`, `drawCoral`). An orb of teal light joins the orange as Jelly comes
+   round. She stretches for the coral, glows and shivers with success (as with the conch) and puts it in his
+   backpack.
+3. *The door and the stair.* Then the level truly begins. An ancient door opens; grey daylight shows a makers' stair
+   going up, east. The player can run up it.
+4. *The first push.* A narrow passage; a little way in, a square of old crag-coloured stone blocks it. Frustrated,
+   Barnes leans in and pushes against it; after half a beat it gives way and moves. The player pushes it as far
+   right as it goes, and comes out into another big dry room.
+5. *The puzzle room* (the true puzzle). A mixture of pushing blocks, finding ways to gain height, and collecting a
+   glowing stone and setting it on the right action pad. **The pad looks just like a spout's socket, but it isn't:**
+   it opens a door on the upper left. He has to work out how to get up there (the logic: Open, below).
+6. *Out, and the mural.* Through the upper door, out into the daylight. Still grey, as it was when he went into the
+   reef, but there is hope here: sunlight breaking through the clouds. The mural stands there. They approach; the
+   coral lights up for good; the Deep Run's kelp flashes for a moment, then goes dark.
+7. *The leap* (the owner's, 2026-12-12, replacing the fall: "more of an intentional leap than a fall. They go in with
+   purpose"). Once Barnes is out on the crown, the way back down seals shut behind him. After the mural a flock of
+   teal watcher birds swoops in and entices him east; together they head along the reef's back to a cliff top. Jelly
+   peels off his backpack and entices him forward, as she did in the Landing; he jumps (the player's, all of it up to
+   here), and rather than make a parachute she wraps round his helmet, and they drop a great height, the cliff
+   speeding past, and into the dark water like a gannet. (Was: the land tilts, they are tossed down a slope into
+   black water, her glow fading teal to black.)
+
+**Decided (the owner's, 2026-12-11: "I agree with everything"):** he walks to the coral in the dark himself (the
+orange light the first thing to head for); Jelly opens the ancient door (her keys, one door in every level); no
+sting asked in this level (she has only just come round: the rule of one sting a level bends here, on purpose); one
+egg, in the puzzle room, off the way; the puzzle room's logic as proposed below; the sonar's ping kept at the mural;
+on dry stone, his own walk and run. **The old voice comes at the push** (the owner's words), as he first leans into
+the block: **"HAVE YOU GOT THE STRENGTH?"** (its third time, for his third skill). **The ending** (superseded 2026-12-12 by the leap, above): her glow was to be swallowed by the water.
+**Built (2026-12-12), the leap:** the seal, a makers' slab rising in the ramp's mouth as he steps out (he turns at the
+sound); the mural as before; then seven watchers swoop in from the west over his head and wait on the ridge's rocks, a
+hop further east each time he comes near; the ridge runs over the rooms to the cliff top, crags on it as the Crags'
+(tiered stacks, each tier a jump: one to climb over, a dip, a tall one, a low one, and the cliff's own, sheer to the sea). There the
+birds dive off first, one by one, folded, head first; Jelly peels off his pack and waits over the drop, beckoning (no
+chute: she's off him). His jump is his. She swoops in and seals over his helmet, her tentacles streaming back along
+him; over the top of the jump he tips head down, arms back (a gannet), and they drop: the cliff (painted on far below
+the level's foot) runs past, the horizon held at his eye, the sea rising to meet it; in with a narrow splash, two of
+the birds just ahead of them. Under, their line held straight down, the bubbles after them, her light round his
+helmet the brightest thing, thrown on ahead, steady teal (not swallowed: this is her breath, the Deep Run's power,
+given here); then black, her light last. **This moves breath's first showing to the Reef's end** (section 6 says the
+Deep Run; the Deep Run still teaches it). **Open:** the level's name; the music (to be heard); whether the dive should
+hold a beat longer under the water before the end card.
+**Built (2026-12-12), the makers' lift (the owner's choice, replacing the way round):** the first shelf is two blocks
+high; a third block waits on the room's floor. At the lip's end, between it and the shelf's foot, a plate of her doors'
+stone on rails cut in the back wall: it rests on the room's floor. The first push teaches it: the passage's block tips
+off the lip onto the plate, it hums (a block's weight on it, him not leaning on it), and it rises with the block to the
+lip, his glyph breathing on it; pushed on, off its far edge the block falls to the shelf's foot, one high, not enough.
+The empty lift takes him down and stays. Then the room's block onto the plate (it stops against the first), he steps on
+with it, up they go, and off the edge it lands on the first: two high. Up top, with a block on it, the lift waits, goes
+down, comes up again (so from the floor he can always get on); empty, it goes down and stays. It waits for anything
+under it, and for him if he'd be pinned under the door's ledge. A stop on its west edge: a block on it up top can't be
+pushed into the passage (he'd be stuck east of it). The lip's roof (the door's ledge, carried on over the plate) still
+stops a jump to the shelf. A block lost against the room's west wall rises on the floor under the lip. The other order
+works too (the room's block under the raised lift to the foot first, then the lift brings the passage's down for him
+to push along and ride up). *How it looks* (the owner's: it must sell the idea, as an early echo of the lost city): the well's own shaft sunk in the back wall, rings of light in it; two standing stones framing it (the well mouth's pylons, grown into posts); the plate rimmed in the spouts' pale stone, her glyph in it; it rides a braided column of her light from a socket in the floor. As it hums, the rings and the posts' bands light from the floor up; asleep, they glow faintly, so it can be found in the dark. *The blocks* (the owner's: they read as stone or wood) are the makers' too, drawn as theirs (`drawMakersBlock`, shared, for the lost city): her doors' dark stone, a cap and plinth of the spouts' pale stone, a teal inlay, her glyph on a plaque, parted at its waist (the owner's: kin to the stones' and doors', but not the same; `MAKERS_GLYPH_PARTED`), breathing; brighter leant on and riding the lift. *Seeds only* (the owner's): the lift's technology and a puzzle built on it come back after
+the Deep Run. *Why not the way round* (the crawl, shaft and grate, built and taken out the same day): pushing the
+room's block into the west wall to have it rise on the lip was a lesson never taught, and its rising made no sense.
+**Decided (proposed, agreed): the puzzle room.** The pad is set in the floor at the room's right; the glowing stone up on a high ledge
+above it, out of a jump's reach. Blocks (crag-coloured, as the first) make the steps up to it, pushed into place
+(never pulled, so the order matters; a block pushed where it can't come back sinks into the floor and rises at its
+home: nothing lost). Carrying the stone he can't open the chute (the Shallows' rule), so he climbs down with it and
+sets it on the pad. No spout: instead the camera goes to the upper left and the door grinds open (the Shallows'
+seesaw's camera trip), high over the way he came in, nothing under it. The way there is back up where the stone lay,
+and from there, the chute (the room is dry: her bell works in air), gliding left to the door. The "oh": it looks like a
+spout's socket and isn't; the way up is the way he came for the stone. (Alternatives, if it's too slight: the block
+he pushed in through the passage is the last step, so where he left it matters; or the pad lowers the ledge's blocks
+when the stone goes on.)
 
 **Decided (the owner's, 2026-12-10):**
 - *Breath:* level 4's helmet air, moved into the kit (`newAir`), each level saying where its air is: the crag tops
@@ -1013,6 +1090,22 @@ motes rising (stronger while he carries one): here it goes. In the grotto's dark
 | Date | Change |
 |---|---|
 | 2026-12-12 | Pacing (the owner's): one level each from here: the Deep Run a short sharp shock, after which she loses her colour for good (the first turn moved there from the Reef's end); the Wreck one big exploration of height and danger; the Lost City every challenge put together, the most taxing; the final level grief, one hit. Eleven levels in all. Failure costs ground, never life, from here to the end (open question 11 settled). Proposed: count in minutes, rotate the kind of tension, teach before testing, peak difficulty in the Lost City, ration "she fails, then recovers", a light note in every area. |
+| 2026-12-12 | The coral level: the makers' lift (the owner's choice of three). The way round (crawl, shaft, grate) and the block rising on the lip taken out: the owner found pushing a block into the wall to have it reappear above counterintuitive and untaught. A plate at the lip's end, resting on the floor; a block on it and it hums and rises to the lip (the first push teaches it: the passage's block rides it up, then off its edge to the shelf's foot); empty, it goes down and stays; loaded up top it goes down and up again. It waits for anything under it and won't pin him under the door's ledge; its stop keeps a block from being pushed west off it into the passage. The first shelf starts 20 further east (the plate's room), the second and top shelves with it (the reach checker: closer, the shelf's block let him skip a step). The kit: a level's `canPush(b, dir)` may refuse a push. Seeds only: the lift comes back after the Deep Run. |
+| 2026-12-12 | The coral level: stacking. The first shelf two blocks high; a third block on the room's floor; the passage's lands at the shelf's foot off the lip, and the other must be dropped onto it from the lip: a block lost against the room's west wall rises on the lip, and a way round (a crawl, a shaft with a ledge, a makers' grate into the passage) gets him back up behind it. The lip's roof (the door's ledge carried over it) keeps the shelf out of a jump from it. The shelf's block pushed off its west edge wedges under that ledge: it counts as lost and comes back home (the owner found it a trap: wedged, it couldn't be pushed back). The kit: a block tipping toward a wall stays wedged at the edge; one lost waits to rise while its home is taken by another block. |
+| 2026-12-12 | The coral level, the owner's notes before stacking: consistency. The camera's glance at the pad on the first lift taken out (the stones are known by now). The pad's pipe drawn as every other socket's (the kit's dotted crack under the ground, lit as the light runs; no groove, no extra light round the pad). The walk to the cliff given the Crags' verticality: crags stand on the ridge, tier on tier, painted with the Crags' own painter (one to climb over, a dip, a tall stack of three, a low one, the cliff's own stack); the cliff face in the dive painted the same; the level 60px taller for the sky over them; the watchers perch on their tops. |
+| 2026-12-12 | The Reef's level 2's ending rebuilt to the owner's design: the leap, not the fall. The way back seals behind him on the crown (a makers' slab rises in the ramp's mouth); after the mural a flock of seven teal watchers swoops in and leads him east along a new ridge over the rooms to a cliff top, hopping ahead; there they dive off first; Jelly peels off his pack and beckons over the drop (the Landing's); his jump; she wraps round his helmet (no chute) and he tips head down; a long painted drop down the cliff face; a gannet's entry into the dark sea; under, straight down, bubbles, her light steady teal round his helmet and thrown ahead; black, her light last. The tilt, the pit and the teal-to-black fade are gone. The level is taller (sky over the crown) and wider (the ridge and cliff); a dive pose for him (legs together, arms back). Sounds: the drop's wind and the gannet's plunge. The reach checker no longer counts a spot where he'd stand inside rock (a crawlspace's roof), which gave a false way up through the reef's back; levels 1-5 read as before. |
+| 2026-12-11 | The blocks' scrape made smooth (the owner's: too staccato): one continuous grating scrape, looped, while a block moves, easing in as it starts and out in a tenth of a second as it stops (and when it sinks home); the crunch as it gives and lands kept. |
+| 2026-12-11 | The blocks' sound, the owner's (it went on too long, even after a block stopped; it should match what they're made of): they are crag rock, the reef's old coral stone, porous and brittle. They had the stone doors' long grind (2.6 seconds, a new one every third of a second, overlapping); now their own short sounds: a gritty grating drag, crumbs crackling off, a sixth of a second each, so it stops when the block does; a dull crunch as it first gives and as it lands; grinding down and up when it sinks home. In the room's reverb. |
+| 2026-12-11 | The coral level, the owner's notes: the scenery behind the mural now has the Crags' depth (the sky's clouds and far crags out of focus, as at the Crags' start). Her glow and the coral's now match the Shallows' level 4 exactly: one look, the kit's (`drawJellyLight`: a smooth teal glow forty pixels across, pulsing gently, lifting the dark by the same amount), the coral's in its orange; dimmer while she's grey. Level 4 draws hers with it too, pixel for pixel as before. Lower, to show her frailty, stays an option for later levels. |
+| 2026-12-11 | The coral level, the owner's (the real gap at last): from the first shelf he couldn't see the door's ledge at all, in the dark. Now the dark lifts round the ledge and its door, its lip catches the light and a band of her light runs along its face, breathing, brighter once the door opens. (The lamps below stay, dead till the door opens.) |
+| 2026-12-11 | The coral level, the owner's (correcting the entry below: the gap was the glide, not the blocks): he didn't know he could get from the top shelf all the way to the door's ledge on the left. Now a line of the makers' small lamps is set in the back wall along the glide's way, from the ledge up to the top shelf's edge: dead till the door opens, then lit one by one from the door, the camera following them up to the shelf before it comes back to him; they stay lit. The blocks' outlines below are taken out again (not what was meant; too much said). |
+| 2026-12-11 | The coral level, the owner's: seeing that the jump up from the second block is possible is the guidance needed. At the foot of each shelf's wall, where a block makes a step, a block's outline in her light with her small glyph in it (as an empty socket shows its stone's), breathing, brighter while he pushes, gone once a block stands there. |
+| 2026-12-11 | The coral level's opening halved (the owner's: too slow): about 7 seconds from black to his first step, was 14; every beat kept (the fade up, the puddle, the crawl out, her grey, the dark, the orange becoming the coral). |
+| 2026-12-11 | The coral level, the owner's first play: his steps were too loud and not his usual (only the engine's scuff): now his usual stone tap with it, soft, with reverb and an echo off the far walls in the two big rooms (a big empty space), closer in the stair and passages, dry outside. After the stone, what next wasn't clear: now the first time he lifts it the camera glances down at the pad, calling (rings rising, a pulse up a channel), and back; a channel is cut from the pad up the west wall to the upper door, and seating the stone sends the light up it to the door, the camera following, and it opens. |
+| 2026-12-11 | The Reef's mural shows the conch lit (the owner's: it's already been collected), whatever the save says: on one road every area before a mural is done, test play and a fresh save included. |
+| 2026-12-11 | The Reef's level 2 built, as decided: THE CORAL for now (password CORAL; its name still open). The wake (no music, the drips; they crawl out of the puddle, her glow grey for a beat, then out; the orange in the black becomes the coral); he walks to it himself; she comes round and takes it; her door opens and the music starts; the stair up in grey daylight through cracks; the passage's block (he leans in, the old voice as he first leans, "HAVE YOU GOT THE STRENGTH?", then it gives); the puzzle room (the passage's block off the lip, two blocks as steps to the high east shelf, the glowing stone down to the pad, the camera to the upper door as it opens, her chute from the top shelf to the door's ledge; the egg in a crawl space off the top shelf); the crown in breaking sun, the mural (the coral lit, the Deep Run's hint flashing), the tilt into black water, her glow the last colour. Pushing is the kit's (`newBlock`, `updateBlocks`, `drawBlock`): lean, give, slower than walking; no pulling, not with the stone; pushed off a ledge a block falls; a block pushed where it would strand the puzzle sinks and comes back. Built with the makers' parts, the kit's alien door and carrying, the mural's, and the old voice's drawing (shared with the vistas'). Not built: the watchers; the music is a first go, to be heard. |
+| 2026-12-11 | The Reef's level 2, the owner's design (replacing the proposed outline of the same day): the dark room, no music, dripping water; they crawl out of a puddle, she flickers grey and her light goes out; the coral's orange in the black, she comes round and takes it; the ancient door, the makers' stair up in grey daylight; the first push, a crag-coloured block in a narrow passage; the puzzle room (blocks, height, a glowing stone on a pad that looks like a spout's socket but opens a door on the upper left); out to the mural in breaking sun; the land tilts and they slide into black water, her glow fading to black. Proposed: the puzzle room's logic (the chute in the dry room to the door), and answers for what it leaves open. |
+| 2026-12-11 | The Reef's level 2 outlined, proposed, for the owner to react to (nothing built): THE LOCKS. The owner's choices: pushing is blocks that move water; the dry room a sealed makers' room. Proposed: a diving bell the current delivers them into (dry because its air is trapped), pushing learned there in safety, the window's vista with the old voice's third line ("WILL YOU PUSH ON WITHOUT HER?"), a glide in the bell, the coral's chamber (a holder, the sting asked), her door, four locks up to the sky (a float rides each vault's water; a block on a drain fills it; the level's egg on the wrong way up), the mural on the reef's crown, and a drop-off into the Deep Run. Blocks and vaults to go into the kit. |
 | 2026-12-11 | The Crags' reusable parts given their homes (the owner's), so level 2 builds with them rather than copying: the makers' visual language (her glyph, plaques, the conduit, its mouth, the door frame) into `game/makers-art.js`; switching his air off for a scene into the kit's air (`airOff`, `airLevel`, the bar fading); a view's sharp things into the engine's vistas (`sharp`). Nothing seen or played changes (every reference picture identical, pixel for pixel; parity identical). |
 | 2026-12-11 | The pipe no longer appears from nowhere as her door opens (the owner's: "a bit glitchy"): it is there all along under the bed, choked with silt, and the sea rushing in scours it out, west to east, before the current comes. The LOW ON AIR warning is cleared with his air as she reaches for the door. |
 | 2026-12-11 | The Crags' music, the owner's notes (creepier, a quarter more atmospheric; the constricted air first; murky and grey): slower and sparser, heard through a lowpass that closes as his air runs down; his breath in the helmet, quicker and closer as it goes; the flute's ghost a shade flat; a tritone groaning far below; a cold far-off figure, rarely. The murk is the Crags' alone. |

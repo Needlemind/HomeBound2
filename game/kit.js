@@ -1105,7 +1105,7 @@ function drawLancer(F){
 // onto blocks. Nothing is lost: the level's lost(b) says when one is where it can't be brought back, and then it sinks
 // into the floor and rises again at its home (b.home: set it when its home changes, e.g. where it first landed).
 //   const K = newBlock({x, y (its top), w, h, pal})   push it into L.solids; blocksReset(Ks) in play.start;
-//   updateBlocks(Ks, {lost(b), lean(b), onPush(b), onLand(b)}) in play.update; drawBlock(b) in drawWorld
+//   updateBlocks(Ks, {lost(b), lean(b), onPush(b), onLand(b), canPush(b, dir)}) in play.update; drawBlock(b) in drawWorld
 const BLOCK_PUSH = 0.55, BLOCK_LEAN = 14, BLOCK_SINK = 34;
 function newBlock(o){ return {w: 20, h: 20, ...o, t: 'g', mat: 'stone', start: {x: o.x, y: o.y}}; }
 function blocksReset(Ks){ for(const b of Ks) Object.assign(b, {x: b.start.x, y: b.start.y, home: {x: b.start.x, y: b.start.y}, vy: 0, lean: 0, tip: 0, fall: false, sink: 0, moved: false}); P.pushing = 0; P.pushMove = false; }
@@ -1144,6 +1144,7 @@ function updateBlocks(Ks, o = {}){
     const need = o.lean ? o.lean(b) : BLOCK_LEAN;
     if(b.lean < need){ if(b.lean === 0 && o.onLean) o.onLean(b); b.lean++; if(b.lean === need) SND.sfx('give', 1, kitPan(b.x), 0.8, blockWet()); continue; }
     if(blockLoaded(b)) continue;                                                  // (something on it: too heavy)
+    if(o.canPush && !o.canPush(b, dir)) continue;                                // (the level's say: it won't go that way)
     const nx = b.x + dir * BLOCK_PUSH;
     if(blockHit(b, nx, b.y)) continue;                                            // against a wall: it won't go
     b.x = nx; b.moved = true; P.pushMove = true; if(o.onPush) o.onPush(b);

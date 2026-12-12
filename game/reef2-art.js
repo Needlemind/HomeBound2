@@ -285,11 +285,22 @@ function r2ArtTick(L){
     if(!L.leap) SND.sfx('drip', 0.7 + Math.random() * 0.6, Math.random() * 1.6 - 0.8, inA ? 0.8 : 0.35, 0.9); }
 }
 
-// the makers' grate over the shaft: bars of their dark stone across it, a lit top edge, the dark showing between
-function r2DrawGrate(){ const G = R2_GRATE, x = G.x, y = G.y;
-  ctx.fillStyle = '#1c2226'; ctx.fillRect(x, y, G.w, 3);
-  ctx.fillStyle = '#05080a'; for(let i = 3; i < G.w - 2; i += 4) ctx.fillRect(x + i, y + 1, 2, 2);
-  ctx.fillStyle = '#4a565c'; ctx.fillRect(x, y, G.w, 1);
+// the makers' lift: its rails cut in the back wall from the floor to the lip, studded with dead lights that wake
+// as it goes; the plate, a slab of her doors' stone with a teal inlay down its face and her glyph, small, breathing
+// as it hums and goes; the stop on its west edge (a tooth of the same stone)
+function r2DrawLift(L){ const F = R2_LIFT, D = MAKERS_DARK, S = L.lift || {m: 'low', wait: 0}, y = Math.round(F.y);
+  const live = S.m === 'up' || S.m === 'down' || (S.m === 'low' && S.wait > 0), a = live ? 0.55 + 0.3 * Math.sin(frame * 0.3) : 0.12;
+  for(const rx of [F.x - 1, F.x + F.w - 1]){
+    ctx.fillStyle = D.seam; ctx.fillRect(rx, R2_C.floor + 8, 2, R2_D.floor - R2_C.floor - 8);
+    ctx.fillStyle = D.band; ctx.fillRect(rx + (rx > F.x ? 0 : 1), R2_C.floor + 8, 1, R2_D.floor - R2_C.floor - 8);
+    for(let k = R2_C.floor + 12; k < R2_D.floor - 2; k += 10){ const near = Math.abs(k - y) < 14;
+      ctx.fillStyle = MAKERS_TEAL(live && near ? 0.6 : 0.08); ctx.fillRect(rx, k, 2, 1); } }
+  for(let i = 0; i < F.w; i++) for(let j = 0; j < F.h; j++){
+    const edge = j === 0 || i === 0 || i === F.w - 1, worn = hash2(F.x + i, j) < 0.08;
+    ctx.fillStyle = j === 0 ? (hash2(F.x + i, 3) < 0.15 ? '#46585e' : '#5e7078') : j === 1 ? D.edge : edge || j === F.h - 1 ? D.seam : worn ? D.chip : (i + j) % 7 === 0 ? D.ring : D.inner; ctx.fillRect(F.x + i, y + j, 1, 1); }
+  ctx.fillStyle = MAKERS_TEAL(live ? 0.45 : 0.1); ctx.fillRect(F.x + 3, y + 3, F.w - 6, 1);
+  ctx.fillStyle = D.band; ctx.fillRect(F.x, y - 2, 2, 2); ctx.fillStyle = D.edge; ctx.fillRect(F.x, y - 2, 2, 1);   // the stop
+  drawMakersGlyphSmall(F.x + F.w / 2, y + 1, a * 0.8);
 }
 function drawR2World(L){
   // the puddle: flat, black, a glint on it now and then; rings where they came out of it
@@ -301,13 +312,13 @@ function drawR2World(L){
   for(let x = p0; x < p1; x++){ const h = 6 + Math.round(Math.sin((x - p0) / (p1 - p0) * Math.PI) * 3);
     for(let y = 0; y < h; y++){ ctx.fillStyle = y === h - 1 ? '#3e2226' : y > h - 3 ? '#2e181e' : '#160a0e'; ctx.fillRect(x, R2_A.floor - 1 - y, 1, 1); } }
   // the makers' marks: her glyph on plaques of the spouts' stone, dead (one split)
-  drawMakersPlaque(120, 300 + R2_OY, 0.06, false); drawMakersPlaque(700, 216 + R2_OY, 0.1, false); drawMakersPlaque(900, 96 + R2_OY, 0.08, true); drawMakersPlaque(828, 236 + R2_OY, 0.1, false);
+  drawMakersPlaque(120, 300 + R2_OY, 0.06, false); drawMakersPlaque(700, 216 + R2_OY, 0.1, false); drawMakersPlaque(900, 96 + R2_OY, 0.08, true); drawMakersPlaque(788, 220 + R2_OY, 0.1, false);
   // the doors
   drawMakersFrame(R2_DOOR, REEF_STONE, R2_A.floor); drawAlienDoor(R2_DOOR);
   drawAlienDoor(R2_UPDOOR);
   r2DrawChannel(); r2DrawLamps();
   drawMakersGlyph(R2_UPDOOR.x + 6, R2_UP.roof - 8, R2_UPDOOR.reach >= 1 ? 0.7 : 0.12);
-  r2DrawGrate();
+  r2DrawLift(L);
   for(const b of R2_BLOCKS) drawBlock(b);
   drawCarry(R2_CARRY);
   drawR2Mural(L);

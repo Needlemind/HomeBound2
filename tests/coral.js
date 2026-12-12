@@ -28,7 +28,7 @@ let r;
     window.walk = (dir, until, max = 900) => { const k = dir > 0 ? 'ArrowRight' : 'ArrowLeft'; for (let t = 0; t < max && !until(); t++) go(1, [k]); return until(); };
     window.held = () => levelPlay().hold && levelPlay().hold();
   });
-  const { R2_C, R2_D, R2_L1, R2_L2, R2_E, R2_LEAP, R2_SHAFT } = await p.evaluate(() => ({ R2_C, R2_D, R2_L1, R2_L2, R2_E, R2_LEAP, R2_SHAFT }));   // (the shapes, for the checks)
+  const { R2_C, R2_D, R2_L1, R2_L2, R2_E, R2_LEAP } = await p.evaluate(() => ({ R2_C, R2_D, R2_L1, R2_L2, R2_E, R2_LEAP }));   // (the shapes, for the checks)
   const shot = async n => { await p.evaluate(() => { ctx.setTransform(3, 0, 0, 3, 0, 0); ctx.globalAlpha = 1; draw(); }); await p.screenshot({ path: path.join(OUT, `coral_${n}.png`) }); };
   const check = (name, ok, detail) => console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${ok ? '' : '  ' + JSON.stringify(detail)}`);
 
@@ -85,41 +85,39 @@ let r;
     go(40); at(R2_K0.x - 10, R2_C.floor); go(10, ['ArrowRight']); return {once: LEVEL.voice && LEVEL.voice.t > v1, len: R2_VOICE.len}; });
   check('the old voice: once (leaning in again doesn\'t start it over)', r.once, r);
 
-  // 6 OFF THE LIP: pushed to the lip's end it tips off and falls into the room, landing heavily at the first shelf's
-  //   foot (the lip ends over it); he can follow
-  r = await p.evaluate(() => { fresh({skip: true}); at(R2_K0.x - 10, R2_C.floor); const s = {};
-    walk(1, () => R2_K0.fall || R2_K0.y > R2_C.floor, 900); go(60); s.k0 = [Math.round(R2_K0.x), Math.round(R2_K0.y + R2_K0.h)];
-    s.down = walk(1, () => P.grnd && feet() >= R2_D.floor - 20, 300); s.x = Math.round(P.x); return s; });
-  check('off the lip: pushed to the lip\'s end it tips off into the room, landing at the first shelf\'s foot; he drops after it',
-    r.k0[1] === R2_D.floor && r.k0[0] + 20 >= R2_L1.x0 - 22 && r.down, r);
+  // 6 THE LIFT: pushed to the lip's end, the passage's block tips off onto the makers' lift, resting on the room's
+  //   floor; it hums, waits, and rises with it to the lip; pushed on, off its far edge it falls to the first shelf's
+  //   foot; the lift, empty, goes down again (him on it) and stays
+  r = await p.evaluate(() => { fresh({skip: true}); at(R2_K0.x - 10, R2_C.floor); const s = {}, F = R2_LIFT, T = R2_LIFT_T;
+    walk(1, () => R2_K0.fall || R2_K0.y > R2_C.floor, 900); go(30); s.onLift = r2OnLift(R2_K0) && F.y === F.lo;
+    go(T.hum - 10); s.waits = F.y === F.lo; go(120); s.up = F.y === F.hi && R2_K0.y + R2_K0.h === R2_C.floor;
+    s.pushed = walk(1, () => R2_K0.fall, 400); go(60); s.foot = R2_K0.y + R2_K0.h === R2_D.floor && R2_K0.x + R2_K0.w >= R2_L1.x0 - 4;
+    go(T.empty + 120); s.rode = F.y === F.lo && feet() === R2_D.floor && LEVEL.lift.m === 'low';
+    go(200); s.stays = F.y === F.lo; return s; });
+  check('the lift: the passage\'s block tips off the lip onto the lift on the room\'s floor; it hums, and rises with it to the lip; pushed on, it falls off its far edge to the first shelf\'s foot; the lift, empty, takes him down and stays',
+    r.onLift && r.waits && r.up && r.pushed && r.foot && r.rode && r.stays, r);
   await shot('room');
 
-  // 7 THE STACK: one block isn't enough for the first shelf; the room's block against its west wall sinks and rises up
-  //   on the lip; the way round (the crawl, the shaft, up through the grate) to the passage behind it; pushed off, it
-  //   lands on the first, two high; up them to the shelf. The other order too (the room's block to the shelf's foot
-  //   first, round, the passage's off onto it). Then the shelf's block to the second's foot, up; the top shelf; the egg
+  // 7 THE STACK: one block isn't enough for the first shelf; the room's block pushed onto the lift (it stops against
+  //   the first); he on it with it, it rises; pushed off the edge it lands on the first, two high; up them to the
+  //   shelf. Then the shelf's block to the second's foot, up; the top shelf; the egg. The other order too
   const helpers = () => {
-    window.round = () => {            // from the room's floor: west through the crawl, up the shaft, up through the grate
-      for (let t = 0; t < 600 && P.x > R2_SHAFT.x1 - 14; t++) go(1, ['ArrowLeft', 'ArrowDown']);
-      go(6); for (let t = 0; t < 60 && P.x > R2_SHAFT.x0 + 14; t++) go(1, ['ArrowLeft']);
-      go(1, ['ArrowLeft', 'Space']); go(40, ['ArrowLeft']); const ledge = feet();
-      go(1, ['Space']); go(60); return {ledge, up: feet() === R2_C.floor && P.x < R2_SHAFT.x1}; };
     window.climb = () => {            // from the room's floor up the stack onto the first shelf
       walk(-1, () => P.x < R2_L1.x0 - 60, 200); go(10);
       walk(1, () => P.x + P.w > R2_L1.x0 - 24, 100); go(1, ['ArrowRight', 'Space']); go(30, ['ArrowRight']); const on = feet();
       go(1, ['ArrowRight', 'Space']); go(40, ['ArrowRight']); return {on, l1: feet()}; };
+    window.toFoot = () => { R2_K0.x = R2_L1.x0 - 20; R2_K0.y = R2_D.floor - 20; };
   };
   await p.evaluate(helpers);
-  r = await p.evaluate(() => { fresh({skip: true}); at(R2_K0.x - 10, R2_C.floor); walk(1, () => R2_K0.y > R2_C.floor, 900); go(60);
-    walk(1, () => feet() === R2_D.floor && P.grnd, 300); const s = {};
+  r = await p.evaluate(() => { fresh({skip: true}); toFoot(); at(R2_K0.x - 40, R2_D.floor); const s = {}, F = R2_LIFT;
     walk(-1, () => P.x < R2_L1.x0 - 50, 200); go(10); walk(1, () => P.x + P.w > R2_K0.x - 4, 100);       // one high: not enough
     go(1, ['ArrowRight', 'Space']); go(30, ['ArrowRight']); s.onOne = feet(); go(1, ['ArrowRight', 'Space']); go(40, ['ArrowRight']); s.short = feet() !== R2_L1.top;
     walk(-1, () => feet() === R2_D.floor, 100); go(20);
-    at(R2_K2.x + R2_K2.w + 2, R2_D.floor); walk(-1, () => R2_K2.sink > 0, 300); go(150);                 // the room's block to the wall:
-    s.risen = R2_K2.x === R2_RISE.x && R2_K2.y === R2_RISE.y;                                           // up on the lip
-    walk(-1, () => P.x < R2_D.x0 + 4, 200); Object.assign(s, round());
-    s.pushed = walk(1, () => R2_K2.fall || R2_K2.y > R2_C.floor, 400); go(60); s.stacked = r2Stacked();
-    walk(1, () => feet() === R2_D.floor && P.grnd, 300); Object.assign(s, climb());
+    at(R2_K2.x - 12, R2_D.floor); s.k2 = walk(1, () => R2_K2.x + R2_K2.w >= R2_K0.x - 0.5, 300);       // the room's onto the lift
+    let held = 0; for (let t = 0; t < 60; t++){ go(1, ['ArrowRight']); if (F.y === F.lo) held++; } s.held = held;   // (leaning on it: it waits)
+    go(200); s.rode = F.y === F.hi && feet() === R2_C.floor;
+    s.pushed = walk(1, () => R2_K2.fall || R2_K2.y + R2_K2.h > R2_C.floor + 2, 400); go(60); s.stacked = r2Stacked();
+    go(300); walk(1, () => feet() === R2_D.floor && P.grnd, 300); Object.assign(s, climb());
     s.pushed1 = walk(1, () => R2_K1.x + R2_K1.w >= R2_L2.x0 - 1, 600);
     walk(-1, () => P.x < R2_K1.x - 22, 100); go(10);
     walk(1, () => P.x + P.w > R2_K1.x - 2, 100); go(1, ['ArrowRight', 'Space']); go(30, ['ArrowRight']); s.onK1 = feet();
@@ -128,39 +126,47 @@ let r;
     const n0 = R2.eggs.list.filter(e => e.got).length; walk(1, () => P.x > R2_NOOK.x1 - 20, 300); go(1, ['ArrowDown']);
     for (let t = 0; t < 200 && !R2.eggs.list[0].got; t++) go(1, ['ArrowRight', 'ArrowDown']);
     s.egg = R2.eggs.list[0].got && n0 === 0; return s; });
-  check('the stack: one block isn\'t enough for the first shelf; the room\'s block against the wall rises on the lip; round by the crawl, the shaft and up through the grate; pushed off, it lands on the first, two high; up them to the shelf; the shelf\'s block to the second\'s foot, up; the top shelf; the egg',
-    r.onOne === R2_D.floor - 20 && r.short && r.risen && r.ledge === R2_SHAFT.ledge[2] && r.up && r.pushed && r.stacked && r.on === R2_D.floor - 40 && r.l1 === R2_L1.top
+  check('the stack: one block isn\'t enough for the first shelf; the room\'s block onto the lift (it waits while he leans), he rides up with it; pushed off, it lands on the first, two high; up them to the shelf; the shelf\'s block to the second\'s foot, up; the top shelf; the egg',
+    r.onOne === R2_D.floor - 20 && r.short && r.k2 && r.held === 60 && r.rode && r.pushed && r.stacked && r.on === R2_D.floor - 40 && r.l1 === R2_L1.top
       && r.pushed1 && r.onK1 === R2_L1.top - 20 && r.l2 === R2_L2.top && r.e === R2_E.top && r.egg, r);
   await shot('top');
-  r = await p.evaluate(() => { fresh({skip: true}); const s = {};
-    at(R2_SHAFT.x0 + 10, R2_C.floor); go(3); go(1, ['ArrowDown']); go(60); s.through = feet() > R2_C.floor;      // Down through the grate
-    for (let t = 0; t < 400 && P.x < R2_D.x0 + 2; t++) go(1, ['ArrowRight', 'ArrowDown']); go(10); s.inRoom = feet() === R2_D.floor && P.x > R2_D.x0;
-    at(R2_K2.x - 12, R2_D.floor); s.k2 = walk(1, () => R2_K2.x + R2_K2.w >= R2_L1.x0 - 1, 300);          // the room's to the shelf's foot
-    walk(-1, () => P.x < R2_D.x0 + 4, 300); Object.assign(s, round());
-    walk(1, () => P.x + P.w >= R2_K0.x - 1, 200); s.pushed = walk(1, () => R2_K0.y > R2_C.floor + 30, 600); go(60); s.stacked = r2Stacked();
-    return s; });
-  check('the other order: Down through the grate, the crawl to the room; its block to the first shelf\'s foot; round, up; the passage\'s pushed off onto it, two high',
-    r.through && r.inRoom && r.k2 && r.up && r.pushed && r.stacked, r);
+  r = await p.evaluate(() => { fresh({skip: true}); const s = {}, F = R2_LIFT;
+    at(R2_K0.x - 10, R2_C.floor); walk(1, () => R2_K0.fall || R2_K0.y > R2_C.floor, 900); go(40);   // the passage's onto the lift; down after it
+    walk(1, () => P.grnd && feet() >= R2_D.floor - 20, 100); go(250); s.up = F.y === F.hi;
+    at(R2_K2.x - 12, R2_D.floor); s.k2 = walk(1, () => R2_K2.x + R2_K2.w >= R2_L1.x0 - 2, 300);          // the room's under it, to the foot
+    walk(-1, () => P.x < F.x - 16, 200); for (let t = 0; t < 600 && F.y !== F.lo; t++) go(1);              // the lift comes down with the first
+    s.down = F.y === F.lo && r2OnLift(R2_K0); s.k0 = walk(1, () => R2_K0.x + R2_K0.w >= R2_K2.x - 0.5, 200);   // pushed on to the other
+    go(220); s.rode = F.y === F.hi && feet() === R2_C.floor;
+    s.pushed = walk(1, () => R2_K0.fall || R2_K0.y + R2_K0.h > R2_C.floor + 2, 300); go(60); s.stacked = r2Stacked(); return s; });
+  check('the other order: the passage\'s rides up; the room\'s pushed under it to the foot; the lift brings the first down, he pushes it along to the other and rides up with it; off, two high',
+    r.up && r.k2 && r.down && r.k0 && r.rode && r.pushed && r.stacked, r);
 
-  // 8 WHAT CAN'T BE DONE: the shelf's block pushed off its west edge (it wedges under the door's ledge) comes back home; the lip's low roof: no jump from
-  //   it to the first shelf; nothing pushed with the stone in his hands; a block on the pad keeps the stone out
-  r = await p.evaluate(() => { fresh({skip: true}); const s = {};
+  // 8 WHAT CAN'T BE DONE: the shelf's block pushed off its west edge comes back home; up top, a block on the lift
+  //   won't be pushed west into the passage (its stop); riding on a block on it he isn't crushed under the door's
+  //   ledge (it waits); the lip's low roof: no jump from it (or the lift) to the first shelf; one against the room's
+  //   west wall rises under the lip; nothing pushed with the stone in his hands; a block on the pad keeps the stone out
+  r = await p.evaluate(() => { fresh({skip: true}); const s = {}, F = R2_LIFT;
     R2_K1.x = R2_L1.x0 + 2; at(R2_K1.x + R2_K1.w + 4, R2_L1.top); go(200, ['ArrowLeft']); go(200); s.k1Home = R2_K1.x === R2_K1.start.x && R2_K1.y === R2_K1.start.y;
-    fresh({skip: true}); R2_K0.x = R2_D.x0 + 20; R2_K0.y = R2_D.floor - 20; at(R2_C.x0 + 70, R2_C.floor); let best = 999;
-    for (let t = 0; t < 200; t++){ go(1, P.x + P.w > R2_C.lip - 2 && P.grnd ? ['ArrowRight', 'Space'] : ['ArrowRight']); best = Math.min(best, feet()); if (feet() === R2_L1.top && P.x > R2_L1.x0 - 6) s.made = true; if (feet() > R2_D.floor - 2) break; }
+    fresh({skip: true}); F.y = F.hi; LEVEL.lift.m = 'high'; R2_K2.x = F.x + 12; R2_K2.y = F.hi - 20; at(F.x + F.w - 10, F.hi); go(2);
+    const x2 = R2_K2.x; go(80, ['ArrowLeft']); s.stop = R2_K2.x === x2;
+    fresh({skip: true}); R2_K2.x = F.x + 4; at(R2_K2.x + 4, R2_K2.y); go(300); s.noCrush = P.y >= R2_DL.top + R2_DL.h - 0.5 && R2_K2.y + R2_K2.h === F.y && F.y > F.hi;
+    fresh({skip: true}); toFoot(); R2_K0.x = R2_L2.x0; R2_K0.y = R2_L1.top - 20; F.y = F.hi; LEVEL.lift.m = 'high'; LEVEL.lift.frozen = true; at(R2_C.x0 + 70, R2_C.floor); let best = 999;
+    for (let t = 0; t < 200; t++){ go(1, P.x + P.w > F.x + F.w - 2 && P.grnd ? ['ArrowRight', 'Space'] : ['ArrowRight']); best = Math.min(best, feet()); if (feet() === R2_L1.top && P.x > R2_L1.x0 - 6) s.made = true; if (feet() > R2_D.floor - 2) break; }
     s.lipRoof = !s.made && best > R2_L1.top;
+    fresh({skip: true}); R2_K2.x = R2_L1.x0 - 20; R2_K0.x = R2_D.x0 + 20; R2_K0.y = R2_D.floor - 20; at(R2_K0.x + 24, R2_D.floor); walk(-1, () => R2_K0.sink > 0, 300); at(R2_L1.x0 - 12, R2_D.floor); go(150);
+    s.wall = R2_K0.x === R2_RISE.x && R2_K0.y === R2_RISE.y && R2_K0.y + R2_K0.h === R2_D.floor;
     fresh({skip: true}); R2_K2.x = R2_L1.x0 - 40; at(R2_K2.x - 20, R2_D.floor); P.carry = R2_CARRY.stones[0]; R2_CARRY.stones[0].held = true;
     const x0 = R2_K2.x; go(120, ['ArrowRight']); s.noCarryPush = R2_K2.x === x0;
     fresh({skip: true}); R2_K2.x = R2_PAD.x - 10; go(2); s.padHidden = R2_CARRY.sockets.length === 0;
     return s; });
-  check('what can\'t be done: the shelf\'s block pushed off its west edge (wedged under the door\'s ledge) sinks and comes back home; from the lip (its low roof) no jump reaches the first shelf; no pushing with the stone in his hands; the pad under a block takes no stone',
-    r.k1Home && r.lipRoof && r.noCarryPush && r.padHidden, r);
+  check('what can\'t be done: the shelf\'s block pushed off its west edge comes back home; up top a block on the lift won\'t go west (its stop); on a block on it he isn\'t crushed (it waits); from the lip or the lift (the low roof) no jump reaches the first shelf; one against the room\'s west wall rises on its floor; no pushing with the stone; the pad under a block takes no stone',
+    r.k1Home && r.stop && r.noCrush && r.lipRoof && r.wall && r.noCarryPush && r.padHidden, r);
 
   // 9 THE STONE AND THE PAD: the stone from the top shelf (lifting it holds nothing: no glance, the stones are known by
   //   now) carried down to the pad; it seats (no spout); the camera goes to the upper door as it opens, holds, comes back; his again
   r = await p.evaluate(() => { fresh({skip: true}); const s = {}, S = R2_CARRY.stones[0];
     at(S.x - 1, R2_E.top); go(1); go(1, ['ArrowDown']); s.lifted = P.carry === S; go(1); s.noGlance = !held(); const px = P.x; go(10, ['ArrowLeft']); s.walks = P.x < px - 3;
-    R2_K2.x = R2_L1.x0 - 20; at(R2_PAD.x - 30, R2_D.floor); P.carry = S; go(2); walk(1, () => Math.abs(P.x + 5 - R2_PAD.x) < 6, 200); go(1, ['ArrowDown']); go(4);
+    R2_K2.x = R2_L1.x0 - 20; at(R2_PAD.x + 30, R2_D.floor); P.carry = S; go(2); walk(-1, () => Math.abs(P.x + 5 - R2_PAD.x) < 6, 200); go(1, ['ArrowDown']); go(4);
     s.seated = !!LEVEL.trip; let cam = 0, shelf = 0; const cx0 = camX;
     for (let t = 0; t < R2_TRIP.back + 10; t++){ go(1); if (t === 30) s.chanMid = LEVEL.chan > 0.4 && LEVEL.chan < 0.8; if (Math.abs(camX + VW / 2 - R2_UPDOOR.x) < 60 && camY < R2_D.floor - VH * 0.6) cam++; if (Math.abs(camX + VW / 2 - R2_E.x0) < 30 && Math.abs(camY + VH / 2 - R2_E.top) < 30) shelf++; }
     s.cam = cam; s.shelf = shelf; s.lamps = LEVEL.lamps; s.chan = LEVEL.chan; s.open = R2_UPDOOR.h === 0 || R2_UPDOOR.reach >= 1; go(80); s.open2 = R2_UPDOOR.h === 0; s.free = !held(); return s; });
@@ -170,15 +176,15 @@ let r;
   // 9b HIS STEPS: the stone tap, soft, with an echo in the big rooms (none outside); the engine's scuff softened
   r = await p.evaluate(() => { const heard = []; const o = SND.sfx; SND.sfx = (n, r, pan, v, wet) => heard.push({n, v: +(v || 1).toFixed(2), wet: +(wet || 0).toFixed(2), f: frame});
     const run = (x, bot, k) => { heard.length = 0; at(x, bot); go(70, [k]); go(30); return heard.filter(h => h.n === 'stone' || h.n === 'step'); };
-    fresh({skip: true}); R2_K2.x = R2_RISE.x; R2_K2.y = R2_RISE.y; const room = run(R2_L1.x0 - 12, R2_D.floor, 'ArrowLeft'); LEVEL.upOpen = true; LEVEL.sealed = true; const out = run(290, R2_TOP.ground, 'ArrowRight'); SND.sfx = o;
+    fresh({skip: true}); R2_K2.x = R2_L1.x0 - 20; const room = run(R2_L1.x0 - 34, R2_D.floor, 'ArrowLeft'); LEVEL.upOpen = true; LEVEL.sealed = true; const out = run(290, R2_TOP.ground, 'ArrowRight'); SND.sfx = o;
     const st = room.filter(h => h.n === 'stone'), echoes = st.filter(h => h.wet === 1), scuff = room.find(h => h.n === 'step');
     return {taps: st.length - echoes.length, echoes: echoes.length, wet: st[0] && st[0].wet, scuff: scuff && scuff.v, outEchoes: out.filter(h => h.n === 'stone' && h.wet === 1).length, outTaps: out.filter(h => h.n === 'stone').length}; });
   check('his steps: the stone tap (as in his other levels), soft; in the puzzle room in its reverb with an echo each; outside, no echo; the scuff softened',
     r.taps > 5 && r.echoes === r.taps && r.wet > 0.5 && r.scuff < 0.5 && r.outTaps > 5 && r.outEchoes === 0, r);
 
   await p.evaluate(() => { fresh({skip: true}); R2_K0.x = R2_L1.x0 - 20; R2_K0.y = R2_D.floor - 20; R2_K2.x = R2_L1.x0 - 20; R2_K2.y = R2_D.floor - 40; at(R2_L1.x0 + 4, R2_L1.top); go(2, ['ArrowLeft']); go(20); }); await shot('ledge');
-  await p.evaluate(() => { fresh({skip: true}); R2_K2.x = R2_L1.x0 - 20; at(R2_PAD.x - 30, R2_D.floor); P.carry = R2_CARRY.stones[0]; R2_CARRY.stones[0].held = true; go(2);
-    walk(1, () => Math.abs(P.x + 5 - R2_PAD.x) < 6, 200); go(1, ['ArrowDown']); go(R2_TRIP.to - 22); }); await shot('trip');
+  await p.evaluate(() => { fresh({skip: true}); R2_K2.x = R2_L1.x0 - 20; at(R2_PAD.x + 30, R2_D.floor); P.carry = R2_CARRY.stones[0]; R2_CARRY.stones[0].held = true; go(2);
+    walk(-1, () => Math.abs(P.x + 5 - R2_PAD.x) < 6, 200); go(1, ['ArrowDown']); go(R2_TRIP.to - 22); }); await shot('trip');
   await p.evaluate(() => { go(R2_TRIP.lamps[1] - R2_TRIP.to + 30); }); await shot('trip2');
 
   // 10 THE GLIDE: from the top shelf's west edge, her chute carries him to the door's ledge; on through, the upper

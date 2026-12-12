@@ -1198,8 +1198,22 @@ above in place. To judge in play:
 - **Not built yet:** her daughter at her side for a second; the walls blurred (the near streaks are); the
   Wreck's first sight is a placeholder hull and mast; her look in the chase is the Shallows' Mother turned jaws down
   with her eye shut, vibrating.
-- **Makers:** the pocket's flat floor, the mural's frame, the tunnel and her door in their visual language
-  (`game/makers-art.js`).
+- **The makers' work (Decided, the owner's, 2026-12-12: the level in their visual language; more of it the deeper he
+  goes, the owner's choice of three).** Raw rock at the top, with only their sliding slabs in it (the ledges that pull
+  back are their machinery: dark stone, a pale cap and end, her glyph, their thread lit as they slide); then here and
+  there a piece of their wall buried in the rock; then their lining showing through the walls in runs, collared in the
+  spouts' pale stone every panel (a rhythm at speed), a teal thread down it with pulses running down the way he's
+  going; the walls' ledges their beams, broken off; her rage's rock raw (a scrap of their lining torn away with it,
+  deep enough down); in the lights stretch, fallen blocks of theirs; far off in the haze, their seams and glints and
+  great pillars. The narrows are their throat, a pale collar the trench pinches into. At the bottom their hall:
+  panels in courses (some fallen out), two fluted pillars framing the shrine (one broken), a plinth course, her glyph
+  great and high over the kelp (it flares as the kelp is taken). **The kelp's lamps (the owner's: they were little
+  blocks):** four lamps of their pale stone round a basin the kelp grows in, the outer two taller, each a crystal of its
+  colour in a cage on a slender banded post, its light pooled on the floor under it and motes rising off it; one
+  cage broken. **The mural's own aging (the owner's: seaweed):** draped in wrack from when the sea filled the pocket,
+  brown-olive blades with a lighter rib and bladders hanging down its stone and over its panel's edges (never its
+  pictures), dripping; a heap at its foot; a tide line across it and the pocket's wall, barnacles under it. The
+  crawl space a low duct of theirs; the tunnel their conduit, waking as her door opens.
 
 ---
 
@@ -1228,6 +1242,7 @@ above in place. To judge in play:
 
 | Date | Change |
 |---|---|
+| 2026-12-12 | The Deep Run's art pass (the owner's): the level in the makers' visual language, more of it the deeper he goes (the owner's choice: raw rock at the top with their sliding slabs; buried pieces; their lining in runs with collars and a pulsing thread; beams; fallen blocks; far pillars; the narrows their throat; their hall at the bottom). The kelp's four lights made lamps (crystals in cages on posts, pools of light, motes; a basin for the kelp; her glyph great over the shrine, flaring as it's taken). The mural aged with wrack (seaweed blades, dripping, a heap at its foot, a tide line, barnacles). The crawl space a duct, the tunnel their conduit, her door in their frame. Drawing kept as cheap as before (the rock one textured shape a side, the bottom's back drawn once). |
 | 2026-12-12 | The jukebox (the owner's): THE WHITE THEME added, after the Deep Run's song, played whole (horn and heartbeat, as at the mural). A level can list other songs (`also`). |
 | 2026-12-12 | The white theme (the owner's), in place of the triumph from the kelp to the Wreck, which would have played over her lunge and her loss: her tune with the colour drained out (the title theme's tune at half pace, every third bleached to a fourth, open fifths, no thirds), growing as she drains: muffled glass under the water, clear in the air pocket, whole as she lights the mural. A game-wide motif: the music carries it from here on (section 7). Its song `white`; `deeprunwin` gone. |
 | 2026-12-12 | (Superseded the same day by the white theme, above.) The Deep Run (the owner's): once the kelp is his, the music turns to a variation on the HOMEBOUND 2 title theme's triumph (its tri and tri2), at the Run's pace on the chase's breakbeat, muffled under the water and clear in the air pocket, until the Wreck is in sight. Its own song, `deeprunwin`; the pocket no longer silent. |

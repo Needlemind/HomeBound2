@@ -109,7 +109,7 @@ DR.eggs = newEggs('dr', [{x: DR_NOOK.x + 7, y: DR_NOOK.y1 - 6}]);
 // ── THE BOTTOM: the kelp's chamber, the crawl space, the shaft, the pocket, the door, the tunnel ──
 const DR_CH = {x0: 16, x1: 312, top: DR_YN + DR_NARROW.h, floor: DR_YN + 200};
 const DR_KELP = {x: 160, y: DR_CH.floor};
-const DR_LIGHTS = [{x: 134, c: [90, 230, 120]}, {x: 147, c: [80, 240, 220]}, {x: 173, c: [250, 220, 90]}, {x: 186, c: [90, 150, 255]}];   // green, teal, yellow, blue
+const DR_LIGHTS = [{x: 116, c: [90, 230, 120]}, {x: 137, c: [80, 240, 220]}, {x: 183, c: [250, 220, 90]}, {x: 204, c: [90, 150, 255]}];   // green, teal, yellow, blue: the kelp's lamps
 const DR_CRAWL = {x0: 312, x1: 400, roof: DR_CH.floor - 20};
 const DR_SHAFT = {x0: 400, x1: 424};
 const DR_PK = {x0: 400, x1: DR_W, floor: DR_CH.floor - 28, roof: DR_CH.floor - 100};      // the pocket (dry east of the puddle)

@@ -225,6 +225,12 @@ const SND = (() => {
       let ph = 0; for (let i = 0; i < n; i++) { const t = i / SR; ph += (62 - 30 * Math.min(1, t * 8)) / SR;
         d[i] = Math.sin(2 * Math.PI * ph) * Math.exp(-t * 13) * Math.min(1, t / 0.005) + noise() * Math.exp(-t * 90) * 0.04; }
     });
+    B.creak = buf(1.0, (d, n) => {   // old timber under strain (the Wreck): stick-slip, a train of little knocks through a hollow body
+      let next = 0, k = 0; for (let i = 0; i < n; i++) { const t = i / SR, rate = 38 + 70 * Math.sin(Math.PI * Math.min(1, t / 0.9));
+        if (t >= next) { next = t + 1 / rate * (0.85 + Math.random() * 0.3); k = 0; }
+        const u = k++ / SR; d[i] = (Math.sin(2 * Math.PI * 430 * u) * 0.7 + Math.sin(2 * Math.PI * 910 * u) * 0.3 + noise() * 0.25) * Math.exp(-u * 70) * Math.sin(Math.PI * Math.min(1, t / 0.95)); }
+      lp(d, 0.3);
+    });
     // ── HOMEBOUND 2: the Shallows ──
     B.sand = buf(0.12, (d, n) => {   // a footstep in dry sand: a scatter of tiny grains crunching, over a soft body
       for (let k = 0; k < 18; k++) { const at = Math.floor(Math.random() * 0.075 * SR), len = Math.floor(SR * 0.004), a = (0.3 + Math.random() * 0.7) * Math.exp(-at / SR * 18);
@@ -726,8 +732,41 @@ const SND = (() => {
         at += len; } }
     },
   };
+  // ── THE SHANTY (the Wreck; DESIGN.md: a sci-fi sea shanty on the white theme, eerie, not cheery). Her drained tune
+  // (the white theme's: every third bleached to a fourth, open fifths under it, no thirds) recast in a rolling 6/8:
+  // twelve rows a bar, two slow sways. A lone voice calls the tune; a low crew answers; stamping and creaking timber
+  // for the beat; a drone like a hurdy-gurdy; the tuning wavering a little, like a song heard through a hull. It
+  // grows by chapter (SND.shanty(stage)): 0, the Gangway: the drone, the creaks, a far call, as if the ship sang;
+  // 1, call and response, high and open (the Shrouds, the Tops); 2, the whole crew, stamping (the Hold) ──
+  const SH_A = [[[69,4],[74,2],[79,4],[76,2]], [[74,4],[74,2],[71,6]], [[71,4],[74,2],[79,4],[79,2]], [[76,4],[74,2],[76,6]]];   // the call: her tune, drained, swaying
+  const SH_B = [[[74,6],[0,6]], [[71,4],[76,2],[74,6]], [[0,12]], [[69,6],[0,6]]];                                          // what's left of it
+  const SH_R = [[[0,12]], [[0,6],[62,4],[57,2]], [[0,12]], [[0,6],[57,3],[62,3]]];                                         // the crew's answer, low: "heave"
+  const SHM = { stage: 0 };
+  function shanty(stage) { SHM.stage = stage; }
+  const SHANTY_SONG = {
+    bpm: 96, rows: 12,
+    sec: { S1: { ch: ['D5','G5','D5','A4'], lead: SH_A }, S2: { ch: ['B5','G5','D5','A4'], lead: SH_B } },
+    order: ['S1','S1','S2'],
+    row(t, S, bar, row) {
+      const c = WHC[S.ch[bar]], st = SHM.stage, M = musicBus, wv = 1 + 0.005 * Math.sin(t * 0.7) + 0.003 * Math.sin(t * 2.3);   // (wavering)
+      if (row === 0) { play(B.pad, r60(c.bass + 12) * wv, t, 0.06, -0.3, 12 * ROW, M); play(B.pad, r60(c.bass + 19) * wv, t + 0.04, 0.045, 0.3, 12 * ROW, M); }   // the drone: an open fifth
+      if (row === 0 && bar % 2 === 0) play(B.sub, r36(c.bass) * wv, t, 0.13, 0, 22 * ROW, M);
+      if (st >= 1 && row % 6 === 0) play(B.pulse, r60(c.bass + 12) * wv, t, 0.025, 0.15, 6 * ROW, M);                       // the hurdy-gurdy's buzz
+      if ((row === 0 && bar % 2 === 1) || (st >= 1 && row === 6)) play(B.kick, 0.55, t, st >= 1 ? 0.16 : 0.07, 0, 0, st ? M : revSend);   // a stamp on the boards (far off, at first)
+      if (st >= 2 && (row === 3 || row === 9)) play(B.clap, 0.7, t, 0.05, 0.4, 0, revSend);
+      if (row === 4 && (bar === 1 || bar === 3) && S.lead === SH_A) play(B.creak, 0.75 + bar * 0.05, t, 0.08, bar === 1 ? -0.6 : 0.6, 0, revSend);   // the timbers
+      { let at = 0; for (const [m, len] of S.lead[bar]) { if (at === row && m) { const d = len * ROW;               // the call
+          if (st === 0) { play(B.glass, r60(m) * wv, t, 0.035, 0.3, d * 0.9, revSend); play(B.glass, r60(m - 12) * wv, t, 0.02, -0.3, d * 0.9, M); }   // far off, as if the ship sang it
+          else { play(B.lead, r60(m) * wv, t, 0.08, 0.25, d * 0.9, M); play(B.lead, r60(m) * wv, t + 3 * ROW, 0.022, -0.5, d * 0.6, revSend); } }
+        at += len; } }
+      if (st >= 1 && S.lead === SH_A) { let at = 0; for (const [m, len] of SH_R[bar]) { if (at === row && m) { const d = len * ROW;   // the crew answers
+          play(B.lead, r60(m - 12) * wv, t, st >= 2 ? 0.1 : 0.06, -0.2, d * 0.9, M); play(B.pad, r60(m) * wv, t, 0.035, 0.2, d, M);
+          if (st >= 2) play(B.lead, r60(m - 5) * wv, t + 0.02, 0.05, 0.4, d * 0.9, M); }
+        at += len; } }
+    },
+  };
   let song = TITLE_SONG, want = 'title', sec = 0, bar = 0, row = 0, next = 0;
-  const SONGS = { deeprun: DEEPRUN_SONG, white: WHITE_SONG, shallows: SHALLOWS_SONG, stacks: STACKS_SONG, spouts: SPOUTS_SONG, conch: CONCH_SONG, crags: CRAGS_SONG, coral: CORAL_SONG, deep: DEEP, title: TITLE_SONG };   // (deep: the workbench's, HOMEBOUND's)
+  const SONGS = { deeprun: DEEPRUN_SONG, white: WHITE_SONG, shanty: SHANTY_SONG, shallows: SHALLOWS_SONG, stacks: STACKS_SONG, spouts: SPOUTS_SONG, conch: CONCH_SONG, crags: CRAGS_SONG, coral: CORAL_SONG, deep: DEEP, title: TITLE_SONG };   // (deep: the workbench's, HOMEBOUND's)
   function scheduleRow(t) { song.row(t, song.sec[song.order[sec]], bar, row); }
   function advance() {
     if (++row === (song.rows || 16)) { row = 0; if (++bar === 4) { bar = 0; sec = (sec + 1) % song.order.length; } }
@@ -769,7 +808,7 @@ const SND = (() => {
       if (p.pan) p.pan.value = Math.random() * 1.6 - 0.8;
       s2.connect(g); g.connect(p); p.connect(ambBus); p.connect(revSend); s2.start(now + 0.1);
     }
-    if (now > nextCall && !(want === 'coral' && !CRL.on) && want !== 'deeprun' && want !== 'white') { // distant alien call (not in the dark room: only the drips)
+    if (now > nextCall && !(want === 'coral' && !CRL.on) && want !== 'deeprun' && want !== 'white' && want !== 'shanty') { // distant alien call (not in the dark room: only the drips)
       nextCall = now + 7 + Math.random() * 9;
       const o = ac.createOscillator(), g = ac.createGain(), p = panner(), t = now + 0.1, f = 700 + Math.random() * 500;
       o.type = 'sine'; p.pan.value = Math.random() * 1.6 - 0.8;
@@ -837,7 +876,7 @@ const SND = (() => {
     setInterval(tick, 25);
   }
 
-  const VOL = { sand: 0.2, stone: 0.08, wade: 0.13, call: 0.15, call2: 0.15, grind: 0.3, hum: 0.28, glint: 0.06, chime: 0.2, egg: 0.24, ping: 0.26, jump: 0.25, land: 0.35, step: 0.12, drop: 0.25, orb: 0.22, scrap: 0.2, splash: 0.35, win: 0.35, chute: 0.3, pinch: 0.3, stomp: 0.35, alarm: 0.22, crash: 0.4, lever: 0.35, rumble: 0.6, swim: 0.18, flick: 0.3, o2: 0.22, heart: 0.55, sting: 0.32, surge: 0.3, drip: 0.2, give: 0.4, rush: 0.32, plunge: 0.45 };
+  const VOL = { sand: 0.2, stone: 0.08, wade: 0.13, call: 0.15, call2: 0.15, grind: 0.3, hum: 0.28, glint: 0.06, chime: 0.2, egg: 0.24, ping: 0.26, jump: 0.25, land: 0.35, step: 0.12, drop: 0.25, orb: 0.22, scrap: 0.2, splash: 0.35, win: 0.35, chute: 0.3, pinch: 0.3, stomp: 0.35, alarm: 0.22, crash: 0.4, lever: 0.35, rumble: 0.6, swim: 0.18, flick: 0.3, o2: 0.22, heart: 0.55, sting: 0.32, surge: 0.3, drip: 0.2, give: 0.4, rush: 0.32, plunge: 0.45, gurgle: 0.25, grumble: 0.28, snap: 0.2, creak: 0.22 };
   const VARY = { step: 0.3, sand: 0.35, stone: 0.3, wade: 0.25, scrap: 0.2, orb: 0.06, glint: 0 };
   // pan -1 left to 1 right; v scales its usual volume; wet (0-1) sends more of it into the reverb, so it
   // sounds further off, echoing back across the water
@@ -883,5 +922,5 @@ const SND = (() => {
   function songLength(name) { const S = SONGS[name]; return S ? passRows(S) * 60 / S.bpm / 4 : 0; }
   function songPos() { return ((sec * 4 + bar) * (song.rows || 16) + row) * ROW; }
   function spectrum(out) { if (!scope || !ac || ac.state !== 'running') return false; scope.getByteFrequencyData(out); return true; }
-  return { start, sfx, spectrum, songLength, songPos, lap, toggleMusic, duck, rain, setSong, wellMood, conchAir, coralMusic, deepRunMusic, white, drag, get deepRunOn() { return DRM.on; }, get whiteStage() { return WHM.stage; }, get coralOn() { return CRL.on; }, get song() { return want; }, get musicOn() { return musicOn; }, get running() { return !!ac && ac.state === 'running'; } };
+  return { start, sfx, spectrum, songLength, songPos, lap, toggleMusic, duck, rain, setSong, wellMood, conchAir, coralMusic, deepRunMusic, white, shanty, drag, get shantyStage() { return SHM.stage; }, get deepRunOn() { return DRM.on; }, get whiteStage() { return WHM.stage; }, get coralOn() { return CRL.on; }, get song() { return want; }, get musicOn() { return musicOn; }, get running() { return !!ac && ac.state === 'running'; } };
 })();

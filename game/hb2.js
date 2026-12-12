@@ -1,6 +1,6 @@
 // ═══ HOMEBOUND 2: the game's wiring ═══
 // The list of areas, and GAME: the game-wide hooks the engine calls (see ARCHITECTURE.md).
-// For now: the Shallows' four levels (the landing, the stacks, the spouts, the conch), the Reef's two (the crags, the coral), the Deep Run, then the test area; placeholder pickups and HUD. The title: game/title.js.
+// For now: the Shallows' four levels (the landing, the stacks, the spouts, the conch), the Reef's two (the crags, the coral), the Deep Run, the Wreck (its first chapter), then the test area; placeholder pickups and HUD. The title: game/title.js.
 // Everything here is the sequel's to change; nothing in engine/ needs to.
 
 LEVELS.push(
@@ -18,7 +18,9 @@ LEVELS.push(
    build(){ this.terrain = r2Terrain(); }},
   {L:DR, num:7, name:'THE DEEP RUN', password:'DEPTH', hint:'', song:'deeprun', also:[{song:'white', name:'THE WHITE THEME'}], drawEnd: t => drawDeepRunEnd(t),
    build(){ this.terrain = drTerrain(); }},
-  {L:TA, num:8, name:'TEST AREA', password:'BENCH', hint:'THE WORKBENCH: A PLACE TO TRY THINGS', song:'deep', noJukebox: true,
+  {L:WK, num:8, name:'THE WRECK', password:'WRECK', hint:'', song:'shanty', drawEnd: t => drawWreckEnd(t),
+   build(){ this.terrain = wkTerrain(); for(let k = 0; k <= 5; k++) heroJellyAsh(1 + k / 5); }},   // (her greys, built now, not mid-play)
+  {L:TA, num:9, name:'TEST AREA', password:'BENCH', hint:'THE WORKBENCH: A PLACE TO TRY THINGS', song:'deep', noJukebox: true,
    build(){ this.terrain = buildTestTerrain(TA); }},
 );
 

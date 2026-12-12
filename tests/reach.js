@@ -2,7 +2,8 @@
 // Finds every spot in a level he can stand on (or crouch in, for crawlspaces), tries every move from each (walk
 // and walk off an edge, jump, a running jump, crawl, drop through a slab, each left and right; glides happen by
 // themselves when he falls far enough with Jelly, and he lets go of some part way; a wade goes on until he's out
-// of the water, against the level's real shoals), and joins the spots into a map of what reaches what. Then,
+// of the water, against the level's real shoals; where a level has anchors, she catches them by herself and he
+// pumps and leaps off at many moments), and joins the spots into a map of what reaches what. Then,
 // for each of the level's states (a gate shut, a gate open…), it says which of its goals can be reached from
 // the start, and finds traps: places he can reach but never get on from (judged with everything open). When a
 // goal is reached that shouldn't be, it prints the way. It runs the real game code, so what it says is what plays.
@@ -35,7 +36,8 @@ const LV = +(process.argv[2] || 0);
     const L = LEVEL, R = L.reach; if (!R) return { error: 'this level has no L.reach' };
     const go = keys => { for (const k in K) K[k] = false; (keys || []).forEach(k => K[k] = true); update(); };
     const place = (x, bot) => { P.push = 0; if (window.setTouchCrouch) setTouchCrouch(false); if (P.crouch) setCrouch(false);
-      P.x = x; P.y = bot - P.h; P.vx = 0; P.vy = 0; P.apexY = P.y; P.leaveB = bot; P.chute = false; P.fold = 0; P.runT = 0; P.grnd = true; };
+      P.x = x; P.y = bot - P.h; P.vx = 0; P.vy = 0; P.apexY = P.y; P.leaveB = bot; P.chute = false; P.fold = 0; P.runT = 0; P.grnd = true;
+      if (window.SWG) { P.swing = null; P.fling = 0; SWG.last = null; } };
     const fresh = st => { L.play.start(L); if (R.prepare) R.prepare(L); if (st) st.set(L); gameover = false; VIS.cur = null; VIS.k = 0; VIS.spots.forEach(s => s.seen = true); };
 
     // 1. every spot he can stand on, every 6px, on every surface: in the first state, or with everyStateSpots in
@@ -67,6 +69,15 @@ const LV = +(process.argv[2] || 0);
         for (const [name, k0, run] of [['walk', [d], null], ['run-jump', [d, 'Space'], d]])
           PLANS.push({ name: `${name}, let go at ${at}`, dir, keys: t => t === 0 ? k0 : P.chute && P.chuteT >= at ? [d, 'ArrowDown'] : [d], run });
     }
+    // the swing (a level with anchors: the Wreck): she catches by herself; he pumps with the swing and leaps off at
+    // one of many moments, then holds the way he's going. Only from spots near an anchor
+    if (L.anchors) for (const d of ['ArrowLeft', 'ArrowRight']) {
+      const dir = d === 'ArrowLeft' ? 'left' : 'right', near = n => L.anchors.some(A => Math.abs(A.x - n.x) < 150 && n.y - A.y > -10 && n.y - A.y < 220);
+      for (const at of [6, 12, 18, 24, 32, 40, 50, 62, 76, 92, 110])
+        for (const [name, k0, run] of [['walk', [d], null], ['jump', [d, 'Space'], null], ['run-jump', [d, 'Space'], d]])
+          PLANS.push({ name: `${name}, swing, leap at ${at}`, dir, only: near, run,
+            keys: t => t === 0 ? k0 : P.swing ? (P.swing.t >= at ? [d, 'Space'] : [P.swing.w > 0 ? 'ArrowRight' : 'ArrowLeft']) : [d] });
+    }
     PLANS.push({ name: 'jump up', keys: t => t === 0 ? ['Space'] : [] });
     PLANS.push({ name: 'drop', keys: t => t < 4 ? ['ArrowDown'] : [] });
     const wet = () => L.water !== undefined && P.y + P.h > L.water + 2;
@@ -91,7 +102,7 @@ const LV = +(process.argv[2] || 0);
     };
     const states = R.states.map(st => {
       const adj = nodes.map(() => new Set()), how = {};
-      for (const n of nodes) for (const pl of PLANS) { fresh(st); const m = sim(n, pl); if (m !== null && !adj[n.id].has(m)) { adj[n.id].add(m); how[n.id + '>' + m] = pl.name + (pl.dir ? ' ' + pl.dir : ''); } }
+      for (const n of nodes) for (const pl of PLANS) { if (pl.only && !pl.only(n)) continue; fresh(st); const m = sim(n, pl); if (m !== null && !adj[n.id].has(m)) { adj[n.id].add(m); how[n.id + '>' + m] = pl.name + (pl.dir ? ' ' + pl.dir : ''); } }
       return { st, adj, how };
     });
 

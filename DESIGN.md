@@ -1352,6 +1352,20 @@ contrast and tiring the eye (strong value contrast; the cerise's strength varied
 scope (the Gangway first, as a slice proving the swing, an octopus, the light and the shanty together); finding the
 way with the watchers far off (the main mast as landmark, the anchors' glints, the crow's nest view).
 
+**Built (2026-12-12), chapter 1, THE GANGWAY, as the slice (`game/wreck.js`, `game/wreck-art.js`, `game/swing.js`,
+`game/octopus.js`):** playable from her tunnel to the foremast's foot, then an end card ("MORE TO COME"). Out of the
+tunnel the watchers fly ahead and change in turn as they reach the cerise (as proposed above: the pulse, the canopy, three
+streamers, the breathing glow, feathers drifting); they keep high. The glide down to the causeway; its break, with a
+running jump falling short and her first catch on the fallen yard's ring (the only words: JUMP TO LET GO); the forecastle
+(a saved checkpoint) and the snatch at the watcher on the barrel; two hatches, each a swing (a fall costs a step: the
+tween deck, a crate back up); the cargo well, a chain of two rings; its grabber on the far lip (stung the first time, a
+drag into the well if he stands there again while her sting rests). Her white greys with progress (to 1.15 by the
+foremast). The shanty plays from its first stage (drone, far call, stamps, creaks) throughout; its later stages are
+for later chapters. *Honest notes:* the level is one painted canvas (2800 by 1100), not the tiles agreed in the
+performance plan: simpler for one chapter, and its frames cost the same as the Deep Run's; it goes to tiles when the
+level grows. The well's grabber is hard to see in the dark of the well until it flashes. The Deep Run's last view of the
+Wreck is still the old dark placeholder. The old voice and the password (WRECK, a stand-in) are the owner's to write.
+
 ---
 
 ## 12. Open questions
@@ -1379,6 +1393,7 @@ way with the watchers far off (the main mast as landmark, the anchors' glints, t
 
 | Date | Change |
 |---|---|
+| 2026-12-12 | The Wreck, chapter 1 built as the slice: THE GANGWAY (see the Wreck's Built note): the swing (`game/swing.js`), the pirate octopuses (`game/octopus.js`), the cerise light over a painted level, the watchers changing, the shanty's first stage; saved checkpoints; `tests/wreck.js`; `tests/reach.js` swings. Password WRECK a stand-in. |
 | 2026-12-12 | The Wreck's outline agreed (the owner's: all the recommendations, to refine in play): a foreign ship the makers kept; high, up, then down, the main mast as spine; five chapters (the Gangway, the Shrouds, the Tops, the Hull, the Hold), two saved, ratcheting checkpoints each; the swing (she catches, he lets go: Left/Right pump, Jump leaps, Down drops; one anchor kind; across and up); the octopuses (the tell, the grab on his feet only, the sting's rest and the crews, one tier lost); the look (the sea as the roof, held by the makers' cerise field; her white untinted; teal and the octopuses' flash the only other colours); the makers' frieze, the pearl under the mast, what stays unanswered; her grey after the escape's last hold; the shanty by chapter; the watchers high and far. The owner's addition: the watchers change shape here, one step from birds towards jellyfish, without giving the game away (proposed: as they fly out into the cerise). |
 | 2026-12-12 | The Wreck, first decisions (the owner's): one level in chapters with checkpoints; an air pocket under the sea (Jelly off his helmet); swing with the white Jelly; an eerie cerise glow, her white glow above it (angelic); a sea shanty on the white theme, eerie not cheery; the Makers and the Wreck's mystery; enemies return as pirate octopuses with stretchy tentacles that pull him down, never kill; the watchers keep their distance. The story table's first turn now says the white theme (it supersedes the title theme at the kelp). |
 | 2026-12-12 | The Deep Run (the owner's): her bell follows his walk's bob, seated by the frame he's drawn with (the helmet found in each frame), not a fixed height. Nothing else drawn differently (parity identical). |

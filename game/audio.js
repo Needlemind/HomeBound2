@@ -205,6 +205,13 @@ const SND = (() => {
         d[i] = (ph < duty ? 1 : -1) * Math.min(1, t / 0.03) * Math.exp(-t * 0.5); }
       lp(d, 0.22); lp(d, 0.3);
     });
+    B.horn = buf(3, (d, n) => {    // a soft horn (the title's): a sawtooth's harmonics, its brightness swelling in and settling, slow vibrato
+      let ph = 0;
+      for (let i = 0; i < n; i++) { const t = i / SR, vib = 1 + 0.005 * Math.sin(2 * Math.PI * 5 * t) * Math.min(1, Math.max(0, t - 0.3) / 0.5);
+        ph += C4 * vib / SR; const br = 0.3 + 0.55 * Math.min(1, t / 0.09) * (0.55 + 0.45 * Math.exp(-t * 2));
+        let v = 0; for (let k = 1; k <= 10; k++) v += Math.sin(2 * Math.PI * k * ph) / k * Math.pow(br, k - 1);
+        d[i] = v * Math.min(1, t / 0.05) * Math.exp(-t * 0.25); }
+    });
     B.rim = buf(0.12, (d, n) => { for (let i = 0; i < n; i++) { const t = i / SR; d[i] = Math.sin(2 * Math.PI * 1750 * t) * Math.exp(-t * 80) + noise() * Math.exp(-t * 160) * 0.6; } });
     B.clap = buf(0.35, (d, n) => { for (let i = 0; i < n; i++) { const t = i / SR, k = [0, 0.011, 0.023].reduce((a, o) => a + (t >= o ? Math.exp(-(t - o) * (o === 0.023 ? 18 : 120)) : 0), 0); d[i] = noise() * k; } lp(d, 0.5); });
     B.shaker = buf(0.06, (d, n) => { let pr = 0; for (let i = 0; i < n; i++) { const t = i / SR, w = noise(); d[i] = (w - pr) * Math.min(1, t / 0.01) * Math.exp(-t * 60); pr = w; } });
@@ -325,19 +332,9 @@ const SND = (() => {
   }
   const r60 = m => Math.pow(2, (m - 60) / 12), r36 = m => Math.pow(2, (m - 36) / 12);
 
-  // ── HOMEBOUND's jungle: its D minor chords and flute tunes (its song is gone; the title's, shore, still uses them) ──
-  const CH = {
-    Dm: { pad: [62, 65, 69], arp: [62, 65, 69, 74, 77], bass: 38 },
-    Bb: { pad: [58, 62, 65], arp: [58, 62, 65, 70, 74], bass: 34 },
-    Gm: { pad: [55, 58, 62], arp: [55, 58, 62, 67, 70], bass: 31 },
-    A:  { pad: [57, 61, 64], arp: [57, 61, 64, 69, 73], bass: 33 },
-    F:  { pad: [57, 60, 65], arp: [53, 57, 60, 65, 69], bass: 29 },
-    C:  { pad: [55, 60, 64], arp: [60, 64, 67, 72, 76], bass: 36 },
-  };
+  // ── HOMEBOUND's tune: the first game's theme, in D minor (its jungle's flute). HOMEBOUND 2's title theme is this, in
+  // D major (TT_A, below) ──
   const MEL_A = [[[69,4],[74,4],[77,6],[76,2]], [[74,6],[72,2],[70,8]], [[70,4],[74,4],[79,6],[77,2]], [[76,8],[73,4],[76,4]]];
-  const MEL_B = [[[81,8],[79,4],[77,4]], [[77,6],[76,2],[72,8]], [[76,4],[79,4],[76,6],[74,2]], [[73,12],[69,4]]];
-  const MEL_C = [[[74,8],[77,8]], [[79,8],[76,8]], [[77,12],[76,4]], [[74,16]]];
-  const ARP = [0,1,2,3,2,4,3,1, 0,1,2,3,2,4,3,2];
   const DSC = [62, 64, 65, 69, 71, 72, 76, 77];             // D dorian, a little lost
   const DEEP = {
     bpm: 50,
@@ -362,53 +359,7 @@ const SND = (() => {
   };
 
 
-  // ── Song 5, the shore: the race. Everything he's heard so far, flat out at 150 ──
-  // The jungle's D minor and its flute tune, the city's electric piano and syncopated bass, the palace's
-  // acid arp, harpsichord and crab snaps, the deep's glass scale in the breakdown, over a four-on-the-floor kick.
-  const GSC = [62, 65, 67, 69, 74, 77, 79, 81];              // the deep's glass, retuned to sit on these chords
-  const ACID16 = [0, 3, 1, 4, 2, 3, 0, 5, 0, 3, 1, 4, 5, 2, 3, 1];
-  const SHORE_SONG = {
-    bpm: 150,
-    sec: {
-      intro: { ch: ['Dm','Dm','Bb','C'], kick: true, acid: true },
-      A:     { ch: ['Dm','Bb','Gm','A'], kick: true, acid: true, harp: true, lead: MEL_A, clap: true },
-      B:     { ch: ['Dm','F','C','A'],   kick: true, harp: true, lead: MEL_B, clap: true, keys: true, snaps: true, harpsi: true },
-      A2:    { ch: ['Dm','Bb','Gm','A'], kick: true, acid: true, harp: true, lead: MEL_A, clap: true, keys: true, snaps: true, oct: true },
-      brk:   { ch: ['Bb','C','Dm','A'],  glass: true, roll: true, keys: true },
-      C:     { ch: ['Bb','C','Dm','Dm'], kick: true, acid: true, lead: MEL_C, clap: true, harpsi: true, oct: true },
-    },
-    order: ['intro','A','B','A2','brk','C'],
-    row(t, S, bar, row) {
-      const pl = (b, r, tt, v, pan, d, dst) => play(b, r, tt, v * 0.74, pan, d, dst);
-      const c = CH[S.ch[bar]], beat = row % 4 === 0;
-      // drive: kick on every beat, octave-jumping sub bass on the off-beats
-      if (S.kick && beat) pl(B.kick, 1, t, 0.48, 0, 0, musicBus);
-      if (S.kick || S.glass) { if (row % 2 === 0) pl(B.sub, r36(c.bass + 12 + (row % 4 === 2 ? 12 : 0)), t, row % 4 === 2 ? 0.26 : 0.34, 0, 1.6 * ROW, musicBus); }
-      else if (row === 0) pl(B.sub, r36(c.bass + 12), t, 0.34, 0, 14 * ROW, musicBus);
-      if (S.clap && (row === 4 || row === 12)) pl(B.clap, 1, t, 0.15, 0.1, 0, musicBus);
-      if (S.kick) { if (row % 4 === 2) pl(B.hat, 1.1, t, 0.08, 0.35, 0, musicBus); pl(B.shaker, 1, t, beat ? 0.03 : 0.018, -0.3, 0, musicBus); }
-      if (S.kick && bar === 3 && row >= 12) pl(B.snare, 1 + (row - 12) * 0.05, t, 0.08 + (row - 12) * 0.03, 0, 0, musicBus);   // fill into the next phrase
-      // the jungle: harp arpeggio and the flute tune, now heroic
-      if (S.harp) pl(B.harp, r60(c.arp[ARP[row]]), t, beat ? 0.1 : 0.06, -0.55, 0, musicBus);
-      if (S.lead) { let at = 0; for (const [m, len] of S.lead[bar]) { if (at === row && m) {
-        pl(B.lead, r60(m), t, 0.15, 0.3, len * ROW * 0.85, musicBus);
-        pl(B.pulse, r60(m + (S.oct ? 12 : 0)), t, S.oct ? 0.07 : 0.06, -0.3, len * ROW * 0.8, musicBus);
-        if (S.harpsi) pl(B.harpsi, r60(m - 12), t, 0.1, 0.45, 0, musicBus); }
-        at += len; } }
-      // the palace: acid arp and crab snaps scuttling across
-      if (S.acid) { const tones = [c.pad[0] - 12, c.pad[1] - 12, c.pad[2] - 12, c.pad[0], c.pad[1], c.pad[2]];
-        pl(B.acid, Math.pow(2, (tones[ACID16[row]] - 48) / 12), t, beat ? 0.11 : 0.065, 0.45 * Math.sin(bar * 2 + row * 0.4), 0, musicBus); }
-      if (S.snaps && (row === 3 || row === 7 || row === 11 || row === 14)) pl(B.snap, 0.95 + (row & 1) * 0.2, t, 0.08, -0.8 + row / 15 * 1.6, 0, musicBus);
-      // the city: electric piano stabs on the off-beats
-      if (S.keys && (row === 2 || row === 6 || row === 10 || row === 14)) c.pad.forEach((m, i) => pl(B.epiano, r60(m), t + i * 0.006, 0.04, -0.3 + i * 0.3, 1.5 * ROW, musicBus));
-      // the deep: its glass scale climbing in the breakdown, a snare roll lifting back into the race
-      if (S.glass && row % 2 === 0) { const k = bar * 8 + row / 2, m = GSC[k % GSC.length] + (k >= 16 ? 12 : 0); pl(B.glass, r60(m), t, 0.07, -0.6 + (k % 8) / 6, 2 * ROW, musicBus); }
-      if (S.roll && bar === 3) pl(B.snare, 1 + row * 0.03, t, 0.04 + row * 0.012, 0, 0, musicBus);
-      if (S.roll && bar === 3 && row % 2 === 1) pl(B.snare, 1 + row * 0.03, t + ROW / 2, 0.03 + row * 0.01, 0, 0, musicBus);
-    },
-  };
-
-  // ── HOMEBOUND 2's songs (HOMEBOUND's others, unused here, were taken out, 2026-12-10) ──
+  // ── HOMEBOUND 2's songs (HOMEBOUND's others, unused here, were taken out, 2026-12-10; its title's, shore, 2026-12-12) ──
   const SHC = {
     Dmaj7: { pad: [62, 66, 69, 73], arp: [62, 66, 69, 73, 76, 78], bass: 38 },
     'E/D': { pad: [64, 68, 71],     arp: [62, 64, 68, 71, 74, 76], bass: 38 },
@@ -660,42 +611,120 @@ const SND = (() => {
       if (bar === 3 && row >= 12 && L >= 2) play(B.snare, 0.9 + (row - 12) * 0.08, t, 0.06 + (row - 12) * 0.03, 0, 0, musicBus);   // a fill into the phrase
     },
   };
-  // THE DEEP RUN, WON (the owner's): from the kelp in his pack to the Wreck in sight, a variation on the title's
-  // triumph (SHORE_SONG's section C: its chords, its tune in long notes, doubled an octave up), on the Deep Run's
-  // breakbeat; T2 answers the tune, climbing higher, and turns on A to lead back in; T3 the tune again, doubled up. Heard through murk: muffled
-  // under the water (the floor, the crawl space), opening out bright in the air pocket (SND.deepRunClear(1))
-  const DRW = { clear: 0 };
-  function deepRunClear(on) { DRW.clear = on ? 1 : 0; }
-  const MEL_CV = [[[74,8],[77,8]], [[79,8],[81,8]], [[82,12],[81,4]], [[81,8],[73,8]]];
-  const DEEPRUN_WIN_SONG = {
-    bpm: 150,
-    sec: { T1: { ch: ['Bb','C','Dm','Dm'], lead: MEL_C }, T2: { ch: ['Bb','C','Dm','A'], lead: MEL_CV, oct: true, harpsi: true },
-           T3: { ch: ['Bb','C','Dm','Dm'], lead: MEL_C, oct: true, harpsi: true } },
-    order: ['T1','T2','T3','T2'],
+  // ── The title theme (the owner's: "a sweeping title track... echoes the Shallows, the Reef, and even the Deep Run
+  // (though not as thumping or fast)... about a minute long... triumph at its heart". It plays again when he takes the
+  // kelp and finds the Wreck: the game's turning point). D major, 88. HOMEBOUND's own tune turned major (TT_A: A, D,
+  // F sharp, E...), so the first game's theme is the sequel's. A minute's journey down the game and back up: dawn on
+  // the Shallows' lift (D, then E over D), the tune called once, far off, its echo across the water; the Reef (its B
+  // minor and Phrygian C, the eighth-note sub, its own tune on the pulse); the Deep (E Phrygian: the Run's gallop and
+  // acid at well under its pace, its siren, E and F, turned into a climb out: E minor, F, G, A, and a snare roll);
+  // then the theme in full, flute and horn over harp and a light march; its answer climbing to the high B and landing
+  // home on D; and the Shallows' lift again, their tune quoted, round to the start.
+  const TTC = Object.assign({}, SHC, RFC, {
+    D: { pad: [62, 66, 69], arp: [62, 66, 69, 74, 78, 81], bass: 38 },
+    F: { pad: [60, 65, 69], arp: [53, 57, 60, 65, 69, 72], bass: 29 },
+  });
+  const toMajor = m => m + ([5, 0, 10].includes(((m % 12) + 12) % 12) ? 1 : 0);              // D minor to D major: F, C, B flat up
+  const TT_A = MEL_A.map(b => b.map(([m, len]) => [toMajor(m), len]));                          // HOMEBOUND's tune, in major
+  const TT_B = [[[81,8],[79,4],[78,4]], [[78,6],[76,2],[73,8]], [[76,4],[79,4],[83,6],[81,2]], [[81,12],[0,4]]];   // its answer, up to B
+  const TT_CALL = [[[0,16]], [[0,16]], [[69,4],[74,4],[76,8]], [[78,12],[0,4]]];                // dawn: the call, far off
+  const TT_DEEP = [[[76,8],[77,8]], [[76,8],[77,8]], [[79,8],[78,8]], [[81,16]]];                // the Run's siren, climbing out
+  const TT_HOME = [[[73,6],[71,2],[69,8]], [[68,4],[69,4],[71,8]], [[71,4],[74,4],[78,8]], [[74,12],[0,4]]];   // the Shallows' tune, home
+  const TT_ACID = [0, 0, 1, 0, 12, 0, 1, 7, 0, 0, 1, 0, 12, 7, 1, 0];
+  const TT_GALLOP = [0, 3, 6, 8, 11, 14];
+  const TITLE_SONG = {
+    bpm: 88,
+    sec: {
+      dawn: { ch: ['Dmaj7','E/D','Dmaj7','E/D'], lead: TT_CALL, far: true },
+      reef: { ch: ['Bm','C/B','G','F#7'],        lead: RFM_A, reef: true },
+      deep: { ch: ['Em','F','G','A'],            lead: TT_DEEP, deep: true },
+      tri:  { ch: ['D','Bm7','Gmaj7','A'],       lead: TT_A, full: true },
+      tri2: { ch: ['Gmaj7','A','Bm7','D'],       lead: TT_B, full: true, sparkle: true },
+      home: { ch: ['Dmaj7','E/D','Gmaj7','Dmaj7'], lead: TT_HOME },
+    },
+    order: ['dawn','reef','deep','tri','tri2','home'],
     row(t, S, bar, row) {
-      const c = CH[S.ch[bar]], beat = row % 4 === 0, M = murk || musicBus;
-      if (murk && row === 0) murk.frequency.setTargetAtTime(DRW.clear ? 16000 : 900, t, DRW.clear ? 0.8 : 0.3);   // under the water, then the air
-      if (beat) play(B.kick, 1, t, 0.4, 0, 0, M);
-      if (DR_BREAK.k.includes(row) && !beat) play(B.kick, 1.05, t, 0.28, 0, 0, M);                 // the chase's break, now carrying him
-      if (DR_BREAK.s.includes(row)) play(B.snare, 1, t, 0.18, 0.05, 0, M);
-      if (row === 4 || row === 12) play(B.clap, 1, t, 0.12, 0.1, 0, M);
-      if (row % 4 === 2) play(B.hat, 1.1, t, 0.07, 0.35, 0, M); play(B.shaker, 1, t, beat ? 0.025 : 0.015, -0.3, 0, M);
-      if (row % 2 === 0) play(B.sub, r36(c.bass + 12 + (row % 4 === 2 ? 12 : 0)), t, row % 4 === 2 ? 0.22 : 0.3, 0, 1.6 * ROW, M);   // the title's octave-jumping bass
-      play(B.harp, r60(c.arp[ARP[row]]), t, beat ? 0.09 : 0.05, -0.55, 0, M);                     // its harp
-      { const tones = [c.pad[0] - 12, c.pad[1] - 12, c.pad[2] - 12, c.pad[0], c.pad[1], c.pad[2]];   // its acid
-        play(B.acid, Math.pow(2, (tones[ACID16[row]] - 48) / 12), t, beat ? 0.08 : 0.05, 0.45 * Math.sin(bar * 2 + row * 0.4), 0, M); }
-      if (row === 2 || row === 6 || row === 10 || row === 14) c.pad.forEach((m, i) => play(B.epiano, r60(m), t + i * 0.006, 0.035, -0.3 + i * 0.3, 1.5 * ROW, M));
-      if (row === 0 && bar % 2 === 0) c.pad.forEach((m, i) => play(B.pad, r60(m - 12), t + i * 0.03, 0.035, -0.5 + i * 0.5, 30 * ROW, M));
-      { let at = 0; for (const [m, len] of S.lead[bar]) { if (at === row && m) {                    // the tune, the triumph's
-        play(B.lead, r60(m), t, 0.12, 0.3, len * ROW * 0.85, M);
-        play(B.pulse, r60(m + (S.oct ? 12 : 0)), t, S.oct ? 0.06 : 0.05, -0.3, len * ROW * 0.8, M);
-        if (S.harpsi) play(B.harpsi, r60(m - 12), t, 0.08, 0.45, 0, M); }
+      const c = TTC[S.ch[bar]], low = S.reef || S.deep ? -12 : 0, beat = row % 4 === 0;
+      if (row === 0) c.pad.forEach((m, i) => play(B.pad, r60(m + low), t + i * 0.03, S.full ? 0.075 : 0.065, -0.4 + i * 0.27, 16 * ROW, musicBus));
+      // the bass: the Shallows' long notes; the Reef's eighths; the Deep's gallop
+      if (S.reef){ if (row % 2 === 0) play(B.sub, r36(c.bass + 12), t, row % 8 === 0 ? 0.2 : 0.08, 0, 1.6 * ROW, musicBus); }
+      else if (S.deep){ if (TT_GALLOP.includes(row)) play(B.sub, r36(c.bass + 12), t, beat ? 0.26 : 0.17, 0, 1.4 * ROW, musicBus); }
+      else { if (row === 0) play(B.sub, r36(c.bass + 12), t, S.full ? 0.2 : 0.17, 0, 9 * ROW, musicBus);
+        if (row === 10 || (S.full && row === 8)) play(B.sub, r36(c.bass + 12), t, 0.1, 0, 5 * ROW, musicBus); }
+      // the harp: the Shallows' arpeggio (fuller in the triumph); the Reef's, sparse; none in the Deep
+      if (!S.reef && !S.deep && row % 2 === 0) play(B.harp, r60(c.arp[SH_ARP[row / 2]]), t, S.full ? (row % 8 === 0 ? 0.1 : 0.065) : (row % 8 === 0 ? 0.08 : 0.05), -0.5, 0, musicBus);
+      if (S.reef && row % 8 === 6) play(B.harp, r60(c.arp[(bar * 2 + row) % c.arp.length]), t, 0.05, -0.5, 0, musicBus);
+      // drops of light (not in the Deep); in the answer, glass climbing
+      if (!S.deep && ((row === 3 && bar % 2 === 0) || (row === 11 && bar % 2 === 1)))
+        play(B.glass, r60(c.arp[(bar * 3 + row) % c.arp.length] + 12), t, 0.035, 0.6 - bar * 0.3, 3 * ROW, musicBus);
+      if (S.sparkle && row % 2 === 0) { const k = bar * 8 + row / 2; play(B.glass, r60(c.arp[k % c.arp.length] + (k >= 16 ? 24 : 12)), t, 0.03, -0.6 + (k % 8) / 6, 2 * ROW, musicBus); }
+      // the Deep: its acid, quiet and at half the Run's pace; a hat; a soft kick on one and three; a roll up into the light
+      if (S.deep){ if (row % 2 === 0) play(B.acid, Math.pow(2, (c.bass + 24 + TT_ACID[row] - 48) / 12), t, row % 8 === 0 ? 0.06 : 0.035, 0.4 * Math.sin(bar + row * 0.5), 0, musicBus);
+        if (row % 4 === 2) play(B.hat, 0.95, t, 0.04, 0.35, 0, musicBus);
+        if (row === 0 || row === 8) play(B.kick, 0.9, t, 0.28, 0, 0, musicBus);
+        if (bar === 3 && row >= 4){ const k = (row - 4) / 11; play(B.snare, 0.95 + k * 0.15, t, 0.03 + k * 0.12, 0, 0, musicBus);
+          if (row >= 10) play(B.snare, 1 + k * 0.15, t + ROW / 2, 0.03 + k * 0.1, 0, 0, musicBus); } }
+      // the triumph: a light march, a timpani on the way in, a fill into the answer
+      if (S.full){ if (row === 0 || row === 8) play(B.kick, 0.85, t, 0.3, 0, 0, musicBus);
+        if (row === 0 && bar === 0) play(B.kick, 0.6, t, 0.34, 0, 0, revSend);                      // the timpani, ringing
+        if (row === 12 || (row === 14 && bar % 2)) play(B.snare, 1, t, 0.07, 0.05, 0, musicBus);
+        if (row % 4 === 2) play(B.shaker, 1, t, 0.02, -0.3, 0, musicBus);
+        if (bar === 3 && row >= 12 && !S.sparkle) play(B.snare, 1 + (row - 12) * 0.05, t, 0.06 + (row - 12) * 0.03, 0, 0, musicBus); }
+      // the tune
+      if (S.lead) { let at = 0; for (const [m, len] of S.lead[bar]) { if (at === row && m) { const d = len * ROW;
+        if (S.far){ play(B.horn, r60(m), t, 0.05, -0.35, d * 0.85, revSend);                         // far off: the call
+          play(B.lead, r60(m), t + 3 * ROW, 0.03, 0.45, d * 0.7, musicBus); }                        // and its echo, across the water
+        else if (S.reef){ play(B.pulse, r60(m), t, 0.09, 0.2, d * 0.9, musicBus);
+          play(B.lead, r60(m + 12) * 0.993, t + ROW * 0.5, 0.035, -0.3, d * 0.8, musicBus); }       // its ghost, a shade flat
+        else if (S.deep){ play(B.lead, r60(m), t, 0.07, -0.3, d * 0.95, musicBus);
+          play(B.pulse, r60(m - 12) * 1.008, t, 0.045, 0.3, d * 0.95, musicBus); }
+        else if (S.full){ play(B.lead, r60(m), t, 0.13, 0.25, d * 0.88, musicBus);
+          play(B.horn, r60(m - 12), t, 0.12, -0.25, d * 0.92, musicBus);                              // the horn under the flute
+          play(B.lead, r60(m), t + 3 * ROW, 0.035, -0.5, d * 0.6, musicBus);
+          if (S.sparkle) play(B.pulse, r60(m + 12), t, 0.025, 0.5, d * 0.7, musicBus); }
+        else { play(B.lead, r60(m), t, 0.12, 0.25, d * 0.9, musicBus);
+          play(B.lead, r60(m), t + 3 * ROW, 0.04, -0.45, d * 0.7, musicBus);
+          play(B.lead, r60(m), t + 6 * ROW, 0.016, 0.5, d * 0.5, musicBus); } }
         at += len; } }
-      if (bar === 3 && row >= 12) play(B.snare, 1 + (row - 12) * 0.05, t, 0.06 + (row - 12) * 0.03, 0, 0, M);   // a fill into the phrase
+      if (S.full && row === 0) play(B.horn, r60(c.bass + 24), t, 0.04, 0.5, 14 * ROW, musicBus);   // the horns' held root, wide
     },
   };
-  const SONGS = { deeprun: DEEPRUN_SONG, deeprunwin: DEEPRUN_WIN_SONG, shallows: SHALLOWS_SONG, stacks: STACKS_SONG, spouts: SPOUTS_SONG, conch: CONCH_SONG, crags: CRAGS_SONG, coral: CORAL_SONG, deep: DEEP, shore: SHORE_SONG };   // (deep: the workbench's; shore: the title's, both HOMEBOUND's)
-  let song = SHORE_SONG, want = 'shore', sec = 0, bar = 0, row = 0, next = 0;
+  // THE DEEP RUN, WON (the owner's): from the kelp in his pack to the Wreck in sight, a variation on the title theme's
+  // triumph (TITLE_SONG's tri and tri2: HOMEBOUND's tune turned major, flute over horn, its answer up to the high B),
+  // at the Run's pace on the Run's breakbeat instead of the light march; T3 the tune again, an octave of glass over
+  // it. Heard through murk: muffled under the water (the floor, the crawl space), opening out bright in the air
+  // pocket (SND.deepRunClear(1))
+  const DRW = { clear: 0 };
+  function deepRunClear(on) { DRW.clear = on ? 1 : 0; }
+  const DEEPRUN_WIN_SONG = {
+    bpm: 132,
+    sec: { T1: { ch: ['D','Bm7','Gmaj7','A'], lead: TT_A }, T2: { ch: ['Gmaj7','A','Bm7','D'], lead: TT_B, sparkle: true },
+           T3: { ch: ['D','Bm7','Gmaj7','A'], lead: TT_A, sparkle: true } },
+    order: ['T1','T2','T3','T2'],
+    row(t, S, bar, row) {
+      const c = TTC[S.ch[bar]], beat = row % 4 === 0, M = murk || musicBus;
+      if (murk && row === 0) murk.frequency.setTargetAtTime(DRW.clear ? 16000 : 900, t, DRW.clear ? 0.8 : 0.3);   // under the water, then the air
+      if (row === 0) c.pad.forEach((m, i) => play(B.pad, r60(m), t + i * 0.03, 0.06, -0.4 + i * 0.27, 16 * ROW, M));
+      if (beat) play(B.kick, 0.95, t, 0.38, 0, 0, M);                                              // the Run's break, now carrying him
+      if (DR_BREAK.k.includes(row) && !beat) play(B.kick, 1, t, 0.26, 0, 0, M);
+      if (DR_BREAK.s.includes(row)) play(B.snare, 1, t, 0.16, 0.05, 0, M);
+      if (DR_BREAK.g.includes(row)) play(B.snare, 1.15, t, 0.04, -0.1, 0, M);
+      if (row % 4 === 2) play(B.hat, 1.05, t, 0.06, 0.35, 0, M); if (row % 2) play(B.shaker, 1, t, 0.015, -0.3, 0, M);
+      if (row === 0 && bar === 0 && S !== this.sec.T2) play(B.kick, 0.6, t, 0.3, 0, 0, revSend);   // the timpani, ringing, on the way in
+      if (row % 4 === 0 || row === 6 || row === 14) play(B.sub, r36(c.bass + 12), t, beat ? 0.26 : 0.16, 0, 1.6 * ROW, M);   // a driving bass, never bouncing
+      if (row % 2 === 0) play(B.harp, r60(c.arp[SH_ARP[row / 2]]), t, row % 8 === 0 ? 0.09 : 0.06, -0.5, 0, M);   // the theme's harp
+      if (S.sparkle && row % 2 === 0) { const k = bar * 8 + row / 2; play(B.glass, r60(c.arp[k % c.arp.length] + (k >= 16 ? 24 : 12)), t, 0.03, -0.6 + (k % 8) / 6, 2 * ROW, M); }
+      { let at = 0; for (const [m, len] of S.lead[bar]) { if (at === row && m) { const d = len * ROW;   // the tune: flute over horn, as in the theme
+        play(B.lead, r60(m), t, 0.12, 0.25, d * 0.88, M);
+        play(B.horn, r60(m - 12), t, 0.11, -0.25, d * 0.92, M);
+        if (S.sparkle) play(B.pulse, r60(m + 12), t, 0.025, 0.5, d * 0.7, M); }
+        at += len; } }
+      if (row === 0) play(B.horn, r60(c.bass + 24), t, 0.035, 0.5, 14 * ROW, M);                    // the horns' held root, wide
+      if (bar === 3 && row >= 12) play(B.snare, 1 + (row - 12) * 0.05, t, 0.05 + (row - 12) * 0.03, 0, 0, M);   // a fill into the phrase
+    },
+  };
+  let song = TITLE_SONG, want = 'title', sec = 0, bar = 0, row = 0, next = 0;
+  const SONGS = { deeprun: DEEPRUN_SONG, deeprunwin: DEEPRUN_WIN_SONG, shallows: SHALLOWS_SONG, stacks: STACKS_SONG, spouts: SPOUTS_SONG, conch: CONCH_SONG, crags: CRAGS_SONG, coral: CORAL_SONG, deep: DEEP, title: TITLE_SONG };   // (deep: the workbench's, HOMEBOUND's)
   function scheduleRow(t) { song.row(t, song.sec[song.order[sec]], bar, row); }
   function advance() {
     if (++row === (song.rows || 16)) { row = 0; if (++bar === 4) { bar = 0; sec = (sec + 1) % song.order.length; } }
@@ -707,7 +736,7 @@ const SND = (() => {
   function drag(v, pan, wet = 0) { if (!ac || !dragG) return; const now = ac.currentTime, k = v > 0 ? 0.05 : 0.03; if (v > 0) dragAt = now;
     dragG.gain.setTargetAtTime(v * 0.3 * (1 - wet * 0.4), now, k); dragW.gain.setTargetAtTime(v * 0.3 * wet, now, k);
     if (dragP.pan) dragP.pan.setTargetAtTime(Math.max(-1, Math.min(1, pan)), now, 0.1); }
-  const AREA = { stacks: 'shallows', spouts: 'shallows', crags: 'deep' }, amb = n => AREA[n] || n;   // songs that share an area's sounds
+  const AREA = { stacks: 'shallows', spouts: 'shallows', crags: 'deep', title: 'shore' }, amb = n => AREA[n] || n;   // songs that share an area's sounds
   // water lapping at stone: the level says how near he is to it (0-1) and which side
   function lap(v, pan) { if (!ac || !lapG) return; lapG.gain.setTargetAtTime(amb(want) === 'shallows' && !SPS.want ? v * 0.2 : 0, ac.currentTime, 0.35);
     if (lapP.pan) lapP.pan.setTargetAtTime(Math.max(-1, Math.min(1, pan)), ac.currentTime, 0.35); }
@@ -794,7 +823,7 @@ const SND = (() => {
     const loop = (b, level, name) => { const s = ac.createBufferSource(); s.buffer = b; s.loop = true;
       const g = ac.createGain(); g.level = level; g.gain.value = amb(want) === name ? level : 0; s.connect(g); g.connect(ambBus); s.start(); ambGains[name] = g; };
     loop(B.deepamb, 0.1, 'deep');
-    loop(B.waves, 0.09, 'shore');
+    loop(B.waves, 0.09, 'shore');                                     // the title's surf
     loop(B.sea, 0.05, 'shallows');
     { const s2 = ac.createBufferSource(); s2.buffer = B.lap; s2.loop = true; lapG = ac.createGain(); lapG.gain.value = 0; lapP = panner();
       s2.connect(lapG); lapG.connect(lapP); lapP.connect(ambBus); s2.start(); }

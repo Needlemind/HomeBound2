@@ -89,7 +89,7 @@ let r;
   await p.evaluate(() => go(DR_TAKE.flare[0] - DR_TAKE.reach[1] + 20)); await shot('flare');
   r = await p.evaluate(() => { const s = { before: SND.song }; go(DR_TAKE.end); return { ...s, got: LEVEL.kelpGot, lunge: !!LEVEL.lunge, bleach: +JELLY.bleach.toFixed(2), song: SND.song, clear: SND.deepRunClearOn }; });
   check('the kelp: in his pack; her colour drained to 0.9; her lunge begins', r.got && r.lunge && r.bleach === 0.9, r);
-  check('the music: silent from her crash until the kelp is his, then the title\'s triumph, varied, muffled under the water', r.before === 'deeprun' && r.song === 'deeprunwin' && r.clear === 0, r);
+  check('the music: silent from her crash until the kelp is his, then the title theme\'s triumph, varied, muffled under the water', r.before === 'deeprun' && r.song === 'deeprunwin' && r.clear === 0, r);
 
   // 6 HER LUNGE, caught in the open: standing about, her jaws come down on him; gulped, back by the kelp, wedged again, the lunge again
   r = await p.evaluate(() => { const s = {}; for (let t = 0; t < DR_LUNGE.hit + 4 && !LEVEL.gulp; t++) go(1); s.gulp = !!LEVEL.gulp && LEVEL.gulp.floor;

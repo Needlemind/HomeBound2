@@ -806,6 +806,17 @@ helmet the brightest thing, thrown on ahead, steady teal (not swallowed: this is
 given here); then black, her light last. **This moves breath's first showing to the Reef's end** (section 6 says the
 Deep Run; the Deep Run still teaches it). **Open:** the level's name; the music (to be heard); whether the dive should
 hold a beat longer under the water before the end card.
+**Built (2026-12-12), stacking (the owner's choice, option A of two):** the first shelf is now two blocks high. A third
+block waits on the room's floor; the passage's, pushed off the lip, lands at the first shelf's foot (the lip ends over
+it), one block high: not enough. The other must be dropped on top of it, and the only drop is the lip, so the room's
+block has to go up there: against the room's west wall it sinks and rises on the lip (seen from the floor), and a way
+round leads back up behind it (a crawl from the room's floor, a shaft with a ledge, a makers' grate into the passage:
+walked over, jumped up through, dropped through with Down). Or the other order: down through the grate first, the
+room's block to the shelf's foot, round, then the passage's onto it. The lip's roof (the door's ledge, carried on over
+it) stops him jumping from the lip to the shelf: the blocks must go down. *Why a way round:* the lip is a one-way drop,
+so two blocks pushed off it in turn always stack by themselves; for the player to decide anything, he must be able to
+get back above a block he has already dropped past. *Not done:* the first block landing on one already there (the
+teaching beat first proposed): it would have solved the step for him.
 **Decided (proposed, agreed): the puzzle room.** The pad is set in the floor at the room's right; the glowing stone up on a high ledge
 above it, out of a jump's reach. Blocks (crag-coloured, as the first) make the steps up to it, pushed into place
 (never pulled, so the order matters; a block pushed where it can't come back sinks into the floor and rises at its
@@ -1033,6 +1044,7 @@ motes rising (stronger while he carries one): here it goes. In the grotto's dark
 
 | Date | Change |
 |---|---|
+| 2026-12-12 | The coral level: stacking. The first shelf two blocks high; a third block on the room's floor; the passage's lands at the shelf's foot off the lip, and the other must be dropped onto it from the lip: a block lost against the room's west wall rises on the lip, and a way round (a crawl, a shaft with a ledge, a makers' grate into the passage) gets him back up behind it. The lip's roof (the door's ledge carried over it) keeps the shelf out of a jump from it. The shelf's block, blocked by that ledge, no longer goes off its shelf. The kit: a block tipping toward a wall stays wedged at the edge; one lost waits to rise while its home is taken by another block. |
 | 2026-12-12 | The coral level, the owner's notes before stacking: consistency. The camera's glance at the pad on the first lift taken out (the stones are known by now). The pad's pipe drawn as every other socket's (the kit's dotted crack under the ground, lit as the light runs; no groove, no extra light round the pad). The walk to the cliff given the Crags' verticality: crags stand on the ridge, tier on tier, painted with the Crags' own painter (one to climb over, a dip, a tall stack of three, a low one, the cliff's own stack); the cliff face in the dive painted the same; the level 60px taller for the sky over them; the watchers perch on their tops. |
 | 2026-12-12 | The Reef's level 2's ending rebuilt to the owner's design: the leap, not the fall. The way back seals behind him on the crown (a makers' slab rises in the ramp's mouth); after the mural a flock of seven teal watchers swoops in and leads him east along a new ridge over the rooms to a cliff top, hopping ahead; there they dive off first; Jelly peels off his pack and beckons over the drop (the Landing's); his jump; she wraps round his helmet (no chute) and he tips head down; a long painted drop down the cliff face; a gannet's entry into the dark sea; under, straight down, bubbles, her light steady teal round his helmet and thrown ahead; black, her light last. The tilt, the pit and the teal-to-black fade are gone. The level is taller (sky over the crown) and wider (the ridge and cliff); a dive pose for him (legs together, arms back). Sounds: the drop's wind and the gannet's plunge. The reach checker no longer counts a spot where he'd stand inside rock (a crawlspace's roof), which gave a false way up through the reef's back; levels 1-5 read as before. |
 | 2026-12-11 | The blocks' scrape made smooth (the owner's: too staccato): one continuous grating scrape, looped, while a block moves, easing in as it starts and out in a tenth of a second as it stops (and when it sinks home); the crunch as it gives and lands kept. |

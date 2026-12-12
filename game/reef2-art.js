@@ -285,6 +285,12 @@ function r2ArtTick(L){
     if(!L.leap) SND.sfx('drip', 0.7 + Math.random() * 0.6, Math.random() * 1.6 - 0.8, inA ? 0.8 : 0.35, 0.9); }
 }
 
+// the makers' grate over the shaft: bars of their dark stone across it, a lit top edge, the dark showing between
+function r2DrawGrate(){ const G = R2_GRATE, x = G.x, y = G.y;
+  ctx.fillStyle = '#1c2226'; ctx.fillRect(x, y, G.w, 3);
+  ctx.fillStyle = '#05080a'; for(let i = 3; i < G.w - 2; i += 4) ctx.fillRect(x + i, y + 1, 2, 2);
+  ctx.fillStyle = '#4a565c'; ctx.fillRect(x, y, G.w, 1);
+}
 function drawR2World(L){
   // the puddle: flat, black, a glint on it now and then; rings where they came out of it
   ctx.fillStyle = '#060c10'; ctx.fillRect(R2_POOL.x0, R2_POOL.surf, R2_POOL.x1 - R2_POOL.x0, R2_POOL.bot - R2_POOL.surf);
@@ -301,6 +307,7 @@ function drawR2World(L){
   drawAlienDoor(R2_UPDOOR);
   r2DrawChannel(); r2DrawLamps();
   drawMakersGlyph(R2_UPDOOR.x + 6, R2_UP.roof - 8, R2_UPDOOR.reach >= 1 ? 0.7 : 0.12);
+  r2DrawGrate();
   for(const b of R2_BLOCKS) drawBlock(b);
   drawCarry(R2_CARRY);
   drawR2Mural(L);

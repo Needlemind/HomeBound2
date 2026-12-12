@@ -13,8 +13,9 @@
 //                    beat it gives, and the old voice, as he first pushes: "HAVE YOU GOT THE STRENGTH?" Pushed as far
 //                    as it goes, it tips out into the next room
 //   4 THE ROOM       the puzzle (the owner's: blocks, height, a glowing stone, a pad that looks like a spout's socket
-//                    but isn't). The stone up on the highest shelf, east; the blocks the steps up to it (one shelf
-//                    each: the block from the passage, and one on the first shelf). On the floor below the door, the
+//                    but isn't). The stone up on the highest shelf, east; the blocks the steps up to it: the first
+//                    shelf two high (the passage's and the room's, one dropped off the lip onto the other; a way round,
+//                    crawl, shaft and grate, back up behind them), the second one (the first shelf's). On the floor, the
 //                    pad: the stone set in it, no spout: the camera goes to the upper left and a door grinds open, high
 //                    over the way he came in, nothing under it. The way there is back up to where the stone lay, and
 //                    from there her chute (the room is dry: her bell works in air), gliding west to the door. The egg:
@@ -44,10 +45,15 @@ const R2_POOL = {x0: 16, x1: 70, bot: 372 + R2_OY, surf: 361 + R2_OY};        //
 const R2_CORAL = {x: 238, y: 352 + R2_OY, plinth: [228, 248]};          // the coral on a low rock (x its middle, y its foot)
 const R2_STAIR = {x0: 340, x1: 580, y0: 360 + R2_OY, head: 34};       // the makers' stair: a step of 1 to each 2 (run up it)
 const r2StairY = x => R2_STAIR.y0 - Math.floor((x - R2_STAIR.x0) / 2);   // (240 + R2_OY at its top)
-const R2_C = {x0: 580, x1: 760, floor: 240 + R2_OY, roof: 214 + R2_OY, lip: 774};   // the narrow passage (its floor runs on as a lip)
-const R2_D = {x0: 760, x1: 1060, floor: 330 + R2_OY, top: 60 + R2_OY};        // the puzzle room
-const R2_L1 = {x0: 850, top: 250 + R2_OY}, R2_L2 = {x0: 940, top: 170 + R2_OY}, R2_E = {x0: 980, top: 106 + R2_OY};   // its shelves, to its east wall
-const R2_DL = {x0: 760, x1: 800, top: 200 + R2_OY, h: 8};            // the door's ledge, high on the west wall
+const R2_C = {x0: 580, x1: 760, floor: 240 + R2_OY, roof: 214 + R2_OY, lip: 828};   // the narrow passage (its floor runs on as a lip)
+const R2_D = {x0: 760, x1: 1060, floor: 324 + R2_OY, top: 60 + R2_OY};        // the puzzle room
+const R2_L1 = {x0: 850, top: 224 + R2_OY}, R2_L2 = {x0: 940, top: 144 + R2_OY}, R2_E = {x0: 980, top: 106 + R2_OY};   // its shelves, to its east wall
+// (the first shelf: two blocks high from the floor, one block short from one. The passage's lip under the door's
+// ledge: too low a roof over it to jump to the first shelf from it, so the blocks must go down)
+// THE WAY ROUND: a crawl from the room's floor west under the passage to a shaft, up it (a ledge half way) and through
+// a makers' grate (R2_GRATE: walked over, jumped up through, Down drops through it) into the passage behind its block
+const R2_SHAFT = {x0: 584, x1: 614, ledge: [584, 594, 282 + R2_OY]}, R2_CRAWL2 = {x1: 760, roof: 304 + R2_OY};
+const R2_DL = {x0: 760, x1: 836, top: 200 + R2_OY, h: 12};            // the door's ledge, high on the west wall
 const R2_NOOK = {x0: 1060, x1: 1096, roof: 86 + R2_OY};               // the crawl space off the top shelf (the egg)
 const R2_UP = {x0: 600, floor: 200 + R2_OY, roof: 174 + R2_OY};               // behind the upper door: west, and up the ramp
 const R2_RAMP = {x0: 400, x1: 600, head: 30};
@@ -83,6 +89,9 @@ function r2Open(x, y){
   if(x >= R2_A.x1 && x < R2_STAIR.x0 && y >= R2_STAIR.y0 - R2_STAIR.head && y < R2_STAIR.y0) return true;
   if(x >= R2_STAIR.x0 && x < R2_STAIR.x1 && y >= r2StairY(x) - R2_STAIR.head && y < r2StairY(x)) return true;
   if(x >= R2_C.x0 && x < R2_D.x0 && y >= R2_C.roof && y < R2_C.floor) return true;
+  if(x >= R2_SHAFT.x0 && x < R2_SHAFT.x1 && y >= R2_C.floor && y < R2_D.floor)                  // the shaft (its ledge)
+    return !(x < R2_SHAFT.ledge[1] && y >= R2_SHAFT.ledge[2] && y < R2_SHAFT.ledge[2] + 6);
+  if(x >= R2_SHAFT.x1 && x < R2_D.x0 && y >= R2_CRAWL2.roof && y < R2_D.floor) return true;    // the crawl to the room
   if(x >= R2_D.x0 && x < R2_D.x1 && y >= R2_D.top && y < R2_D.floor){
     if(x < R2_C.lip && y >= R2_C.floor && y < R2_C.floor + 8) return false;                    // the lip
     if(x < R2_DL.x1 && y >= R2_DL.top && y < R2_DL.top + R2_DL.h) return false;                 // the door's ledge
@@ -106,20 +115,26 @@ const R2_DOOR = newAlienDoor({x: 316, y: 320 + R2_OY, h: 40, near: -999});
 const R2_UPDOOR = newAlienDoor({x: 748, y: R2_UP.roof, h: R2_UP.floor - R2_UP.roof, near: -999});
 R2.solids.push(R2_DOOR, R2_UPDOOR);
 
-// THE BLOCKS (the kit's): the passage's, and the one on the first shelf. The passage's tips out into the room and
-// lands on its floor (its home from then on); pushed against the room's west wall it can't be brought back, so it
-// sinks and rises where it landed. The shelf's, pushed off its shelf, rises on it again
+// THE BLOCKS (the kit's): the passage's two, and the one on the first shelf. The passage's push as a row (the first he
+// leans into shoves the second along): off the lip's end the second falls to the floor at the first shelf's foot,
+// and the first lands on it, two high: the first shelf's step. Pushed only one down, he climbs it back to the lip.
+// On the room's floor, pushed against its west wall, one can't be brought back: it sinks and rises in the passage
+// again. The shelf's, pushed off its shelf, rises on it again
 const R2_BLOCK_PAL = ['#14070e', '#2a1218', '#3e1c22', '#56282c', '#6c3634', '#844a40'];   // old crag-coloured stone
 const R2_K0 = newBlock({x: 640, y: R2_C.floor - 20, pal: R2_BLOCK_PAL});
+const R2_K2 = newBlock({x: 776, y: R2_D.floor - 20, pal: R2_BLOCK_PAL});
+const R2_RISE = {x: 790, y: R2_C.floor - 20};                   // where one lost in the room rises: on the lip, seen from the floor
 const R2_K1 = newBlock({x: R2_L1.x0 + 20, y: R2_L1.top - 20, pal: R2_BLOCK_PAL});
-const R2_BLOCKS = [R2_K0, R2_K1];
+const R2_BLOCKS = [R2_K0, R2_K2, R2_K1];
+const r2Stacked = () => { const [a, b] = R2_K0.y > R2_K2.y ? [R2_K0, R2_K2] : [R2_K2, R2_K0];   // the two, one on the other at the first shelf's foot
+  return a.y + a.h === R2_D.floor && Math.abs(b.y + b.h - a.y) < 0.6 && Math.abs(b.x - a.x) < 10 && a.x + a.w > R2_L1.x0 - 12; };
 R2.solids.push(...R2_BLOCKS);
 const R2_LEAN_FIRST = 30;                                      // (the owner's: "after half a beat it gives way")
 const R2_VOICE = {text: 'HAVE YOU GOT THE STRENGTH?', len: 260};   // the old voice, as he first pushes (the owner's)
 
 // THE STONE AND THE PAD: the stone glowing on the top shelf; the pad on the floor below the door's ledge, a spout's
 // socket to look at, and no spout
-const R2_PAD = newSocket({x: 812, y: R2_D.floor});
+const R2_PAD = newSocket({x: 806, y: R2_D.floor});
 const R2_CARRY = {stones: [{x: 1040, y: R2_E.top}].map(newCarryStone), sockets: [R2_PAD],
   onSeat: k => { const L = LEVEL; if(k === R2_PAD && !L.upOpen) L.trip = {t: 0}; }};
 const R2_TRIP = {to: 50, open: 60, lamps: [78, 138], hold: 168, back: 208};   // the camera's trip: up the channel with its light to the door,
@@ -130,7 +145,7 @@ const R2_LAMPS = Array.from({length: 9}, (_, i) => { const u = i / 8;
 const r2LampAt = k => { const a = R2_LAMPS[0], b = R2_LAMPS[R2_LAMPS.length - 1]; return {x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k}; };
 // the channel cut from the pad up the room's west wall to the upper door: dead until the stone is seated, then the
 // light runs up it. Its corners, pad to door; r2ChanAt(k) the point k (0-1) along it
-const R2_CHAN = [[R2_PAD.x, R2_D.floor + 3], [806, R2_D.floor + 3], [806, R2_DL.top - 4], [R2_UPDOOR.x + 12, R2_DL.top - 4]];
+const R2_CHAN = [[R2_PAD.x, R2_D.floor + 3], [842, R2_D.floor + 3], [842, R2_DL.top - 4], [R2_UPDOOR.x + 12, R2_DL.top - 4]];
 const R2_CHAN_LEN = R2_CHAN.slice(1).reduce((s, q, i) => s + Math.abs(q[0] - R2_CHAN[i][0]) + Math.abs(q[1] - R2_CHAN[i][1]), 0);
 function r2ChanAt(k){ let d = k * R2_CHAN_LEN;
   for(let i = 1; i < R2_CHAN.length; i++){ const [x0, y0] = R2_CHAN[i - 1], [x1, y1] = R2_CHAN[i], l = Math.abs(x1 - x0) + Math.abs(y1 - y0);
@@ -141,6 +156,8 @@ function r2ChanAt(k){ let d = k * R2_CHAN_LEN;
 function r2StepSound(){ const sp = r2Space(P.x + 5, P.y + P.h - 2);
   return sp === 'A' || sp === 'D' ? {v: 0.6, wet: 0.85, echo: sp === 'D' ? 14 : 11, echoV: 0.35} : sp === 'O' ? {v: 0.8, wet: 0.1} : {v: 0.6, wet: 0.55, echo: 6, echoV: 0.2}; }
 
+const R2_GRATE = {x: R2_SHAFT.x0, y: R2_C.floor, w: R2_SHAFT.x1 - R2_SHAFT.x0, h: 2, t: 'p'};
+R2.plats.push(R2_GRATE);
 R2.colliders = [...R2.solids, ...R2.plats];
 R2.spawn = {x: 24, y: R2_POOL.bot - STAND_H};                 // in the puddle
 R2.eggs = newEggs('r2', [{x: R2_NOOK.x1 - 8, y: R2_E.top}]);  // in the crawl space off the top shelf, at its dark back
@@ -184,17 +201,17 @@ const R2_DIVE = {len: 1900, vmax: 14, under: 230, fade: [150, 220]};
 R2.hints = [];
 R2.guides = [];
 const R2_G = {coral: {x: R2_CORAL.x, y: R2_A.floor - 24}, door: {x: R2_DOOR.x - 6, y: R2_A.floor - 24}, block: {x: R2_K0.start.x - 8, y: R2_C.floor - 24},
-  k0: {x: R2_L1.x0 - 10, y: R2_D.floor - 24}, l1: {x: R2_L1.x0 + 6, y: R2_L1.top - 24}, k1: {x: R2_L2.x0 - 6, y: R2_L1.top - 24},
+  k0: {x: R2_L1.x0 - 10, y: R2_D.floor - 24}, round: {x: R2_D.x0 + 4, y: R2_D.floor - 12}, l1: {x: R2_L1.x0 + 6, y: R2_L1.top - 24}, k1: {x: R2_L2.x0 - 6, y: R2_L1.top - 24},
   e: {x: 1040, y: R2_E.top - 24}, pad: {x: R2_PAD.x, y: R2_D.floor - 24}, dl: {x: 780, y: R2_DL.top - 24}, out: {x: 420, y: R2_TOP.ground - 24}, mural: {x: R2_MURAL.x + 30, y: R2_TOP.ground - 24},
   ridge: k => ({x: R2_PERCH[k] + 30, y: r2RidgeY(R2_PERCH[k] + 30) - 24}), edge: {x: R2_CLIFF.x - 8, y: R2_CLIFF.top - 24}, over: {x: R2_HOVER.x, y: R2_HOVER.y + 6}};
 
 const PLAY_R2 = {
   start(L){
     L.wake = {t: 0}; L.take = null; L.coralGot = false; L.trip = null; L.upOpen = false; L.voice = null; L.pushed = false;
-    L.mural = null; L.muralDone = false; L.ping = 0; L.seal = null; L.sealed = false; L.flock = null; L.leap = null; L.noChute = false; L.end = null; L.shake = 0; L.k0Landed = false;
+    L.mural = null; L.muralDone = false; L.ping = 0; L.seal = null; L.sealed = false; L.flock = null; L.leap = null; L.noChute = false; L.end = null; L.shake = 0;
     L.chan = 0; L.lamps = 0; L.steps = {d: 6}; L.stepVol = 0.35; L.stepWet = 0.6;
     alienDoorReset(R2_DOOR); alienDoorReset(R2_UPDOOR); R2_SEAL.h = 0; R2_SEAL.y = -999; R2_DOOR.near = -999; R2_UPDOOR.near = -999;
-    blocksReset(R2_BLOCKS); carryReset(R2_CARRY);
+    blocksReset(R2_BLOCKS); R2_K0.home = {...R2_RISE}; R2_K2.home = {...R2_RISE}; carryReset(R2_CARRY);
     JELLY.grey = false; JELLY.away = false; JELLY.dim = 0; JELLY.sting = 0;
     SND.coralMusic(0); SND.duck(0); r2ArtReset();
   },
@@ -209,11 +226,16 @@ const PLAY_R2 = {
     if(L.flock) return P.x + P.w / 2 > R2_PERCH[R2_PERCH.length - 1] - 50 ? R2_G.edge : R2_G.ridge(L.flock.k);
     if(!L.coralGot) return R2_G.coral;
     if(R2_DOOR.h > 0) return R2_G.door;
-    if(P.x < R2_D.x0 && P.y + P.h > R2_C.floor - 2 && !L.upOpen) return R2_G.block;
+    if(!L.upOpen && !P.carry && !r2Stacked()){ const f = P.y + P.h, up = [R2_K0, R2_K2].find(b => b.y + b.h === R2_C.floor && !b.sink);   // the stack:
+      if(f === R2_C.floor && P.x < R2_C.lip) return up ? {x: up.x - 8, y: R2_C.floor - 24} : R2_G.k0;   // in the passage: behind its block (off the lip)
+      if(P.x < R2_D.x0) return {x: R2_SHAFT.x1 + 4, y: R2_C.floor - 24};                                 // the way round: up into the passage
+      const foot = [R2_K0, R2_K2].find(b => b.y + b.h === R2_D.floor && b.x + b.w >= R2_L1.x0 - 1);
+      if(!foot) return R2_G.k0;                                                                   // one to the first shelf's foot
+      return up ? R2_G.round : {x: R2_D.x0 + 6, y: R2_D.floor - 24}; }                            // then the other up on top (round,
+                                                                                                  // or to the wall: it rises on the lip)
     if(L.upOpen){ if(P.x < R2_D.x0 || P.y + P.h <= R2_DL.top + 1) return P.x > R2_TOP.x1 ? R2_G.out : R2_G.mural;
       return Math.abs(P.y + P.h - R2_E.top) < 2 ? R2_G.dl : P.y + P.h <= R2_L2.top + 1 ? R2_G.e : P.y + P.h <= R2_L1.top + 1 ? R2_G.k1 : R2_G.k0; }
     if(P.carry) return R2_G.pad;
-    if(Math.abs(R2_K0.x + 20 - R2_L1.x0) > 2) return R2_G.k0;
     if(P.y + P.h > R2_L1.top + 1) return R2_G.l1;
     if(Math.abs(R2_K1.x + 20 - R2_L2.x0) > 2) return R2_G.k1;
     return R2_G.e; },
@@ -244,8 +266,7 @@ const PLAY_R2 = {
       lean: b => b === R2_K0 && !L.pushed ? R2_LEAN_FIRST : BLOCK_LEAN,
       onLean: b => { if(b === R2_K0 && !L.voice) L.voice = {t: 0}; },             // the old voice, as he first leans in
       onPush: b => { L.pushed = true; },
-      onLand: b => { if(b === R2_K0 && !L.k0Landed && b.y + b.h === R2_D.floor){ L.k0Landed = true; b.home = {x: R2_D.x0 + 40, y: b.y}; } },   // (lost, it comes back with room west of it: he hops over to push it east)
-      lost: b => b === R2_K0 ? L.k0Landed && b.y + b.h === R2_D.floor && b.x < R2_D.x0 + 1
+      lost: b => b !== R2_K1 ? (b.y + b.h === R2_D.floor && b.x < R2_D.x0 + 1) || (b.x + b.w <= R2_D.x0 && b.y + b.h > R2_C.floor + 1)   // (the room's west wall, the crawl, the shaft:
         : b === R2_K1 ? b.y + b.h > R2_L1.top + 1 : false,
     });
     if(L.voice) L.voice.t++;
@@ -457,12 +478,14 @@ function drawReefEnd(t){
   if(t > 60 && (blink >> 4) & 1) pxc(TOUCH ? 'TAP TO GO ON' : 'FIRE TO GO ON', 170, '#6a7498');
 }
 
-// what the reach checker (tests/reach.js) should find: the shapes, with the scenes out of it. Without the blocks
-// placed, nothing past the first shelf; with the passage's block at the first shelf's foot and the shelf's at the
-// second's, the top shelf; the door's ledge only by her chute from the top shelf; through the upper door only once
-// the pad has opened it
-const r2Set = (k0, k1, open) => L => { blocksReset(R2_BLOCKS);
-  if(k0){ R2_K0.x = R2_L1.x0 - 20; R2_K0.y = R2_D.floor - 20; } else { R2_K0.x = R2_C.lip; R2_K0.y = R2_D.floor - 20; }
+// what the reach checker (tests/reach.js) should find: the shapes, with the scenes out of it. The room by the way
+// round (the crawl) whatever the blocks; the first shelf only with the passage's two stacked at its foot (one there
+// is a block short); the second with the shelf's block at its foot; the door's ledge only from the first shelf (the
+// lip's roof too low); through the upper door only once the pad has opened it
+const R2_FOOT = R2_L1.x0 - 20;
+const r2Set = (k, k1, open) => L => { blocksReset(R2_BLOCKS);          // k: 0 the blocks as they start, 1 the passage's at
+  if(k >= 1){ R2_K0.x = R2_FOOT; R2_K0.y = R2_D.floor - 20; }          // the first shelf's foot, 2 the room's on it
+  if(k >= 2){ R2_K2.x = R2_FOOT; R2_K2.y = R2_D.floor - 40; }
   if(k1){ R2_K1.x = R2_L2.x0 - 20; }
   if(open){ R2_UPDOOR.h = 0; L.upOpen = true; L.chan = 1; L.lamps = 1; } };
 R2.reach = {
@@ -472,7 +495,8 @@ R2.reach = {
   goals: [{name: 'the coral', x0: 200, x1: 226, y: R2_A.floor},
           {name: 'the stair\'s top', x0: 560, x1: 576, y: 240 + R2_OY},
           {name: 'the passage', x0: 600, x1: 630, y: R2_C.floor},
-          {name: 'the room\'s floor', x0: 800, x1: 860, y: R2_D.floor},
+          {name: 'the room\'s floor', x0: 780, x1: 830, y: R2_D.floor},
+          {name: 'the lip', x0: 790, x1: 826, y: R2_C.floor},
           {name: 'the first shelf', x0: R2_L1.x0, x1: R2_L1.x0 + 16, y: R2_L1.top},
           {name: 'the second shelf', x0: R2_L2.x0, x1: R2_E.x0, y: R2_L2.top},
           {name: 'the top shelf', x0: R2_E.x0, x1: R2_D.x1, y: R2_E.top},
@@ -483,13 +507,15 @@ R2.reach = {
           {name: 'the tall stack', x0: 840, x1: 896, y: r2RidgeY(860)},
           {name: 'the cliff top', x0: R2_CLIFF.x - 40, x1: R2_CLIFF.x - 8, y: R2_CLIFF.top}],
   states: [
-    {name: 'the blocks where they lie (the passage\'s out on the floor)', set: r2Set(false, false, false),
-     expect: {'the coral': true, 'the stair\'s top': true, 'the room\'s floor': true, 'the first shelf': false, 'the second shelf': false, 'the top shelf': false, 'the door\'s ledge': false, 'the crown': false, 'the cliff top': false}},
-    {name: 'the passage\'s block at the first shelf\'s foot', set: r2Set(true, false, false),
-     expect: {'the first shelf': true, 'the second shelf': false, 'the top shelf': false, 'the door\'s ledge': false, 'the crown': false, 'the cliff top': false}},
-    {name: 'both blocks placed, the door shut', set: r2Set(true, true, false),
+    {name: 'the blocks where they lie (the passage\'s up in it, the room\'s by the crawl)', set: r2Set(0, false, false),
+     expect: {'the coral': true, 'the stair\'s top': true, 'the passage': true, 'the room\'s floor': true, 'the lip': false, 'the first shelf': false, 'the second shelf': false, 'the top shelf': false, 'the door\'s ledge': false, 'the crown': false, 'the cliff top': false}},
+    {name: 'the passage\'s block at the first shelf\'s foot (one high)', set: r2Set(1, false, false),
+     expect: {'the room\'s floor': true, 'the lip': true, 'the first shelf': false, 'the door\'s ledge': false, 'the crown': false, 'the cliff top': false}},
+    {name: 'the room\'s block on it (two high)', set: r2Set(2, false, false),
+     expect: {'the first shelf': true, 'the second shelf': false, 'the top shelf': false, 'the door\'s ledge': true, 'the upper passage': false, 'the crown': false, 'the cliff top': false}},
+    {name: 'and the shelf\'s block at the second\'s foot, the door shut', set: r2Set(2, true, false),
      expect: {'the first shelf': true, 'the second shelf': true, 'the top shelf': true, 'the egg': true, 'the door\'s ledge': true, 'the upper passage': false, 'the crown': false, 'the cliff top': false}},
-    {name: 'both blocks placed, the door open', set: r2Set(true, true, true),
+    {name: 'all placed, the door open', set: r2Set(2, true, true),
      expect: {'the top shelf': true, 'the door\'s ledge': true, 'the upper passage': true, 'the crown': true, 'the tall stack': true, 'the cliff top': true}},
   ],
 };

@@ -1120,19 +1120,20 @@ function updateBlocks(Ks, o = {}){
   for(const b of Ks){
     if(b.sink){ b.sink++;                                                    // sinking into the floor, and rising at home
       if(b.sink !== BLOCK_SINK) dragged = dragged || b;                              // grinding down, and up (the drag's scrape)
-      if(b.sink === BLOCK_SINK){ if(ov(P.x, P.y, P.w, P.h, b.home.x, b.home.y, b.w, b.h)) b.sink--; else { b.x = b.home.x; b.y = b.home.y; } }
+      if(b.sink === BLOCK_SINK){ if(ov(P.x, P.y, P.w, P.h, b.home.x, b.home.y, b.w, b.h) || Ks.some(c => c !== b && ov(c.x, c.y, c.w, c.h, b.home.x, b.home.y, b.w, b.h))) b.sink--; else { b.x = b.home.x; b.y = b.home.y; } }   // (home taken: it waits)
       if(b.sink >= BLOCK_SINK * 2) b.sink = 0; continue; }
     // falling, or tipping off an edge
     const mid = b.x + b.w / 2, under = blockUnder(b, mid);
     if(!under){ const any = LEVEL.colliders.find(c => c !== b && c.t === 'g' && c.h > 0 && Math.abs(c.y - (b.y + b.h)) < 0.6 && c.x < b.x + b.w && c.x + c.w > b.x);
-      if(any && !b.fall){ const away = mid < any.x + any.w / 2 ? -1 : 1; b.x += away * 1.2; b.tip = away; continue; }   // over the edge: it tips off
-      b.fall = true; b.vy = Math.min(b.vy + G, 6);
+      const away = any && !b.fall ? (mid < any.x + any.w / 2 ? -1 : 1) : 0;         // over the edge: it tips off (unless a wall's
+      if(away && !blockHit(b, b.x + away * 1.2, b.y)){ b.x += away * 1.2; b.tip = away; continue; }   // there: wedged, it stays, pushable)
+      if(!away){ b.fall = true; b.vy = Math.min(b.vy + G, 6);
       let y = b.y + b.vy; const land = LEVEL.colliders.filter(c => c !== b && c.t === 'g' && c.h > 0 && c.x < b.x + b.w && c.x + c.w > b.x && c.y >= b.y + b.h - 0.6 && c.y < y + b.h + 0.01);
       if(land.length){ y = Math.min(...land.map(c => c.y)) - b.h; b.fall = false; b.vy = 0; b.tip = 0;
         SND.sfx('land', 0.5, kitPan(b.x), 1.2); SND.sfx('give', 0.7, kitPan(b.x), 1, blockWet()); for(let k = 0; k < 6; k++) burst(b.x + Math.random() * b.w, y + b.h, LEVEL.dust || '#8a8478', 1);
         b.y = y; if(o.onLand) o.onLand(b); }
       else b.y = y;
-      if(b.y > LEVEL.h){ b.sink = 1; } continue; }
+      if(b.y > LEVEL.h){ b.sink = 1; } continue; } }
     b.fall = false; b.tip = 0;
     if(o.lost && o.lost(b)){ b.sink = 1; continue; }
     // pushing: on its floor, against its face, walking into it

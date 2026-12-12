@@ -125,7 +125,7 @@ If the answer to the third is "nothing", it needs rethinking.
 | **The Shallows** | His training: the chute, crawling, carrying, her keys. The conch. | Full colour, flickering | Decided |
 | **The Reef** | Danger arrives; her sting protects him. The coral. | Full colour, weakening | Decided |
 | **The Deep Run** | Down: her breath, a fast vertical chase into the deep, a short sharp shock. One level. The kelp. | Her colour drains throughout; she ends it white, for good | Decided (changed, 2026-12-12) |
-| **First turn** | Three ingredients found, too slowly. | White, for good | Decided (changed, 2026-12-12: it was after the Reef) |
+| **First turn** | Three ingredients found, too slowly. The title theme plays as he takes the kelp and finds the Wreck: the turning point. | White, for good | Decided (changed, 2026-12-12: it was after the Reef) |
 | **The Wreck** | The bottom: swinging through its masts and rigging; one big exploration of height and danger. One level. The pearl. | White, turning grey by its end | Decided (changed, 2026-12-12) |
 | **The Lost City** | Up: climbing the makers' city out of the sea; every challenge before it put together, the most taxing level. One level. The flower, in a dry place. | Grey, dulling to a bruised purple by its end | Decided (changed, 2026-12-12) |
 | **Second turn** | All five found, at the end of the Lost City. She goes still. The cracked sixth, the final level, ahead. | Still | Decided (changed, 2026-12-12: she was grey, her powers flickering) |
@@ -1075,7 +1075,16 @@ from her bell in the middle of the screen, under the subtitle, swaying slowly as
 screen's centrepiece. Under the logo the working title, *The Call of the Ocean*. The scroller tells the
 premise and the keys; it stays quiet on what's ahead (pillar 1: nothing given away).
 
-**The jukebox (Decided, the owner's, 2026-12-12).** From the title (J; a JUKEBOX box on a phone): the title's song,
+**The title theme (Decided, the owner's, 2026-12-12).** HOMEBOUND 2's own title music, about a minute, triumph at its
+heart; it plays again when he takes the kelp and finds the Wreck, the game's turning point. It is HOMEBOUND's own tune
+turned major (the first game's theme in D minor, here D major), and it travels the game in a minute: dawn on the
+Shallows' lift (D, then E over D), the tune called once far off and echoed across the water; the Reef (its B minor
+and Phrygian C, its pulse, its tune); the Deep (E Phrygian, the Run's gallop and acid at well under its pace, its
+siren turned into a climb out, with a snare roll); then the theme in full, flute and a soft horn over harp and a light
+march; its answer climbing to the high B and landing home on D; and the Shallows' lift again, their tune quoted, round
+to the start. HOMEBOUND's title song (`shore`) is retired.
+
+**The jukebox (Decided, the owner's, 2026-12-12).** From the title (J; a JUKEBOX box on a phone): the title theme,
 then each level's own song once, in the order the levels come, with the music's spectrum underneath in the
 copper's colours. A level's song is open once that level has been reached (the save's furthest level), so the list
 never gives away what's ahead; while the game is being made (test play) every song is open. A song a level
@@ -1204,6 +1213,7 @@ above in place. To judge in play:
 
 | Date | Change |
 |---|---|
+| 2026-12-12 | The title theme (the owner's): HOMEBOUND 2's own, replacing HOMEBOUND's `shore`. HOMEBOUND's tune turned major, about a minute (1:05), through the Shallows, the Reef and the Deep to a triumph and home; a soft horn added for it. It plays again as he takes the kelp and finds the Wreck. In the jukebox: HOMEBOUND 2, THE THEME. |
 | 2026-12-12 | The Deep Run, the owner's notes after first play. Easy to hard smoothly: wide ledges in the drop and open water pull back into the walls as he comes (less and later each time), the walls' ledges start further apart and tighten, her rage's too; he sits higher on the screen to see more coming, her jaws just above. Long soft streaks near the camera at speed (the depth engine). The watchers replace the little fish: the Reef's flock with him all the way down, leading into the gaps, round the kelp's lights, into the crawl space, up out of the puddle into the pocket, watching at the mural, flying on down the tunnel. The music threatening, not jolly: E Phrygian, a galloping bass, a siren in the last stretch; the Shallows' tune taken out of it. |
 | 2026-12-12 | The Deep Run built as a blockout, playable end to end: the drop, the five stretches (the egg's nook in the walls, loose rock in her rage, the trench pinching to the narrows), her crash, the kelp in its four lights, the lunge and the crawl space, the pocket, the mural with the old voice, her white for good and her slide to his back, her slow door, the tunnel, a placeholder Wreck. The chase is about 1:55 at a full dive (the table says 2:40). Its song (`deeprun`), her bleach (`JELLY.bleach`). Not built: her daughter, the narrow focus, the Wreck's real look. |
 | 2026-12-12 | The Deep Run designed (the owner's): one level, a flight for his life, run on instinct. Mother (the Even Bigger Fish) bears down from the top of the screen, eyes squeezed shut, raging (her daughter, stung in the Crags, seen at her side for a second); Barnes head down throughout, steering, Jump to dive harder; losing ground is her gaining, and a catch is a gulp and a spit back to the last checkpoint. Breath is relied on, not taught (her gift, not his skill; no skill for him here); no sting asked. The stretches: the drop, open water, the walls, her rage, the lights; she crashes into the narrows (too big, eyes shut); the kelp in the centre of its four lights; the crawl space as she lunges; the air pocket, the mural (the old voice: "ARE YOU QUICK ENOUGH?"), her white for good as she lights it, the tunnel, her door, the Wreck's first sight. Her colour drains with depth to a milky white. A little fleeing fish for the light note. No watchers. One egg (five placed, five left: the stale "six" fixed). Electronic music, Daft Punk meets the Prodigy, cut dead at the crash. Password DEPTH. |

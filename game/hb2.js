@@ -32,7 +32,7 @@ function drawPearl(o){
 
 Object.assign(GAME, {
   id: 'homebound2',                      // save keys: homebound2-best, homebound2-progress
-  titleSong: 'shore',
+  titleSong: 'title',
   testPlay: true,                        // (the owner's, while it is being made) T on the title: any level, no password. Off for the finished game
   // picking up pearls, and reaching the way on
   tick: () => jellyTick(),                // Jelly's own state, every frame (game/jelly.js)

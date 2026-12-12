@@ -94,7 +94,8 @@ const HERO = buildHeroSprites();
 //   drawBanners, guide, drawEnd, drawTitle, menuBackdrop, password, morePasswords, plannedLevels, testPlay,
 //   titleKey(e) and titleTap(p): the game's own title options, asked first; return true if handled).
 // MODES: full-screen modes other than play, title, password and level select (the intro, the bridges):
-//   MODES[name]={update, draw, key(e), tap(e), rain()}.
+//   MODES[name]={update, draw, key(e), tap(e), rain()}; optional down(e) and move(e): a finger (or the mouse) down,
+//   and moving, before tap(e) on the lift (a list to drag).
 const LEVELS=[], GAME={}, MODES={};
 // the current level's behaviour; a level without one gets the plain engine: walk, jump, collect, exit
 const NOPLAY={};

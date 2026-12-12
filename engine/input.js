@@ -45,6 +45,9 @@ for(const ev of ['touchend','touchcancel']) document.addEventListener(ev,e=>{ if
 document.addEventListener('visibilitychange',()=>{ if(document.hidden) releaseAll(); });
 // unlock audio on every gesture type: iOS only accepts touchend/click, not pointerdown
 for(const ev of ['pointerdown','touchend','click']) document.addEventListener(ev,()=>SND.start(),{passive:true});
+// a game's full-screen mode can follow a finger (or the mouse) from down to up: down(e) and move(e), then tap(e) on the lift
+document.addEventListener('pointerdown',e=>{ const M=MODES[mode]; if(M&&M.down) M.down(e); });
+document.addEventListener('pointermove',e=>{ const M=MODES[mode]; if(M&&M.move) M.move(e); });
 // a tap anywhere starts from the title (sound or no sound); tap the screen to replay
 document.addEventListener('pointerup',e=>{
   { const M=MODES[mode]; if(M){ if(M.tap) M.tap(e); return; } }

@@ -160,7 +160,7 @@ const PLAY_DR = {
     L.take = null; L.kelpGot = false; L.lunge = null; L.safe = false; L.inPocket = false; L.mural = null; L.muralDone = false;
     L.voice = null; L.ping = 0; L.slide = null; L.helm = true; L.end = null; L.shake = 0; L.flash = 0; L.broken = false;
     drFlockReset(L); L.drip = 60; L.steps = {d: 6};
-    SND.deepRunMusic(0, 1); SND.deepRunClear(0); SND.setSong('deeprun');                    // (begun again: the chase's song, silent till she comes)
+    SND.deepRunMusic(0, 1); SND.white(0); SND.setSong('deeprun');                    // (begun again: the chase's song, silent till she comes)
     for(const r of DR_ROCKS) if(r.loose){ r.x = r.start; r.go = 0; }
     alienDoorReset(DR_DOOR); DR_DOOR.near = -999;
     JELLY.grey = false; JELLY.away = true; JELLY.dim = 0; JELLY.sting = 0; JELLY.bleach = 0;
@@ -207,7 +207,7 @@ const PLAY_DR = {
     if(L.lunge) drLungeTick(L);
     kitSteps(L.steps, false, L.inPocket ? {v: 0.6, wet: 0.7, echo: 9, echoV: 0.25} : undefined);
     if(!L.kelpGot && !L.take && P.grnd && Math.abs(P.x + 5 - DR_KELP.x) < 14){ L.take = {t: 0}; P.vx = 0; P.runT = 0; P.dir = P.x + 5 < DR_KELP.x ? 1 : -1; }
-    if(L.kelpGot && !L.inPocket && P.grnd && P.x + 5 > DR_SHAFT.x1 + 2 && Math.abs(drFeet() - DR_PK.floor) < 1.5){ L.inPocket = true; L.drip = 30; SND.deepRunClear(1); }   // up into the air: the triumph clear
+    if(L.kelpGot && !L.inPocket && P.grnd && P.x + 5 > DR_SHAFT.x1 + 2 && Math.abs(drFeet() - DR_PK.floor) < 1.5){ L.inPocket = true; L.drip = 30; SND.white(1); }   // up into the air: the white theme clear
     if(L.inPocket && !L.muralDone && !L.mural && drAtMural()){ L.mural = {t: 0}; P.vx = 0; P.runT = 0; }
     if(L.inPocket && --L.drip <= 0){ L.drip = 70 + Math.floor(Math.random() * 120); SND.sfx('drip', 0.8 + Math.random() * 0.5, kitPan(DR_SHAFT.x0 + Math.random() * 300), 0.5, 0.9); }
     if(L.muralDone && !L.slide && DR_DOOR.h <= 0 && !L.end && P.x + 5 > DR_LIP - 40){ L.end = {t: 0, cx: camX}; P.vx = 0; P.runT = 0; }
@@ -314,7 +314,7 @@ function drTakeTick(L){
   if(t === T.reach[1]) SND.sfx('glint', 1.0, kitPan(DR_KELP.x), 0.6);
   if(t === T.flare[0]){ SND.sfx('chime', 1.1, 0, 0.8); SND.sfx('glint', 1.4, 0, 0.5); JELLY.thrill = 50; }
   if(t === T.pack[1]){ JELLY.thrill = 30; SND.sfx('egg', 0.8, 0, 0.6); JELLY.bleach = Math.max(JELLY.bleach, 0.9);
-    SND.deepRunClear(0); SND.setSong('deeprunwin'); }                                       // the kelp his: the triumph, muffled under the water (the owner's)
+    SND.white(0); SND.setSong('white'); }                                                   // the kelp his: the white theme begins, muffled under the water (the owner's)
   if(t >= T.end){ L.take = null; L.kelpGot = true; L.lunge = {t: 0}; }
 }
 function drKelpAt(L){                                          // where the kelp is: in its lights, to her, into his pack
@@ -347,7 +347,7 @@ function drMuralTick(L){
   if(t === T.reach[1]) SND.sfx('hum', 1, kitPan(DR_MURAL.x), 0.7);
   muralEndSound(t, DR_MURAL_END, kitPan(DR_MURAL.x));
   if(t >= T.drain[0] && t <= T.drain[1]) JELLY.bleach = Math.max(JELLY.bleach, 0.9 + 0.1 * (t - T.drain[0]) / (T.drain[1] - T.drain[0]));   // white, for good
-  if(t === T.lit) muralFind(2);                                // the kelp: found (kept)
+  if(t === T.lit){ muralFind(2); SND.white(2); }                 // (her last colour into it: the white theme whole)                                // the kelp: found (kept)
   if(t === T.ping){ L.ping = 1; SND.sfx('ping'); }
   if(t === T.voice[0]) L.voice = {t: 0};
   if(t >= T.end){ L.mural = null; L.muralDone = true; L.ping = 0; JELLY.bleach = 1; L.slide = {t: 0}; }

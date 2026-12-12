@@ -125,7 +125,7 @@ If the answer to the third is "nothing", it needs rethinking.
 | **The Shallows** | His training: the chute, crawling, carrying, her keys. The conch. | Full colour, flickering | Decided |
 | **The Reef** | Danger arrives; her sting protects him. The coral. | Full colour, weakening | Decided |
 | **The Deep Run** | Down: her breath, a fast vertical chase into the deep, a short sharp shock. One level. The kelp. | Her colour drains throughout; she ends it white, for good | Decided (changed, 2026-12-12) |
-| **First turn** | Three ingredients found, too slowly. The title theme plays as he takes the kelp and finds the Wreck: the turning point. | White, for good | Decided (changed, 2026-12-12: it was after the Reef) |
+| **First turn** | Three ingredients found, too slowly. From the kelp on the white theme plays (her tune drained, section 7), to the Wreck and beyond: the turning point (the owner's: it supersedes the title theme here). | White, for good | Decided (changed, 2026-12-12: it was after the Reef) |
 | **The Wreck** | The bottom: swinging through its masts and rigging; one big exploration of height and danger. One level. The pearl. | White, turning grey by its end | Decided (changed, 2026-12-12) |
 | **The Lost City** | Up: climbing the makers' city out of the sea; every challenge before it put together, the most taxing level. One level. The flower, in a dry place. | Grey, dulling to a bruised purple by its end | Decided (changed, 2026-12-12) |
 | **Second turn** | All five found, at the end of the Lost City. She goes still. The cracked sixth, the final level, ahead. | Still | Decided (changed, 2026-12-12: she was grey, her powers flickering) |
@@ -1216,6 +1216,22 @@ above in place. To judge in play:
   pictures), dripping; a heap at its foot; a tide line across it and the pocket's wall, barnacles under it. The
   crawl space a low duct of theirs; the tunnel their conduit, waking as her door opens.
 
+
+### The Wreck (area 4)
+**Decided so far (the owner's, 2026-12-12; to be designed in full before anything is built):**
+- **One level, the biggest in the game, in chapters with checkpoints,** not separate levels. It picks up from the
+  Deep Run's end (the tunnel, her door, the Wreck's first sight: that placeholder is replaced to match).
+- **In an air pocket beneath the sea:** Jelly no longer sits on his helmet.
+- **Swing (new):** Barnes swings across wide gaps using the white Jelly, through the Wreck's masts and rigging.
+- **The light:** the whole place lit with an eerie cerise glow, unlike anything before. **Jelly's white glow trumps
+  it:** she is angelic here in appearance, the purest light in the place; her decline (white to grey, section 7)
+  reads against the cerise, never tinted by it.
+- **The music:** a sci-fi sea shanty built on the white theme: eerie, not cheery.
+- **The story:** we learn more about the Makers (Jelly's ancestors); the Wreck itself is a mystery (open question 5).
+- **Enemies return, not fish: pirate octopuses with stretchy tentacles.** "Pull 'im down, lads!", not "kill!": they
+  grab and drag him off ledges and rigging to the deck below (failure costs ground, never life).
+- **The watchers keep their distance.**
+
 ---
 
 ## 12. Open questions
@@ -1243,6 +1259,7 @@ above in place. To judge in play:
 
 | Date | Change |
 |---|---|
+| 2026-12-12 | The Wreck, first decisions (the owner's): one level in chapters with checkpoints; an air pocket under the sea (Jelly off his helmet); swing with the white Jelly; an eerie cerise glow, her white glow above it (angelic); a sea shanty on the white theme, eerie not cheery; the Makers and the Wreck's mystery; enemies return as pirate octopuses with stretchy tentacles that pull him down, never kill; the watchers keep their distance. The story table's first turn now says the white theme (it supersedes the title theme at the kelp). |
 | 2026-12-12 | The Deep Run (the owner's): her bell follows his walk's bob, seated by the frame he's drawn with (the helmet found in each frame), not a fixed height. Nothing else drawn differently (parity identical). |
 | 2026-12-12 | The Deep Run, the owner's note: upright (on the floor, in the pocket, at the mural) her bell sits on his helmet as it does head down: seated by his frames (its crown just over his helmet's, its rim at the helmet's foot, centred, short tentacles at his collar); it was too low and a pixel to the side, over his visor and chest. Her light and her reach come from there. |
 | 2026-12-12 | The Deep Run's kelp (the owner's): the kelp he picks up matches its picture on the mural, as the coral does: one drawing (`MURAL_KELP`, `drawKelpStrand`, in game/mural.js), the mural's at 1, the world's at 2, standing in its basin and carried the same through her taking it (was three swaying fronds). |

@@ -1,6 +1,6 @@
 // ═══ HOMEBOUND 2: the game's wiring ═══
 // The list of areas, and GAME: the game-wide hooks the engine calls (see ARCHITECTURE.md).
-// For now: the Shallows' four levels (the landing, the stacks, the spouts, the conch), the Reef's two (the crags, the coral), the Deep Run, then the test area; placeholder pickups, HUD and title.
+// For now: the Shallows' four levels (the landing, the stacks, the spouts, the conch), the Reef's two (the crags, the coral), the Deep Run, then the test area; placeholder pickups and HUD. The title: game/title.js.
 // Everything here is the sequel's to change; nothing in engine/ needs to.
 
 LEVELS.push(
@@ -18,7 +18,7 @@ LEVELS.push(
    build(){ this.terrain = r2Terrain(); }},
   {L:DR, num:7, name:'THE DEEP RUN', password:'DEPTH', hint:'', song:'deeprun', drawEnd: t => drawDeepRunEnd(t),
    build(){ this.terrain = drTerrain(); }},
-  {L:TA, num:8, name:'TEST AREA', password:'BENCH', hint:'THE WORKBENCH: A PLACE TO TRY THINGS', song:'deep',
+  {L:TA, num:8, name:'TEST AREA', password:'BENCH', hint:'THE WORKBENCH: A PLACE TO TRY THINGS', song:'deep', noJukebox: true,
    build(){ this.terrain = buildTestTerrain(TA); }},
 );
 
@@ -75,18 +75,7 @@ Object.assign(GAME, {
     pxc(`SCORE ${score}`, 100, '#ffffff');
     if(t > 60 && (blink >> 4) & 1) pxc(TOUCH ? 'TAP TO GO ON' : 'FIRE TO GO ON', 116, '#6a7498');
   },
-  menuBackdrop(t){ drawTestBackground(0, 120); },
-  drawTitle(t){
-    drawTestBackground(t * 0.2 % 400, 120);
-    pxs('HOMEBOUND', (VW - textW('HOMEBOUND') * 3) >> 1, 48, 3, ['#ffffff', '#c8f8ff', '#8affff', '#4ac8e0', '#2a8ab0']);
-    pxs('2', (VW - 12) >> 1, 72, 3, ['#ffe0a0', '#ffc060', '#f09030', '#c06020', '#803010']);
-    pxc('THE CALL OF THE OCEAN', 98, '#8affff');
-    pxc('WORK IN PROGRESS', 112, '#4a5478');
-    if((t >> 5) & 1) pxc(TOUCH ? 'TAP TO START' : 'PRESS FIRE TO START', 150, '#ffc060');
-    if(TOUCH) drawBox(PASS_BTN, 'PASSWORD', false, t);                     // the way to a level's password (engine/menus.js)
-    else pxc('P FOR PASSWORD', 164, '#8a94c8');
-    if(GAME.testPlay){ if(TOUCH) drawBox(TEST_BTN, 'TEST PLAY', false, t); else pxc('T FOR TEST PLAY', 176, '#ffc060'); }   // while it is being made
-  },
+  // the title, its backdrop and its options: game/title.js; the jukebox: game/jukebox.js
 });
 
 // start up: the title, with the first area ready behind it

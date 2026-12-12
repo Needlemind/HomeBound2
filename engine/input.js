@@ -25,7 +25,8 @@ document.addEventListener('keydown',e=>{
   if(mode==='pass'){ passKey(e); return; }
   if(mode==='select'){ selKey(e); return; }
   if(mode==='play'&&paused){ pauseKey(e); return; }
-  if(mode==='title'){ if(e.repeat) return; if(e.code==='Space'||e.code==='Enter') startGame(); else if(e.code==='KeyP') openPass(); else if(e.code==='KeyT'&&GAME.testPlay) openSelect(true); return; }
+  if(mode==='title'){ if(e.repeat) return; if(GAME.titleKey&&GAME.titleKey(e)) return;   // the game's own title options first
+    if(e.code==='Space'||e.code==='Enter') startGame(); else if(e.code==='KeyP') openPass(); else if(e.code==='KeyT'&&GAME.testPlay) openSelect(true); return; }
   K[e.code]=true;
   { const B=levelPlay(); if(B.key) B.key(e); }
   if(e.code==='KeyQ'){ quitToTitle(); return; }
@@ -44,6 +45,9 @@ for(const ev of ['touchend','touchcancel']) document.addEventListener(ev,e=>{ if
 document.addEventListener('visibilitychange',()=>{ if(document.hidden) releaseAll(); });
 // unlock audio on every gesture type: iOS only accepts touchend/click, not pointerdown
 for(const ev of ['pointerdown','touchend','click']) document.addEventListener(ev,()=>SND.start(),{passive:true});
+// a game's full-screen mode can follow a finger (or the mouse) from down to up: down(e) and move(e), then tap(e) on the lift
+document.addEventListener('pointerdown',e=>{ const M=MODES[mode]; if(M&&M.down) M.down(e); });
+document.addEventListener('pointermove',e=>{ const M=MODES[mode]; if(M&&M.move) M.move(e); });
 // a tap anywhere starts from the title (sound or no sound); tap the screen to replay
 document.addEventListener('pointerup',e=>{
   { const M=MODES[mode]; if(M){ if(M.tap) M.tap(e); return; } }
@@ -51,6 +55,7 @@ document.addEventListener('pointerup',e=>{
   if(mode==='select'){ if(e.target===c) selTap(canvasXY(e)); return; }
   if(mode==='play'&&e.target===c){ const q=canvasXY(e); if(paused) pauseTap(q); else if(!gameover&&inBox(q,PAUSE_BTN,6)) openPause(); return; }
   if(mode==='title'){ const id=e.target&&e.target.id; if(id==='bM') return; SND.start();
+    if(e.target===c&&GAME.titleTap&&GAME.titleTap(canvasXY(e))) return;              // the game's own title buttons first
     if(e.target===c&&onTestBtn(e)) openSelect(true); else if(id==='bL'||id==='bR'||(e.target===c&&onPassBtn(e))) openPass(); else startGame(); }
 });
 c.addEventListener('click',()=>{ if(mode==='play'&&canReplay()) advance(); });

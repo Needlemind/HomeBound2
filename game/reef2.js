@@ -145,22 +145,26 @@ function r2LiftRiders(){ const ride = [R2_LIFT];
   return {blocks: ride.slice(1), him: up, himDown: up && s.every(c => ride.includes(c))}; }
 function r2LiftTick(L){
   const F = R2_LIFT, S = L.lift, T = R2_LIFT_T; if(S.frozen) return;
-  const R = r2LiftRiders(), loaded = R.blocks.some(b => r2OnLift(b) && !b.fall && !b.tip), leant = R.blocks.some(b => b.lean > 0);
-  const move = dy => {                                                                         // all of it, or (something in its way) none
+  const R = r2LiftRiders(), loaded = R.blocks.some(b => r2OnLift(b) && b.x >= F.x - 0.5 && !b.fall && !b.tip),   // (not hanging over the lip's side)
+    leant = R.blocks.some(b => b.lean > 0);
+  const move = dy => {                                                                         // all of it, or none: 'under' (something
     const him = dy < 0 ? R.him : R.himDown, free = [...R2_BLOCKS.filter(b => !R.blocks.includes(b) && !b.sink).map(b => [b.x, b.y, b.w, b.h]), ...(him ? [] : [[P.x, P.y, P.w, P.h]])];
-    if(free.some(([x, y, w, h]) => ov(F.x, F.y + dy, F.w, F.h, x, y, w, h))) return false;
-    if(dy < 0){ const rock = LEVEL.colliders.filter(c => c !== F && !R.blocks.includes(c) && c.t === 'g' && c.h > 0);
-      const on = [...R.blocks.map(b => [b.x, b.y, b.w, b.h]), ...(him ? [[P.x, P.y, P.w, P.h]] : [])];
-      if(on.some(([x, y, w, h]) => rock.some(c => ov(x, y + dy, w, h, c.x, c.y, c.w, c.h)))) return false; }
+    if(free.some(([x, y, w, h]) => ov(F.x, F.y + dy, F.w, F.h, x, y, w, h))) return 'under';   // in its way), 'rock' (what it carries would hit rock)
+    const rock = LEVEL.colliders.filter(c => c !== F && !R.blocks.includes(c) && c.t === 'g' && c.h > 0);
+    const on = [...R.blocks.map(b => [b.x, b.y, b.w, b.h]), ...(him ? [[P.x, P.y, P.w, P.h]] : [])];
+    if(on.some(([x, y, w, h]) => rock.some(c => ov(x, y + dy, w, h, c.x, c.y, c.w, c.h)))) return 'rock';
     F.y += dy; for(const b of R.blocks) b.y += dy; if(him) P.y += dy; return true; };
   const thud = () => { SND.sfx('land', 0.6, kitPan(F.x), 0.8); SND.sfx('give', 0.6, kitPan(F.x), 0.7, blockWet()); };
   if(S.m === 'low'){ S.wait = loaded && !leant ? S.wait + 1 : 0;                              // (him leaning on one: it waits for him)
     if(S.wait === 1) SND.sfx('hum', 0.8, kitPan(F.x), 0.5, 0.6);                                // it feels the weight: a hum
     if(S.wait >= T.hum){ S.m = 'up'; S.wait = 0; SND.sfx('rumble', 0.8, kitPan(F.x), 0.4); } }
-  else if(S.m === 'up'){ if(move(-1) && F.y <= F.hi){ S.m = 'high'; S.wait = 0; thud(); } }
+  else if(S.m === 'up'){ const m = move(-1);                                                     // anything in its way up: it goes back down
+    if(m !== true){ S.m = 'down'; S.wait = 0; } else if(F.y <= F.hi){ S.m = 'high'; S.wait = 0; thud(); } }
   else if(S.m === 'high'){ S.wait = leant ? 0 : S.wait + 1;
     if(S.wait >= (loaded ? T.high : T.empty)){ S.m = 'down'; S.wait = 0; SND.sfx('rumble', 0.6, kitPan(F.x), 0.35); } }
-  else if(S.m === 'down'){ if(move(1) && F.y >= F.lo){ S.m = 'low'; S.wait = 0; thud(); } }
+  else if(S.m === 'down'){ const m = move(1);                                                    // under it: it waits; what it carries
+    if(m === 'rock'){ S.m = F.y <= F.hi ? 'high' : 'up'; S.wait = 0; }                            // caught on rock: back up (never stuck between)
+    else if(m === true && F.y >= F.lo){ S.m = 'low'; S.wait = 0; thud(); } }
 }
 
 // THE STONE AND THE PAD: the stone glowing on the top shelf; the pad on the floor below the door's ledge, a spout's
@@ -168,12 +172,9 @@ function r2LiftTick(L){
 const R2_PAD = newSocket({x: 772, y: R2_D.floor});
 const R2_CARRY = {stones: [{x: 1040, y: R2_E.top}].map(newCarryStone), sockets: [R2_PAD],
   onSeat: k => { const L = LEVEL; if(k === R2_PAD && !L.upOpen) L.trip = {t: 0}; }};
-const R2_TRIP = {to: 50, open: 60, lamps: [78, 138], hold: 168, back: 208};   // the camera's trip: up the channel with its light to the door,
-// which opens; then along the lamps as they light, the glide's way, from the door's ledge up to the top shelf's edge (the
-// owner's: he didn't know he could get that far; her chute can); and back to him
-const R2_LAMPS = Array.from({length: 9}, (_, i) => { const u = i / 8;
-  return {x: Math.round(R2_DL.x1 + 4 + (R2_E.x0 - 6 - R2_DL.x1 - 4) * u), y: Math.round(R2_DL.top - 12 - (R2_DL.top - R2_E.top) * u + Math.sin(u * Math.PI) * 6)}; });
-const r2LampAt = k => { const a = R2_LAMPS[0], b = R2_LAMPS[R2_LAMPS.length - 1]; return {x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k}; };
+const R2_TRIP = {to: 50, open: 60, hold: 110, back: 150};   // the camera's trip: up the channel with its light to the door,
+// which opens; a beat on it; and back to him. (No lamps marking the glide from the top shelf: the owner's, the first
+// shelf is a hop from the door's ledge, so they marked one way of two)
 // the channel cut from the pad up the room's west wall to the upper door: dead until the stone is seated, then the
 // light runs up it. Its corners, pad to door; r2ChanAt(k) the point k (0-1) along it
 const R2_CHAN = [[R2_PAD.x, R2_D.floor + 3], [862, R2_D.floor + 3], [862, R2_DL.top - 4], [R2_UPDOOR.x + 12, R2_DL.top - 4]];
@@ -238,7 +239,7 @@ const PLAY_R2 = {
   start(L){
     L.wake = {t: 0}; L.take = null; L.coralGot = false; L.trip = null; L.upOpen = false; L.voice = null; L.pushed = false;
     L.mural = null; L.muralDone = false; L.ping = 0; L.seal = null; L.sealed = false; L.flock = null; L.leap = null; L.noChute = false; L.end = null; L.shake = 0;
-    L.chan = 0; L.lamps = 0; L.steps = {d: 6}; L.stepVol = 0.35; L.stepWet = 0.6;
+    L.chan = 0; L.steps = {d: 6}; L.stepVol = 0.35; L.stepWet = 0.6;
     alienDoorReset(R2_DOOR); alienDoorReset(R2_UPDOOR); R2_SEAL.h = 0; R2_SEAL.y = -999; R2_DOOR.near = -999; R2_UPDOOR.near = -999;
     blocksReset(R2_BLOCKS); R2_LIFT.y = R2_LIFT.lo; L.lift = {m: 'low', wait: 0}; R2_K0.home = {...R2_RISE}; R2_K2.home = {...R2_RISE}; carryReset(R2_CARRY);
     JELLY.grey = false; JELLY.away = false; JELLY.dim = 0; JELLY.sting = 0;
@@ -362,16 +363,13 @@ function r2CoralAt(L){                                          // where the cor
 }
 function r2TripTick(L){                                         // the stone in the pad: no spout; the light runs up the
   const Q = L.trip, t = ++Q.t, T = R2_TRIP;                     // channel to the door, the camera with it, and it opens;
-  if(t === 1){ Q.cx = camX; Q.cy = camY; SND.sfx('chime', 1.1, kitPan(R2_PAD.x), 0.7); SND.sfx('hum', 0.7, kitPan(R2_PAD.x), 0.5, 0.6); }   // then the lamps
+  if(t === 1){ Q.cx = camX; Q.cy = camY; SND.sfx('chime', 1.1, kitPan(R2_PAD.x), 0.7); SND.sfx('hum', 0.7, kitPan(R2_PAD.x), 0.5, 0.6); }
   L.chan = Math.min(1, t / T.to);
-  L.lamps = Math.max(0, Math.min(1, (t - T.lamps[0]) / (T.lamps[1] - T.lamps[0])));
-  const lit = Math.floor(L.lamps * (R2_LAMPS.length - 1) + 0.001);
-  if(t >= T.lamps[0] && lit !== Q.lit){ Q.lit = lit; const m = R2_LAMPS[lit]; SND.sfx('glint', 0.8 + lit * 0.06, kitPan(m.x), 0.45, 0.7); }
-  const view = (x, y) => ({x: x - VW / 2, y: y - VH * 0.5}), c = r2ChanAt(L.chan), h = r2LampAt(ease(L.lamps));
-  const door = view(R2_UPDOOR.x + 12, R2_DL.top), shelf = view(h.x, h.y), me = {x: P.x - VW / 2 + P.w / 2, y: P.y - VH * 0.55};
+  const view = (x, y) => ({x: x - VW / 2, y: y - VH * 0.5}), c = r2ChanAt(L.chan);
+  const door = view(R2_UPDOOR.x + 12, R2_DL.top), me = {x: P.x - VW / 2 + P.w / 2, y: P.y - VH * 0.55};
   const v = t < T.to ? (u => ({x: Q.cx + (view(c.x, c.y).x - Q.cx) * u, y: Q.cy + (view(c.x, c.y).y - Q.cy) * u}))(ease(t / T.to))
-    : t < T.lamps[0] ? door : t < T.hold ? shelf
-    : (u => ({x: shelf.x + (me.x - shelf.x) * u, y: shelf.y + (me.y - shelf.y) * u}))(ease((t - T.hold) / (T.back - T.hold)));
+    : t < T.hold ? door
+    : (u => ({x: door.x + (me.x - door.x) * u, y: door.y + (me.y - door.y) * u}))(ease((t - T.hold) / (T.back - T.hold)));
   camX = Math.max(0, Math.min(WW - VW, v.x)); camY = Math.max(0, Math.min(CAM_MAXY, v.y));
   if(t === T.open){ R2_UPDOOR.reach = 1; SND.sfx('hum', 1, kitPan(R2_UPDOOR.x), 0.8); L.upOpen = true; }
   if(t >= T.back) L.trip = null;
@@ -521,7 +519,7 @@ const r2Set = (k, k1, open) => L => { blocksReset(R2_BLOCKS);          // k: 0 t
   if(k >= 1){ R2_K0.x = R2_FOOT; R2_K0.y = R2_D.floor - 20; }          // the first shelf's foot, 2 the room's on it
   if(k >= 2){ R2_K2.x = R2_FOOT; R2_K2.y = R2_D.floor - 40; }
   if(k1){ R2_K1.x = R2_L2.x0 - 20; }
-  if(open){ R2_UPDOOR.h = 0; L.upOpen = true; L.chan = 1; L.lamps = 1; } };
+  if(open){ R2_UPDOOR.h = 0; L.upOpen = true; L.chan = 1; } };
 R2.reach = {
   start: {x: 100, y: R2_A.floor},
   everyStateSpots: true,                                       // (the blocks, moved, are new ground)

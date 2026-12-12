@@ -232,7 +232,6 @@ function drawR2Glow(L, cx, cy){
   r2LiftLit(L);
   for(const b of R2_BLOCKS) drawMakersBlockLit(b, r2BlockLit(L, b));
   r2LedgeLit();
-  r2LampsLit(L);
   ctx.restore();
 }
 // THE CHANNEL: the pad's pipe, as every socket's in the game (the kit's: a crack of dots under the ground), here
@@ -362,7 +361,7 @@ function drawR2World(L){
   // the doors
   drawMakersFrame(R2_DOOR, REEF_STONE, R2_A.floor); drawAlienDoor(R2_DOOR);
   drawAlienDoor(R2_UPDOOR);
-  r2DrawChannel(); r2DrawLamps();
+  r2DrawChannel();
   drawMakersGlyph(R2_UPDOOR.x + 6, R2_UP.roof - 8, R2_UPDOOR.reach >= 1 ? 0.7 : 0.12);
   r2DrawLift(L);
   for(const b of R2_BLOCKS) drawMakersBlock(b, r2BlockLit(L, b));
@@ -416,22 +415,6 @@ function drawR2Overlay(L){
   if(W && W.t < R2_WAKE.rise){ ctx.fillStyle = `rgba(0,0,0,${(1 - W.t / R2_WAKE.rise).toFixed(3)})`; ctx.fillRect(0, 0, VW, VH); }   // up from black
   if(L.ping > 0) drawMuralPing(L.ping);
   drawR2Dive(L);
-}
-
-// THE LAMPS: a line of the makers' small lamps set in the back wall, from the door's ledge up to the top shelf's edge,
-// the way her chute carries him (the owner's: he didn't know he could get that far). Dead studs (r2DrawLamps, under the
-// dark); lit one by one from the door as it opens (L.lamps 0-1), and staying lit, breathing (r2LampsLit, through it)
-function r2DrawLamps(){
-  for(const m of R2_LAMPS){ ctx.fillStyle = '#05080a'; ctx.fillRect(m.x - 2, m.y - 2, 5, 5); ctx.fillStyle = '#2a3036'; ctx.fillRect(m.x - 1, m.y - 1, 3, 3);
-    ctx.fillStyle = '#16323a'; ctx.fillRect(m.x, m.y, 1, 1); }
-}
-function r2LampsLit(L){
-  const n = R2_LAMPS.length; if(!(L.lamps > 0)) return;              // (dead till the door opens)
-  R2_LAMPS.forEach((m, i) => { const at = i / (n - 1); if(L.lamps < at - 0.001) return;
-    const fresh = Math.max(0, 1 - (L.lamps - at) * 6), br = 0.75 + 0.25 * Math.sin(frame * 0.05 - i * 0.7);
-    visGlow(m.x, m.y, 6 + 6 * fresh, (0.3 + 0.4 * fresh) * br, JELLY_COL[1]);
-    ctx.fillStyle = fresh > 0.3 ? '#ffffff' : '#c8fff0'; ctx.fillRect(m.x, m.y, 1, 1);
-    ctx.fillStyle = JELLY_COL[0]; ctx.globalAlpha = 0.7 * br; ctx.fillRect(m.x - 1, m.y, 1, 1); ctx.fillRect(m.x + 1, m.y, 1, 1); ctx.fillRect(m.x, m.y - 1, 1, 1); ctx.fillRect(m.x, m.y + 1, 1, 1); ctx.globalAlpha = 1; });
 }
 
 // THE DOOR'S LEDGE, lit: a band of her light along its front face and a pale lip on its top, so it reads as somewhere

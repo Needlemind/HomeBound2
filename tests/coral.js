@@ -149,6 +149,9 @@ let r;
     R2_K1.x = R2_L1.x0 + 2; at(R2_K1.x + R2_K1.w + 4, R2_L1.top); go(200, ['ArrowLeft']); go(200); s.k1Home = R2_K1.x === R2_K1.start.x && R2_K1.y === R2_K1.start.y;
     fresh({skip: true}); F.y = F.hi; LEVEL.lift.m = 'high'; R2_K2.x = F.x + 12; R2_K2.y = F.hi - 20; at(F.x + F.w - 10, F.hi); go(2);
     const x2 = R2_K2.x; go(80, ['ArrowLeft']); s.stop = R2_K2.x === x2;
+    fresh({skip: true}); R2_K2.x = F.x - 6; at(R2_K2.x - 12, R2_D.floor); go(200); s.overhang = F.y === F.lo;   // half on, over the lip's side: it doesn't go
+    walk(1, () => R2_K2.x >= F.x, 100); let mid = 0; for (let t = 0; t < 900; t++){ go(1); if (F.y !== F.lo && F.y !== F.hi && LEVEL.lift.m !== 'up' && LEVEL.lift.m !== 'down') mid++; } s.neverStuck = mid === 0;
+    fresh({skip: true}); F.y = F.lo; LEVEL.lift.m = 'up'; R2_K2.x = F.x - 6; R2_K2.y = F.y - 20; go(300); s.backDown = F.y === F.lo;   // (forced up with it so: back down)
     fresh({skip: true}); R2_K2.x = F.x + 4; at(R2_K2.x + 4, R2_K2.y); go(300); s.noCrush = P.y >= R2_DL.top + R2_DL.h - 0.5 && R2_K2.y + R2_K2.h === F.y && F.y > F.hi;
     fresh({skip: true}); toFoot(); R2_K0.x = R2_L2.x0; R2_K0.y = R2_L1.top - 20; F.y = F.hi; LEVEL.lift.m = 'high'; LEVEL.lift.frozen = true; at(R2_C.x0 + 70, R2_C.floor); let best = 999;
     for (let t = 0; t < 200; t++){ go(1, P.x + P.w > F.x + F.w - 2 && P.grnd ? ['ArrowRight', 'Space'] : ['ArrowRight']); best = Math.min(best, feet()); if (feet() === R2_L1.top && P.x > R2_L1.x0 - 6) s.made = true; if (feet() > R2_D.floor - 2) break; }
@@ -159,19 +162,19 @@ let r;
     const x0 = R2_K2.x; go(120, ['ArrowRight']); s.noCarryPush = R2_K2.x === x0;
     fresh({skip: true}); R2_K2.x = R2_PAD.x - 10; go(2); s.padHidden = R2_CARRY.sockets.length === 0;
     return s; });
-  check('what can\'t be done: the shelf\'s block pushed off its west edge comes back home; up top a block on the lift won\'t go west (its stop); on a block on it he isn\'t crushed (it waits); from the lip or the lift (the low roof) no jump reaches the first shelf; one against the room\'s west wall rises on its floor; no pushing with the stone; the pad under a block takes no stone',
-    r.k1Home && r.stop && r.noCrush && r.lipRoof && r.wall && r.noCarryPush && r.padHidden, r);
+  check('what can\'t be done: the shelf\'s block pushed off its west edge comes back home; up top a block on the lift won\'t go west (its stop); a block half on it over the lip\'s side doesn\'t send it up, and it never sticks half way; on a block on it he isn\'t crushed (it waits); from the lip or the lift (the low roof) no jump reaches the first shelf; one against the room\'s west wall rises on its floor; no pushing with the stone; the pad under a block takes no stone',
+    r.k1Home && r.stop && r.overhang && r.neverStuck && r.backDown && r.noCrush && r.lipRoof && r.wall && r.noCarryPush && r.padHidden, r);
 
   // 9 THE STONE AND THE PAD: the stone from the top shelf (lifting it holds nothing: no glance, the stones are known by
   //   now) carried down to the pad; it seats (no spout); the camera goes to the upper door as it opens, holds, comes back; his again
   r = await p.evaluate(() => { fresh({skip: true}); const s = {}, S = R2_CARRY.stones[0];
     at(S.x - 1, R2_E.top); go(1); go(1, ['ArrowDown']); s.lifted = P.carry === S; go(1); s.noGlance = !held(); const px = P.x; go(10, ['ArrowLeft']); s.walks = P.x < px - 3;
     R2_K2.x = R2_L1.x0 - 20; at(R2_PAD.x + 30, R2_D.floor); P.carry = S; go(2); walk(-1, () => Math.abs(P.x + 5 - R2_PAD.x) < 6, 200); go(1, ['ArrowDown']); go(4);
-    s.seated = !!LEVEL.trip; let cam = 0, shelf = 0; const cx0 = camX;
-    for (let t = 0; t < R2_TRIP.back + 10; t++){ go(1); if (t === 30) s.chanMid = LEVEL.chan > 0.4 && LEVEL.chan < 0.8; if (Math.abs(camX + VW / 2 - R2_UPDOOR.x) < 60 && camY < R2_D.floor - VH * 0.6) cam++; if (Math.abs(camX + VW / 2 - R2_E.x0) < 30 && Math.abs(camY + VH / 2 - R2_E.top) < 30) shelf++; }
-    s.cam = cam; s.shelf = shelf; s.lamps = LEVEL.lamps; s.chan = LEVEL.chan; s.open = R2_UPDOOR.h === 0 || R2_UPDOOR.reach >= 1; go(80); s.open2 = R2_UPDOOR.h === 0; s.free = !held(); return s; });
-  check('the stone and the pad: lifted on the top shelf, nothing holds him (no glance); set on the pad it seats; the light runs up the channel to the upper door, the camera with it, and it opens; the lamps light one by one from its ledge up to the top shelf\'s edge, the camera with them (the glide\'s way); back; his again',
-    r.lifted && r.noGlance && r.walks && r.chanMid && r.chan === 1 && r.shelf > 20 && r.lamps === 1 && r.seated && r.cam > 40 && r.open2 && r.free, r);
+    s.seated = !!LEVEL.trip; let cam = 0; const cx0 = camX;
+    for (let t = 0; t < R2_TRIP.back + 10; t++){ go(1); if (t === 30) s.chanMid = LEVEL.chan > 0.4 && LEVEL.chan < 0.8; if (Math.abs(camX + VW / 2 - R2_UPDOOR.x) < 60 && camY < R2_D.floor - VH * 0.6) cam++; }
+    s.cam = cam; s.chan = LEVEL.chan; s.open = R2_UPDOOR.h === 0 || R2_UPDOOR.reach >= 1; go(80); s.open2 = R2_UPDOOR.h === 0; s.free = !held(); return s; });
+  check('the stone and the pad: lifted on the top shelf, nothing holds him (no glance); set on the pad it seats; the light runs up the channel to the upper door, the camera with it, and it opens; a beat; back; his again',
+    r.lifted && r.noGlance && r.walks && r.chanMid && r.chan === 1 && r.seated && r.cam > 40 && r.open2 && r.free, r);
 
   // 9b HIS STEPS: the stone tap, soft, with an echo in the big rooms (none outside); the engine's scuff softened
   r = await p.evaluate(() => { const heard = []; const o = SND.sfx; SND.sfx = (n, r, pan, v, wet) => heard.push({n, v: +(v || 1).toFixed(2), wet: +(wet || 0).toFixed(2), f: frame});
@@ -185,7 +188,6 @@ let r;
   await p.evaluate(() => { fresh({skip: true}); R2_K0.x = R2_L1.x0 - 20; R2_K0.y = R2_D.floor - 20; R2_K2.x = R2_L1.x0 - 20; R2_K2.y = R2_D.floor - 40; at(R2_L1.x0 + 4, R2_L1.top); go(2, ['ArrowLeft']); go(20); }); await shot('ledge');
   await p.evaluate(() => { fresh({skip: true}); R2_K2.x = R2_L1.x0 - 20; at(R2_PAD.x + 30, R2_D.floor); P.carry = R2_CARRY.stones[0]; R2_CARRY.stones[0].held = true; go(2);
     walk(-1, () => Math.abs(P.x + 5 - R2_PAD.x) < 6, 200); go(1, ['ArrowDown']); go(R2_TRIP.to - 22); }); await shot('trip');
-  await p.evaluate(() => { go(R2_TRIP.lamps[1] - R2_TRIP.to + 30); }); await shot('trip2');
 
   // 10 THE GLIDE: from the top shelf's west edge, her chute carries him to the door's ledge; on through, the upper
   //    passage, the ramp, out onto the crown in the daylight

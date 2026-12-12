@@ -24,6 +24,30 @@ Run them from anywhere with `node tests/<name>.js`. They need Playwright with Ch
 | `title.js` | The title and the jukebox: the logo built; J opens the jukebox; its list is the title's song then each level's own once, and its others (the workbench left out); the white theme after the Deep Run's, playing whole (stage 2), back to 0 on leaving; a song chosen with the keys plays; every song has a length (one pass) and the clock runs with the music; the keys keep the choice in view; a song chosen with the music off turns it on; the coral song lights its room's music and leaving darkens it and puts the title's song back; with test play off and nothing reached only the first two are open; the title still draws its sea after quitting a Reef level; on an emulated iPhone a swipe scrolls the list, a tap plays the song under the finger and BACK leaves | Every line `PASS`; last line `[]`. Screenshots `title.png`, `title_jukebox.png`, `title_after_reef.png`, `title_jukebox_phone.png` |
 | `parity.js` | A change that should alter nothing really didn't (see below) | `ALL SCENARIOS IDENTICAL` |
 
+## When to run what (the owner's rule, 2026-12-12)
+
+High quality, but efficient: a test is run when what changed could break what it checks, not "just because".
+Every run's report says what was run, what was skipped, and why.
+
+| What changed | Run | Why |
+|---|---|---|
+| Documentation only (`*.md`, comments) | Nothing | No code changed |
+| Any code | Every suite in the table above (except `reach.js` and `parity.js`) | About a minute for all of them, and they catch knock-on effects across the game |
+| A level's own files (its script, and its art where the art makes its ground) | `reach.js` on that level | Its ground, gates and goals may have moved |
+| What every level stands on: `engine/player.js` (movement), `engine/abilities.js`, `game/kit.js` (blocks, spouts, shoals, gates, carrying), `game/jelly.js` (her glide) | `reach.js` on every level | What he can get to anywhere may have changed |
+| Code that shouldn't change play: a tidy-up, the engine, shared game code, the title, menus, music | `parity.js` (before on the old code, after on the new, compare) | Proves play didn't change. Not after a deliberate gameplay change: there the traces are meant to differ, and the level's own test is the check |
+| Merging main, where code conflicted | Every suite, plus `reach.js` on the levels whose files conflicted (every level if the shared files above did) | The merged code is new code |
+
+Nothing else changes `reach.js`'s answer: the title, the jukebox, the music, menus, HUD and pictures that aren't
+ground can't move a ledge. When unsure whether a file reaches the ground, run it: a missed trap costs more
+than the minutes. (The coral's, level 5, is the slow one: about eight minutes, its blocks multiplying the
+states it explores; the rest take seconds to half a minute each.)
+
+Level numbers for `reach.js`: 0 the landing (`landing.js`), 1 the stacks (`shallows2.js`), 2 the spouts
+(`shallows3.js`), 3 the conch (`shallows4.js`, `shallows4-art.js`), 4 the crags (`reef1.js`, `reef1-art.js`),
+5 the coral (`reef2.js`, `reef2-art.js`), 6 the Deep Run (`deeprun.js`, `deeprun-art.js`). Shared art:
+`shallows-art.js` (0 to 3), `makers-art.js` (2 and 3), `reef-art.js` (4 and 5).
+
 ## Proving a tidy-up changed nothing
 
 `parity.js` plays a set of scenarios (each area with random and steady input, its win and end screen, a

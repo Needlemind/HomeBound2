@@ -27,7 +27,7 @@ const line = (name, ok, r) => console.log(JSON.stringify({ [name]: ok ? 'PASS' :
   await p.keyboard.press('KeyJ'); await p.waitForTimeout(200);
   { const r = await p.evaluate(() => {
       const songs = jukeTracks().map(T => T.song), want = [GAME.titleSong];
-      LEVELS.forEach(E => { if (!E.noJukebox && E.song && !want.includes(E.song)) want.push(E.song); });
+      LEVELS.forEach(E => { if (E.noJukebox || !E.song) return; [E.song, ...(E.also || []).map(A => A.song)].forEach(s => { if (!want.includes(s)) want.push(s); }); });
       return { mode, songs, want, unique: new Set(songs).size === songs.length };
     });
     line('jukeboxList', r.mode === 'jukebox' && r.unique && JSON.stringify(r.songs) === JSON.stringify(r.want), r); }
@@ -57,6 +57,11 @@ const line = (name, ok, r) => console.log(JSON.stringify({ [name]: ok ? 'PASS' :
   { const r = await p.evaluate(() => { const i = jukeTracks().findIndex(T => T.song === 'coral'); if (i < 0) return { none: true };
       jukePlay(i); const lit = SND.coralOn; jukeLeave(); return { lit, after: SND.coralOn, mode, song: SND.song, titleSong: GAME.titleSong }; });
     line('jukeboxCoral', r.none || (r.lit === 1 && r.after === 0 && r.mode === 'title' && r.song === r.titleSong), r); }
+  // the white theme: listed after the Deep Run's song, plays whole (stage 2), and leaving puts it back to its start (0)
+  { const r = await p.evaluate(() => { const ts = jukeTracks(), i = ts.findIndex(T => T.song === 'white'), d = ts.findIndex(T => T.song === 'deeprun');
+      if (i < 0) return { none: true }; jukePlay(i); const song = SND.song, stage = SND.whiteStage; jukeLeave();
+      return { i, d, song, stage, after: SND.whiteStage, name: ts[i].name }; });
+    line('jukeboxWhite', !r.none && r.i === r.d + 1 && r.song === 'white' && r.stage === 2 && r.after === 0, r); }
   // test play off and nothing reached: only the title's song and the first level's are open
   { const r = await p.evaluate(() => { const tp = GAME.testPlay; GAME.testPlay = false; localStorage.clear();
       const open = jukeTracks().map(T => jukeOpen(T)); openJukebox(); jukePlay(open.length - 1); const shut = SND.song !== jukeTracks()[open.length - 1].song;

@@ -1085,7 +1085,8 @@ screen's centrepiece. Under the logo the working title, *The Call of the Ocean*.
 premise and the keys; it stays quiet on what's ahead (pillar 1: nothing given away).
 
 **The jukebox (Decided, the owner's, 2026-12-12).** From the title (J; a JUKEBOX box on a phone): the title's song,
-then each level's own song once, in the order the levels come, with the music's spectrum underneath in the
+then each level's own song once, in the order the levels come (a level's other songs after its own: the Deep Run's,
+then THE WHITE THEME, played whole, as at the mural; the owner's, 2026-12-12), with the music's spectrum underneath in the
 copper's colours. A level's song is open once that level has been reached (the save's furthest level), so the list
 never gives away what's ahead; while the game is being made (test play) every song is open. A song a level
 scripts plays in its calm state (the coral room lit; his air full). Each song shows its length (one pass through it, before it loops), and the one playing its place in it. Choosing a song turns the music on if it was off. On a phone the list scrolls with a swipe; a tap plays.
@@ -1217,6 +1218,7 @@ above in place. To judge in play:
 
 | Date | Change |
 |---|---|
+| 2026-12-12 | The jukebox (the owner's): THE WHITE THEME added, after the Deep Run's song, played whole (horn and heartbeat, as at the mural). A level can list other songs (`also`). |
 | 2026-12-12 | The white theme (the owner's), in place of the triumph from the kelp to the Wreck, which would have played over her lunge and her loss: her tune with the colour drained out (the title theme's tune at half pace, every third bleached to a fourth, open fifths, no thirds), growing as she drains: muffled glass under the water, clear in the air pocket, whole as she lights the mural. A game-wide motif: the music carries it from here on (section 7). Its song `white`; `deeprunwin` gone. |
 | 2026-12-12 | (Superseded the same day by the white theme, above.) The Deep Run (the owner's): once the kelp is his, the music turns to a variation on the HOMEBOUND 2 title theme's triumph (its tri and tri2), at the Run's pace on the chase's breakbeat, muffled under the water and clear in the air pocket, until the Wreck is in sight. Its own song, `deeprunwin`; the pocket no longer silent. |
 | 2026-12-12 | The Deep Run, the owner's notes after first play. Easy to hard smoothly: wide ledges in the drop and open water pull back into the walls as he comes (less and later each time), the walls' ledges start further apart and tighten, her rage's too; he sits higher on the screen to see more coming, her jaws just above. Long soft streaks near the camera at speed (the depth engine). The watchers replace the little fish: the Reef's flock with him all the way down, leading into the gaps, round the kelp's lights, into the crawl space, up out of the puddle into the pocket, watching at the mural, flying on down the tunnel. The music threatening, not jolly: E Phrygian, a galloping bass, a siren in the last stretch; the Shallows' tune taken out of it. |

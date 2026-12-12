@@ -16,7 +16,7 @@ LEVELS.push(
    build(){ this.terrain = r1Terrain(); }},
   {L:R2, num:6, name:'THE CORAL', password:'CORAL', hint:'', song:'coral', drawEnd: t => drawReefEnd(t),
    build(){ this.terrain = r2Terrain(); }},
-  {L:DR, num:7, name:'THE DEEP RUN', password:'DEPTH', hint:'', song:'deeprun', drawEnd: t => drawDeepRunEnd(t),
+  {L:DR, num:7, name:'THE DEEP RUN', password:'DEPTH', hint:'', song:'deeprun', also:[{song:'white', name:'THE WHITE THEME'}], drawEnd: t => drawDeepRunEnd(t),
    build(){ this.terrain = drTerrain(); }},
   {L:TA, num:8, name:'TEST AREA', password:'BENCH', hint:'THE WORKBENCH: A PLACE TO TRY THINGS', song:'deep', noJukebox: true,
    build(){ this.terrain = buildTestTerrain(TA); }},

@@ -1066,6 +1066,19 @@ lit, teal, breathing, with a soft glow; carried, brighter; seated in a socket th
 carved cradle with a lit post at each end; while it's empty, the outline of a stone hangs over it in her light with
 motes rising (stronger while he carries one): here it goes. In the grotto's dark they show through it.
 
+**The title screen (Decided, the owner's, 2026-12-12): HOMEBOUND's, the Amiga way, made the sequel's.** The
+original's chrome logo, copper bars, glint and sine scroller, kept as a family resemblance: HOMEBOUND in chrome, sky
+above and (the sequel's own) Jelly's teal sea below, and a big 2 beside it in the original's sunset and earth. The
+bars in Jelly's teal, the deep's blue and the sunset. Behind it the Shallows' sea, drifting, darkened. Barnes hangs
+from her canopy at the left. Under the logo the working title, *The Call of the Ocean*. The scroller tells the
+premise and the keys; it stays quiet on what's ahead (pillar 1: nothing given away).
+
+**The jukebox (Decided, the owner's, 2026-12-12).** From the title (J; a JUKEBOX box on a phone): the title's song,
+then each level's own song once, in the order the levels come, with the music's spectrum underneath in the
+copper's colours. A level's song is open once that level has been reached (the save's furthest level), so the list
+never gives away what's ahead; while the game is being made (test play) every song is open. A song a level
+scripts plays in its calm state (the coral room lit; his air full).
+
 ---
 
 ## 12. Open questions
@@ -1093,6 +1106,7 @@ motes rising (stronger while he carries one): here it goes. In the grotto's dark
 
 | Date | Change |
 |---|---|
+| 2026-12-12 | The title screen and the jukebox (the owner's request). The title is HOMEBOUND's Amiga title made the sequel's: chrome HOMEBOUND with Jelly's teal sea in its lower half and a big 2 in the original's sunset and earth, copper bars, a glint, a sine scroller telling the premise and keys, Barnes under her canopy, the Shallows' sea behind. The jukebox (J on the title): the title's song and each level's own, unlocked as levels are reached (all open in test play), with a spectrum. The title's song is still HOMEBOUND's `shore`: HOMEBOUND 2 has no title theme yet. |
 | 2026-12-12 | Her decline (the owner's): her colour drains through the Deep Run and she ends it white, for good; grey by the end of the Wreck; a bruised purple by the end of the Lost City, where she goes still. She is lifeless in his arms through the whole final level, until the very end: no powers at all there ("a burden (a necessary one), not a help"), only his own crawl, carry and push. Gone: the Failing and Warning stages, her powers failing one by one, the purple warning flash, the reverse-order proposal. Proposed: her white bleached, never white-hot; the flickers end with the Reef. |
 | 2026-12-12 | Pacing (the owner's): one level each from here: the Deep Run a short sharp shock, after which she loses her colour for good (the first turn moved there from the Reef's end); the Wreck one big exploration of height and danger; the Lost City every challenge put together, the most taxing; the final level grief, one hit. Eleven levels in all. Failure costs ground, never life, from here to the end (open question 11 settled). Proposed: count in minutes, rotate the kind of tension, teach before testing, peak difficulty in the Lost City, ration "she fails, then recovers", a light note in every area. |
 | 2026-12-12 | The coral level, the owner's: the lamps along the glide's way (door's ledge to top shelf) taken out, and the camera's trip with them: the first shelf is an easy hop to the door's ledge, so they marked one way of two. The trip is now the channel's light to the door, it opens, a beat, back to him. The lift: a block only sends it up if it doesn't overhang the lip's side (one did, caught under the lip, and the lift stuck half way with the block held: a trap); anything stopping it on the way up sends it back down, and it never stops between. |

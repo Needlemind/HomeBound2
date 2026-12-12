@@ -34,7 +34,16 @@ function drArtTick(L){
 // where her light is: his helmet (head down: the bottom of him)
 function drHelm(){ const L = LEVEL;
   if(drHeadDown(L)) return {x: P.x + 5, y: P.y + P.h - 1};
-  return {x: P.x + 5, y: P.y + P.h - (P.crouch ? 18 : 24)}; }                               // (upright: his helmet's middle, measured off his frames: 29 to 20 above his feet, 23 to 14 crouched)
+  const F = playerFrame(), H = drHelmIn(F.img);                                            // upright: his helmet's middle, in the frame he's
+  return {x: F.x + H.x, y: F.y + H.y}; }                                                    // drawn with (so she bobs with his walk)
+const DR_HELM_AT = new WeakMap();
+function drHelmIn(img){                                          // his helmet's middle in a frame: 5 under its top, between its sides there
+  let H = DR_HELM_AT.get(img); if(H) return H;
+  const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+  const d = g.getImageData(0, 0, c.width, c.height).data, op = (x, y) => d[(y * c.width + x) * 4 + 3] > 0;
+  let top = 0; find: for(; top < c.height; top++) for(let x = 0; x < c.width; x++) if(op(x, top)) break find;
+  let x0 = c.width, x1 = -1; for(let y = top + 1; y < Math.min(c.height, top + 7); y++) for(let x = 0; x < c.width; x++) if(op(x, y)){ x0 = Math.min(x0, x); x1 = Math.max(x1, x); }
+  H = {x: Math.round((x0 + x1 + 1) / 2), y: top + 5}; DR_HELM_AT.set(img, H); return H; }
 const drCols = () => jellyBleachCols(JELLY.bleach);
 function drLightRGB(){ const b = JELLY.bleach, mix = (a, c) => a.split(',').map((v, i) => Math.round(+v + (+c.split(',')[i] - v) * b)).join(',');
   return [mix('180,255,240', DR_MILK_RGB), mix('80,230,200', DR_MILK_RGB), mix('30,140,130', '150,160,158')]; }

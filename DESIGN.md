@@ -1243,6 +1243,7 @@ above in place. To judge in play:
 
 | Date | Change |
 |---|---|
+| 2026-12-12 | The Deep Run (the owner's): her bell follows his walk's bob, seated by the frame he's drawn with (the helmet found in each frame), not a fixed height. Nothing else drawn differently (parity identical). |
 | 2026-12-12 | The Deep Run, the owner's note: upright (on the floor, in the pocket, at the mural) her bell sits on his helmet as it does head down: seated by his frames (its crown just over his helmet's, its rim at the helmet's foot, centred, short tentacles at his collar); it was too low and a pixel to the side, over his visor and chest. Her light and her reach come from there. |
 | 2026-12-12 | The Deep Run's kelp (the owner's): the kelp he picks up matches its picture on the mural, as the coral does: one drawing (`MURAL_KELP`, `drawKelpStrand`, in game/mural.js), the mural's at 1, the world's at 2, standing in its basin and carried the same through her taking it (was three swaying fronds). |
 | 2026-12-12 | The Deep Run's mural (the owner's): the pearl flickers in and fades back to stone at the Reef's kelp's timing (80 frames after the sonar ping, was 90), its glow the same; the kelp glows a moment as it locks in, as the coral did; the conch and coral stay lit throughout. |

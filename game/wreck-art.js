@@ -139,7 +139,9 @@ function wkBackLayers(L, cx, cy){
     for(const Y of WK_YARD){ const [cv] = wkYardPic(Y.k), x = Math.round(depthX(Y.x, Z.yard, cx) - cv.width / 2);
       if(x > VW || x + cv.width < 0) continue; depthDraw(cv, x, fy - cv.height + 2, {}); } }, {baked: true});
   depthLayer(Z.towers, () => { const y = Math.round(depthY(WK_FOOT.towers, Z.towers, cy)) - 520, x0 = Math.round(tile(360, depthK(Z.towers)));
-    for(let x = x0; x < VW; x += 360) depthDraw(B.towers, x, y); }, {baked: true, wrapX: true});
+    const u = v => Math.max(0, Math.min(1, v)), k = u((cx + VW / 2 - 1960) / 100) * u((600 - cy) / 140);   // up the masts they fade: their
+    if(k >= 1) return; const ga = ctx.globalAlpha; ctx.globalAlpha = ga * (1 - k);                          // ledges read as ground he could take
+    for(let x = x0; x < VW; x += 360) depthDraw(B.towers, x, y); ctx.globalAlpha = ga; }, {baked: true, wrapX: true});
 }
 // nearer than he is: the chains (drawFG)
 function drawWKFG(L, cx, cy){
@@ -315,7 +317,9 @@ function drawWKGlow(L, cx, cy){
   for(const A of WK.anchors){ if(A.off || A.x < cx - 10 || A.x > cx + VW + 10) continue;
     if(P.sling && P.sling.a === A){ visGlow(A.x, A.y, 6, 0.3, '#ffffff'); continue; }
     if(slingInReach(A, 18)){ const tw = (frame >> 3) & 1; ctx.fillStyle = '#ffffff'; ctx.fillRect(A.x - 1 - tw, A.y - 4, 1, 1); ctx.fillRect(A.x + 2 + tw, A.y - 4, 1, 1);
-      ctx.fillRect(A.x + 3, A.y + 1, 1, 1); visGlow(A.x, A.y, 7, 0.25 + 0.1 * tw, '#ffffff'); } }
+      ctx.fillRect(A.x + 3, A.y + 1, 1, 1); visGlow(A.x, A.y, 7, 0.25 + 0.1 * tw, '#ffffff'); }
+    else { const a = 0.35 + 0.25 * Math.sin(frame * 0.05 + A.x * 0.1); ctx.fillStyle = `rgba(255,255,255,${a.toFixed(2)})`; ctx.fillRect(A.x, A.y - 4, 1, 1);   // out of reach: a faint
+      visGlow(A.x, A.y, 5, a * 0.25, '#ffffff'); } }                                                                                                                      // breath, so the way reads from afar
   drawOctoGlow(WK_OCTO0); for(const O of WK_OCTOS) drawOctoGlow(O);
   ctx.restore(); drawWKShGlow(L, cx, cy); ctx.save(); ctx.translate(-cx, -cy);
   // drips (lit by the field as they fall), feathers, the watchers

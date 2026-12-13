@@ -146,6 +146,9 @@ let r;
   check('their post: standing by it, she reaches and touches it; the boom swings out (its ring off while it moves)', r.reached && r.off && r.out, r);
   check('from the bracket: the boom\'s ring, over the rim, the glide across to the main mast\'s ratlines', r.ring === 'boom' && r.x > WK_SHR.l[1] - 40 && r.x < WK_MM.x && WK_RAT.some(R => R.y === r.feet), r);
   await shot('ratlines');
+  r = await p.evaluate(() => { const out = []; for (const keys of [[], ['ArrowRight']]) { LEVEL.boom.k = LEVEL.boom.to = 0; wkBoomPlace(LEVEL);
+      stand(2160, WK_FT.y); P.dir = 1; go(1, ['Space', ...keys]); for (let i = 0; i < 200 && !(i > 4 && P.grnd); i++) go(1, keys); out.push(feet()); } return out; });
+  check('or no let-go: facing east, the sling off the folded boom lands him on the bracket (standing, or holding Right)', r.every(f => f === WK_BRK.y), r);
 
   // 7c THE MAIN MAST: its top's hatch (a checkpoint); the pair's porthole plugged with a stone; the masthead, the end
   r = await p.evaluate(() => { stand(2600, WK_MT.y); go(20); const cp = LEVEL.cp; LEVEL.octoOff = false;

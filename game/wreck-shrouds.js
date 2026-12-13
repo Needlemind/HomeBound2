@@ -32,8 +32,8 @@ const WK_FY = [                                                   // its lower y
 ];
 const WK_FT = {x0: 2068, x1: 2302, y: 430, h: 8, rim: 300, rw: 10, hole: [2096, 2120]};   // the fore top: a sucker cup, its rims 130 tall
 const WK_STRUT = {x: 2292, w: 10};                               // its east rim runs on down to the deck: the makers' strut under the top
-const WK_BRK = {x0: 2146, x1: 2232, y: 352};                     // the makers' bracket, clamped round the topmast (under the ring, either way he faces)
-const WK_POSTS = [{x: 2224, y: WK_BRK.y, to: 1}, {x: 2252, y: WK_FT.y, to: 0}];   // their switches, posts she touches: out (on the bracket), back (on the floor)
+const WK_BRK = {x0: 2146, x1: WK_STRUT.x, y: 352};                 // the makers' bracket, clamped round the topmast, out to the strut (a sling east off the folded boom lands on it)
+const WK_POSTS = [{x: 2266, y: WK_BRK.y, to: 1}, {x: 2252, y: WK_FT.y, to: 0}];   // their switches, posts she touches: out (on the bracket), back (on the floor)
 const WK_BOOM = {px: 2200, py: 240, len: 60, a0: Math.atan2(52, -28), a1: Math.atan2(24, 58), swing: 64, drop: 6};   // their boom, pivoted on the topmast: in, its ring over the
                                                                   // cup (the let-go); out, over the cup's east rim. Swung through the bottom, like a pendulum
 const WK_VENT = {x: 2096, w: 24, base: WK_FY[1].y, top: WK_FT.y - 26};               // their vent, up from the second yard through the top's floor
@@ -150,6 +150,8 @@ function wkShUpdate(L){
 }
 function wkBoomPlace(L){ const E = wkBoomEnd(L.boom.k); WK_BOOMRING.x = Math.round(E.x); WK_BOOMRING.y = Math.round(E.y) + WK_BOOM.drop; WK_BOOMRING.off = L.boom.k !== L.boom.to || (L.boom.k > 0 && L.boom.k < 1); }
 const wkShDown = () => carryTakesDown(WK_CARRY);
+// how far up the masts he is (0 on the deck, 1 once off it): the camera frames him lower as he climbs (wreck.js, camY)
+const wkShLook = () => Math.max(0, Math.min(1, (P.x - 2010) / 60)) * Math.max(0, Math.min(1, (WK_DECK.y - P.y - P.h - 10) / 50));
 const wkShSpeed = () => spoutSlows(WK_VENTS);
 
 // her reach for a post (drawn with the world's front)
@@ -161,7 +163,7 @@ function drawWKPostReach(L){
 }
 
 // where the watchers keep, as he goes: high on the foremast while he climbs it; on the main mast's head once he's across
-const WK_PERCH_FORE = [[2073, 298], [2297, 298], [2150, 206], [2228, 206], [2188, 124], [2604, 110], [2660, 112]];
+const WK_PERCH_FORE = [[2073, 298], [2297, 298], [2196, 116], [2700, 182], [2188, 124], [2604, 110], [2660, 112]];
 const WK_PERCH_MAIN = [[2604, 108], [2660, 110], [2630, 60], [2760, 150], [2500, 156], [2297, 298], [2188, 124]];
 const wkShStage = L => L.cp >= WK_CP_MT || (P.x > WK_STRUT.x + 20 && P.y < WK_DECK.y - 30) ? 2 : L.cp >= WK_CP_FOOT || P.x > 2100 ? 1 : 0;
 

@@ -1462,8 +1462,9 @@ east lip cut away for the makers' straight pale strut, a square clamp bitten int
 fall out of. **The ratchet:** standing on a top's floor clear of the hole, a makers' plate slides shut under him: a
 saved checkpoint, and the hole ground (the chapter's two). **The posts and the boom:** the makers' bracket is clamped
 square round the round topmast, above the cup; their boom, folded, hangs its ring over the cup. From the cup floor she
-takes it, and Down lets go onto the bracket (the let-go, the outline's "letting go high for a higher ledge"). On the
-bracket, their post: he stands still by it, she reaches out and touches it, and the boom swings out over the rim. A
+takes it and, facing east, pings him onto the bracket, which runs out to the strut (Down mid-sling lets go onto it too:
+the outline's "letting go high for a higher ledge", now a choice, not the only way; the owner's, after first play). At
+the bracket's east end, where he lands, their post: he stands still by it, she reaches out and touches it, and the boom swings out over the rim. A
 second post on the cup floor swings it back (so a fall back into the cup never strands him). A post glows only when
 touching it would do something; dark, she doesn't reach for it. The boom's ring is off while it moves, and she lets go
 if it moves under her. **The crossing:** from the bracket, the boom's ring, over the rim, a glide east to the main mast's
@@ -1476,8 +1477,12 @@ the only one). **The end:** the makers' survey platform clamped on the masthead,
 building it:* she lands him about 85px from a ring the way he faces, so the yard he lands on keeps at least 69px clear
 of that ring, or she takes it again from there; a wrong-way sling at the main yards lands on an extended yard (a little
 ground lost, never a life). *Honest notes:* the chapter ends on the main mast's head, not the foremast's (the masthead is
-the Tops' start). The background gantry towers show behind the masts; their lit ledges dimmed so they don't read as
-ground, but they are still busy behind the fore top. The posts, the boom and the plug have no line of help: taught by
+the Tops' start). **Wayfinding (the owner's, after first play: the way up was unclear, easy to get stuck):** up the masts the camera
+frames him lower, so the next tier and its ring are in view; every ring breathes a faint white glint from afar (bright
+once in her reach); nothing that looks like ground and isn't: no yards on the topmast over the cup, the gantry towers
+fade out behind the masts, the Gangway's gantry beam stops short of the foremast, the vent's straps are clamps on its
+rails (bars across it read as rungs). Also fixed then: the sling froze (the chute reopened while she held a ring, and
+its fall came first), stretching its line as he drifted. The posts, the boom and the plug have no line of help: taught by
 their glow and by her reach only; to watch in play.
 
 ---
@@ -1508,6 +1513,7 @@ their glow and by her reach only; to watch in play.
 | Date | Change |
 |---|---|
 | 2026-12-13 | The Wreck, from play (the owner didn't see the octopus): the chapter's end waits for the grabber's first go (landing on the far lip he reached the mast while it was still flashing; now it peeks, flashes, reaches, is stung and sulks, about two seconds, then the end). The snatch plays again on a resumed Wreck (a saved checkpoint had marked it played, so a returning player never saw it), not on Restart; and it can fire anywhere up to the well (a quick player beat the bird). |
+| 2026-12-13 | The Shrouds after first play (the owner's): the sling froze and stretched (fixed: no chute while she holds a ring); the way up unclear. The wayfinding pass: the bracket out to the strut so a sling off the folded boom lands on it (letting go with Down a choice now, not required), its post where he lands; the camera framing him lower up the masts; rings glinting faintly from afar; the look-alike ground removed (the topmast's yards, the towers behind the masts, the gantry beam's end, the duct's rungs). |
 | 2026-12-13 | The Wreck, chapter 2 built: THE SHROUDS (the owner's brief: makers' switches, stones and vents; the makers' things at odds with the octopuses' look; no sling carrying; a switch is a post she touches; not rushed). See its Built note: the vent and its stone, the cup tops and their hatches (the two checkpoints), the posts and the boom (the let-go onto the bracket), the glide to the main mast's ratlines, the plug, the end on the masthead. |
 | 2026-12-13 | Her decline (the owner's): in the Wreck she feels powered up, a deliberate misdirection before the decline bites. Proposed for the Wreck's later chapters: a sling's line trembling a beat too long before its ping, a ring's glint flickering once; never a failure. |
 | 2026-12-12 | The Wreck's palettes (the owner's): the octopuses cerise and inky blue with a bruise-purple lowlight (the ship and the octopuses recoloured; their flash white bands); the makers teal, white and black, their edges white-teal on top, teal at the sides, black under. See-through things have no edge. |

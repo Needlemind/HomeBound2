@@ -236,10 +236,10 @@ function wkPaint(g){
 
   // ═══ THE SHIP: the octopuses' (and the makers' inspection bolted onto it) ═══
   // behind it: their gantry over the waist, rising from the cavern floor (its feet hidden by the hull)
-  for(const x of [1592, 2020]) wkMakersBeam(g, x, 516, 14, WK_H - 516, {collar: 40, thread: true});
-  wkMakersBeam(g, 1580, 506, 454, 12, {collar: 38, thread: true});
+  for(const x of [1592, 1900]) wkMakersBeam(g, x, 516, 14, WK_H - 516, {collar: 40, thread: true});   // (it stops short of the foremast:
+  wkMakersBeam(g, 1580, 506, 334, 12, {collar: 38, thread: true});                                      //  from its yards it read as a ledge)
   { const keep = ctx; ctx = g; drawMakersPlaque(1862, 492, 0.45, false); ctx = keep; WK_EMIT.push([1862, 495, 0, 0, 'glyph']);
-    for(const [x, len] of [[1680, 70], [1970, 56]]){ g.strokeStyle = S.shade; g.lineWidth = 1; g.beginPath(); g.moveTo(x, 518); g.lineTo(x, 518 + len); g.stroke();   // their lamps, on chains
+    for(const [x, len] of [[1680, 70], [1880, 56]]){ g.strokeStyle = S.shade; g.lineWidth = 1; g.beginPath(); g.moveTo(x, 518); g.lineTo(x, 518 + len); g.stroke();   // their lamps, on chains
       wkMakersBeam(g, x - 3, 518 + len, 7, 4); WK_EMIT.push([x, 518 + len + 6, 0, 0, 'lamp']); }
     // a plate of the hull, peeled off and hung on their hook for looking at
     g.strokeStyle = S.shade; g.beginPath(); g.moveTo(1866, 518); g.lineTo(1866, 548); g.stroke(); wkMakersBeam(g, 1862, 546, 8, 3);
@@ -420,9 +420,7 @@ function wkPaintShrouds(g){
     // the lower shrouds, from the top's rims down to her sides; the topmast's, from its head down to the rims
     for(const [x0, x1] of [[T.x0 + 4, 1990], [T.x0 + 16, 2026], [T.x1 - 4, 2384], [T.x1 - 16, 2350]]) cable([[x0, T.y + 6], [x1, foot - 6]], 0.9);
     for(const x of [T.x0 + 5, T.x0 + 40, T.x1 - 40, T.x1 - 5]) cable([[cx + (x < cx ? -3 : 3), top + 36], [x, T.rim + 2]], 0.8);
-    // the topmast's yards, high over the top (where the watchers keep), their torn sails
-    for(const [y, half] of [[206, 52], [160, 34]]){ wkMembrane(g, cx - half + 6, cx + half - 6, y + 4, 30 + half / 4, half > 40 ? 1 : 0);
-      for(const sd of [-1, 1]) wkTent(g, [...wkBez([cx, y + 3], [cx + sd * half * 0.4, y], [cx + sd * half * 0.8, y + 2], [cx + sd * half, y + 7]), ...wkCurl(cx + sd * half, y + 7, Math.PI / 2, 3, 0.7, sd > 0 ? 1 : -1).slice(1)], 3, 0.8, {band: 8, suck: 7, side: sd}); }
+    // (no yards on the topmast: over the cup, anything like a yard reads as the next tier, and none is)
     // sails under the lower arms, small and torn (low enough not to hide the way)
     wkMembrane(g, WK_FY[0].x0 + 18, WK_FY[0].x1 - 10, WK_FY[0].y + 8, 30, 0);
     wkMembrane(g, WK_FY[1].x0 + 6, WK_FY[1].x1 - 14, WK_FY[1].y + 8, 24, 0);
@@ -448,7 +446,7 @@ function wkPaintShrouds(g){
       R(x0 + 2, y0, V.w - 4, y1 - y0, D.inner);
       for(let y = y0 + 6; y < y1 - 4; y += 22){ R(x0 + 3, y, V.w - 6, 1, D.seam); R(x0 + 3, y + 1, V.w - 6, 1, D.band); }
       wkMakersBeam(g, x0 - 1, y0, 4, y1 - y0); wkMakersBeam(g, x1 - 3, y0, 4, y1 - y0);
-      for(const y of [y0 + 20, y0 + 70, y0 + 120]){ wkMakersBeam(g, x0 - 4, y, V.w + 8, 3); R(x0 - 6, y - 1, 2, 5, D.band); }   // straps
+      for(const y of [y0 + 20, y0 + 70, y0 + 120]){ R(x0 - 2, y, 2, 6, D.band); R(x1, y, 2, 6, D.band); R(x0 - 2, y, 2, 1, S.lit); R(x1, y, 2, 1, S.lit); }   // straps: clamps on its rails (bars across read as rungs)
       WK_EMIT.push([x0 + 4, y0 + 2, 1, y1 - y0 - 8, 'vthread'], [x1 - 5, y0 + 2, 1, y1 - y0 - 8, 'vthread']);
       wkMakersBeam(g, x0 - 4, y1 - 6, V.w + 8, 6, {collar: 8}); R(x0 + 1, y1 - 5, V.w - 2, 3, '#000');          // its mouth: a square frame on the yard
       for(let x = x0 + 2; x < x1 - 2; x += 3) R(x, y1 - 5, 1, 3, D.band);

@@ -111,6 +111,7 @@ const PLAY_WK = {
   hideHUD: () => true,
   hold(){ const L = LEVEL; return !!L.fin || WK_OCTOS.some(octoHolds) || stingHolds(); },
   speed: () => wkShSpeed(),
+  camY: () => P.y - VH * (0.55 + 0.17 * wkShLook()) + VIS.cy,   // up the masts, framed lower: the next tier and its ring in view
   downTaken: () => wkShDown(),
   restart(){ wkToCheckpoint(LEVEL); return true; },           // (Restart Level: back to the last checkpoint)
   tick(){

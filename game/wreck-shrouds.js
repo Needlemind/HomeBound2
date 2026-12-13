@@ -74,7 +74,7 @@ WK_RINGS.push(
   {x: 2140, y: 658, top: 596, from: 'yard'},                     // the deck to the first yard (east)
   {x: 2216, y: 572, top: 516, from: 'yard'},                     // the first to the second (west)
   {x: 2172, y: 492, top: WK_FT.y + WK_FT.h, from: 'top'},        // the second to the third (east)
-  {x: 2558, y: 322, top: 268, from: 'yard'},                     // the main top to the first yard (east)
+  {x: 2574, y: 322, top: 268, from: 'yard'},                     // the main top to the first yard (east; clear of the west lip: her pull mustn't drag him into it)
   {x: 2650, y: 246, top: 192, from: 'yard'},                     // the first to the pair's (west: he has to turn)
   {x: 2500, y: 170, top: 118, from: 'stay'});                    // the pair's far end to the crosstrees (east)
 const WK_BOOMRING = {x: 0, y: 0, from: 'boom', off: false};      // the boom's (it moves: drawn, not painted). In: the let-go (pinged, either

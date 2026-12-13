@@ -143,7 +143,7 @@ function drawTentacle(tx, ty, t, arc = 10){
 const CHUTE = defineAbility({
   id: 'chute',
   fields: {chute: false, chuteT: 0, fold: 0, foldX: 0, foldY: 0, leaveB: 0},
-  has: () => !LEVEL.noChute && !P.carry,   // (carrying a stone, she can't hold him too: kit.js)
+  has: () => !LEVEL.noChute && !P.carry && !P.sling,   // (carrying a stone, she can't hold him too: kit.js; holding a ring, she's the sling)
   reset(){ P.chute = false; P.chuteT = 0; P.fold = 0; P.leaveB = P.y + P.h; JELLY.dim = 0; },
   walk: spd => P.chute ? spd * CHUTE_DRIFT : spd,
   onEnterWater(){ if(P.chute){ P.chute = false; P.fold = 12; P.foldX = P.x; P.foldY = P.y; } },

@@ -323,6 +323,71 @@ const SND = (() => {
     });
   }
 
+  // ── THE FIXES (2026-12-13, on trial: the jukebox's FIXED versions, `<song>_fx`, in test play; the levels still play
+  // the songs as they were). Three things the review found in every song:
+  // 1. Held notes cut short. A sample is played faster for a higher note, so it runs out sooner: the 3s flute ended a
+  //    high held note at half its length, a pad chord lost its top notes halfway through the bar. These last long
+  //    enough for the longest note asked of them, and the flute and horn now sustain (they faded away before).
+  // 2. Unheard on a phone. A phone's speaker plays almost nothing under 200Hz; the heartbeat (about 30-60Hz) all but
+  //    vanished there, and the bass and kick lost their punch. These keep their low end and add the harmonics and a
+  //    knock a small speaker can play, so the ear hears the low note it can't.
+  // 3. Loudness. Each fixed song has a trim (FXTRIM, below) so the songs sit within a few dB of each other.
+  function buildFixes() {
+    const C4 = 261.63;
+    B.leadL = buf(10, (d, n) => {   // the flute, held: breathes in, settles, sings on
+      let ph = 0;
+      for (let i = 0; i < n; i++) {
+        const t = i / SR, vib = 1 + 0.007 * Math.sin(2 * Math.PI * 5 * t) * Math.min(1, t / 0.5);
+        ph += C4 * vib / SR;
+        const s = Math.sin(2 * Math.PI * ph) + 0.3 * Math.sin(4 * Math.PI * ph) + 0.1 * Math.sin(6 * Math.PI * ph);
+        d[i] = (s + noise() * 0.05) * Math.min(1, t / 0.12) * (0.72 + 0.28 * Math.exp(-t * 0.6)) * Math.min(1, (10 - t) / 0.3);
+      }
+    });
+    B.hornL = buf(10, (d, n) => {   // the horn, held
+      let ph = 0;
+      for (let i = 0; i < n; i++) { const t = i / SR, vib = 1 + 0.005 * Math.sin(2 * Math.PI * 5 * t) * Math.min(1, Math.max(0, t - 0.3) / 0.5);
+        ph += C4 * vib / SR; const br = 0.3 + 0.55 * Math.min(1, t / 0.09) * (0.55 + 0.45 * Math.exp(-t * 2));
+        let v = 0; for (let k = 1; k <= 10; k++) v += Math.sin(2 * Math.PI * k * ph) / k * Math.pow(br, k - 1);
+        d[i] = v * Math.min(1, t / 0.05) * (0.78 + 0.22 * Math.exp(-t * 0.5)) * Math.min(1, (10 - t) / 0.3); }
+    });
+    B.padL = buf(12, (d, n) => {    // the pad, held as long as the bar
+      const det = [1, 1.0035, 0.9965, 1.007, 0.993], ph = det.map(() => Math.random());
+      for (let i = 0; i < n; i++) { let s = 0; det.forEach((k, j) => { ph[j] = (ph[j] + C4 * k / SR) % 1; s += ph[j] * 2 - 1; }); d[i] = s; }
+      lp(d, 0.07); lp(d, 0.07);
+      for (let i = 0; i < n; i++) { const t = i / SR; d[i] *= Math.min(1, t / 0.7) * Math.min(1, (12 - t) / 0.7); }
+    });
+    B.pulseL = buf(6, (d, n) => {   // the pulse lead, its fade let finish
+      let ph = 0; for (let i = 0; i < n; i++) { const t = i / SR, vib = 1 + 0.006 * Math.sin(2 * Math.PI * 5.2 * t) * Math.min(1, Math.max(0, t - 0.25) / 0.4);
+        ph = (ph + C4 * vib / SR) % 1; const duty = 0.3 + 0.12 * Math.sin(2 * Math.PI * 0.7 * t);
+        d[i] = (ph < duty ? 1 : -1) * Math.min(1, t / 0.03) * Math.exp(-t * 0.5); }
+      lp(d, 0.22); lp(d, 0.3);
+    });
+    B.glassL = buf(5, (d, n) => {   // the glass, its ring let finish
+      for (let i = 0; i < n; i++) { const t = i / SR;
+        d[i] = (Math.sin(2 * Math.PI * C4 * t) + 0.2 * Math.sin(2 * Math.PI * C4 * 3 * t) * Math.exp(-t * 2) + 0.12 * Math.sin(2 * Math.PI * C4 * 1.5 * t + Math.sin(t * 3)))
+             * Math.min(1, t / 0.25) * Math.exp(-t * 0.9); }
+    });
+    B.heartP = buf(0.4, (d, n) => { // the heartbeat, for a phone too: the same thump, warmed into harmonics, and the valve's knock
+      let ph = 0; for (let i = 0; i < n; i++) { const t = i / SR; ph += (62 - 30 * Math.min(1, t * 8)) / SR;
+        const s = Math.sin(2 * Math.PI * ph) * Math.exp(-t * 13) * Math.min(1, t / 0.005);
+        d[i] = Math.tanh(s * 2.6) * 0.8 + Math.sin(2 * Math.PI * (380 - 120 * Math.min(1, t * 10)) * t) * Math.exp(-t * 30) * 0.6 * Math.min(1, t / 0.003)
+             + noise() * Math.exp(-t * 60) * 0.2; }
+      lp(d, 0.3);
+    });
+    B.kickP = buf(0.5, (d, n) => {  // the kick, for a phone too: warmed, with the beater's click
+      let ph = 0; for (let i = 0; i < n; i++) { const t = i / SR; ph += (42 + 90 * Math.exp(-t * 25)) / SR;
+        d[i] = Math.tanh(Math.sin(2 * Math.PI * ph) * Math.exp(-t * 6) * 2.6) * 0.85 + noise() * Math.exp(-t * 150) * 0.45; }
+    });
+    B.subP = buf(3, (d, n) => {     // the bass, for a phone too: its harmonics up where a small speaker can play them
+      let ph = 0; for (let i = 0; i < n; i++) { const t = i / SR; ph += 65.41 / SR;
+        const v = Math.sin(2 * Math.PI * ph) + 0.3 * Math.sin(4 * Math.PI * ph) + 0.22 * Math.sin(6 * Math.PI * ph);
+        d[i] = Math.tanh(v * 2.8) * Math.min(1, t / 0.006) * Math.exp(-t * 1.2); }
+    });
+    FXB = new Map([[B.lead, B.leadL], [B.horn, B.hornL], [B.pad, B.padL], [B.pulse, B.pulseL], [B.glass, B.glassL],
+      [B.heart, B.heartP], [B.kick, B.kickP], [B.sub, B.subP]]);
+  }
+  let FXB = null, FX = 0;            // while a fixed song's row plays: its trim (0: not a fixed song)
+
   function reverb() {
     const len = Math.floor(ac.sampleRate * 3.2), ir = ac.createBuffer(2, len, ac.sampleRate);
     for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = noise() * Math.pow(1 - i / len, 3); }
@@ -330,6 +395,7 @@ const SND = (() => {
   }
 
   function play(b, rate, t, vol, pan, dur, dest) {
+    if (FX) { b = FXB.get(b) || b; vol *= FX; }                  // a fixed song: the fixed samples, at its trim
     const s = ac.createBufferSource(); s.buffer = b; s.playbackRate.value = rate;
     const g = ac.createGain(); g.gain.setValueAtTime(vol, t);
     const p = panner(); p.pan.value = pan;
@@ -767,7 +833,18 @@ const SND = (() => {
   };
   let song = TITLE_SONG, want = 'title', sec = 0, bar = 0, row = 0, next = 0;
   const SONGS = { deeprun: DEEPRUN_SONG, white: WHITE_SONG, shanty: SHANTY_SONG, shallows: SHALLOWS_SONG, stacks: STACKS_SONG, spouts: SPOUTS_SONG, conch: CONCH_SONG, crags: CRAGS_SONG, coral: CORAL_SONG, deep: DEEP, title: TITLE_SONG };   // (deep: the workbench's, HOMEBOUND's)
-  function scheduleRow(t) { song.row(t, song.sec[song.order[sec]], bar, row); }
+  // the fixed versions (THE FIXES, above): each song again as `<name>_fx`, the same score with the fixed samples, and a
+  // trim that sets its loudness (a number, or from the song's state, for the songs a level grows). base(name) is the
+  // song it fixes: the levels' and the ambience's checks go by that
+  // trims measured on the fixed songs (music only, EBU R128): the full songs at -29 LUFS, the old songs' middle, so
+  // they sit as before against the sounds; the Deep Run, a chase, a little hotter at -27 (it was -22); the quiet
+  // scenes at -31 to -32 (the coral, the conch's heartbeat, the white theme under the water, the shanty far off),
+  // quieter than the rest but heard (the coral was -36, the shanty far off -38)
+  const FXTRIM = { title: 0.85, shallows: 1, stacks: 1.16, spouts: 1.1, conch: 1.2, crags: 1.1, coral: 1.8, deeprun: 0.55,
+    white: () => [1.36, 1.15, 0.97][WHM.stage] || 1, shanty: () => [1.88, 1.6, 1.46][SHM.stage] || 1 };
+  for (const k in FXTRIM) { const T = FXTRIM[k]; SONGS[k + '_fx'] = Object.assign({}, SONGS[k], { fx: typeof T === 'function' ? T : () => T }); }
+  const base = n => n.replace(/_fx$/, '');
+  function scheduleRow(t) { FX = song.fx && FXB ? song.fx() : 0; song.row(t, song.sec[song.order[sec]], bar, row); FX = 0; }
   function advance() {
     if (++row === (song.rows || 16)) { row = 0; if (++bar === 4) { bar = 0; sec = (sec + 1) % song.order.length; } }
   }
@@ -778,7 +855,7 @@ const SND = (() => {
   function drag(v, pan, wet = 0) { if (!ac || !dragG) return; const now = ac.currentTime, k = v > 0 ? 0.05 : 0.03; if (v > 0) dragAt = now;
     dragG.gain.setTargetAtTime(v * 0.3 * (1 - wet * 0.4), now, k); dragW.gain.setTargetAtTime(v * 0.3 * wet, now, k);
     if (dragP.pan) dragP.pan.setTargetAtTime(Math.max(-1, Math.min(1, pan)), now, 0.1); }
-  const AREA = { stacks: 'shallows', spouts: 'shallows', crags: 'deep', title: 'shore' }, amb = n => AREA[n] || n;   // songs that share an area's sounds
+  const AREA = { stacks: 'shallows', spouts: 'shallows', crags: 'deep', title: 'shore' }, amb = n => AREA[base(n)] || base(n);   // songs that share an area's sounds
   // water lapping at stone: the level says how near he is to it (0-1) and which side
   function lap(v, pan) { if (!ac || !lapG) return; lapG.gain.setTargetAtTime(amb(want) === 'shallows' && !SPS.want ? v * 0.2 : 0, ac.currentTime, 0.35);
     if (lapP.pan) lapP.pan.setTargetAtTime(Math.max(-1, Math.min(1, pan)), ac.currentTime, 0.35); }
@@ -795,7 +872,7 @@ const SND = (() => {
     if (dragG && dragAt && now - dragAt > 0.12) { dragAt = 0; dragG.gain.setTargetAtTime(0, now, 0.03); dragW.gain.setTargetAtTime(0, now, 0.03); }   // (no longer told: paused, or the level gone)
     if (next < now) next = now + 0.05;
     while (next < now + 0.2) { if (musicOn) scheduleRow(next); next += ROW; advance(); }
-    if (now > nextCall && want === 'deep') { // somewhere in the rock, something is drilling
+    if (now > nextCall && base(want) === 'deep') { // somewhere in the rock, something is drilling
       nextCall = now + 9 + Math.random() * 12;
       const s2 = ac.createBufferSource(), g = ac.createGain(), p = panner();
       s2.buffer = B.drill; s2.playbackRate.value = 0.7 + Math.random() * 0.6; g.gain.value = 0.09 + Math.random() * 0.06; p.pan.value = Math.random() * 1.6 - 0.8;
@@ -808,7 +885,7 @@ const SND = (() => {
       if (p.pan) p.pan.value = Math.random() * 1.6 - 0.8;
       s2.connect(g); g.connect(p); p.connect(ambBus); p.connect(revSend); s2.start(now + 0.1);
     }
-    if (now > nextCall && !(want === 'coral' && !CRL.on) && want !== 'deeprun' && want !== 'white' && want !== 'shanty') { // distant alien call (not in the dark room: only the drips)
+    if (now > nextCall && !(base(want) === 'coral' && !CRL.on) && !['deeprun', 'white', 'shanty'].includes(base(want))) { // distant alien call (not in the dark room: only the drips)
       nextCall = now + 7 + Math.random() * 9;
       const o = ac.createOscillator(), g = ac.createGain(), p = panner(), t = now + 0.1, f = 700 + Math.random() * 500;
       o.type = 'sine'; p.pan.value = Math.random() * 1.6 - 0.8;
@@ -861,7 +938,7 @@ const SND = (() => {
     sfxBus = ac.createGain(); sfxBus.gain.value = 0.7; sfxBus.connect(master);
     const sfxRev = ac.createGain(); sfxRev.gain.value = 0.25; sfxBus.connect(sfxRev); sfxRev.connect(revSend);
     ambBus = ac.createGain(); ambBus.gain.value = 1; ambBus.connect(master);
-    build();
+    build(); buildFixes();
     const loop = (b, level, name) => { const s = ac.createBufferSource(); s.buffer = b; s.loop = true;
       const g = ac.createGain(); g.level = level; g.gain.value = amb(want) === name ? level : 0; s.connect(g); g.connect(ambBus); s.start(); ambGains[name] = g; };
     loop(B.deepamb, 0.1, 'deep');

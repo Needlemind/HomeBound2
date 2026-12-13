@@ -28,9 +28,14 @@ const line = (name, ok, r) => console.log(JSON.stringify({ [name]: ok ? 'PASS' :
   { const r = await p.evaluate(() => {
       const songs = jukeTracks().map(T => T.song), want = [GAME.titleSong];
       LEVELS.forEach(E => { if (E.noJukebox || !E.song) return; [E.song, ...(E.also || []).map(A => A.song)].forEach(s => { if (!want.includes(s)) want.push(s); }); });
+      want.push(...want.map(s => s + '_fx'));                       // then, in test play, each one's FIXED version
       return { mode, songs, want, unique: new Set(songs).size === songs.length };
     });
     line('jukeboxList', r.mode === 'jukebox' && r.unique && JSON.stringify(r.songs) === JSON.stringify(r.want), r); }
+  // a FIXED version plays as its song would (the white theme whole), and sets the fixed song playing
+  { const r = await p.evaluate(() => { const ts = jukeTracks(), i = ts.findIndex(T => T.song === 'white_fx'); if (i < 0) return { none: true };
+      jukePlay(i); const song = SND.song, stage = SND.whiteStage; jukeLeave(); const after = SND.whiteStage; openJukebox(); return { i, song, stage, note: ts[i].note, after }; });
+    line('jukeboxFixed', !r.none && r.song === 'white_fx' && r.stage === 2 && r.note === 'FIXED' && r.after === 0, r); }
   // play the third track with the keys
   await p.keyboard.press('ArrowDown'); await p.keyboard.press('ArrowDown'); await p.keyboard.press('Enter');
   await p.waitForTimeout(700);

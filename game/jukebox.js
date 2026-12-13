@@ -10,6 +10,8 @@
 // conch's heartbeat steady, the crags' water clear), the Deep Run's at its height (SND.deepRunMusic, once it's in), the white theme whole (SND.white(2)).
 // A level's other songs (LEVELS' also) follow its own: the Deep Run's white theme.
 // Leaving puts the title's song back.
+// After them, while the game is being made (GAME.testPlay), each song again as its FIXED version (`<song>_fx`, game/
+// audio.js: THE FIXES, on trial: held notes that last, heard on a phone, matched loudness), to hear against the old.
 
 const JB = {cur: 0, playing: 0, loud: 0, scroll: 0, vel: 0, drag: null, peaks: new Float32Array(32), bins: new Uint8Array(256)};
 function jukeTracks(){
@@ -18,16 +20,19 @@ function jukeTracks(){
     out.push({song: E.song, name: E.name, note: `LEVEL ${E.num}`, lvl: i});
     (E.also || []).forEach(A => { if(seen[A.song]) return; seen[A.song] = 1;              // a level's other songs (also):
       out.push({song: A.song, name: A.name, note: `LEVEL ${E.num}`, lvl: i}); }); });     // the white theme, from the Deep Run
+  if(GAME.testPlay) out.slice().forEach(T => { if(SND.songLength(T.song + '_fx'))                // the fixed versions, on trial
+    out.push({song: T.song + '_fx', name: T.name, note: 'FIXED', lvl: T.lvl, fx: true}); });
   return out;
 }
-const jukeOpen = T => !!GAME.testPlay || T.lvl <= bestLevel();
+const jukeOpen = T => !!GAME.testPlay || (!T.fx && T.lvl <= bestLevel());
 function openJukebox(){ mode = 'jukebox'; titleT = 0; JB.cur = JB.playing = 0; JB.scroll = JB.vel = 0; JB.drag = null; JB.peaks.fill(0); JB.loud = 0; SND.sfx('step'); }
 function jukePlay(i){
   const T = jukeTracks()[i]; if(!T || !jukeOpen(T)) return;
-  SND.conchAir(1, false); SND.coralMusic(T.song === 'coral' ? 1 : 0);
-  if(SND.deepRunMusic) SND.deepRunMusic(T.song === 'deeprun' ? 1 : 0, 4);   // the Deep Run's: at its height (once it's in)
-  if(SND.white) SND.white(T.song === 'white' ? 2 : 0);                      // the white theme: whole, as at the mural
-  if(SND.shanty) SND.shanty(T.song === 'shanty' ? 2 : 0);                   // the shanty: the whole crew
+  const S = T.song.replace(/_fx$/, '');                                     // (a fixed version is set as its song)
+  SND.conchAir(1, false); SND.coralMusic(S === 'coral' ? 1 : 0);
+  if(SND.deepRunMusic) SND.deepRunMusic(S === 'deeprun' ? 1 : 0, 4);       // the Deep Run's: at its height (once it's in)
+  if(SND.white) SND.white(S === 'white' ? 2 : 0);                          // the white theme: whole, as at the mural
+  if(SND.shanty) SND.shanty(S === 'shanty' ? 2 : 0);                       // the shanty: the whole crew
   if(!SND.musicOn){ SND.toggleMusic(); showToast('MUSIC ON'); }          // choosing a song is asking to hear it
   SND.setSong(T.song); JB.playing = i;
 }
@@ -96,7 +101,7 @@ MODES.jukebox = {
       px(open ? T.name : '? ? ?', b.x + 22, ty, open ? (on ? '#8affe8' : '#ffffff') : '#3a4268');
       if(open){ const len = jbClock(SND.songLength(T.song));                      // the song's length, and the level it's from
         px(len, b.x + b.w - 4 - textW(len), ty, on ? '#8affe8' : '#8a94c8');
-        px(T.note, b.x + b.w - 34 - textW(T.note), ty, on ? '#4ae0c4' : '#5a6898'); }
+        px(T.note, b.x + b.w - 34 - textW(T.note), ty, on ? '#4ae0c4' : T.fx ? '#ffc060' : '#5a6898'); }
       if(on && open && SND.musicOn) for(let k = 0; k < 3; k++){                  // playing: three little bars, bouncing
         const h = 2 + Math.round(Math.abs(Math.sin(t * 0.18 + k * 1.7)) * 4);
         ctx.fillStyle = '#4ae0c4'; ctx.fillRect(b.x - 10 + k * 3, ty + 6 - h, 2, h); }
@@ -111,7 +116,7 @@ MODES.jukebox = {
     // now playing, and for how long
     const T = tracks[JB.playing], len = SND.songLength(T.song), at = Math.min(len, SND.songPos());
     const y0 = L.top + listH + 5;
-    if(SND.musicOn) pxc(`NOW PLAYING   ${T.name}   ${jbClock(at)} / ${jbClock(len)}`, y0, '#8affff');
+    if(SND.musicOn) pxc(`NOW PLAYING   ${T.name}${T.fx ? ' FIXED' : ''}   ${jbClock(at)} / ${jbClock(len)}`, y0, '#8affff');
     else pxc(TOUCH ? 'MUSIC OFF - TAP A SONG TO TURN IT ON' : 'MUSIC OFF - M TO TURN IT ON', y0, '#ffc060');
     // the spectrum: 32 bars over the music's bands, low to high
     const live = SND.spectrum(JB.bins), n = 32, bw = 6, gap = 2, x0 = (VW - n * (bw + gap) + gap) >> 1, hmax = TOUCH ? 28 : 30, base = y0 + 10 + hmax;

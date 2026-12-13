@@ -24,7 +24,8 @@
 // drawImage a picture. The air over it all: shafts of the field's light down from the sea overhead ──
 const WK_Z = {wall: 4, yard: 1.5, towers: 0.5, near: -0.3};
 const WK_FOOT = {wall: 900, yard: 770, towers: 1060};       // where each stands (world y of its foot)
-const WK_YARD = [{x: 60, k: 'pylon'}, {x: 420, k: 'hull'}, {x: 760, k: 'pylon'}, {x: 1060, k: 'crane'}, {x: 1420, k: 'mast'}, {x: 1800, k: 'hullB'}, {x: 2120, k: 'pylon'}, {x: 2460, k: 'crane'}, {x: 2820, k: 'hull'}];
+const WK_YARD = [{x: 60, k: 'pylon'}, {x: 420, k: 'hull'}, {x: 760, k: 'pylon'}, {x: 1060, k: 'crane'}, {x: 1420, k: 'mast'}, {x: 1800, k: 'hullB'}, {x: 2120, k: 'pylon'}, {x: 2460, k: 'crane'}, {x: 2820, k: 'hull'},
+                 {x: 3160, k: 'mast'}, {x: 3480, k: 'pylon'}, {x: 3820, k: 'hullB'}];
 const WK_NEAR = [{x: 330, y: 500}, {x: 1260, y: 560}, {x: 1980, y: 500}, {x: 2620, y: 530}];   // the near chains (the y of their hooks)
 const WK_BG = {};
 function wkCv(w, h){ const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; }
@@ -183,7 +184,7 @@ function drawWKTerrain(L, cx, cy, vh){ const T = CUR.terrain; if(!T || T.width <
 
 // ── the world: the octopuses; the Shrouds' moving parts (the makers': square, straight, black, pale and teal, at odds
 // with the ship's curls) ──
-function drawWKWorld(L){ drawOcto(WK_OCTO0); for(const O of WK_OCTOS) drawOcto(O); drawWKShWorld(L); }
+function drawWKWorld(L){ drawWKTopsBack(L); drawOcto(WK_OCTO0); for(const O of WK_OCTOS) drawOcto(O); drawWKShWorld(L); drawWKTopsWorld(L); }
 function drawWKFront(L){ if(P.carry) drawCarryStone(P.carry, WK_CARRY); drawWKPostReach(L); }
 const WK_MK = {black: '#06090c', panel: '#0e161c', edge: '#2e5a66', teal: '#78ffe6', white: '#e8fffa'};
 function drawWKShWorld(L){
@@ -245,6 +246,7 @@ function drawWKBoom(L){
 }
 // what of it glows (after the light): the vent's mouth, the posts' seams, the boom's block, the hatch's seam, the stones
 function drawWKShGlow(L, cx, cy){
+  ctx.save(); ctx.translate(-cx, -cy);                                                  // (world space; the stones' own pass is in screen space)
   for(const S of WK_VENTS) if(S.k > 0.1){ visGlow(S.x + S.w / 2, S.base - 3, 12, 0.35 * S.k, JELLY_COL[1]); visGlow(S.x + S.w / 2, Math.min(S.top, S.base - (S.base - S.top) * S.k) + 2, 10, 0.25 * S.k, '#e8fffa'); }
   WK_POSTS.forEach(W => { if(!wkPostLive(L, W)) return; const a = 0.5 + 0.3 * Math.sin(frame * 0.08 + W.x);
     ctx.fillStyle = WK_TEAL(a); ctx.fillRect(W.x, W.y - 11, 1, 9); visGlow(W.x, W.y - 8, 9, 0.25 * a, JELLY_COL[1]); });
@@ -256,6 +258,8 @@ function drawWKShGlow(L, cx, cy){
     const hx = s.home.x, hy = s.home.y - 16, a = 0.55 + 0.25 * Math.sin(frame * 0.06 + i), sw = Math.round(Math.sin(frame * 0.05 + i * 2) * 3);
     ctx.fillStyle = WK_TEAL(0.22 * a); for(let r = 0; r < 12; r++){ const w = 2 + Math.round(r * 0.7); ctx.fillRect(hx - w + sw * r / 12, hy + 2 + r, w * 2, 1); }
     ctx.fillStyle = WK_TEAL(0.9); ctx.fillRect(hx - 1, hy, 2, 1); visGlow(hx, hy + 9, 16, 0.32 * a, JELLY_COL[1]); });
+  drawWKTopsGlow(L);
+  ctx.restore();
   drawCarryLit(WK_CARRY, cx, cy);
 }
 
@@ -390,4 +394,72 @@ function drawWKOverlay(L){
   if(L.fin){ const [f0, f1] = WK_FIN.fade; a = Math.max(a, Math.min(1, Math.max(0, (L.fin.t - f0) / (f1 - f0)))); }
   if(gameover && win) a = 1;
   if(a > 0){ ctx.fillStyle = `rgba(2,4,12,${a.toFixed(2)})`; ctx.fillRect(0, 0, VW, VH); }
+}
+
+// ═══ THE TOPS: what moves (the shapes and play: game/wreck-tops.js; the rest painted in wreck-paint.js, wkPaintTops) ═══
+// the crews' lines, behind the octopuses: from each ring up over its pulley and down into its holder's hole (slack
+// while it sleeps; taut, trembling, while it hauls)
+function drawWKTopsBack(L){
+  for(const H of WK_HAUL){ const A = H.A, [px, py] = H.pulley, O = H.O, k = H.k, tr = k > 0.5 ? ((frame >> 1) & 1) * 0.5 : 0;
+    ctx.strokeStyle = WK_S.pipeD; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(A.x + 0.5, A.y - 4); ctx.lineTo(px + 0.5 + tr, py + 2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(px + 0.5, py); ctx.quadraticCurveTo((px + O.x) / 2, (py + O.y) / 2 + 10 * (1 - k), O.x + 0.5, O.y - 2); ctx.stroke(); }
+}
+function drawWKTopsWorld(L){
+  const S = MAKERS_PALE, R = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), w, h); };
+  // the crane's jib: a black lattice from its head to its tip (theirs: square, straight; and not pale, or it reads as a
+  // ledge), slewing round, seen side on: shortening as it swings towards us or away; the ring on a pendant from its tip
+  { const C = WK_CRANE, A = WK_JIB[0], tip = A.x, s = Math.sign(tip - C.px) || 1, n = Math.abs(tip - C.px);
+    for(let i = 0; i <= n; i++){ const x = C.px + s * i; R(x, C.py - 3, 1, 1, WK_MK.black); R(x, C.py + 2, 1, 1, WK_MK.black); R(x, C.py - 3, 1, 1, i % 2 ? WK_MK.black : WK_MK.edge);
+      const k = i % 10, d = k < 5 ? k : 9 - k; R(x, C.py - 2 + d, 1, 1, WK_MK.black); }
+    R(tip - 2, C.py - 4, 5, 8, WK_MK.black); R(tip - 1, C.py - 3, 3, 1, S.lit);
+    ctx.fillStyle = WK_MK.black; ctx.fillRect(C.px - 6, C.py - 6, 13, 12); ctx.fillStyle = WK_MK.panel; ctx.fillRect(C.px - 5, C.py - 5, 11, 10); ctx.fillStyle = S.lit; ctx.fillRect(C.px - 6, C.py - 6, 13, 1);   // its slewing head
+    R(tip, C.py + 4, 1, A.y - C.py - 8, WK_MK.black); wkRing(ctx, Math.round(tip), A.y); }
+  // the crews' rings (hauled up or hanging)
+  for(const H of WK_HAUL) wkRing(ctx, H.A.x, H.A.y);
+  // the car: a black cradle, its trolley on the cable, two hangers, its floor
+  { const p = WK_CAR.plat, x = p.x, y = p.y, cx = x + WK_CAR.w / 2 + 2, ty = y - WK_CAR.hang;
+    R(cx - 5, ty - 3, 10, 6, WK_MK.black); R(cx - 4, ty - 2, 8, 1, S.lit); R(cx - 3, ty - 4, 2, 2, S.face); R(cx + 1, ty - 4, 2, 2, S.face);   // its trolley, wheels on the cable
+    R(cx - 1, ty + 3, 2, 6, WK_MK.black); R(x + 3, ty + 8, WK_CAR.w - 6, 2, WK_MK.black); R(x + 3, ty + 8, WK_CAR.w - 6, 1, WK_MK.edge);   // its trolley's yoke
+    R(x + 3, ty + 10, 2, WK_CAR.hang - 10, WK_MK.black); R(x + WK_CAR.w - 5, ty + 10, 2, WK_CAR.hang - 10, WK_MK.black); R(x + 3, ty + 10, 1, WK_CAR.hang - 10, WK_MK.edge);
+    R(x, y, WK_CAR.w, 4, WK_MK.panel); R(x, y, WK_CAR.w, 1, S.lit); R(x, y + 4, WK_CAR.w, 1, WK_MK.black); R(x, y - 6, 1, 6, WK_MK.black); R(x + WK_CAR.w - 1, y - 6, 1, 6, WK_MK.black); }
+  // the specimen: an octopus held in their clamp. A black frame, pale jaws pressed on its sides, a bar across it; it
+  // heaves against them, its arms out under the frame, curling; one reaching up to him as he goes by; its eyes on
+  // him; its colour going (their scan over it: drawWKTopsGlow)
+  { const X = WK_SPEC.x, Y = WK_SPEC.y, t = L.spec.t, near = L.spec.near, C = OCTO_COL, fit = Math.sin(t * 0.05) > 0.7, heave = fit ? ((t >> 1) & 1) * 2 - 1 : 0;
+    for(let k = 0; k < 8; k++){ const ax = X - 9 + k * 2.6, ay = Y + 12, reachHim = k === 6 && near > 0.15; let x0 = ax, y0 = ay;
+      const m = reachHim ? Math.min(1, near * 1.6) : 0;
+      for(let j = 1; j <= 14; j++){ const sw = Math.sin(t * (fit ? 0.16 : 0.06) + k * 1.7 + j * 0.5) * j * 0.45, u = j / 14;
+        const hx = ax + sw + (k - 3.5) * j * 0.35, hy = ay + j * 1.5 - (k === 0 || k === 7 ? j * j * 0.06 : 0);
+        const tx = hx + (P.x + 5 - hx) * m * u * 0.7, ty = hy + (P.y + 10 - hy) * m * u * 0.7;
+        line(x0, y0, tx, ty, j < 5 ? '#b04a84' : C.dark); if(j % 3 === 0 && j < 12) plot(tx, ty + 1, C.suck); x0 = tx; y0 = ty; } }
+    const bx = X + heave, by = Y;
+    for(let dy = -12; dy <= 10; dy++){ const w = dy < -8 ? 5 + (dy + 12) : dy < 5 ? 9 : 9 - (dy - 4);
+      for(let dx = -w; dx <= w; dx++) plot(bx + dx, by + dy, Math.abs(dx) === w || dy === -12 ? C.ink : dy < -7 ? '#d696b8' : (hash2(dx * 3 + 40, dy) < 0.12 ? '#6a6a9a' : '#b25a8a')); }   // blanched
+    const lx = Math.sign(P.x + 5 - bx), ly = P.y + 10 < by - 10 ? -1 : 0;
+    for(const sd of [-1, 1]){ const ex = bx + sd * 4; ctx.fillStyle = C.eye; ctx.fillRect(ex - 2, by - 3, 4, 4); ctx.fillStyle = C.pup; ctx.fillRect(ex - 2 + (lx > 0 ? 2 : 0), by - 2 + ly, 2, 2); }
+    R(X - 17, Y - 16, 35, 2, WK_MK.black); R(X - 17, Y + 11, 35, 2, WK_MK.black); R(X - 17, Y - 16, 2, 29, WK_MK.black); R(X + 16, Y - 16, 2, 29, WK_MK.black);   // the frame
+    R(X - 17, Y - 16, 35, 1, S.lit); R(X - 17, Y - 16, 1, 29, WK_MK.edge);
+    for(const sd of [-1, 1]){ const jx = sd < 0 ? X - 15 : X + 10; R(jx + (sd < 0 ? heave < 0 ? 1 : 0 : heave > 0 ? -1 : 0), Y - 5, 6, 10, S.face); R(jx, Y - 5, 6, 1, S.lit); R(jx, Y + 4, 6, 1, S.ink); }   // its jaws, pressed on it
+    R(X - 15, Y + 6, 31, 2, S.face); R(X - 15, Y + 6, 31, 1, S.lit);                                                                                             // a bar under its eyes
+    R(X - 2, Y - 21, 4, 5, WK_MK.black); }                                                                                                                       // its hanger off their arm
+  // the cutter's slices of the mizzen's tip, falling, turning
+  for(const c of L.cut.slices){ const a = Math.cos(c.r) > 0; R(c.x - (a ? 1 : 0), c.y, a ? 3 : 1, a ? 1 : 3, '#d85a98'); R(c.x, c.y, 1, 1, '#ffb4d4'); }
+}
+// what glows: the jib's lamp (its tell: blinking before it goes), the car's light, the cutter's beam and sparks,
+// the scan over the specimen
+function drawWKTopsGlow(L){
+  const C = WK_CRANE, tell = wkJibTell(L), moving = L.jib.ph === 'slew', on = tell ? (frame >> 2) & 1 : 1;
+  if(on){ ctx.fillStyle = WK_TEAL(tell || moving ? 0.95 : 0.6); ctx.fillRect(C.px - 1, C.py - 1, 3, 3); visGlow(C.px, C.py, tell || moving ? 14 : 7, tell || moving ? 0.45 : 0.2, JELLY_COL[1]); }
+  { const p = WK_CAR.plat, cx = p.x + WK_CAR.w / 2 + 2, a = L.car.st === 'down' || L.car.st === 'up' ? 0.9 : 0.5 + 0.2 * Math.sin(frame * 0.08);
+    ctx.fillStyle = WK_TEAL(a); ctx.fillRect(cx - 1, p.y - WK_CAR.hang - 2, 2, 1); visGlow(cx, p.y - WK_CAR.hang - 1, 8, a * 0.3, JELLY_COL[1]);
+    if(L.car.st === 'wait'){ const k = Math.min(1, L.car.t / WK_CAR.wait); ctx.fillStyle = WK_TEAL(0.8); ctx.fillRect(p.x + 2, p.y + 1, Math.round((WK_CAR.w - 4) * k), 1); } }   // (stood on: it fills, then goes)
+  const W = WK_CUT, t = L.cut.t % W.cycle;
+  if(t < W.on){ const f = 0.6 + 0.35 * Math.sin(frame * 0.9), [hx, hy] = W.head, [ax, ay] = W.at;
+    ctx.strokeStyle = WK_TEAL(f); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(hx - 4, hy + 1); ctx.lineTo(ax, ay); ctx.stroke();
+    ctx.fillStyle = `rgba(232,255,250,${(f * 0.9).toFixed(2)})`; ctx.fillRect(ax - 1, ay - 1, 3, 2); visGlow(ax, ay, 12, 0.4, JELLY_COL[1]);
+    if(frame % 2 === 0) L.cut.sparks.push({x: ax, y: ay, vx: (Math.random() - 0.5) * 1, vy: -0.5 - Math.random() * 0.6, life: 16 + Math.random() * 10}); }
+  for(const s of L.cut.sparks){ s.x += s.vx; s.y += s.vy; s.vy += 0.04; s.life--; ctx.fillStyle = s.life > 12 ? '#e8fffa' : WK_TEAL(s.life / 16); ctx.fillRect(Math.round(s.x), Math.round(s.y), 1, 1); }
+  L.cut.sparks = L.cut.sparks.filter(s => s.life > 0).slice(-30);
+  { const X = WK_SPEC.x, Y = WK_SPEC.y, u = (L.spec.t % 90) / 90, y = Math.round(Y - 14 + u * 24);
+    ctx.fillStyle = WK_TEAL(0.45); ctx.fillRect(X - 14, y, 29, 1); visGlow(X, y, 10, 0.15, JELLY_COL[1]); }
 }

@@ -5,6 +5,8 @@
 // its end. Her new power, the sling (game/sling.js); the pirate octopuses (game/octopus.js); the shanty.
 // Built so far, chapter 1 (the slice that proves the sling, an octopus, the light and the shanty together):
 // Chapter 2, THE SHROUDS (up the foremast, across to the main mast, up to its head): game/wreck-shrouds.js.
+// Chapter 3, THE TOPS (across to the mizzen by the makers' crane and car, up past its crews to the crow's nest, down
+// through the breach): game/wreck-tops.js.
 //   THE GANGWAY  out of her tunnel high in the cavern's west wall, the watchers flying out ahead and changing as they
 //                go into the cerise (one step from birds towards jellyfish: DESIGN.md); the glide down onto the
 //                makers' causeway; its broken span, too wide to jump, a fallen yard of the ship's lodged on the arch
@@ -15,10 +17,10 @@
 //                the foremast's foot (the chapter's end: a checkpoint, and the Shrouds' name as he starts up)
 // Failure costs ground, never life. No air (it's air). Chute, sting and sling (DESIGN.md, section 6).
 
-const WK_W = 2800, WK_H = 1100;
+const WK_W = 3800, WK_H = 1100;
 const WK = newLevel(WK_W, WK_H, {x: 0, y: 0});
 LEVEL = WK;
-WK.noExit = true;                                             // it ends its own way (for now, at the main mast's head)
+WK.noExit = true;                                             // it ends its own way (for now, down the breach: wreck-tops.js)
 WK.seed = 71;
 WK.sting = true;                                              // her sting (game/sting.js); a sting tires her
 WK.stingRest = 0.5;                                           //  (no second till she's half back: the crews' chance)
@@ -85,7 +87,7 @@ const WK_OCTOS = [WK_OCTO1];
 // the scenes, in frames
 const WK_IN = {fade: 70, card: [50, 250]};                    // from black; the chapter's name
 const WK_SNATCH = {peek: 20, flash: 46, reach: 58, flee: 60, back: 90};
-const WK_FIN = {hold: 150, fade: [120, 170]};                  // the Shrouds' end (the slice's), at the main mast's head
+const WK_FIN = {fade: [30, 90]};                               // the Tops' end (the slice's): down the breach, into the dark
 const WK_CARD = 200;                                           // a chapter's name, held
 
 WK.hints = [];
@@ -99,8 +101,8 @@ const PLAY_WK = {
   start(L){
     L.t = 0; L.fin = null; L.snatch = null; L.snatched = false; L.told = false; L.drips = []; L.feathers = []; L.steps = {d: 6};
     L.cp = Math.min(wkSaved().cp || 0, WK_CP.length - 1); L.octoOff = false; L.grey0 = 1;
-    L.card = L.cp === 0 ? {t0: WK_IN.card[0], b: 'THE GANGWAY'} : L.cp >= WK_CP_FOOT ? {t0: 40, b: 'THE SHROUDS'} : null;
-    wkShReset(L);
+    L.card = L.cp === 0 ? {t0: WK_IN.card[0], b: 'THE GANGWAY'} : L.cp >= WK_CP_CAP ? {t0: 40, b: 'THE TOPS'} : L.cp >= WK_CP_FOOT ? {t0: 40, b: 'THE SHROUDS'} : null;
+    L.flick = null; wkShReset(L);
     for(const O of [WK_OCTO0, ...WK_OCTOS]) octoReset(O);
     JELLY.grey = false; JELLY.away = false; JELLY.dim = 0; JELLY.sting = 0; JELLY.bleach = 1;   // white, for good (the Deep Run's end)
     SND.shanty(L.cp >= WK_CP_FOOT ? 1 : 0); SND.setSong('shanty');   // (the song grows by chapter: from the Shrouds, call and response)
@@ -109,7 +111,7 @@ const PLAY_WK = {
     wkFlockReset(L); wkArtReset(L);
   },
   hideHUD: () => true,
-  hold(){ const L = LEVEL; return !!L.fin || WK_OCTOS.some(octoHolds) || stingHolds(); },
+  hold(){ return WK_OCTOS.some(octoHolds) || stingHolds(); },   // (the end doesn't hold: he falls on into the dark)
   speed: () => wkShSpeed(),
   camY: () => P.y - VH * (0.55 + 0.17 * wkShLook()) + VIS.cy,   // up the masts, framed lower: the next tier and its ring in view
   downTaken: () => wkShDown(),
@@ -121,7 +123,9 @@ const PLAY_WK = {
     if(L.snatch) wkSnatchTick(L);
     if(L.fin) wkFinTick(L);
     const u = v => Math.max(0, Math.min(1, v)), climb = P.x > 2000 ? u((WK_DECK.y - P.y - P.h) / (WK_DECK.y - WK_CAP.y)) : 0;
-    JELLY.bleach = Math.max(JELLY.bleach, 1 + 0.15 * u((P.x - 150) / (WK_END - 150)) + 0.15 * climb);   // white, greying (progress, never time): along, then up
+    const tops = L.cp >= WK_CP_CAP ? 0.12 * u((P.x - WK_CAP.x1) / (WK_JAW.x - WK_CAP.x1)) : 0;
+    JELLY.bleach = Math.max(JELLY.bleach, 1 + 0.15 * u((P.x - 150) / (WK_END - 150)) + 0.15 * climb + tops);   // white, greying (progress, never time): along, up, then across the tops
+    wkTopsTick(L);
     wkFlockTick(L);
     wkArtTick(L);
   },
@@ -132,11 +136,13 @@ const PLAY_WK = {
     for(let i = WK_CP.length - 1; i > L.cp; i--){ const C = WK_CP[i];
       if(P.grnd && Math.abs(wkFeet() - C.y) < 1.5 && P.x + 5 > C.at && P.x + 5 < C.to && (!C.ok || C.ok(L))){ L.cp = i; wkSaved().cp = i; saveProgress(); TL('ev', 'checkpoint', {i});
         if(i === WK_CP_FOOT){ L.card = {t0: L.t + 20, b: 'THE SHROUDS'}; L.snatched = true; SND.shanty(1); }
+        if(i === WK_CP_CAP) L.card = {t0: L.t + 20, b: 'THE TOPS'};
         break; } }
     if(!L.snatched && !L.snatch && P.grnd && P.x + 5 > WK_FC.x0 + 190 && P.x < 1880 && L.birds[WK_FLOCK.low].sit){ L.snatch = {t: 0}; }   // he's in sight of it, it's sat: the snatch (any time till the well: a quick player may beat the bird)
     if(!L.told && P.grnd && Math.abs(wkFeet() - WK_CW.y) < 1.5 && P.x + 5 > WK_CW.gap0 - 70 && P.x < WK_CW.gap0){ L.told = true; showToast(TOUCH ? 'TAP JUMP BY A RING' : 'JUMP BY A RING', 200); }
-    // the end: on the main mast's head
-    if(!L.fin && P.grnd && Math.abs(wkFeet() - WK_CAP.y) < 1.5 && P.x + 5 > WK_CAP.x0 && P.x + 5 < WK_CAP.x1){ L.fin = {t: 0}; P.vx = 0; P.runT = 0; }
+    wkTopsUpdate(L);
+    // the end: down the breach, into the hull
+    if(!L.fin && !L.reachOn && P.x + 5 > WK_POOP.hole[0] && P.x + 5 < WK_POOP.hole[1] && wkFeet() > WK_POOP.y + 40){ L.fin = {t: 0}; P.runT = 0; }
   },
   drawBackground: (cx, cy) => drawWKBack(LEVEL, cx, cy),
   drawTerrain: (cx, cy, vh) => drawWKTerrain(LEVEL, cx, cy, vh),
@@ -183,10 +189,10 @@ function wkSnatchTick(L){
   if(t >= T.back){ O.mode = 'hide'; O.t = 0; O.tip = null; L.snatch = null; L.snatched = true; }
 }
 
-// ── THE CHAPTER'S END (the slice's): on the main mast's head he looks out; the fade; the end card ──
+// ── THE CHAPTER'S END (the slice's): down the breach he falls into the dark; the fade; the end card ──
 function wkFinTick(L){
-  const Q = L.fin, t = ++Q.t; P.vx = 0;
-  if(t === 1){ wkSaved().cp = 0; saveProgress(); SND.sfx('creak', 0.7, kitPan(WK_MM.x), 0.6, 0.4); }   // (a replay starts at the beginning)
+  const Q = L.fin, t = ++Q.t; P.vx *= 0.9;
+  if(t === 1){ wkSaved().cp = 0; saveProgress(); SND.sfx('creak', 0.7, kitPan(P.x), 0.6, 0.4); }   // (a replay starts at the beginning)
   if(t === 40) SND.sfx('chime', 0.8, 0, 0.4, 0.6);
   if(t >= WK_FIN.fade[1] && !gameover){ gameover = true; win = true; overAt = frame; }
 }
@@ -202,7 +208,7 @@ const WK_PERCH = {                                              // where they si
   far:  [[2072, 598], [2112, 598], [2268, 598], [2306, 598], [2140, 428], [2244, 428], [2188, 150]],
 };
 function wkFlockReset(L){
-  const at = L.cp >= 1, st = L.cp >= WK_CP_MT ? WK_PERCH_MAIN : L.cp >= WK_CP_FOOT ? WK_PERCH_FORE : null;
+  const at = L.cp >= 1, st = L.cp >= WK_CP_TERM ? WK_PERCH_MZ : L.cp >= WK_CP_CAP ? WK_PERCH_TOPS : L.cp >= WK_CP_MT ? WK_PERCH_MAIN : L.cp >= WK_CP_FOOT ? WK_PERCH_FORE : null;
   L.birds = Array.from({length: WK_FLOCK.n}, (_, i) => { const [px, py] = st ? st[i] : (at && !(i === WK_FLOCK.low && !L.snatched) ? WK_PERCH.far : WK_PERCH.near)[i];   // (resumed: the low one already sat, for the snatch)
     return at ? {i, x: px, y: py, vx: 0, vy: 0, form: 1, morph: 99, sit: true, px, py, ph: i * 0.9, flee: 0}
               : {i, x: 70 + i * 12, y: WK_LIP.roof + 10 + (i % 3) * 6, vx: 1.6, vy: -0.2, form: 0, morph: 0, sit: false, px, py, ph: i * 0.9, flee: 0, delay: i * 9}; });
@@ -211,7 +217,7 @@ function wkFlockTick(L){
   const far = L.snatched || P.x > WK_FC.x0 + 60, stage = wkShStage(L);
   for(const b of L.birds){
     if(b.delay > 0){ b.delay--; continue; }
-    const [px, py] = stage === 2 ? WK_PERCH_MAIN[b.i] : stage === 1 && (b.i !== WK_FLOCK.low || L.snatched) ? WK_PERCH_FORE[b.i]
+    const [px, py] = stage === 4 ? WK_PERCH_MZ[b.i] : stage === 3 ? WK_PERCH_TOPS[b.i] : stage === 2 ? WK_PERCH_MAIN[b.i] : stage === 1 && (b.i !== WK_FLOCK.low || L.snatched) ? WK_PERCH_FORE[b.i]
                    : ((b.i === WK_FLOCK.low ? b.flee || L.snatched : far) ? WK_PERCH.far : WK_PERCH.near)[b.i];   // (the low one sits on till it's snatched at)
     if(px !== b.px || py !== b.py){ b.px = px; b.py = py; b.sit = false; }
     if(b.form === 0 && b.x > 190 + b.i * 22){ b.form = 1; b.morph = 1; for(let k = 0; k < 4; k++) L.feathers.push({x: b.x, y: b.y, vx: (Math.random() - 0.5) * 0.6, vy: -0.4 - Math.random() * 0.4, r: Math.random() * 6, life: 200 + Math.random() * 80});
@@ -237,6 +243,6 @@ function wkFlockTick(L){
 function drawWreckEnd(t){
   ctx.fillStyle = 'rgba(2,6,18,0.85)'; ctx.fillRect(50, 140, VW - 100, 46);
   pxc('THE WRECK', 146, '#b4c8ff');
-  pxc('THE SHROUDS: MORE TO COME', 158, '#e8e4ec');
+  pxc('THE TOPS: MORE TO COME', 158, '#e8e4ec');
   if(t > 60 && (blink >> 4) & 1) pxc(TOUCH ? 'TAP TO GO ON' : 'FIRE TO GO ON', 172, '#8a7498');
 }

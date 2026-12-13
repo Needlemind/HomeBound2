@@ -1472,8 +1472,8 @@ shroud: a fan of cables with ratline battens, landing on its top batten, up into
 second checkpoint). **The main mast:** three yards up to the masthead, each a sling, past its crews: the lone grabber in
 the trunk over the first yard; the pair in pods on the long second yard, one at each end. A second stone lies on that
 yard: set in the socket by the far pod's porthole, it plugs it and that octopus stays in (optional, but it matters: stung, the
-near one swats him into the far one's reach while her sting rests, and that one drags him down to the main top). **The end:** the makers' survey platform clamped on the masthead, a teal lamp; the fade, the end card
-(THE SHROUDS: MORE TO COME). Her white greys with the climb too (to about 1.3 at the masthead). *Rules found in
+near one swats him into the far one's reach while her sting rests, and that one drags him down to the main top). **The end:** the makers' survey platform clamped on the masthead, a teal lamp; now the Tops' start (the end card
+was THE SHROUDS: MORE TO COME). Her white greys with the climb too (to about 1.3 at the masthead). *Rules found in
 building it:* she lands him about 85px from a ring the way he faces, so the yard he lands on keeps at least 69px clear
 of that ring, or she takes it again from there; a wrong-way sling at the main yards lands on an extended yard (a little
 ground lost, never a life). *Honest notes:* the chapter ends on the main mast's head, not the foremast's (the masthead is
@@ -1484,6 +1484,37 @@ fade out behind the masts, the Gangway's gantry beam stops short of the foremast
 rails (bars across it read as rungs). Also fixed then: the sling froze (the chute reopened while she held a ring, and
 its fall came first), stretching its line as he drifted. The posts, the boom and the plug have no line of help: taught by
 their glow and by her reach only; to watch in play.
+
+**Built (2026-12-13), chapter 3, THE TOPS (`game/wreck-tops.js`; drawn in `wreck-art.js` and `wreck-paint.js`):** the
+owner's brief: the makers' machinery taking over, the ship ensnared, the makers dark, against Jelly's warmth; the
+octopuses a real threat; a captured octopus. The masthead is no longer the end: there the card THE TOPS and a saved
+checkpoint (a save, not a ratchet: no hatch shuts). **The crane:** the makers' tower aft of the masthead, its jib a
+black lattice that slews between two places with a ring on a pendant: over the masthead (west) and over the far side
+(east). It dwells, then tells (its lamp blinks, a snap every few frames), then slews; a ring held as it starts to move,
+she lets go and he falls back to the masthead (or the crosstrees). West: a sling onto the crane's deck. East: a sling to
+the station. A makers' lift (a spout through a gap in the deck) for the way back up. **The station and the car:** a
+square tower (solid, so no glide from the main top reaches past it) with a teal lamp; the car, a makers' trolley on a
+straight cable down to the mizzen's terminus. Stood on for half a second it goes; empty at the bottom for three, it goes
+back up (so the terminus is reached once a ride: the chapter's second checkpoint). **The specimen:** on a makers' arm
+beside the car's way, an octopus in a frame, pale jaws on it, its mantle blanched, a bar across; its eyes follow him,
+one arm reaches to him as he passes, a teal scan over it. No words. **The mizzen:** the makers have it: their great
+clamp round its foot (no way aft on the deck), their jaw, a pale slab bitten into the cup's east lip and the nest's,
+and a cutter's arm slicing its tip, slice by slice, the pieces falling into the cup. **The crews:** two hauler-grabbers
+(new: the outline's "a ring sliding along a stay" turned against him): while awake, each hauls its ring up out of reach
+on a pulley, the line drawn taut; stung, it lets go and the ring drops back. One by the terminus (its drag drops him
+into the cup), one on the first yard. Then a ring on the stay from the masthead, which flickers off once the first time
+it is in her reach (her glow dips with it: the decline's first trace, as proposed), up to the crow's nest. **The egg:** on
+the stump of a yardarm they cut off past the jaw, a running leap off the jaw's edge (a window of about 15px). **The
+view:** from the nest (lines drafted by me, for the owner to rewrite: WAY BACK THERE, HER TUNNEL. WE CAME A LONG WAY. /
+THEY'RE NOT FIXING THIS SHIP. THEY'RE TAKING IT APART.). **The end:** the poop, the stern castle, and the breach the
+makers cut in it: he drops in, the fade, the end card (THE TOPS: MORE TO COME); the Hull starts below. Her white greys a
+little more (to about 1.42 at the jaw). *Rules found in building it:* a jump near a ring always asks for it, so a leap
+for anything else (the egg) must be out of every ring's reach; a ring on a cable needs its sling's draw-in clear of
+ground under it. *Honest notes:* the octopuses' threat is still mostly ground lost; jump-asking beats them (she takes the
+ring the moment it is low); the egg was planned for the mizzen's second yard's tip, moved because of the rule above;
+the breach could be more dramatic (a glow inside). A skip, let be for the owner to decide: a running jump off the station and her glide carry him to
+the mizzen's first yard, past the car (a wall there would cut the car's cable; the car is the plain way, waiting and lit). Also fixed then: the Shrouds' teal glows were drawn in the wrong place
+(world positions on the screen).
 
 ---
 
@@ -1512,6 +1543,7 @@ their glow and by her reach only; to watch in play.
 
 | Date | Change |
 |---|---|
+| 2026-12-13 | The Wreck, chapter 3 built: THE TOPS (the owner's: the makers' machinery taking over, the makers dark, the octopuses a threat, a captured octopus). See its Built note: the crane's slewing jib, the station and the car down to the mizzen, the specimen, the clamp, the jaw and the cutter, the hauler-grabbers, the flickering ring, the nest's view, the egg past the jaw, the breach. Vista lines are drafts for the owner. |
 | 2026-12-13 | The Wreck, from play (the owner didn't see the octopus): the chapter's end waits for the grabber's first go (landing on the far lip he reached the mast while it was still flashing; now it peeks, flashes, reaches, is stung and sulks, about two seconds, then the end). The snatch plays again on a resumed Wreck (a saved checkpoint had marked it played, so a returning player never saw it), not on Restart; and it can fire anywhere up to the well (a quick player beat the bird). |
 | 2026-12-13 | The owner's second play of the Shrouds: up to the top; the sling good now; pirate octopuses working, the makers' sci-fi coming through, Jelly's dulling noticed. Then: (1) the octopuses no threat (only shocked): stung, one now swats back, shoving him about 40px from its hole with a hop (off his ledge near its end: a tier lost), a stone knocked out of his hands (`octoShove`); on the pair's yard the near one's swat throws him into the far one's reach while her sting rests: the plug matters. (2) the first stone read as a coral-level box: the crate replaced by a makers' jointed arm holding each stone out in a black claw, a teal scan on it (open once taken). (3) no music heard: the shanty never moved to its Shrouds stage (call and response), and its Gangway stage was too faint; both fixed. (4) more makers' machinery as the Wreck goes on: the ship ensnared, the makers dark (eventually), against Jelly's warmth: for the Tops on. |
 | 2026-12-13 | The Shrouds after first play (the owner's): the sling froze and stretched (fixed: no chute while she holds a ring); the way up unclear. The wayfinding pass: the bracket out to the strut so a sling off the folded boom lands on it (letting go with Down a choice now, not required), its post where he lands; the camera framing him lower up the masts; rings glinting faintly from afar; the look-alike ground removed (the topmast's yards, the towers behind the masts, the gantry beam's end, the duct's rungs). |

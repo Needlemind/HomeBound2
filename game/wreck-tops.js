@@ -25,7 +25,7 @@
 LEVEL = WK;
 
 // ── between the masts: their crane, its lift, their station and car ──
-const WK_CRANE = {px: 2804, py: 86, len: 112, ry: 104, tower: 2826, tw: 12, dwell: 150, slew: 100, tell: 40};   // the jib's pivot, its length; the ring's height
+const WK_CRANE = {px: 2804, py: 86, len: 112, ry: 104, tower: 2826, tw: 12, dwell: 300, slew: 100, tell: 70};   // (dwell doubled, the tell longer: the owner's, too hard)   // the jib's pivot, its length; the ring's height
 const WK_CRD = {x0: 2764, x1: 2874, y: 150, gap: [2800, 2824]};   // the crane's deck (a sling off the jib's west ring lands on it; its east ring is in reach from its east end)
 const WK_LIFT = {x: 2800, w: 24, base: WK_DECK.y, top: 124};       // their lift up through the gap in it: always on (a fall to the deck comes back up)
 const WK_STA = {x0: 2984, x1: 3044, y: 150, tower: [3000, 3028], foot: 600};   // their station (a sling off the jib's east ring lands on it), on a tower
@@ -78,11 +78,12 @@ WK.anchors = [...WK_RINGS, WK_BOOMRING, ...WK_JIB, WK_R1, WK_R2];
 // the crews: the first in a porthole in the top's west lip, watching the terminus (it holds the line of the ring up
 // to the first yard); the second in a pod at the first yard's end against the jaw, watching the yard's east half (the
 // ring up to the second yard). Each drags him a tier down, into the top
-const WK_OCTO5 = newOcto({x: 3314, y: 332, face: -1, zone: {x0: 3250, x1: WK_MZT.x0 + WK_MZT.rw, y: WK_TERM.y}, lip: {x: 3300, y: WK_TERM.y}, drop: {x: 3330, y: WK_MZT.y}, look: {scar: true, hat: true}});
 const WK_OCTO6 = newOcto({x: 3456, y: 304, face: -1, zone: {x0: 3430, x1: WK_JAW.x, y: WK_MZY[0].y}, lip: {x: 3406, y: WK_MZY[0].y}, drop: {x: 3400, y: WK_MZT.y}, look: {ring: true}});
-WK_OCTOS.push(WK_OCTO5, WK_OCTO6);
-const WK_HAUL = [{O: WK_OCTO5, A: WK_R1, y0: WK_R1.y, pulley: [WK_R1.x, WK_MZY[1].y + 4], lift: 26},
-                 {O: WK_OCTO6, A: WK_R2, y0: WK_R2.y, pulley: [WK_R2.x, WK_NEST.y + WK_NEST.h + 6], lift: 20}];
+// (the owner's, after play: too many octopuses. The terminus's crew is gone, its porthole sealed with a makers' plate:
+// the ring up to the first yard hangs free. The second stays)
+const WK_SEALED_MZ = {x: 3314, y: 332};
+WK_OCTOS.push(WK_OCTO6);
+const WK_HAUL = [{O: WK_OCTO6, A: WK_R2, y0: WK_R2.y, pulley: [WK_R2.x, WK_NEST.y + WK_NEST.h + 6], lift: 20}];
 
 // the captured octopus: in a makers' clamp at the end of their arm from the great clamp, under the car's way
 const WK_SPEC = {x: 3098, y: 268, arm: [[3290, 452], [3200, 332], [3098, 246]]};   // (beside the car's way: at his feet, then at his eye as he goes down)
@@ -189,6 +190,12 @@ function wkTopsTick(L){
 }
 const WK_LIFT_S = newSpout({x: WK_LIFT.x, w: WK_LIFT.w, base: WK_LIFT.base, top: WK_LIFT.top, out: -1, on: () => true});
 WK_VENTS.push(WK_LIFT_S);   // (drawn and glowing with the vent: wreck-art.js; slows him with them)
+// the backups (the owner's: too hard): the main top's lift up to the lone yard (wreck-shrouds.js), and one in the
+// mizzen top, up to the first yard: a miss on the mizzen's rings and he's back in seconds
+const WK_LIFT_MZ = {x: 3398, w: 22, base: WK_MZT.y, top: WK_MZY[0].y - 26};
+WK_VENTS.push(newSpout({x: WK_LIFT_MT.x, w: WK_LIFT_MT.w, base: WK_LIFT_MT.base, top: WK_LIFT_MT.top, out: 1, on: () => true}),
+              newSpout({x: WK_LIFT_MZ.x, w: WK_LIFT_MZ.w, base: WK_LIFT_MZ.base, top: WK_LIFT_MZ.top, out: 1, on: () => true}));
+const WK_LIFTS = [WK_LIFT_MT, WK_LIFT_MZ];
 
 // where the watchers keep up here: the crane's head, the station, the mizzen's head and the jaw
 const WK_PERCH_TOPS = [[2804, 70], [3010, 146], [3384, 46], [3470, 148], [3060, 120], [2660, 110], [3430, 134]];

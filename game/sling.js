@@ -12,7 +12,7 @@
 // A ring with hold(S) is a level's own (the Wreck's heavy ring): no ping; each frame she holds it, hold(S) moves him
 // (it sets P.vx, P.vy), till Down lets go.
 
-const SLING = {reach: 64, want: 20,                 // how near; how long a Jump waits for a ring to come in reach
+const SLING = {reach: 80, want: 20,                 // how near (80: the owner's, too hard at 64); how long a Jump waits for a ring to come in reach
   shotV: 11, shotMiss: 24,                          // the shot: px a frame; how far past her reach before it falls short
   pull: 10, draw: 16, inX: 10, inY: 28, backX: 10, backY: 8,   // drawn in under the ring (frames, px) and back (stretching)
   vx: 4.4, vy: -7.6, flingK: 0.988, again: 24, chuteLate: 30};  // the ping; his speed kept till he lands; the chute later

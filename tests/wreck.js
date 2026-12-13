@@ -196,12 +196,13 @@ let r;
   check('the car: stood on a moment it goes, carrying him down to the terminus', r.left >= WK_CAR.wait - 1 && r.left < WK_CAR.wait + 3 && r.onIt, r);
   check('the terminus: a checkpoint; the car, empty, goes back up (one way)', r.cp === WK_CP_TERM && r.saved === WK_CP_TERM && r.back === 'wait' && r.x === WK_CAR.x0, r);
   await shot('terminus');
-  // the crews: awake, the first hauls its ring up tight (she can't take it); asleep, it hangs again
-  r = await p.evaluate(() => { LEVEL.octoOff = false; JELLY.sting = 0; stand(WK_TERM.x1 - 30, WK_TERM.y); P.dir = 1; go(20);
-    const awake = WK_OCTO5.mode !== 'hide', off = WK_R1.off, y = WK_R1.y; go(1, ['Space']); let took = false; for (let i = 0; i < 30; i++){ go(1); if (P.sling) took = true; }
-    LEVEL.octoOff = true; WK_OCTO5.mode = 'hide'; for (let i = 0; i < 80; i++) go(1);
-    return {awake, off, up: WK_HAUL[0].y0 - y, took, back: !WK_R1.off && WK_R1.y === WK_HAUL[0].y0}; });
-  check('a crew: awake, it hauls its ring up tight (she can\'t take it); asleep, it hangs again', r.awake && r.off && r.up > 10 && !r.took && r.back, r);
+  // the crew (one now: the owner's, fewer octopuses): awake, it hauls its ring up tight (she can't take it); asleep, it hangs again.
+  // The terminus's is sealed in: its ring hangs free
+  r = await p.evaluate(() => { const free = !WK_R1.off; LEVEL.octoOff = false; JELLY.sting = 0; stand(WK_MZY[0].x0 + 30, WK_MZY[0].y); P.dir = 1; go(20);
+    const awake = WK_OCTO6.mode !== 'hide', off = WK_R2.off, y = WK_R2.y; go(1, ['Space']); let took = false; for (let i = 0; i < 30; i++){ go(1); if (P.sling && P.sling.a === WK_R2) took = true; }
+    LEVEL.octoOff = true; WK_OCTO6.mode = 'hide'; for (let i = 0; i < 80; i++) go(1);
+    return {free, awake, off, up: WK_HAUL[0].y0 - y, took, back: !WK_R2.off && WK_R2.y === WK_HAUL[0].y0}; });
+  check('a crew: awake, it hauls its ring up tight (she can\'t take it); asleep, it hangs again', r.free && r.awake && r.off && r.up > 10 && !r.took && r.back, r);
   // the ring to the nest: the first time it comes in her reach it flickers and she dims, then offers it
   r = await p.evaluate(() => { stand(WK_MZY[1].x0 + 8, WK_MZY[1].y); P.dir = 1; LEVEL.flick = {t: -1, done: false}; go(1, ['Space']);
     let off = 0, dim = 0, ring = null; for (let i = 0; i < 300 && !(i > 4 && P.grnd); i++){ go(1, ['ArrowRight']); if (WK_R3.off) off++; if (JELLY.dim > 0.3) dim++; if (P.sling) ring = P.sling.a; }
@@ -266,8 +267,8 @@ let r;
     return {cp: LEVEL.cp, feet: feet(), x: Math.round(P.x), car: LEVEL.car.st, card: LEVEL.card && LEVEL.card.b}; });
   check('resumed at the terminus: there, the car back at the station, the card THE TOPS', r.cp === WK_CP_TERM && r.feet === WK_TERM.y && r.car === 'wait' && r.card === 'THE TOPS', r);
   r = await p.evaluate(() => { const out = []; for (const carry of [false, true]) { fresh(); LEVEL.octoOff = false; LEVEL.snatched = true; JELLY.sting = 0;
-      stand(2661, WK_MY[0].y); if (carry) { const s = WK_CARRY.stones[1]; s.held = true; P.carry = s; } const x0 = P.x;
-      let stung = false; for (let i = 0; i < 300 && !stung; i++) { go(1); stung = WK_OCTO2.mode === 'stung'; } for (let i = 0; i < 120 && !(P.grnd && P.push <= 0); i++) go(1);
+      stand(WK_OCTO4.x + 30, WK_MY[1].y); P.dir = -1; if (carry) { const s = WK_CARRY.stones[1]; s.held = true; P.carry = s; } const x0 = P.x;
+      let stung = false; for (let i = 0; i < 300 && !stung; i++) { go(1); stung = WK_OCTO4.mode === 'stung'; } for (let i = 0; i < 120 && !(P.grnd && P.push <= 0); i++) go(1);
       out.push({stung, dx: Math.round(P.x - x0), carry: !!P.carry, held: WK_CARRY.stones[1].held, feet: feet()}); } return out; });
   check('stung, an octopus swats back: he is shoved away from its hole (and a stone in his hands knocked out of them)',
     r[0].stung && r[1].stung && r[0].dx >= 30 && r[1].dx >= 30 && !r[1].carry && !r[1].held, r);

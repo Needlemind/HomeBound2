@@ -98,10 +98,14 @@ WK_CARRY.spouts = WK_VENTS;
 
 // the main mast's crews: the lone grabber in its trunk, over the first yard; the pair in two pods lashed to the second,
 // one at the end he lands on, one at the far end, under the ring on: he has to go past both
-const WK_OCTO2 = newOcto({x: 2640, y: 328, face: 1, zone: {x0: 2640, x1: 2776, y: WK_MY[0].y}, lip: {x: 2716, y: WK_MY[0].y}, drop: {x: 2700, y: WK_MT.y}, look: {hat: true}});
-const WK_OCTO3 = newOcto({x: 2574, y: 252, face: -1, zone: {x0: 2530, x1: 2576, y: WK_MY[1].y}, lip: {x: 2560, y: WK_MY[1].y}, drop: {x: 2600, y: WK_MT.y}, look: {scar: true}});
+// (the owner's, after play, 2026-12-13: too many octopuses, maddening. The lone grabber and the pair's near one are
+// gone: their holes are there, sealed with the makers' plates. The far one stays, and the stone still plugs it)
+const WK_SEALED = [{x: 2640, y: 328, port: 6}, {x: 2574, y: 252, pod: true}];
 const WK_OCTO4 = newOcto({x: 2482, y: 252, face: 1, zone: {x0: 2480, x1: 2530, y: WK_MY[1].y}, lip: {x: 2500, y: WK_MY[1].y}, drop: {x: 2568, y: WK_MT.y}, look: {ring: true, hat: true}});
-WK_OCTOS.push(WK_OCTO2, WK_OCTO3, WK_OCTO4);
+WK_OCTOS.push(WK_OCTO4);
+// their lift on the main top (the owner's: a backup for every sling): from its floor east of the mast up through the
+// lone grabber's yard; a miss anywhere on the yards and he's back up in seconds, never a climb
+const WK_LIFT_MT = {x: 2694, w: 22, base: WK_MT.y, top: WK_MY[0].y - 26};
 
 // the checkpoints: the foremast's foot (the chapter's start), the fore top and the main top (each once its hatch is shut)
 WK_CP.push({x: 2244, y: WK_DECK.y, name: "the foremast's foot", at: 2200, to: WK_STRUT.x},

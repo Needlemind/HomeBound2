@@ -1531,6 +1531,16 @@ the breach could be more dramatic (a glow inside). A skip, let be for the owner 
 the mizzen's first yard, past the car (a wall there would cut the car's cable; the car is the plain way, waiting and lit). Also fixed then: the Shrouds' teal glows were drawn in the wrong place
 (world positions on the screen).
 
+**Eased (2026-12-13, the owner's, after play: "every sling option in the Tops is too hard... more backup plans (more
+vents) or less octopuses, they're driving me mad"):** three changes, all agreed. *Fewer octopuses,* five to two
+between the main top and the nest: the Shrouds keep only the pair's far one (the stone still plugs it); the lone
+grabber and the pair's near one are gone, their holes sealed with the makers' plates (the makers shutting the crews
+in). The Tops keep the first yard's hauler; the terminus's crew is sealed in the same way, and its ring hangs free.
+*Backup lifts,* the makers' ducts, always on: from the main top's floor up to the lone grabber's yard, and from the
+mizzen top up to its first yard. A miss on those yards' rings costs a few seconds, never a climb (the crane's lift
+already did this for the deck). *A kinder sling:* her reach 64 to 80; the crane's jib dwells twice as long (300
+frames) with a longer tell (70).
+
 **Built (2026-12-13), chapter 4, THE HULL (`game/wreck-hull.js`; drawn in `wreck-art.js` and `wreck-paint.js`):** the
 breach is no longer the end. Dropping in, the fade, and he is at its foot inside the ship: the card THE HULL and a
 saved checkpoint. Inside it is dark (the hull's own darkness, 0.84, over the light map); her light, the ship's glands
@@ -1578,6 +1588,7 @@ sling knocks it in); the heavy ring and yoke up in the tier's rafters are dim, r
 
 | Date | Change |
 |---|---|
+| 2026-12-13 | The Wreck eased (the owner's, after play: the slings in the Tops too hard, the octopuses maddening): five octopuses to two from the main top to the nest (holes sealed with the makers' plates), backup lifts on the main top and the mizzen top, her reach 64 to 80, the crane's jib dwelling twice as long. See the Eased note. |
 | 2026-12-13 | The Wreck, chapter 4 built: THE HULL (the owner's yes to the plan: the frieze gallery, the heavy ring and the crate, hiding from the bosun's lantern, the egg in his cabin, the hold's door). See its Built note. The breach is no longer the end. No chute inside the hull (mine, for the owner). |
 | 2026-12-13 | The watchers' calls given meanings (the owner's: "Can we get them to mean different things A = 'pay attention to me' B = 'over here' C = generic call", and the call "triggered just before watchers appear"). A, their warbling call: just before each watcher comes into view (about a second's walk off screen, from its side, once a visit), as they arrive (the Landing's fly-in, the Spouts' at the start, the Coral's flock from the west, the Conch's birds coming down to him, just before the Deep Run's come up out of the shaft), and when one shows him something (the Landing's vista, each stone it lights; the Stacks' watcher lifting to take the conch; the Spouts' lifting off at the end). B, the two notes: leading him (the Stacks' bird from perch to perch and its "come on", the Coral's flock hopping along the ridge and diving off the cliff ahead of him, the Spouts' bird at the well). C, a new sound (the quick pair of sweeping chirps the ambience made, now a sound of its own): everything else: perched, startled, flying off, the Deep Run's popping up, the Wreck's, and all the far-off calling in the background, a little louder than before so it isn't lost under the score. The background never uses A or B now |
 | 2026-12-13 | The sound effects modernised (the owner's: they "definitely stick out" against the new score): no longer 8-bit at 22kHz but made at the device's rate in floating point, so their tails decay clean instead of gritty and the highs are real, not folded back; each filter kept to its old colour at the new rate; the sand steps and the title's surf rolled off above 9kHz so they don't fizz; loudness as before (within the sounds' own randomness, except the blocks' scrape about 1.5 dB softer and the rumble 1.4 dB fuller). Made lazily, so starting the sound does less than before (about 140ms of work at the first tap, from about 365). The sounds themselves (what each is made of) unchanged: a redesign, sound by sound, is the next step if wanted |

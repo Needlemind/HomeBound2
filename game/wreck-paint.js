@@ -488,8 +488,8 @@ function wkPaintShrouds(g){
     wkCup(g, T, WK_SHR.top);
     wkTent(g, [...spine.filter(([, y]) => y <= T.y + 2), ...wkCurl(cx, top, -Math.PI / 2, 14, 1.1, 1).slice(1)], 11, 1.4, {band: 12, suck: 10, side: -1});
     // the crews' holes: the lone grabber's in the trunk; the pair's, portholes in swellings on the long arm
-    wkSuckerPort(g, WK_OCTO2.x, WK_OCTO2.y, 6);
-    for(const O of [WK_OCTO3, WK_OCTO4]){ g.fillStyle = WK_S.ink; g.beginPath(); g.ellipse(O.x, O.y + 4, 9, 6, 0, 0, 6.3); g.fill();
+    wkSuckerPort(g, WK_SEALED[0].x, WK_SEALED[0].y, 6);
+    for(const O of [WK_SEALED[1], WK_OCTO4]){ g.fillStyle = WK_S.ink; g.beginPath(); g.ellipse(O.x, O.y + 4, 9, 6, 0, 0, 6.3); g.fill();
       const gr = g.createRadialGradient(O.x - 3, O.y + 1, 1, O.x, O.y + 4, 9); gr.addColorStop(0, WK_S.plateL); gr.addColorStop(1, WK_S.plateD);
       g.fillStyle = gr; g.beginPath(); g.ellipse(O.x, O.y + 4, 8, 5, 0, 0, 6.3); g.fill(); wkSuckerPort(g, O.x, O.y + 2, 4); }
     // the masthead: the makers' survey platform clamped on its tip, a teal lamp (the way)
@@ -594,7 +594,17 @@ function wkPaintTops(g){
       pts.push(...wkCurl(T.x0 + T.rw / 2, T.rim + 5, -Math.PI / 2, 4, 0.75, -1).slice(1)); wkTent(g, pts, T.rw / 2, 2.2, {band: 6, suck: 8, side: -1}); }
     wkTent(g, [...spine.filter(([, y]) => y <= T.y + 2)], 10 * 0.72, 3.2, {band: 11, suck: 9, side: -1});              // (the trunk rises from its floor)
     // the crew's holes: the first's porthole in the top's west lip, inside; the second's pod at the first yard's end
-    wkSuckerPort(g, WK_OCTO5.x, WK_OCTO5.y, 5);
+    wkSuckerPort(g, WK_SEALED_MZ.x, WK_SEALED_MZ.y, 5);
+    // the sealed holes (the owner's: fewer octopuses): a makers' plate bolted over each, a teal thread across it
+    for(const [x, y, w] of [[WK_SEALED[0].x, WK_SEALED[0].y, 16], [WK_SEALED[1].x, WK_SEALED[1].y + 2, 14], [WK_SEALED_MZ.x, WK_SEALED_MZ.y, 14]]){
+      wkMakersBeam(g, x - w / 2, y - 4, w, 8, {collar: 3}); WK_EMIT.push([x - w / 2 + 2, y, w - 4, 1, 'thread']); }
+    // the backup lifts (the owner's: too hard): an open-faced duct of theirs from the top's floor up through the yard
+    for(const Lf of WK_LIFTS){ const x0 = Lf.x, x1 = x0 + Lf.w, top = Lf.top + 26 - 6;
+      R(x0 + 2, top, Lf.w - 4, Lf.base - top, D.inner);
+      for(let y = top + 8; y < Lf.base - 4; y += 22){ R(x0 + 3, y, Lf.w - 6, 1, D.seam); R(x0 + 3, y + 1, Lf.w - 6, 1, D.band); }
+      wkMakersBeam(g, x0 - 1, top, 4, Lf.base - top); wkMakersBeam(g, x1 - 3, top, 4, Lf.base - top);
+      WK_EMIT.push([x0 + 4, top + 4, 1, Lf.base - top - 8, 'vthread'], [x1 - 5, top + 4, 1, Lf.base - top - 8, 'vthread']);
+      wkMakersBeam(g, x0 - 4, Lf.base - 6, Lf.w + 8, 6, {collar: 8}); R(x0 + 1, Lf.base - 5, Lf.w - 2, 3, '#000'); }
     { const O = WK_OCTO6; g.fillStyle = WK_S.ink; g.beginPath(); g.ellipse(O.x, O.y + 4, 9, 7, 0, 0, 6.3); g.fill();
       const gr = g.createRadialGradient(O.x - 3, O.y + 1, 1, O.x, O.y + 4, 9); gr.addColorStop(0, WK_S.plateL); gr.addColorStop(1, WK_S.plateD);
       g.fillStyle = gr; g.beginPath(); g.ellipse(O.x, O.y + 4, 8, 6, 0, 0, 6.3); g.fill(); wkSuckerPort(g, O.x, O.y + 2, 4); }

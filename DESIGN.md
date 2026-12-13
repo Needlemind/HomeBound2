@@ -1435,8 +1435,9 @@ progress, never time, never back) the ship steadies (the wavering, the drone, th
 takes the song over a layer at a time: a bouncing bass, a marimba's arpeggios, an organ's off-beat chops, bongos and a
 shaker, a light kick and clap, then their own skipping tune (in D with the sailor's flat seventh, and the thirds back)
 on a steel pan, a whistle with it, and brass stabs; whole at the breach. Her call stays drained over it all: the
-colour is the crew's, not hers. **Open:** the Hull above was to be close and muffled (sound as a warning); the jig could
-carry on there heard through the timbers, the crew's party somewhere below, which keeps both.
+colour is the crew's, not hers. **Decided (mine, on merging the Hull):** both kept. In the Hull the jig plays on whole
+but heard through the timbers (at half strength, under the muffled call), the crew's party somewhere below; their
+"heave" comes back with it, louder the nearer he is to them. Begun again in the Hull, the jig is whole from the start.
 
 *The watchers.* Always seen, always high: on the mastheads, the makers' clamps, the field's rim. They still face the
 next thing (a teal mark on the far masthead says where the way goes), but from afar, and never come into octopus
@@ -1539,6 +1540,26 @@ the breach could be more dramatic (a glow inside). A skip, let be for the owner 
 the mizzen's first yard, past the car (a wall there would cut the car's cable; the car is the plain way, waiting and lit). Also fixed then: the Shrouds' teal glows were drawn in the wrong place
 (world positions on the screen).
 
+**Built (2026-12-13), chapter 4, THE HULL (`game/wreck-hull.js`; drawn in `wreck-art.js` and `wreck-paint.js`):** the
+breach is no longer the end. Dropping in, the fade, and he is at its foot inside the ship: the card THE HULL and a
+saved checkpoint. Inside it is dark (the hull's own darkness, 0.84, over the light map); her light, the ship's glands
+and a few lanterns are what he sees by. No chute inside the hull (a drop there would be four seconds of gliding; my
+call, for the owner). The shanty muffled (glass and pad, lower), the crew's answer louder near the hold's door.
+**The gallery:** the makers' frieze along the upper deck, six panels in pale frames. Her light wakes each as he
+passes (the makers, robed figures with round heads; the sea; a ship; the jellies). At the sixth, the makers' cutter
+comes down through the deck and erases it as he arrives (my addition, the owner's yes): a hole where it was. **The
+cable tier:** a deck down. A heavy ring on a yoke: held, his weight sinks it and the lid over the hatch to the crew
+deck rises on its chain; let go, it drops back. Slung off the ring beside it, running east, he knocks a hanging crate
+into the yoke's basket, and its weight holds the lid up. **The crew deck:** a checkpoint past the lid. The bosun, an
+octopus with a lantern, walks it east and west. Seen in its cone, a tell (it lifts the lantern), then the crew drag
+him back to the checkpoint (ground lost, no life). Three nooks between barrel stacks: standing still in one, Jelly
+dims herself and the lantern passes (hiding is from the octopuses). **The egg:** in the bosun's cabin, under the deck
+(down its hatch; a crate to climb out by); a chart there with a violet mark. **The end:** the hold's iris door, the
+fade, the end card (THE HULL: MORE TO COME). *Engine:* a ring can be held (`hold(S)`): no ping, the level moves him.
+`reach.js` takes per-state `traps` (the Tops' last state now ends in the breach, a one-way door). *Honest notes:* the
+makers on the frieze and the chart's mark are my guesses at what they show; a jump can't reach the crate (only a
+sling knocks it in); the heavy ring and yoke up in the tier's rafters are dim, readable but not inviting.
+
 ---
 
 ## 12. Open questions
@@ -1566,6 +1587,7 @@ the mizzen's first yard, past the car (a wall there would cut the car's cable; t
 
 | Date | Change |
 |---|---|
+| 2026-12-13 | The Wreck, chapter 4 built: THE HULL (the owner's yes to the plan: the frieze gallery, the heavy ring and the crate, hiding from the bosun's lantern, the egg in his cabin, the hold's door). See its Built note. The breach is no longer the end. No chute inside the hull (mine, for the owner). |
 | 2026-12-13 | The shanty turns into the crew's jig across the Tops (the owner's: "I want the Wreck's music to morph into [a Caribbean pirate adventure score's spirit] as the level progresses (so from say chapter 3)... I don't want to copy that music... but something that evokes fun and pirates"). Our own: a pirate band's layers fading in with his progress across the Tops (`SND.pirate`, from the masthead to the breach), the eerie fading out, her drained call kept over it; the jukebox plays it as it ends up. See the shanty, above. The Hull's sound left open |
 | 2026-12-13 | The watchers' calls given meanings (the owner's: "Can we get them to mean different things A = 'pay attention to me' B = 'over here' C = generic call", and the call "triggered just before watchers appear"). A, their warbling call: just before each watcher comes into view (about a second's walk off screen, from its side, once a visit), as they arrive (the Landing's fly-in, the Spouts' at the start, the Coral's flock from the west, the Conch's birds coming down to him, just before the Deep Run's come up out of the shaft), and when one shows him something (the Landing's vista, each stone it lights; the Stacks' watcher lifting to take the conch; the Spouts' lifting off at the end). B, the two notes: leading him (the Stacks' bird from perch to perch and its "come on", the Coral's flock hopping along the ridge and diving off the cliff ahead of him, the Spouts' bird at the well). C, a new sound (the quick pair of sweeping chirps the ambience made, now a sound of its own): everything else: perched, startled, flying off, the Deep Run's popping up, the Wreck's, and all the far-off calling in the background, a little louder than before so it isn't lost under the score. The background never uses A or B now |
 | 2026-12-13 | The sound effects modernised (the owner's: they "definitely stick out" against the new score): no longer 8-bit at 22kHz but made at the device's rate in floating point, so their tails decay clean instead of gritty and the highs are real, not folded back; each filter kept to its old colour at the new rate; the sand steps and the title's surf rolled off above 9kHz so they don't fizz; loudness as before (within the sounds' own randomness, except the blocks' scrape about 1.5 dB softer and the rumble 1.4 dB fuller). Made lazily, so starting the sound does less than before (about 140ms of work at the first tap, from about 365). The sounds themselves (what each is made of) unchanged: a redesign, sound by sound, is the next step if wanted |

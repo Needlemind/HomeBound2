@@ -272,8 +272,8 @@ const SND = (() => {
   function deepRunMusic(on, lvl) { DRM.on = on; if (lvl != null) DRM.lvl = lvl; }
   const WHM = { stage: 0 };
   function white(stage) { WHM.stage = stage; }
-  const SHM = { stage: 0, pirate: 0 };
-  function shanty(stage) { SHM.stage = stage; }
+  const SHM = { stage: 0, muffle: 0, crew: 0, pirate: 0 };
+  function shanty(stage, muffle = 0, crew = 0) { SHM.stage = stage; SHM.muffle = muffle; SHM.crew = crew; }   // muffle: heard through the hull; crew: 0 to 1, near them
   function pirate(k) { SHM.pirate = Math.max(0, Math.min(1, k)); }   // the crew's jig taking the shanty over (0 to 1: the Tops, game/wreck.js)
   let song = null, want = 'title', sec = 0, bar = 0, row = 0, next = 0;
   // the songs (game/score.js adds each one before the music starts)

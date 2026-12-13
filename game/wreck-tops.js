@@ -43,7 +43,8 @@ const WK_MZY = [
 ];
 const WK_NEST = {x0: 3340, x1: WK_JAW.x, y: 150, h: 6, rim: 138, rw: 10};   // the crow's nest (its east side the jaw, flush with its floor: a run-up)
 const WK_TIP = {x0: 3524, x1: 3538, y: WK_NEST.y};                // the cut yardarm's stump, out past the jaw: a running leap off its edge
-const WK_POOP = {x0: WK_JAW.x + WK_JAW.w, y: 330, hole: [3640, 3720], floor: 1080};   // the poop aft (the stern castle, high), and the breach they've cut in it
+const WK_POOP = {x0: WK_JAW.x + WK_JAW.w, y: 330, hole: [3640, 3720], floor: 700};    // the poop aft (the stern castle, high), and the breach they've cut in it (its shaft's
+                                                                                        //  floor, a dark way down: the drop, wreck-hull.js)
 const WK_TOPS3 = [WK_MZT, WK_NEST];
 
 { const S = kitSolid, Pl = (x, y, w, mat) => { plat(x, y, w); const p = WK.plats[WK.plats.length - 1]; p.mat = mat; return p; };
@@ -59,9 +60,8 @@ const WK_TOPS3 = [WK_MZT, WK_NEST];
   for(const T of WK_TOPS3) S(T.x0, T.rim, T.rw, T.y + T.h - T.rim, 'rim');
   S(WK_JAW.x, WK_JAW.top, WK_JAW.w, WK_MZT.y + WK_MZT.h - WK_JAW.top, 'jaw');                         // the top's east lip and the nest's: their jaw
   S(WK_CLAMP.x0, WK_CLAMP.top, WK_CLAMP.x1 - WK_CLAMP.x0, WK_DECK.y - WK_CLAMP.top, 'clamp');
-  S(WK_POOP.x0, WK_POOP.y, WK_POOP.hole[0] - WK_POOP.x0, WK_H - WK_POOP.y, 'poop');                   // the poop, either side of the breach
-  S(WK_POOP.hole[1], WK_POOP.y, WK_W - WK_POOP.hole[1], WK_H - WK_POOP.y, 'poop');
-  S(WK_POOP.hole[0], WK_POOP.floor, WK_POOP.hole[1] - WK_POOP.hole[0], WK_H - WK_POOP.floor, 'hold'); }
+  S(WK_POOP.x0, WK_POOP.y, WK_POOP.hole[0] - WK_POOP.x0, WK_DECK.y - WK_POOP.y, 'poop');                // the poop, either side of the breach (down to the deck:
+  S(WK_POOP.hole[1], WK_POOP.y, WK_W - WK_POOP.hole[1], WK_DECK.y - WK_POOP.y, 'poop'); }                 //  under it, the Hull's gallery)
 WK.colliders = [...WK.solids, ...WK.plats];
 
 // the rings: the jib's (it moves: one ring, west or east; the other a stand-in the reach checker uses), the crews'
@@ -110,6 +110,7 @@ function wkTopsReset(L){
   L.cut = {t: 0, slices: [], sparks: []}; L.spec = {t: 0, near: 0};
   L.reachJib = null; L.reachOn = false;
   wkJibPlace(L); wkCarPlace(L);
+  wkHullReset(L);
 }
 
 // the jib: dwells at one end, a tell, slews to the other (the ring off while it moves; held, she lets go)

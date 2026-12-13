@@ -9,6 +9,8 @@
 // A level that has the sling lists its anchors: L.anchors = [{x, y}] (a ring's middle; the ship's own fittings in the
 // Wreck). Nothing else: no anchors, no sling. slingInReach(A) says whether she could take A now (a level glints it).
 // P.sling while she holds a ring: {a (the anchor), t, dir (-1/1, the way he'll fly), x0, y0 (where it stuck)}.
+// A ring with hold(S) is a level's own (the Wreck's heavy ring): no ping; each frame she holds it, hold(S) moves him
+// (it sets P.vx, P.vy), till Down lets go.
 
 const SLING = {reach: 64, want: 20,                 // how near; how long a Jump waits for a ring to come in reach
   shotV: 11, shotMiss: 24,                          // the shot: px a frame; how far past her reach before it falls short
@@ -72,12 +74,13 @@ const SLING_ABILITY = defineAbility({
   onInput(down){
     const j = slingJump(), fresh = j && !SLG.jumpWas; SLG.jumpWas = j;
     if(!SLING_ABILITY.has()) return;
-    if(P.sling){ if(down) slingLetGo(); else if(fresh) P.sling.next = true; return; }   // (a Jump while she draws back: the next ring, asked early)
+    if(P.sling){ if(down) slingLetGo(); else if(fresh && !P.sling.a.hold) P.sling.next = true; return; }   // (a Jump while she draws back: the next ring, asked early)
     if(fresh && !P.shot) SLG.want = SLING.want;                           // he asks
   },
   onGravity(){
     const S = P.sling;
     if(S){ S.t++;
+      if(S.a.hold){ S.a.hold(S); return true; }
       if(S.t > SLING.pull + SLING.draw){ slingPing(); return true; }
       const T = slingTarget(S), h = slingPt(); P.vx = T.x - h.x; P.vy = T.y - h.y;
       if(S.t > SLING.pull && (S.t - SLING.pull) % 4 === 1) SND.sfx('creak', 1.1 + (S.t - SLING.pull) * 0.06, kitPan(S.a.x), 0.35);   // stretching

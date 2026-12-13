@@ -192,8 +192,18 @@ function drawWKShWorld(L){
   drawCarry(WK_CARRY);
   WK_POSTS.forEach(W => drawWKPost(W, wkPostLive(L, W)));
   drawWKBoom(L);
+  WK_ARMS.forEach((A, i) => drawWKClaw(WK_CARRY.stones[i]));
   // the plug: a stone in the pair's porthole, and that octopus stuck behind it
   if(WK_K[1].stone && (frame >> 5) % 5 === 0){ ctx.fillStyle = 'rgba(255,190,220,0.6)'; ctx.fillRect(WK_OCTO4.x + 3, WK_OCTO4.y - 6 - ((frame >> 2) & 3), 1, 1); }
+}
+// a makers' claw round a stone's home: three black fingers shut round it while it's there, splayed open once taken
+const wkHome = s => !s.held && !s.socket && !s.wash && Math.abs(s.x + 4 - s.home.x) < 2 && Math.abs(s.y + 9 - s.home.y) < 2;
+function drawWKClaw(s){
+  const hx = s.home.x, hy = s.home.y - 16, shut = wkHome(s), R = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };
+  if(shut){ R(hx - 6, hy + 1, 2, 9, WK_MK.black); R(hx + 4, hy + 1, 2, 9, WK_MK.black); R(hx - 5, hy + 9, 2, 2, WK_MK.black); R(hx + 3, hy + 9, 2, 2, WK_MK.black);
+    R(hx - 6, hy + 1, 1, 8, WK_MK.edge); R(hx + 5, hy + 1, 1, 8, WK_MK.edge); R(hx - 1, hy + 1, 2, 3, WK_MK.black); }
+  else { for(const sd of [-1, 1]){ R(hx + sd * 5 - (sd < 0 ? 1 : 0), hy + 1, 2, 3, WK_MK.black); R(hx + sd * 8 - (sd < 0 ? 1 : 0), hy + 3, 2, 3, WK_MK.black); R(hx + sd * 10 - (sd < 0 ? 1 : 0), hy + 6, 2, 2, WK_MK.black); }
+    R(hx - 1, hy + 1, 2, 2, WK_MK.black); }
 }
 // their vent: blowing, a column of pale air rising fast between two straight edges (her spouts braid and curl; theirs don't)
 function drawWKVent(S){
@@ -242,6 +252,10 @@ function drawWKShGlow(L, cx, cy){
   visGlow(B.px, B.py, moving ? 12 : 7, moving ? 0.4 : 0.2, JELLY_COL[1]);
   WK_TOPS.forEach((T, i) => { const H = L.hatch[i]; if(!H.shut) return; const w = Math.round((T.hole[1] - T.hole[0]) * Math.min(1, H.t / 10));
     ctx.fillStyle = WK_TEAL(0.5); ctx.fillRect(T.hole[1] - w + 1, T.y + 3, Math.max(0, w - 2), 1); });
+  WK_ARMS.forEach((A, i) => { const s = WK_CARRY.stones[i]; if(!wkHome(s)) return;   // the claw's scan on the stone it holds: teal, sweeping, seen from afar
+    const hx = s.home.x, hy = s.home.y - 16, a = 0.55 + 0.25 * Math.sin(frame * 0.06 + i), sw = Math.round(Math.sin(frame * 0.05 + i * 2) * 3);
+    ctx.fillStyle = WK_TEAL(0.22 * a); for(let r = 0; r < 12; r++){ const w = 2 + Math.round(r * 0.7); ctx.fillRect(hx - w + sw * r / 12, hy + 2 + r, w * 2, 1); }
+    ctx.fillStyle = WK_TEAL(0.9); ctx.fillRect(hx - 1, hy, 2, 1); visGlow(hx, hy + 9, 16, 0.32 * a, JELLY_COL[1]); });
   drawCarryLit(WK_CARRY, cx, cy);
 }
 

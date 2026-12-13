@@ -88,6 +88,9 @@ const wkPostLive = (L, Q) => L.boom.to !== Q.to && L.boom.k === L.boom.to;   // 
 // foot, and the pair's porthole (a stone in it and that octopus can't get out). One fallen below its yard washes home
 const WK_K = [newSocket({x: 2128, y: WK_FY[1].y}), newSocket({x: 2496, y: WK_MY[1].y})];
 const WK_CRATE = {x: 2264, y: WK_FY[2].y};
+// the makers' arms that hold the stones out (the owner's: the first stone, in a crate, read as a coral-level box, not a
+// thing to take): each a jointed arm from its root, down to a claw round the stone's home; open once it's taken
+const WK_ARMS = [{root: [2264, 462], elbow: [2280, 482]}, {root: [2622, 212], elbow: [2580, 222]}];
 const WK_CARRY = {stones: [newCarryStone({x: WK_CRATE.x, y: WK_CRATE.y}), newCarryStone({x: 2552, y: WK_MY[1].y})], sockets: WK_K,
   lost: s => s === WK_CARRY.stones[0] ? s.y + 9 > WK_FY[1].y + 6 : s.y + 9 > WK_MY[1].y + 6};
 const WK_VENTS = [newSpout({x: WK_VENT.x, w: WK_VENT.w, base: WK_VENT.base, top: WK_VENT.top, out: 1, on: () => socketOn(WK_CARRY, WK_K[0])})];

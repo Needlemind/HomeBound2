@@ -458,11 +458,7 @@ function wkPaintShrouds(g){
       g.strokeStyle = S.face; g.lineWidth = 2; g.beginPath(); g.moveTo(B.x1 - 6, B.y + 5); g.lineTo(cx + 6, B.y + 40); g.stroke();
       wkMakersBeam(g, B.x0, B.y, B.x1 - B.x0, 5, {thread: true});
       for(const bx of [cx - 13, cx + 6]){ R(bx, B.y - 4, 8, 14, D.inner); R(bx, B.y - 4, 8, 1, S.lit); R(bx + 3, B.y, 2, 2, S.face); R(bx + 3, B.y + 6, 2, 2, S.face); } }
-    // their crate on the third yard: an open box, black panels in a pale frame (the stone sits in it)
-    { const C = WK_CRATE, x0 = C.x - 12, x1 = C.x + 12, y = C.y;
-      R(x0, y - 16, x1 - x0, 16, D.inner); R(x0 + 2, y - 14, x1 - x0 - 4, 12, D.band);
-      wkMakersBeam(g, x0, y - 17, 3, 17); wkMakersBeam(g, x1 - 3, y - 17, 3, 17); wkMakersBeam(g, x0, y - 17, x1 - x0, 2);
-      WK_EMIT.push([x0 + 4, y - 15, x1 - x0 - 8, 1, 'thread']); plaque(C.x, y - 12, 0.3); }
+    // (the stones' arms: after the main mast, below)
   }
   // ══ THE MAIN MAST ══
   { const cx = WK_MM.x, top = 60, foot = WK_DECK.y, T = WK_MT, SH = WK_SHR;
@@ -499,4 +495,15 @@ function wkPaintShrouds(g){
       wkMakersBeam(g, C.x0, C.y, C.x1 - C.x0, 4, {thread: true}); wkMakersBeam(g, C.x1 - 4, C.y - 16, 3, 16); wkMakersBeam(g, C.x1 - 8, C.y - 18, 11, 3);
       WK_EMIT.push([C.x1 - 3, C.y - 14, 0, 0, 'lamp']); }
   }
+  // ══ THE MAKERS' ARMS, holding the stones out: a black jointed arm, pale-edged, square collars at the root and the
+  // elbow, its root a block bolted onto the ship (the claw itself, open or shut: wreck-art.js) ══
+  WK_ARMS.forEach((A, i) => { const s = WK_CARRY.stones[i], hx = s.home.x, hy = s.home.y - 16, [rx, ry] = A.root, [ex, ey] = A.elbow;
+    for(const [a, b] of [[[rx, ry], [ex, ey]], [[ex, ey], [hx, hy]]]){
+      g.strokeStyle = D.inner; g.lineWidth = 4; g.lineCap = 'square'; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke();
+      g.strokeStyle = S.lit; g.lineWidth = 1; g.beginPath(); g.moveTo(a[0] - 1, a[1] - 1); g.lineTo(b[0] - 1, b[1] - 1); g.stroke(); }
+    g.lineCap = 'butt';
+    R(rx - 6, ry - 4, 12, 8, D.inner); R(rx - 6, ry - 4, 12, 1, S.lit); R(rx - 4, ry - 2, 2, 2, S.face); R(rx + 2, ry - 2, 2, 2, S.face);   // its root, bolted on
+    R(ex - 3, ey - 3, 6, 6, D.inner); R(ex - 3, ey - 3, 6, 1, S.lit); R(ex - 1, ey - 1, 2, 2, D.seam);                                    // the elbow
+    R(hx - 4, hy - 3, 8, 4, D.inner); R(hx - 4, hy - 3, 8, 1, S.lit);                                                                      // the wrist
+    WK_EMIT.push([hx, hy - 1, 0, 0, 'dot']); });
 }

@@ -749,14 +749,14 @@ const SND = (() => {
     order: ['S1','S1','S2'],
     row(t, S, bar, row) {
       const c = WHC[S.ch[bar]], st = SHM.stage, M = musicBus, wv = 1 + 0.005 * Math.sin(t * 0.7) + 0.003 * Math.sin(t * 2.3);   // (wavering)
-      if (row === 0) { play(B.pad, r60(c.bass + 12) * wv, t, 0.06, -0.3, 12 * ROW, M); play(B.pad, r60(c.bass + 19) * wv, t + 0.04, 0.045, 0.3, 12 * ROW, M); }   // the drone: an open fifth
+      if (row === 0) { play(B.pad, r60(c.bass + 12) * wv, t, 0.08, -0.3, 12 * ROW, M); play(B.pad, r60(c.bass + 19) * wv, t + 0.04, 0.06, 0.3, 12 * ROW, M); }   // the drone: an open fifth
       if (row === 0 && bar % 2 === 0) play(B.sub, r36(c.bass) * wv, t, 0.13, 0, 22 * ROW, M);
       if (st >= 1 && row % 6 === 0) play(B.pulse, r60(c.bass + 12) * wv, t, 0.025, 0.15, 6 * ROW, M);                       // the hurdy-gurdy's buzz
       if ((row === 0 && bar % 2 === 1) || (st >= 1 && row === 6)) play(B.kick, 0.55, t, st >= 1 ? 0.16 : 0.07, 0, 0, st ? M : revSend);   // a stamp on the boards (far off, at first)
       if (st >= 2 && (row === 3 || row === 9)) play(B.clap, 0.7, t, 0.05, 0.4, 0, revSend);
       if (row === 4 && (bar === 1 || bar === 3) && S.lead === SH_A) play(B.creak, 0.75 + bar * 0.05, t, 0.08, bar === 1 ? -0.6 : 0.6, 0, revSend);   // the timbers
       { let at = 0; for (const [m, len] of S.lead[bar]) { if (at === row && m) { const d = len * ROW;               // the call
-          if (st === 0) { play(B.glass, r60(m) * wv, t, 0.035, 0.3, d * 0.9, revSend); play(B.glass, r60(m - 12) * wv, t, 0.02, -0.3, d * 0.9, M); }   // far off, as if the ship sang it
+          if (st === 0) { play(B.glass, r60(m) * wv, t, 0.06, 0.3, d * 0.9, revSend); play(B.glass, r60(m) * wv, t, 0.035, 0.3, d * 0.9, M); play(B.glass, r60(m - 12) * wv, t, 0.035, -0.3, d * 0.9, M); }   // far off, as if the ship sang it
           else { play(B.lead, r60(m) * wv, t, 0.08, 0.25, d * 0.9, M); play(B.lead, r60(m) * wv, t + 3 * ROW, 0.022, -0.5, d * 0.6, revSend); } }
         at += len; } }
       if (st >= 1 && S.lead === SH_A) { let at = 0; for (const [m, len] of SH_R[bar]) { if (at === row && m) { const d = len * ROW;   // the crew answers

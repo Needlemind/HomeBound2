@@ -160,6 +160,12 @@ let r;
   check('the pair\'s yard: a stone set in the porthole\'s socket plugs it; that octopus stays in', r.plug, r);
   check('the end: on the masthead he stops, the fade, the chapter is won; the checkpoint cleared', r.held && r.over && r.win && r.saved === 0, r);
   await p.evaluate(() => go(80)); await shot('end');
+  r = await p.evaluate(() => { const out = []; for (const carry of [false, true]) { fresh(); LEVEL.octoOff = false; LEVEL.snatched = true; JELLY.sting = 0;
+      stand(2661, WK_MY[0].y); if (carry) { const s = WK_CARRY.stones[1]; s.held = true; P.carry = s; } const x0 = P.x;
+      let stung = false; for (let i = 0; i < 300 && !stung; i++) { go(1); stung = WK_OCTO2.mode === 'stung'; } for (let i = 0; i < 120 && !(P.grnd && P.push <= 0); i++) go(1);
+      out.push({stung, dx: Math.round(P.x - x0), carry: !!P.carry, held: WK_CARRY.stones[1].held, feet: feet()}); } return out; });
+  check('stung, an octopus swats back: he is shoved away from its hole (and a stone in his hands knocked out of them)',
+    r[0].stung && r[1].stung && r[0].dx >= 30 && r[1].dx >= 30 && !r[1].carry && !r[1].held, r);
 
   // 7d RESUMED up the masts: the fore top (the stone set, the vent awake, its hatch shut); the main top (the boom out too)
   r = await p.evaluate(() => { const out = []; for (const c of [WK_CP_FT, WK_CP_MT]) { fresh(); wkSaved().cp = c; saveProgress();

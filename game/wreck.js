@@ -103,7 +103,7 @@ const PLAY_WK = {
     wkShReset(L);
     for(const O of [WK_OCTO0, ...WK_OCTOS]) octoReset(O);
     JELLY.grey = false; JELLY.away = false; JELLY.dim = 0; JELLY.sting = 0; JELLY.bleach = 1;   // white, for good (the Deep Run's end)
-    SND.shanty(0); SND.setSong('shanty');
+    SND.shanty(L.cp >= WK_CP_FOOT ? 1 : 0); SND.setSong('shanty');   // (the song grows by chapter: from the Shrouds, call and response)
     if(L.cp > 0) wkToCheckpoint(L, true);
     SPAWN = {x: WK_CP[L.cp].x, y: WK_CP[L.cp].y - STAND_H}; P.x = SPAWN.x; P.y = SPAWN.y;   // (there already: her first tick mustn't grey her from wherever he was)    // (the engine puts him at SPAWN after this: resumed, the checkpoint)
     wkFlockReset(L); wkArtReset(L);
@@ -131,7 +131,7 @@ const PLAY_WK = {
     wkShUpdate(L);
     for(let i = WK_CP.length - 1; i > L.cp; i--){ const C = WK_CP[i];
       if(P.grnd && Math.abs(wkFeet() - C.y) < 1.5 && P.x + 5 > C.at && P.x + 5 < C.to && (!C.ok || C.ok(L))){ L.cp = i; wkSaved().cp = i; saveProgress(); TL('ev', 'checkpoint', {i});
-        if(i === WK_CP_FOOT){ L.card = {t0: L.t + 20, b: 'THE SHROUDS'}; L.snatched = true; }
+        if(i === WK_CP_FOOT){ L.card = {t0: L.t + 20, b: 'THE SHROUDS'}; L.snatched = true; SND.shanty(1); }
         break; } }
     if(!L.snatched && !L.snatch && P.grnd && P.x + 5 > WK_FC.x0 + 190 && P.x < 1880 && L.birds[WK_FLOCK.low].sit){ L.snatch = {t: 0}; }   // he's in sight of it, it's sat: the snatch (any time till the well: a quick player may beat the bird)
     if(!L.told && P.grnd && Math.abs(wkFeet() - WK_CW.y) < 1.5 && P.x + 5 > WK_CW.gap0 - 70 && P.x < WK_CW.gap0){ L.told = true; showToast(TOUCH ? 'TAP JUMP BY A RING' : 'JUMP BY A RING', 200); }

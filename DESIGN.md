@@ -1455,7 +1455,7 @@ slightly at odds with the octopuses' design language; no sling while carrying a 
 a post Jelly touches, not a lever; let it run long, not rushed. The Gangway no longer ends at the foremast's foot: there
 the card THE SHROUDS and a saved checkpoint. **Up the foremast** by three yards, off alternate sides, a sling each (a
 plain jump can't skip a tier). **The vent:** the makers' square duct strapped up the mast from the second yard to the
-fore top's hole, dead till its stone is set. The stone is in their open crate on the third yard: carried (no sling, no
+fore top's hole, dead till its stone is set. The stone is held out in a makers' claw on a black jointed arm under the fore top, a teal scan on it, over the third yard (at first a crate: it read as a coral-level box): carried (no sling, no
 chute), off the yard's end down onto the second, set in the socket by the duct; the vent wakes and blows him up its
 middle (the duct guides him) through the hole. **The tops are sucker cups**, tall fleshy lips each side (the fore top's
 east lip cut away for the makers' straight pale strut, a square clamp bitten into the cup): what he lands in he can't
@@ -1471,8 +1471,8 @@ if it moves under her. **The crossing:** from the bracket, the boom's ring, over
 shroud: a fan of cables with ratline battens, landing on its top batten, up into the main top (the second hatch, the
 second checkpoint). **The main mast:** three yards up to the masthead, each a sling, past its crews: the lone grabber in
 the trunk over the first yard; the pair in pods on the long second yard, one at each end. A second stone lies on that
-yard: set in the socket by the far pod's porthole, it plugs it and that octopus stays in (optional: a way to pass, not
-the only one). **The end:** the makers' survey platform clamped on the masthead, a teal lamp; the fade, the end card
+yard: set in the socket by the far pod's porthole, it plugs it and that octopus stays in (optional, but it matters: stung, the
+near one swats him into the far one's reach while her sting rests, and that one drags him down to the main top). **The end:** the makers' survey platform clamped on the masthead, a teal lamp; the fade, the end card
 (THE SHROUDS: MORE TO COME). Her white greys with the climb too (to about 1.3 at the masthead). *Rules found in
 building it:* she lands him about 85px from a ring the way he faces, so the yard he lands on keeps at least 69px clear
 of that ring, or she takes it again from there; a wrong-way sling at the main yards lands on an extended yard (a little
@@ -1513,6 +1513,7 @@ their glow and by her reach only; to watch in play.
 | Date | Change |
 |---|---|
 | 2026-12-13 | The Wreck, from play (the owner didn't see the octopus): the chapter's end waits for the grabber's first go (landing on the far lip he reached the mast while it was still flashing; now it peeks, flashes, reaches, is stung and sulks, about two seconds, then the end). The snatch plays again on a resumed Wreck (a saved checkpoint had marked it played, so a returning player never saw it), not on Restart; and it can fire anywhere up to the well (a quick player beat the bird). |
+| 2026-12-13 | The owner's second play of the Shrouds: up to the top; the sling good now; pirate octopuses working, the makers' sci-fi coming through, Jelly's dulling noticed. Then: (1) the octopuses no threat (only shocked): stung, one now swats back, shoving him about 40px from its hole with a hop (off his ledge near its end: a tier lost), a stone knocked out of his hands (`octoShove`); on the pair's yard the near one's swat throws him into the far one's reach while her sting rests: the plug matters. (2) the first stone read as a coral-level box: the crate replaced by a makers' jointed arm holding each stone out in a black claw, a teal scan on it (open once taken). (3) no music heard: the shanty never moved to its Shrouds stage (call and response), and its Gangway stage was too faint; both fixed. (4) more makers' machinery as the Wreck goes on: the ship ensnared, the makers dark (eventually), against Jelly's warmth: for the Tops on. |
 | 2026-12-13 | The Shrouds after first play (the owner's): the sling froze and stretched (fixed: no chute while she holds a ring); the way up unclear. The wayfinding pass: the bracket out to the strut so a sling off the folded boom lands on it (letting go with Down a choice now, not required), its post where he lands; the camera framing him lower up the masts; rings glinting faintly from afar; the look-alike ground removed (the topmast's yards, the towers behind the masts, the gantry beam's end, the duct's rungs). |
 | 2026-12-13 | The Wreck, chapter 2 built: THE SHROUDS (the owner's brief: makers' switches, stones and vents; the makers' things at odds with the octopuses' look; no sling carrying; a switch is a post she touches; not rushed). See its Built note: the vent and its stone, the cup tops and their hatches (the two checkpoints), the posts and the boom (the let-go onto the bracket), the glide to the main mast's ratlines, the plug, the end on the masthead. |
 | 2026-12-13 | Her decline (the owner's): in the Wreck she feels powered up, a deliberate misdirection before the decline bites. Proposed for the Wreck's later chapters: a sling's line trembling a beat too long before its ping, a ring's glint flickering once; never a failure. |

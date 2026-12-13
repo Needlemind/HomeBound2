@@ -3,7 +3,8 @@
 // ground. When he stands in it (on his feet: never in the air, never while she slings him) it shows itself, then
 // flushes white bands and taps its tentacle on the hull (the tell, about a second), then reaches: its tentacle
 // stretches to a fixed reach, a rubbery sagging chain. If he's still there, on his feet, it has him:
-//   her sting first (her reflex, if she's ready: game/sting.js): it lets go, snaps back and sulks a moment;
+//   her sting first (her reflex, if she's ready: game/sting.js): it lets go with a swat that shoves him away from its
+//   hole (octoShove: off his ledge, near its end), snaps back and sulks a moment;
 //   tired (her colour not back past the level's L.stingRest) she can't, and it drags him: round the ankle, over the
 //   edge, stretching like elastic down to the deck below, where it lets him go just above it, on his backside. It
 //   laughs and rests. One tier lost, never more (the level puts the drop where the climb back is short).
@@ -26,6 +27,17 @@ const octoFeet = () => ({x: P.x + (P.dir > 0 ? 3 : 7), y: P.y + P.h - 2});
 function octoInZone(O){ const Z = O.zone; return P.grnd && !P.sling && Math.abs(P.y + P.h - Z.y) < 2 && P.x + 5 > Z.x0 && P.x + 5 < Z.x1; }
 function octoNear(O){ const Z = O.zone; return Math.abs(P.y + P.h - Z.y) < 30 && P.x + 5 > Z.x0 - OCTO.near && P.x + 5 < Z.x1 + OCTO.near; }
 
+// stung, it lets go, but not quietly (the owner's: they should push back): a swat as it recoils, knocking him away
+// from its hole with a hop; near the end of his ledge, off it (a tier lost, never a life). A stone in his hands is
+// knocked out of them
+const OCTO_SHOVE = {v: 2.6, t: 16, hop: -3};
+function octoShove(O){
+  const away = Math.sign(P.x + 5 - O.x) || O.face;
+  P.push = OCTO_SHOVE.t; P.pushV = away * OCTO_SHOVE.v; P.vy = OCTO_SHOVE.hop; P.grnd = false; P.runT = 0; P.dir = -away;
+  P.apexY = P.y; P.leaveB = P.y + P.h; if(P.crouch) setCrouch(false);
+  if(P.carry){ const s = P.carry; s.held = false; P.carry = null; s.vx = away * 1.6; s.vy = -2.4; SND.sfx('drop', 0.9, kitPan(s.x), 0.5); }
+  SND.sfx('stomp', 1.3, kitPan(O.x), 0.6); TL('ev', 'octo shove', {x: Math.round(O.x)});
+}
 function octoTick(O){
   const t = ++O.t;
   if(O.cool > 0) O.cool--;
@@ -42,7 +54,7 @@ function octoTick(O){
         const near = Math.hypot(F.x - O.aim.x, F.y - O.aim.y) < 9;
         if(near && octoInZone(O) && d <= OCTO.len + 4){
           O.got++;
-          if(stingReady()){ stingAt(O.aim.x, O.aim.y); O.mode = 'stung'; O.t = 0; SND.sfx('grumble', 0.8, kitPan(O.x), 0.7); }
+          if(stingReady()){ stingAt(O.aim.x, O.aim.y); O.mode = 'stung'; O.t = 0; SND.sfx('grumble', 0.8, kitPan(O.x), 0.7); octoShove(O); }
           else { O.mode = 'drag'; O.t = 0; O.from = {x: P.x, y: P.y}; P.vx = 0; P.vy = 0; P.runT = 0; if(P.crouch) setCrouch(false);
             SND.sfx('flick', 0.8, kitPan(O.x), 0.8); SND.sfx('grumble', 1.1, kitPan(O.x), 0.8); TL('ev', 'octo drag', {x: Math.round(O.x)}); }
         } else { O.mode = 'rest'; O.t = 0; O.bub = 1; SND.sfx('gurgle', 1.1, kitPan(O.x), 0.4); } }

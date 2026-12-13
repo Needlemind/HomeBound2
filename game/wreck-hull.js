@@ -96,7 +96,7 @@ function wkYokePlace(L){
   if(L.crate && L.crate.st === 'in') L.crate.y = Math.round(WK_YOKE.y + s - 4);
 }
 const wkHullHolds = L => !!L.drop || !!L.caught;
-const wkOnLid = () => { const p = WK_HULL.lid; return P.grnd && Math.abs(P.y + P.h - p.y) < 1.5 && P.x + P.w > p.x + 1 && P.x < p.x + p.w - 1; };
+const wkOnLid = () => { if(!WK_HULL.lid) return false; const p = WK_HULL.lid; return P.grnd && Math.abs(P.y + P.h - p.y) < 1.5 && P.x + P.w > p.x + 1 && P.x < p.x + p.w - 1; };
 const wkOnDeckOf = (D, slack = 2) => Math.abs(P.y + P.h - D.y) < slack && P.x + 5 > D.x0 && P.x + 5 < (D.x1 || WK_HULL.x1);
 
 // the yoke and the lid: weight on it (him holding the ring, or the crate in the basket) sinks it; the lid lifts

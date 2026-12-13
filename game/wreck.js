@@ -117,7 +117,7 @@ const PLAY_WK = {
   hold(){ return WK_OCTOS.some(octoHolds) || stingHolds() || wkHullHolds(LEVEL); },   // (the drop down the breach, and caught: held in the dark)
   speed: () => wkShSpeed(),
   camY: () => P.y - VH * (0.55 + 0.17 * wkShLook()) + VIS.cy,   // up the masts, framed lower: the next tier and its ring in view
-  downTaken: () => wkShDown(),
+  downTaken: () => wkShDown() || wkOnLid(),          // (the hatch's lid is a moving plat: Down must not drop him through it)
   restart(){ wkToCheckpoint(LEVEL); return true; },           // (Restart Level: back to the last checkpoint)
   tick(){
     const L = LEVEL; L.t++;

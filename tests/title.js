@@ -28,20 +28,9 @@ const line = (name, ok, r) => console.log(JSON.stringify({ [name]: ok ? 'PASS' :
   { const r = await p.evaluate(() => {
       const songs = jukeTracks().map(T => T.song), want = [GAME.titleSong];
       LEVELS.forEach(E => { if (E.noJukebox || !E.song) return; [E.song, ...(E.also || []).map(A => A.song)].forEach(s => { if (!want.includes(s)) want.push(s); }); });
-      want.push(...want.map(s => s + '_new'));                      // then, in test play, each one's NEW version
       return { mode, songs, want, unique: new Set(songs).size === songs.length };
     });
     line('jukeboxList', r.mode === 'jukebox' && r.unique && JSON.stringify(r.songs) === JSON.stringify(r.want), r); }
-  // a NEW version plays as its song would (the white theme whole), and sets the new song playing
-  { const r = await p.evaluate(() => { const ts = jukeTracks(), i = ts.findIndex(T => T.song === 'white_new'); if (i < 0) return { none: true };
-      jukePlay(i); const song = SND.song, stage = SND.whiteStage; jukeLeave(); const after = SND.whiteStage; openJukebox(); return { i, song, stage, note: ts[i].note, after }; });
-    line('jukeboxNew', !r.none && r.song === 'white_new' && r.stage === 2 && r.note === 'NEW' && r.after === 0, r); }
-  // the switch (N): the levels play the new music, the jukebox's old rows still the old; off again, the old
-  { const r = await p.evaluate(() => { const was = SND.newMusic; MODES.jukebox.key({code: 'KeyN'}); const on = SND.newMusic, kept = localStorage.getItem('hb2.newMusic');
-      SND.setSong('crags'); const level = SND.song; jukePlay(jukeTracks().findIndex(T => T.song === 'crags')); const old = SND.song;
-      MODES.jukebox.key({code: 'KeyN'}); SND.setSong('stacks'); const off = SND.song; jukePlay(0);
-      return { was, on, kept, level, old, off, after: SND.newMusic }; });
-    line('jukeboxSwitch', !r.was && r.on && r.kept === '1' && r.level === 'crags_new' && r.old === 'crags' && r.off === 'stacks' && !r.after, r); }
   // play the third track with the keys
   await p.keyboard.press('ArrowDown'); await p.keyboard.press('ArrowDown'); await p.keyboard.press('Enter');
   await p.waitForTimeout(700);

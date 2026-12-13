@@ -17,7 +17,7 @@ Down to crouch and crawl (or drop through a ledge), P or Escape to pause, M for 
 - `index.html`: the page; loads the engine, then the game
 - `engine/`: the reusable engine, taken from HOMEBOUND v1.0.6 (see `ARCHITECTURE.md`)
 - `game/`: this game: `hb2.js` (wiring), `jelly.js` (Jelly and the chute), `landing.js` (the first level),
-  `testarea.js` (the test area), `audio.js` (synth and placeholder songs), `score.js` (the score rewritten, on trial)
+  `testarea.js` (the test area), `audio.js` (sounds, ambience and the music's sequencer), `score.js` (the music)
 - `tests/`: Playwright scripts that drive the game (`tests/README.md`)
 - `DESIGN.md`: **the game's design**: story, structure, Jelly's powers and decline, the final level. The authority for what gets built.
 - `ARCHITECTURE.md`: how it's built, the brief for the sequel, and where each part stands. Start here.

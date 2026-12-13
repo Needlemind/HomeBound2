@@ -1,24 +1,95 @@
-// ═══ THE SCORE: HOMEBOUND 2's music rewritten (the owner's, 2026-12-13: "each track rewritten. Follow the guidance,
+// ═══ THE SCORE: HOMEBOUND 2's music (rewritten (the owner's, 2026-12-13: "each track rewritten. Follow the guidance,
 // the description, but drop the need for that Amiga sound. Sweeping modern electronic soundtrack is the flavour of
-// the day. Bring emotions, drama, and intrigue to the party") ═══
-// Each song keeps its brief (DESIGN.md, and the notes over each old song in game/audio.js): its key, tempo, tune,
+// the day. Bring emotions, drama, and intrigue to the party"; and, hearing it, made the game's only music) ═══
+// Each song keeps its brief (DESIGN.md): its key, tempo, tune,
 // sections, and everything a level drives (the crags' air, the coral's door, the Deep Run's stretches and crash, the
 // white theme's and the shanty's stages, the well's fall to a heartbeat). What changes is the sound: live synth
 // voices at the full sample rate, not 8-bit samples (wide detuned pads, strings, a brass voice, a formant choir,
 // plucked arpeggios through a tempo-synced ping-pong delay), modern drums, risers, impacts and sidechain pumping, a
 // room per song, and a glue compressor over the whole, so every note lasts as long as it's written, the bass and the
 // heartbeat carry on a phone, and the songs sit at one loudness.
-// On trial: each song is registered with game/audio.js as `<name>_new` (SND.addSong). The jukebox lists them as NEW;
-// its switch (SND.newMusic) has the levels play them. Nothing here runs until one of them is played.
+// Each song is registered with game/audio.js (SND.addSong), whose sequencer plays it a row at a time; what the levels
+// tell the music (SND.state) steers it. Nothing here makes a sound until the music starts.
 (() => {
-  const L = SND.lib, T = L.tunes, ST = L.state;
-  const CH = Object.assign({}, L.chords.SHC, L.chords.RFC, L.chords.TTC);
+  const ST = SND.state;
+
+  // ═══ the tunes and their chords (each song's own are described over it, below). A tune is a bar per row: [[midi,
+  // length in rows]], 0 a rest. A chord: its pad's notes, its arpeggio's, and its bass ═══
+  // HOMEBOUND's tune: the first game's theme, in D minor. HOMEBOUND 2's title theme is this, in D major (TT_A)
+  const MEL_A = [[[69,4],[74,4],[77,6],[76,2]], [[74,6],[72,2],[70,8]], [[70,4],[74,4],[79,6],[77,2]], [[76,8],[73,4],[76,4]]];
+  const SHC = {
+    Dmaj7: { pad: [62, 66, 69, 73], arp: [62, 66, 69, 73, 76, 78], bass: 38 },
+    'E/D': { pad: [64, 68, 71],     arp: [62, 64, 68, 71, 74, 76], bass: 38 },
+    Bm7:   { pad: [59, 62, 66, 69], arp: [59, 62, 66, 69, 71, 74], bass: 35 },
+    Gmaj7: { pad: [55, 59, 62, 66], arp: [55, 59, 62, 66, 67, 71], bass: 31 },
+    A:     { pad: [57, 61, 64, 69], arp: [57, 61, 64, 69, 71, 73], bass: 33 },
+    'F#m7':{ pad: [57, 61, 64, 66], arp: [54, 57, 61, 64, 66, 69], bass: 30 },
+  };
+  const SHM_A = [[[73,6],[71,2],[69,8]], [[68,4],[69,4],[71,8]], [[74,6],[73,2],[69,8]], [[66,12],[0,4]]];
+  const SHM_B = [[[71,4],[74,4],[78,8]], [[76,6],[73,2],[69,8]], [[73,4],[76,4],[78,6],[76,2]], [[74,12],[0,4]]];
+  const SH_ARP = [0, 2, 4, 5, 3, 1, 2, 4];
+  Object.assign(SHC, {
+    'Bbmaj7': { pad: [58, 62, 65, 69], arp: [58, 62, 65, 69, 72, 74], bass: 34 },
+    'Gm/D':   { pad: [62, 67, 70],     arp: [55, 58, 62, 67, 70, 74], bass: 38 },
+    Em7:      { pad: [59, 62, 64, 67], arp: [55, 59, 62, 64, 67, 71], bass: 28 },
+    // level 3: the same, in D minor
+    Dm9:      { pad: [62, 65, 69, 76], arp: [62, 65, 69, 72, 76, 77], bass: 38 },
+    'Eo/D':   { pad: [64, 67, 70],     arp: [62, 64, 67, 70, 74, 76], bass: 38 },
+    Gm7:      { pad: [55, 58, 62, 65], arp: [55, 58, 62, 65, 67, 70], bass: 31 },
+    A7sus:    { pad: [57, 62, 64, 67], arp: [57, 62, 64, 67, 69, 74], bass: 33 },
+    A7:       { pad: [57, 61, 64, 67], arp: [57, 61, 64, 67, 69, 73], bass: 33 },
+  });
+  const STM_A = [SHM_A[0], SHM_A[1], SHM_A[2], [[65,12],[0,4]]];                              // ...and down to F, over B flat
+  const STM_B = [SHM_B[0], [[74,6],[71,2],[67,8]], [[74,4],[77,4],[79,6],[77,2]], [[74,12],[0,4]]];
+  const SPM_A = [[[72,6],[70,2],[69,8]], [[67,4],[69,4],[70,8]], [[74,6],[72,2],[69,8]], [[65,12],[0,4]]];
+  const SPM_B = [[[70,4],[74,4],[77,8]], [[76,6],[73,2],[69,8]], [[74,4],[77,4],[81,6],[77,2]], [[73,12],[0,4]]];
+  const RFC = {
+    Bm:    { pad: [59, 62, 66],     arp: [59, 62, 66, 71, 74, 78], bass: 35 },
+    'C/B': { pad: [60, 64, 67],     arp: [59, 60, 64, 67, 72, 76], bass: 35 },
+    G:     { pad: [55, 59, 62, 66], arp: [55, 59, 62, 66, 67, 71], bass: 31 },
+    'F#7': { pad: [58, 61, 64, 66], arp: [54, 58, 61, 64, 66, 70], bass: 30 },
+    Em:    { pad: [55, 59, 64],     arp: [52, 55, 59, 64, 67, 71], bass: 28 },
+  };
+  const RFM_A = [[[66,6],[67,2],[66,8]], [[64,4],[62,4],[60,8]], [[62,6],[64,2],[67,8]], [[66,12],[0,4]]];
+  const RFM_B = [[[71,4],[69,4],[67,8]], [[66,6],[67,2],[71,8]], [[72,6],[71,2],[67,8]], [[70,12],[0,4]]];
+  const CRL_M = [[[71,8],[67,8]], [[69,12],[0,4]], [[67,6],[66,2],[64,8]], [[66,12],[0,4]]];
+  const DRC = { Em: { bass: 28, stab: [52, 55, 59] }, F: { bass: 29, stab: [53, 57, 60] }, Bb: { bass: 22, stab: [46, 50, 53] }, Ed: { bass: 28, stab: [52, 55, 58] } };
+  const DR_ACID = [0, 0, 1, 0, 12, 0, 1, 6, 0, 0, 1, 0, 13, 12, 6, 1];                        // chewing on the half step and the tritone
+  const DR_ACC = [1, 0, 1, 0, 1, 0, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1];
+  const DR_GALLOP = [0, 2, 3, 6, 8, 10, 11, 14];                                               // the bass: driving, never bouncing
+  const DR_BREAK = { k: [0, 10], s: [4, 12], g: [7, 9, 15] };                                   // the break: kick, snare, ghosts
+  const DR_SIREN = [[76, 77], [76, 77], [76, 70], [77, 76]];                                   // the last stretch: a siren, E and F (and the tritone)
+  const TTC = Object.assign({}, SHC, RFC, {
+    D: { pad: [62, 66, 69], arp: [62, 66, 69, 74, 78, 81], bass: 38 },
+    F: { pad: [60, 65, 69], arp: [53, 57, 60, 65, 69, 72], bass: 29 },
+  });
+  const toMajor = m => m + ([5, 0, 10].includes(((m % 12) + 12) % 12) ? 1 : 0);              // D minor to D major: F, C, B flat up
+  const TT_A = MEL_A.map(b => b.map(([m, len]) => [toMajor(m), len]));                          // HOMEBOUND's tune, in major
+  const TT_B = [[[81,8],[79,4],[78,4]], [[78,6],[76,2],[73,8]], [[76,4],[79,4],[83,6],[81,2]], [[81,12],[0,4]]];   // its answer, up to B
+  const TT_CALL = [[[0,16]], [[0,16]], [[69,4],[74,4],[76,8]], [[78,12],[0,4]]];                // dawn: the call, far off
+  const TT_DEEP = [[[76,8],[77,8]], [[76,8],[77,8]], [[79,8],[78,8]], [[81,16]]];                // the Run's siren, climbing out
+  const TT_HOME = [[[73,6],[71,2],[69,8]], [[68,4],[69,4],[71,8]], [[71,4],[74,4],[78,8]], [[74,12],[0,4]]];   // the Shallows' tune, home
+  const TT_ACID = [0, 0, 1, 0, 12, 0, 1, 7, 0, 0, 1, 0, 12, 7, 1, 0];
+  const TT_GALLOP = [0, 3, 6, 8, 11, 14];
+  const WHC = {                                                                                 // open fifths: no thirds
+    D5:  { pad: [50, 57, 62, 69], arp: [62, 69, 74, 81], bass: 38 },
+    B5:  { pad: [47, 54, 59, 66], arp: [59, 66, 71, 78], bass: 35 },
+    G5:  { pad: [43, 50, 55, 62], arp: [55, 62, 67, 74], bass: 31 },
+    A4:  { pad: [45, 52, 57, 62], arp: [57, 62, 64, 69], bass: 33 },                          // (A sus4: the D held over, never let go)
+  };
+  const bleach = m => m + ([6, 1].includes(((m % 12) + 12) % 12) ? 1 : 0);                   // F sharp, C sharp up: the thirds gone
+  const WH_A = TT_A.map(b => b.map(([m, len]) => [bleach(m), len]));                           // her tune, drained
+  const WH_B = [[[74,8],[0,8]], [[71,8],[76,8]], [[74,16]], [[0,16]]];                          // what's left of it: a fragment, then nothing
+  const SH_A = [[[69,4],[74,2],[79,4],[76,2]], [[74,4],[74,2],[71,6]], [[71,4],[74,2],[79,4],[79,2]], [[76,4],[74,2],[76,6]]];   // the call: her tune, drained, swaying
+  const SH_B = [[[74,6],[0,6]], [[71,4],[76,2],[74,6]], [[0,12]], [[69,6],[0,6]]];                                          // what's left of it
+  const SH_R = [[[0,12]], [[0,6],[62,4],[57,2]], [[0,12]], [[0,6],[57,3],[62,3]]];                                         // the crew's answer, low: "heave"
+  const CH = Object.assign({}, SHC, RFC, TTC);
   const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
   let ac = null, sr = 44100, sg, glue, murk, dry, pumpG, close, revIn, rev, revOut, delIn, dL, dR, fb, cut = false;
   const BF = {}, IRS = {};
 
-  // the loudness (each song's trim, measured on the songs, EBU R128, music alone): the full songs at -29 LUFS, the old
-  // songs' middle, so they sit as before against the sounds; the Deep Run at its height -27, growing to it from -30;
+  // the loudness (each song's trim, measured on the songs, EBU R128, music alone): the full songs at -29 LUFS, which
+  // sits them right against the sounds; the Deep Run at its height -27, growing to it from -30;
   // the quiet scenes -31 to -32 (the coral, the conch's heartbeat, the white theme under the water, the ship far off)
   // ── the rig: song gain ← murk ← glue ← (dry, pumped, the room, the delay); `close` skips the murk (his breath) ──
   function rig() {
@@ -211,7 +282,7 @@
         + nz() * Math.exp(-t * 60) * 0.12; } lp(d, 0.25); });
     BF.stomp = mk(0.7, d => { let ph = 0; for (let i = 0; i < d.length; i++) { const t = i / sr; ph += (62 + 40 * Math.exp(-t * 20)) / sr;
       d[i] = Math.tanh(Math.sin(PI2 * ph) * Math.exp(-t * 9) * 2) * 0.8 + Math.sin(PI2 * 230 * t) * Math.exp(-t * 45) * 0.45 + nz() * Math.exp(-t * 30) * 0.35; } });
-    BF.breath = mk(2.6, d => { let a = 0, b = 0; for (let i = 0; i < d.length; i++) { const t = i / sr, inh = t < 0.95, u = inh ? t / 0.95 : (t - 1.1) / 1.4;   // (his breath: as the old one, finer)
+    BF.breath = mk(2.6, d => { let a = 0, b = 0; for (let i = 0; i < d.length; i++) { const t = i / sr, inh = t < 0.95, u = inh ? t / 0.95 : (t - 1.1) / 1.4;   // (his breath in the helmet)
       const env = t >= 0.95 && t < 1.1 ? 0 : Math.sin(Math.PI * Math.max(0, Math.min(1, u))) ** 1.6 * (inh ? 0.7 : 1);
       const k = (inh ? 0.05 + 0.05 * u : 0.06 - 0.03 * u) * 22050 / sr, w = nz(); a += k * (w - a); b += 0.006 * 22050 / sr * (a - b); d[i] = (a - b) * env; } });
     BF.creak = mk(1.0, d => { let next = 0, k = 0; for (let i = 0; i < d.length; i++) { const t = i / sr, rate = 38 + 70 * Math.sin(Math.PI * Math.min(1, t / 0.9));
@@ -250,12 +321,12 @@
   for (const k in PR) PR[k].id = k;
   // the notes of a tune starting on this row: [[midi, length in rows]]
   const at = (seq, bar, row) => { const o = []; let p = 0; for (const [m, len] of seq[bar]) { if (p === row && m) o.push([m, len]); p += len; } return o; };
-  // a song: registered as name_new; init brings up its room, delay and level whenever it starts
+  // a song: registered with game/audio.js; init brings up its room, delay and level whenever it starts
   // its loudness (trim: a number, or from its stage) follows it as a level changes its stage
   const trimOf = S => typeof S.trim === 'function' ? S.trim() : (S.trim || 1);
   function song(name, S) { S.init = () => init(S); const row = S.row;
     S.row = function (t, ...a) { const v = trimOf(S); if (!cut && v !== S.lv) { S.lv = v; sg.gain.setTargetAtTime(v, t, 0.6); } return row.call(S, t, ...a); };
-    SND.addSong(name + '_new', S); }
+    SND.addSong(name, S); }
 
   // ═══ HOMEBOUND 2: THE THEME. A minute's journey down the game and back (DESIGN.md: the title theme): dawn on the
   // Shallows' lift, the call far off over a shimmering arpeggio; the Reef's B minor on a pulsing bass, its tune muted
@@ -266,9 +337,9 @@
   let ttPrev = 0;
   song('title', {
     bpm: 88, room: 'hall', fb: 0.38, trim: 0.5,
-    sec: { dawn: { ch: ['Dmaj7', 'E/D', 'Dmaj7', 'E/D'], lead: T.TT_CALL, far: true }, reef: { ch: ['Bm', 'C/B', 'G', 'F#7'], lead: T.RFM_A, reef: true },
-      deep: { ch: ['Em', 'F', 'G', 'A'], lead: T.TT_DEEP, deep: true }, tri: { ch: ['D', 'Bm7', 'Gmaj7', 'A'], lead: T.TT_A, full: true },
-      tri2: { ch: ['Gmaj7', 'A', 'Bm7', 'D'], lead: T.TT_B, full: true, sparkle: true }, home: { ch: ['Dmaj7', 'E/D', 'Gmaj7', 'Dmaj7'], lead: T.TT_HOME, home: true } },
+    sec: { dawn: { ch: ['Dmaj7', 'E/D', 'Dmaj7', 'E/D'], lead: TT_CALL, far: true }, reef: { ch: ['Bm', 'C/B', 'G', 'F#7'], lead: RFM_A, reef: true },
+      deep: { ch: ['Em', 'F', 'G', 'A'], lead: TT_DEEP, deep: true }, tri: { ch: ['D', 'Bm7', 'Gmaj7', 'A'], lead: TT_A, full: true },
+      tri2: { ch: ['Gmaj7', 'A', 'Bm7', 'D'], lead: TT_B, full: true, sparkle: true }, home: { ch: ['Dmaj7', 'E/D', 'Gmaj7', 'Dmaj7'], lead: TT_HOME, home: true } },
     order: ['dawn', 'reef', 'deep', 'tri', 'tri2', 'home'],
     row(t, S, bar, row) {
       const R = 60 / 88 / 4, c = CH[S.ch[bar]], beat = row % 4 === 0, low = S.reef || S.deep ? -12 : 0;
@@ -278,13 +349,13 @@
         if (S.sparkle) note(t, c.pad, 16 * R, PR.choir, { v: 0.55 });
       }
       if (S.reef) { if (row % 2 === 0) note(t, c.bass + 12, 1.6 * R, PR.bass, { v: row % 8 === 0 ? 0.9 : 0.5 }); }   // the bass: the Reef's eighths,
-      else if (S.deep) { if (T.TT_GALLOP.includes(row)) note(t, c.bass + 12, 1.2 * R, PR.reese, { v: beat ? 0.9 : 0.65, pump: true }); }   // the Deep's gallop,
+      else if (S.deep) { if (TT_GALLOP.includes(row)) note(t, c.bass + 12, 1.2 * R, PR.reese, { v: beat ? 0.9 : 0.65, pump: true }); }   // the Deep's gallop,
       else { if (row === 0) note(t, c.bass, 15.5 * R, PR.sub, { v: 0.9 });                                    // else long, and pulsing in the triumph
         if (S.full && (row % 4 === 2)) note(t, c.bass + 12, 1.5 * R, PR.bass, { v: 0.45, pump: true }); }
       // the arpeggio: dawn's, rising in; sparse in the Reef; the Deep's acid; sixteenths in the triumph
-      if ((S.far || S.home) && row % 2 === 0) note(t, c.arp[T.SH_ARP[row / 2]] + 12, 0.9 * R, PR.pluck, { v: S.far ? 0.35 + bar * 0.15 : 0.7 - bar * 0.12, pan: -0.4 + (row % 8) / 10 });
+      if ((S.far || S.home) && row % 2 === 0) note(t, c.arp[SH_ARP[row / 2]] + 12, 0.9 * R, PR.pluck, { v: S.far ? 0.35 + bar * 0.15 : 0.7 - bar * 0.12, pan: -0.4 + (row % 8) / 10 });
       if (S.reef && row % 8 === 6) note(t, c.arp[(bar * 2 + row) % c.arp.length], R, PR.pluck, { v: 0.6, pan: -0.5 });
-      if (S.deep && row % 2 === 0) note(t, c.bass + 24 + T.TT_ACID[row], 0.9 * R, PR.acid, { v: row % 8 === 0 ? 0.8 : 0.5, bright: 0.5 + bar * 0.2, pan: 0.4 * Math.sin(bar + row) });
+      if (S.deep && row % 2 === 0) note(t, c.bass + 24 + TT_ACID[row], 0.9 * R, PR.acid, { v: row % 8 === 0 ? 0.8 : 0.5, bright: 0.5 + bar * 0.2, pan: 0.4 * Math.sin(bar + row) });
       if (S.full) note(t, c.arp[(row * 3 + bar) % c.arp.length] + 12, 0.8 * R, PR.pluck, { v: row % 4 === 0 ? 0.75 : 0.45, pan: Math.sin(row * 0.8) * 0.6, pump: true });
       if (S.sparkle && row % 2 === 1) note(t, c.arp[(bar * 8 + row) % c.arp.length] + 24, 2 * R, PR.glass, { v: 0.35, pan: -0.6 + (row % 8) / 6 });
       if (!S.deep && !S.full && ((row === 3 && bar % 2 === 0) || (row === 11 && bar % 2 === 1)))
@@ -327,7 +398,7 @@
     if (row === 0) { note(t, c.pad.map(m => m + (X.low || 0)), 16 * R, PR.warm, { v: 0.9 * v, bright: X.dark || 1, pump: X.pump });
       note(t, c.bass, 15.5 * R, PR.sub, { v: 0.85 * v }); note(t, c.bass + 12, 8 * R, PR.bass, { v: 0.4 * v, bright: 0.7 }); }
     if (row === (X.b2 || 10)) note(t, c.bass + 12, 5 * R, PR.bass, { v: 0.3 * v, bright: 0.7 });
-    if (S.harp && row % (X.arp || 2) === (X.arpOff || 0)) note(t, c.arp[T.SH_ARP[(row / 2 + (X.arp > 2 ? bar : 0)) % 8 | 0]] + (X.arpUp || 0), 0.9 * R, PR.pluck,
+    if (S.harp && row % (X.arp || 2) === (X.arpOff || 0)) note(t, c.arp[SH_ARP[(row / 2 + (X.arp > 2 ? bar : 0)) % 8 | 0]] + (X.arpUp || 0), 0.9 * R, PR.pluck,
       { v: (row % 8 === 0 ? 0.85 : 0.6) * v, pan: -0.45 + (row % 8) / 9, bright: X.dark || 1 });
     if (!S.harp && row % 4 === 2) note(t, c.arp[(row / 2 + bar) % c.arp.length] + 12, 2 * R, PR.glass, { v: 0.5 * v, pan: -0.5 + bar * 0.3 });
     if ((row === 3 && bar % 2 === 0) || (row === 11 && bar % 2 === 1)) note(t, c.arp[(bar * 3 + row) % c.arp.length] + 12, 3 * R, PR.bell, { v: 0.55 * v, pan: 0.6 - bar * 0.3 });
@@ -338,8 +409,8 @@
   }
   song('shallows', {
     bpm: 70, room: 'hall', fb: 0.42, trim: 0.54,
-    sec: { intro: { ch: ['Dmaj7', 'E/D', 'Dmaj7', 'E/D'] }, A: { ch: ['Dmaj7', 'E/D', 'Bm7', 'Gmaj7'], lead: T.SHM_A, harp: true },
-      B: { ch: ['Gmaj7', 'A', 'F#m7', 'Bm7'], lead: T.SHM_B, harp: true, keys: true, beat: true }, C: { ch: ['Gmaj7', 'E/D', 'Gmaj7', 'A'], glass: true, harp: true } },
+    sec: { intro: { ch: ['Dmaj7', 'E/D', 'Dmaj7', 'E/D'] }, A: { ch: ['Dmaj7', 'E/D', 'Bm7', 'Gmaj7'], lead: SHM_A, harp: true },
+      B: { ch: ['Gmaj7', 'A', 'F#m7', 'Bm7'], lead: SHM_B, harp: true, keys: true, beat: true }, C: { ch: ['Gmaj7', 'E/D', 'Gmaj7', 'A'], glass: true, harp: true } },
     order: ['intro', 'A', 'B', 'A', 'C', 'B'],
     row(t, S, bar, row) {
       const R = 60 / 70 / 4;
@@ -357,8 +428,8 @@
   // F sharp down to F ═══
   song('stacks', {
     bpm: 66, room: 'hall', fb: 0.55, trim: 0.51,
-    sec: { intro: { ch: ['Dmaj7', 'Gm/D', 'Dmaj7', 'Gm/D'] }, A: { ch: ['Dmaj7', 'E/D', 'Bm7', 'Bbmaj7'], lead: T.STM_A, harp: true },
-      B: { ch: ['Gmaj7', 'Em7', 'Gm/D', 'Dmaj7'], lead: T.STM_B, harp: true, keys: true }, C: { ch: ['Bbmaj7', 'Gm/D', 'Bbmaj7', 'A'], glass: true, deep: true } },
+    sec: { intro: { ch: ['Dmaj7', 'Gm/D', 'Dmaj7', 'Gm/D'] }, A: { ch: ['Dmaj7', 'E/D', 'Bm7', 'Bbmaj7'], lead: STM_A, harp: true },
+      B: { ch: ['Gmaj7', 'Em7', 'Gm/D', 'Dmaj7'], lead: STM_B, harp: true, keys: true }, C: { ch: ['Bbmaj7', 'Gm/D', 'Bbmaj7', 'A'], glass: true, deep: true } },
     order: ['intro', 'A', 'B', 'A', 'C', 'B'],
     row(t, S, bar, row) {
       const R = 60 / 66 / 4;
@@ -369,7 +440,7 @@
       if (S.deep && bar === 2 && row === 0) [70, 81, 82].forEach((m, i) => note(t + i * 0.05, m, 8 * R, PR.glass, { v: 0.3, pan: -0.5 + i * 0.5 }));   // a cold cluster
       if (bar === 3 && row === 8) hit(t, 'swell', 0.1, { rate: 2.5 / (8 * R) });
       if (S.lead) for (const [m, len] of at(S.lead, bar, row)) {
-        const bend = S.lead === T.STM_A && bar === 3;                                                         // F sharp, sinking to F
+        const bend = S.lead === STM_A && bar === 3;                                                         // F sharp, sinking to F
         note(t, bend ? 65 : m, len * R * 0.95, PR.lead, { v: 1, del: 0.45, pan: 0.15, glide: bend ? [66, len * R * 0.6] : null }); }
     },
   });
@@ -379,8 +450,8 @@
   // and a low pulse building in the answer. At the end (SND.wellMood) it all falls away to a heartbeat ═══
   song('spouts', {
     bpm: 62, room: 'hall', fb: 0.45, trim: 0.59,
-    sec: { intro: { ch: ['Dm9', 'Eo/D', 'Dm9', 'Eo/D'] }, A: { ch: ['Dm9', 'Eo/D', 'Gm7', 'Bbmaj7'], lead: T.SPM_A, harp: true },
-      B: { ch: ['Gm7', 'A7sus', 'Bbmaj7', 'A7'], lead: T.SPM_B, harp: true, pulse: true }, C: { ch: ['Bbmaj7', 'Gm7', 'Eo/D', 'A7'], glass: true } },
+    sec: { intro: { ch: ['Dm9', 'Eo/D', 'Dm9', 'Eo/D'] }, A: { ch: ['Dm9', 'Eo/D', 'Gm7', 'Bbmaj7'], lead: SPM_A, harp: true },
+      B: { ch: ['Gm7', 'A7sus', 'Bbmaj7', 'A7'], lead: SPM_B, harp: true, pulse: true }, C: { ch: ['Bbmaj7', 'Gm7', 'Eo/D', 'A7'], glass: true } },
     order: ['intro', 'A', 'B', 'A', 'C', 'B'],
     row(t, S, bar, row) {
       const R = 60 / 62 / 4, SP = ST.SPS;
@@ -413,7 +484,7 @@
       if (race && q === 3) hit(t + R * 0.4, 'heart', v * 0.55, { rate: 1.1 });
       if (bar === 0 && row === 0) note(t, [38, 45], 63 * R, PR.drone, { v: h ? 0.3 : 0.6 });
       if (bar === 0 && row === 0 && !h && Math.random() < 0.35)                                            // the Shallows, far above
-        for (let b = 0; b < 2; b++) { let p = 0; for (const [m, len] of T.SHM_A[b]) { note(t + (b * 16 + p) * R, m, len * R, PR.lead, { v: 0.35, bright: 0.12, rev: 0.9, del: 0.3 }); p += len; } }
+        for (let b = 0; b < 2; b++) { let p = 0; for (const [m, len] of SHM_A[b]) { note(t + (b * 16 + p) * R, m, len * R, PR.lead, { v: 0.35, bright: 0.12, rev: 0.9, del: 0.3 }); p += len; } }
       if (race && C.air < 0.15 && row === 8 && bar % 2 === 0) note(t, 86, 8 * R, PR.glass, { v: 0.25, rev: 0.5 });   // a thin high warning
     },
   });
@@ -425,8 +496,8 @@
   // runs down (SND.conchAir); his breath in the helmet, quicker and closer as it goes; his heart racing at the last ═══
   song('crags', {
     bpm: 70, room: 'cave', fb: 0.35, trim: 0.55,
-    sec: { intro: { ch: ['Bm', 'C/B', 'Bm', 'C/B'] }, A: { ch: ['Bm', 'C/B', 'G', 'F#7'], lead: T.RFM_A, harp: true },
-      B: { ch: ['Em', 'G', 'C/B', 'F#7'], lead: T.RFM_B, harp: true }, C: { ch: ['G', 'C/B', 'Em', 'F#7'], glass: true } },
+    sec: { intro: { ch: ['Bm', 'C/B', 'Bm', 'C/B'] }, A: { ch: ['Bm', 'C/B', 'G', 'F#7'], lead: RFM_A, harp: true },
+      B: { ch: ['Em', 'G', 'C/B', 'F#7'], lead: RFM_B, harp: true }, C: { ch: ['G', 'C/B', 'Em', 'F#7'], glass: true } },
     order: ['intro', 'A', 'B', 'A', 'C', 'B'],
     row(t, S, bar, row) {
       const R = 60 / 70 / 4, C = ST.CNS, c = CH[S.ch[bar]], air = Math.max(0, Math.min(1, C.air)), race = C.air < 0.3;
@@ -466,7 +537,7 @@
       if (S.harp && (row === 6 || (row === 14 && bar % 2))) note(t, c.arp[(bar * 3 + row) % c.arp.length] + 12, 4 * R, PR.keys, { v: 0.6, pan: 0.4 - bar * 0.25, rev: 0.6, del: 0.35 });
       if (row % 4 === 2) note(t, c.arp[(bar * 4 + row / 2) % c.arp.length] + 24, 2 * R, PR.bell, { v: 0.3, pan: -0.6 + (row % 8) / 5, rev: 0.85, del: 0.4 });
       if (S.choir && row === 0) note(t + 0.1, c.pad, 16 * R, PR.choir, { v: 0.35, rev: 0.8 });
-      if (S.lead) for (const [m, len] of at(T.CRL_M, bar, row)) { note(t, m, len * R * 0.95, PR.str, { v: 1.1, pan: -0.15 }); note(t, m + 12, len * R * 0.9, PR.lead, { v: 0.22, rev: 0.7 }); }
+      if (S.lead) for (const [m, len] of at(CRL_M, bar, row)) { note(t, m, len * R * 0.95, PR.str, { v: 1.1, pan: -0.15 }); note(t, m + 12, len * R * 0.9, PR.lead, { v: 0.22, rev: 0.7 }); }
       if (bar === 3 && row === 8 && S.lead) hit(t, 'swell', 0.08, { rate: 2.5 / (8 * R), rev: 0.5 });
     },
   });
@@ -486,7 +557,7 @@
     sec: { A: { ch: ['Em', 'Em', 'F', 'Em'] }, B: { ch: ['Em', 'Bb', 'F', 'Ed'], riff: true }, C: { ch: ['Em', 'Em', 'F', 'Ed'], brk: true } },
     order: ['A', 'A', 'B', 'B', 'A', 'C'],
     row(t, S, bar, row) {
-      const X = SND.lib.chords.DRC, DM = ST.DRM;
+      const X = DRC, DM = ST.DRM;
       if (!DM.on) { kill(t, this); return; }
       wake(t, this);
       const R = 60 / 138 / 4, c = X[S.ch[bar]], Lv = DM.lvl, beat = row % 4 === 0, brk = S.brk && Lv >= 2, sweep = (0.55 + 0.6 * ((bar + 1) / 4) ** 2) * (Lv >= 4 ? 1.25 : 1);
@@ -495,25 +566,25 @@
       // the beat
       if (!brk) {
         if (beat) { hit(t, 'kick', 0.62); pump(t, 0.6, 0.2); }
-        if (Lv >= 2) { if (T.DR_BREAK.k.includes(row) && !beat) hit(t, 'kick', 0.55);
-          if (T.DR_BREAK.s.includes(row)) hit(t, 'snare', 0.42, { rev: 0.15 });
-          if (T.DR_BREAK.g.includes(row)) hit(t, 'snare', 0.08, { pan: -0.15 }); }
+        if (Lv >= 2) { if (DR_BREAK.k.includes(row) && !beat) hit(t, 'kick', 0.55);
+          if (DR_BREAK.s.includes(row)) hit(t, 'snare', 0.42, { rev: 0.15 });
+          if (DR_BREAK.g.includes(row)) hit(t, 'snare', 0.08, { pan: -0.15 }); }
         if (Lv >= 3) { if (row === 4 || row === 12) hit(t, 'clap', 0.3, { rev: 0.25 }); if (row % 4 === 2) hit(t, 'ohat', 0.07, { pan: 0.25 }); hit(t + R * 0.5, 'shaker', 0.04, { pan: -0.35 }); }
       }
       hit(t, 'hat', row % 4 === 2 ? 0.12 : 0.05, { pan: 0.35 });
       // the gallop and the drone
-      if (!brk && T.DR_GALLOP.includes(row)) note(t, c.bass + 12 + (row === 14 && bar === 3 ? 1 : 0), 0.85 * R, PR.reese, { v: beat ? 1 : 0.75, pump: true });
+      if (!brk && DR_GALLOP.includes(row)) note(t, c.bass + 12 + (row === 14 && bar === 3 ? 1 : 0), 0.85 * R, PR.reese, { v: beat ? 1 : 0.75, pump: true });
       if (row === 0 && bar % 2 === 0) note(t, [c.bass + 24, c.bass + 31], 30 * R, PR.drone, { v: brk ? 1 : 0.7, pump: !brk });
       // the acid line
-      { const m = c.bass + 24 + T.DR_ACID[row] + (Lv >= 3 && T.DR_ACC[row] ? 12 : 0);
-        note(t, m, 0.9 * R, PR.acid, { v: (T.DR_ACC[row] ? 1 : 0.6) * (Lv >= 3 ? 1.2 : 1) * (brk ? 0.7 : 1), bright: brk ? 0.3 + bar * 0.2 : sweep, pan: 0.4 * Math.sin(bar + row * 0.5) }); }
+      { const m = c.bass + 24 + DR_ACID[row] + (Lv >= 3 && DR_ACC[row] ? 12 : 0);
+        note(t, m, 0.9 * R, PR.acid, { v: (DR_ACC[row] ? 1 : 0.6) * (Lv >= 3 ? 1.2 : 1) * (brk ? 0.7 : 1), bright: brk ? 0.3 + bar * 0.2 : sweep, pan: 0.4 * Math.sin(bar + row * 0.5) }); }
       // stabs: low, close, detuned
       if (Lv >= 2 && !brk && (row === 3 || row === 6 || row === 11 || (Lv >= 3 && row === 14)))
         note(t, c.stab, 1.1 * R, PR.stab, { v: 1, pump: true, bright: sweep });
       // the hook, in her rage
       if (Lv >= 3 && S.riff) for (const [m, len] of at(DR_RIFF, bar, row)) note(t, m - 12, len * R * 0.9, PR.riff, { v: 1.1, pump: true, bright: sweep });
       // the siren, in the lights
-      if (Lv >= 4 && (row === 0 || row === 8)) { const m = T.DR_SIREN[bar][row >> 3];
+      if (Lv >= 4 && (row === 0 || row === 8)) { const m = DR_SIREN[bar][row >> 3];
         note(t, m, 7.6 * R, PR.siren, { glide: drPrev ? [drPrev, 0.18] : null }); drPrev = m; }   // (its octave below in the voice)
       // into the phrase: a fill; in the breakdown a riser and a roll
       if (!brk && bar === 3 && row >= 12 && Lv >= 2) hit(t, 'snare', 0.1 + (row - 12) * 0.07, { rate: 0.95 + (row - 12) * 0.05 });
@@ -532,17 +603,17 @@
   // until it's gone ═══
   song('white', {
     bpm: 72, room: 'vast', fb: 0.45, trim: () => [0.53, 0.53, 0.49][ST.WHM.stage] || 0.5,
-    sec: { W1: { ch: ['D5', 'B5', 'G5', 'A4'], lead: T.WH_A }, W2: { ch: ['D5', 'G5', 'D5', 'A4'], lead: T.WH_B } },
+    sec: { W1: { ch: ['D5', 'B5', 'G5', 'A4'], lead: WH_A }, W2: { ch: ['D5', 'G5', 'D5', 'A4'], lead: WH_B } },
     order: ['W1', 'W2'],
     row(t, S, bar, row) {
-      const R = 60 / 72 / 4, c = SND.lib.chords.WHC[S.ch[bar]], st = ST.WHM.stage;
+      const R = 60 / 72 / 4, c = WHC[S.ch[bar]], st = ST.WHM.stage;
       if (row === 0) murkTo(st ? 20000 : 900, t, st ? 1.2 : 0.3);                                           // under the water, then the air
       if (row === 0) { note(t, c.bass, 15.5 * R, PR.sub, { v: 0.8 }); note(t, [c.bass + 12, c.bass + 19], 16 * R, PR.drone, { v: 0.5 }); }
       if (row % 4 === 0 || (st === 0 && row % 2 === 0)) { const k = (bar * 4 + (row >> 2)) % c.arp.length;      // glass: cold, slow, falling
         note(t, c.arp[c.arp.length - 1 - k] + 12, 4 * R, PR.glass, { v: st === 0 ? 0.75 : 0.5, pan: -0.6 + (row / 16) * 1.2 }); }
       if (st >= 1 && row === 0) { note(t, c.pad.map(m => m + 12), 16 * R, PR.pad, { v: 0.55, bright: 0.8 }); note(t, c.pad.map(m => m + 12), 16 * R, PR.choir, { v: 0.3 }); }
       if (st >= 2 && (row === 0 || row === 6)) hit(t, 'heart', row ? 0.3 : 0.5, { rev: 0.25 });             // a heartbeat, slow
-      if (st >= 2 && bar === 0 && row === 0 && S.lead === T.WH_A) hit(t, 'boom', 0.2, { rev: 0.7 });
+      if (st >= 2 && bar === 0 && row === 0 && S.lead === WH_A) hit(t, 'boom', 0.2, { rev: 0.7 });
       for (const [m, len] of at(S.lead, bar, row)) { const d = len * R * 0.98;
         if (st === 0) note(t, m, d, PR.bell, { v: 0.9, pan: 0.2 });
         else { note(t, m, d, PR.lead, { v: st >= 2 ? 1.1 : 0.9, del: 0.35, pan: 0.15 }); }
@@ -557,22 +628,22 @@
   // the hurdy-gurdy's pulse; 2, the whole crew, stamping and clapping ═══
   song('shanty', {
     bpm: 96, rows: 12, room: 'hall', fb: 0.4, dly: 0.5, trim: () => [0.57, 0.48, 0.42][ST.SHM.stage] || 0.45,
-    sec: { S1: { ch: ['D5', 'G5', 'D5', 'A4'], lead: T.SH_A }, S2: { ch: ['B5', 'G5', 'D5', 'A4'], lead: T.SH_B } },
+    sec: { S1: { ch: ['D5', 'G5', 'D5', 'A4'], lead: SH_A }, S2: { ch: ['B5', 'G5', 'D5', 'A4'], lead: SH_B } },
     order: ['S1', 'S1', 'S2'],
     row(t, S, bar, row) {
-      const R = 60 / 96 / 4, c = SND.lib.chords.WHC[S.ch[bar]], st = ST.SHM.stage, w = 9 * Math.sin(t * 0.7) + 5 * Math.sin(t * 2.3);   // (wavering, in cents)
+      const R = 60 / 96 / 4, c = WHC[S.ch[bar]], st = ST.SHM.stage, w = 9 * Math.sin(t * 0.7) + 5 * Math.sin(t * 2.3);   // (wavering, in cents)
       if (row === 0) note(t, [c.bass + 12, c.bass + 19], 12 * R, PR.hurdy, { v: st ? 0.65 : 0.5, cents: w });
       if (row === 0 && bar % 2 === 0) note(t, c.bass, 22 * R, PR.sub, { v: 0.75, cents: w });
       if (st >= 1 && row % 6 === 0) note(t, c.bass + 24, 4 * R, PR.hurdy, { v: 0.35, cents: w, bright: 1.6 });   // the hurdy-gurdy's buzz
       if ((row === 0 && bar % 2 === 1) || (st >= 1 && row === 6)) hit(t, 'stomp', st >= 1 ? 0.55 : 0.25, st ? { rev: 0.2 } : { rev: 0.9 });   // a stamp on the boards
       if (st >= 2 && row === 0) { hit(t, 'stomp', 0.6, { rev: 0.2 }); hit(t, 'kick', 0.3); pump(t, 0.25, 0.4); }
       if (st >= 2 && (row === 3 || row === 9)) hit(t, 'clap', 0.18, { rev: 0.5, pan: 0.3 });
-      if (row === 4 && (bar === 1 || bar === 3) && S.lead === T.SH_A) hit(t, 'creak', 0.3, { rate: 0.75 + bar * 0.05, pan: bar === 1 ? -0.6 : 0.6, rev: 0.6 });   // the timbers
-      if (S.lead === T.SH_B && bar === 0 && row === 0) note(t, 50, 18 * R, PR.brass, { v: 0.6, bright: 0.35, rev: 0.8, cents: w });   // a ship's horn, far off
+      if (row === 4 && (bar === 1 || bar === 3) && S.lead === SH_A) hit(t, 'creak', 0.3, { rate: 0.75 + bar * 0.05, pan: bar === 1 ? -0.6 : 0.6, rev: 0.6 });   // the timbers
+      if (S.lead === SH_B && bar === 0 && row === 0) note(t, 50, 18 * R, PR.brass, { v: 0.6, bright: 0.35, rev: 0.8, cents: w });   // a ship's horn, far off
       for (const [m, len] of at(S.lead, bar, row)) { const d = len * R * 0.92;                                // the call
         if (st === 0) { note(t, m, d, PR.bell, { v: 0.7, cents: w, rev: 0.9, pan: 0.3 }); note(t, m - 12, d, PR.glass, { v: 0.4, cents: w, pan: -0.3 }); }
         else { note(t, m, d, PR.lead, { v: 0.95, cents: w, del: 0.3, pan: 0.25 }); note(t, m + 12, d, PR.glass, { v: 0.2, cents: w, pan: -0.3 }); } }
-      if (st >= 1 && S.lead === T.SH_A) for (const [m, len] of at(T.SH_R, bar, row)) { const d = len * R * 0.9;   // the crew answers
+      if (st >= 1 && S.lead === SH_A) for (const [m, len] of at(SH_R, bar, row)) { const d = len * R * 0.9;   // the crew answers
         note(t, m - 12, d, PR.choirO, { v: st >= 2 ? 1 : 0.7, cents: w - 6, pan: -0.2 }); note(t, m - 24, d, PR.bass, { v: 0.4, cents: w });
         if (st >= 2) note(t, m - 17, d, PR.choirO, { v: 0.7, cents: w + 7, pan: 0.4 }); }
     },

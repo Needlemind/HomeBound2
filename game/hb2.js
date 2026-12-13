@@ -20,7 +20,7 @@ LEVELS.push(
    build(){ this.terrain = drTerrain(); }},
   {L:WK, num:8, name:'THE WRECK', password:'WRECK', hint:'', song:'shanty', drawEnd: t => drawWreckEnd(t), vistas: WK_VISTAS,
    build(){ this.terrain = wkTerrain(); for(let k = 0; k <= 5; k++) heroJellyAsh(1 + k / 5); }},   // (her greys, built now, not mid-play)
-  {L:TA, num:9, name:'TEST AREA', password:'BENCH', hint:'THE WORKBENCH: A PLACE TO TRY THINGS', song:'deep', noJukebox: true,
+  {L:TA, num:9, name:'TEST AREA', password:'BENCH', hint:'THE WORKBENCH: A PLACE TO TRY THINGS', song:'crags', noJukebox: true,
    build(){ this.terrain = buildTestTerrain(TA); }},
 );
 

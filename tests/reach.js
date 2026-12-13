@@ -18,7 +18,9 @@
 //   goals:   [{name, x0, x1, y}]   ground to reach (y: its top)
 //   everyStateSpots: true      find the spots in every state, not just the first (game/reef2.js: its blocks)
 //   states:  [{name, set(L), start, expect: {goal name: true/false}}]   e.g. the seal shut, then open; start
-//            ({x, y}: ground) begins that state somewhere else, e.g. past the first step of a puzzle
+//            ({x, y}: ground) begins that state somewhere else, e.g. past the first step of a puzzle; rides: true
+//            takes the level's rides
+//   rides:   [{name, from: {x0, x1, y}, to: {x, y}}]   moving ground (the Wreck's car): any spot on it reaches to
 const path = require('path'), fs = require('fs');
 const { chromium } = require('playwright');
 const GAME = 'file://' + path.resolve(__dirname, '..', 'index.html') + '?nolog';
@@ -106,6 +108,9 @@ const LV = +(process.argv[2] || 0);
     const states = R.states.map(st => {
       const adj = nodes.map(() => new Set()), how = {};
       for (const n of nodes) for (const pl of PLANS) { if (pl.only && !pl.only(n)) continue; fresh(st); const m = sim(n, pl); if (m !== null && !adj[n.id].has(m)) { adj[n.id].add(m); how[n.id + '>' + m] = pl.name + (pl.dir ? ' ' + pl.dir : ''); } }
+      // rides (a level's moving ground, e.g. the Wreck's car): from any spot on its ground to where it sets him down
+      if (st.rides) for (const rd of R.rides || []) { const to = nearest(rd.to.x, rd.to.y); if (!to) continue;
+        for (const n of nodes) if (Math.abs(n.y - rd.from.y) < 2 && n.x + P.w > rd.from.x0 && n.x < rd.from.x1) { adj[n.id].add(to.id); how[n.id + '>' + to.id] = 'ride ' + rd.name; } }
       return { st, adj, how };
     });
 

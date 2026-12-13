@@ -6,7 +6,7 @@
 // like a mantle's skin, rows of suckers, tentacle pipes, tentacle masts and yards, torn black membrane sails with
 // their emblem (a skull over curling arms), an octopus figurehead, ink cannons, cargo pods of inky blue, banded,
 // dim cerise glands for lamps (their colours, the owner's: cerise and inky blue, bruise-purple shadows). Painted in their own colours; the level's light tints them.
-//   wkTerrain()      the whole level, once (2800 by 1100; tiles when the level grows), and WK_EMIT, what glows
+//   wkTerrain()      the whole level, once (3800 by 1100), and WK_EMIT, what glows
 // Its primitives: wkTent (a tentacle or tentacle pipe along points: shaded tube, bands, suckers along one side),
 // wkBez/wkCurl (points along a curve, a curl), wkSucker, wkPlates (the hull's plates, pixel by pixel), wkPod,
 // wkSuckerPort, wkEmblem, wkMembrane (a torn sail), wkMakersPanel (their wall), wkMakersBeam (their pale stone).
@@ -257,8 +257,8 @@ function wkPaint(g){
   for(let x = 1470; x < WK_W - 20; x += 108) wkSuckerPort(g, x, 872, 7, true);
   for(let x = 1240; x < 1400; x += 70) wkSuckerPort(g, x, 760, 6, true);
   for(let x = 1180; x < WK_W; x += 26) if(x + 8 > stem(980)) wkSucker(g, x + ((x / 26) & 1) * 13, 980 + ((x / 26) & 1) * 10, 4);
-  wkTent(g, wkBez([1160, 840], [1500, 900], [1900, 830], [2300, 905]), 3, 3, {band: 7}); wkTent(g, wkBez([2300, 905], [2500, 950], [2650, 880], [2800, 920]), 3, 3, {band: 7});
-  wkTent(g, wkBez([1250, 1030], [1700, 1000], [2200, 1050], [2800, 1010]), 4, 4, {band: 8});
+  wkTent(g, wkBez([1160, 840], [1500, 900], [1900, 830], [2300, 905]), 3, 3, {band: 7}); wkTent(g, wkBez([2300, 905], [2500, 950], [2650, 880], [2800, 920]), 3, 3, {band: 7}); wkTent(g, wkBez([2800, 920], [3000, 890], [3200, 960], [WK_W, 900]), 3, 3, {band: 7});
+  wkTent(g, wkBez([1250, 1030], [1700, 1000], [2200, 1050], [2800, 1010]), 4, 4, {band: 8}); wkTent(g, wkBez([2800, 1010], [3100, 990], [3400, 1040], [WK_W, 1000]), 4, 4, {band: 8});
   wkTent(g, wkBez([1420, 790], [1418, 830], [1380, 850], [1340, 835]), 2.5, 1, {band: 5, suck: 6, side: -1});        // a pipe curling out of the forecastle's step
   // the makers' inspection, bolted on: a probe into her side (their pale spike, its tip aglow, a conduit trailing away)
   for(const [x, y, a] of [[1520, 940, -0.5], [2250, 925, -2.7]]){ const ex = x + Math.cos(a) * 46, ey = y + Math.sin(a) * 46 + 40;
@@ -271,7 +271,7 @@ function wkPaint(g){
     R(x0, y0, w, 1, WK_S.ink); R(x0, y0 + h - 1, w, 1, WK_S.ink); R(x0, y0, 1, h, WK_S.ink); R(x0 + w - 1, y0, 1, h, WK_S.ink);
     WK_EMIT.push([x0, y0, w, 1, 'cut'], [x0, y0 + h - 1, w, 1, 'cut'], [x0, y0, 1, h, 'cut'], [x0 + w - 1, y0, 1, h, 'cut']); }
   // their cradle under her keel: pale blocks, their thread
-  for(const cx of [1300, 1700, 2100, 2500]){ wkMakersBeam(g, cx, keel + 4, 90, WK_H - keel - 4, {collar: 30}); WK_EMIT.push([cx + 6, keel + 12, 78, 1, 'thread']); }
+  for(const cx of [1300, 1700, 2100, 2500, 2900, 3300, 3700]){ wkMakersBeam(g, cx, keel + 4, 90, WK_H - keel - 4, {collar: 30}); WK_EMIT.push([cx + 6, keel + 12, 78, 1, 'thread']); }
 
   // the figurehead: an octopus's head under the bowsprit, its arms curling down the stem (and their inventory tag on it)
   { const hx = 1090, hy = 724;
@@ -317,13 +317,14 @@ function wkPaint(g){
     g.strokeStyle = WK_S.pipeD; g.lineWidth = 1; for(let i = 0; i + 1 < tips.length; i++){ g.beginPath(); g.moveTo(tips[i], y - 7); g.quadraticCurveTo(tips[i] + 13, y - 3, tips[i + 1], y - 7); g.stroke(); }
     for(const x of tips) wkTent(g, [...wkBez([x, y], [x, y - 4], [x + 1, y - 7], [x, y - 9]), ...wkCurl(x, y - 9, -Math.PI / 2, 1.6, 0.75, (x >> 3) & 1 ? 1 : -1).slice(1)], 1.8, 0.6); };
   rail(WK_FC.x0 + 12, WK_FC.x1 - 10, WK_FC.y);
-  { let x = WK_DECK.x0; for(const H of WK_HOLES){ rail(x, H.x0 - 6, WK_DECK.y); x = H.x1 + 6; } rail(x, WK_MAST.x - 30, WK_DECK.y); rail(WK_MAST.x + 40, WK_W, WK_DECK.y); }
+  { let x = WK_DECK.x0; for(const H of WK_HOLES){ rail(x, H.x0 - 6, WK_DECK.y); x = H.x1 + 6; } rail(x, WK_MAST.x - 30, WK_DECK.y); rail(WK_MAST.x + 40, WK_CLAMP.x0 - 4, WK_DECK.y); }
   // a dim gland on a stalk at the forecastle's head and the waist's end: the ship's own lamps (out, all but glowing)
   for(const [x, y] of [[1150, WK_FC.y], [1400, WK_FC.y], [2140, WK_DECK.y]]){ wkTent(g, wkBez([x, y], [x - 2, y - 8], [x + 3, y - 14], [x + 2, y - 18]), 1.6, 1.2); WK_EMIT.push([x + 2, y - 20, 0, 0, 'gland']); }
 
   // ── the masts: tentacles reaching up (the foremast, his way up next; the main mast beyond); their yards are arms,
   // torn black membranes hung from them; cables for shrouds and stays, beaded with suckers ──
   wkPaintShrouds(g);
+  wkPaintTops(g);
   const cable = (pts, r) => wkTent(g, pts, r, r, {band: 6, col: {ink: WK_S.ink, d: WK_S.pipeD, b: WK_S.pipe, l: WK_S.pipeL}});
   cable(wkBez([WK_STAY.x0, WK_STAY.y0], [1500, 640], [1900, 580], [WK_STAY.x1 - 6, WK_STAY.y1]).map(([x]) => [x, wkStayY(x)]), 1.6);   // the low stay
   cable(wkBez([1100, 640], [1500, 420], [1900, 200], [WK_MAST.x + 4, WK_MAST.top + 22]), 1.2);                          // the forestay
@@ -339,7 +340,7 @@ function wkPaint(g){
     const ex = cx + Math.cos(a1) * r, ey = cy + Math.sin(a1) * r; WK_EMIT.push([Math.round(ex) - 14, Math.round(ey) + 8, 28, 1, 'cut']); }
   // the rings: brass sucker-rings on short cables (from the cut yard, the stay, the course yard)
   for(const A of WK_RINGS){ const top = A.top || (A.from === 'spar' ? 494 : A.from === 'stay' ? wkStayY(A.x) : 600);
-    wkTent(g, [[A.x + 0.5, top], [A.x + 0.5, A.y - 4]], 0.8, 0.8); wkRing(g, A.x, A.y); }
+    const pend = []; for(let y = top; y <= A.y - 4; y++) pend.push([A.x + 0.5, y]); if(pend.length > 1) wkTent(g, pend, 0.8, 0.8); wkRing(g, A.x, A.y); }   // (a pendant: dense points, or it draws only its ends)
 }
 function wkRing(g, x, y){
   g.strokeStyle = WK_S.ink; g.lineWidth = 4; g.beginPath(); g.arc(x + 0.5, y + 0.5, 3.6, 0, 6.3); g.stroke();
@@ -458,11 +459,7 @@ function wkPaintShrouds(g){
       g.strokeStyle = S.face; g.lineWidth = 2; g.beginPath(); g.moveTo(B.x1 - 6, B.y + 5); g.lineTo(cx + 6, B.y + 40); g.stroke();
       wkMakersBeam(g, B.x0, B.y, B.x1 - B.x0, 5, {thread: true});
       for(const bx of [cx - 13, cx + 6]){ R(bx, B.y - 4, 8, 14, D.inner); R(bx, B.y - 4, 8, 1, S.lit); R(bx + 3, B.y, 2, 2, S.face); R(bx + 3, B.y + 6, 2, 2, S.face); } }
-    // their crate on the third yard: an open box, black panels in a pale frame (the stone sits in it)
-    { const C = WK_CRATE, x0 = C.x - 12, x1 = C.x + 12, y = C.y;
-      R(x0, y - 16, x1 - x0, 16, D.inner); R(x0 + 2, y - 14, x1 - x0 - 4, 12, D.band);
-      wkMakersBeam(g, x0, y - 17, 3, 17); wkMakersBeam(g, x1 - 3, y - 17, 3, 17); wkMakersBeam(g, x0, y - 17, x1 - x0, 2);
-      WK_EMIT.push([x0 + 4, y - 15, x1 - x0 - 8, 1, 'thread']); plaque(C.x, y - 12, 0.3); }
+    // (the stones' arms: after the main mast, below)
   }
   // ══ THE MAIN MAST ══
   { const cx = WK_MM.x, top = 60, foot = WK_DECK.y, T = WK_MT, SH = WK_SHR;
@@ -499,4 +496,152 @@ function wkPaintShrouds(g){
       wkMakersBeam(g, C.x0, C.y, C.x1 - C.x0, 4, {thread: true}); wkMakersBeam(g, C.x1 - 4, C.y - 16, 3, 16); wkMakersBeam(g, C.x1 - 8, C.y - 18, 11, 3);
       WK_EMIT.push([C.x1 - 3, C.y - 14, 0, 0, 'lamp']); }
   }
+  // ══ THE MAKERS' ARMS, holding the stones out: a black jointed arm, pale-edged, square collars at the root and the
+  // elbow, its root a block bolted onto the ship (the claw itself, open or shut: wreck-art.js) ══
+  WK_ARMS.forEach((A, i) => { const s = WK_CARRY.stones[i], hx = s.home.x, hy = s.home.y - 16, [rx, ry] = A.root, [ex, ey] = A.elbow;
+    for(const [a, b] of [[[rx, ry], [ex, ey]], [[ex, ey], [hx, hy]]]){
+      g.strokeStyle = D.inner; g.lineWidth = 4; g.lineCap = 'square'; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke();
+      g.strokeStyle = S.lit; g.lineWidth = 1; g.beginPath(); g.moveTo(a[0] - 1, a[1] - 1); g.lineTo(b[0] - 1, b[1] - 1); g.stroke(); }
+    g.lineCap = 'butt';
+    R(rx - 6, ry - 4, 12, 8, D.inner); R(rx - 6, ry - 4, 12, 1, S.lit); R(rx - 4, ry - 2, 2, 2, S.face); R(rx + 2, ry - 2, 2, 2, S.face);   // its root, bolted on
+    R(ex - 3, ey - 3, 6, 6, D.inner); R(ex - 3, ey - 3, 6, 1, S.lit); R(ex - 1, ey - 1, 2, 2, D.seam);                                    // the elbow
+    R(hx - 4, hy - 3, 8, 4, D.inner); R(hx - 4, hy - 3, 8, 1, S.lit);                                                                      // the wrist
+    WK_EMIT.push([hx, hy - 1, 0, 0, 'dot']); });
+}
+
+// ═══ THE TOPS: between the masts and up the mizzen (their shapes and play: game/wreck-tops.js; what moves, wreck-art.js) ═══
+// The makers' machines taking the ship over: their crane on the deck between the masts (a pale tower, its deck, their
+// lift up through it), their station on its tower, the car's cable, the terminus bolted to the mizzen top. Their great
+// clamp round the mizzen's foot, its jaw standing up the top's east side to the nest, bitten into her; the cutter on
+// its arm at the mizzen's head; their arm holding a specimen. The ship's: the mizzen (a tentacle, its tip cut back),
+// its cup, its yards, the crow's nest, the stern castle; the hole they've cut in it, its edges aglow
+function wkPaintTops(g){
+  const R = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); }, S = MAKERS_PALE, D = MAKERS_DARK;
+  const plaque = (x, y, a) => { const keep = ctx; ctx = g; drawMakersPlaque(x, y, a, false); ctx = keep; WK_EMIT.push([x, y + 3, 0, 0, 'glyph']); };
+  const cable = (pts, r) => wkTent(g, pts, r, r, {band: 6});
+  const line = ([x0, y0], [x1, y1], sag = 3) => { const pts = [], n = Math.ceil(Math.hypot(x1 - x0, y1 - y0)); for(let i = 0; i <= n; i++){ const u = i / n; pts.push([x0 + (x1 - x0) * u, y0 + (y1 - y0) * u + Math.sin(u * Math.PI) * sag]); } return pts; };
+  const black = (x0, y0, x1, y1, w = 3) => { g.strokeStyle = D.inner; g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();   // a makers' rod: black, its lit edge
+    g.strokeStyle = S.lit; g.lineWidth = 1; g.beginPath(); g.moveTo(x0 - 1, y0 - 1); g.lineTo(x1 - 1, y1 - 1); g.stroke(); };
+  // the stay between the mastheads (the nest's ring hangs from it)
+  { const pts = []; for(let x = WK_STAY2.x0; x <= WK_STAY2.x1; x++) pts.push([x, wkStay2Y(x)]); cable(pts, 1.1); }
+
+  // ══ THE STERN CASTLE: her poop, high and plated, rows of stern lights; the breach they've cut in it ══
+  { const P = WK_POOP, keel = 1062, [h0, h1] = P.hole;
+    wkPlates(g, P.x0, P.y + 3, WK_W, keel, (x, y) => (x < h0 || x >= h1) && y < keel, 15);
+    R(P.x0, P.y, WK_W - P.x0, 10, WK_S.plateD); R(P.x0, P.y, WK_W - P.x0, 1, WK_S.plateH); R(P.x0, P.y + 1, WK_W - P.x0, 2, WK_S.plateL); R(P.x0, P.y + 9, WK_W - P.x0, 1, WK_S.ink);
+    for(let x = P.x0 + 4; x < WK_W - 2; x += 7) if(x < h0 - 2 || x > h1 + 2) wkSucker(g, x, P.y + 5, 1.1);
+    for(let y = P.y + 50; y < 700; y += 64) for(let x = P.x0 + 40 + ((y >> 6) & 1) * 30; x < WK_W - 20; x += 62) if(x < h0 - 16 || x > h1 + 16) wkSuckerPort(g, x, y, 6, y > 600);
+    wkTent(g, wkBez([P.x0, P.y + 30], [3560, P.y + 40], [3620, P.y + 20], [h0 - 6, P.y + 34]), 2.5, 2, {band: 6});
+    wkTent(g, wkBez([h1 + 6, P.y + 34], [3740, P.y + 22], [3780, P.y + 44], [WK_W, P.y + 30]), 2.5, 2, {band: 6});
+    const tips = []; for(let x = P.x0 + 10; x < WK_W - 6; x += 26) if(x < h0 - 8 || x > h1 + 8) tips.push(x);       // her rail: curled tips
+    for(const x of tips) wkTent(g, [...wkBez([x, P.y], [x, P.y - 4], [x + 1, P.y - 7], [x, P.y - 9]), ...wkCurl(x, P.y - 9, -Math.PI / 2, 1.6, 0.75, (x >> 3) & 1 ? 1 : -1).slice(1)], 1.8, 0.6);
+    // the breach: a square hole through her, straight down into the dark of her hold; their black frame bolted round
+    // its lip, the cut glowing down its sides; their thread on the frame
+    R(h0, P.y, h1 - h0, P.floor - P.y, '#07040c');
+    for(let y = P.y + 20; y < P.floor; y += 34){ R(h0 + 2, y, 4, 2, WK_S.fleshL); R(h1 - 6, y + 12, 4, 2, WK_S.fleshL); }   // her ribs, cut through
+    R(h0, P.floor, h1 - h0, WK_H - P.floor, '#0c0612');
+    for(const x of [h0 - 6, h1]){ R(x, P.y - 3, 6, 18, D.inner); R(x, P.y - 3, 6, 1, S.lit); R(x + 2, P.y + 2, 2, 2, S.face); R(x + 2, P.y + 9, 2, 2, S.face); }
+    WK_EMIT.push([h0, P.y + 12, 1, 300, 'cut'], [h1 - 1, P.y + 12, 1, 300, 'cut'], [h0 - 5, P.y - 2, h1 - h0 + 10, 1, 'thread']);
+    plaque(h1 + 30, P.y + 24, 0.35); }
+
+  // ══ THE CRANE: their tower from the deck, its deck (a gap for their lift), the lift's duct, a post up to its head ══
+  { const C = WK_CRANE, Dk = WK_CRD, top = Dk.y;
+    wkMakersBeam(g, C.tower, top, C.tw, WK_DECK.y - top, {collar: 34, thread: true});
+    { const x0 = WK_LIFT.x, x1 = x0 + WK_LIFT.w; R(x0 + 2, top + 4, WK_LIFT.w - 4, WK_DECK.y - top - 4, D.inner);     // the lift: an open-faced duct
+      for(let y = top + 10; y < WK_DECK.y - 4; y += 22){ R(x0 + 3, y, WK_LIFT.w - 6, 1, D.seam); R(x0 + 3, y + 1, WK_LIFT.w - 6, 1, D.band); }
+      wkMakersBeam(g, x0 - 1, top, 4, WK_DECK.y - top); WK_EMIT.push([x0 + 4, top + 6, 1, WK_DECK.y - top - 12, 'vthread'], [x1 - 5, top + 6, 1, WK_DECK.y - top - 12, 'vthread']);
+      wkMakersBeam(g, x0 - 4, WK_DECK.y - 6, WK_LIFT.w + 8, 6, {collar: 8}); R(x0 + 1, WK_DECK.y - 5, WK_LIFT.w - 2, 3, '#000'); }
+    wkMakersBeam(g, Dk.x0, top, Dk.gap[0] - Dk.x0, 5, {thread: true}); wkMakersBeam(g, Dk.gap[1], top, Dk.x1 - Dk.gap[1], 5, {thread: true});
+    black(Dk.x0 + 6, top + 5, C.tower, top + 50, 3); black(Dk.x1 - 6, top + 5, C.tower + C.tw, top + 50, 3);          // braces
+    wkMakersBeam(g, C.tower + 2, C.py + 2, 6, top - C.py - 2);                                                    // the post up to its head
+    wkMakersBeam(g, C.px - 2, C.py - 3, C.tower + 8 - C.px + 2, 5, {collar: 6});
+    plaque(C.tower + 6, 260, 0.35); plaque(C.tower + 6, 520, 0.3); }
+
+  // ══ THE STATION: their platform on a tower (solid to its foot, legs under it); the car's cable down to the mizzen ══
+  { const T = WK_STA, [t0, t1] = T.tower;
+    wkMakersBeam(g, t0, T.y + 4, t1 - t0, T.foot - T.y - 4, {collar: 30, thread: true});
+    for(const x of [t0 + 2, t1 - 6]) wkMakersBeam(g, x, T.foot, 4, WK_DECK.y - T.foot);
+    black(t0 + 3, T.foot, t1 - 3, WK_DECK.y - 4, 2); black(t1 - 3, T.foot, t0 + 3, WK_DECK.y - 4, 2);
+    wkMakersBeam(g, T.x0, T.y, T.x1 - T.x0, 5, {thread: true});
+    wkMakersBeam(g, T.x1 - 6, T.y - 42, 5, 42); wkMakersBeam(g, T.x1 - 10, T.y - 45, 22, 4);                        // the cable's head
+    plaque(Math.round((t0 + t1) / 2), 300, 0.4); WK_EMIT.push([T.x1 - 8, T.y - 50, 0, 0, 'lamp']);
+    const C = WK_CAR, a = [C.x0 + C.w / 2 + 2, C.y0 - C.hang], b = [C.x1 + C.w / 2 + 2, C.y1 - C.hang];
+    g.strokeStyle = S.ink; g.lineWidth = 3; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke();      // their cable: straight, taut (theirs don't sag)
+    g.strokeStyle = S.lit; g.lineWidth = 1; g.beginPath(); g.moveTo(a[0], a[1] - 1); g.lineTo(b[0], b[1] - 1); g.stroke(); }
+
+  // ══ THE MIZZEN: its trunk (its tip cut back by their cutter), its yards, the crow's nest; its top a cup ══
+  { const cx = WK_MZ.x, foot = WK_DECK.y, top = 70, T = WK_MZT, N = WK_NEST;
+    // sails, torn, under its yards
+    wkMembrane(g, WK_MZY[1].x0 + 6, WK_MZY[1].x1 - 8, WK_MZY[1].y + 8, 30, 0.9);
+    // the trunk, from the deck to its head: no curl (they've cut it back, a slice at a time)
+    const spine = []; for(let y = foot; y >= top; y--){ const u = (foot - y) / (foot - top); spine.push([cx + Math.sin(u * 4.5) * 1.4, y]); }
+    wkTent(g, spine, 10, 3.2, {band: 11, suck: 9, side: -1});
+    g.fillStyle = '#ff9ac8'; g.beginPath(); g.ellipse(cx, top, 3.4, 1.6, 0, 0, 6.3); g.fill(); WK_EMIT.push([cx - 3, top - 1, 7, 1, 'cut']);   // its cut tip
+    // its yards: the first east (its root rising to the trunk), the second west
+    wkArm(g, WK_MZY[0].x0, WK_MZY[0].x1 - 2, WK_MZY[0].y, 0, 1, [cx + 4, WK_MZY[0].y - 20]);
+    wkArm(g, WK_MZY[1].x0, WK_MZY[1].x1, WK_MZY[1].y, -1, 1.1, [cx - 4, WK_MZY[1].y - 18]);
+    // its top: a cup (its east lip the makers' jaw)
+    { const cxT = (T.x0 + T.x1) / 2, w = T.x1 - T.x0, ih = T.y - T.rim, dh = Math.round(ih * 0.6), rx = w / 2 - T.rw;
+      g.fillStyle = WK_S.ink; g.beginPath(); g.moveTo(T.x0 + 4, T.y + T.h); g.lineTo(T.x1, T.y + T.h); g.quadraticCurveTo(T.x1 - 20, T.y + 40, cxT, T.y + 42); g.quadraticCurveTo(T.x0 + 20, T.y + 40, T.x0 + 4, T.y + T.h); g.fill();
+      g.fillStyle = WK_S.plateD; g.beginPath(); g.moveTo(T.x0 + 6, T.y + T.h); g.lineTo(T.x1 - 2, T.y + T.h); g.quadraticCurveTo(T.x1 - 22, T.y + 37, cxT, T.y + 39); g.quadraticCurveTo(T.x0 + 22, T.y + 37, T.x0 + 6, T.y + T.h); g.fill();
+      for(let x = T.x0 + 20; x < T.x1 - 14; x += 13){ g.strokeStyle = WK_S.plate; g.lineWidth = 1; g.beginPath(); g.moveTo(x, T.y + T.h + 1); g.quadraticCurveTo(x + 3, T.y + 22, x + 2, T.y + 32); g.stroke(); }
+      g.fillStyle = WK_S.flesh; g.beginPath(); g.ellipse(cxT, T.y + 2, rx, dh, 0, Math.PI, 2 * Math.PI); g.closePath(); g.fill();
+      for(let k = 1; k < 7; k++){ g.strokeStyle = k & 1 ? WK_S.fleshL : '#2e1238'; g.lineWidth = 1; g.beginPath(); g.ellipse(cxT, T.y + 4, rx * k / 7 + 2, (dh - 4) * k / 7, 0, Math.PI, 2 * Math.PI); g.stroke(); }
+      R(T.x0 + T.rw, T.y, T.x1 - T.x0 - 2 * T.rw, T.h, WK_S.plateD); R(T.x0 + T.rw, T.y, T.x1 - T.x0 - 2 * T.rw, 1, WK_S.plateH); R(T.x0 + T.rw, T.y + 1, T.x1 - T.x0 - 2 * T.rw, 2, WK_S.plateL); R(T.x0 + T.rw, T.y + T.h - 1, T.x1 - T.x0 - 2 * T.rw, 1, WK_S.ink);
+      for(let x = T.x0 + T.rw + 3; x < T.x1 - T.rw - 2; x += 6) wkSucker(g, x, T.y + 5, 0.9);
+      const pts = wkBez([T.x0 + T.rw / 2, T.y + T.h], [T.x0 + T.rw / 2, T.y - ih * 0.4], [T.x0 + T.rw / 2 + 1, T.rim + 14], [T.x0 + T.rw / 2, T.rim + 5]);
+      pts.push(...wkCurl(T.x0 + T.rw / 2, T.rim + 5, -Math.PI / 2, 4, 0.75, -1).slice(1)); wkTent(g, pts, T.rw / 2, 2.2, {band: 6, suck: 8, side: -1}); }
+    wkTent(g, [...spine.filter(([, y]) => y <= T.y + 2)], 10 * 0.72, 3.2, {band: 11, suck: 9, side: -1});              // (the trunk rises from its floor)
+    // the crew's holes: the first's porthole in the top's west lip, inside; the second's pod at the first yard's end
+    wkSuckerPort(g, WK_OCTO5.x, WK_OCTO5.y, 5);
+    { const O = WK_OCTO6; g.fillStyle = WK_S.ink; g.beginPath(); g.ellipse(O.x, O.y + 4, 9, 7, 0, 0, 6.3); g.fill();
+      const gr = g.createRadialGradient(O.x - 3, O.y + 1, 1, O.x, O.y + 4, 9); gr.addColorStop(0, WK_S.plateL); gr.addColorStop(1, WK_S.plateD);
+      g.fillStyle = gr; g.beginPath(); g.ellipse(O.x, O.y + 4, 8, 6, 0, 0, 6.3); g.fill(); wkSuckerPort(g, O.x, O.y + 2, 4); }
+    // the pulleys the crews' lines run over: sucker-blocks under the yard and the nest
+    for(const H of WK_HAUL){ const [x, y] = H.pulley; g.fillStyle = WK_S.ink; g.beginPath(); g.arc(x, y, 3.5, 0, 6.3); g.fill(); g.fillStyle = WK_S.brass; g.beginPath(); g.arc(x - 0.5, y - 0.5, 2.5, 0, 6.3); g.fill(); g.fillStyle = WK_S.brassL; g.fillRect(x - 2, y - 2, 1, 1); }
+    // the crow's nest: a small cup at its head (its east side the jaw)
+    { const w = N.x1 - N.x0, cxN = (N.x0 + N.x1) / 2;
+      g.fillStyle = WK_S.ink; g.beginPath(); g.moveTo(N.x0 + 2, N.y + N.h); g.lineTo(N.x1, N.y + N.h); g.quadraticCurveTo(N.x1 - 12, N.y + 28, cxN, N.y + 30); g.quadraticCurveTo(N.x0 + 12, N.y + 28, N.x0 + 2, N.y + N.h); g.fill();
+      g.fillStyle = WK_S.plateD; g.beginPath(); g.moveTo(N.x0 + 4, N.y + N.h); g.lineTo(N.x1 - 2, N.y + N.h); g.quadraticCurveTo(N.x1 - 14, N.y + 25, cxN, N.y + 27); g.quadraticCurveTo(N.x0 + 14, N.y + 25, N.x0 + 4, N.y + N.h); g.fill();
+      for(let x = N.x0 + 16; x < N.x1 - 10; x += 11){ g.strokeStyle = WK_S.plate; g.lineWidth = 1; g.beginPath(); g.moveTo(x, N.y + N.h + 1); g.quadraticCurveTo(x + 2, N.y + 16, x + 1, N.y + 22); g.stroke(); }
+      R(N.x0 + N.rw, N.y, w - N.rw, N.h, WK_S.plateD); R(N.x0 + N.rw, N.y, w - N.rw, 1, WK_S.plateH); R(N.x0 + N.rw, N.y + 1, w - N.rw, 2, WK_S.plateL); R(N.x0 + N.rw, N.y + N.h - 1, w - N.rw, 1, WK_S.ink);
+      for(let x = N.x0 + N.rw + 3; x < N.x1 - 2; x += 6) wkSucker(g, x, N.y + 4, 0.8);
+      const pts = wkBez([N.x0 + 5, N.y + N.h], [N.x0 + 5, N.y - 4], [N.x0 + 6, N.rim + 4], [N.x0 + 5, N.rim + 2]); pts.push(...wkCurl(N.x0 + 5, N.rim + 2, -Math.PI / 2, 3, 0.75, -1).slice(1));
+      wkTent(g, pts, 5, 2, {band: 5, suck: 6, side: -1}); }
+    // the mizzen's shrouds, down from the nest to the top's lips
+    for(const x of [T.x0 + 6, T.x0 + 40]) cable(line([cx - 4, N.y + 20], [x, T.rim + 4]), 0.8);
+  }
+  // ══ THE TERMINUS: their bracket bolted onto the top's west lip; a buffer where the car stops ══
+  { const T = WK_TERM; black(T.x0 + 10, T.y + 5, WK_MZT.x0, T.y + 50, 3); black(T.x0 + 50, T.y + 5, WK_MZT.x0, T.y + 30, 2);
+    wkMakersBeam(g, T.x0, T.y, T.x1 - T.x0, 5, {thread: true}); R(WK_MZT.x0 - 2, T.y - 2, 12, 14, D.inner); R(WK_MZT.x0 - 2, T.y - 2, 12, 1, S.lit);   // its clamp on the lip
+    WK_EMIT.push([WK_MZT.x0 + 9, T.y - 2, 1, 14, 'cut']);
+    wkMakersBeam(g, T.x0 - 2, T.y - 12, 5, 12); R(T.x0 - 3, T.y - 13, 7, 2, D.inner); }
+  // ══ THEIR GREAT CLAMP round the mizzen's foot (no way aft along the deck), its jaw up the top's east side to the
+  // nest, teeth bitten into the cup's lip and the nest's; the cuts aglow. Their arm off it, holding the specimen; the
+  // cutter's arm off the jaw's head ══
+  { const C = WK_CLAMP, J = WK_JAW;
+    R(C.x0, C.top, C.x1 - C.x0, WK_DECK.y - C.top, D.inner);
+    for(let y = C.top + 8; y < WK_DECK.y - 8; y += 46) for(let x = C.x0 + 6; x < C.x1 - 20; x += 46){ R(x, y, 40, 40, D.band); R(x, y, 40, 1, D.edge); R(x, y + 39, 40, 1, D.seam); }
+    wkMakersBeam(g, C.x0, C.top, C.x1 - C.x0, 8, {collar: 30, thread: true}); wkMakersBeam(g, C.x0, WK_DECK.y - 12, C.x1 - C.x0, 12, {collar: 30});
+    wkMakersBeam(g, C.x0, C.top, 8, WK_DECK.y - C.top, {collar: 40}); wkMakersBeam(g, C.x1 - 8, C.top, 8, WK_DECK.y - C.top, {collar: 40});
+    // its jaws on the trunk: two pale blocks closing on it, biting; the trunk's skin pinched, the cut glowing
+    for(const y of [C.top + 70, C.top + 200]){ wkMakersBeam(g, WK_MZ.x - 34, y, 22, 26, {collar: 7}); wkMakersBeam(g, WK_MZ.x + 12, y, 22, 26, {collar: 7});
+      R(WK_MZ.x - 12, y + 4, 24, 18, WK_S.plateD); for(let k = 0; k < 4; k++) R(WK_MZ.x - 10 + k * 6, y + 6, 2, 14, WK_S.plate); WK_EMIT.push([WK_MZ.x - 12, y + 3, 24, 1, 'cut'], [WK_MZ.x - 12, y + 22, 24, 1, 'cut']); }
+    plaque(C.x0 + 40, C.top + 120, 0.5); plaque(C.x1 - 40, C.top + 230, 0.4);
+    // the jaw: their pale slab up the top's east side to the nest, teeth over each lip
+    wkMakersBeam(g, J.x, J.top, J.w, WK_MZT.y + WK_MZT.h - J.top, {collar: 26, thread: true});
+    for(const [y, n] of [[WK_MZT.rim + 6, 3], [J.top + 2, 2]]) for(let k = 0; k < n; k++){ R(J.x - 6, y + k * 9, 7, 5, S.face); R(J.x - 6, y + k * 9, 7, 1, S.lit); R(J.x - 6, y + k * 9 + 4, 7, 1, S.ink); WK_EMIT.push([J.x - 8, y + k * 9 + 2, 2, 1, 'cut']); }
+    wkMakersBeam(g, J.x - 2, J.top - 3, J.w + 4, 4);
+    // the specimen's arm: from the clamp up under the car's way (the frame, and what's in it, move: wreck-art.js)
+    const [a, b, c] = WK_SPEC.arm; for(const [p, q] of [[a, b], [b, c]]) black(p[0], p[1], q[0], q[1], 5);
+    for(const [x, y] of [a, b]){ R(x - 4, y - 4, 8, 8, D.inner); R(x - 4, y - 4, 8, 1, S.lit); R(x - 1, y - 1, 2, 2, D.edge); }
+    // the cutter's arm: off the jaw's head, up to the mizzen's cut tip
+    const W = WK_CUT; black(W.root[0], W.root[1], W.elbow[0], W.elbow[1], 4); black(W.elbow[0], W.elbow[1], W.head[0], W.head[1], 3);
+    R(W.elbow[0] - 3, W.elbow[1] - 3, 6, 6, D.inner); R(W.elbow[0] - 3, W.elbow[1] - 3, 6, 1, S.lit);
+    R(W.head[0] - 5, W.head[1] - 4, 10, 8, D.inner); R(W.head[0] - 5, W.head[1] - 4, 10, 1, S.lit); WK_EMIT.push([W.head[0] - 4, W.head[1] + 1, 1, 1, 'dot']);
+    for(let k = 0; k < 6; k++){ const x = WK_MZ.x - 14 + hash2(k, 671) * 28, y = WK_MZT.y - 1 - (hash2(k, 672) > 0.7 ? 1 : 0); R(Math.round(x), Math.round(y), 2, 1, '#c84a8c'); }   // slices fallen into the cup
+  }
+  // the egg's stump: the end of a yardarm they cut away, sticking out past the jaw, its cut end aglow
+  { const T = WK_TIP; wkTent(g, wkBez([WK_JAW.x + WK_JAW.w, T.y + 20], [T.x0 - 20, T.y + 14], [T.x0, T.y + 4], [T.x1, T.y + 3]), 3.4, 3, {band: 7, suck: 6, side: 1});
+    g.fillStyle = '#ff9ac8'; g.beginPath(); g.ellipse(T.x1 + 1, T.y + 3, 1.5, 3.4, 0, 0, 6.3); g.fill(); WK_EMIT.push([T.x1 + 1, T.y, 1, 6, 'cut']); }
 }

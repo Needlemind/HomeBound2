@@ -88,6 +88,9 @@ const wkPostLive = (L, Q) => L.boom.to !== Q.to && L.boom.k === L.boom.to;   // 
 // foot, and the pair's porthole (a stone in it and that octopus can't get out). One fallen below its yard washes home
 const WK_K = [newSocket({x: 2128, y: WK_FY[1].y}), newSocket({x: 2496, y: WK_MY[1].y})];
 const WK_CRATE = {x: 2264, y: WK_FY[2].y};
+// the makers' arms that hold the stones out (the owner's: the first stone, in a crate, read as a coral-level box, not a
+// thing to take): each a jointed arm from its root, down to a claw round the stone's home; open once it's taken
+const WK_ARMS = [{root: [2264, 462], elbow: [2280, 482]}, {root: [2622, 212], elbow: [2580, 222]}];
 const WK_CARRY = {stones: [newCarryStone({x: WK_CRATE.x, y: WK_CRATE.y}), newCarryStone({x: 2552, y: WK_MY[1].y})], sockets: WK_K,
   lost: s => s === WK_CARRY.stones[0] ? s.y + 9 > WK_FY[1].y + 6 : s.y + 9 > WK_MY[1].y + 6};
 const WK_VENTS = [newSpout({x: WK_VENT.x, w: WK_VENT.w, base: WK_VENT.base, top: WK_VENT.top, out: 1, on: () => socketOn(WK_CARRY, WK_K[0])})];
@@ -115,6 +118,7 @@ function wkShReset(L){
   if(L.cp >= WK_CP_FT){ carrySeat0(WK_CARRY.stones[0], WK_K[0]); WK_VENTS[0].k = 1; L.hatch[0] = {shut: true, t: 99}; }
   if(L.cp >= WK_CP_MT){ L.boom.k = L.boom.to = 1; L.swung = 1; L.hatch[1] = {shut: true, t: 99}; }
   wkBoomPlace(L); wkHatchPlace(L);
+  wkTopsReset(L);                                                 // (the Tops: wreck-tops.js)
 }
 function wkHatchPlace(L){ WK_HATCH.forEach((H, i) => H.w = L.hatch[i].shut ? H.w0 : 0); }
 function carrySeat0(s, k){ k.stone = s; s.socket = k; s.x = k.x - 4; s.y = k.y - 9; }   // (seated quietly)
@@ -166,7 +170,7 @@ function drawWKPostReach(L){
 // where the watchers keep, as he goes: high on the foremast while he climbs it; on the main mast's head once he's across
 const WK_PERCH_FORE = [[2073, 298], [2297, 266], [2196, 116], [2700, 182], [2188, 124], [2604, 110], [2660, 112]];
 const WK_PERCH_MAIN = [[2604, 108], [2660, 110], [2630, 60], [2760, 150], [2500, 156], [2297, 266], [2188, 124]];
-const wkShStage = L => L.cp >= WK_CP_MT || (P.x > WK_STRUT.x + 20 && P.y < WK_DECK.y - 30) ? 2 : L.cp >= WK_CP_FOOT || P.x > 2100 ? 1 : 0;
+const wkShStage = L => L.cp >= WK_CP_TERM || P.x > WK_TERM.x0 - 40 ? 4 : L.cp >= WK_CP_CAP || (P.x > 2600 && P.y < 160) ? 3 : L.cp >= WK_CP_MT || (P.x > WK_STRUT.x + 20 && P.y < WK_DECK.y - 30) ? 2 : L.cp >= WK_CP_FOOT || P.x > 2100 ? 1 : 0;
 
 // what the reach checker (tests/reach.js) should find, the whole level: the Gangway from her tunnel to the foremast's
 // foot (the slings with it: it asks for each ring at many moments), then the Shrouds, stone by stone, switch by

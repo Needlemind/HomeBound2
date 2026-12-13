@@ -191,6 +191,12 @@ const SND = (() => {
         d[i] = (Math.sin(2 * Math.PI * ph) + 0.22 * Math.sin(4 * Math.PI * ph) + 0.2 * Math.sin(2 * Math.PI * ph2)) * e * warb; }
     };
     B.call = buf(1.4, (d, n) => callOf(d, n, 990, [[0, 0.18, 1], [0.22, 0.16, 11 / 8], [0.42, 0.14, 7 / 6], [0.6, 0.5, 13 / 8]], 0.35));
+    B.chirp = buf(0.9, (d, n) => {   // the watchers' chatter (their C): two quick chirps, sweeping up and falling back
+      for (let k = 0; k < 2; k++) { const s0 = Math.floor(k * 0.45 * SR); let ph = 0;
+        for (let i = s0; i < n; i++) { const u = (i - s0) / SR; if (u > 0.4) break;
+          const f = u < 0.12 ? 1000 * Math.pow(1.8, u / 0.12) : 1800 * Math.pow(0.8 / 1.8, Math.min(1, (u - 0.12) / 0.23));
+          ph += f / SR; d[i] += Math.sin(2 * Math.PI * ph) * (u < 0.05 ? u / 0.05 : Math.max(0, 1 - (u - 0.05) / 0.33)); } }
+    });
     B.call2 = buf(1.0, (d, n) => callOf(d, n, 820, [[0, 0.16, 1], [0.24, 0.42, 3 / 2]], 0.7));
     B.grind = buf(2.6, (d, n) => {   // stone sliding on stone, then settling with a clunk
       let y = 0; for (let i = 0; i < n; i++) { const t = i / SR, env = Math.min(1, t / 0.2) * (t < 2.1 ? 1 : Math.max(0, (2.4 - t) / 0.3));
@@ -308,23 +314,16 @@ const SND = (() => {
       s2.buffer = got('drill'); s2.playbackRate.value = 0.7 + Math.random() * 0.6; g.gain.value = 0.09 + Math.random() * 0.06; p.pan.value = Math.random() * 1.6 - 0.8;
       s2.connect(g); g.connect(p); p.connect(ambBus); p.connect(revSend); s2.start(now + 0.1);
     }
-    if (now > nextCall && amb(want) === 'shallows' && !SPS.want) { // the creature's kind, calling far off across the water
-      nextCall = now + 12 + Math.random() * 14;
+    // the watchers' kind chattering far off (their C, `chirp`: their everyday calling; their A and B mean something,
+    // game/creature.js, so they're kept for when they do): across the water in the Shallows, and somewhere about
+    // everywhere else (not in the dark room, only the drips; not in the Deep Run or on the Wreck)
+    const shore = amb(want) === 'shallows' && !SPS.want;
+    if (now > nextCall && (shore || !(want === 'coral' && !CRL.on) && !['deeprun', 'white', 'shanty'].includes(want))) {
+      nextCall = now + (shore ? 10 + Math.random() * 12 : 7 + Math.random() * 9);
       const s2 = ac.createBufferSource(), g = ac.createGain(), p = panner();
-      s2.buffer = got(Math.random() < 0.5 ? 'call' : 'call2'); s2.playbackRate.value = 0.8 + Math.random() * 0.35; g.gain.value = 0.03 + Math.random() * 0.02;
+      s2.buffer = got('chirp'); s2.playbackRate.value = 0.7 + Math.random() * 0.5; g.gain.value = 0.04 + Math.random() * 0.025;
       if (p.pan) p.pan.value = Math.random() * 1.6 - 0.8;
       s2.connect(g); g.connect(p); p.connect(ambBus); p.connect(revSend); s2.start(now + 0.1);
-    }
-    if (now > nextCall && !(want === 'coral' && !CRL.on) && !['deeprun', 'white', 'shanty'].includes(want)) { // distant alien call (not in the dark room: only the drips)
-      nextCall = now + 7 + Math.random() * 9;
-      const o = ac.createOscillator(), g = ac.createGain(), p = panner(), t = now + 0.1, f = 700 + Math.random() * 500;
-      o.type = 'sine'; p.pan.value = Math.random() * 1.6 - 0.8;
-      for (let k = 0; k < 2; k++) {
-        const s = t + k * 0.45;
-        o.frequency.setValueAtTime(f, s); o.frequency.exponentialRampToValueAtTime(f * 1.8, s + 0.12); o.frequency.exponentialRampToValueAtTime(f * 0.8, s + 0.35);
-        g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(0.025, s + 0.05); g.gain.linearRampToValueAtTime(0, s + 0.38);
-      }
-      o.connect(g); g.connect(p); p.connect(ambBus); p.connect(revSend); o.start(t); o.stop(t + 1);
     }
   }
 
@@ -384,7 +383,7 @@ const SND = (() => {
     setInterval(tick, 25);
   }
 
-  const VOL = { sand: 0.2, stone: 0.08, wade: 0.13, call: 0.15, call2: 0.15, grind: 0.3, hum: 0.28, glint: 0.06, chime: 0.2, egg: 0.24, ping: 0.26, jump: 0.25, land: 0.35, step: 0.12, drop: 0.25, orb: 0.22, scrap: 0.2, splash: 0.35, win: 0.35, chute: 0.3, pinch: 0.3, stomp: 0.35, alarm: 0.22, crash: 0.4, lever: 0.35, rumble: 0.6, swim: 0.18, flick: 0.3, o2: 0.22, heart: 0.55, sting: 0.32, surge: 0.3, drip: 0.2, give: 0.4, rush: 0.32, plunge: 0.45, gurgle: 0.25, grumble: 0.28, snap: 0.2, creak: 0.22 };
+  const VOL = { sand: 0.2, stone: 0.08, wade: 0.13, call: 0.15, call2: 0.15, chirp: 0.13, grind: 0.3, hum: 0.28, glint: 0.06, chime: 0.2, egg: 0.24, ping: 0.26, jump: 0.25, land: 0.35, step: 0.12, drop: 0.25, orb: 0.22, scrap: 0.2, splash: 0.35, win: 0.35, chute: 0.3, pinch: 0.3, stomp: 0.35, alarm: 0.22, crash: 0.4, lever: 0.35, rumble: 0.6, swim: 0.18, flick: 0.3, o2: 0.22, heart: 0.55, sting: 0.32, surge: 0.3, drip: 0.2, give: 0.4, rush: 0.32, plunge: 0.45, gurgle: 0.25, grumble: 0.28, snap: 0.2, creak: 0.22 };
   const VARY = { step: 0.3, sand: 0.35, stone: 0.3, wade: 0.25, scrap: 0.2, orb: 0.06, glint: 0 };
   // pan -1 left to 1 right; v scales its usual volume; wet (0-1) sends more of it into the reverb, so it
   // sounds further off, echoing back across the water

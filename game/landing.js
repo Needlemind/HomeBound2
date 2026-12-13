@@ -329,9 +329,9 @@ const PLAY_LANDING = {
     kitSteps(L.steps, L.mural > 0 && !L.exit); kitLap(SH1_LAPS);
     creatureIdle(SH1_BIRD);
     if(L.wake !== 1) updateJellyWake(L);
-    if(L.speck === 0 && P.x > 520){ L.speck = 1; SND.sfx('call2', 1.1, 0.6, 0.3, 0.9); }   // far off, as it lifts: echoing
+    if(L.speck === 0 && P.x > 520){ L.speck = 1; SND.sfx('chirp', 1.1, 0.6, 0.3, 0.9); }   // far off, as it lifts: echoing
     else if(L.speck > 0 && L.speck < 80) L.speck++;
-    if(L.flyT === 0 && P.grnd && P.x > SH1_ISLAND.x0 && P.x < SH1_ISLAND.x1 && P.y + P.h <= SH1_ISLAND.y + 1){ L.flyT = 1; L.flyX = camX + VW + 16; SND.sfx('call', 1, 0.8, 0.6, 0.6); }   // from just off screen, coming in
+    if(L.flyT === 0 && P.grnd && P.x > SH1_ISLAND.x0 && P.x < SH1_ISLAND.x1 && P.y + P.h <= SH1_ISLAND.y + 1){ L.flyT = 1; L.flyX = camX + VW + 16; SND.sfx('call', 1, 0.8, 0.6, 0.6); }   // look: coming in (game/creature.js, the calls)   // from just off screen, coming in
     else if(L.flyT > 0 && L.flyT <= 320) L.flyT++;
     // the door: near it on the ground, she reaches out; then it slides up into the rock
     updateAlienDoor(SH1_DOOR);

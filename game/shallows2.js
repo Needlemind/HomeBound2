@@ -201,12 +201,12 @@ function updateBird(L){
   const B = L.bird; if(!B) return;
   if(B.fly){ if(++B.fly.t >= (B.fly.to ? SH2_FLY : 90)){ if(B.fly.to) B.perch = SH2_PERCH.indexOf(B.fly.to); else B.gone = true; B.fly = null; } return; }
   if(B.gone) return;
-  const go = (to) => { B.fly = {from: SH2_PERCH[B.perch], to, t: 0}; SND.sfx('call', 1.05, kitPan(SH2_PERCH[B.perch].x), 0.6); };
+  const go = (to) => { B.fly = {from: SH2_PERCH[B.perch], to, t: 0}; watcherCall('here', SH2_PERCH[B.perch].x, 1.05, 0.6); };
   if(B.perch === 0 && P.x > SH2_PERCH[0].x - 50) go(SH2_PERCH[1]);             // he's close: on, over the water
   else if(B.perch === 1 && sh2On(SH2_S1)) go(SH2_PERCH[2]);
   else if(B.perch === 2 && sh2On(SH2_S2)) go(SH2_PERCH[3]);
   else if(B.perch === 3 && sh2On(SH2_END)){ go(null); L.auto = true; }                 // gone for good: after it
-  else if((frame % 110) === 0 && Math.abs(SH2_PERCH[B.perch].x - (camX + VW / 2)) < VW / 2){ B.hop = 8; SND.sfx('call2', 1.15, kitPan(SH2_PERCH[B.perch].x), 0.35); }   // come on
+  else if((frame % 110) === 0 && Math.abs(SH2_PERCH[B.perch].x - (camX + VW / 2)) < VW / 2){ B.hop = 8; watcherCall('here', SH2_PERCH[B.perch].x, 1.15, 0.35); }   // come on
   if(B.hop > 0) B.hop--;
 }
 function birdNow(L){                                 // where it is: {x, y, sit}
@@ -270,6 +270,7 @@ const PLAY_SH2 = {
     if(!L.pan) return me; const k = sh2PanK(L.pan.t); return me + (L.pan.y - VH * 0.5 - me) * k; },
   tick(){                                            // held moments play here: the camera showing a far gate; the door
     const L = LEVEL, D = L.door;
+    watchersHerald(SH2_WATCHERS);                    // (each one's "look", just before it comes into view)
     if(L.pan){
       seesawGates(SH2_PZ);
       camX += (this.camX() - camX) * 0.12; camY += (this.camY() - camY) * 0.1;
@@ -280,10 +281,10 @@ const PLAY_SH2 = {
     if(L.end && L.end.t < SH2_E2.end){                // the conch, taken
       const t = ++L.end.t, W = SH2_WATCHERS[2];
       if(t === 1) SND.sfx('chime', 1.2, kitPan(SH2_CONCH.x), 0.7);
-      if(t === SH2_E2.lift){ W.gone = true; SND.sfx('call', 1, kitPan(W.x), 0.7); }
-      if(t === SH2_E2.grab){ SND.sfx('call2', 1.1, kitPan(SH2_CONCH.x), 0.9); SND.sfx('glint', 1.3, kitPan(SH2_CONCH.x), 0.6);
+      if(t === SH2_E2.lift){ W.gone = true; watcherCall('look', W.x, 1, 0.7); }
+      if(t === SH2_E2.grab){ watcherCall('chat', SH2_CONCH.x, 1.1, 0.9); SND.sfx('glint', 1.3, kitPan(SH2_CONCH.x), 0.6);
         for(let k = 0; k < 6; k++) burst(SH2_CONCH.x, SH2_CONCH.y - 4, '#ffd84a', 1); }
-      if(t === SH2_E2.land + 12) SND.sfx('call2', 1.15, kitPan(SH2_PERCH[0].x), 0.6);   // there, and calling back
+      if(t === SH2_E2.land + 12) watcherCall('here', SH2_PERCH[0].x, 1.15, 0.6);   // there, and calling back
       camX += (this.camX() - camX) * 0.08; camX = Math.max(0, Math.min(WW - VW, camX));   // the camera goes with it, a little
       if(t === SH2_E2.end) L.bird = {perch: 0, fly: null, hop: 0, gone: false};
       P.dir = 1; return;

@@ -107,7 +107,7 @@ const PLAY_TEST = {
   drawBackground: (cx, cy) => drawTestBackground(cx, cy),
   downTaken: () => carryTakesDown(TA_CARRY),
   speed: () => spoutSlows(TA_SPOUTS),
-  update(){ updateCarry(TA_CARRY); for(const S of TA_SPOUTS) updateSpout(S); },
+  update(){ watchersHerald([TA_WATCHER]); updateCarry(TA_CARRY); for(const S of TA_SPOUTS) updateSpout(S); },
   drawWorld(){
     for(const [x, t] of TA_SIGNS) px(t, x, 236, '#7ac4b0');
     ctx.fillStyle = '#12303a'; ctx.fillRect(2365, 214, 14, 46);               // the watcher's post (in view of both sockets)

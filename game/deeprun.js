@@ -385,7 +385,7 @@ function drFlockReset(L){ L.birds = Array.from({length: DR_FLOCK.n}, (_, i) => (
   vx: 0, vy: 0, ph: i * 0.9, i, sit: false, up: false, hop: 0, face: true})); L.popT = 0; }
 function drFlockTick(L){
   const t = frame, n = DR_FLOCK.n;
-  if(L.inPocket) L.popT++;
+  if(L.inPocket && ++L.popT === 8) watcherCall('look', DR_SHAFT.x0 + 10, 1, 0.8);   // (just before the first comes up)
   for(const b of L.birds){
     let tx, ty, swim = true;
     if(drHeadDown(L)){
@@ -412,7 +412,7 @@ function drFlockTick(L){
     // the pocket: up out of the puddle, one by one; then on foot (hops), behind him, watching
     if(!b.up){ if(L.popT < 18 + b.i * 14){ b.x = DR_SHAFT.x0 + 6 + (b.i % 3) * 6; b.y = DR_PK.floor + 6; continue; }
       b.up = true; b.sit = true; b.hop = 1; b.hx0 = b.x; b.hy0 = DR_PK.floor - 4; b.hx1 = DR_SHAFT.x1 + 6 + b.i * 4; b.face = true;
-      SND.sfx('splash', 1.6 + b.i * 0.05, kitPan(b.x), 0.35); if(b.i % 3 === 0) creatureCall(b.x, 1.1 + b.i * 0.03, 0.5); continue; }
+      SND.sfx('splash', 1.6 + b.i * 0.05, kitPan(b.x), 0.35); if(b.i % 3 === 0) watcherCall('chat', b.x, 1.1 + b.i * 0.03, 0.5); continue; }
     if(L.end){ b.sit = false; b.flyT = (b.flyT || 0) + 1; if(b.flyT > b.i * 6){ b.x += 2.2 + (b.i % 3) * 0.25; b.y = Math.max(DR_TUN.roof + 9 + (b.i % 3) * 5, b.y - 0.6) + Math.sin(t * 0.3 + b.ph) * 0.4; b.face = true; } continue; }
     if(b.hop > 0){ b.hop++; const u = Math.min(1, b.hop / 12); b.x = b.hx0 + (b.hx1 - b.hx0) * u; b.y = b.hy0 + (DR_PK.floor - b.hy0) * u - Math.sin(u * Math.PI) * 7;
       if(b.hop >= 12){ b.hop = 0; b.y = DR_PK.floor; } continue; }

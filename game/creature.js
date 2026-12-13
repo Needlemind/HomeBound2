@@ -7,7 +7,7 @@
 //
 //   const B = newCreature({perch: {x, y}, seal: Z, vista: 0, show: {path, light, open, close, fade, end}})
 //   creatureReset(B) in play.start; updateCreature(B) in play.update; drawCreature(B) in play.drawWorld
-//   creatureAt(B): where it is now (a vista's camera can follow it). creatureCall(x, rate, v): its call, from x
+//   creatureAt(B): where it is now (a vista's camera can follow it). watcherCall(kind, x, rate, v): a call, by what it means (below)
 // show.path: [frame, x, y] (its feet), eased between; light: the frame it lights each stone; open, close, fade:
 // [from, to] frames for the seal opening, closing, and the stones going dark; end: back on its perch.
 
@@ -24,12 +24,31 @@ function drawBirdRows(rows, x, y, flip){
   rows.forEach((r, j) => { for(let i = 0; i < r.length; i++){ const ch = r[i]; if(ch === '.') continue;
     ctx.fillStyle = BIRD_PAL[ch]; ctx.fillRect(Math.round(x + (flip ? r.length - 1 - i : i)), Math.round(y + j), 1, 1); } });
 }
-// its call: on screen, clear and close; off screen, a little quieter and echoing, as if from somewhere across
-// the water (fading out altogether further off)
-function creatureCall(x, rate, v = 1){
-  const seen = x > camX - 8 && x < camX + VW + 8, k = seen ? 1 : 0.7 * kitNear(x); if(k <= 0) return;
-  SND.sfx(Math.random() < 0.6 ? 'call' : 'call2', rate || 0.92 + Math.random() * 0.16, kitPan(x), v * k, seen ? 0 : 0.85);
+// ═══ What the watchers' calls mean (the owner's, 2026-12-13). Each has its own sound (game/audio.js):
+//   look (A, `call`, the warbling glide): "pay attention to me". Just before one comes into view (watchHerald), as
+//        they arrive, and when one shows him something.
+//   here (B, `call2`, the short two notes): "over here". Leading him on; waiting where he should go.
+//   chat (C, `chirp`, two quick sweeping chirps): their everyday calling. Perched, startled, flying off, far off
+//        (the ambience's far chatter is this too).
+// On screen a call is clear and close; off screen a little quieter and echoing, as if from somewhere across the
+// water (fading out altogether further off). ═══
+const WATCH_CALL = {look: 'call', here: 'call2', chat: 'chirp'};
+function watcherCall(kind, x, rate, v = 1, near = false){
+  const seen = near || x > camX - 8 && x < camX + VW + 8, k = seen ? 1 : 0.7 * kitNear(x); if(k <= 0) return;
+  SND.sfx(WATCH_CALL[kind], rate || 0.92 + Math.random() * 0.16, kitPan(x), v * k, seen ? 0 : 0.85);
 }
+// just before a watcher comes into view, its "look" call, once (until the level begins again: watchReset, from
+// GAME.onReset), from the side it's coming in on. One already in view when it's first checked has arrived with
+// the scene: no call. A level calls watchHerald (or watchersHerald, for a list) each frame from its tick
+const WATCH_SEEN = new Set(), WATCH_M = 56;                   // (how far off screen: about a second's walk)
+function watchReset(){ WATCH_SEEN.clear(); }
+function watchHerald(o, x, y, rate = 1){
+  if(!o || WATCH_SEEN.has(o)) return;
+  if(x > camX && x < camX + VW && y > camY && y < camY + VH){ WATCH_SEEN.add(o); return; }
+  if(x > camX - WATCH_M && x < camX + VW + WATCH_M && y > camY - WATCH_M && y < camY + VH + WATCH_M){
+    WATCH_SEEN.add(o); watcherCall('look', x, rate, 0.9, true); }
+}
+function watchersHerald(list){ for(const W of list) if(!W.gone) watchHerald(W, W.x, W.y - 8); }
 
 function newCreature(cfg){ const B = {cfg}; creatureReset(B); return B; }
 function creatureReset(B){ B.mode = 'sit'; B.t = 0; B.callT = 240; }
@@ -47,11 +66,12 @@ function showOpen(B){                                // how far open its flight 
 }
 function updateCreature(B){
   const C = B.cfg, Pe = C.perch, Z = C.seal, W = C.show;
+  if(B.mode === 'sit') watchHerald(B, Pe.x, Pe.y - 8);
   const near = Math.abs(P.x + 5 - Pe.x) < 56 && Math.abs(P.y + P.h - Pe.y) < 50;
   if(B.mode === 'sit'){
-    if(Z && Z.solved){ B.mode = 'off'; B.t = 0; creatureCall(Pe.x, 1.12); }
+    if(Z && Z.solved){ B.mode = 'off'; B.t = 0; watcherCall('chat', Pe.x, 1.12); }
     else if(W && VIS.cur && VIS.cur === VIS.spots[C.vista] && VIS.t === 40){ B.mode = 'show'; B.t = 0; }   // once each time he looks
-    else if(near){ B.mode = 'up'; B.t = 0; creatureCall(Pe.x, 1.25, 0.8); }
+    else if(near){ B.mode = 'up'; B.t = 0; watcherCall('chat', Pe.x, 1.25, 0.8); }
   } else if(B.mode === 'up'){                         // startled: it hangs above its perch until he's gone
     B.t++; const far = Math.abs(P.x + 5 - Pe.x) > 90 || P.y + P.h > LEVEL.bed - 2 && Math.abs(P.x + 5 - Pe.x) > 40;
     if(Z && Z.solved){ B.mode = 'off'; B.t = 30; }
@@ -59,9 +79,9 @@ function updateCreature(B){
   } else if(B.mode === 'show'){
     B.t++;
     const sealX = Z.x0 + Z.w0;
-    if(B.t === W.path[1][0]) creatureCall(Pe.x, 1);
+    if(B.t === W.path[1][0]) watcherCall('look', Pe.x, 1);            // watch: the answer
     W.light.forEach((f, i) => { if(B.t === f){ Z.showLit = i + 1; stoneBurst(Z, i); const x = Z.stones[i].x;
-      SND.sfx('chime', 1 + i * 0.26, kitPan(x), 0.7); creatureCall(x, 1 + i * 0.12, 0.8); } });
+      SND.sfx('chime', 1 + i * 0.26, kitPan(x), 0.7); watcherCall('look', x, 1 + i * 0.12, 0.8); } });
     if(B.t === W.open[0]) SND.sfx('grind', 1.25, kitPan(sealX), 0.6);
     if(B.t === W.close[0]) SND.sfx('grind', 1.35, kitPan(sealX), 0.5);
     if(B.t >= W.fade[1]) Z.showLit = 0;
@@ -71,7 +91,7 @@ function updateCreature(B){
     Z.showDim = B.mode === 'show' && B.t >= W.fade[0] ? Math.max(0, 1 - (B.t - W.fade[0]) / (W.fade[1] - W.fade[0])) : null; }
 }
 function creatureIdle(B){                            // now and then, a call from its perch (call from play.update)
-  if(B.mode === 'sit' && --B.callT <= 0){ B.callT = 360 + Math.random() * 420; creatureCall(B.cfg.perch.x, 0, 0.8); }
+  if(B.mode === 'sit' && --B.callT <= 0){ B.callT = 360 + Math.random() * 420; watcherCall('chat', B.cfg.perch.x, 0, 0.8); }
 }
 function creatureAt(B){                              // where it is now, its feet
   if(B.mode === 'show') return showPos(B, B.t);

@@ -1,23 +1,31 @@
 // Sound: the music's sequencer (the songs themselves are the score, game/score.js, registered here with addSong),
-// the sound effects (synthesised at 22kHz), the ambience (each area's sea, the lap of water, the drilling in the rock,
+// the sound effects (synthesised at the device's own rate, in floating point), the ambience (each area's sea, the lap of water, the drilling in the rock,
 // the creature's kind calling), rain, and what the levels tell the music (the well, his air, the Deep Run, the stages).
 const SND = (() => {
-  const SR = 22050;
+  // the sounds are made at the device's rate (SR, set as the sound starts). They were written at 22050: K(a) turns a
+  // one-pole filter's step at that rate into the same filter at this one, so each keeps its colour
+  let SR = 22050, KC = {};
+  const Kx = a => 1 - Math.pow(1 - a, 22050 / SR), K = a => KC[a] || (KC[a] = Kx(a));
   let ROW = 60 / 88 / 4;                 // seconds per row of the score; each song sets its own tempo
   let ac = null, master, musicBus, sfxBus, ambBus, revSend;
   let musicOn = true;
   const B = {};
 
-  function buf(sec, fn) {
+  // a sound is made the first time it's wanted (got), and the rest a few at a time once the sound starts, so the
+  // first tap doesn't stall: buf only notes how to make it
+  const buf = (sec, fn) => ({ lazy: 1, sec, fn });
+  const got = k => { const b = B[k]; return b && b.lazy ? (B[k] = make(b.sec, b.fn)) : b; };
+  function make(sec, fn) {
     const n = Math.floor(sec * SR), b = ac.createBuffer(1, n, SR), d = b.getChannelData(0);
     fn(d, n);
     let pk = 0; for (let i = 0; i < n; i++) pk = Math.max(pk, Math.abs(d[i]));
     const g = pk > 0 ? 0.95 / pk : 1;
-    for (let i = 0; i < n; i++) d[i] = Math.round(d[i] * g * 127) / 128; // 8-bit like Amiga samples
+    for (let i = 0; i < n; i++) d[i] *= g;
     return b;
   }
-  const lp = (d, a) => { let y = 0; for (let i = 0; i < d.length; i++) { y += a * (d[i] - y); d[i] = y; } };
+  const lp = (d, a) => { const k = K(a); let y = 0; for (let i = 0; i < d.length; i++) { y += k * (d[i] - y); d[i] = y; } };
   const noise = () => Math.random() * 2 - 1;
+  const soft = (d, hz) => { const k = 1 - Math.exp(-2 * Math.PI * hz / SR); for (let p = 0; p < 2; p++) { let y = 0; for (let i = 0; i < d.length; i++) { y += k * (d[i] - y); d[i] = y; } } };   // the top rolled off (two poles)
 
   function bell(d, notes) {
     for (let i = 0; i < d.length; i++) {
@@ -91,12 +99,12 @@ const SND = (() => {
     });
     B.rumble = buf(2.2, (d, n) => {  // deep machinery waking far below
       let ph = 0, y = 0; for (let i = 0; i < n; i++) { const t = i / SR; ph += (38 + 6 * Math.sin(t * 3)) / SR;
-        y += 0.02 * (noise() - y);
+        y += K(0.02) * (noise() - y);
         d[i] = (Math.sin(2 * Math.PI * ph) * 0.6 + y * 3) * Math.min(1, t / 0.3) * Math.min(1, (2.2 - t) / 0.8); }
     });
     // ── the deep's sounds ──
     B.swim = buf(0.4, (d, n) => {   // a swim stroke: soft water push
-      let y = 0; for (let i = 0; i < n; i++) { const t = i / SR; y += 0.06 * (noise() - y); d[i] = y * 4 * Math.sin(Math.PI * Math.min(1, t / 0.4)); }
+      let y = 0; for (let i = 0; i < n; i++) { const t = i / SR; y += K(0.06) * (noise() - y); d[i] = y * 4 * Math.sin(Math.PI * Math.min(1, t / 0.4)); }
     });
     B.sting = buf(0.4, (d, n) => {  // her sting: a crackle of sparks over a falling zap (HOMEBOUND 2, the Reef)
       for (let i = 0; i < n; i++) { const t = i / SR, f = 1500 + 1600 * Math.exp(-t * 18);
@@ -119,19 +127,20 @@ const SND = (() => {
     B.drill = buf(3, (d, n) => {    // distant machinery: a grinding, chattering drill
       let ph = 0, y = 0; for (let i = 0; i < n; i++) { const t = i / SR; ph += (95 + 8 * Math.sin(t * 2.3)) / SR;
         const saw = (ph % 1) * 2 - 1, chat = (Math.sin(2 * Math.PI * 17 * t) > 0 ? 1 : 0.35);
-        y += 0.15 * ((saw * 0.7 + noise() * 0.5) * chat - y);
+        y += K(0.15) * ((saw * 0.7 + noise() * 0.5) * chat - y);
         d[i] = y * Math.min(1, t / 0.4) * Math.min(1, (3 - t) / 0.6); }
       lp(d, 0.2);
     });
     B.deepamb = buf(6, (d, n) => {  // the pressure of deep water: low rumble, slow swell
-      let y = 0, z = 0; for (let i = 0; i < n; i++) { const t = i / SR; y += 0.004 * (noise() - y); z += 0.02 * (noise() - z);
+      let y = 0, z = 0; for (let i = 0; i < n; i++) { const t = i / SR; y += K(0.004) * (noise() - y); z += K(0.02) * (noise() - z);
         d[i] = y * 9 * (0.7 + 0.3 * Math.sin(2 * Math.PI * t / 6)) + z * 0.4; }
     });
     // ── ambience ──
     B.waves = buf(8, (d, n) => {    // surf: two slow swells breaking and hissing back, loops
-      let y = 0, y2 = 0; for (let i = 0; i < n; i++) { const t = i / SR, w = noise(); y += 0.18 * (w - y); y2 += 0.02 * (w - y2);
+      let y = 0, y2 = 0; for (let i = 0; i < n; i++) { const t = i / SR, w = noise(); y += K(0.18) * (w - y); y2 += K(0.02) * (w - y2);
         const sw = Math.pow(0.5 - 0.5 * Math.cos(2 * Math.PI * t / 4), 2.2), hiss = Math.pow(Math.max(0, Math.sin(2 * Math.PI * (t / 4 - 0.15))), 3);
         d[i] = (y - y2) * (0.15 + sw * 0.9) + (w - y) * hiss * 0.12; }
+      soft(d, 9000);                                                   // (the hiss crisp, not fizzing)
       for (let i = 0; i < 3000; i++) { const f = i / 3000; d[i] *= f; d[n - 1 - i] *= f; }
     });
     B.heart = buf(0.35, (d, n) => {   // a muffled heartbeat thump
@@ -148,7 +157,8 @@ const SND = (() => {
     B.sand = buf(0.12, (d, n) => {   // a footstep in dry sand: a scatter of tiny grains crunching, over a soft body
       for (let k = 0; k < 18; k++) { const at = Math.floor(Math.random() * 0.075 * SR), len = Math.floor(SR * 0.004), a = (0.3 + Math.random() * 0.7) * Math.exp(-at / SR * 18);
         for (let j = 0; j < len && at + j < n; j++) d[at + j] += noise() * a * Math.exp(-j / (len / 4)); }
-      let y = 0; for (let i = 0; i < n; i++) { const t = i / SR; y += 0.06 * (noise() - y); d[i] += y * 2.2 * Math.exp(-t * 45); }
+      let y = 0; for (let i = 0; i < n; i++) { const t = i / SR; y += K(0.06) * (noise() - y); d[i] += y * 2.2 * Math.exp(-t * 45); }
+      soft(d, 9000);
     });
     B.stone = buf(0.1, (d, n) => {   // a footstep on rock: a dry tap
       for (let i = 0; i < n; i++) { const t = i / SR; d[i] = Math.sin(2 * Math.PI * 190 * t) * Math.exp(-t * 70) * 0.6 + noise() * Math.exp(-t * 220); } lp(d, 0.35);
@@ -160,12 +170,12 @@ const SND = (() => {
     });
     B.sea = buf(8, (d, n) => {       // the lagoon: a gentle wash, rising and falling (loops)
       let y = 0, y2 = 0; for (let i = 0; i < n; i++) { const t = i / SR, u = t / 8 * 2 * Math.PI;
-        y += 0.03 * (noise() - y); y2 += 0.004 * (noise() - y2);
+        y += K(0.03) * (noise() - y); y2 += K(0.004) * (noise() - y2);
         d[i] = (y * 0.8 + y2 * 3) * (0.55 + 0.3 * Math.sin(u * 2) + 0.15 * Math.sin(u * 3 + 1)); }
     });
     B.lap = buf(6, (d, n) => {       // water lapping at stone: clops and slaps, a gurgle running back (loops)
       let at = 0.1; while (at < 5.9) { const f = 130 + Math.random() * 110, a = 0.5 + Math.random() * 0.5, st = Math.floor(at * SR);
-        let y = 0; for (let j = 0; j < SR * 0.6; j++) { const i = (st + j) % n, u = j / SR; y += 0.09 * (noise() - y);
+        let y = 0; for (let j = 0; j < SR * 0.6; j++) { const i = (st + j) % n, u = j / SR; y += K(0.09) * (noise() - y);
           d[i] += a * (Math.sin(2 * Math.PI * f * u * (1 - u * 0.6)) * Math.exp(-u * 32) * 0.8 + noise() * Math.exp(-u * 40) * 0.35 + y * Math.exp(-u * 6) * 0.9); }
         at += 0.45 + Math.random() * 0.9; }
       lp(d, 0.3);
@@ -184,7 +194,7 @@ const SND = (() => {
     B.call2 = buf(1.0, (d, n) => callOf(d, n, 820, [[0, 0.16, 1], [0.24, 0.42, 3 / 2]], 0.7));
     B.grind = buf(2.6, (d, n) => {   // stone sliding on stone, then settling with a clunk
       let y = 0; for (let i = 0; i < n; i++) { const t = i / SR, env = Math.min(1, t / 0.2) * (t < 2.1 ? 1 : Math.max(0, (2.4 - t) / 0.3));
-        y += 0.09 * (noise() - y); const st = 0.55 + 0.45 * Math.sin(2 * Math.PI * 13 * t + 3 * Math.sin(2 * Math.PI * 1.7 * t));
+        y += K(0.09) * (noise() - y); const st = 0.55 + 0.45 * Math.sin(2 * Math.PI * 13 * t + 3 * Math.sin(2 * Math.PI * 1.7 * t));
         d[i] = (y * 2.4 * st + Math.sin(2 * Math.PI * 47 * t) * 0.3) * env;
         if (t > 2.3) { const u = t - 2.3; d[i] += (Math.sin(2 * Math.PI * 68 * u) * 0.9 + noise() * 0.4) * Math.exp(-u * 18); } }
     });
@@ -193,7 +203,7 @@ const SND = (() => {
     B.drag = buf(2, (d, n) => {     // a block dragged, held: one smooth grating scrape, looped (its roughness swells and eases
       let y = 0, y2 = 0, g = 0;      // on whole cycles of the loop, so it joins without a seam), crumbs now and then
       for (let i = 0; i < n; i++) { const t = i / SR;
-        y += 0.16 * (noise() - y); y2 += 0.04 * (noise() - y2);
+        y += K(0.16) * (noise() - y); y2 += K(0.04) * (noise() - y2);
         const rough = 0.75 + 0.15 * Math.sin(2 * Math.PI * 3 * t / 2) + 0.1 * Math.sin(2 * Math.PI * 7 * t / 2 + 1);
         g *= 0.88; if (Math.random() < 0.0012) g = noise();
         d[i] = (y * 1.2 + y2 * 2.2) * rough + g * 0.6; }
@@ -206,7 +216,7 @@ const SND = (() => {
     // a sharp crack on the water, a deep thump, the fizz of the bubbles after him
     B.rush = buf(3.2, (d, n) => { let y = 0, y2 = 0;
       for (let i = 0; i < n; i++) { const t = i / SR, u = t / 3.2, k = 0.02 + 0.16 * u * u;
-        y += k * (noise() - y); y2 += 0.01 * (noise() - y2);
+        y += Kx(k) * (noise() - y); y2 += K(0.01) * (noise() - y2);
         const env = Math.min(1, t / 0.4) * (0.35 + 0.65 * u) * (1 + 0.25 * Math.sin(2 * Math.PI * 1.3 * t) * Math.sin(2 * Math.PI * 0.7 * t + 1));
         d[i] = (y * 2.2 + y2 * 3) * env; } });
     B.plunge = buf(1.4, (d, n) => {
@@ -216,7 +226,7 @@ const SND = (() => {
       lp(d, 0.3); });
     B.hum = buf(1.9, (d, n) => {     // the alien door: a hum rising through it, air, and a bell as it opens
       let y = 0, p1 = 0, p2 = 0, p3 = 0; for (let i = 0; i < n; i++) { const t = i / SR, f = 170 + 250 * Math.min(1, t / 1.2), env = Math.min(1, t / 0.3) * (t > 1.5 ? Math.max(0, (1.9 - t) / 0.4) : 1);
-        p1 += f / SR; p2 += f * 1.006 / SR; p3 += f * 2.003 / SR; y += 0.05 * (noise() - y);
+        p1 += f / SR; p2 += f * 1.006 / SR; p3 += f * 2.003 / SR; y += K(0.05) * (noise() - y);
         d[i] = (Math.sin(2 * Math.PI * p1) + Math.sin(2 * Math.PI * p2) + 0.35 * Math.sin(2 * Math.PI * p3) + y * 1.5) * env * 0.5;
         if (t > 1.2) { const u = t - 1.2; d[i] += (Math.sin(2 * Math.PI * 1320 * u) + 0.3 * Math.sin(2 * Math.PI * 1320 * 2.76 * u)) * Math.exp(-u * 5) * 0.5; } }
     });
@@ -295,13 +305,13 @@ const SND = (() => {
     if (now > nextCall && amb(want) === 'deep') { // somewhere in the rock, something is drilling
       nextCall = now + 9 + Math.random() * 12;
       const s2 = ac.createBufferSource(), g = ac.createGain(), p = panner();
-      s2.buffer = B.drill; s2.playbackRate.value = 0.7 + Math.random() * 0.6; g.gain.value = 0.09 + Math.random() * 0.06; p.pan.value = Math.random() * 1.6 - 0.8;
+      s2.buffer = got('drill'); s2.playbackRate.value = 0.7 + Math.random() * 0.6; g.gain.value = 0.09 + Math.random() * 0.06; p.pan.value = Math.random() * 1.6 - 0.8;
       s2.connect(g); g.connect(p); p.connect(ambBus); p.connect(revSend); s2.start(now + 0.1);
     }
     if (now > nextCall && amb(want) === 'shallows' && !SPS.want) { // the creature's kind, calling far off across the water
       nextCall = now + 12 + Math.random() * 14;
       const s2 = ac.createBufferSource(), g = ac.createGain(), p = panner();
-      s2.buffer = Math.random() < 0.5 ? B.call : B.call2; s2.playbackRate.value = 0.8 + Math.random() * 0.35; g.gain.value = 0.03 + Math.random() * 0.02;
+      s2.buffer = got(Math.random() < 0.5 ? 'call' : 'call2'); s2.playbackRate.value = 0.8 + Math.random() * 0.35; g.gain.value = 0.03 + Math.random() * 0.02;
       if (p.pan) p.pan.value = Math.random() * 1.6 - 0.8;
       s2.connect(g); g.connect(p); p.connect(ambBus); p.connect(revSend); s2.start(now + 0.1);
     }
@@ -357,15 +367,17 @@ const SND = (() => {
     sfxBus = ac.createGain(); sfxBus.gain.value = 0.7; sfxBus.connect(master);
     const sfxRev = ac.createGain(); sfxRev.gain.value = 0.25; sfxBus.connect(sfxRev); sfxRev.connect(revSend);
     ambBus = ac.createGain(); ambBus.gain.value = 1; ambBus.connect(master);
-    build();
+    SR = ac.sampleRate; KC = {}; build();
+    { const rest = Object.keys(B); (function more() { const t0 = performance.now();   // the rest, a few at a time
+      while (rest.length && performance.now() - t0 < 6) got(rest.shift()); if (rest.length) setTimeout(more, 40); })(); }
     const loop = (b, level, name) => { const s = ac.createBufferSource(); s.buffer = b; s.loop = true;
       const g = ac.createGain(); g.level = level; g.gain.value = amb(want) === name ? level : 0; s.connect(g); g.connect(ambBus); s.start(); ambGains[name] = g; };
-    loop(B.deepamb, 0.1, 'deep');
-    loop(B.waves, 0.09, 'shore');                                     // the title's surf
-    loop(B.sea, 0.05, 'shallows');
-    { const s2 = ac.createBufferSource(); s2.buffer = B.lap; s2.loop = true; lapG = ac.createGain(); lapG.gain.value = 0; lapP = panner();
+    loop(got('deepamb'), 0.1, 'deep');
+    loop(got('waves'), 0.09, 'shore');                                     // the title's surf
+    loop(got('sea'), 0.05, 'shallows');
+    { const s2 = ac.createBufferSource(); s2.buffer = got('lap'); s2.loop = true; lapG = ac.createGain(); lapG.gain.value = 0; lapP = panner();
       s2.connect(lapG); lapG.connect(lapP); lapP.connect(ambBus); s2.start(); }
-    { const s2 = ac.createBufferSource(); s2.buffer = B.drag; s2.loop = true; dragG = ac.createGain(); dragG.gain.value = 0; dragW = ac.createGain(); dragW.gain.value = 0;
+    { const s2 = ac.createBufferSource(); s2.buffer = got('drag'); s2.loop = true; dragG = ac.createGain(); dragG.gain.value = 0; dragW = ac.createGain(); dragW.gain.value = 0;
       dragP = panner(); s2.connect(dragP); dragP.connect(dragG); dragP.connect(dragW); dragG.connect(sfxBus); dragW.connect(revSend); s2.start(); }
     applySong();
     next = ac.currentTime + 0.1; nextCall = ac.currentTime + 4;
@@ -379,7 +391,7 @@ const SND = (() => {
   function sfx(name, r, pan = 0, v = 1, wet = 0) {
     if (!ac || ac.state !== 'running' || !B[name]) return;
     const rate = r ? r : VARY[name] ? 1 - VARY[name] / 2 + Math.random() * VARY[name] : 1;
-    const s2 = ac.createBufferSource(); s2.buffer = B[name]; s2.playbackRate.value = rate;
+    const s2 = ac.createBufferSource(); s2.buffer = got(name); s2.playbackRate.value = rate;
     const g = ac.createGain(); g.gain.value = VOL[name] * v * (1 - wet * 0.5);
     const p = panner(); if (p.pan) p.pan.value = Math.max(-1, Math.min(1, pan));
     s2.connect(g); g.connect(p); p.connect(sfxBus);

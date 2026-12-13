@@ -10,8 +10,9 @@
 // conch's heartbeat steady, the crags' water clear), the Deep Run's at its height (SND.deepRunMusic, once it's in), the white theme whole (SND.white(2)).
 // A level's other songs (LEVELS' also) follow its own: the Deep Run's white theme.
 // Leaving puts the title's song back.
-// After them, while the game is being made (GAME.testPlay), each song again as its FIXED version (`<song>_fx`, game/
-// audio.js: THE FIXES, on trial: held notes that last, heard on a phone, matched loudness), to hear against the old.
+// After them, while the game is being made (GAME.testPlay), each song again as its NEW version (`<song>_new`, the
+// score rewritten: game/score.js), to hear against the old; and a switch (N, or its box) that has the levels play the
+// new music too (SND.newMusic, kept in the save's storage), so they can be heard where they belong.
 
 const JB = {cur: 0, playing: 0, loud: 0, scroll: 0, vel: 0, drag: null, peaks: new Float32Array(32), bins: new Uint8Array(256)};
 function jukeTracks(){
@@ -20,22 +21,28 @@ function jukeTracks(){
     out.push({song: E.song, name: E.name, note: `LEVEL ${E.num}`, lvl: i});
     (E.also || []).forEach(A => { if(seen[A.song]) return; seen[A.song] = 1;              // a level's other songs (also):
       out.push({song: A.song, name: A.name, note: `LEVEL ${E.num}`, lvl: i}); }); });     // the white theme, from the Deep Run
-  if(GAME.testPlay) out.slice().forEach(T => { if(SND.songLength(T.song + '_fx'))                // the fixed versions, on trial
-    out.push({song: T.song + '_fx', name: T.name, note: 'FIXED', lvl: T.lvl, fx: true}); });
+  if(GAME.testPlay) out.slice().forEach(T => { if(SND.songLength(T.song + '_new'))               // the new versions, on trial
+    out.push({song: T.song + '_new', name: T.name, note: 'NEW', lvl: T.lvl, fx: true}); });
   return out;
 }
 const jukeOpen = T => !!GAME.testPlay || (!T.fx && T.lvl <= bestLevel());
 function openJukebox(){ mode = 'jukebox'; titleT = 0; JB.cur = JB.playing = 0; JB.scroll = JB.vel = 0; JB.drag = null; JB.peaks.fill(0); JB.loud = 0; SND.sfx('step'); }
 function jukePlay(i){
   const T = jukeTracks()[i]; if(!T || !jukeOpen(T)) return;
-  const S = T.song.replace(/_fx$/, '');                                     // (a fixed version is set as its song)
+  const S = T.song.replace(/_new$/, '');                                    // (a new version is set as its song)
   SND.conchAir(1, false); SND.coralMusic(S === 'coral' ? 1 : 0);
   if(SND.deepRunMusic) SND.deepRunMusic(S === 'deeprun' ? 1 : 0, 4);       // the Deep Run's: at its height (once it's in)
   if(SND.white) SND.white(S === 'white' ? 2 : 0);                          // the white theme: whole, as at the mural
   if(SND.shanty) SND.shanty(S === 'shanty' ? 2 : 0);                       // the shanty: the whole crew
   if(!SND.musicOn){ SND.toggleMusic(); showToast('MUSIC ON'); }          // choosing a song is asking to hear it
-  SND.setSong(T.song); JB.playing = i;
+  SND.setSong(T.song, true); JB.playing = i;                                // (exactly this one, old or new)
 }
+// the levels' music, old or new (test play): remembered between visits
+const JB_NEW = () => TOUCH ? {x: VW - 110, y: 4, w: 104, h: 14} : {x: (VW >> 1) + 30, y: 160, w: 104, h: 11};
+function jbNewMusic(){ SND.newMusic = !SND.newMusic; try { localStorage.setItem('hb2.newMusic', SND.newMusic ? '1' : ''); } catch(e){}
+  showToast(SND.newMusic ? 'LEVELS PLAY THE NEW MUSIC' : 'LEVELS PLAY THE OLD MUSIC'); SND.sfx('step'); }
+addEventListener('load', () => { try { if(GAME.testPlay && localStorage.getItem('hb2.newMusic')){   // (once the game's settings are in)
+  SND.newMusic = true; if(mode === 'title') SND.setSong(GAME.titleSong); } } catch(e){} });
 function jukeLeave(){ SND.coralMusic(0); if(SND.deepRunMusic) SND.deepRunMusic(0, 1); if(SND.white) SND.white(0); if(SND.shanty) SND.shanty(0); SND.setSong(GAME.titleSong); mode = 'title'; titleT = 0; }
 
 // The list: rows on a scroll (JB.scroll, in rows). Keys move the choice and the list follows it; on a phone a finger
@@ -64,6 +71,7 @@ MODES.jukebox = {
     else if(k === 'ArrowDown' || k === 'KeyS'){ JB.cur = (JB.cur + 1) % n; jbFollow(); SND.sfx('step'); }
     else if(k === 'Enter' || k === 'Space' || k === 'ArrowRight') jukePlay(JB.cur);
     else if(k === 'KeyM') showToast(SND.toggleMusic() ? 'MUSIC ON' : 'MUSIC OFF');
+    else if(k === 'KeyN' && GAME.testPlay) jbNewMusic();
   },
   down(e){                                              // a finger on the list: it may be a tap, or the start of a drag
     if(e.target !== c) return;
@@ -82,6 +90,7 @@ MODES.jukebox = {
     if(e.target !== c) return;
     const p = canvasXY(e);
     if(inBox(p, JB_BACK(), 3)){ jukeLeave(); return; }
+    if(GAME.testPlay && inBox(p, JB_NEW(), 3)){ jbNewMusic(); return; }
     const i = jbRowAt(p); if(i >= 0){ JB.cur = i; jukePlay(i); }
   },
   draw(){
@@ -116,7 +125,7 @@ MODES.jukebox = {
     // now playing, and for how long
     const T = tracks[JB.playing], len = SND.songLength(T.song), at = Math.min(len, SND.songPos());
     const y0 = L.top + listH + 5;
-    if(SND.musicOn) pxc(`NOW PLAYING   ${T.name}${T.fx ? ' FIXED' : ''}   ${jbClock(at)} / ${jbClock(len)}`, y0, '#8affff');
+    if(SND.musicOn) pxc(`NOW PLAYING   ${T.name}${T.fx ? ' NEW' : ''}   ${jbClock(at)} / ${jbClock(len)}`, y0, '#8affff');
     else pxc(TOUCH ? 'MUSIC OFF - TAP A SONG TO TURN IT ON' : 'MUSIC OFF - M TO TURN IT ON', y0, '#ffc060');
     // the spectrum: 32 bars over the music's bands, low to high
     const live = SND.spectrum(JB.bins), n = 32, bw = 6, gap = 2, x0 = (VW - n * (bw + gap) + gap) >> 1, hmax = TOUCH ? 28 : 30, base = y0 + 10 + hmax;
@@ -136,6 +145,7 @@ MODES.jukebox = {
     }
     if(!live) pxc(TOUCH ? 'TAP A SONG FOR SOUND' : 'PRESS ANY KEY FOR SOUND', base - 14, '#5a6898');
     drawBox(JB_BACK(), 'BACK', false, t);
-    pxc(TOUCH ? 'SWIPE TO SCROLL   TAP A SONG TO PLAY IT' : 'UP DOWN TO CHOOSE   ENTER TO PLAY   ESC BACK', 186, '#8a94c8');
+    if(GAME.testPlay) drawBox(JB_NEW(), SND.newMusic ? 'LEVELS: NEW' : 'LEVELS: OLD', false, t, SND.newMusic ? '#ffc060' : undefined);
+    pxc(TOUCH ? 'SWIPE TO SCROLL   TAP A SONG TO PLAY IT' : GAME.testPlay ? 'UP DOWN CHOOSE  ENTER PLAY  N LEVELS  ESC BACK' : 'UP DOWN TO CHOOSE   ENTER TO PLAY   ESC BACK', 186, '#8a94c8');
   },
 };

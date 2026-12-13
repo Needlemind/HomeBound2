@@ -5,7 +5,7 @@
 const SND = (() => {
   const SR = 22050;
   let ROW = 60 / 78 / 4;                 // seconds per tracker row; each song sets its own tempo
-  let ac = null, master, musicBus, sfxBus, ambBus, revSend;
+  let ac = null, master, musicBus, musicRev, sfxBus, ambBus, revSend;
   let musicOn = true;
   const B = {};
 
@@ -323,71 +323,6 @@ const SND = (() => {
     });
   }
 
-  // ── THE FIXES (2026-12-13, on trial: the jukebox's FIXED versions, `<song>_fx`, in test play; the levels still play
-  // the songs as they were). Three things the review found in every song:
-  // 1. Held notes cut short. A sample is played faster for a higher note, so it runs out sooner: the 3s flute ended a
-  //    high held note at half its length, a pad chord lost its top notes halfway through the bar. These last long
-  //    enough for the longest note asked of them, and the flute and horn now sustain (they faded away before).
-  // 2. Unheard on a phone. A phone's speaker plays almost nothing under 200Hz; the heartbeat (about 30-60Hz) all but
-  //    vanished there, and the bass and kick lost their punch. These keep their low end and add the harmonics and a
-  //    knock a small speaker can play, so the ear hears the low note it can't.
-  // 3. Loudness. Each fixed song has a trim (FXTRIM, below) so the songs sit within a few dB of each other.
-  function buildFixes() {
-    const C4 = 261.63;
-    B.leadL = buf(10, (d, n) => {   // the flute, held: breathes in, settles, sings on
-      let ph = 0;
-      for (let i = 0; i < n; i++) {
-        const t = i / SR, vib = 1 + 0.007 * Math.sin(2 * Math.PI * 5 * t) * Math.min(1, t / 0.5);
-        ph += C4 * vib / SR;
-        const s = Math.sin(2 * Math.PI * ph) + 0.3 * Math.sin(4 * Math.PI * ph) + 0.1 * Math.sin(6 * Math.PI * ph);
-        d[i] = (s + noise() * 0.05) * Math.min(1, t / 0.12) * (0.72 + 0.28 * Math.exp(-t * 0.6)) * Math.min(1, (10 - t) / 0.3);
-      }
-    });
-    B.hornL = buf(10, (d, n) => {   // the horn, held
-      let ph = 0;
-      for (let i = 0; i < n; i++) { const t = i / SR, vib = 1 + 0.005 * Math.sin(2 * Math.PI * 5 * t) * Math.min(1, Math.max(0, t - 0.3) / 0.5);
-        ph += C4 * vib / SR; const br = 0.3 + 0.55 * Math.min(1, t / 0.09) * (0.55 + 0.45 * Math.exp(-t * 2));
-        let v = 0; for (let k = 1; k <= 10; k++) v += Math.sin(2 * Math.PI * k * ph) / k * Math.pow(br, k - 1);
-        d[i] = v * Math.min(1, t / 0.05) * (0.78 + 0.22 * Math.exp(-t * 0.5)) * Math.min(1, (10 - t) / 0.3); }
-    });
-    B.padL = buf(12, (d, n) => {    // the pad, held as long as the bar
-      const det = [1, 1.0035, 0.9965, 1.007, 0.993], ph = det.map(() => Math.random());
-      for (let i = 0; i < n; i++) { let s = 0; det.forEach((k, j) => { ph[j] = (ph[j] + C4 * k / SR) % 1; s += ph[j] * 2 - 1; }); d[i] = s; }
-      lp(d, 0.07); lp(d, 0.07);
-      for (let i = 0; i < n; i++) { const t = i / SR; d[i] *= Math.min(1, t / 0.7) * Math.min(1, (12 - t) / 0.7); }
-    });
-    B.pulseL = buf(6, (d, n) => {   // the pulse lead, its fade let finish
-      let ph = 0; for (let i = 0; i < n; i++) { const t = i / SR, vib = 1 + 0.006 * Math.sin(2 * Math.PI * 5.2 * t) * Math.min(1, Math.max(0, t - 0.25) / 0.4);
-        ph = (ph + C4 * vib / SR) % 1; const duty = 0.3 + 0.12 * Math.sin(2 * Math.PI * 0.7 * t);
-        d[i] = (ph < duty ? 1 : -1) * Math.min(1, t / 0.03) * Math.exp(-t * 0.5); }
-      lp(d, 0.22); lp(d, 0.3);
-    });
-    B.glassL = buf(5, (d, n) => {   // the glass, its ring let finish
-      for (let i = 0; i < n; i++) { const t = i / SR;
-        d[i] = (Math.sin(2 * Math.PI * C4 * t) + 0.2 * Math.sin(2 * Math.PI * C4 * 3 * t) * Math.exp(-t * 2) + 0.12 * Math.sin(2 * Math.PI * C4 * 1.5 * t + Math.sin(t * 3)))
-             * Math.min(1, t / 0.25) * Math.exp(-t * 0.9); }
-    });
-    B.heartP = buf(0.4, (d, n) => { // the heartbeat, for a phone too: the same thump, warmed into harmonics, and the valve's knock
-      let ph = 0; for (let i = 0; i < n; i++) { const t = i / SR; ph += (62 - 30 * Math.min(1, t * 8)) / SR;
-        const s = Math.sin(2 * Math.PI * ph) * Math.exp(-t * 13) * Math.min(1, t / 0.005);
-        d[i] = Math.tanh(s * 2.6) * 0.8 + Math.sin(2 * Math.PI * (380 - 120 * Math.min(1, t * 10)) * t) * Math.exp(-t * 30) * 0.6 * Math.min(1, t / 0.003)
-             + noise() * Math.exp(-t * 60) * 0.2; }
-      lp(d, 0.3);
-    });
-    B.kickP = buf(0.5, (d, n) => {  // the kick, for a phone too: warmed, with the beater's click
-      let ph = 0; for (let i = 0; i < n; i++) { const t = i / SR; ph += (42 + 90 * Math.exp(-t * 25)) / SR;
-        d[i] = Math.tanh(Math.sin(2 * Math.PI * ph) * Math.exp(-t * 6) * 2.6) * 0.85 + noise() * Math.exp(-t * 150) * 0.45; }
-    });
-    B.subP = buf(3, (d, n) => {     // the bass, for a phone too: its harmonics up where a small speaker can play them
-      let ph = 0; for (let i = 0; i < n; i++) { const t = i / SR; ph += 65.41 / SR;
-        const v = Math.sin(2 * Math.PI * ph) + 0.3 * Math.sin(4 * Math.PI * ph) + 0.22 * Math.sin(6 * Math.PI * ph);
-        d[i] = Math.tanh(v * 2.8) * Math.min(1, t / 0.006) * Math.exp(-t * 1.2); }
-    });
-    FXB = new Map([[B.lead, B.leadL], [B.horn, B.hornL], [B.pad, B.padL], [B.pulse, B.pulseL], [B.glass, B.glassL],
-      [B.heart, B.heartP], [B.kick, B.kickP], [B.sub, B.subP]]);
-  }
-  let FXB = null, FX = 0;            // while a fixed song's row plays: its trim (0: not a fixed song)
-
   function reverb() {
     const len = Math.floor(ac.sampleRate * 3.2), ir = ac.createBuffer(2, len, ac.sampleRate);
     for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = noise() * Math.pow(1 - i / len, 3); }
@@ -395,7 +330,6 @@ const SND = (() => {
   }
 
   function play(b, rate, t, vol, pan, dur, dest) {
-    if (FX) { b = FXB.get(b) || b; vol *= FX; }                  // a fixed song: the fixed samples, at its trim
     const s = ac.createBufferSource(); s.buffer = b; s.playbackRate.value = rate;
     const g = ac.createGain(); g.gain.setValueAtTime(vol, t);
     const p = panner(); p.pan.value = pan;
@@ -833,18 +767,13 @@ const SND = (() => {
   };
   let song = TITLE_SONG, want = 'title', sec = 0, bar = 0, row = 0, next = 0;
   const SONGS = { deeprun: DEEPRUN_SONG, white: WHITE_SONG, shanty: SHANTY_SONG, shallows: SHALLOWS_SONG, stacks: STACKS_SONG, spouts: SPOUTS_SONG, conch: CONCH_SONG, crags: CRAGS_SONG, coral: CORAL_SONG, deep: DEEP, title: TITLE_SONG };   // (deep: the workbench's, HOMEBOUND's)
-  // the fixed versions (THE FIXES, above): each song again as `<name>_fx`, the same score with the fixed samples, and a
-  // trim that sets its loudness (a number, or from the song's state, for the songs a level grows). base(name) is the
-  // song it fixes: the levels' and the ambience's checks go by that
-  // trims measured on the fixed songs (music only, EBU R128): the full songs at -29 LUFS, the old songs' middle, so
-  // they sit as before against the sounds; the Deep Run, a chase, a little hotter at -27 (it was -22); the quiet
-  // scenes at -31 to -32 (the coral, the conch's heartbeat, the white theme under the water, the shanty far off),
-  // quieter than the rest but heard (the coral was -36, the shanty far off -36)
-  const FXTRIM = { title: 0.85, shallows: 1, stacks: 1.16, spouts: 1.1, conch: 1.2, crags: 1.1, coral: 1.8, deeprun: 0.55,
-    white: () => [1.36, 1.15, 0.97][WHM.stage] || 1, shanty: () => [1.46, 1.38, 1.36][SHM.stage] || 1 };
-  for (const k in FXTRIM) { const T = FXTRIM[k]; SONGS[k + '_fx'] = Object.assign({}, SONGS[k], { fx: typeof T === 'function' ? T : () => T }); }
-  const base = n => n.replace(/_fx$/, '');
-  function scheduleRow(t) { FX = song.fx && FXB ? song.fx() : 0; song.row(t, song.sec[song.order[sec]], bar, row); FX = 0; }
+  // THE SCORE (game/score.js): the songs rewritten, each as `<name>_new` (addSong). base(name) is the song a new one
+  // rewrites: the ambience and the levels' checks go by that. With newMusic on (the jukebox's switch, test play), a
+  // level asking for a song gets its new one
+  const base = n => n.replace(/_new$/, '');
+  let newMusic = false;
+  function addSong(name, S) { SONGS[name] = S; }
+  function scheduleRow(t) { song.row(t, song.sec[song.order[sec]], bar, row); }
   function advance() {
     if (++row === (song.rows || 16)) { row = 0; if (++bar === 4) { bar = 0; sec = (sec + 1) % song.order.length; } }
   }
@@ -862,10 +791,12 @@ const SND = (() => {
   function applySong() {   // swap tune and ambience; the new song starts from its intro
     song = SONGS[want]; ROW = 60 / song.bpm / 4; sec = 0; bar = 0; row = 0; SPS.fade = SPS.want = 0;
     if (ac) { next = ac.currentTime + 0.15;
+      musicRev.gain.setTargetAtTime(song.init ? 0 : 1, ac.currentTime, 0.3); if (song.init) song.init();
       for (const k in ambGains) ambGains[k].gain.setTargetAtTime(k === amb(want) ? ambGains[k].level : 0, ac.currentTime, 0.6);
       if (lapG && amb(want) !== 'shallows') lapG.gain.setTargetAtTime(0, ac.currentTime, 0.6); }
   }
-  function setSong(name) { if (!SONGS[name] || (name === want && song === SONGS[name])) return; want = name; if (duckK) duck(0); if (ac) applySong(); }   // (a new song is never left ducked)
+  function setSong(name, exact) { if (!exact && newMusic && SONGS[name + '_new']) name += '_new';
+    if (!SONGS[name] || (name === want && song === SONGS[name])) return; want = name; if (duckK) duck(0); if (ac) applySong(); }   // (a new song is never left ducked)
   let nextCall = 0;
   function tick() {
     const now = ac.currentTime;
@@ -932,13 +863,14 @@ const SND = (() => {
     unlock(); if (ac.state !== 'running') ac.resume();
     master = ac.createGain(); master.gain.value = 0.7; master.connect(ac.destination);
     const rv = reverb(); revSend = ac.createGain(); revSend.gain.value = 0.35; revSend.connect(rv); rv.connect(master);
-    musicBus = ac.createGain(); musicBus.gain.value = 0.6; musicBus.connect(master); musicBus.connect(revSend);
+    musicBus = ac.createGain(); musicBus.gain.value = 0.6; musicBus.connect(master);
+    musicRev = ac.createGain(); musicBus.connect(musicRev); musicRev.connect(revSend);   // (off for the score's songs: they have their own rooms)
     scope = ac.createAnalyser(); scope.fftSize = 512; scope.smoothingTimeConstant = 0.72; musicBus.connect(scope);   // the jukebox's spectrum: it only listens
     murk = ac.createBiquadFilter(); murk.type = 'lowpass'; murk.frequency.value = 1600; murk.Q.value = 0.9; murk.connect(musicBus);   // the crags' grey water
     sfxBus = ac.createGain(); sfxBus.gain.value = 0.7; sfxBus.connect(master);
     const sfxRev = ac.createGain(); sfxRev.gain.value = 0.25; sfxBus.connect(sfxRev); sfxRev.connect(revSend);
     ambBus = ac.createGain(); ambBus.gain.value = 1; ambBus.connect(master);
-    build(); buildFixes();
+    build();
     const loop = (b, level, name) => { const s = ac.createBufferSource(); s.buffer = b; s.loop = true;
       const g = ac.createGain(); g.level = level; g.gain.value = amb(want) === name ? level : 0; s.connect(g); g.connect(ambBus); s.start(); ambGains[name] = g; };
     loop(B.deepamb, 0.1, 'deep');
@@ -999,5 +931,9 @@ const SND = (() => {
   function songLength(name) { const S = SONGS[name]; return S ? passRows(S) * 60 / S.bpm / 4 : 0; }
   function songPos() { return ((sec * 4 + bar) * (song.rows || 16) + row) * ROW; }
   function spectrum(out) { if (!scope || !ac || ac.state !== 'running') return false; scope.getByteFrequencyData(out); return true; }
-  return { start, sfx, spectrum, songLength, songPos, lap, toggleMusic, duck, rain, setSong, wellMood, conchAir, coralMusic, deepRunMusic, white, shanty, drag, get shantyStage() { return SHM.stage; }, get deepRunOn() { return DRM.on; }, get whiteStage() { return WHM.stage; }, get coralOn() { return CRL.on; }, get song() { return want; }, get musicOn() { return musicOn; }, get running() { return !!ac && ac.state === 'running'; } };
+  const core = () => ac && { ac, musicBus, sampleRate: ac.sampleRate };
+  const lib = { tunes: { MEL_A, TT_A, TT_B, TT_CALL, TT_DEEP, TT_HOME, TT_ACID, TT_GALLOP, SHM_A, SHM_B, SH_ARP, STM_A, STM_B, SPM_A, SPM_B, RFM_A, RFM_B,
+      CRL_M, DR_ACID, DR_ACC, DR_GALLOP, DR_BREAK, DR_SIREN, WH_A, WH_B, SH_A, SH_B, SH_R },
+    chords: { SHC, RFC, TTC, DRC, WHC }, state: { SPS, CNS, CRL, DRM, WHM, SHM } };
+  return { core, lib, addSong, get newMusic() { return newMusic; }, set newMusic(v) { newMusic = !!v; }, start, sfx, spectrum, songLength, songPos, lap, toggleMusic, duck, rain, setSong, wellMood, conchAir, coralMusic, deepRunMusic, white, shanty, drag, get shantyStage() { return SHM.stage; }, get deepRunOn() { return DRM.on; }, get whiteStage() { return WHM.stage; }, get coralOn() { return CRL.on; }, get song() { return want; }, get musicOn() { return musicOn; }, get running() { return !!ac && ac.state === 'running'; } };
 })();

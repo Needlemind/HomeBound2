@@ -185,7 +185,7 @@ const wkShSet = (seated, posts, carrying) => L => {
 const WK_SH_FOOT = {x: 2244, y: WK_DECK.y};
 WK.reach = {
   start: {x: 26, y: WK_LIP.y},
-  prepare(L){ if(L.cp){ wkSaved().cp = 0; L.cp = 0; wkShReset(L); }   // (a checkpoint saved on an earlier move: not this one's)
+  prepare(L){ L.survey = null; if(L.cp){ wkSaved().cp = 0; L.cp = 0; wkShReset(L); }   // (a checkpoint saved on an earlier move: not this one's)
     L.octoOff = true; L.snatched = true; L.snatch = null; L.fin = null; for(const O of WK_OCTOS) octoReset(O); JELLY.away = false; },
   goals: [{name: 'the causeway', x0: WK_CW.x0, x1: WK_CW.gap0, y: WK_CW.y},
           {name: 'past the break', x0: WK_CW.gap1, x1: WK_CW.x1, y: WK_CW.y},

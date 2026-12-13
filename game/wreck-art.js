@@ -327,6 +327,7 @@ function drawWKGlow(L, cx, cy){
   if(WK_RIM){ const vh = Math.min(VH, WK_H - cy); ctx.drawImage(WK_RIM, cx, cy, VW, vh, 0, 0, VW, vh);   // the field's cerise on the edges of things
     ctx.save(); ctx.translate(-cx, -cy); abilities('drawBack'); drawPlayer(); abilities('drawFront'); ctx.restore(); }   // (and him over it: it lights what's behind him)
   ctx.save(); ctx.translate(-cx, -cy);
+  drawWKPearlGlow(cx, cy);                                       // the pearl's light out of the breach (wreck-way.js)
   // the makers' teal: their thread (pulses running east), their lamps, the arch's glyph, the clamp's studs
   for(const [x, y, w, h, kind] of WK_EMIT){ if(x + w < cx - 4 || x > cx + VW + 4 || y < cy - 8 || y > cy + VH + 8) continue;
     if(kind === 'thread'){ for(let i = 0; i < w; i += 2){ const a = makersPulse(x + i, 1) * 0.8; ctx.fillStyle = WK_TEAL(a); ctx.fillRect(x + i, y, 2, 1); } }
@@ -394,6 +395,7 @@ function drawWKWatcher(b){
 }
 
 function drawWKCaption(L){                                       // a chapter's name: the Gangway from black; the Shrouds as he starts up
+  drawWKSurvey(L);
   const C = L.card; if(!C) return; const t = L.t - C.t0; if(t < 0 || t > WK_CARD){ if(t > WK_CARD) L.card = null; return; }
   const a = Math.min(1, t / 30, (WK_CARD - t) / 30); ctx.globalAlpha = a;
   ctx.fillStyle = 'rgba(2,6,18,0.55)'; ctx.fillRect(0, VH - 30, VW, 22);
@@ -402,7 +404,7 @@ function drawWKCaption(L){                                       // a chapter's 
 function drawWKOverlay(L){
   let a = 0; if(L.t < WK_IN.fade) a = 1 - L.t / WK_IN.fade;
   if(L.fin){ const [f0, f1] = WK_FIN.fade; a = Math.max(a, Math.min(1, Math.max(0, (L.fin.t - f0) / (f1 - f0)))); }
-  a = Math.max(a, wkDropDark(L));                                 // down the breach; caught by the crew
+  a = Math.max(a, wkDropDark(L), wkSurveyDark(L));                                 // down the breach; caught by the crew
   if(gameover && win) a = 1;
   if(a > 0){ ctx.fillStyle = `rgba(2,4,12,${a.toFixed(2)})`; ctx.fillRect(0, 0, VW, VH); }
 }

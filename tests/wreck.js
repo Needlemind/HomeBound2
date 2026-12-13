@@ -29,7 +29,7 @@ let r;
   await p.goto(GAME); await p.waitForTimeout(300);
   await p.evaluate(() => {
     window.go = (n, keys) => { for (let i = 0; i < n; i++) { for (const k in K) K[k] = false; (keys || []).forEach(k => K[k] = true); update(); } };
-    window.fresh = () => { localStorage.clear(); wkSaved().cp = 0; saveProgress(); beginLevel(LEVELS.findIndex(l => l.L === WK)); go(1); };
+    window.fresh = () => { localStorage.clear(); wkSaved().cp = 0; saveProgress(); beginLevel(LEVELS.findIndex(l => l.L === WK)); wkSurveyEnd(LEVEL); go(1); };
     window.stand = (x, y) => { P.x = x; P.y = y - STAND_H; P.vx = 0; P.vy = 0; P.grnd = true; P.chute = false; P.sling = null; P.shot = null; P.fling = 0; P.leaveB = y; P.apexY = P.y;
       camX = Math.max(0, Math.min(WW - VW, P.x - VW / 2)); camY = Math.max(0, Math.min(CAM_MAXY, P.y - VH * 0.55)); };
     // run right and jump at the edge x; true once her tentacle has stuck to a ring
@@ -39,8 +39,8 @@ let r;
       for (let i = 0; i < 400 && !P.grnd; i++, t++) go(1, again !== undefined && t === again ? ['ArrowRight', 'Space'] : ['ArrowRight']); };
     window.feet = () => Math.round(P.y + P.h);
   });
-  const {WK_CW, WK_LOW, WK_RUB, WK_FC, WK_DECK, WK_TW, WK_HOLES, WK_CP, WK_CP_FOOT, WK_CP_FT, WK_CP_MT, WK_CP_CAP, WK_CP_TERM, WK_FY, WK_FT, WK_MT, WK_VENT, WK_BRK, WK_SHR, WK_MM, WK_RAT, WK_MY, WK_CRD, WK_STA, WK_CAR, WK_NEST, WK_TERM, WK_CAP, WK_CP_HULL, WK_CP_CREW, WK_GAL, WK_CREW, WK_CABIN} = await p.evaluate(() =>
-    ({WK_CW, WK_LOW, WK_RUB, WK_FC, WK_DECK, WK_TW, WK_HOLES, WK_CP, WK_CP_FOOT, WK_CP_FT, WK_CP_MT, WK_CP_CAP, WK_CP_TERM, WK_FY, WK_FT, WK_MT, WK_VENT, WK_BRK, WK_SHR, WK_MM, WK_RAT, WK_MY, WK_CRD, WK_STA, WK_CAR, WK_NEST, WK_TERM, WK_CAP, WK_CP_HULL, WK_CP_CREW, WK_GAL, WK_CREW, WK_CABIN}));   // (its shapes, for the checks)
+  const {WK_CRATE, WK_K, WK_CW, WK_LOW, WK_RUB, WK_FC, WK_DECK, WK_TW, WK_HOLES, WK_CP, WK_CP_FOOT, WK_CP_FT, WK_CP_MT, WK_CP_CAP, WK_CP_TERM, WK_FY, WK_FT, WK_MT, WK_VENT, WK_BRK, WK_SHR, WK_MM, WK_RAT, WK_MY, WK_CRD, WK_STA, WK_CAR, WK_NEST, WK_TERM, WK_CAP, WK_CP_HULL, WK_CP_CREW, WK_GAL, WK_CREW, WK_CABIN} = await p.evaluate(() =>
+    ({WK_CRATE, WK_K, WK_CW, WK_LOW, WK_RUB, WK_FC, WK_DECK, WK_TW, WK_HOLES, WK_CP, WK_CP_FOOT, WK_CP_FT, WK_CP_MT, WK_CP_CAP, WK_CP_TERM, WK_FY, WK_FT, WK_MT, WK_VENT, WK_BRK, WK_SHR, WK_MM, WK_RAT, WK_MY, WK_CRD, WK_STA, WK_CAR, WK_NEST, WK_TERM, WK_CAP, WK_CP_HULL, WK_CP_CREW, WK_GAL, WK_CREW, WK_CABIN}));   // (its shapes, for the checks)
   const shot = async n => { await p.evaluate(() => { ctx.setTransform(3, 0, 0, 3, 0, 0); ctx.globalAlpha = 1; draw(); }); await p.screenshot({ path: path.join(OUT, `wreck_${n}.png`) }); };
   const check = (name, ok, detail) => console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${ok ? '' : '  ' + JSON.stringify(detail)}`);
 
@@ -280,6 +280,26 @@ let r;
   check('resumed at the fore top: the stone set, the vent awake, the hatch shut; at the main top, the boom out too',
     r[0].cp === WK_CP_FT && r[0].feet === WK_FT.y && r[0].seated && r[0].vent === 1 && r[0].h[0] && !r[0].h[1] && r[0].boom === 0 &&
     r[1].cp === WK_CP_MT && r[1].feet === WK_MT.y && r[1].h[1] && r[1].boom === 1, r);
+
+  // 9 THE WAY (the owner's: show the goal, the threats, the way). The survey: a fresh Wreck opens on the whole ship
+  r = await p.evaluate(() => { localStorage.clear(); wkSaved().cp = 0; saveProgress(); beginLevel(LEVELS.findIndex(l => l.L === WK)); const on = !!LEVEL.survey, x0 = P.x;
+    go(330); const mid = {i: LEVEL.survey && LEVEL.survey.i, line: LEVEL.survey && LEVEL.survey.line, cam: camX, octo: WK_OCTO1.mode};
+    let n = 0; while (LEVEL.survey && n < 1500) { go(1); n++; }
+    return {on, mid, held: P.x === x0, frames: 330 + n, card: LEVEL.card && LEVEL.card.b, cardSoon: LEVEL.card && LEVEL.card.t0 - LEVEL.t < 20, camBack: Math.abs(camX - Math.max(0, Math.min(WW - VW, P.x - VW / 2))) < 40}; });
+  check('the survey: a fresh Wreck opens on the whole ship (him held): the break, the well\'s grabber peeking out (a line about the holes), the masts, the tops, the pearl\'s light in the breach; back to him, then THE GANGWAY',
+    r.on && r.mid.i === 1 && /HOLES/.test(r.mid.line || '') && r.mid.cam > 1500 && r.held && r.frames < 1200 && r.card === 'THE GANGWAY' && r.cardSoon && r.camBack, r);
+  r = await p.evaluate(() => { localStorage.clear(); wkSaved().cp = 0; saveProgress(); beginLevel(LEVELS.findIndex(l => l.L === WK)); go(140); go(1, ['Space']); let n = 0; while (LEVEL.survey && n < 500) { go(1); n++; }
+    const resumed = (() => { wkSaved().cp = WK_CP_MT; saveProgress(); beginLevel(LEVELS.findIndex(l => l.L === WK)); return !!LEVEL.survey; })(); return {n, resumed}; });
+  check('a key cuts the survey short (about a second and a half); a resumed Wreck has none', r.n < 100 && !r.resumed, r);
+  // the arrow: stuck six seconds (no nearer the next place), it points there: up the masts too, and to the stone and its socket
+  r = await p.evaluate(() => { const at = (cp, x, y, set) => { fresh(); if (cp) { wkSaved().cp = cp; saveProgress(); beginLevel(LEVELS.findIndex(l => l.L === WK)); wkSurveyEnd(LEVEL); }
+      if (set) set(); stand(x, y); go(5); const early = GAME.guide(); go(380); const g = GAME.guide(); return {early: !!early, g: g && [Math.round(g.x), Math.round(g.y)]}; };
+    return {start: at(0, 300, WK_CW.y), stone: at(WK_CP_FOOT, 2100, WK_FY[1].y),
+      socket: at(WK_CP_FOOT, 2100, WK_FY[1].y, () => { const s = WK_CARRY.stones[0]; s.held = true; P.carry = s; }),
+      mainTop: at(WK_CP_MT, 2600, WK_MT.y), hull: at(WK_CP_CREW, 3500, WK_CREW.y)}; });
+  check('the arrow: not at once; stuck, to the break; on the second yard, to the stone in their arm, carrying it to its socket; on the main top, up; on the crew deck, to the hold\'s door',
+    !r.start.early && r.start.g && r.start.g[0] === WK_CW.gap0 - 30 && r.stone.g && r.stone.g[0] === WK_CRATE.x && r.socket.g && r.socket.g[0] === WK_K[0].x &&
+    r.mainTop.g && r.mainTop.g[1] < WK_MT.y - 30 && r.hull.g && r.hull.g[0] < 2800, r);
 
   // 8 HER WHITE: greying with progress, never with time
   r = await p.evaluate(() => { fresh(); const a = JELLY.bleach; go(600); const b = JELLY.bleach; stand(2000, WK_DECK.y); go(2); return {a, b, c: +JELLY.bleach.toFixed(3)}; });

@@ -95,6 +95,7 @@ const WK_CARD = 200;                                           // a chapter's na
 
 WK.hints = [];
 WK.guides = [];
+WK.guideWait = 360;                                             // (six seconds stuck: the Wreck is a long way round)
 
 const wkFeet = () => P.y + P.h;
 const wkOnDeck = () => P.grnd && Math.abs(wkFeet() - WK_DECK.y) < 1.5;
@@ -112,15 +113,17 @@ const PLAY_WK = {
     if(L.cp > 0) wkToCheckpoint(L, true);
     SPAWN = {x: WK_CP[L.cp].x, y: WK_CP[L.cp].y - STAND_H}; P.x = SPAWN.x; P.y = SPAWN.y;   // (there already: her first tick mustn't grey her from wherever he was)    // (the engine puts him at SPAWN after this: resumed, the checkpoint)
     wkFlockReset(L); wkArtReset(L);
+    L.wp = null; L.survey = null; if(L.cp === 0){ wkSurveyStart(L); L.octoOff = true; }   // (the opening survey: a fresh Wreck only, wreck-way.js)
   },
   hideHUD: () => true,
-  hold(){ return WK_OCTOS.some(octoHolds) || stingHolds() || wkHullHolds(LEVEL); },   // (the drop down the breach, and caught: held in the dark)
+  hold(){ return wkSurveyOn(LEVEL) || WK_OCTOS.some(octoHolds) || stingHolds() || wkHullHolds(LEVEL); },   // (the drop down the breach, and caught: held in the dark)
   speed: () => wkShSpeed(),
   camY: () => P.y - VH * (0.55 + 0.17 * wkShLook()) + VIS.cy,   // up the masts, framed lower: the next tier and its ring in view
   downTaken: () => wkShDown() || wkOnLid(),          // (the hatch's lid is a moving plat: Down must not drop him through it)
   restart(){ wkToCheckpoint(LEVEL); return true; },           // (Restart Level: back to the last checkpoint)
   tick(){
     const L = LEVEL; L.t++;
+    wkSurveyTick(L);
     for(const O of WK_OCTOS) if(!L.octoOff && !L.fin && !O.plug) octoTick(O);
     stingBeatTick();
     if(L.snatch) wkSnatchTick(L);
@@ -151,7 +154,10 @@ const PLAY_WK = {
     // the Tops' end: down the breach, into the dark (the drop: set down at the breach's foot, wreck-hull.js)
     if(!L.drop && !L.reachOn && P.x + 5 > WK_POOP.hole[0] && P.x + 5 < WK_POOP.hole[1] && wkFeet() > WK_POOP.y + 40 && wkFeet() < WK_DECK.y){ L.drop = {t: 0}; P.runT = 0; }
     wkHullUpdate(L);
+    wkWayUpdate(L);
   },
+  guideNext: () => wkWayGuide(LEVEL),            // the arrow: the route, all the way (wreck-way.js)
+  guideProgress: () => wkWayProgress(LEVEL),
   drawBackground: (cx, cy) => drawWKBack(LEVEL, cx, cy),
   drawTerrain: (cx, cy, vh) => drawWKTerrain(LEVEL, cx, cy, vh),
   drawWorld(){ drawWKWorld(LEVEL); },

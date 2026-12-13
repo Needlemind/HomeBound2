@@ -1550,6 +1550,21 @@ mizzen top up to its first yard. A miss on those yards' rings costs a few second
 already did this for the deck). *A kinder sling:* her reach 64 to 80; the crane's jib dwells twice as long (300
 frames) with a longer tell (70).
 
+**The way (2026-12-13, the owner's, after play: "too convoluted... I struggle to establish where to go next... if
+they have no idea what they're aiming for, why, or where it is, then we've fundamentally missed a trick"; the guide
+arrow had never been wired into the Wreck):** *The survey (the owner's: "move the vista to the very start... show the
+goal, the threats, and the general path"):* a fresh Wreck opens held on him, then the camera glides over the whole
+ship the way he'll go: the break; the well's grabber peeking and flashing (SOMETHING LIVES IN HER. KEEP CLEAR OF ITS
+HOLES.); up the foremast (NO WAY ALONG HER DECK. UP THE MASTS, THEN.); the masthead's teal lamp; the mizzen's crew
+flashing; and the breach, the pearl's light rising out of it (THERE, DEEP INSIDE HER. THAT'S WHAT JELLY WANTS.).
+About fifteen seconds; any key cuts it short; back to him and the card THE GANGWAY. Lines drafted by me, for the
+owner. *The pearl's light:* always there out of the breach, the beacon across the tops. *The arrow:* the route all the
+way to the hold's door (`WK_ROUTE`), puzzle steps skipped once done (the stone, its socket, the post, the crate);
+"stuck" is no nearer the next place for six seconds (it climbs, so going right meant nothing). *The egg:* its stump
+wider, nearer and lower, so any running jump off the jaw makes it. *Not done (mine):* a glide to each chapter's
+beacon as it starts (the survey covers it); the nest's view kept as well (the owner said move it: say if it should
+go).
+
 **Built (2026-12-13), chapter 4, THE HULL (`game/wreck-hull.js`; drawn in `wreck-art.js` and `wreck-paint.js`):** the
 breach is no longer the end. Dropping in, the fade, and he is at its foot inside the ship: the card THE HULL and a
 saved checkpoint. Inside it is dark (the hull's own darkness, 0.84, over the light map); her light, the ship's glands
@@ -1597,6 +1612,7 @@ sling knocks it in); the heavy ring and yoke up in the tier's rafters are dim, r
 
 | Date | Change |
 |---|---|
+| 2026-12-13 | The Wreck's way (the owner's: no idea where to go or why; the arrow never worked there): the opening survey over the whole ship (goal, threats, path), the pearl's light in the breach as a beacon, the guide arrow along the whole route (stuck measured by getting no nearer), the egg's stump easier. See the way note. |
 | 2026-12-13 | The Wreck eased (the owner's, after play: the slings in the Tops too hard, the octopuses maddening): five octopuses to two from the main top to the nest (holes sealed with the makers' plates), backup lifts on the main top and the mizzen top, her reach 64 to 80, the crane's jib dwelling twice as long. See the Eased note. |
 | 2026-12-13 | The Wreck, chapter 4 built: THE HULL (the owner's yes to the plan: the frieze gallery, the heavy ring and the crate, hiding from the bosun's lantern, the egg in his cabin, the hold's door). See its Built note. The breach is no longer the end. No chute inside the hull (mine, for the owner). |
 | 2026-12-13 | The jukebox lists the crew's jig as its own row, after the shanty (the owner asked whether it was in the jukebox: it was, but in place of the eerie shanty). The shanty's row is eerie again (the whole crew, no jig); THE CREW'S JIG plays it as it ends up (game/hb2.js, the Wreck's `also`; game/jukebox.js; tests/title.js). |

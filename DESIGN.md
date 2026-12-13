@@ -1516,6 +1516,26 @@ the breach could be more dramatic (a glow inside). A skip, let be for the owner 
 the mizzen's first yard, past the car (a wall there would cut the car's cable; the car is the plain way, waiting and lit). Also fixed then: the Shrouds' teal glows were drawn in the wrong place
 (world positions on the screen).
 
+**Built (2026-12-13), chapter 4, THE HULL (`game/wreck-hull.js`; drawn in `wreck-art.js` and `wreck-paint.js`):** the
+breach is no longer the end. Dropping in, the fade, and he is at its foot inside the ship: the card THE HULL and a
+saved checkpoint. Inside it is dark (the hull's own darkness, 0.84, over the light map); her light, the ship's glands
+and a few lanterns are what he sees by. No chute inside the hull (a drop there would be four seconds of gliding; my
+call, for the owner). The shanty muffled (glass and pad, lower), the crew's answer louder near the hold's door.
+**The gallery:** the makers' frieze along the upper deck, six panels in pale frames. Her light wakes each as he
+passes (the makers, robed figures with round heads; the sea; a ship; the jellies). At the sixth, the makers' cutter
+comes down through the deck and erases it as he arrives (my addition, the owner's yes): a hole where it was. **The
+cable tier:** a deck down. A heavy ring on a yoke: held, his weight sinks it and the lid over the hatch to the crew
+deck rises on its chain; let go, it drops back. Slung off the ring beside it, running east, he knocks a hanging crate
+into the yoke's basket, and its weight holds the lid up. **The crew deck:** a checkpoint past the lid. The bosun, an
+octopus with a lantern, walks it east and west. Seen in its cone, a tell (it lifts the lantern), then the crew drag
+him back to the checkpoint (ground lost, no life). Three nooks between barrel stacks: standing still in one, Jelly
+dims herself and the lantern passes (hiding is from the octopuses). **The egg:** in the bosun's cabin, under the deck
+(down its hatch; a crate to climb out by); a chart there with a violet mark. **The end:** the hold's iris door, the
+fade, the end card (THE HULL: MORE TO COME). *Engine:* a ring can be held (`hold(S)`): no ping, the level moves him.
+`reach.js` takes per-state `traps` (the Tops' last state now ends in the breach, a one-way door). *Honest notes:* the
+makers on the frieze and the chart's mark are my guesses at what they show; a jump can't reach the crate (only a
+sling knocks it in); the heavy ring and yoke up in the tier's rafters are dim, readable but not inviting.
+
 ---
 
 ## 12. Open questions
@@ -1543,6 +1563,7 @@ the mizzen's first yard, past the car (a wall there would cut the car's cable; t
 
 | Date | Change |
 |---|---|
+| 2026-12-13 | The Wreck, chapter 4 built: THE HULL (the owner's yes to the plan: the frieze gallery, the heavy ring and the crate, hiding from the bosun's lantern, the egg in his cabin, the hold's door). See its Built note. The breach is no longer the end. No chute inside the hull (mine, for the owner). |
 | 2026-12-13 | The Wreck, chapter 3 built: THE TOPS (the owner's: the makers' machinery taking over, the makers dark, the octopuses a threat, a captured octopus). See its Built note: the crane's slewing jib, the station and the car down to the mizzen, the specimen, the clamp, the jaw and the cutter, the hauler-grabbers, the flickering ring, the nest's view, the egg past the jaw, the breach. Vista lines are drafts for the owner. |
 | 2026-12-13 | The Wreck, from play (the owner didn't see the octopus): the chapter's end waits for the grabber's first go (landing on the far lip he reached the mast while it was still flashing; now it peeks, flashes, reaches, is stung and sulks, about two seconds, then the end). The snatch plays again on a resumed Wreck (a saved checkpoint had marked it played, so a returning player never saw it), not on Restart; and it can fire anywhere up to the well (a quick player beat the bird). |
 | 2026-12-13 | The owner's second play of the Shrouds: up to the top; the sling good now; pirate octopuses working, the makers' sci-fi coming through, Jelly's dulling noticed. Then: (1) the octopuses no threat (only shocked): stung, one now swats back, shoving him about 40px from its hole with a hop (off his ledge near its end: a tier lost), a stone knocked out of his hands (`octoShove`); on the pair's yard the near one's swat throws him into the far one's reach while her sting rests: the plug matters. (2) the first stone read as a coral-level box: the crate replaced by a makers' jointed arm holding each stone out in a black claw, a teal scan on it (open once taken). (3) no music heard: the shanty never moved to its Shrouds stage (call and response), and its Gangway stage was too faint; both fixed. (4) more makers' machinery as the Wreck goes on: the ship ensnared, the makers dark (eventually), against Jelly's warmth: for the Tops on. |

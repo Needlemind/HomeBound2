@@ -1,5 +1,5 @@
-// The Wreck, area 4: its first three chapters, THE GANGWAY, THE SHROUDS and THE TOPS (game/wreck.js, game/wreck-shrouds.js,
-// game/wreck-tops.js, its look
+// The Wreck, area 4: its first four chapters, THE GANGWAY, THE SHROUDS, THE TOPS and THE HULL (game/wreck.js,
+// game/wreck-shrouds.js, game/wreck-tops.js, game/wreck-hull.js, its look
 // in game/wreck-art.js and game/wreck-paint.js; the sling in
 // game/sling.js, the octopuses in game/octopus.js), played with real key presses: out of her tunnel, the watchers
 // changing as they fly out; the glide down onto the causeway; the break (the one line of help as he nears it; a
@@ -12,7 +12,10 @@
 // main top's hatch; the porthole plugged; the masthead (a checkpoint, THE TOPS); resumed at either top. The Tops: the
 // crane's jib (its west ring, timed; taken late it swings away and she lets go; its east ring); their lift; the car
 // (stood on, it goes; the terminus a checkpoint; it goes back); a crew hauling its ring out of her reach; the ring
-// to the nest flickering once; the egg's leap; the breach, the end; resumed at the terminus.
+// to the nest flickering once; the egg's leap; resumed at the terminus. The Hull: the breach, the drop to its foot
+// (a checkpoint, THE HULL); the frieze woken by her light, its last panel erased; the heavy ring (his weight lifts the
+// lid); the crate knocked into the basket; the crew deck (a checkpoint); the bosun's lantern (caught, dragged back);
+// hiding in a nook (she dims); the egg in his cabin; the hold's door, the end; resumed on the crew deck.
 //   node tests/wreck.js     Every line PASS; last line []. Screenshots tests/out/wreck_*.png
 const path = require('path'), fs = require('fs');
 const { chromium } = require('playwright');
@@ -36,8 +39,8 @@ let r;
       for (let i = 0; i < 400 && !P.grnd; i++, t++) go(1, again !== undefined && t === again ? ['ArrowRight', 'Space'] : ['ArrowRight']); };
     window.feet = () => Math.round(P.y + P.h);
   });
-  const {WK_CW, WK_LOW, WK_RUB, WK_FC, WK_DECK, WK_TW, WK_HOLES, WK_CP, WK_CP_FOOT, WK_CP_FT, WK_CP_MT, WK_CP_CAP, WK_CP_TERM, WK_FY, WK_FT, WK_MT, WK_VENT, WK_BRK, WK_SHR, WK_MM, WK_RAT, WK_MY, WK_CRD, WK_STA, WK_CAR, WK_NEST, WK_TERM, WK_CAP} = await p.evaluate(() =>
-    ({WK_CW, WK_LOW, WK_RUB, WK_FC, WK_DECK, WK_TW, WK_HOLES, WK_CP, WK_CP_FOOT, WK_CP_FT, WK_CP_MT, WK_CP_CAP, WK_CP_TERM, WK_FY, WK_FT, WK_MT, WK_VENT, WK_BRK, WK_SHR, WK_MM, WK_RAT, WK_MY, WK_CRD, WK_STA, WK_CAR, WK_NEST, WK_TERM, WK_CAP}));   // (its shapes, for the checks)
+  const {WK_CW, WK_LOW, WK_RUB, WK_FC, WK_DECK, WK_TW, WK_HOLES, WK_CP, WK_CP_FOOT, WK_CP_FT, WK_CP_MT, WK_CP_CAP, WK_CP_TERM, WK_FY, WK_FT, WK_MT, WK_VENT, WK_BRK, WK_SHR, WK_MM, WK_RAT, WK_MY, WK_CRD, WK_STA, WK_CAR, WK_NEST, WK_TERM, WK_CAP, WK_CP_HULL, WK_CP_CREW, WK_GAL, WK_CREW, WK_CABIN} = await p.evaluate(() =>
+    ({WK_CW, WK_LOW, WK_RUB, WK_FC, WK_DECK, WK_TW, WK_HOLES, WK_CP, WK_CP_FOOT, WK_CP_FT, WK_CP_MT, WK_CP_CAP, WK_CP_TERM, WK_FY, WK_FT, WK_MT, WK_VENT, WK_BRK, WK_SHR, WK_MM, WK_RAT, WK_MY, WK_CRD, WK_STA, WK_CAR, WK_NEST, WK_TERM, WK_CAP, WK_CP_HULL, WK_CP_CREW, WK_GAL, WK_CREW, WK_CABIN}));   // (its shapes, for the checks)
   const shot = async n => { await p.evaluate(() => { ctx.setTransform(3, 0, 0, 3, 0, 0); ctx.globalAlpha = 1; draw(); }); await p.screenshot({ path: path.join(OUT, `wreck_${n}.png`) }); };
   const check = (name, ok, detail) => console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${ok ? '' : '  ' + JSON.stringify(detail)}`);
 
@@ -210,11 +213,54 @@ let r;
     for (let i = 0; i < 300 && !E.got; i++) go(1, P.grnd && P.x + 5 >= WK_JAW.x + WK_JAW.w - 4 ? ['ArrowRight', 'Space'] : ['ArrowRight']);
     return {got: E.got, kept: eggsKept().includes(E.key)}; });
   check('the egg: a running leap off the jaw\'s edge to the stump at the yardarm\'s end', r.got && r.kept, r);
-  // the breach: off the poop into the hole they cut, the fade, the chapter won; the checkpoint cleared
-  r = await p.evaluate(() => { stand(WK_POOP.hole[0] - 20, WK_POOP.y); for (let i = 0; i < 200 && !LEVEL.fin; i++) go(1, ['ArrowRight']);
-    const fin = !!LEVEL.fin, held = levelPlay().hold(); go(WK_FIN.fade[1] + 10); return {fin, held, over: gameover, win, saved: loadProgress().extra.wreck.cp}; });
-  check('the breach: down into the hole, falling on into the dark (not held), the fade, the chapter won; the checkpoint cleared', r.fin && !r.held && r.over && r.win && r.saved === 0, r);
+  // the breach: off the poop into the hole they cut, the fade, down to its foot inside: THE HULL, a checkpoint
+  r = await p.evaluate(() => { stand(WK_POOP.hole[0] - 20, WK_POOP.y); let drop = false; for (let i = 0; i < 200 && !drop; i++) { go(1, ['ArrowRight']); drop = !!LEVEL.drop; }
+    go(140); return {drop, fin: !!LEVEL.fin, cp: LEVEL.cp, saved: loadProgress().extra.wreck.cp, feet: feet(), card: LEVEL.card && LEVEL.card.b, inside: LEVEL.inside > 0.5}; });
+  check('the breach: down into the hole, the fade, and he is at its foot inside the hull: the card THE HULL, a checkpoint saved',
+    r.drop && !r.fin && r.cp === WK_CP_HULL && r.saved === WK_CP_HULL && r.feet === WK_GAL.y && r.card === 'THE HULL' && r.inside, r);
+  await shot('breach');
+
+  // 9 THE HULL. The gallery: her light wakes the frieze panel by panel; at the last one the makers' cutter takes it away
+  r = await p.evaluate(() => { for (let i = 0; i < 700 && P.x > WK_GAL.x0 + 80; i++) go(1, ['ArrowLeft']);
+    return {lit: LEVEL.frieze.slice(0, 5).every(v => v > 0.5), erase: LEVEL.erase.done, noChute: !!WK.noChute}; });
+  check('the gallery: the frieze wakes panel by panel in her light; the makers\' cutter erases the last as he comes; no chute inside', r.lit && r.erase && r.noChute, r);
+  await shot('gallery');
+  // the heavy ring: holding it, his weight sinks it and the lid rises; let go and it falls
+  r = await p.evaluate(() => { stand(WK_HR.x - 6, WK_TIER.y); go(2, ['Space']); go(70); const a = {held: !!(P.sling && P.sling.a === WK_HR), k: LEVEL.yoke.k, lid: WK_HULL.lid.y};
+    go(2, ['ArrowDown']); go(80); return {...a, k2: LEVEL.yoke.k, lid2: WK_HULL.lid.y}; });
+  check('the heavy ring: she holds it and his weight sinks it, lifting the hatch\'s lid; let go, the lid drops back', r.held && r.k > 0.95 && r.lid2 > r.lid + 20 && r.k2 < 0.05, r);
+  await shot('ring');
+  // the crate: slung off the ring by it, he knocks the hanging crate into the basket, and the lid stays up
+  r = await p.evaluate(() => { stand(3000, WK_TIER.y); P.dir = 1; go(4, ['ArrowRight']); go(2, ['ArrowRight', 'Space']); go(40, ['ArrowRight']); go(80);
+    return {crate: LEVEL.crate.st, k: LEVEL.yoke.k, open: WK_HULL.lid.y < WK_TIER.y - 20}; });
+  check('the crate: slung east off the ring by it, he knocks the hanging crate into the basket; its weight keeps the lid up', r.crate === 'in' && r.k > 0.95 && r.open, r);
+  // through the lid's hatch to the crew deck: a checkpoint
+  r = await p.evaluate(() => { stand(WK_TIER.lid[0] - 10, WK_TIER.y); go(30, ['ArrowRight']); go(200); return {cp: LEVEL.cp, saved: wkSaved().cp, feet: feet()}; });
+  check('down through the open hatch onto the crew deck: a checkpoint, saved', r.cp === WK_CP_CREW && r.saved === WK_CP_CREW && r.feet === WK_CREW.y, r);
+  // the bosun: in his lantern's light, the tell, and the crew drags him back to the checkpoint
+  r = await p.evaluate(() => { stand(3000, WK_CREW.y); LEVEL.bosun = {x: 3090, dir: -1, st: 'walk', t: 0}; let tell = false, caught = false;
+    for (let i = 0; i < 200 && !caught; i++) { go(1); tell = tell || LEVEL.bosun.st === 'tell'; caught = !!LEVEL.caught; } go(120);
+    return {tell, caught, x: Math.round(P.x), feet: feet(), cp: LEVEL.cp}; });
+  check('the bosun: seen in his lantern\'s light, a tell, then the crew drags him back to the crew deck\'s checkpoint (no life lost)', r.tell && r.caught && r.cp === WK_CP_CREW && r.x > 3440 && r.feet === WK_CREW.y, r);
+  await shot('caught');
+  // hiding: still in a nook, she dims herself, and the lantern passes him by
+  r = await p.evaluate(() => { stand(WK_NOOKS[1][0] + 10, WK_CREW.y); LEVEL.caught = null; LEVEL.bosun = {x: 3250, dir: -1, st: 'walk', t: 0}; let caught = false, dim = 0;
+    for (let i = 0; i < 400 && !caught; i++) { go(1); caught = !!LEVEL.caught; dim = Math.max(dim, JELLY.dim); } return {caught, dim: +dim.toFixed(2), passed: LEVEL.bosun.x < WK_NOOKS[1][0]}; });
+  check('hiding: standing still in a nook she dims herself, and the bosun walks past', !r.caught && r.dim > 0.8 && r.passed, r);
+  await shot('hide');
+  // the egg in his cabin, below the deck
+  r = await p.evaluate(() => { LEVEL.bosun = {x: 2900, dir: -1, st: 'walk', t: 0}; const E = LEVEL.eggs.list.find(e => e.key === 'wk:1'); E.got = false;
+    stand(WK_CREW.hatch[0] + 4, WK_CREW.y); P.grnd = false; go(60); for (let i = 0; i < 60 && !E.got; i++) go(1, ['ArrowLeft']); return {got: E.got, kept: eggsKept().includes('wk:1'), feet: feet()}; });
+  check('the egg: down the hatch into the bosun\'s cabin', r.got && r.kept && r.feet === WK_CABIN.y, r);
+  // the hold's door: the end
+  r = await p.evaluate(() => { LEVEL.bosun = {x: 3300, dir: 1, st: 'walk', t: 0}; stand(WK_DOOR.to + 30, WK_CREW.y); for (let i = 0; i < 200 && !LEVEL.fin; i++) go(1, ['ArrowLeft']);
+    const fin = !!LEVEL.fin; go(WK_FIN.fade[1] + 10); return {fin, over: gameover, win, saved: loadProgress().extra.wreck.cp}; });
+  check('the hold\'s door: the chapter won, the checkpoint cleared', r.fin && r.over && r.win && r.saved === 0, r);
   await shot('end');
+  // resumed on the crew deck: the crate in, the lid up
+  r = await p.evaluate(() => { fresh(); wkSaved().cp = WK_CP_CREW; saveProgress(); beginLevel(LEVELS.findIndex(l => l.L === WK)); go(30);
+    return {cp: LEVEL.cp, feet: feet(), crate: LEVEL.crate.st, card: LEVEL.card && LEVEL.card.b}; });
+  check('resumed on the crew deck: there, the crate in its basket, the card THE HULL', r.cp === WK_CP_CREW && r.feet === WK_CREW.y && r.crate === 'in' && r.card === 'THE HULL', r);
   // resumed at the terminus: there, the car back at the station
   r = await p.evaluate(() => { fresh(); wkSaved().cp = WK_CP_TERM; saveProgress(); beginLevel(LEVELS.findIndex(l => l.L === WK)); go(30);
     return {cp: LEVEL.cp, feet: feet(), x: Math.round(P.x), car: LEVEL.car.st, card: LEVEL.card && LEVEL.card.b}; });

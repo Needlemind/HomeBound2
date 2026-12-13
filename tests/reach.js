@@ -19,7 +19,8 @@
 //   everyStateSpots: true      find the spots in every state, not just the first (game/reef2.js: its blocks)
 //   states:  [{name, set(L), start, expect: {goal name: true/false}}]   e.g. the seal shut, then open; start
 //            ({x, y}: ground) begins that state somewhere else, e.g. past the first step of a puzzle; rides: true
-//            takes the level's rides
+//            takes the level's rides; traps: '<goal name>' judges that state's traps too, against that goal (a
+//            level in parts joined one way, e.g. the Wreck's breach: the ship above, then the hull)
 //   rides:   [{name, from: {x0, x1, y}, to: {x, y}}]   moving ground (the Wreck's car): any spot on it reaches to
 const path = require('path'), fs = require('fs');
 const { chromium } = require('playwright');
@@ -116,6 +117,7 @@ const LV = +(process.argv[2] || 0);
 
     // 3. what each state reaches; goals; traps (reached, but no way on to the last goal or back to the start).
     //    Traps are judged in the last state only, with everything open: shut in behind a gate mid-puzzle is the puzzle.
+    //    (A state with traps: '<a goal's name>' is judged too, against that goal: a level in parts joined one way.)
     const start = R.start || L.spawn, S0 = nearest(start.x, start.y + (R.start ? 0 : P.h));
     const bfs = (adj, from) => { const seen = new Set([from]), q = [from]; seen.from = {}; while (q.length) { const a = q.shift(); for (const c of adj[a]) if (!seen.has(c)) { seen.add(c); seen.from[c] = a; q.push(c); } } return seen; };
     const route = (reach, how, to, s0) => { const r = []; for (let c = to; c !== s0.id; c = reach.from[c]) { const a = reach.from[c]; r.unshift(`${how[a + '>' + c]} to ${nodes[c].x},${nodes[c].y}`); } return r; };
@@ -125,10 +127,10 @@ const LV = +(process.argv[2] || 0);
       const reach = bfs(adj, s0.id), goals = {};
       for (const g of R.goals) goals[g.name] = [...reach].some(i => onGoal(nodes[i], g));
       const rev = nodes.map(() => []); adj.forEach((s, a) => s.forEach(c => rev[c].push(a)));
-      const last = R.goals[R.goals.length - 1], back = new Set();
+      const last = typeof st.traps === 'string' ? R.goals.find(g => g.name === st.traps) : R.goals[R.goals.length - 1], back = new Set();
       const q = []; nodes.forEach(n => { if (onGoal(n, last) || n.id === s0.id) { back.add(n.id); q.push(n.id); } });
       while (q.length) { const a = q.shift(); for (const c of rev[a]) if (!back.has(c)) { back.add(c); q.push(c); } }
-      const traps = st !== R.states[R.states.length - 1] ? [] : [...reach].filter(i => !back.has(i)).map(i => [nodes[i].x, nodes[i].y]);
+      const traps = st !== R.states[R.states.length - 1] && !st.traps ? [] : [...reach].filter(i => !back.has(i)).map(i => [nodes[i].x, nodes[i].y]);
       const fails = Object.entries(st.expect || {}).filter(([k, v]) => goals[k] !== v).map(([k, v]) => { const g = R.goals.find(q => q.name === k);
         const at = !v && [...reach].find(i => onGoal(nodes[i], g));   // reached when it shouldn't be: show the way, from the drop-off onward
         return `${k}: expected ${v ? 'reachable' : 'unreachable'}` + (at !== false && at !== undefined ? '\n        the way: ' + route(reach, how, at, s0).slice(-8).join('\n                 ') : ''); });

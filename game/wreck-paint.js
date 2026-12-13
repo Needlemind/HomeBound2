@@ -6,7 +6,7 @@
 // like a mantle's skin, rows of suckers, tentacle pipes, tentacle masts and yards, torn black membrane sails with
 // their emblem (a skull over curling arms), an octopus figurehead, ink cannons, cargo pods of inky blue, banded,
 // dim cerise glands for lamps (their colours, the owner's: cerise and inky blue, bruise-purple shadows). Painted in their own colours; the level's light tints them.
-//   wkTerrain()      the whole level, once (3800 by 1100), and WK_EMIT, what glows
+//   wkTerrain()      the whole level, once (3800 by 1200), and WK_EMIT, what glows
 // Its primitives: wkTent (a tentacle or tentacle pipe along points: shaded tube, bands, suckers along one side),
 // wkBez/wkCurl (points along a curve, a curl), wkSucker, wkPlates (the hull's plates, pixel by pixel), wkPod,
 // wkSuckerPort, wkEmblem, wkMembrane (a torn sail), wkMakersPanel (their wall), wkMakersBeam (their pale stone).
@@ -248,7 +248,7 @@ function wkPaint(g){
     { const keep2 = ctx; ctx = g; drawMakersPlaque(1880, 560, 0.3, false); ctx = keep2; WK_EMIT.push([1880, 563, 0, 0, 'glyph']); } }   // tagged
 
   // the hull: its side from the forecastle's deck and the tween deck's floor down to the keel, the bow's stem curving in
-  const keel = 1062, stem = y => WK_FC.x0 + Math.pow(Math.max(0, (y - WK_FC.y) / (keel - WK_FC.y)), 1.8) * 90;
+  const keel = WK_KEEL, stem = y => WK_FC.x0 + Math.pow(Math.max(0, (y - WK_FC.y) / (keel - WK_FC.y)), 1.8) * 90;
   const sideTop = x => x < WK_FC.x1 ? WK_FC.y + 3 : WK_TW.y + 4;
   wkPlates(g, WK_FC.x0, WK_FC.y + 3, WK_W, keel, (x, y) => y >= sideTop(x) && x >= stem(y));
   for(let y = WK_FC.y + 3; y < keel; y++){ const x0 = Math.round(stem(y)); R(x0, y, 2, 1, WK_S.ink); R(x0 + 2, y, 1, 1, WK_S.plateL); }
@@ -325,6 +325,7 @@ function wkPaint(g){
   // torn black membranes hung from them; cables for shrouds and stays, beaded with suckers ──
   wkPaintShrouds(g);
   wkPaintTops(g);
+  wkPaintHull(g);
   const cable = (pts, r) => wkTent(g, pts, r, r, {band: 6, col: {ink: WK_S.ink, d: WK_S.pipeD, b: WK_S.pipe, l: WK_S.pipeL}});
   cable(wkBez([WK_STAY.x0, WK_STAY.y0], [1500, 640], [1900, 580], [WK_STAY.x1 - 6, WK_STAY.y1]).map(([x]) => [x, wkStayY(x)]), 1.6);   // the low stay
   cable(wkBez([1100, 640], [1500, 420], [1900, 200], [WK_MAST.x + 4, WK_MAST.top + 22]), 1.2);                          // the forestay
@@ -526,7 +527,7 @@ function wkPaintTops(g){
   { const pts = []; for(let x = WK_STAY2.x0; x <= WK_STAY2.x1; x++) pts.push([x, wkStay2Y(x)]); cable(pts, 1.1); }
 
   // ══ THE STERN CASTLE: her poop, high and plated, rows of stern lights; the breach they've cut in it ══
-  { const P = WK_POOP, keel = 1062, [h0, h1] = P.hole;
+  { const P = WK_POOP, keel = WK_KEEL, [h0, h1] = P.hole;
     wkPlates(g, P.x0, P.y + 3, WK_W, keel, (x, y) => (x < h0 || x >= h1) && y < keel, 15);
     R(P.x0, P.y, WK_W - P.x0, 10, WK_S.plateD); R(P.x0, P.y, WK_W - P.x0, 1, WK_S.plateH); R(P.x0, P.y + 1, WK_W - P.x0, 2, WK_S.plateL); R(P.x0, P.y + 9, WK_W - P.x0, 1, WK_S.ink);
     for(let x = P.x0 + 4; x < WK_W - 2; x += 7) if(x < h0 - 2 || x > h1 + 2) wkSucker(g, x, P.y + 5, 1.1);
@@ -539,7 +540,7 @@ function wkPaintTops(g){
     // its lip, the cut glowing down its sides; their thread on the frame
     R(h0, P.y, h1 - h0, P.floor - P.y, '#07040c');
     for(let y = P.y + 20; y < P.floor; y += 34){ R(h0 + 2, y, 4, 2, WK_S.fleshL); R(h1 - 6, y + 12, 4, 2, WK_S.fleshL); }   // her ribs, cut through
-    R(h0, P.floor, h1 - h0, WK_H - P.floor, '#0c0612');
+    R(h0, P.floor, h1 - h0, WK_DECK.y + WK_DECK.h - P.floor, '#0c0612');   // (on down through the deck: the Hull's gallery under it)
     for(const x of [h0 - 6, h1]){ R(x, P.y - 3, 6, 18, D.inner); R(x, P.y - 3, 6, 1, S.lit); R(x + 2, P.y + 2, 2, 2, S.face); R(x + 2, P.y + 9, 2, 2, S.face); }
     WK_EMIT.push([h0, P.y + 12, 1, 300, 'cut'], [h1 - 1, P.y + 12, 1, 300, 'cut'], [h0 - 5, P.y - 2, h1 - h0 + 10, 1, 'thread']);
     plaque(h1 + 30, P.y + 24, 0.35); }
@@ -644,4 +645,138 @@ function wkPaintTops(g){
   // the egg's stump: the end of a yardarm they cut away, sticking out past the jaw, its cut end aglow
   { const T = WK_TIP; wkTent(g, wkBez([WK_JAW.x + WK_JAW.w, T.y + 20], [T.x0 - 20, T.y + 14], [T.x0, T.y + 4], [T.x1, T.y + 3]), 3.4, 3, {band: 7, suck: 6, side: 1});
     g.fillStyle = '#ff9ac8'; g.beginPath(); g.ellipse(T.x1 + 1, T.y + 3, 1.5, 3.4, 0, 0, 6.3); g.fill(); WK_EMIT.push([T.x1 + 1, T.y, 1, 6, 'cut']); }
+}
+
+// ═══ THE HULL: inside her stern half, deck by deck (its shapes and play: game/wreck-hull.js; what moves, wreck-art.js) ═══
+// Seen cut away, like the tween deck under the waist: her flesh for walls, cartilage ribs arching deck to deckhead, her
+// tubes. The gallery under the poop with the makers' frieze set into her wall (pale frames, the carving dark till her
+// light wakes it: wreck-art.js); the cable tier, coiled lines and stores, the heavy ring's pulleys; the crew deck, their
+// pods hung from the deckhead, barrels in stacks with gaps between (the nooks); the bosun's cabin under it; the hold's
+// door in the west bulkhead, its light leaking. The solid parts her thick dark body, ribbed
+function wkPaintHull(g){
+  const R = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); }, S = MAKERS_PALE, D = MAKERS_DARK, K = WK_KEEL, H = WK_HULL;
+  // her body where it's solid: dark, ribbed, veined
+  const body = (x0, y0, x1, y1) => { R(x0, y0, x1 - x0, y1 - y0, '#12061a');
+    for(let x = x0 + 8; x < x1; x += 30){ g.strokeStyle = '#1e0c28'; g.lineWidth = 6; g.beginPath(); g.moveTo(x, y0); g.quadraticCurveTo(x + 12, (y0 + y1) / 2, x - 4, y1); g.stroke(); }
+    for(let k = 0; k < (x1 - x0) * (y1 - y0) / 900; k++){ const x = x0 + hash2(k, x0 + 811) * (x1 - x0), y = y0 + hash2(k, y0 + 812) * (y1 - y0); R(Math.round(x), Math.round(y), 2, 1, '#2a1236'); } };
+  // a room's back wall: her flesh, ribs arching from floor to deckhead, a tube or two hanging, dim glands
+  const wall = (x0, x1, top, y, seed) => { R(x0, top, x1 - x0, y - top, WK_S.flesh);
+    for(let x = x0 + 6; x < x1; x += 46){ g.strokeStyle = WK_S.fleshL; g.lineWidth = 4; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 23, top - 8, x + 46, y); g.stroke();
+      g.strokeStyle = '#5a2a66'; g.lineWidth = 1; g.beginPath(); g.moveTo(x + 2, y); g.quadraticCurveTo(x + 23, top - 6, x + 44, y); g.stroke();
+      if(hash2(x, seed) > 0.6) WK_EMIT.push([x + 23, top + 10, 0, 0, 'gland']); }
+    for(let x = x0 + 30; x < x1; x += 89 + (seed % 7)) wkTent(g, wkBez([x, top], [x + 6, top + 12], [x - 6, top + 18], [x + 3, top + 24]), 1.4, 0.7, {band: 4}); };
+  // a deck: plated, a tread of small suckers; holes (hatches) left open
+  const deck = (y, holes) => { let a = H.x0; for(const [h0, h1] of [...holes, [H.x1, H.x1]]){ const b = h0;
+      if(b > a){ R(a, y, b - a, 10, WK_S.plateD); R(a, y, b - a, 1, WK_S.plateH); R(a, y + 1, b - a, 2, WK_S.plateL); R(a, y + 9, b - a, 1, WK_S.ink);
+        for(let x = a; x < b; x += 14) R(x, y + 1, 1, 8, WK_S.ink); for(let x = a + 4; x < b - 2; x += 7) wkSucker(g, x, y + 5, 1.1); }
+      a = h1; }
+    for(const [h0, h1] of holes){ R(h0, y, h1 - h0, 10, '#06030a'); for(const [ex, s] of [[h0, -1], [h1, 1]]) wkTent(g, wkCurl(ex - s * 2, y - 1, s < 0 ? -0.3 : Math.PI + 0.3, 2.2, 0.8, s < 0 ? -1 : 1), 2.2, 0.8); } };
+
+  // the solid parts first: under the crew deck (the hold's roof, for now), the steering flat, the stern, the bulkheads
+  body(H.x0 - 10, WK_GAL.top, H.x0, WK_GAL.y); body(H.x0 - 120, WK_GAL.y + 10, H.x0, K);                          // (west of the decks: her thick body round the mainmast's foot)
+  body(WK_TIER.x1, WK_TIER.top, H.x1, K);
+  body(H.x1, WK_GAL.top, WK_W, K);
+  body(H.x0, WK_CREW.y + 10, WK_CABIN.x0, K); body(WK_CABIN.x1, WK_CREW.y + 10, WK_CREW.x1, K); body(WK_CABIN.x0, WK_CABIN.y, WK_CABIN.x1, K);
+  // the steering flat: her rudder's great stock, a tentacle down through it, banded
+  wkTent(g, wkBez([3680, WK_TIER.top + 4], [3700, 960], [3660, 1050], [3690, K - 4]), 9, 7, {band: 8, suck: 9, side: 1});
+  // the stern's inside face: her stern lights from within (dark glass)
+  for(let y = WK_GAL.top + 14; y < WK_GAL.y - 10; y += 28) wkSuckerPort(g, H.x1 + 10, y, 5);
+
+  // ══ THE GALLERY: the tween deck under the poop; the frieze along it ══
+  wall(H.x0, H.x1, WK_GAL.top, WK_GAL.y, 901);
+  for(const [x, y] of WK_HULL_LAMPS){ const top = y < WK_GAL.y ? WK_GAL.top : y < WK_TIER.y ? WK_TIER.top : WK_CREW.top;   // her lamps: glands on stalks from the deckheads
+    wkTent(g, wkBez([x, top], [x - 2, top + (y - top) * 0.4], [x + 2, top + (y - top) * 0.7], [x, y - 2]), 1.2, 1); WK_EMIT.push([x, y, 0, 0, 'gland']); }
+  { const F = WK_FRIEZE;
+    F.xs.forEach((cx, i) => { const x0 = cx - F.w / 2, y0 = F.y;
+      wkMakersBeam(g, x0 - 4, y0 - 4, F.w + 8, 3); wkMakersBeam(g, x0 - 4, y0 + F.h + 1, F.w + 8, 3);          // their pale frame, bolted into her
+      wkMakersBeam(g, x0 - 4, y0 - 1, 3, F.h + 2); wkMakersBeam(g, x0 + F.w + 1, y0 - 1, 3, F.h + 2);
+      if(i === 5){ R(x0, y0, F.w, F.h, '#040208');                                                                    // the sixth: a hole once they've cut it out
+        for(let x = x0 + 8; x < x0 + F.w; x += 14){ g.strokeStyle = '#2a1034'; g.lineWidth = 3; g.beginPath(); g.moveTo(x, y0); g.quadraticCurveTo(x + 7, y0 + F.h / 2, x, y0 + F.h); g.stroke(); }
+        return; }
+      R(x0, y0, F.w, F.h, D.inner);                                                                                    // the slab: dark till her light wakes it
+      for(let k = 0; k < 60; k++){ const x = x0 + 2 + hash2(k, i * 31 + 7) * (F.w - 4), y = y0 + 2 + hash2(k, i * 31 + 9) * (F.h - 4); R(Math.round(x), Math.round(y), 1, 1, D.band); }
+      const keep = ctx; ctx = g; ctx.globalAlpha = 0.22; drawWKFriezePic(i, x0, y0, D.edge); ctx.globalAlpha = 1; ctx = keep; });   // its carving, faint, in the dark
+    WK_EMIT.push([F.xs[0] - F.w / 2 - 4, F.y - 6, F.xs[0] - F.xs[4] + F.w + 8, 1, 'thread']); }
+  // the breach's foot: the hole in the deckhead, a heap of what fell with it (cut plates, a slab of theirs, her ribs)
+  { const [h0, h1] = WK_POOP.hole; R(h0, WK_DECK.y, h1 - h0, WK_DECK.h, '#07040c');
+    for(const x of [h0, h1 - 1]) WK_EMIT.push([x, WK_DECK.y, 1, WK_DECK.h, 'cut']);
+    for(let k = 0; k < 9; k++){ const x = h0 - 20 + hash2(k, 951) * (h1 - h0 + 40), w = 6 + hash2(k, 952) * 10, h = 3 + hash2(k, 953) * 5;
+      g.fillStyle = k % 3 ? WK_S.plateD : WK_S.plate; g.beginPath(); g.moveTo(x, WK_GAL.y); g.lineTo(x + w * 0.3, WK_GAL.y - h); g.lineTo(x + w, WK_GAL.y - h * 0.4); g.lineTo(x + w, WK_GAL.y); g.fill(); }
+    wkMakersBeam(g, h0 + 18, WK_GAL.y - 6, 22, 5); }
+  deck(WK_GAL.y, [WK_GAL.hatch]);
+
+  // ══ THE CABLE TIER: coils of her line, stores, the heavy ring's pulleys and line along the deckhead ══
+  wall(H.x0, WK_TIER.x1, WK_TIER.top, WK_TIER.y, 917);
+  const coil = (cx, y, r) => { for(let k = 0; k < 4; k++){ const rr = r - k * 2.2; g.strokeStyle = k & 1 ? WK_S.pipe : WK_S.pipeL; g.lineWidth = 2; g.beginPath(); g.ellipse(cx, y - 3, rr, 3 + rr * 0.15, 0, Math.PI, 0); g.stroke(); }
+    R(cx - r, y - 3, r * 2, 3, WK_S.pipeD); g.strokeStyle = WK_S.ink; g.lineWidth = 1; g.beginPath(); g.moveTo(cx - r, y); g.lineTo(cx + r, y); g.stroke(); };
+  for(const [x, r] of [[2790, 14], [2830, 10], [2930, 16], [3250, 12], [3290, 16], [3400, 13]]) coil(x, WK_TIER.y, r);
+  for(const [x, w, h] of [[2860, 16, 16], [2878, 14, 22], [3330, 18, 18], [3350, 14, 12], [3440, 14, 20]]) wkPod(g, x, WK_TIER.y - h, w, h);
+  { const Y = WK_YOKE, top = WK_TIER.top, lx = WK_TIER.lid[0] + 20, ly = top + 6;
+    const pulley = (x, y) => { R(x - 1, top, 2, y - top - 3, WK_S.ink); g.fillStyle = WK_S.ink; g.beginPath(); g.arc(x, y, 4.5, 0, 6.3); g.fill();
+      g.fillStyle = WK_S.brass; g.beginPath(); g.arc(x, y, 3.5, 0, 6.3); g.fill(); g.fillStyle = WK_S.brassL; g.fillRect(x - 2, y - 3, 2, 1); R(x - 1, y - 1, 2, 2, WK_S.brassD); };
+    g.strokeStyle = WK_S.pipeD; g.lineWidth = 2; g.beginPath(); g.moveTo(Y.line + 4, ly); g.lineTo(lx - 4, ly); g.stroke();   // the line, along under the deckhead
+    g.strokeStyle = WK_S.pipeL; g.lineWidth = 1; g.beginPath(); g.moveTo(Y.line + 4, ly - 1); g.lineTo(lx - 4, ly - 1); g.stroke();
+    for(let x = Y.line + 30; x < lx - 10; x += 60){ R(x, top, 1, 4, WK_S.ink); R(x - 2, ly + 1, 5, 1, WK_S.ink); }            // its fairleads
+    pulley(Y.line, ly); pulley(lx, ly);
+    R(WK_CRATE_H.x + 6, top, 2, 2, WK_S.brass);                                                                             // the crate's hook's eye
+    { const A = WK_RK, pend = []; for(let y = A.top; y <= A.y - 4; y++) pend.push([A.x + 0.5, y]); wkTent(g, pend, 0.8, 0.8); wkRing(g, A.x, A.y); }
+    // the lid's hatch: its lip, rimmed, open below (the lid itself moves: wreck-art.js)
+    for(const x of WK_TIER.lid) wkTent(g, wkBez([x, WK_TIER.y + 1], [x, WK_TIER.y + 4], [x, WK_TIER.y + 7], [x, WK_TIER.y + 10]), 2, 2); }
+  deck(WK_TIER.y, [WK_TIER.lid]);
+
+  // ══ THE CREW DECK: the pods hung from the deckhead, the barrel stacks (the gaps the nooks), lanterns' hooks ══
+  wall(H.x0, WK_CREW.x1, WK_CREW.top, WK_CREW.y, 933);
+  for(const x of WK_PODS){ const top = WK_CREW.top, h = 30, w = 22;
+    for(const dx of [-7, 7]) wkTent(g, wkBez([x + dx, top], [x + dx * 0.6, top + 6], [x + dx * 0.4, top + 10], [x + dx * 0.3, top + 14]), 1, 1);
+    wkPod(g, x - w / 2, top + 12, w, h);
+    R(x - 6, top + 22, 12, 6, '#0c0418'); R(x - 6, top + 22, 12, 1, WK_S.ink); }                                          // its slit: an octopus asleep inside
+  const barrel = (x, y, w, h) => { for(let j = 0; j < h; j++){ const e = Math.abs(j - h / 2) / (h / 2), ww = Math.round(w / 2 - e * e * 1.5);
+      for(let i = -ww; i < ww; i++){ const u = (i + ww) / (2 * ww); R(x + i, y - h + j, 1, 1, i === -ww || i === ww - 1 ? WK_S.ink : u < 0.3 ? WK_S.plateL : u < 0.7 ? WK_S.plate : WK_S.plateD); } }
+    for(const by of [Math.round(h * 0.25), Math.round(h * 0.72)]){ R(x - w / 2, y - h + by, w, 1, WK_S.brassD); R(x - w / 2 + 1, y - h + by, w - 2, 1, WK_S.brass); } };
+  for(const [a, b] of WK_NOOKS){ barrel(a - 9, WK_CREW.y, 16, 20); barrel(a - 9, WK_CREW.y - 20, 14, 16); barrel(a - 24, WK_CREW.y, 14, 18);
+    barrel(b + 9, WK_CREW.y, 16, 22); barrel(b + 22, WK_CREW.y, 12, 14); barrel(b + 9, WK_CREW.y - 22, 14, 14);
+    R(a + 1, WK_CREW.y - 34, b - a - 2, 34, 'rgba(4,2,8,0.55)'); }                                                        // the nook: a shadow between the stacks
+  for(let x = 2930; x < 3400; x += 116){ R(x, WK_CREW.top, 1, 8, WK_S.ink); R(x - 2, WK_CREW.top + 8, 5, 2, WK_S.brassD); }   // lantern hooks, empty (the bosun has the lantern)
+  // the hold's door: a great iris in the west bulkhead, its petals shut; the hoard's light leaking at its seams
+  { const cx = 2732, cy = 1030, r = 30;
+    g.fillStyle = WK_S.ink; g.beginPath(); g.arc(cx, cy, r + 3, 0, 6.3); g.fill();
+    for(let k = 0; k < 8; k++){ const a0 = k / 8 * Math.PI * 2, a1 = a0 + Math.PI / 4 + 0.05;
+      g.fillStyle = k & 1 ? WK_S.plate : WK_S.plateD; g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, r, a0, a1); g.fill();
+      g.strokeStyle = WK_S.ink; g.lineWidth = 1; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a0) * r, cy + Math.sin(a0) * r); g.stroke();
+      WK_EMIT.push([cx + Math.cos(a0 + 0.2) * r * 0.5, cy + Math.sin(a0 + 0.2) * r * 0.5, 1, 1, 'seam']); }
+    for(let a = 0; a < 6.28; a += 0.21) wkSucker(g, cx + Math.cos(a) * (r + 1), cy + Math.sin(a) * (r + 1), 1.6);
+    g.fillStyle = WK_S.brass; g.beginPath(); g.arc(cx, cy, 5, 0, 6.3); g.fill(); g.fillStyle = WK_S.brassL; g.fillRect(cx - 2, cy - 3, 2, 1);
+    wkEmblem(g, cx, cy - 16, 0.8);
+    R(cx - r, WK_CREW.y - 2, 2 * r, 2, '#ff5aa8'); WK_EMIT.push([cx - r, WK_CREW.y - 2, 2 * r, 2, 'seam']); }               // light under it
+  deck(WK_CREW.y, [WK_CREW.hatch]);
+
+  // ══ THE BOSUN'S CABIN: under the crew deck; his cot (a pod on its side), his chart pinned up, his crate ══
+  { const C = WK_CABIN; wall(C.x0, C.x1, WK_CREW.y + 10, C.y, 947);
+    wkPod(g, C.x1 - 30, C.y - 12, 26, 12); R(C.x1 - 28, C.y - 13, 22, 2, '#5a70c8');
+    R(C.x0 + 30, WK_CREW.y + 16, 18, 13, '#cdb8a8'); R(C.x0 + 30, WK_CREW.y + 16, 18, 1, '#f4e8dc'); R(C.x0 + 31, WK_CREW.y + 28, 17, 1, '#7a6458');   // a chart
+    for(let k = 0; k < 6; k++) R(C.x0 + 32 + k * 3, WK_CREW.y + 19 + (k * 5 % 7), 2, 1, '#6a3a5a');
+    R(C.x0 + 38, WK_CREW.y + 21, 2, 2, '#b48aff');                                                                          // on it, a mark: violet (the pearl)
+    wkPod(g, C.crate.x0, C.crate.top, C.crate.x1 - C.crate.x0, C.y - C.crate.top);
+    R(C.x0, C.y, C.x1 - C.x0, 1, WK_S.plateH); R(C.x0, C.y + 1, C.x1 - C.x0, 2, WK_S.plateL); R(C.x0, C.y + 3, C.x1 - C.x0, 1, WK_S.ink); }
+  // the keel along the bottom, the hull's outer line round the stern
+  for(let x = H.x0 - 10; x < WK_W; x++){ R(x, K, 1, 3, WK_S.ink); R(x, K - 1, 1, 1, WK_S.plateD); }
+}
+// the frieze's pictures (the makers' carving, in the mural's style: a few lines, figures tall and faceless: how the
+// makers look is the owner's to settle). Drawn faint into the stone, and bright as her light wakes them (wreck-art.js)
+//   0 a light falling from the sky into the sea; 1 the makers gathering round it; 2 raising it; 3 building the dome;
+//   4 setting a pearl beneath a ship's mast
+function drawWKFriezePic(i, x0, y0, col, pearl){
+  const W = WK_FRIEZE.w, Hh = WK_FRIEZE.h, P = (x, y, w = 1, h = 1, c = col) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x0 + x), Math.round(y0 + y), w, h); };
+  const L = (ax, ay, bx, by, c = col) => { const n = Math.max(Math.abs(bx - ax), Math.abs(by - ay)) | 0; for(let k = 0; k <= n; k++) P(ax + (bx - ax) * k / (n || 1), ay + (by - ay) * k / (n || 1), 1, 1, c); };
+  const sea = y => { for(let x = 3; x < W - 3; x++) P(x, y + Math.round(Math.sin(x * 0.5) * 0.8)); };
+  const maker = (x, y, arms) => { P(x - 1, y - 18, 3, 1); P(x - 2, y - 17, 1, 2); P(x + 2, y - 17, 1, 2); P(x - 1, y - 15, 3, 1);   // tall, robed, a round head, no face
+    L(x - 1, y - 13, x - 4, y); L(x + 1, y - 13, x + 4, y); L(x - 4, y, x + 4, y); P(x - 1, y - 14, 3, 1);
+    if(arms === 'up'){ L(x - 1, y - 12, x - 4, y - 19); L(x + 1, y - 12, x + 4, y - 19); } else if(arms === 'out'){ L(x - 1, y - 12, x - 6, y - 10); L(x + 1, y - 12, x + 6, y - 10); } else { L(x - 1, y - 12, x - 3, y - 6); L(x + 1, y - 12, x + 3, y - 6); } };
+  const orb = (x, y, r) => { for(let a = 0; a < 6.28; a += 0.35) P(x + Math.cos(a) * r, y + Math.sin(a) * r); for(let k = 0; k < 8; k++){ const a = k / 8 * 6.28; L(x + Math.cos(a) * (r + 1), y + Math.sin(a) * (r + 1), x + Math.cos(a) * (r + 3), y + Math.sin(a) * (r + 3)); } };
+  if(i === 0){ sea(30); orb(62, 8, 2); for(let k = 0; k < 22; k++) P(60 - k * 1.3, 10 + k * 0.9); for(let k = -3; k <= 3; k++) P(30 + k * 2, 28 - Math.abs(k)); }
+  else if(i === 1){ sea(34); orb(42, 26, 4); for(const [x, a] of [[16, 'out'], [26, 'out'], [58, 'out'], [68, 'out']]) maker(x, 36, a); }
+  else if(i === 2){ sea(36); orb(42, 10, 4); L(42, 16, 42, 30); for(const x of [28, 36, 48, 56]) maker(x, 38, 'up'); }
+  else if(i === 3){ sea(36); for(let a = Math.PI; a <= Math.PI * 2; a += 0.05) P(42 + Math.cos(a) * 32, 34 + Math.sin(a) * 28); orb(42, 14, 3); maker(18, 34, 'up'); maker(66, 34, 'up'); for(let k = 0; k < 5; k++) P(28 + k * 7, 34 - 6 - (k & 1) * 3, 4, 2); }
+  else if(i === 4){ for(let a = Math.PI; a <= Math.PI * 2; a += 0.05) P(42 + Math.cos(a) * 36, 38 + Math.sin(a) * 34); L(20, 30, 64, 30); L(24, 34, 60, 34); L(20, 30, 24, 34); L(64, 30, 60, 34);   // a ship under the dome
+    L(42, 8, 42, 30); L(42, 10, 52, 16); maker(58, 34, 'out'); P(42, 31, 2, 2, pearl || col); }
 }

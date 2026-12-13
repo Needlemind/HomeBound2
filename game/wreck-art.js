@@ -184,8 +184,8 @@ function drawWKTerrain(L, cx, cy, vh){ const T = CUR.terrain; if(!T || T.width <
 
 // ── the world: the octopuses; the Shrouds' moving parts (the makers': square, straight, black, pale and teal, at odds
 // with the ship's curls) ──
-function drawWKWorld(L){ drawWKTopsBack(L); drawOcto(WK_OCTO0); for(const O of WK_OCTOS) drawOcto(O); drawWKShWorld(L); drawWKTopsWorld(L); }
-function drawWKFront(L){ if(P.carry) drawCarryStone(P.carry, WK_CARRY); drawWKPostReach(L); }
+function drawWKWorld(L){ drawWKTopsBack(L); drawOcto(WK_OCTO0); for(const O of WK_OCTOS) drawOcto(O); drawWKShWorld(L); drawWKTopsWorld(L); drawWKHullWorld(L); }
+function drawWKFront(L){ if(P.carry) drawCarryStone(P.carry, WK_CARRY); drawWKPostReach(L); drawWKHullFront(L); }
 const WK_MK = {black: '#06090c', panel: '#0e161c', edge: '#2e5a66', teal: '#78ffe6', white: '#e8fffa'};
 function drawWKShWorld(L){
   for(const S of WK_VENTS) drawWKVent(S);
@@ -259,6 +259,7 @@ function drawWKShGlow(L, cx, cy){
     ctx.fillStyle = WK_TEAL(0.22 * a); for(let r = 0; r < 12; r++){ const w = 2 + Math.round(r * 0.7); ctx.fillRect(hx - w + sw * r / 12, hy + 2 + r, w * 2, 1); }
     ctx.fillStyle = WK_TEAL(0.9); ctx.fillRect(hx - 1, hy, 2, 1); visGlow(hx, hy + 9, 16, 0.32 * a, JELLY_COL[1]); });
   drawWKTopsGlow(L);
+  drawWKHullGlow(L);
   ctx.restore();
   drawCarryLit(WK_CARRY, cx, cy);
 }
@@ -282,7 +283,15 @@ function drawWKLight(L, cx, cy){
   for(const [x, y] of WK_LAMPS) spot(x, y - 10, 7, [170, 255, 236], 0.7);
   for(const [x, y, w, h, kd] of WK_EMIT){ if(kd === 'lamp') spot(x, y + 6, 9, [170, 255, 236], 0.6); else if(kd === 'gland') spot(x, y, 4, [255, 110, 190], 0.4); else if(kd === 'cut' && w * h > 30) spot(x + w / 2, y + h / 2, 5, [170, 255, 236], 0.35); }
   for(const O of [WK_OCTO0, ...WK_OCTOS]) if(octoOut(O) > 0) spot(O.x + O.face * 6, O.y, 5, [255, 190, 226], 0.55);   // an octopus out of its hole: its own dim glow, so it's seen in the dark
-  const H = wkHer(); spot(P.x + 5, P.y + 9, H.r / k, H.c, 1);
+  box(WK_HULL.x0 - 10, WK_DECK.y + WK_DECK.h, WK_HULL.x1, WK_KEEL, 'rgba(8,9,26,0.9)');                          // the Hull: dark inside
+  if(L.inside > 0.01){ g.fillStyle = `rgba(5,6,16,${(0.84 * L.inside).toFixed(3)})`; g.fillRect(0, 0, 80, 50); }   // inside her: all dark but what has its own light   // inside her: all dark but what has its own light
+  if(L.yoke){ spot((WK_POOP.hole[0] + WK_POOP.hole[1]) / 2, WK_DECK.y + 14, 7, [255, 96, 184], 0.55);                 // the breach: the field's light falling in
+    WK_FRIEZE.xs.forEach((X, i) => { if(i < 5 && L.frieze[i]) spot(X, WK_FRIEZE.y + 20, 7, [170, 255, 236], 0.3 * L.frieze[i]); });
+    if(L.erase.t >= 0 && !L.erase.done) spot(WK_FRIEZE.xs[5], WK_FRIEZE.y + 20, 6, [170, 255, 236], 0.5);
+    { const B = L.bosun, lx = B.x + B.dir * 9, ly = WK_CREW.y - 16; spot(lx, ly, 5, [255, 170, 210], 0.9); for(const [d, r, a] of [[24, 6, 0.6], [48, 7, 0.45], [72, 7, 0.3]]) spot(lx + B.dir * d, ly + 2, r, [255, 150, 200], a); }
+    for(const [x, y] of WK_HULL_LAMPS) spot(x, y + 6, 8, [255, 120, 196], 0.5);
+    spot(2732, 1030, 8, [255, 96, 184], 0.45); spot(2732, WK_CREW.y - 2, 6, [255, 96, 184], 0.5); }
+  const H = wkHer(), hid = L.hide >= 10 ? Math.min(1, (L.hide - 6) / 10) : 0; spot(P.x + 5, P.y + 9, H.r / k * (1 - 0.65 * hid), H.c, 1 - 0.5 * hid);
   if(P.sling) spot(P.sling.a.x, P.sling.a.y, 5, H.c, 0.7);                                                    // what she holds, in her light
   ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.imageSmoothingEnabled = true; ctx.drawImage(WK_LM, 0, 0, VW, VH); ctx.restore();
 }
@@ -329,6 +338,7 @@ function drawWKGlow(L, cx, cy){
       if(w * h > 20 || (frame + x) % 3 === 0) visGlow(x + w / 2, y + h / 2, 6, 0.12, JELLY_COL[1]); }
     else if(kind === 'lamp'){ ctx.fillStyle = WK_TEAL(0.9); ctx.fillRect(x - 2, y - 2, 4, 3); ctx.fillStyle = '#e8fffa'; ctx.fillRect(x - 1, y - 2, 2, 1); visGlow(x, y, 10, 0.3, JELLY_COL[1]); }
     else if(kind === 'tip'){ const on = (frame + x) % 90 < 50; ctx.fillStyle = WK_TEAL(on ? 0.9 : 0.3); ctx.fillRect(x - 1, y - 1, 2, 2); if(on) visGlow(x, y, 6, 0.25, JELLY_COL[1]); }
+    else if(kind === 'seam'){ const a = 0.5 + 0.3 * Math.sin(frame * 0.11 + x * 0.7) + 0.2 * Math.sin(frame * 0.37 + y); ctx.fillStyle = `rgba(255,96,184,${Math.min(1, a).toFixed(2)})`; ctx.fillRect(x, y, Math.max(1, w), Math.max(1, h)); visGlow(x + w / 2, y + h / 2, w > 4 ? 16 : 5, 0.18 * a, '#ff5ab0'); }   // the hold's light, at its door's seams
     else if(kind === 'gland'){ const a = 0.35 + 0.15 * Math.sin(frame * 0.03 + x); ctx.fillStyle = `rgba(255,90,176,${a.toFixed(2)})`; ctx.fillRect(x - 1, y - 1, 3, 2); visGlow(x, y, 7, a * 0.4, '#ff5ab0'); } }
   for(const [x, y] of WK_LAMPS){ if(x < cx - 20 || x > cx + VW + 20) continue; ctx.fillStyle = WK_TEAL(0.9); ctx.fillRect(x - 2, y - 17, 5, 3); ctx.fillStyle = '#e8fffa'; ctx.fillRect(x, y - 16, 1, 1); visGlow(x, y - 16, 9, 0.3, JELLY_COL[1]); }
   // the rings: a white glint on the one she could take (her light on it), steady on the one she holds
@@ -392,6 +402,7 @@ function drawWKCaption(L){                                       // a chapter's 
 function drawWKOverlay(L){
   let a = 0; if(L.t < WK_IN.fade) a = 1 - L.t / WK_IN.fade;
   if(L.fin){ const [f0, f1] = WK_FIN.fade; a = Math.max(a, Math.min(1, Math.max(0, (L.fin.t - f0) / (f1 - f0)))); }
+  a = Math.max(a, wkDropDark(L));                                 // down the breach; caught by the crew
   if(gameover && win) a = 1;
   if(a > 0){ ctx.fillStyle = `rgba(2,4,12,${a.toFixed(2)})`; ctx.fillRect(0, 0, VW, VH); }
 }
@@ -462,4 +473,97 @@ function drawWKTopsGlow(L){
   L.cut.sparks = L.cut.sparks.filter(s => s.life > 0).slice(-30);
   { const X = WK_SPEC.x, Y = WK_SPEC.y, u = (L.spec.t % 90) / 90, y = Math.round(Y - 14 + u * 24);
     ctx.fillStyle = WK_TEAL(0.45); ctx.fillRect(X - 14, y, 29, 1); visGlow(X, y, 10, 0.15, JELLY_COL[1]); }
+}
+
+// ═══ THE HULL: what moves (the shapes and play: game/wreck-hull.js; the rest painted in wreck-paint.js, wkPaintHull) ═══
+function wkCrateArt(x, y, w, h){ wkPod(ctx, Math.round(x), Math.round(y), w, h); }
+function drawWKHullWorld(L){
+  if(!L.yoke) return;
+  const R = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), w, h); }, S = MAKERS_PALE, D = MAKERS_DARK, Y = WK_YOKE;
+  const rope = (x0, y0, x1, y1, c = WK_S.pipeD) => { ctx.strokeStyle = c; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x0 + 0.5, y0); ctx.lineTo(x1 + 0.5, y1); ctx.stroke(); };
+  // the sixth panel of the frieze, till they've taken it: a slab, its carving too faint to read; pulled back into the
+  // dark by their arm, shrinking, gone
+  { const E = L.erase, F = WK_FRIEZE, X = F.xs[5], x0 = X - F.w / 2;
+    const k = E.done ? 1 : E.t < WK_ERASE.cut ? 0 : Math.min(1, (E.t - WK_ERASE.cut) / WK_ERASE.pull), e = ease(k);
+    const hx = E.t < 0 ? X + 30 : E.t < WK_ERASE.cut ? wkFriezeEdge(E.t / WK_ERASE.cut)[0] : X, hy = E.t < 0 ? F.y - 4 : E.t < WK_ERASE.cut ? wkFriezeEdge(E.t / WK_ERASE.cut)[1] : F.y + F.h / 2 - e * 30;
+    if(!E.done){ const w = Math.round(F.w * (1 - 0.6 * e)), h = Math.round(F.h * (1 - 0.6 * e)), sx = X - w / 2, sy = F.y + (F.h - h) / 2 - e * 30;
+      ctx.globalAlpha = 1 - e * 0.8; R(sx, sy, w, h, D.inner); for(let j = 2; j < h - 2; j += 5) for(let i = 2 + (j % 3); i < w - 2; i += 7) R(sx + i, sy + j, 2, 1, D.band); ctx.globalAlpha = 1; }
+    if(!E.done || k < 1){ const rx = X + 34, ry = WK_GAL.top, ex = (rx + hx) / 2 + 6, ey = (ry + hy) / 2 - 2;   // their arm: in through the deckhead, a cutting head
+      for(const [a, b, c, d] of [[rx, ry, ex, ey], [ex, ey, hx, hy]]){ ctx.strokeStyle = D.inner; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c, d); ctx.stroke(); ctx.strokeStyle = S.lit; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(a - 1, b - 1); ctx.lineTo(c - 1, d - 1); ctx.stroke(); }
+      R(ex - 2, ey - 2, 4, 4, D.inner); R(hx - 3, hy - 3, 6, 6, WK_MK.black); R(hx - 3, hy - 3, 6, 1, S.lit); } }
+  // the yoke, the line up from it, the heavy ring under its east end, the basket under its west end, the crate
+  { const k = ease(L.yoke.k), yy = Math.round(Y.y + Y.sink * k);
+    rope(Y.line, WK_TIER.top + 10, Y.line, yy);
+    R(Y.x0, yy, Y.x1 - Y.x0, 3, WK_S.ink); R(Y.x0 + 1, yy, Y.x1 - Y.x0 - 2, 1, WK_S.brassL); R(Y.x0 + 1, yy + 1, Y.x1 - Y.x0 - 2, 1, WK_S.brass);
+    rope(WK_HR.x, yy + 3, WK_HR.x, WK_HR.y - 4); wkRing(ctx, WK_HR.x, WK_HR.y);
+    R(WK_HR.x - 3, WK_HR.y - 8, 6, 2, WK_S.brassD);                                                                        // its weight: a heavy collar over the ring
+    const bx = WK_BASKET.x, by = yy + 8; rope(bx - 7, yy + 3, bx - 7, by); rope(bx + 7, yy + 3, bx + 7, by);
+    const C = L.crate, sw = C.st === 'hung' ? Math.sin(frame * 0.3) * C.sway * 2 : 0;
+    if(C.st === 'hung') rope(WK_CRATE_H.x + 7, WK_TIER.top, WK_CRATE_H.x + 7 + sw, C.y);
+    wkCrateArt(C.x + sw, C.y, WK_CRATE_H.w, WK_CRATE_H.h);
+    ctx.fillStyle = WK_S.ink; ctx.beginPath(); ctx.moveTo(bx - 9, by); ctx.lineTo(bx + 9, by); ctx.lineTo(bx + 6, by + 6); ctx.lineTo(bx - 6, by + 6); ctx.fill();   // the basket, woven
+    ctx.fillStyle = WK_S.pipe; for(let i = -7; i < 8; i += 2) ctx.fillRect(bx + i, by + 1, 1, 4); R(bx - 8, by, 17, 1, WK_S.pipeL); }
+  // the lid: its chain down from the pulley; a plated iris-cover, lifting
+  { const p = WK_HULL.lid, cx = p.x + p.w / 2;
+    for(let y = WK_TIER.top + 10; y < p.y - 1; y += 3){ R(cx - 1, y, 2, 2, WK_S.brassD); R(cx - 1, y, 1, 1, WK_S.brass); }
+    R(p.x, p.y, p.w, 6, WK_S.plateD); R(p.x, p.y, p.w, 1, WK_S.plateH); R(p.x, p.y + 1, p.w, 1, WK_S.plateL); R(p.x, p.y + 5, p.w, 1, WK_S.ink);
+    for(let x = p.x + 4; x < p.x + p.w - 2; x += 7) R(x, p.y + 3, 2, 1, WK_S.suck); R(cx - 3, p.y - 2, 6, 2, WK_S.brass); }
+  // the crew asleep in their pods: a bubble now and then; caught, they wake (eyes in the slits, arms out)
+  const woke = L.caught && L.caught.t < 50;
+  WK_PODS.forEach((x, i) => { const y = WK_CREW.top + 25;
+    if(woke){ R(x - 4, y - 1, 2, 2, OCTO_COL.eye); R(x + 2, y - 1, 2, 2, OCTO_COL.eye); R(x - 3, y, 1, 1, OCTO_COL.pup); R(x + 3, y, 1, 1, OCTO_COL.pup);
+      for(let k = 0; k < 3; k++){ let x0 = x - 3 + k * 3, y0 = y + 3; for(let j = 1; j < 10; j++){ const nx = x - 3 + k * 3 + Math.sin(frame * 0.4 + k + j) * j * 0.5, ny = y + 3 + j * 1.6; line(x0, y0, nx, ny, j < 4 ? OCTO_COL.body : OCTO_COL.dark); x0 = nx; y0 = ny; } } }
+    else { const t = (frame + i * 97) % 240; if(t < 60){ ctx.strokeStyle = `rgba(230,220,240,${(0.6 * (1 - t / 60)).toFixed(2)})`; ctx.lineWidth = 0.5; ctx.beginPath(); ctx.arc(x + 4, y - 2 - t * 0.12, 1 + t / 40, 0, 6.3); ctx.stroke(); } } });
+  // the bosun: squat on its curling arms, its hat, a lantern held out on an arm ahead of it
+  if(L.cp >= WK_CP_CREW || Math.abs(P.x - L.bosun.x) < 400) drawWKBosun(L.bosun);
+}
+function drawWKBosun(B){
+  const C = OCTO_COL, f = B.dir, x = Math.round(B.x), base = WK_CREW.y, walk = B.st === 'walk', ph = B.x * 0.35;
+  const by = base - 12 + (walk ? Math.round(Math.abs(Math.sin(ph)) * -1) : 0) + (B.st === 'tell' ? ((B.t >> 1) & 1) : 0);
+  for(let k = 0; k < 6; k++){ const ax = x - 5 + k * 2; let x0 = ax, y0 = by + 6;                                       // its arms: walking, curling under it
+    for(let j = 1; j <= 6; j++){ const sw = walk ? Math.sin(ph + k * 1.1 + j * 0.4) * 1.6 : Math.sin(frame * 0.08 + k + j) * 0.6; const nx = ax + sw + (k - 2.5) * j * 0.25, ny = Math.min(base - 1, by + 6 + j);
+      line(x0, y0, nx, ny, j < 3 ? C.body : C.dark); x0 = nx; y0 = ny; } }
+  for(let dy = -9; dy <= 6; dy++){ const w = dy < -6 ? 4 + (dy + 9) : dy < 3 ? 7 : 7 - (dy - 2);                       // its mantle, bigger than the crew's
+    for(let dx = -w; dx <= w; dx++){ const edge = Math.abs(dx) === w || dy === -9; plot(x + dx, by + dy, edge ? C.ink : dy < -5 ? C.lit : (hash2(x + dx * 3, dy + 70) < 0.12 ? C.spot : C.body)); } }
+  for(let i = -6; i <= 6; i++) plot(x + i, by - 10, C.ink); for(let i = -4; i <= 4; i++){ plot(x + i, by - 11, '#1a1430'); plot(x + i, by - 12, i === -4 || i === 4 ? C.ink : '#1a1430'); }   // its hat
+  plot(x - 7, by - 11, C.ink); plot(x + 7, by - 11, C.ink); plot(x + f * 2, by - 12, '#b48aff');                         // (a violet pin in it)
+  const ey = by - 2; ctx.fillStyle = C.eye; ctx.fillRect(x + f * 3 - 1, ey - 1, 3, 3); ctx.fillStyle = C.pup; ctx.fillRect(x + f * 3 + (f > 0 ? 0 : -1), ey, 2, 1);
+  line(x - f * 4, ey - 2, x - f * 2, ey + 2, C.ink); line(x - f * 2, ey - 2, x - f * 4, ey + 2, C.ink);                // the other eye: an old cross of a scar
+  // its lantern arm, held out ahead; the lantern a brass cage round a gland (its light: drawWKHullGlow)
+  const lx = x + f * 9, ly = base - 16 + (walk ? Math.round(Math.sin(ph * 0.5)) : 0);
+  let x0 = x + f * 5, y0 = by + 2; for(let j = 1; j <= 6; j++){ const u = j / 6, nx = x + f * 5 + (lx - x - f * 5) * u, ny = by + 2 + (ly + 3 - by - 2) * u - Math.sin(u * Math.PI) * 3; line(x0, y0, nx, ny, C.body); x0 = nx; y0 = ny; }
+  ctx.fillStyle = WK_S.brassD; ctx.fillRect(lx - 2, ly - 3, 5, 7); ctx.fillStyle = '#ff9ad0'; ctx.fillRect(lx - 1, ly - 2, 3, 5); ctx.fillStyle = '#fff0f8'; ctx.fillRect(lx, ly - 1, 1, 2);
+  ctx.fillStyle = WK_S.brass; ctx.fillRect(lx - 2, ly - 4, 5, 1); ctx.fillRect(lx - 2, ly + 4, 5, 1);
+}
+// in front of him: the nooks' near barrels (he's behind them, half hidden)
+function drawWKHullFront(L){
+  if(!L.yoke || P.y < WK_CREW.top || P.y > WK_CREW.y) return;
+  for(const [a, b] of WK_NOOKS){ if(a < camX - 40 || a > camX + VW + 40) continue;
+    for(const [x, w, h] of [[a + 2, 9, 11], [b - 9, 9, 13]]) for(let j = 0; j < h; j++){ const e = Math.abs(j - h / 2) / (h / 2), ww = Math.round(w / 2 - e * e);
+      for(let i = -ww; i < ww; i++){ const u = (i + ww) / (2 * ww); ctx.fillStyle = i === -ww || i === ww - 1 ? WK_S.ink : u < 0.3 ? WK_S.plate : u < 0.7 ? WK_S.plateD : '#2a0a2a'; ctx.fillRect(x + w / 2 + i, WK_CREW.y - h + j, 1, 1); }
+      if(j === 3 || j === h - 4){ ctx.fillStyle = WK_S.brassD; ctx.fillRect(x + 1, WK_CREW.y - h + j, w - 2, 1); } } }
+}
+// what glows in the hull (world space): the frieze waking, their cutter at the sixth panel, the bosun's lantern and
+// what it shows, its tell, the hold door's seams
+function drawWKHullGlow(L){
+  if(!L.yoke) return;
+  const F = WK_FRIEZE, near = x => Math.max(0, 1 - Math.abs(P.x + 5 - x) / 90);
+  WK_FRIEZE.xs.forEach((X, i) => { if(i === 5 || !L.frieze[i]) return; const a = L.frieze[i] * (0.45 + 0.5 * near(X)) * (0.9 + 0.1 * Math.sin(frame * 0.05 + i));
+    ctx.globalAlpha = a; drawWKFriezePic(i, X - F.w / 2, F.y, '#d8fff6', '#c8a0ff'); ctx.globalAlpha = 1;
+    if(a > 0.3) visGlow(X, F.y + F.h / 2, 26, a * 0.14, JELLY_COL[1]); });
+  { const E = L.erase, X = F.xs[5], x0 = X - F.w / 2;
+    if(E.t >= 0 && E.t < WK_ERASE.cut){ const [ex, ey] = wkFriezeEdge(E.t / WK_ERASE.cut), f = 0.6 + 0.4 * ((frame >> 1) & 1);
+      ctx.fillStyle = `rgba(232,255,250,${f.toFixed(2)})`; ctx.fillRect(ex - 1, ey - 1, 3, 3); visGlow(ex, ey, 12, 0.45, JELLY_COL[1]);
+      ctx.fillStyle = WK_TEAL(0.7); for(let u = 0; u < E.t / WK_ERASE.cut; u += 0.004){ const [px, py] = wkFriezeEdge(u); ctx.fillRect(Math.round(px), Math.round(py), 1, 1); } }
+    if(E.t >= WK_ERASE.cut || E.done){ const f = 0.35 + 0.15 * Math.sin(frame * 0.06);                               // the cut round the hole, aglow
+      ctx.fillStyle = WK_TEAL(f); ctx.fillRect(x0, F.y, F.w, 1); ctx.fillRect(x0, F.y + F.h - 1, F.w, 1); ctx.fillRect(x0, F.y, 1, F.h); ctx.fillRect(x0 + F.w - 1, F.y, 1, F.h); }
+    for(const s of E.sparks || []){ ctx.fillStyle = s.life > 10 ? '#e8fffa' : WK_TEAL(s.life / 14); ctx.fillRect(Math.round(s.x), Math.round(s.y), 1, 1); } }
+  // the lantern: its gland, and the reach of its light along the deck (so he can see where it shows him)
+  if(L.cp >= WK_CP_CREW || Math.abs(P.x - L.bosun.x) < 400){ const B = L.bosun, f = B.dir, lx = Math.round(B.x) + f * 9, ly = WK_CREW.y - 16, fl = 0.85 + 0.15 * Math.sin(frame * 0.3);
+    visGlow(lx, ly, 10, 0.45 * fl, '#ff6ab8');
+    ctx.fillStyle = `rgba(255,150,200,${(0.15 * fl).toFixed(3)})`;
+    for(let d = 3; d < WK_BOSUN.cone; d++){ const hh = 10 + d * 0.2; ctx.fillRect(lx + f * d, Math.round(ly - hh * 0.6), 1, Math.round(hh * 1.3)); }
+    if(B.st === 'tell' && ((B.t >> 2) & 1)){ const bx = Math.round(B.x), by = WK_CREW.y - 12;                             // its tell: white bands, "harr"
+      ctx.fillStyle = '#ffe4f2'; for(const [dy, w] of [[-8, 3], [-5, 6], [2, 6]]) ctx.fillRect(bx - w, by + dy, w * 2 + 1, 1); visGlow(bx, by - 2, 14, 0.45, '#ff5ab0'); }
+    if(L.caught && L.caught.t < 50) for(const x of WK_PODS) visGlow(x, WK_CREW.top + 26, 10, 0.35, '#ff5ab0'); }
 }

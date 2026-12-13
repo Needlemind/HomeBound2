@@ -737,18 +737,20 @@ const SND = (() => {
   // twelve rows a bar, two slow sways. A lone voice calls the tune; a low crew answers; stamping and creaking timber
   // for the beat; a drone like a hurdy-gurdy; the tuning wavering a little, like a song heard through a hull. It
   // grows by chapter (SND.shanty(stage)): 0, the Gangway: the drone, the creaks, a far call, as if the ship sang;
-  // 1, call and response, high and open (the Shrouds, the Tops); 2, the whole crew, stamping (the Hold) ──
+  // 1, call and response, high and open (the Shrouds, the Tops); 2, the whole crew, stamping (the Hold). Through
+  // the hull (SND.shanty(stage, muffle, crew)): muffle 1, the call heard through the timbers, far and dull; crew
+  // 0..1, how near the crew is: their answer louder (the Hull: sound as a warning) ──
   const SH_A = [[[69,4],[74,2],[79,4],[76,2]], [[74,4],[74,2],[71,6]], [[71,4],[74,2],[79,4],[79,2]], [[76,4],[74,2],[76,6]]];   // the call: her tune, drained, swaying
   const SH_B = [[[74,6],[0,6]], [[71,4],[76,2],[74,6]], [[0,12]], [[69,6],[0,6]]];                                          // what's left of it
   const SH_R = [[[0,12]], [[0,6],[62,4],[57,2]], [[0,12]], [[0,6],[57,3],[62,3]]];                                         // the crew's answer, low: "heave"
-  const SHM = { stage: 0 };
-  function shanty(stage) { SHM.stage = stage; }
+  const SHM = { stage: 0, muffle: 0, crew: 0 };
+  function shanty(stage, muffle = 0, crew = 0) { SHM.stage = stage; SHM.muffle = muffle; SHM.crew = crew; }
   const SHANTY_SONG = {
     bpm: 96, rows: 12,
     sec: { S1: { ch: ['D5','G5','D5','A4'], lead: SH_A }, S2: { ch: ['B5','G5','D5','A4'], lead: SH_B } },
     order: ['S1','S1','S2'],
     row(t, S, bar, row) {
-      const c = WHC[S.ch[bar]], st = SHM.stage, M = musicBus, wv = 1 + 0.005 * Math.sin(t * 0.7) + 0.003 * Math.sin(t * 2.3);   // (wavering)
+      const c = WHC[S.ch[bar]], st = SHM.stage, mu = SHM.muffle, cr = 0.5 + 1.3 * SHM.crew * mu + (1 - mu) * 0.5, M = musicBus, wv = 1 + 0.005 * Math.sin(t * 0.7) + 0.003 * Math.sin(t * 2.3);   // (wavering)
       if (row === 0) { play(B.pad, r60(c.bass + 12) * wv, t, 0.08, -0.3, 12 * ROW, M); play(B.pad, r60(c.bass + 19) * wv, t + 0.04, 0.06, 0.3, 12 * ROW, M); }   // the drone: an open fifth
       if (row === 0 && bar % 2 === 0) play(B.sub, r36(c.bass) * wv, t, 0.13, 0, 22 * ROW, M);
       if (st >= 1 && row % 6 === 0) play(B.pulse, r60(c.bass + 12) * wv, t, 0.025, 0.15, 6 * ROW, M);                       // the hurdy-gurdy's buzz
@@ -757,10 +759,11 @@ const SND = (() => {
       if (row === 4 && (bar === 1 || bar === 3) && S.lead === SH_A) play(B.creak, 0.75 + bar * 0.05, t, 0.08, bar === 1 ? -0.6 : 0.6, 0, revSend);   // the timbers
       { let at = 0; for (const [m, len] of S.lead[bar]) { if (at === row && m) { const d = len * ROW;               // the call
           if (st === 0) { play(B.glass, r60(m) * wv, t, 0.06, 0.3, d * 0.9, revSend); play(B.glass, r60(m) * wv, t, 0.035, 0.3, d * 0.9, M); play(B.glass, r60(m - 12) * wv, t, 0.035, -0.3, d * 0.9, M); }   // far off, as if the ship sang it
+          else if (mu) { play(B.glass, r60(m - 12) * wv, t, 0.05, 0.25, d * 0.9, revSend); play(B.pad, r60(m - 12) * wv, t, 0.03, -0.2, d * 0.9, M); }   // through the hull: dull, far
           else { play(B.lead, r60(m) * wv, t, 0.08, 0.25, d * 0.9, M); play(B.lead, r60(m) * wv, t + 3 * ROW, 0.022, -0.5, d * 0.6, revSend); } }
         at += len; } }
       if (st >= 1 && S.lead === SH_A) { let at = 0; for (const [m, len] of SH_R[bar]) { if (at === row && m) { const d = len * ROW;   // the crew answers
-          play(B.lead, r60(m - 12) * wv, t, st >= 2 ? 0.1 : 0.06, -0.2, d * 0.9, M); play(B.pad, r60(m) * wv, t, 0.035, 0.2, d, M);
+          play(B.lead, r60(m - 12) * wv, t, (st >= 2 ? 0.1 : 0.06) * cr, -0.2, d * 0.9, M); play(B.pad, r60(m) * wv, t, 0.035 * cr, 0.2, d, M);
           if (st >= 2) play(B.lead, r60(m - 5) * wv, t + 0.02, 0.05, 0.4, d * 0.9, M); }
         at += len; } }
     },

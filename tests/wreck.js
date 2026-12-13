@@ -214,11 +214,18 @@ let r;
     for (let i = 0; i < 300 && !E.got; i++) go(1, P.grnd && P.x + 5 >= WK_JAW.x + WK_JAW.w - 4 ? ['ArrowRight', 'Space'] : ['ArrowRight']);
     return {got: E.got, kept: eggsKept().includes(E.key)}; });
   check('the egg: a running leap off the jaw\'s edge to the stump at the yardarm\'s end', r.got && r.kept, r);
-  // the breach: off the poop into the hole they cut, the fade, down to its foot inside: THE HULL, a checkpoint
-  r = await p.evaluate(() => { stand(WK_POOP.hole[0] - 20, WK_POOP.y); let drop = false; for (let i = 0; i < 200 && !drop; i++) { go(1, ['ArrowRight']); drop = !!LEVEL.drop; }
-    go(140); return {drop, fin: !!LEVEL.fin, cp: LEVEL.cp, saved: loadProgress().extra.wreck.cp, feet: feet(), card: LEVEL.card && LEVEL.card.b, inside: LEVEL.inside > 0.5}; });
-  check('the breach: down into the hole, the fade, and he is at its foot inside the hull: the card THE HULL, a checkpoint saved',
-    r.drop && !r.fin && r.cp === WK_CP_HULL && r.saved === WK_CP_HULL && r.feet === WK_GAL.y && r.card === 'THE HULL' && r.inside, r);
+  // the breach: off the poop into the hole; she opens, drifts him down towards the pearl; it flares and drinks her light;
+  // she gutters grey and folds; he falls hard to the gallery floor (the screen shaken, him down a beat); THE HULL, a checkpoint
+  r = await p.evaluate(() => { stand(WK_POOP.hole[0] - 20, WK_POOP.y); const ph = []; let chute = false, grey = false, shook = false, held = 0, crouch = false, pearlGone = false;
+    for (let i = 0; i < 600; i++) { go(1, LEVEL.drop ? [] : ['ArrowRight']); const D = LEVEL.drop;
+      if (D && ph[ph.length - 1] !== D.ph) ph.push(D.ph);
+      if (D && D.ph === 'fall' && P.chute) chute = true; if (D && D.ph === 'down' && JELLY.grey && !P.chute) grey = true;
+      if (D && D.ph === 'stun') { if (D.k > 0 && D.k < 10 && (camX !== D.cam.x || camY !== D.cam.y)) shook = true; if (P.crouch) crouch = true; const x = P.x; go(1, ['ArrowRight']); if (P.x === x) held++; i++; }
+      if (ph.length && !LEVEL.drop) break; }
+    go(40); pearlGone = !wkPearlAt(LEVEL);
+    return {ph: ph.join(','), chute, grey, shook, crouch, held, pearlGone, jellyBack: !JELLY.grey, fin: !!LEVEL.fin, cp: LEVEL.cp, saved: loadProgress().extra.wreck.cp, feet: feet(), card: LEVEL.card && LEVEL.card.b, inside: LEVEL.inside > 0.5}; });
+  check('the breach: she opens, drifts him to the pearl; it drinks her light, she greys and folds; he falls hard (shaken, down a beat) to the hull\'s floor: THE HULL, a checkpoint',
+    r.ph === 'fall,fail,down,stun' && r.chute && r.grey && r.shook && r.crouch && r.held > 20 && r.pearlGone && r.jellyBack && !r.fin && r.cp === WK_CP_HULL && r.saved === WK_CP_HULL && r.feet === WK_GAL.y && r.card === 'THE HULL' && r.inside, r);
   await shot('breach');
 
   // 9 THE HULL. The gallery: her light wakes the frieze panel by panel; at the last one the makers' cutter takes it away

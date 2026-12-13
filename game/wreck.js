@@ -36,7 +36,8 @@ const WK_RUB = {x0: 564, x1: 590, y: 652};
 const WK_FC = {x0: 1110, x1: 1420, y: 700};                   // the forecastle (the bow's raised deck)
 const WK_DECK = {y: 760, h: 10, x0: 1420, x1: WK_W};          // the waist: the main deck
 const WK_TW = {y: 830};                                       // the tween deck's floor, under it
-const WK_HULL = {x0: 2700, x1: 3780};                         // the Hull: the stern half, inside (wreck-hull.js)
+const WK_HULL = {x0: 2700, x1: 3780};
+const WK_BREACH = {x0: 3640, x1: 3720};                       // the breach they've cut, from the poop down into the gallery                         // the Hull: the stern half, inside (wreck-hull.js)
 const WK_HOLES = [{x0: 1500, x1: 1580}, {x0: 1660, x1: 1780}, {x0: 1880, x1: 2080, well: true}];   // two hatches, the cargo well
 const WK_BULK = [1620, 1820];                                 // the tween deck's bulkheads (a fall costs one step, not a walk)
 const WK_CRATES = [{x0: 1500, x1: 1520}, {x0: 1660, x1: 1680}, {x0: 1880, x1: 1900}];   // to climb back by (tops 30 above the floor)
@@ -66,7 +67,8 @@ const wkStayY = x => WK_STAY.y0 + (WK_STAY.y1 - WK_STAY.y0) * (x - WK_STAY.x0) /
   S(WK_FC.x0, WK_FC.y, WK_FC.x1 - WK_FC.x0, WK_H - WK_FC.y, 'wood');                    // the forecastle, solid to the keel
   let x = WK_DECK.x0;                                                                  // the main deck, holed
   for(const H of WK_HOLES){ S(x, WK_DECK.y, H.x0 - x, WK_DECK.h, 'wood'); x = H.x1; }
-  S(x, WK_DECK.y, WK_DECK.x1 - x, WK_DECK.h, 'wood');
+  S(x, WK_DECK.y, WK_BREACH.x0 - x, WK_DECK.h, 'wood');                             // (the breach goes on through it:
+  S(WK_BREACH.x1, WK_DECK.y, WK_DECK.x1 - WK_BREACH.x1, WK_DECK.h, 'wood');      //  down into the gallery)
   S(WK_DECK.x0, WK_TW.y, WK_HULL.x0 - WK_DECK.x0, WK_H - WK_TW.y, 'wood');             // the tween deck's floor, the hull under it (aft of it, the Hull's decks)
   for(const b of WK_BULK) S(b, WK_DECK.y + WK_DECK.h, 10, WK_TW.y - WK_DECK.y - WK_DECK.h, 'wood');
   S(2080, WK_DECK.y + WK_DECK.h, 20, WK_TW.y - WK_DECK.y - WK_DECK.h, 'wood');          // the cargo well's east wall (the octopus's porthole)
@@ -120,7 +122,8 @@ const PLAY_WK = {
   speed: () => wkShSpeed(),
   camY: () => P.y - VH * (0.55 + 0.17 * wkShLook()) + VIS.cy,   // up the masts, framed lower: the next tier and its ring in view
   downTaken: () => wkShDown() || wkOnLid(),          // (the hatch's lid is a moving plat: Down must not drop him through it)
-  restart(){ wkToCheckpoint(LEVEL); return true; },           // (Restart Level: back to the last checkpoint)
+  restart(){ wkToCheckpoint(LEVEL); return true; },
+  camera(){ const D = LEVEL.drop; if(D && D.ph === 'down') camY += (Math.max(0, Math.min(CAM_MAXY, P.y - VH * 0.5)) - camY) * 0.4; },   // (falling hard: kept with him)           // (Restart Level: back to the last checkpoint)
   tick(){
     const L = LEVEL; L.t++;
     wkSurveyTick(L);
@@ -152,7 +155,7 @@ const PLAY_WK = {
     if(!L.told && P.grnd && Math.abs(wkFeet() - WK_CW.y) < 1.5 && P.x + 5 > WK_CW.gap0 - 70 && P.x < WK_CW.gap0){ L.told = true; showToast(TOUCH ? 'TAP JUMP BY A RING' : 'JUMP BY A RING', 200); }
     wkTopsUpdate(L);
     // the Tops' end: down the breach, into the dark (the drop: set down at the breach's foot, wreck-hull.js)
-    if(!L.drop && !L.reachOn && P.x + 5 > WK_POOP.hole[0] && P.x + 5 < WK_POOP.hole[1] && wkFeet() > WK_POOP.y + 40 && wkFeet() < WK_DECK.y){ L.drop = {t: 0}; P.runT = 0; }
+    if(!L.drop && !L.reachOn && P.x + 5 > WK_POOP.hole[0] && P.x + 5 < WK_POOP.hole[1] && wkFeet() > WK_POOP.y + 40 && wkFeet() < WK_DECK.y){ wkDropStart(L); P.runT = 0; }
     wkHullUpdate(L);
     wkWayUpdate(L);
   },

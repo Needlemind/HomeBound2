@@ -69,10 +69,12 @@ function drawWKSurvey(L){                                         // the bars an
 // the dark of the shaft and lighting it; motes rising out of it. As he drops in, it's pulled away below him into the
 // dark (the makers have it: the Hull and the Hold are the chase), and from then on it's behind the hold's door, its
 // violet at the seams ──
-function wkPearlAt(L){
-  if(L.cp >= WK_CP_HULL) return null;
-  const t = L.drop ? L.drop.t : 0; if(t >= WK_DROP.out) return null;
-  return {x: WK_PEARL.x, y: WK_PEARL.y + 0.35 * t * t, a: 1 - t / WK_DROP.out};
+function wkPearlAt(L){                                           // where it is, how much of it, how hard it flares
+  if(L.cp >= WK_CP_HULL && !(L.drop && L.drop.ph === 'down')) return null;
+  const D = L.drop;
+  if(D && D.ph === 'fail') return {x: WK_PEARL.x, y: WK_PEARL.y, a: 1, flare: Math.min(1, D.k / 8), line: 1};
+  if(D && D.ph === 'down'){ const k = D.k; if(k > 26) return null; return {x: WK_PEARL.x, y: WK_PEARL.y + 0.7 * k * k, a: 1 - k / 26, flare: 0, line: 1 - k / 26}; }   // reeled down
+  return {x: WK_PEARL.x, y: WK_PEARL.y, a: 1, flare: 0, line: 0.35};
 }
 function drawWKPearlGlow(cx, cy){
   const L = LEVEL, G = wkPearlAt(L); if(!G || G.x < cx - 80 || G.x > cx + VW + 80 || G.y < cy - 200 || G.y > cy + VH + 160) return;
@@ -83,6 +85,8 @@ function drawWKPearlGlow(cx, cy){
   for(let i = 0; i < 10; i++){ const k = ((frame * 0.4 + i * 37) % 120) / 120, x = G.x - 26 + ((i * 53) % 52) + Math.sin(frame * 0.03 + i) * 3, y = G.y - 6 - k * 110;
     ctx.globalAlpha = 0.6 * Math.sin(k * Math.PI) * p * G.a; ctx.fillRect(Math.round(x), Math.round(y), 1, 1); }
   ctx.globalAlpha = 1;
+  { ctx.fillStyle = WK_TEAL(0.25 + 0.5 * G.line); for(let y = Math.round(G.y + 12); y < WK_POOP.y + 380; y += 2) ctx.fillRect(G.x, y, 1, 1); }   // the makers' line it hangs on, from below
+  if(G.flare > 0){ const f = G.flare * (0.7 + 0.3 * ((frame >> 1) & 1)); visGlow(G.x, G.y, 30, 0.5 * f, '#c8fff4'); visGlow(G.x, G.y, 12, 0.6 * f, '#ffffff'); }   // it flares their teal: it drinks her light
   drawPearlIngr(G.x, G.y + Math.round(Math.sin(frame * 0.03)), WK_PEARL.s, G.a);   // the pearl itself, slowly turning in the dark
 }
 

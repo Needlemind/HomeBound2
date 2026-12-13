@@ -1561,8 +1561,15 @@ About fifteen seconds; any key cuts it short; back to him and the card THE GANGW
 owner. *The pearl (the owner's: "must visually match the graphic (and colour) on the mural... the biggest ingredient"):* one
 drawing, the mural's and the world's (`MURAL_PEARL`, `drawPearlIngr` in `mural.js`, as the coral and the kelp): big and
 round, violet with its lilac shine up on the left, drawn at three times the mural's size, hanging deep in the breach and
-lighting it; its violet at the lip is the beacon across the tops. As he drops in it sinks away below him into the dark
-(the makers have it: the Hull and the Hold are the chase), and from then on its violet leaks at the hold door's seams. *The arrow:* the route all the
+lighting it; its violet at the lip is the beacon across the tops. *Jelly fails here (the owner's: "she starts as the
+chute then collapses causing Barnes to fall hard. It doesn't kill him, but it should shock the player. Vibrate the
+screen for a fraction"):* off the poop she opens and drifts him down towards it; near, it flares (the makers' teal line
+it hangs on lit from below) and drinks her light; she gutters white to grey and folds; he falls the rest of the shaft,
+through the main deck they cut, hard onto the gallery floor: the screen shakes a third of a second, he stays down a
+beat (held, crouched), then she's white again and the card THE HULL. *What happens to the pearl (my recommendation,
+for the owner):* it was a lure on the makers' line; as she folds they reel it down into the dark of the hold, and
+from then on its violet leaks at the hold door's seams: the Hull and the Hold are the chase, and chapter 5 must give it
+to him behind that door. *The arrow:* the route all the
 way to the hold's door (`WK_ROUTE`), puzzle steps skipped once done (the stone, its socket, the post, the crate);
 "stuck" is no nearer the next place for six seconds (it climbs, so going right meant nothing). *The egg:* its stump
 wider, nearer and lower, so any running jump off the jaw makes it. *Not done (mine):* a glide to each chapter's
@@ -1616,6 +1623,7 @@ sling knocks it in); the heavy ring and yoke up in the tier's rafters are dim, r
 
 | Date | Change |
 |---|---|
+| 2026-12-13 | Jelly fails in the breach (the owner's): she opens, drifts him towards the pearl, it flares and drinks her light, she greys and folds; he falls hard to the gallery floor (the main deck cut under the breach), the screen shaken, down a beat. The pearl (my recommendation): a lure on the makers' line, reeled down into the hold. |
 | 2026-12-13 | The pearl made the mural's own (the owner's): one drawing shared with the mural (`MURAL_PEARL`), violet, in the breach; it sinks away as he drops in; its violet at the hold door's seams. |
 | 2026-12-13 | The Wreck's way (the owner's: no idea where to go or why; the arrow never worked there): the opening survey over the whole ship (goal, threats, path), the pearl's light in the breach as a beacon, the guide arrow along the whole route (stuck measured by getting no nearer), the egg's stump easier. See the way note. |
 | 2026-12-13 | The Wreck eased (the owner's, after play: the slings in the Tops too hard, the octopuses maddening): five octopuses to two from the main top to the nest (holes sealed with the makers' plates), backup lifts on the main top and the mizzen top, her reach 64 to 80, the crane's jib dwelling twice as long. See the Eased note. |

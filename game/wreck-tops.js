@@ -43,7 +43,7 @@ const WK_MZY = [
 ];
 const WK_NEST = {x0: 3340, x1: WK_JAW.x, y: 150, h: 6, rim: 138, rw: 10};   // the crow's nest (its east side the jaw, flush with its floor: a run-up)
 const WK_TIP = {x0: 3508, x1: 3552, y: WK_NEST.y + 12};             // (wider, nearer and lower: the owner's, too hard; any running jump off the jaw makes it)                // the cut yardarm's stump, out past the jaw: a running leap off its edge
-const WK_POOP = {x0: WK_JAW.x + WK_JAW.w, y: 330, hole: [3640, 3720], floor: 700};    // the poop aft (the stern castle, high), and the breach they've cut in it (its shaft's
+const WK_POOP = {x0: WK_JAW.x + WK_JAW.w, y: 330, hole: [WK_BREACH.x0, WK_BREACH.x1], floor: 700};    // the poop aft (the stern castle, high), and the breach they've cut in it (its shaft's
                                                                                         //  floor, a dark way down: the drop, wreck-hull.js)
 const WK_TOPS3 = [WK_MZT, WK_NEST];
 

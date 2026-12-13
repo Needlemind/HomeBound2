@@ -43,7 +43,7 @@ const WK_DOOR = {x: WK_HULL.x0, to: 2770};                                      
   WK_HULL.lid = Pl(WK_TIER.lid[0], WK_TIER.y, WK_TIER.lid[1] - WK_TIER.lid[0], 'lid'); }
 WK.colliders = [...WK.solids, ...WK.plats];
 // no chute inside: under the deckheads there's no room for her bell (a drop down a hatch is quick, not a slow float)
-Object.defineProperty(WK, 'noChute', {get: () => P.x > WK_HULL.x0 - 10 && P.x < WK_HULL.x1 && P.y > WK_GAL.top - 4, configurable: true});
+Object.defineProperty(WK, 'noChute', {get: () => (P.x > WK_HULL.x0 - 10 && P.x < WK_HULL.x1 && P.y > WK_GAL.top - 4) || wkDropFalling(WK), configurable: true});
 
 // ── the heavy ring and its works: a yoke on one line, the ring under its east end, a basket under its west end;
 // the line up over a pulley, along under the deckhead and down to the lid. Weight on the yoke (him, or the crate)
@@ -95,7 +95,7 @@ function wkYokePlace(L){
   WK_HULL.lid.y = Math.round(WK_TIER.y - s * WK_YOKE.rise);
   if(L.crate && L.crate.st === 'in') L.crate.y = Math.round(WK_YOKE.y + s - 4);
 }
-const wkHullHolds = L => !!L.drop || !!L.caught;
+const wkHullHolds = L => (!!L.drop && L.drop.ph === 'stun') || !!L.caught;   // (the drop holds him only once he's down)
 const wkOnLid = () => { if(!WK_HULL.lid) return false; const p = WK_HULL.lid; return P.grnd && Math.abs(P.y + P.h - p.y) < 1.5 && P.x + P.w > p.x + 1 && P.x < p.x + p.w - 1; };
 const wkOnDeckOf = (D, slack = 2) => Math.abs(P.y + P.h - D.y) < slack && P.x + 5 > D.x0 && P.x + 5 < (D.x1 || WK_HULL.x1);
 
@@ -175,20 +175,43 @@ function wkCaughtTick(L){
   if(t >= 90) L.caught = null;
 }
 
-// ── THE DROP: down the breach (the Tops' end), into the dark; set down at the breach's foot ──
-const WK_DROP = {out: 40, at: 44, back: 100};
+// ── THE DROP: down the breach (the Tops' end). Her failing (the owner's, 2026-12-13: "this is where Jelly should fail.
+// She starts as the chute then collapses causing Barnes to fall hard. It doesn't kill him, but it should shock the
+// player. Vibrate the screen for a fraction to emphasise the impact"). She opens as ever and he drifts down the
+// shaft towards the pearl, hung there on the makers' line: a lure. Near it, it flares their teal and drinks her light:
+// her bell flickers, greys and folds. He falls, the rest of the shaft, onto the gallery's floor: a hard landing, the
+// screen shaken, him down on one knee, her grey on his back; the line reels the pearl down into the dark of the hold.
+// Then THE HULL, a checkpoint, and her white comes back (greyer than before) ──
+const WK_DROP = {near: 20, fail: 34, shake: 18, amp: 3, stun: 80};
+function wkDropStart(L){ L.drop = {t: 0, ph: 'fall', k: 0}; SND.sfx('creak', 0.7, kitPan(P.x), 0.6, 0.4); }
 function wkDropTick(L){
-  const Q = L.drop, t = ++Q.t;
-  if(t === 1){ SND.sfx('creak', 0.7, kitPan(P.x), 0.6, 0.4); P.vx = 0; }
-  if(t === WK_DROP.at){
-    L.cp = WK_CP_HULL; wkSaved().cp = L.cp; saveProgress(); TL('ev', 'checkpoint', {i: L.cp});
-    wkToCheckpoint(L, true); L.drop = {t}; L.card = {t0: L.t + 30, b: 'THE HULL'}; wkFlockReset(L);
-    SND.sfx('stomp', 0.6, 0, 0.7); SND.shanty(1, 1); }
-  if(t >= WK_DROP.back) L.drop = null;
+  const Q = L.drop; Q.t++; Q.k++;
+  if(Q.ph === 'fall'){                                            // drifting down under her, towards it
+    if(wkFeet() > WK_PEARL.y - WK_DROP.near || Q.t > 240){ Q.ph = 'fail'; Q.k = 0; SND.sfx('hum', 0.5, kitPan(WK_PEARL.x), 0.7); SND.sfx('chime', 0.45, kitPan(WK_PEARL.x), 0.5, 0.6); } }
+  else if(Q.ph === 'fail'){                                       // it flares; her light drains into it; she gutters
+    P.vy = Math.min(P.vy, 0.2); JELLY.grey = Q.k >= WK_DROP.fail - 8 || !!((Q.k >> 2) & 1);   // her white guttering to grey
+    if(Q.k % 6 === 0) SND.sfx('snap', 0.5 + Q.k * 0.01, kitPan(P.x), 0.35);
+    if(Q.k >= WK_DROP.fail){ Q.ph = 'down'; Q.k = 0; JELLY.grey = true; JELLY.dim = 0;      // she folds
+      if(P.chute){ P.chute = false; P.fold = 12; P.foldX = P.x; P.foldY = P.y; } P.apexY = P.y;
+      SND.sfx('drop'); SND.sfx('grumble', 0.6, kitPan(P.x), 0.5); } }
+  else if(Q.ph === 'down'){                                       // falling, nothing holding him
+    if(P.grnd){ Q.ph = 'stun'; Q.k = 0; P.vx = 0;
+      L.cp = WK_CP_HULL; wkSaved().cp = L.cp; saveProgress(); TL('ev', 'checkpoint', {i: L.cp}); wkFlockReset(L);
+      SND.sfx('stomp', 0.55, kitPan(P.x), 1); SND.sfx('land', 0.6, kitPan(P.x), 0.9); SND.shanty(1, 1);
+      if(!P.crouch) setCrouch(true);
+      camX = Math.max(0, Math.min(WW - VW, P.x - VW / 2 + P.w / 2)); camY = Math.max(0, Math.min(CAM_MAXY, PLAY_WK.camY()));
+      Q.cam = {x: camX, y: camY}; } }
+  else if(Q.ph === 'stun'){                                       // the impact: the screen shaken; down a beat
+    if(Q.k <= WK_DROP.shake){ const a = WK_DROP.amp * (1 - Q.k / WK_DROP.shake);
+      camX = Q.cam.x + Math.round((Math.random() * 2 - 1) * a); camY = Q.cam.y + Math.round((Math.random() * 2 - 1) * a * 1.4); }
+    if(Q.k === WK_DROP.shake + 1){ camX = Q.cam.x; camY = Q.cam.y; }
+    if(Q.k === 40) SND.sfx('gurgle', 0.5, kitPan(P.x), 0.25);
+    if(Q.k >= WK_DROP.stun){ L.drop = null; JELLY.grey = false; if(P.crouch && canStand()) setCrouch(false);
+      L.card = {t0: L.t + 10, b: 'THE HULL'}; } }
 }
-const wkDropDark = L => { const D = L.drop || L.caught; if(!D) return 0; const t = D.t;
-  return L.drop ? (t < WK_DROP.at ? Math.min(1, t / WK_DROP.out) : Math.max(0, 1 - (t - WK_DROP.at) / (WK_DROP.back - WK_DROP.at)))
-                : (t < 50 ? Math.min(1, Math.max(0, (t - 14) / 30)) : Math.max(0, 1 - (t - 50) / 40)); };
+const wkDropFalling = L => !!L.drop && (L.drop.ph === 'fail' || L.drop.ph === 'down');   // (no chute: she's failed)
+const wkDropDark = L => { const D = L.caught; if(!D) return 0; const t = D.t;
+  return t < 50 ? Math.min(1, Math.max(0, (t - 14) / 30)) : Math.max(0, 1 - (t - 50) / 40); };
 
 function wkHullUpdate(L){
   const ins = P.x > WK_HULL.x0 - 20 && P.y > WK_DECK.y - 6 && P.x < WK_HULL.x1 ? 1 : 0; L.inside = (L.inside || 0) + (ins - (L.inside || 0)) * 0.08;   // (the dark: wreck-art.js)

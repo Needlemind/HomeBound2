@@ -1,10 +1,11 @@
 // The Deep Run, level 3 of the Reef: THE DEEP RUN (game/deeprun.js, its look in game/deeprun-art.js), played with
 // real key presses: the drop from black, the quiet, the rumble, Mother out of the black and the music with her; the
-// chase, head down, to the narrows (an autopilot that steers for the gaps and dives hard, as a player on instinct
-// would): she wedges, crashes, the music cut; a plain fall loses (she gulps him: back to the last checkpoint); the egg
-// in its nook; her colour draining with depth; he rights himself, the kelp from the middle of its lights, her lunge
-// (caught in the open: gulped, back by the kelp; in the crawl space: her jaws slam at its mouth); the pocket; the
-// mural, the old voice, white for good; she slides to his back; her door, slow; the tunnel, the Wreck's first sight.
+// chase, head down (an autopilot that steers for the gaps and dives hard, as a player on instinct would): through
+// their collar at the top of the narrowing, where she wedges and crashes on screen (the camera holds on her), the
+// music cut, and fails (gone up into the black); a plain fall loses (she gulps him: back to the last checkpoint); the
+// egg in its nook; her colour draining with depth; he rights himself, the kelp in peace from the middle of its lights;
+// their hatch wakes; the lock (sealed, drained, the hatch over him open); the pocket; the mural, the old voice, white
+// for good; she slides to his back; her door, slow, the Wreck's colours round it; the tunnel, the Wreck's first sight.
 //   node tests/deeprun.js     Every line PASS; last line []. Screenshots tests/out/deeprun_*.png
 const path = require('path'), fs = require('fs');
 const { chromium } = require('playwright');
@@ -55,16 +56,16 @@ let r;
     r.mode === 'chase' && r.fell > 300 && r.quiet && r.on && r.music && r.d > 200 && r.bleach > 0, r);
   await p.evaluate(() => { go(60, ['Space']); }); await shot('drop');
 
-  // 2 THE CHASE, on instinct: the autopilot down the whole run; she never catches him; she wedges at the narrows, crashes, the music cut; bleached to 0.85
+  // 2 THE CHASE, on instinct: the autopilot down the whole run; she never catches him; she wedges in the collar, crashes, the music cut; bleached to 0.85
   await p.evaluate(() => { window.RUN = null; });
   await p.evaluate(() => runBot(() => P.y > DR_ST[2].y0 + 400)); await shot('walls');
   await p.evaluate(() => runBot(() => P.y > DR_ST[3].y0 + 600)); await shot('rage');
   await p.evaluate(() => runBot(() => P.y > DR_YN - 400)); await shot('lights');
   r = await p.evaluate(() => { const s = runBot(() => false); go(40); const L = LEVEL;
     s.leadFrac = +((s.ahead || 0) / s.n).toFixed(2); s.inRock = s.inRock || 0; s.withHim = L.birds.every(b => Math.abs(b.y - P.y) < 120 && Math.abs(b.x - P.x) < 200);
-    return { ...s, sec: Math.round(s.f / 60), floor: L.mode === 'floor', crash: !!L.crash, wedged: L.her.wedged, music: SND.deepRunOn, bleach: +JELLY.bleach.toFixed(2), feet: Math.round(P.y + P.h) }; });
-  check('the chase: the whole run diving hard and steering for the gaps, no gulps; she wedges in the narrows and crashes, the music cut; on the floor, her colour drained to 0.85',
-    r.floor && r.gulps === 0 && r.crash && r.wedged && !r.music && r.bleach === 0.85 && r.minD > 10, r);
+    return { ...s, sec: Math.round(s.f / 60), floor: L.mode === 'floor', crash: !!L.crash, wedged: L.her.wedged, gone: L.her.gone, music: SND.deepRunOn, bleach: +JELLY.bleach.toFixed(2), feet: Math.round(P.y + P.h) }; });
+  check('the chase: the whole run diving hard and steering for the gaps, no gulps; she wedges in their collar and crashes, the music cut; she is gone; on the floor, her colour drained to 0.85',
+    r.floor && r.gulps === 0 && r.crash && r.wedged && r.gone && !r.music && r.bleach === 0.85 && r.minD > 10, r);
   check('the watchers: all seven down the whole chase with him, three leading ahead (into the gaps) nearly all the time, never through rock',
     r.withHim && r.leadFrac > 0.9 && r.inRock === 0, { withHim: r.withHim, leadFrac: r.leadFrac, inRock: r.inRock });
   console.log(`      (the run: ${r.f} frames, ${r.sec}s at near-full dive; her nearest ${Math.round(r.minD)}px)`);
@@ -81,38 +82,44 @@ let r;
   check('the egg: in its nook in the left wall; steering hard into it, it goes into his pack and is kept', !r.before && r.got && r.kept === 1, r);
   await p.evaluate(() => { midChase(DR_NOOK.y0 - 90, 160); localStorage.clear(); eggsReset(LEVEL.eggs); go(14, ['ArrowLeft']); }); await shot('egg');
 
-  // 5 THE FLOOR: righted over the chamber; the kelp, from the middle of its four lights (she reaches, it comes to her, its green flares through her, into his pack)
+  // 4b HER CRASH, SEEN: a quick player well ahead of her; through the collar she charges blind, slams in at the top of
+  // the narrowing, on screen, and the camera holds on her; she wrenches free and goes up into the black
+  r = await p.evaluate(() => { midChase(DR_JAM.y - 300, 150); const L = LEVEL, s = { seen: 0, her: 0 };
+    for (let t = 0; t < 400 && !L.crash; t++) go(1, ['Space', ...(P.x + 5 < 158 ? ['ArrowRight'] : P.x + 5 > 162 ? ['ArrowLeft'] : [])]);
+    s.crash = !!L.crash; s.y = Math.round(L.her.y); s.jamY = DR_JAM.y; s.free = DR_CRASH.free; s.gulp = !!L.gulp;
+    for (let t = 0; t < DR_CRASH.hold; t++){ go(1, ['Space']); const cy = DR_JAM.y - camY; if (cy > 10 && cy < VH - 30) s.seen++; if (L.her.y + 14 - camY > 0) s.her++; if (t === 20) window.SHOT = true; }
+    go(DR_CRASH.gone - DR_CRASH.hold + 5, ['Space']); s.gone = L.her.gone; return s; });
+  check('her crash, seen: well behind him, she charges blind into their collar at the top of the narrowing and wedges there on screen, the camera holding on her (he drifts in the quiet) for well over a second and a half; then she is gone',
+    r.crash && !r.gulp && r.y === r.jamY - 2 && r.seen > 100 && r.her > r.free + 10 && r.gone, r);
+  await p.evaluate(() => { midChase(DR_JAM.y - 300, 150); const L = LEVEL; for (let t = 0; t < 400 && !L.crash; t++) go(1, ['Space']); go(24, ['Space']); }); await shot('crash');
+
+  // 5 THE FLOOR: righted over the chamber; the kelp, in peace, from the middle of its four lights (she reaches, it comes to her, its green flares through her, into his pack)
   r = await p.evaluate(() => { midChase(DR_YN - 1400, 90); window.RUN = null; runBot(() => false); const s = {}; s.mode = LEVEL.mode;
     for (let t = 0; t < 200 && !LEVEL.take; t++) go(1, [P.x + 5 < DR_KELP.x ? 'ArrowRight' : 'ArrowLeft']); s.take = !!LEVEL.take; s.held = held(); return s; });
   check('the floor: he rights himself over the chamber and lands; at the kelp, in the middle of its lights, she takes it (a held moment)', r.mode === 'floor' && r.take && r.held, r);
   await p.evaluate(() => go(DR_TAKE.reach[1])); await shot('kelp');
   await p.evaluate(() => go(DR_TAKE.flare[0] - DR_TAKE.reach[1] + 20)); await shot('flare');
-  r = await p.evaluate(() => { const s = { before: SND.song }; go(DR_TAKE.end); return { ...s, got: LEVEL.kelpGot, lunge: !!LEVEL.lunge, bleach: +JELLY.bleach.toFixed(2), song: SND.song, stage: SND.whiteStage }; });
-  check('the kelp: in his pack; her colour drained to 0.9; her lunge begins', r.got && r.lunge && r.bleach === 0.9, r);
+  r = await p.evaluate(() => { const s = { before: SND.song }; go(DR_TAKE.end); return { ...s, got: LEVEL.kelpGot, bleach: +JELLY.bleach.toFixed(2), song: SND.song, stage: SND.whiteStage }; });
+  check('the kelp: in his pack; her colour drained to 0.9', r.got && r.bleach === 0.9, r);
   check('the music: silent from her crash until the kelp is his, then the white theme begins: glass over a drone, muffled under the water', r.before === 'deeprun' && r.song === 'white' && r.stage === 0, r);
 
-  // 6 HER LUNGE, caught in the open: standing about, her jaws come down on him; gulped, back by the kelp, wedged again, the lunge again
-  r = await p.evaluate(() => { const s = {}; for (let t = 0; t < DR_LUNGE.hit + 4 && !LEVEL.gulp; t++) go(1); s.gulp = !!LEVEL.gulp && LEVEL.gulp.floor;
-    go(DR_GULP.out + 2); s.x = Math.round(P.x); s.byKelp = Math.abs(P.x - (DR_KELP.x - 30)) < 2; s.wedged = LEVEL.her.wedged; s.lunge = LEVEL.lunge && LEVEL.lunge.t < 10; return s; });
-  check('her lunge, caught in the open: she breaks through and her jaws come down on him; spat out by the kelp, she is wedged again and the lunge starts over',
-    r.gulp && r.byKelp && r.wedged && r.lunge, r);
+  // 6 IN PEACE: no Mother on the floor; standing about, nothing comes; their hatch in the east wall wakes and opens
+  r = await p.evaluate(() => { const s = {}; go(400); s.gulp = !!LEVEL.gulp; s.free = !held(); s.mother = LEVEL.her.gone; s.open = DR_HATCH.open; s.mode = LEVEL.mode; return s; });
+  check('in peace: standing about by the kelp, nothing comes for him (Mother gone); their hatch has woken and slid open', !r.gulp && r.free && r.mother && r.open === 1 && r.mode === 'floor', r);
+  await p.evaluate(() => go(1)); await shot('hatch');
 
-  // 7 …and escaped: run for the crawl space and duck in; her jaws slam at its mouth; she rises and is gone
-  await p.evaluate(() => go(DR_LUNGE.burst - 40, ['ArrowRight']));
-  await shot('run');
-  r = await p.evaluate(() => { const s = {}; for (let t = 0; t < 200 && LEVEL.lunge && LEVEL.lunge.t < DR_LUNGE.hit + 2; t++) go(1, P.x + 5 > DR_CRAWL.x0 - 6 ? ['ArrowRight', 'ArrowDown'] : ['ArrowRight']);
-    s.gulp = !!LEVEL.gulp; s.in = P.x + P.w / 2 >= DR_CRAWL.x0 + 3; s.crouch = P.crouch; return s; });
-  check('…escaped: he runs for the crawl space and ducks in; her jaws slam at its mouth, not on him', !r.gulp && r.in && r.crouch, r);
-  await shot('slam');
-  r = await p.evaluate(() => { for (let t = 0; t < 300 && !LEVEL.safe; t++) go(1, ['ArrowRight', 'ArrowDown']); return { safe: LEVEL.safe, gone: LEVEL.her.gone }; });
-  check('…she rises back up the narrows and is gone', r.safe && r.gone, r);
+  // 7 THE LOCK: in through the hatch (crouched); it seals behind him; the water drains; the hatch over him opens; dry
+  r = await p.evaluate(() => { const s = {}; for (let t = 0; t < 300 && !LEVEL.lock; t++) go(1, P.x + 5 > DR_CRAWL.x0 - 8 ? ['ArrowRight', 'ArrowDown'] : ['ArrowRight']);
+    s.lock = !!LEVEL.lock; s.held = held(); s.wet0 = inLevelWater(); go(DR_LOCK.shut[1] + 2); s.shut = DR_HATCH.open === 0; s.birdsIn = LEVEL.birds.every(b => b.x > DR_HATCH.x0 + 5);
+    go(DR_LOCK.drain[0] + 40 - DR_LOCK.shut[1] - 2); window.SHOT = 1; return s; });
+  await shot('drain');
+  r = { ...r, ...(await p.evaluate(() => { go(DR_LOCK.end); return { dry: !inLevelWater(), done: LEVEL.lockDone, open2: DR_HATCH2.open === 1, free: !held(), song: SND.song, stage: SND.whiteStage }; })) };
+  check('the lock: all the way in, the hatch seals behind him (held), the watchers in with him; the water drains away; the hatch over him slides open; dry air; the white theme clear',
+    r.lock && r.held && r.wet0 && r.shut && r.birdsIn && r.dry && r.done && r.open2 && r.free && r.song === 'white' && r.stage === 1, r);
 
-  // 8 THE POCKET: through the crawl, up the shaft, onto the makers' flat floor (dry air)
-  r = await p.evaluate(() => { for (let t = 0; t < 200; t++) go(1, ['ArrowRight', 'ArrowDown']);
-    for (let t = 0; t < 200 && !LEVEL.inPocket; t++) go(1, t % 30 < 10 ? ['ArrowRight', 'Space'] : ['ArrowRight']); return { pocket: LEVEL.inPocket, feet: Math.round(P.y + P.h), floor: DR_PK.floor }; });
-  check('the pocket: through the crawl, up out of the water, onto the makers\' flat floor', r.pocket && r.feet === r.floor, r);
-  r = await p.evaluate(() => ({ song: SND.song, stage: SND.whiteStage }));
-  check('the music: the white theme clear now in the air, the pads and the flute in', r.song === 'white' && r.stage === 1, r);
+  // 8 THE POCKET: up the shaft, onto the makers' flat floor
+  r = await p.evaluate(() => { for (let t = 0; t < 300 && !LEVEL.inPocket; t++) go(1, t % 30 < 10 ? ['ArrowRight', 'Space'] : ['ArrowRight']); return { pocket: LEVEL.inPocket, feet: Math.round(P.y + P.h), floor: DR_PK.floor }; });
+  check('the pocket: up the shaft through the open hatch, onto the makers\' flat floor', r.pocket && r.feet === r.floor, r);
   await shot('pocket');
 
   // 9 THE MURAL: the kelp in; the ping; the old voice ("ARE YOU QUICK ENOUGH?"); white, for good; kept; she slides to his back
@@ -121,7 +128,7 @@ let r;
   check('the mural: at it he stops (held); the kelp is found and kept; the old voice: ARE YOU QUICK ENOUGH?', r.mural && r.held && r.voice && r.found, r);
   check('the music: as she lights the mural with the last of her colour, the white theme whole (the horn, the heartbeat)', r.stage0 === 1 && r.stage === 2, r);
   r = await p.evaluate(() => { const B = LEVEL.birds; return { up: B.every(b => b.up), onFloor: B.every(b => Math.abs(b.y - DR_PK.floor) < 1 && b.x > DR_SHAFT.x1 && b.x < P.x + 5), facing: B.every(b => b.face) }; });
-  check('the watchers: up out of the puddle into the pocket, all seven, on the makers\' floor behind him, watching him', r.up && r.onFloor && r.facing, r);
+  check('the watchers: up out of the shaft into the pocket, all seven, on the makers\' floor behind him, watching him', r.up && r.onFloor && r.facing, r);
   await shot('mural');
   r = await p.evaluate(() => { go(DR_END.end - DR_END.voice[0] - 30 + 2); const s = { bleach: JELLY.bleach, slide: !!LEVEL.slide };
     go(DR_SLIDE + 2); s.helm = LEVEL.helm; s.away = JELLY.away; s.free = !held(); return s; });

@@ -372,6 +372,14 @@ no bonus sections (section 8). The landing's sealed door is the one exception, a
 - **Decided:** in the Grey and Bruised stages her powers may *look* unsteady, so the player starts to doubt her, but
   they never fail or weaken in play before she goes still.
 - **Decided:** the first time she unfurls again after the ending is made a moment of, not passed over.
+- **Decided (the owner's, 2026-12-13, after playing the Gangway's art pass): in the Wreck she feels powered up, not
+  weaker, and that's deliberate: a misdirection.** The sling is her biggest act for him yet, the Wreck the game
+  stepping up; the player feels her at her most capable just before the decline bites, so the rug is pulled harder.
+  The decline must still be foreshadowed, so a replay shows it was there: her white greying with progress and her
+  light shrinking and cooling (built). **Proposed, for the Wreck's later chapters (the Tops or the Hull), never the
+  Gangway (pure confidence):** one or two small unsteady moments, never a failure. On a late sling the line
+  trembles a beat too long before the ping, which then comes as ever. A ring's glint flickers once before she offers
+  it, as if she nearly didn't.
 - **The white theme (Decided, the owner's, 2026-12-12: "the white theme. Something new. Something that changes the
   music from here on"; it replaced a triumph, which would have played over her loss).** Her tune with the colour
   drained out: the title theme's tune (HOMEBOUND's, turned major) at half its pace, every third bleached to a fourth
@@ -1468,6 +1476,7 @@ Wreck is still the old dark placeholder. The old voice and the password (WRECK, 
 
 | Date | Change |
 |---|---|
+| 2026-12-13 | Her decline (the owner's): in the Wreck she feels powered up, a deliberate misdirection before the decline bites. Proposed for the Wreck's later chapters: a sling's line trembling a beat too long before its ping, a ring's glint flickering once; never a failure. |
 | 2026-12-12 | The Wreck's palettes (the owner's): the octopuses cerise and inky blue with a bruise-purple lowlight (the ship and the octopuses recoloured; their flash white bands); the makers teal, white and black, their edges white-teal on top, teal at the sides, black under. See-through things have no edge. |
 | 2026-12-12 | The Wreck: the cerise moved from the screen's edges to rim light on the things in the scene (the owner's): lit from above, top edges bright, sides fainter; on the yard behind, painted in and hazed. |
 | 2026-12-12 | The Wreck's art pass (the owner's): the makers strong from the first frame and bolted awkwardly onto the ship they are taking apart; the ship the octopuses', pirate-coded, sci-fi, suckers and tentacle pipes, never wooden; the breaking yard behind in depth (the depth engine); the particles explained as flakes of the ship's skin, shed by the cutting and lifted by the field; the octopus's flash moved off its eyes. `game/wreck-paint.js`. |

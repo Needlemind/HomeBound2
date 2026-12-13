@@ -1,11 +1,14 @@
-// The Wreck, area 4: its first chapter, THE GANGWAY (game/wreck.js, its look in game/wreck-art.js; the sling in
+// The Wreck, area 4: its first two chapters, THE GANGWAY and THE SHROUDS (game/wreck.js, game/wreck-shrouds.js, its look
+// in game/wreck-art.js and game/wreck-paint.js; the sling in
 // game/sling.js, the octopuses in game/octopus.js), played with real key presses: out of her tunnel, the watchers
 // changing as they fly out; the glide down onto the causeway; the break (the one line of help as he nears it; a
 // running jump by the ring and she slings him over; Down lets go before the ping); the forecastle (a saved
 // checkpoint) and the snatch at the watcher perched too low; a hatch, slung; the well's chain of two (Jump asked
 // mid-sling, or after the ping); a fall into the tween deck and the crate back up; the cargo well's grabber: stung the first time, a drag down into the well the second (her sting resting);
-// Restart back to the checkpoint; resuming a saved Wreck there (the snatch plays again); the end waiting for the grabber's
-// first go; the chapter's end at the foremast's foot.
+// Restart back to the checkpoint; resuming a saved Wreck there (the snatch plays again); the foremast's foot (no end: the
+// chapter card, a checkpoint). The Shrouds: the vent and its stone (carrying, no sling); up the vent through the fore top;
+// its hatch (a checkpoint); the let-go onto the makers' bracket; their post and the boom; the glide to the main mast; the
+// main top's hatch; the porthole plugged; the end on the masthead; resumed at either top.
 //   node tests/wreck.js     Every line PASS; last line []. Screenshots tests/out/wreck_*.png
 const path = require('path'), fs = require('fs');
 const { chromium } = require('playwright');
@@ -19,7 +22,7 @@ let r;
   await p.goto(GAME); await p.waitForTimeout(300);
   await p.evaluate(() => {
     window.go = (n, keys) => { for (let i = 0; i < n; i++) { for (const k in K) K[k] = false; (keys || []).forEach(k => K[k] = true); update(); } };
-    window.fresh = () => { localStorage.clear(); beginLevel(LEVELS.findIndex(l => l.L === WK)); go(1); };
+    window.fresh = () => { localStorage.clear(); wkSaved().cp = 0; saveProgress(); beginLevel(LEVELS.findIndex(l => l.L === WK)); go(1); };
     window.stand = (x, y) => { P.x = x; P.y = y - STAND_H; P.vx = 0; P.vy = 0; P.grnd = true; P.chute = false; P.sling = null; P.shot = null; P.fling = 0; P.leaveB = y; P.apexY = P.y;
       camX = Math.max(0, Math.min(WW - VW, P.x - VW / 2)); camY = Math.max(0, Math.min(CAM_MAXY, P.y - VH * 0.55)); };
     // run right and jump at the edge x; true once her tentacle has stuck to a ring
@@ -29,7 +32,8 @@ let r;
       for (let i = 0; i < 400 && !P.grnd; i++, t++) go(1, again !== undefined && t === again ? ['ArrowRight', 'Space'] : ['ArrowRight']); };
     window.feet = () => Math.round(P.y + P.h);
   });
-  const {WK_CW, WK_LOW, WK_RUB, WK_FC, WK_DECK, WK_TW, WK_HOLES, WK_CP} = await p.evaluate(() => ({WK_CW, WK_LOW, WK_RUB, WK_FC, WK_DECK, WK_TW, WK_HOLES, WK_CP}));   // (its shapes, for the checks)
+  const {WK_CW, WK_LOW, WK_RUB, WK_FC, WK_DECK, WK_TW, WK_HOLES, WK_CP, WK_CP_FOOT, WK_CP_FT, WK_CP_MT, WK_FY, WK_FT, WK_MT, WK_VENT, WK_BRK, WK_SHR, WK_MM, WK_RAT} = await p.evaluate(() =>
+    ({WK_CW, WK_LOW, WK_RUB, WK_FC, WK_DECK, WK_TW, WK_HOLES, WK_CP, WK_CP_FOOT, WK_CP_FT, WK_CP_MT, WK_FY, WK_FT, WK_MT, WK_VENT, WK_BRK, WK_SHR, WK_MM, WK_RAT}));   // (its shapes, for the checks)
   const shot = async n => { await p.evaluate(() => { ctx.setTransform(3, 0, 0, 3, 0, 0); ctx.globalAlpha = 1; draw(); }); await p.screenshot({ path: path.join(OUT, `wreck_${n}.png`) }); };
   const check = (name, ok, detail) => console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${ok ? '' : '  ' + JSON.stringify(detail)}`);
 
@@ -67,7 +71,7 @@ let r;
   check('the first hatch: she takes the ring on the stay and slings him over', r.caught && r.ring === 1 && r.feet === WK_DECK.y && r.x > 1580, r);
   r = await p.evaluate(() => { const out = []; for (const again of [-1, 6, 20]) { fresh(); LEVEL.octoOff = true; stand(1800, WK_DECK.y); go(2); jumpFor(1876); const rings = [];
       for (let i = 0; i < 400 && !(P.grnd && i > 3); i++) { if (P.sling && !rings.includes(WK_RINGS.indexOf(P.sling.a))) rings.push(WK_RINGS.indexOf(P.sling.a));
-        go(1, (again < 0 ? P.sling && P.sling.t === 8 : !P.sling && SLG.snap === null && SLG.lastT === frame - again) ? ['ArrowRight', 'Space'] : ['ArrowRight']); }
+        go(1, rings.length < 2 && (again < 0 ? P.sling && P.sling.t === 8 : !P.sling && SLG.snap === null && SLG.lastT === frame - again) ? ['ArrowRight', 'Space'] : ['ArrowRight']); }   // (once: asked again, the foremast's first ring carries him on up)
       out.push({rings: rings.join(), feet: feet(), x: Math.round(P.x)}); } return out; });
   check('the cargo well: a chain of two, asked for mid-sling or just after the ping, carries him to its far lip', r.every(o => o.rings === '3,4' && o.feet === WK_DECK.y && o.x > 2100), r);
   await shot('deck');
@@ -100,18 +104,67 @@ let r;
   check('Restart: back at the forecastle checkpoint (the snatch not replayed); starting the Wreck again resumes there, and the snatch plays again as he walks on',
     r.x === WK_CP[1].x && r.feet === WK_FC.y && r.snatchedAfterRestart && r.resumed.x === WK_CP[1].x && r.resumed.cp === 1 && !r.resumed.snatched && r.resumed.lowSat && r.resumed.snatch, r);
 
-  // 6b THE GRABBER BEFORE THE END: landing on the far lip and walking on, the chapter waits for its first go (stung)
-  r = await p.evaluate(() => { fresh(); LEVEL.snatched = true; stand(2104, WK_DECK.y); const seen = [];
-    for (let i = 0; i < 400 && !LEVEL.fin; i++) { go(1, ['ArrowRight']); if (seen[seen.length - 1] !== WK_OCTO1.mode) seen.push(WK_OCTO1.mode); }
-    return {seen, fin: !!LEVEL.fin}; });
-  check('the end waits for the grabber: walking on from the far lip, it peeks, flashes, reaches, is stung and sulks, then the chapter ends',
-    r.fin && r.seen.join().startsWith('peek,flash,reach,stung,hide'), r);
+  // 6b THE FOREMAST'S FOOT: walking on from the far lip, no end: the chapter card, THE SHROUDS, and a checkpoint saved
+  r = await p.evaluate(() => { fresh(); LEVEL.snatched = true; LEVEL.octoOff = true; stand(2104, WK_DECK.y); go(110, ['ArrowRight']);
+    return {cp: LEVEL.cp, saved: loadProgress().extra.wreck.cp, card: LEVEL.card && LEVEL.card.b, fin: !!LEVEL.fin, over: gameover, x: Math.round(P.x)}; });
+  check('the foremast\'s foot: no end now; the card THE SHROUDS, a checkpoint saved', r.cp === WK_CP_FOOT && r.saved === WK_CP_FOOT && r.card === 'THE SHROUDS' && !r.fin && !r.over, r);
+  await p.evaluate(() => go(30)); await shot('shrouds');
 
-  // 7 THE END: at the foremast's foot, held; the fade; the end card; the saved checkpoint cleared (a replay starts at the start)
-  r = await p.evaluate(() => { stand(2140, WK_DECK.y); LEVEL.octoOff = true; go(40, ['ArrowRight']); const held = !!LEVEL.fin && levelPlay().hold(); go(WK_FIN.fade[1] + 10);
-    return {held, over: gameover, win, cp: loadProgress().extra.wreck.cp}; });
-  check('the end: at the foremast\'s foot he stops, the fade, the chapter is won; the checkpoint cleared', r.held && r.over && r.win && r.cp === 0, r);
+  // 7 THE SHROUDS. The vent: dead till its stone is set; the stone in the makers' crate on the third yard; carried, no
+  // sling and no chute; set in its socket on the second yard, the vent wakes; up it (the duct guiding him up the middle)
+  // through the fore top's hole; the hatch slides shut under him: a saved checkpoint, the hole ground now
+  r = await p.evaluate(() => { fresh(); LEVEL.octoOff = true; stand(2100, WK_FY[1].y); go(60); const dead = feet() === WK_FY[1].y && WK_VENTS[0].k === 0;
+    stand(2258, WK_FY[2].y); P.dir = -1; go(1, ['ArrowDown']); go(4); const carry = !!P.carry;
+    go(12, ['ArrowRight']); const near = WK_RINGS.find(A => Math.hypot(A.x - P.x, A.y - P.y) < 90); go(1, ['ArrowRight', 'Space']); let slung = false;
+    for (let i = 0; i < 60; i++) { go(1, ['ArrowRight']); if (P.sling) slung = true; }
+    stand(2258, WK_FY[2].y); for (let i = 0; i < 300 && !(P.grnd && feet() === WK_FY[1].y && P.x < 2080); i++) go(1, ['ArrowLeft']);
+    const down = feet() === WK_FY[1].y && !!P.carry; for (let i = 0; i < 200 && P.x + 5 < WK_K[0].x - 1; i++) go(1, ['ArrowRight']);
+    go(2); go(1, ['ArrowDown']); go(40); const seated = !!WK_K[0].stone, k = WK_VENTS[0].k;
+    go(6, ['ArrowLeft']); let top = 999; for (let i = 0; i < 160; i++) { go(1); top = Math.min(top, feet()); }
+    for (let i = 0; i < 200 && !(P.grnd && feet() === WK_FT.y); i++) go(1, ['ArrowRight']); go(30);
+    const shut = LEVEL.hatch[0].shut, cp = LEVEL.cp, saved = loadProgress().extra.wreck.cp;
+    stand(WK_FT.hole[0] - 12, WK_FT.y); go(40, ['ArrowRight']);
+    return {dead, carry, slung, down, seated, k, top, shut, cp, saved, held: feet() === WK_FT.y && P.grnd}; });
+  check('the vent: dead till its stone is set; the stone lifted from the makers\' crate; carrying it, she takes no ring', r.dead && r.carry && !r.slung, r);
+  check('carried off the third yard, down onto the second; set in its socket, the vent wakes; up it, through the fore top\'s hole',
+    r.down && r.seated && r.k === 1 && r.top < WK_VENT.top + 10, r);
+  check('the hatch slides shut under him on the fore top: a checkpoint saved, and the hole is ground', r.shut && r.cp === WK_CP_FT && r.saved === WK_CP_FT && r.held, r);
+  await p.evaluate(() => stand(2240, WK_FT.y)); await shot('foretop');
+
+  // 7b THE BOOM: from the cup floor she takes the folded boom's ring; Down lets go onto the makers' bracket. Standing still
+  // by their post, she reaches out and touches it: the boom swings out, its ring off while it moves. From the bracket, the
+  // sling over the rim and the glide across to the main mast's ratlines
+  r = await p.evaluate(() => { stand(2160, WK_FT.y); go(1, ['Space']); let let_ = false;
+    for (let i = 0; i < 200 && !(i > 4 && P.grnd); i++) { const k = []; if (P.sling && P.sling.t >= 14 && !let_) { k.push('ArrowDown'); let_ = true; } go(1, k); }
+    const onBrk = feet() === WK_BRK.y; stand(WK_POSTS[0].x - 8, WK_BRK.y); let reached = false, off = false;
+    for (let i = 0; i < 160; i++) { go(1); if (LEVEL.posts[0].t > REACH_WAIT) reached = true; if (WK_BOOMRING.off) off = true; }
+    const out = LEVEL.boom.k === 1 && !WK_BOOMRING.off;
+    stand(2196, WK_BRK.y); go(14, ['ArrowRight']); go(1, ['ArrowRight', 'Space']); let ring = null;
+    for (let i = 0; i < 400 && !(i > 4 && P.grnd); i++) { go(1, ['ArrowRight']); if (P.sling) ring = P.sling.a.from; }
+    return {onBrk, reached, off, out, ring, x: Math.round(P.x), feet: feet()}; });
+  check('the let-go: from the cup floor she takes the folded boom\'s ring, and Down lets go onto the makers\' bracket', r.onBrk, r);
+  check('their post: standing by it, she reaches and touches it; the boom swings out (its ring off while it moves)', r.reached && r.off && r.out, r);
+  check('from the bracket: the boom\'s ring, over the rim, the glide across to the main mast\'s ratlines', r.ring === 'boom' && r.x > WK_SHR.l[1] - 40 && r.x < WK_MM.x && WK_RAT.some(R => R.y === r.feet), r);
+  await shot('ratlines');
+
+  // 7c THE MAIN MAST: its top's hatch (a checkpoint); the pair's porthole plugged with a stone; the masthead, the end
+  r = await p.evaluate(() => { stand(2600, WK_MT.y); go(20); const cp = LEVEL.cp; LEVEL.octoOff = false;
+    stand(2548, WK_MY[1].y); P.dir = -1; go(1, ['ArrowDown']); go(4); for (let i = 0; i < 100 && P.x + 5 > WK_K[1].x + 1; i++) go(1, ['ArrowLeft']); go(2); go(1, ['ArrowDown']); go(30);
+    const plug = !!WK_K[1].stone && WK_OCTO4.plug && WK_OCTO4.mode === 'hide'; LEVEL.octoOff = true;
+    stand(WK_CAP.x0 + 2, WK_CAP.y); go(40); const held = !!LEVEL.fin && levelPlay().hold(); go(WK_FIN.fade[1] + 10);
+    return {cp, plug, held, over: gameover, win, saved: loadProgress().extra.wreck.cp}; });
+  check('the main top: its hatch shuts under him, a checkpoint', r.cp === WK_CP_MT, r);
+  check('the pair\'s yard: a stone set in the porthole\'s socket plugs it; that octopus stays in', r.plug, r);
+  check('the end: on the masthead he stops, the fade, the chapter is won; the checkpoint cleared', r.held && r.over && r.win && r.saved === 0, r);
   await p.evaluate(() => go(80)); await shot('end');
+
+  // 7d RESUMED up the masts: the fore top (the stone set, the vent awake, its hatch shut); the main top (the boom out too)
+  r = await p.evaluate(() => { const out = []; for (const c of [WK_CP_FT, WK_CP_MT]) { fresh(); wkSaved().cp = c; saveProgress();
+      beginLevel(LEVELS.findIndex(l => l.L === WK)); go(30);
+      out.push({cp: LEVEL.cp, x: Math.round(P.x), feet: feet(), seated: !!WK_K[0].stone, vent: WK_VENTS[0].k, h: LEVEL.hatch.map(H => H.shut), boom: LEVEL.boom.k}); } return out; });
+  check('resumed at the fore top: the stone set, the vent awake, the hatch shut; at the main top, the boom out too',
+    r[0].cp === WK_CP_FT && r[0].feet === WK_FT.y && r[0].seated && r[0].vent === 1 && r[0].h[0] && !r[0].h[1] && r[0].boom === 0 &&
+    r[1].cp === WK_CP_MT && r[1].feet === WK_MT.y && r[1].h[1] && r[1].boom === 1, r);
 
   // 8 HER WHITE: greying with progress, never with time
   r = await p.evaluate(() => { fresh(); const a = JELLY.bleach; go(600); const b = JELLY.bleach; stand(2000, WK_DECK.y); go(2); return {a, b, c: +JELLY.bleach.toFixed(3)}; });

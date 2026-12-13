@@ -1449,6 +1449,37 @@ performance plan: simpler for one chapter, and its frames cost the same as the D
 level grows. The well's grabber is hard to see in the dark of the well until it flashes. The Deep Run's last view of the
 Wreck is still the old dark placeholder. The old voice and the password (WRECK, a stand-in) are the owner's to write.
 
+**Built (2026-12-13), chapter 2, THE SHROUDS (`game/wreck-shrouds.js`; drawn in `wreck-art.js` and `wreck-paint.js`):**
+the owner's brief: makers' switches, stones to carry and vents, to vary how he travels; anything the makers added
+slightly at odds with the octopuses' design language; no sling while carrying a stone (as with the chute); a switch is
+a post Jelly touches, not a lever; let it run long, not rushed. The Gangway no longer ends at the foremast's foot: there
+the card THE SHROUDS and a saved checkpoint. **Up the foremast** by three yards, off alternate sides, a sling each (a
+plain jump can't skip a tier). **The vent:** the makers' square duct strapped up the mast from the second yard to the
+fore top's hole, dead till its stone is set. The stone is in their open crate on the third yard: carried (no sling, no
+chute), off the yard's end down onto the second, set in the socket by the duct; the vent wakes and blows him up its
+middle (the duct guides him) through the hole. **The tops are sucker cups**, tall fleshy lips each side (the fore top's
+east lip cut away for the makers' straight pale strut, a square clamp bitten into the cup): what he lands in he can't
+fall out of. **The ratchet:** standing on a top's floor clear of the hole, a makers' plate slides shut under him: a
+saved checkpoint, and the hole ground (the chapter's two). **The posts and the boom:** the makers' bracket is clamped
+square round the round topmast, above the cup; their boom, folded, hangs its ring over the cup. From the cup floor she
+takes it, and Down lets go onto the bracket (the let-go, the outline's "letting go high for a higher ledge"). On the
+bracket, their post: he stands still by it, she reaches out and touches it, and the boom swings out over the rim. A
+second post on the cup floor swings it back (so a fall back into the cup never strands him). A post glows only when
+touching it would do something; dark, she doesn't reach for it. The boom's ring is off while it moves, and she lets go
+if it moves under her. **The crossing:** from the bracket, the boom's ring, over the rim, a glide east to the main mast's
+shroud: a fan of cables with ratline battens, landing on its top batten, up into the main top (the second hatch, the
+second checkpoint). **The main mast:** three yards up to the masthead, each a sling, past its crews: the lone grabber in
+the trunk over the first yard; the pair in pods on the long second yard, one at each end. A second stone lies on that
+yard: set in the socket by the far pod's porthole, it plugs it and that octopus stays in (optional: a way to pass, not
+the only one). **The end:** the makers' survey platform clamped on the masthead, a teal lamp; the fade, the end card
+(THE SHROUDS: MORE TO COME). Her white greys with the climb too (to about 1.3 at the masthead). *Rules found in
+building it:* she lands him about 85px from a ring the way he faces, so the yard he lands on keeps at least 69px clear
+of that ring, or she takes it again from there; a wrong-way sling at the main yards lands on an extended yard (a little
+ground lost, never a life). *Honest notes:* the chapter ends on the main mast's head, not the foremast's (the masthead is
+the Tops' start). The background gantry towers show behind the masts; their lit ledges dimmed so they don't read as
+ground, but they are still busy behind the fore top. The posts, the boom and the plug have no line of help: taught by
+their glow and by her reach only; to watch in play.
+
 ---
 
 ## 12. Open questions
@@ -1477,6 +1508,7 @@ Wreck is still the old dark placeholder. The old voice and the password (WRECK, 
 | Date | Change |
 |---|---|
 | 2026-12-13 | The Wreck, from play (the owner didn't see the octopus): the chapter's end waits for the grabber's first go (landing on the far lip he reached the mast while it was still flashing; now it peeks, flashes, reaches, is stung and sulks, about two seconds, then the end). The snatch plays again on a resumed Wreck (a saved checkpoint had marked it played, so a returning player never saw it), not on Restart; and it can fire anywhere up to the well (a quick player beat the bird). |
+| 2026-12-13 | The Wreck, chapter 2 built: THE SHROUDS (the owner's brief: makers' switches, stones and vents; the makers' things at odds with the octopuses' look; no sling carrying; a switch is a post she touches; not rushed). See its Built note: the vent and its stone, the cup tops and their hatches (the two checkpoints), the posts and the boom (the let-go onto the bracket), the glide to the main mast's ratlines, the plug, the end on the masthead. |
 | 2026-12-13 | Her decline (the owner's): in the Wreck she feels powered up, a deliberate misdirection before the decline bites. Proposed for the Wreck's later chapters: a sling's line trembling a beat too long before its ping, a ring's glint flickering once; never a failure. |
 | 2026-12-12 | The Wreck's palettes (the owner's): the octopuses cerise and inky blue with a bruise-purple lowlight (the ship and the octopuses recoloured; their flash white bands); the makers teal, white and black, their edges white-teal on top, teal at the sides, black under. See-through things have no edge. |
 | 2026-12-12 | The Wreck: the cerise moved from the screen's edges to rim light on the things in the scene (the owner's): lit from above, top edges bright, sides fainter; on the yard behind, painted in and hazed. |

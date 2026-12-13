@@ -91,7 +91,8 @@ function wkBgPaint(){
       const tx = 90, tw = 26;
       L(tx, 30, tx, 520, 3, '#3e3a4c'); L(tx + tw, 30, tx + tw, 520, 3, '#3e3a4c'); L(tx + 1, 30, tx + 1, 520, 1, '#6a6680');
       for(let y = 40; y < 520; y += 24){ L(tx, y, tx + tw, y + 24, 1, '#3e3a4c'); L(tx + tw, y, tx, y + 24, 1, '#3e3a4c'); L(tx, y, tx + tw, y, 2, '#3e3a4c'); }
-      for(const y of [120, 300]){ g.fillStyle = '#3e3a4c'; g.fillRect(tx - 14, y, tw + 28, 5); g.fillStyle = '#6a6680'; g.fillRect(tx - 14, y, tw + 28, 1); B.towerLamps.push([tx - 10, y - 3], [tx + tw + 10, y - 3]); }
+      for(const y of [120, 300]){ g.fillStyle = '#3e3a4c'; g.fillRect(tx - 14, y, tw + 28, 5);   // (no lit top: up the masts, a lit edge reads as a ledge he could take)
+        B.towerLamps.push([tx - 10, y - 3], [tx + tw + 10, y - 3]); }
       g.fillStyle = '#3e3a4c'; g.fillRect(tx - 6, 22, tw + 12, 10); B.towerLamps.push([tx + tw / 2, 18]);
       g.strokeStyle = '#34303f'; g.lineWidth = 1.5;
       for(const [y0, sag] of [[60, 70], [126, 40]]){ g.beginPath(); g.moveTo(tx + tw, y0); g.quadraticCurveTo(tx + tw + 180, y0 + sag * 2, 360 + tx, y0); g.stroke();
@@ -178,9 +179,69 @@ function wkSeaCanvas(){
 
 function drawWKTerrain(L, cx, cy, vh){ const T = CUR.terrain; if(!T || T.width < 2) return; ctx.drawImage(T, cx, cy, VW, vh, 0, 0, VW, vh); }
 
-// ── the world: the octopuses ──
-function drawWKWorld(L){ drawOcto(WK_OCTO0); for(const O of WK_OCTOS) drawOcto(O); }
-function drawWKFront(L){ }
+// ── the world: the octopuses; the Shrouds' moving parts (the makers': square, straight, black, pale and teal, at odds
+// with the ship's curls) ──
+function drawWKWorld(L){ drawOcto(WK_OCTO0); for(const O of WK_OCTOS) drawOcto(O); drawWKShWorld(L); }
+function drawWKFront(L){ if(P.carry) drawCarryStone(P.carry, WK_CARRY); drawWKPostReach(L); }
+const WK_MK = {black: '#06090c', panel: '#0e161c', edge: '#2e5a66', teal: '#78ffe6', white: '#e8fffa'};
+function drawWKShWorld(L){
+  for(const S of WK_VENTS) drawWKVent(S);
+  drawWKHatches(L);
+  drawCarry(WK_CARRY);
+  WK_POSTS.forEach(W => drawWKPost(W, wkPostLive(L, W)));
+  drawWKBoom(L);
+  // the plug: a stone in the pair's porthole, and that octopus stuck behind it
+  if(WK_K[1].stone && (frame >> 5) % 5 === 0){ ctx.fillStyle = 'rgba(255,190,220,0.6)'; ctx.fillRect(WK_OCTO4.x + 3, WK_OCTO4.y - 6 - ((frame >> 2) & 3), 1, 1); }
+}
+// their vent: blowing, a column of pale air rising fast between two straight edges (her spouts braid and curl; theirs don't)
+function drawWKVent(S){
+  const k = S.k; if(k <= 0.02) return;
+  const top = Math.round(Math.min(S.top, S.base - (S.base - S.top) * k)), H = S.base - top;
+  ctx.fillStyle = `rgba(200,255,244,${(0.07 * k).toFixed(2)})`; ctx.fillRect(S.x + 3, top, S.w - 6, H);
+  ctx.fillStyle = `rgba(120,255,230,${(0.35 * k).toFixed(2)})`; ctx.fillRect(S.x + 2, top + 4, 1, H - 4); ctx.fillRect(S.x + S.w - 3, top + 4, 1, H - 4);
+  for(let i = 0; i < 16; i++){ const u = ((frame * 5 + i * 53) % H) / H, y = Math.round(S.base - u * H), x = S.x + 4 + ((i * 7) % (S.w - 8));
+    ctx.fillStyle = i % 3 ? `rgba(232,255,250,${(0.55 * k * (1 - u * 0.5)).toFixed(2)})` : `rgba(120,255,230,${(0.5 * k).toFixed(2)})`; ctx.fillRect(x, y, 1, 5); }
+  for(let i = 0; i < 6; i++){ const u = ((frame * 0.04 + i / 6) % 1), d = i & 1 ? 1 : -1;      // spilling out square at its top
+    ctx.fillStyle = `rgba(232,255,250,${(0.5 * k * (1 - u)).toFixed(2)})`; ctx.fillRect(Math.round(S.x + S.w / 2 + d * (4 + u * 12)), top + Math.round(u * 3), 2, 1); }
+}
+// their hatches: a black plate that slides out of its slot under the top's floor and shuts over the hole
+function drawWKHatches(L){
+  WK_TOPS.forEach((T, i) => { const H = L.hatch[i], w = T.hole[1] - T.hole[0], u = H.shut ? Math.min(1, H.t / 10) : 0, pw = Math.round(w * u);
+    ctx.fillStyle = WK_MK.black; ctx.fillRect(T.hole[1], T.y + 2, 6, 4);                                         // its slot
+    if(pw <= 0) return; const x = T.hole[1] - pw;
+    ctx.fillStyle = WK_MK.panel; ctx.fillRect(x, T.y, pw, 5); ctx.fillStyle = MAKERS_PALE.lit; ctx.fillRect(x, T.y, pw, 1);
+    ctx.fillStyle = WK_MK.black; ctx.fillRect(x, T.y + 5, pw, 1); ctx.fillRect(x, T.y, 1, 6); });
+}
+// their posts: a square black pillar, a pale cap, a seam up its face (lit teal while touching it would do something)
+function drawWKPost(W, live){
+  const x = W.x - 2, y = W.y - 15;
+  ctx.fillStyle = WK_MK.black; ctx.fillRect(x - 1, y, 7, 15); ctx.fillStyle = WK_MK.panel; ctx.fillRect(x, y + 2, 5, 13);
+  ctx.fillStyle = WK_MK.edge; ctx.fillRect(x, y + 2, 1, 13);
+  ctx.fillStyle = MAKERS_PALE.face; ctx.fillRect(x - 2, y - 2, 9, 3); ctx.fillStyle = MAKERS_PALE.lit; ctx.fillRect(x - 2, y - 2, 9, 1); ctx.fillStyle = MAKERS_PALE.ink; ctx.fillRect(x - 2, y + 1, 9, 1);
+  ctx.fillStyle = live ? WK_MK.teal : '#1a2a34'; ctx.fillRect(x + 2, y + 4, 1, 9);
+}
+// their boom: a straight pale beam from a black block on the topmast, a collar every 12px; its ring on a short cable
+function drawWKBoom(L){
+  const B = WK_BOOM, E = wkBoomEnd(L.boom.k), dx = (E.x - B.px) / B.len, dy = (E.y - B.py) / B.len, S = MAKERS_PALE;
+  for(let i = 4; i <= B.len; i++){ const x = Math.round(B.px + dx * i), y = Math.round(B.py + dy * i), band = i % 12 < 2;
+    ctx.fillStyle = S.ink; ctx.fillRect(x, y - 2, 1, 5); ctx.fillStyle = band ? S.lit : S.face; ctx.fillRect(x, y - 1, 1, 3); ctx.fillStyle = band ? S.face : S.lit; ctx.fillRect(x, y - 1, 1, 1); ctx.fillStyle = S.shade; ctx.fillRect(x, y + 1, 1, 1); }
+  ctx.fillStyle = S.ink; ctx.fillRect(Math.round(E.x) - 2, Math.round(E.y) - 2, 5, 5); ctx.fillStyle = S.face; ctx.fillRect(Math.round(E.x) - 1, Math.round(E.y) - 1, 3, 3);
+  ctx.fillStyle = WK_MK.black; ctx.fillRect(B.px - 5, B.py - 5, 11, 11); ctx.fillStyle = WK_MK.panel; ctx.fillRect(B.px - 4, B.py - 4, 9, 9);   // its block
+  ctx.fillStyle = S.lit; ctx.fillRect(B.px - 5, B.py - 5, 11, 1);
+  const R = WK_BOOMRING; ctx.fillStyle = S.shade; ctx.fillRect(R.x, Math.round(E.y) + 2, 1, R.y - Math.round(E.y) - 5);
+  wkRing(ctx, R.x, R.y);
+}
+// what of it glows (after the light): the vent's mouth, the posts' seams, the boom's block, the hatch's seam, the stones
+function drawWKShGlow(L, cx, cy){
+  for(const S of WK_VENTS) if(S.k > 0.1){ visGlow(S.x + S.w / 2, S.base - 3, 12, 0.35 * S.k, JELLY_COL[1]); visGlow(S.x + S.w / 2, Math.min(S.top, S.base - (S.base - S.top) * S.k) + 2, 10, 0.25 * S.k, '#e8fffa'); }
+  WK_POSTS.forEach(W => { if(!wkPostLive(L, W)) return; const a = 0.5 + 0.3 * Math.sin(frame * 0.08 + W.x);
+    ctx.fillStyle = WK_TEAL(a); ctx.fillRect(W.x, W.y - 11, 1, 9); visGlow(W.x, W.y - 8, 9, 0.25 * a, JELLY_COL[1]); });
+  const B = WK_BOOM, moving = L.boom.k !== L.boom.to; ctx.fillStyle = WK_TEAL(moving ? 0.6 + 0.4 * ((frame >> 2) & 1) : 0.7); ctx.fillRect(B.px - 1, B.py - 1, 3, 3);
+  visGlow(B.px, B.py, moving ? 12 : 7, moving ? 0.4 : 0.2, JELLY_COL[1]);
+  WK_TOPS.forEach((T, i) => { const H = L.hatch[i]; if(!H.shut) return; const w = Math.round((T.hole[1] - T.hole[0]) * Math.min(1, H.t / 10));
+    ctx.fillStyle = WK_TEAL(0.5); ctx.fillRect(T.hole[1] - w + 1, T.y + 3, Math.max(0, w - 2), 1); });
+  drawCarryLit(WK_CARRY, cx, cy);
+}
 
 // ── the light: inky blue, darker low down and in the hull; her white cut into it (the owner's: the cerise all over was
 // too much; it's an edge on things, drawn after the light, in drawWKGlow) ──
@@ -251,11 +312,12 @@ function drawWKGlow(L, cx, cy){
     else if(kind === 'gland'){ const a = 0.35 + 0.15 * Math.sin(frame * 0.03 + x); ctx.fillStyle = `rgba(255,90,176,${a.toFixed(2)})`; ctx.fillRect(x - 1, y - 1, 3, 2); visGlow(x, y, 7, a * 0.4, '#ff5ab0'); } }
   for(const [x, y] of WK_LAMPS){ if(x < cx - 20 || x > cx + VW + 20) continue; ctx.fillStyle = WK_TEAL(0.9); ctx.fillRect(x - 2, y - 17, 5, 3); ctx.fillStyle = '#e8fffa'; ctx.fillRect(x, y - 16, 1, 1); visGlow(x, y - 16, 9, 0.3, JELLY_COL[1]); }
   // the rings: a white glint on the one she could take (her light on it), steady on the one she holds
-  for(const A of WK_RINGS){ if(A.x < cx - 10 || A.x > cx + VW + 10) continue;
+  for(const A of WK.anchors){ if(A.off || A.x < cx - 10 || A.x > cx + VW + 10) continue;
     if(P.sling && P.sling.a === A){ visGlow(A.x, A.y, 6, 0.3, '#ffffff'); continue; }
     if(slingInReach(A, 18)){ const tw = (frame >> 3) & 1; ctx.fillStyle = '#ffffff'; ctx.fillRect(A.x - 1 - tw, A.y - 4, 1, 1); ctx.fillRect(A.x + 2 + tw, A.y - 4, 1, 1);
       ctx.fillRect(A.x + 3, A.y + 1, 1, 1); visGlow(A.x, A.y, 7, 0.25 + 0.1 * tw, '#ffffff'); } }
   drawOctoGlow(WK_OCTO0); for(const O of WK_OCTOS) drawOctoGlow(O);
+  ctx.restore(); drawWKShGlow(L, cx, cy); ctx.save(); ctx.translate(-cx, -cy);
   // drips (lit by the field as they fall), feathers, the watchers
   for(const d of L.art.drips){ ctx.fillStyle = 'rgba(190,210,255,0.7)'; ctx.fillRect(Math.round(d.x), Math.round(d.y), 1, 2); }
   for(const f of L.feathers){ ctx.fillStyle = (f.life >> 3) & 1 ? JELLY_COL[1] : JELLY_COL[2]; ctx.fillRect(Math.round(f.x), Math.round(f.y), 1 + (f.r > 3 ? 1 : 0), 1); }
@@ -299,11 +361,11 @@ function drawWKWatcher(b){
   ctx.globalAlpha = 1;
 }
 
-function drawWKCaption(L){
-  const t = L.t, [a0, a1] = WK_IN.card; if(t < a0 || t > a1 || L.cp > 0) return;
-  const a = Math.min(1, (t - a0) / 30, (a1 - t) / 30); ctx.globalAlpha = a;
+function drawWKCaption(L){                                       // a chapter's name: the Gangway from black; the Shrouds as he starts up
+  const C = L.card; if(!C) return; const t = L.t - C.t0; if(t < 0 || t > WK_CARD){ if(t > WK_CARD) L.card = null; return; }
+  const a = Math.min(1, t / 30, (WK_CARD - t) / 30); ctx.globalAlpha = a;
   ctx.fillStyle = 'rgba(2,6,18,0.55)'; ctx.fillRect(0, VH - 30, VW, 22);
-  pxc('THE WRECK', VH - 27, '#c8d8ff'); pxc('THE GANGWAY', VH - 18, '#e8e4ec'); ctx.globalAlpha = 1;
+  pxc('THE WRECK', VH - 27, '#c8d8ff'); pxc(C.b, VH - 18, '#e8e4ec'); ctx.globalAlpha = 1;
 }
 function drawWKOverlay(L){
   let a = 0; if(L.t < WK_IN.fade) a = 1 - L.t / WK_IN.fade;

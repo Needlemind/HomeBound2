@@ -70,13 +70,16 @@ const LV = +(process.argv[2] || 0);
           PLANS.push({ name: `${name}, let go at ${at}`, dir, keys: t => t === 0 ? k0 : P.chute && P.chuteT >= at ? [d, 'ArrowDown'] : [d], run });
     }
     // the sling (a level with anchors: the Wreck): a jump near a ring asks her for it, and so does a fresh Jump in the
-    // air; she does the rest. Off an edge or a jump, he asks (again) at one of many moments, holding the way he's going.
-    // Only from spots near an anchor
+    // air; she does the rest. Off an edge or a jump, he asks (again) at one of many moments, holding the way he's going;
+    // or asks, and lets go (Down) once she's drawn him in. Only from spots near an anchor
     if (L.anchors) for (const d of ['ArrowLeft', 'ArrowRight']) {
       const dir = d === 'ArrowLeft' ? 'left' : 'right', near = n => L.anchors.some(A => Math.abs(A.x - n.x) < 160 && n.y - A.y > -40 && n.y - A.y < 220);
       for (const at of [4, 8, 12, 18, 24, 30, 38, 46, 56, 68])
         for (const [name, k0, run] of [['walk', [d], null], ['jump', [d, 'Space'], null], ['run-jump', [d, 'Space'], d]])
           PLANS.push({ name: `${name}, ask at ${at}`, dir, only: near, run, keys: t => t === 0 ? k0 : (t === at || t === at + 30) ? [d, 'Space'] : [d] });
+      for (const at of [4, 12, 24])   // and let go before the ping (Down, once she's drawn him in under the ring)
+        for (const [name, k0] of [['walk', [d]], ['jump', [d, 'Space']]])
+          PLANS.push({ name: `${name}, ask at ${at}, let go`, dir, only: near, keys: t => P.sling && P.sling.t >= 14 ? ['ArrowDown'] : t === 0 ? k0 : t === at ? [d, 'Space'] : [d] });
     }
     PLANS.push({ name: 'jump up', keys: t => t === 0 ? ['Space'] : [] });
     PLANS.push({ name: 'drop', keys: t => t < 4 ? ['ArrowDown'] : [] });

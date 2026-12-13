@@ -2,7 +2,8 @@
 // Finds every spot in a level he can stand on (or crouch in, for crawlspaces), tries every move from each (walk
 // and walk off an edge, jump, a running jump, crawl, drop through a slab, each left and right; glides happen by
 // themselves when he falls far enough with Jelly, and he lets go of some part way; a wade goes on until he's out
-// of the water, against the level's real shoals), and joins the spots into a map of what reaches what. Then,
+// of the water, against the level's real shoals; where a level has anchors, he asks her for one (Jump) at many
+// moments and she slings him), and joins the spots into a map of what reaches what. Then,
 // for each of the level's states (a gate shut, a gate open…), it says which of its goals can be reached from
 // the start, and finds traps: places he can reach but never get on from (judged with everything open). When a
 // goal is reached that shouldn't be, it prints the way. It runs the real game code, so what it says is what plays.
@@ -17,7 +18,9 @@
 //   goals:   [{name, x0, x1, y}]   ground to reach (y: its top)
 //   everyStateSpots: true      find the spots in every state, not just the first (game/reef2.js: its blocks)
 //   states:  [{name, set(L), start, expect: {goal name: true/false}}]   e.g. the seal shut, then open; start
-//            ({x, y}: ground) begins that state somewhere else, e.g. past the first step of a puzzle
+//            ({x, y}: ground) begins that state somewhere else, e.g. past the first step of a puzzle; rides: true
+//            takes the level's rides
+//   rides:   [{name, from: {x0, x1, y}, to: {x, y}}]   moving ground (the Wreck's car): any spot on it reaches to
 const path = require('path'), fs = require('fs');
 const { chromium } = require('playwright');
 const GAME = 'file://' + path.resolve(__dirname, '..', 'index.html') + '?nolog';
@@ -35,7 +38,8 @@ const LV = +(process.argv[2] || 0);
     const L = LEVEL, R = L.reach; if (!R) return { error: 'this level has no L.reach' };
     const go = keys => { for (const k in K) K[k] = false; (keys || []).forEach(k => K[k] = true); update(); };
     const place = (x, bot) => { P.push = 0; if (window.setTouchCrouch) setTouchCrouch(false); if (P.crouch) setCrouch(false);
-      P.x = x; P.y = bot - P.h; P.vx = 0; P.vy = 0; P.apexY = P.y; P.leaveB = bot; P.chute = false; P.fold = 0; P.runT = 0; P.grnd = true; };
+      P.x = x; P.y = bot - P.h; P.vx = 0; P.vy = 0; P.apexY = P.y; P.leaveB = bot; P.chute = false; P.fold = 0; P.runT = 0; P.grnd = true;
+      if (window.SLG) { P.sling = null; P.shot = null; P.fling = 0; SLG.last = null; SLG.want = 0; } };
     const fresh = st => { L.play.start(L); if (R.prepare) R.prepare(L); if (st) st.set(L); gameover = false; VIS.cur = null; VIS.k = 0; VIS.spots.forEach(s => s.seen = true); };
 
     // 1. every spot he can stand on, every 6px, on every surface: in the first state, or with everyStateSpots in
@@ -67,6 +71,18 @@ const LV = +(process.argv[2] || 0);
         for (const [name, k0, run] of [['walk', [d], null], ['run-jump', [d, 'Space'], d]])
           PLANS.push({ name: `${name}, let go at ${at}`, dir, keys: t => t === 0 ? k0 : P.chute && P.chuteT >= at ? [d, 'ArrowDown'] : [d], run });
     }
+    // the sling (a level with anchors: the Wreck): a jump near a ring asks her for it, and so does a fresh Jump in the
+    // air; she does the rest. Off an edge or a jump, he asks (again) at one of many moments, holding the way he's going;
+    // or asks, and lets go (Down) once she's drawn him in. Only from spots near an anchor
+    if (L.anchors) for (const d of ['ArrowLeft', 'ArrowRight']) {
+      const dir = d === 'ArrowLeft' ? 'left' : 'right', near = n => L.anchors.some(A => Math.abs(A.x - n.x) < 160 && n.y - A.y > -40 && n.y - A.y < 220);
+      for (const at of [4, 8, 12, 18, 24, 30, 38, 46, 56, 68])
+        for (const [name, k0, run] of [['walk', [d], null], ['jump', [d, 'Space'], null], ['run-jump', [d, 'Space'], d]])
+          PLANS.push({ name: `${name}, ask at ${at}`, dir, only: near, run, keys: t => t === 0 ? k0 : (t === at || t === at + 30) ? [d, 'Space'] : [d] });
+      for (const at of [4, 12, 24])   // and let go before the ping (Down, once she's drawn him in under the ring)
+        for (const [name, k0] of [['walk', [d]], ['jump', [d, 'Space']]])
+          PLANS.push({ name: `${name}, ask at ${at}, let go`, dir, only: near, keys: t => P.sling && P.sling.t >= 14 ? ['ArrowDown'] : t === 0 ? k0 : t === at ? [d, 'Space'] : [d] });
+    }
     PLANS.push({ name: 'jump up', keys: t => t === 0 ? ['Space'] : [] });
     PLANS.push({ name: 'drop', keys: t => t < 4 ? ['ArrowDown'] : [] });
     const wet = () => L.water !== undefined && P.y + P.h > L.water + 2;
@@ -91,7 +107,10 @@ const LV = +(process.argv[2] || 0);
     };
     const states = R.states.map(st => {
       const adj = nodes.map(() => new Set()), how = {};
-      for (const n of nodes) for (const pl of PLANS) { fresh(st); const m = sim(n, pl); if (m !== null && !adj[n.id].has(m)) { adj[n.id].add(m); how[n.id + '>' + m] = pl.name + (pl.dir ? ' ' + pl.dir : ''); } }
+      for (const n of nodes) for (const pl of PLANS) { if (pl.only && !pl.only(n)) continue; fresh(st); const m = sim(n, pl); if (m !== null && !adj[n.id].has(m)) { adj[n.id].add(m); how[n.id + '>' + m] = pl.name + (pl.dir ? ' ' + pl.dir : ''); } }
+      // rides (a level's moving ground, e.g. the Wreck's car): from any spot on its ground to where it sets him down
+      if (st.rides) for (const rd of R.rides || []) { const to = nearest(rd.to.x, rd.to.y); if (!to) continue;
+        for (const n of nodes) if (Math.abs(n.y - rd.from.y) < 2 && n.x + P.w > rd.from.x0 && n.x < rd.from.x1) { adj[n.id].add(to.id); how[n.id + '>' + to.id] = 'ride ' + rd.name; } }
       return { st, adj, how };
     });
 

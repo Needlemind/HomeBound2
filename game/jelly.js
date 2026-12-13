@@ -18,11 +18,12 @@ const CHUTE_VY = 0.45;    // how fast he drifts down under her (HOMEBOUND: 0.85)
 const CHUTE_DRIFT = 1.1;  // his speed across under her, against walking (HOMEBOUND: 0.75): she carries him far
 
 let CANOPY_COL = JELLY_COL;                     // her colours as the canopy draws them (greyed while stung: drawChute)
+let CANOPY_ACC = null;                          // and its rim, tendrils, tips and lines when she's bleached (drawChute sets it; null: as before)
 function drawCanopy(cx, top, w, h, tend, hands){
   cx = Math.round(cx); top = Math.round(top); const JELLY_COL = CANOPY_COL, gr = CANOPY_COL === JELLY_GREY;
-  const half = Math.floor(w / 2), pulse = 0.55 + 0.2 * Math.sin(frame * 0.12);
+  const half = Math.floor(w / 2), pulse = 0.55 + 0.2 * Math.sin(frame * 0.12), A = CANOPY_ACC;
   if(hands) for(const a of [-half + 1, -Math.round(half / 3), Math.round(half / 3), half - 1])
-    line(cx + a, top + h + 1, hands.x + (a < 0 ? -2 : 2), hands.y, '#5aa8a4');
+    line(cx + a, top + h + 1, hands.x + (a < 0 ? -2 : 2), hands.y, A ? A.line : '#5aa8a4');
   for(let dx = -half; dx <= half; dx++){
     const u = dx / (half + 0.5), hh = Math.round(h * Math.sqrt(Math.max(0, 1 - u * u)));
     const x = cx + dx, y0 = top + h - hh, bottom = top + h + (((dx + 64) >> 1) & 1);
@@ -32,14 +33,16 @@ function drawCanopy(cx, top, w, h, tend, hands){
       const d = pulse * (0.35 + 0.65 * (1 - (y - y0) / (h + 1)));
       if(d > BAYER[(y & 3) * 4 + (x & 3)]) plot(x, y, (y - y0) < 3 ? JELLY_COL[1] : JELLY_COL[2]);
     }
-    plot(x, bottom, gr ? '#a4a8ac' : '#5ae8c8');
+    plot(x, bottom, A ? A.rim : gr ? '#a4a8ac' : '#5ae8c8');
     if(tend > 0 && ((dx + 64) % 5) === 0)
-      for(let k = 1; k <= tend + ((dx + 64) % 3); k++) plot(x + Math.sin(frame * 0.1 + k * 0.7 + dx) * 0.8, bottom + k, k === tend ? (gr ? '#dcdee0' : '#c0fff4') : gr ? '#62686e' : '#2ab8a0');
+      for(let k = 1; k <= tend + ((dx + 64) % 3); k++) plot(x + Math.sin(frame * 0.1 + k * 0.7 + dx) * 0.8, bottom + k, k === tend ? (A ? A.tip : gr ? '#dcdee0' : '#c0fff4') : A ? A.tend : gr ? '#62686e' : '#2ab8a0');
   }
-  if(h > 5) for(const s of [-0.5, 0, 0.5]) if(Math.sin(frame * 0.15 + s * 4) > 0) plot(cx + s * half, top + Math.round(h * 0.55), gr ? '#dcdee0' : '#e8fffa');
+  if(h > 5) for(const s of [-0.5, 0, 0.5]) if(Math.sin(frame * 0.15 + s * 4) > 0) plot(cx + s * half, top + Math.round(h * 0.55), A ? A.tip : gr ? '#dcdee0' : '#e8fffa');
 }
 function drawChute(){
   CANOPY_COL = JELLY.sting > 0 && stingColour() < 0.75 ? JELLY_GREY : JELLY_COL;   // stung: her bell grey too
+  if(JELLY.bleach > 0 && CANOPY_COL === JELLY_COL){ const C = jellyBleachCols(JELLY.bleach), k = Math.min(1, JELLY.bleach);   // bleached (the Wreck): white, then greying
+    CANOPY_COL = C; CANOPY_ACC = {rim: jMix('#5ae8c8', C[1], k), tend: jMix('#2ab8a0', C[2], k), tip: jMix('#c0fff4', C[0], k), line: jMix('#5aa8a4', C[2], k)}; }
   if(P.chute){
     const k = 1 - Math.pow(1 - Math.min(1, P.chuteT / 10), 3);
     drawCanopy(P.x + 5 + Math.sin(frame * 0.06) * 1.5 * k, P.y - 14 - 12 * k, 6 + 20 * k, 3 + 8 * k, Math.round(6 * k), {x: P.x + 5, y: P.y - 1});
@@ -91,7 +94,20 @@ const HERO_JELLY_STUNG = [2, 5, 7].map(cut => { const keep = {...HERO_PAL};
 const JELLY_MILK = ['#eef1ec', '#c7cfcb', '#8e9a97'];
 const jMix = (a, b, u) => { const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), A = p(a), B = p(b);
   return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * u).toString(16).padStart(2, '0')).join(''); };
-function jellyBleachCols(b){ return JELLY_COL.map((c, i) => jMix(c, JELLY_MILK[i], Math.max(0, Math.min(1, b)))); }
+function jellyBleachCols(b){ if(b > 1) return JELLY_MILK.map((c, i) => jMix(c, JELLY_GREY[i], Math.min(1, b - 1)));   // (past 1: the Wreck's, white to grey)
+  return JELLY_COL.map((c, i) => jMix(c, JELLY_MILK[i], Math.max(0, Math.min(1, b)))); }
+// her pack in any colours, built when first asked for and kept (the Wreck's grey, and a sting on her white): C her
+// three colours, then her tentacles', her glints'
+const HERO_JELLY_ANY = new Map();
+function heroJellyIn(C, t, g, G){ const key = [...C, t, g, G].join(); let out = HERO_JELLY_ANY.get(key); if(out) return out;
+  const keep = {...HERO_PAL}; Object.assign(HERO_PAL, {h: C[0], j: C[1], J: C[2], t, g, G});
+  out = JELLY_PACK.map(buildHeroSprites); Object.assign(HERO_PAL, keep); HERO_JELLY_ANY.set(key, out); return out; }
+// her colours as the hero draws them past white (bleach 1 to 2: the Wreck's white to grey, in five steps), or white
+// stung (grey, her white seeping back in four)
+function heroJellyAsh(b){ const k = Math.round(Math.min(1, b - 1) * 5) / 5, C = jellyBleachCols(1 + k);
+  return heroJellyIn(C, jMix('#a4aeab', '#62686e', k), jMix('#f6f8f4', '#dcdee0', k), jMix('#d2dad6', '#a4a8ac', k)); }
+function heroJellyStungWhite(u){ const k = Math.round(u * 4) / 4, W = jellyBleachCols(Math.round(JELLY.bleach * 5) / 5), C = W.map((c, i) => jMix(JELLY_GREY[i], c, k));   // (her white in steps: each built once)
+  return heroJellyIn(C, jMix('#62686e', '#a4aeab', k), jMix('#dcdee0', '#f6f8f4', k), jMix('#a4a8ac', '#d2dad6', k)); }
 const HERO_JELLY_BLEACH = [0.2, 0.4, 0.6, 0.8, 1].map(b => { const keep = {...HERO_PAL}, C = jellyBleachCols(b);
   Object.assign(HERO_PAL, {h: C[0], j: C[1], J: C[2], t: jMix('#2ab8a0', '#a4aeab', b), g: jMix('#e8fffa', '#f6f8f4', b), G: jMix('#7af0d8', '#d2dad6', b)});
   const out = JELLY_PACK.map(buildHeroSprites); Object.assign(HERO_PAL, keep); return out; });
@@ -100,6 +116,8 @@ GAME.heroSprites = () => {
   if(P.chute || P.fold > 0 || JELLY.away) return HERO;
   const th = JELLY.thrill || 0;
   if(th > 0) return (th > 16 || (th >> 2) & 1 ? HERO_JELLY_BRIGHT : HERO_JELLY)[(th >> 1) & 1];   // a quick shiver (her two beats, fast), bright, then fading back
+  if(JELLY.sting > 0 && !JELLY.grey && JELLY.bleach > 0) return heroJellyStungWhite(stingColour())[(frame >> 4) & 1];   // white, stung: grey, her white seeping back
+  if(JELLY.bleach > 1 && !JELLY.grey) return heroJellyAsh(JELLY.bleach)[(frame >> 4) & 1];                          // the Wreck: white to grey
   if(JELLY.sting > 0 && !JELLY.grey){ const step = Math.floor(stingColour() * 4);   // stung: grey, her colour seeping back
     return (step <= 0 ? HERO_JELLY_GREY : step >= 4 ? HERO_JELLY : HERO_JELLY_STUNG[step - 1])[(frame >> 4) & 1]; }
   const dim = JELLY.dim || 0;
@@ -125,7 +143,7 @@ function drawTentacle(tx, ty, t, arc = 10){
 const CHUTE = defineAbility({
   id: 'chute',
   fields: {chute: false, chuteT: 0, fold: 0, foldX: 0, foldY: 0, leaveB: 0},
-  has: () => !LEVEL.noChute && !P.carry,   // (carrying a stone, she can't hold him too: kit.js)
+  has: () => !LEVEL.noChute && !P.carry && !P.sling,   // (carrying a stone, she can't hold him too: kit.js; holding a ring, she's the sling)
   reset(){ P.chute = false; P.chuteT = 0; P.fold = 0; P.leaveB = P.y + P.h; JELLY.dim = 0; },
   walk: spd => P.chute ? spd * CHUTE_DRIFT : spd,
   onEnterWater(){ if(P.chute){ P.chute = false; P.fold = 12; P.foldX = P.x; P.foldY = P.y; } },
@@ -144,5 +162,5 @@ const CHUTE = defineAbility({
   },
   onTick(){ if(P.fold > 0) P.fold--; },
   pose: () => P.chute ? 'hang' : null,
-  drawBack(){ drawChute(); CANOPY_COL = JELLY_COL; },
+  drawBack(){ drawChute(); CANOPY_COL = JELLY_COL; CANOPY_ACC = null; },
 });

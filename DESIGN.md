@@ -1476,6 +1476,7 @@ Wreck is still the old dark placeholder. The old voice and the password (WRECK, 
 
 | Date | Change |
 |---|---|
+| 2026-12-13 | The Wreck, from play (the owner didn't see the octopus): the chapter's end waits for the grabber's first go (landing on the far lip he reached the mast while it was still flashing; now it peeks, flashes, reaches, is stung and sulks, about two seconds, then the end). The snatch plays again on a resumed Wreck (a saved checkpoint had marked it played, so a returning player never saw it), not on Restart; and it can fire anywhere up to the well (a quick player beat the bird). |
 | 2026-12-13 | Her decline (the owner's): in the Wreck she feels powered up, a deliberate misdirection before the decline bites. Proposed for the Wreck's later chapters: a sling's line trembling a beat too long before its ping, a ring's glint flickering once; never a failure. |
 | 2026-12-12 | The Wreck's palettes (the owner's): the octopuses cerise and inky blue with a bruise-purple lowlight (the ship and the octopuses recoloured; their flash white bands); the makers teal, white and black, their edges white-teal on top, teal at the sides, black under. See-through things have no edge. |
 | 2026-12-12 | The Wreck: the cerise moved from the screen's edges to rim light on the things in the scene (the owner's): lit from above, top edges bright, sides fainter; on the yard behind, painted in and hazed. |

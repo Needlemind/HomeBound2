@@ -4,7 +4,8 @@
 // running jump by the ring and she slings him over; Down lets go before the ping); the forecastle (a saved
 // checkpoint) and the snatch at the watcher perched too low; a hatch, slung; the well's chain of two (Jump asked
 // mid-sling, or after the ping); a fall into the tween deck and the crate back up; the cargo well's grabber: stung the first time, a drag down into the well the second (her sting resting);
-// Restart back to the checkpoint; resuming a saved Wreck there; the chapter's end at the foremast's foot.
+// Restart back to the checkpoint; resuming a saved Wreck there (the snatch plays again); the end waiting for the grabber's
+// first go; the chapter's end at the foremast's foot.
 //   node tests/wreck.js     Every line PASS; last line []. Screenshots tests/out/wreck_*.png
 const path = require('path'), fs = require('fs');
 const { chromium } = require('playwright');
@@ -93,9 +94,18 @@ let r;
 
   // 6 RESTART AND RESUME: back to the last checkpoint; a saved Wreck resumes there
   r = await p.evaluate(() => { fresh(); stand(WK_FC.x0 + 10, WK_FC.y); go(40, ['ArrowRight']); stand(2000, WK_TW.y); levelPlay().restart(); go(2);
-    const a = {x: Math.round(P.x), feet: feet()}; beginLevel(LEVELS.findIndex(l => l.L === WK)); go(2); return {...a, resumed: {x: Math.round(P.x), feet: feet(), cp: LEVEL.cp, snatched: LEVEL.snatched}}; });
-  check('Restart: back at the forecastle checkpoint; starting the Wreck again resumes there (the snatch already played)',
-    r.x === WK_CP[1].x && r.feet === WK_FC.y && r.resumed.x === WK_CP[1].x && r.resumed.cp === 1 && r.resumed.snatched, r);
+    const a = {x: Math.round(P.x), feet: feet(), snatchedAfterRestart: LEVEL.snatched}; beginLevel(LEVELS.findIndex(l => l.L === WK)); go(2);
+    const resumed = {x: Math.round(P.x), feet: feet(), cp: LEVEL.cp, snatched: LEVEL.snatched, lowSat: LEVEL.birds[WK_FLOCK.low].sit};
+    go(150, ['ArrowRight']); for (let i = 0; i < 120 && !LEVEL.snatch; i++) go(1); resumed.snatch = !!LEVEL.snatch || LEVEL.snatched; return {...a, resumed}; });
+  check('Restart: back at the forecastle checkpoint (the snatch not replayed); starting the Wreck again resumes there, and the snatch plays again as he walks on',
+    r.x === WK_CP[1].x && r.feet === WK_FC.y && r.snatchedAfterRestart && r.resumed.x === WK_CP[1].x && r.resumed.cp === 1 && !r.resumed.snatched && r.resumed.lowSat && r.resumed.snatch, r);
+
+  // 6b THE GRABBER BEFORE THE END: landing on the far lip and walking on, the chapter waits for its first go (stung)
+  r = await p.evaluate(() => { fresh(); LEVEL.snatched = true; stand(2104, WK_DECK.y); const seen = [];
+    for (let i = 0; i < 400 && !LEVEL.fin; i++) { go(1, ['ArrowRight']); if (seen[seen.length - 1] !== WK_OCTO1.mode) seen.push(WK_OCTO1.mode); }
+    return {seen, fin: !!LEVEL.fin}; });
+  check('the end waits for the grabber: walking on from the far lip, it peeks, flashes, reaches, is stung and sulks, then the chapter ends',
+    r.fin && r.seen.join().startsWith('peek,flash,reach,stung,hide'), r);
 
   // 7 THE END: at the foremast's foot, held; the fade; the end card; the saved checkpoint cleared (a replay starts at the start)
   r = await p.evaluate(() => { stand(2140, WK_DECK.y); LEVEL.octoOff = true; go(40, ['ArrowRight']); const held = !!LEVEL.fin && levelPlay().hold(); go(WK_FIN.fade[1] + 10);

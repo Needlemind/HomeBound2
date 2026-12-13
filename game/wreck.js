@@ -121,9 +121,12 @@ const PLAY_WK = {
     const L = LEVEL;
     kitSteps(L.steps, false, {v: 0.8, wet: 0.15});
     for(let i = WK_CP.length - 1; i > L.cp; i--) if(P.grnd && Math.abs(wkFeet() - WK_CP[i].y) < 1.5 && P.x + 5 > WK_CP[i].at){ L.cp = i; wkSaved().cp = i; saveProgress(); TL('ev', 'checkpoint', {i}); break; }
-    if(!L.snatched && !L.snatch && P.grnd && P.x + 5 > WK_FC.x0 + 190 && P.x < 1600 && L.birds[WK_FLOCK.low].sit){ L.snatch = {t: 0}; }   // he's in sight of it, it's sat: the snatch
+    if(!L.snatched && !L.snatch && P.grnd && P.x + 5 > WK_FC.x0 + 190 && P.x < 1880 && L.birds[WK_FLOCK.low].sit){ L.snatch = {t: 0}; }   // he's in sight of it, it's sat: the snatch (any time till the well: a quick player may beat the bird)
     if(!L.told && P.grnd && Math.abs(wkFeet() - WK_CW.y) < 1.5 && P.x + 5 > WK_CW.gap0 - 70 && P.x < WK_CW.gap0){ L.told = true; showToast(TOUCH ? 'TAP JUMP BY A RING' : 'JUMP BY A RING', 200); }
-    if(!L.fin && wkOnDeck() && P.x + 5 >= WK_END){ L.fin = {t: 0}; P.vx = 0; P.runT = 0; }
+    // the end waits for the grabber's first go (it's the chapter's octopus: seen, it reaches, she stings it, it sulks;
+    // then the end. Landing on the far lip, he'd otherwise reach the mast while it was still flashing)
+    const O1 = WK_OCTO1, met = L.octoOff || (O1.got > 0 && (O1.mode === 'hide' || O1.mode === 'rest'));
+    if(!L.fin && met && wkOnDeck() && P.x + 5 >= WK_END){ L.fin = {t: 0}; P.vx = 0; P.runT = 0; }
   },
   drawBackground: (cx, cy) => drawWKBack(LEVEL, cx, cy),
   drawTerrain: (cx, cy, vh) => drawWKTerrain(LEVEL, cx, cy, vh),
@@ -149,7 +152,7 @@ function wkToCheckpoint(L, quiet){
   const C = WK_CP[L.cp]; P.x = C.x; P.y = C.y - STAND_H; P.vx = 0; P.vy = 0; P.grnd = true; P.dir = 1; P.sling = null; P.shot = null; P.fling = 0;
   P.chute = false; P.fold = 0; P.leaveB = C.y; P.apexY = P.y; if(P.crouch) setCrouch(false);
   for(const O of WK_OCTOS) octoReset(O);
-  if(L.cp >= 1){ L.snatched = true; L.snatch = null; }                       // (the forecastle's scene has played)
+  if(L.cp >= 1 && !quiet){ L.snatched = true; L.snatch = null; }            // (Restart: the forecastle's scene has played; a resumed Wreck plays it again)
   camX = Math.max(0, Math.min(WW - VW, P.x - VW / 2)); camY = Math.max(0, Math.min(CAM_MAXY, P.y - VH * 0.55));
   if(!quiet) wkFlockReset(L);
 }
@@ -189,7 +192,7 @@ const WK_PERCH = {                                              // where they si
 };
 function wkFlockReset(L){
   const at = L.cp >= 1;
-  L.birds = Array.from({length: WK_FLOCK.n}, (_, i) => { const [px, py] = (at ? WK_PERCH.far : WK_PERCH.near)[i];
+  L.birds = Array.from({length: WK_FLOCK.n}, (_, i) => { const [px, py] = (at && !(i === WK_FLOCK.low && !L.snatched) ? WK_PERCH.far : WK_PERCH.near)[i];   // (resumed: the low one already sat, for the snatch)
     return at ? {i, x: px, y: py, vx: 0, vy: 0, form: 1, morph: 99, sit: true, px, py, ph: i * 0.9, flee: 0}
               : {i, x: 70 + i * 12, y: WK_LIP.roof + 10 + (i % 3) * 6, vx: 1.6, vy: -0.2, form: 0, morph: 0, sit: false, px, py, ph: i * 0.9, flee: 0, delay: i * 9}; });
 }

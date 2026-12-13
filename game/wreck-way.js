@@ -20,10 +20,10 @@ const WK_SURVEY = [
   {x: 2350, y: 340, go: 90, stay: 30, line: 'NO WAY ALONG HER DECK. UP THE MASTS, THEN.'},
   {x: WK_CAP.x0 + 14, y: WK_CAP.y + 10, go: 70, stay: 20},
   {x: 3380, y: 300, go: 110, stay: 50, octo: WK_OCTO6},
-  {x: (WK_POOP.hole[0] + WK_POOP.hole[1]) / 2, y: WK_POOP.y + 60, go: 90, stay: 140, line: "THERE, DEEP INSIDE HER. THAT'S WHAT JELLY WANTS."},
+  {x: (WK_POOP.hole[0] + WK_POOP.hole[1]) / 2, y: WK_POOP.y + 70, go: 90, stay: 150, line: "THERE, DEEP INSIDE HER. THAT'S WHAT JELLY WANTS."},
 ];
 const WK_SV = {start: 70, out: 36, back: 40};                    // it starts as the black lifts; the fade out, and back in on him
-const WK_PEARL = {x: (WK_POOP.hole[0] + WK_POOP.hole[1]) / 2, y: WK_POOP.y + 90};   // the light, deep in the breach
+const WK_PEARL = {x: (WK_POOP.hole[0] + WK_POOP.hole[1]) / 2, y: WK_POOP.y + 84, s: 3};   // the pearl (the mural's, drawPearlIngr), deep in the breach
 
 function wkSurveyStart(L){
   L.survey = {t: 0, i: -1, from: null, out: -1, back: -1, line: null, lineT: 0};
@@ -65,15 +65,25 @@ function drawWKSurvey(L){                                         // the bars an
   if(S.t > WK_SV.start + 30 && S.out < 0){ ctx.globalAlpha = 0.5; pxc(TOUCH ? 'TAP TO SKIP' : 'ANY KEY TO SKIP', 4, '#8a90a8'); ctx.globalAlpha = 1; }
 }
 
-// ── the pearl's light, rising out of the breach (world space, in the glow pass): soft, pearl white, pulsing slow ──
+// ── the pearl in the breach (world space, in the glow pass): the mural's own pearl, violet, its shine, hanging deep in
+// the dark of the shaft and lighting it; motes rising out of it. As he drops in, it's pulled away below him into the
+// dark (the makers have it: the Hull and the Hold are the chase), and from then on it's behind the hold's door, its
+// violet at the seams ──
+function wkPearlAt(L){
+  if(L.cp >= WK_CP_HULL) return null;
+  const t = L.drop ? L.drop.t : 0; if(t >= WK_DROP.out) return null;
+  return {x: WK_PEARL.x, y: WK_PEARL.y + 0.35 * t * t, a: 1 - t / WK_DROP.out};
+}
 function drawWKPearlGlow(cx, cy){
-  const G = WK_PEARL; if(G.x < cx - 80 || G.x > cx + VW + 80 || G.y < cy - 160 || G.y > cy + VH + 160) return;
-  const p = 0.75 + 0.25 * Math.sin(frame * 0.035);
-  visGlow(G.x, G.y, 36, 0.22 * p, '#d8c8f4'); visGlow(G.x, G.y, 12, 0.3 * p, '#fff4fc'); visGlow(G.x, WK_POOP.y + 2, 22, 0.14 * p, '#e0e8ff');
-  ctx.fillStyle = '#ffffff';                                        // motes drifting up out of it
-  for(let i = 0; i < 10; i++){ const k = ((frame * 0.4 + i * 37) % 120) / 120, x = G.x - 26 + ((i * 53) % 52) + Math.sin(frame * 0.03 + i) * 3, y = G.y + 20 - k * 120;
-    ctx.globalAlpha = 0.6 * Math.sin(k * Math.PI) * p; ctx.fillRect(Math.round(x), Math.round(y), 1, 1); }
+  const L = LEVEL, G = wkPearlAt(L); if(!G || G.x < cx - 80 || G.x > cx + VW + 80 || G.y < cy - 200 || G.y > cy + VH + 160) return;
+  const p = 0.78 + 0.22 * Math.sin(frame * 0.035), [c, h] = MURAL_INGR[3];
+  visGlow(G.x, G.y, 40, 0.3 * p * G.a, c); visGlow(G.x, G.y, 16, 0.3 * p * G.a, h);
+  visGlow(G.x, WK_POOP.y + 2, 26, 0.16 * p * G.a, c);                  // its light at the lip: the beacon across the tops
+  ctx.fillStyle = h;                                                   // motes drifting up out of it
+  for(let i = 0; i < 10; i++){ const k = ((frame * 0.4 + i * 37) % 120) / 120, x = G.x - 26 + ((i * 53) % 52) + Math.sin(frame * 0.03 + i) * 3, y = G.y - 6 - k * 110;
+    ctx.globalAlpha = 0.6 * Math.sin(k * Math.PI) * p * G.a; ctx.fillRect(Math.round(x), Math.round(y), 1, 1); }
   ctx.globalAlpha = 1;
+  drawPearlIngr(G.x, G.y + Math.round(Math.sin(frame * 0.03)), WK_PEARL.s, G.a);   // the pearl itself, slowly turning in the dark
 }
 
 // ── the route: the guide arrow's places in order (ground spots; the arrow hangs 24px over them). skip: done already.

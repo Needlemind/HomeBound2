@@ -747,7 +747,7 @@ function wkPaintHull(g){
     barrel(b + 9, WK_CREW.y, 16, 22); barrel(b + 22, WK_CREW.y, 12, 14); barrel(b + 9, WK_CREW.y - 22, 14, 14);
     R(a + 1, WK_CREW.y - 34, b - a - 2, 34, 'rgba(4,2,8,0.55)'); }                                                        // the nook: a shadow between the stacks
   for(let x = 2930; x < 3400; x += 116){ R(x, WK_CREW.top, 1, 8, WK_S.ink); R(x - 2, WK_CREW.top + 8, 5, 2, WK_S.brassD); }   // lantern hooks, empty (the bosun has the lantern)
-  // the hold's door: a great iris in the west bulkhead, its petals shut; the hoard's light leaking at its seams
+  // the hold's door: a great iris in the west bulkhead, its petals shut; the pearl's violet leaking at its seams
   { const cx = 2732, cy = 1030, r = 30;
     g.fillStyle = WK_S.ink; g.beginPath(); g.arc(cx, cy, r + 3, 0, 6.3); g.fill();
     for(let k = 0; k < 8; k++){ const a0 = k / 8 * Math.PI * 2, a1 = a0 + Math.PI / 4 + 0.05;
@@ -757,7 +757,7 @@ function wkPaintHull(g){
     for(let a = 0; a < 6.28; a += 0.21) wkSucker(g, cx + Math.cos(a) * (r + 1), cy + Math.sin(a) * (r + 1), 1.6);
     g.fillStyle = WK_S.brass; g.beginPath(); g.arc(cx, cy, 5, 0, 6.3); g.fill(); g.fillStyle = WK_S.brassL; g.fillRect(cx - 2, cy - 3, 2, 1);
     wkEmblem(g, cx, cy - 16, 0.8);
-    R(cx - r, WK_CREW.y - 2, 2 * r, 2, '#ff5aa8'); WK_EMIT.push([cx - r, WK_CREW.y - 2, 2 * r, 2, 'seam']); }               // light under it
+    R(cx - r, WK_CREW.y - 2, 2 * r, 2, '#b48aff'); WK_EMIT.push([cx - r, WK_CREW.y - 2, 2 * r, 2, 'seam']); }               // light under it
   deck(WK_CREW.y, [WK_CREW.hatch]);
 
   // ══ THE BOSUN'S CABIN: under the crew deck; his cot (a pod on its side), his chart pinned up, his crate ══

@@ -1558,7 +1558,11 @@ ship the way he'll go: the break; the well's grabber peeking and flashing (SOMET
 HOLES.); up the foremast (NO WAY ALONG HER DECK. UP THE MASTS, THEN.); the masthead's teal lamp; the mizzen's crew
 flashing; and the breach, the pearl's light rising out of it (THERE, DEEP INSIDE HER. THAT'S WHAT JELLY WANTS.).
 About fifteen seconds; any key cuts it short; back to him and the card THE GANGWAY. Lines drafted by me, for the
-owner. *The pearl's light:* always there out of the breach, the beacon across the tops. *The arrow:* the route all the
+owner. *The pearl (the owner's: "must visually match the graphic (and colour) on the mural... the biggest ingredient"):* one
+drawing, the mural's and the world's (`MURAL_PEARL`, `drawPearlIngr` in `mural.js`, as the coral and the kelp): big and
+round, violet with its lilac shine up on the left, drawn at three times the mural's size, hanging deep in the breach and
+lighting it; its violet at the lip is the beacon across the tops. As he drops in it sinks away below him into the dark
+(the makers have it: the Hull and the Hold are the chase), and from then on its violet leaks at the hold door's seams. *The arrow:* the route all the
 way to the hold's door (`WK_ROUTE`), puzzle steps skipped once done (the stone, its socket, the post, the crate);
 "stuck" is no nearer the next place for six seconds (it climbs, so going right meant nothing). *The egg:* its stump
 wider, nearer and lower, so any running jump off the jaw makes it. *Not done (mine):* a glide to each chapter's
@@ -1612,6 +1616,7 @@ sling knocks it in); the heavy ring and yoke up in the tier's rafters are dim, r
 
 | Date | Change |
 |---|---|
+| 2026-12-13 | The pearl made the mural's own (the owner's): one drawing shared with the mural (`MURAL_PEARL`), violet, in the breach; it sinks away as he drops in; its violet at the hold door's seams. |
 | 2026-12-13 | The Wreck's way (the owner's: no idea where to go or why; the arrow never worked there): the opening survey over the whole ship (goal, threats, path), the pearl's light in the breach as a beacon, the guide arrow along the whole route (stuck measured by getting no nearer), the egg's stump easier. See the way note. |
 | 2026-12-13 | The Wreck eased (the owner's, after play: the slings in the Tops too hard, the octopuses maddening): five octopuses to two from the main top to the nest (holes sealed with the makers' plates), backup lifts on the main top and the mizzen top, her reach 64 to 80, the crane's jib dwelling twice as long. See the Eased note. |
 | 2026-12-13 | The Wreck, chapter 4 built: THE HULL (the owner's yes to the plan: the frieze gallery, the heavy ring and the crate, hiding from the bosun's lantern, the egg in his cabin, the hold's door). See its Built note. The breach is no longer the end. No chute inside the hull (mine, for the owner). |

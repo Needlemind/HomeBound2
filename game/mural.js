@@ -67,6 +67,20 @@ function drawKelpStrand(x, y, s = 2, lit = 0){                // the kelp itself
   for(const [dx, dy, k] of MURAL_KELP){ ctx.fillStyle = k || lit ? h : c; ctx.fillRect(X(dx), Y(dy), s, s); }
   if(!lit){ ctx.fillStyle = mixHex(c, '#04140a', 0.45); for(const [dx, dy] of MURAL_KELP) if(dy >= 3) ctx.fillRect(X(dx), Y(dy) + s - 1, s, 1); }   // shade at its foot
 }
+// THE PEARL: one drawing, the mural's and the world's (the owner's: "the pearl must visually match the graphic (and
+// colour) on the mural... the biggest ingredient"), as the coral and the kelp are. [dx, dy, lit] from its middle: big
+// and round, its shine up on the left. The mural carves it at 1; the world draws it bigger (drawPearlIngr)
+const MURAL_PEARL = (() => { const p = [], lit = (dx, dy) => (dy === -2 && (dx === -1 || dx === 0)) || (dy === -1 && dx === -2);
+  for(let dy = -3; dy <= 3; dy++) for(let dx = -3; dx <= 3; dx++){ const inA = dx >= -2 && dx <= 2, inB = dy >= -2 && dy <= 2;
+    if((inA && dy >= -3 && dy <= 3) || (inB && dx >= -3 && dx <= 3)) p.push([dx, dy, lit(dx, dy) ? 1 : 0]); }
+  return p; })();
+function drawPearlIngr(x, y, s = 3, a = 1){                    // the pearl itself, in the world: x, y its middle; a: how much of it shows
+  const [c, h] = MURAL_INGR[3], X = dx => Math.round(x + dx * s - s / 2), Y = dy => Math.round(y + dy * s - s / 2);
+  ctx.globalAlpha = a; ctx.fillStyle = '#140a24'; for(const [dx, dy] of MURAL_PEARL) ctx.fillRect(X(dx) - 1, Y(dy) - 1, s + 2, s + 2);   // ink round it
+  for(const [dx, dy, k] of MURAL_PEARL){ ctx.fillStyle = k ? h : c; ctx.fillRect(X(dx), Y(dy), s, s); }
+  ctx.fillStyle = mixHex(c, '#140a24', 0.4); for(const [dx, dy] of MURAL_PEARL) if(dy >= 2 || (dx >= 2 && dy >= 1)) ctx.fillRect(X(dx), Y(dy) + s - 1, s, 1);   // its underside
+  ctx.globalAlpha = 1;
+}
 function drawMuralIcon(i, x, y, c, h){                 // i: 0 the conch .. 4 the flower, 5 cracked away (what combines them)
   const px1 = (x, y, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, 1, 1); };
   const icons = [
@@ -76,8 +90,7 @@ function drawMuralIcon(i, x, y, c, h){                 // i: 0 the conch .. 4 th
     (x, y, c, h) => { for(const [dx, dy, k] of MURAL_CORAL) px1(x + dx, y + dy, k ? h : c); },   // coral: sharp branches (MURAL_CORAL)
     (x, y, c, h) => { for(const [dx, dy, k] of MURAL_KELP) px1(x + dx, y + dy, k ? h : c); },   // kelp: one long wavy strand (MURAL_KELP)
     (x, y, c, h) => {                                                                   // a pearl: big and round, with a shine
-      ctx.fillStyle = c; ctx.fillRect(x - 2, y - 3, 5, 7); ctx.fillRect(x - 3, y - 2, 7, 5);
-      ctx.fillStyle = h; ctx.fillRect(x - 1, y - 2, 2, 1); px1(x - 2, y - 1, h); },
+      for(const [dx, dy, k] of MURAL_PEARL) px1(x + dx, y + dy, k ? h : c); },                // (MURAL_PEARL)
     (x, y, c, h) => { ctx.fillStyle = c; ctx.fillRect(x - 2, y - 1, 5, 3); ctx.fillRect(x - 1, y - 2, 3, 5); px1(x, y, h); },      // a flower
     (x, y) => { ctx.fillStyle = '#3a3634'; ctx.fillRect(x - 3, y - 3, 7, 7); ctx.fillStyle = '#5a524c'; ctx.fillRect(x - 2, y - 1, 2, 1); ctx.fillRect(x + 1, y + 1, 2, 1); },   // cracked away: what combines them
   ];

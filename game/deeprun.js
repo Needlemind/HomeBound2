@@ -11,13 +11,15 @@
 //                 the walls    ledges from alternate sides: a slalom. The egg in a nook in the left wall
 //                 her rage     rock breaks loose from the walls ahead and slides into his way
 //                 the lights   the fastest; the kelp's glow below; the trench pinches to the narrows
-//   THE CRASH   he slips through the narrows; she, eyes shut, too big for them, slams in and wedges. The music cut
-//               dead. He rights himself and lands on the floor of the kelp's chamber
-//   THE KELP    in the centre of its four lights (green, teal, yellow, blue); she takes it from his helmet; its green
-//               flares through her, and goes
-//   THE LUNGE   she breaks loose and comes down; he runs east and crawls into the crawl space under the east wall
-//               as her jaws slam at its mouth (too big again). Caught, a gulp: back by the kelp, she wedged again
-//   THE POCKET  up out of the puddle at the crawl's end into an air pocket: silence, drips; the makers' flat floor;
+//   THE CRASH   at the top of the narrowing (the owner's, 2026-12-13: seen, not heard off screen) he slips through
+//               their collar; she, eyes shut, too big for it, slams in and wedges, the camera holding on her. The
+//               music cut dead. She wrenches free and is gone up into the black: she has failed. He falls on alone
+//               down the narrowing, through the narrows, rights himself and lands on the kelp's chamber's floor
+//   THE KELP    in peace: in the centre of its four lights (green, teal, yellow, blue); she takes it from his helmet;
+//               its green flares through her, and goes. The taking wakes their hatch in the east wall
+//   THE HATCH   (the owner's: how wet becomes dry) he crawls in; it seals behind him; the water drains away; a
+//               second hatch over him slides open into the air
+//   THE POCKET  up into an air pocket: silence, drips; the makers' flat floor;
 //               the mural (the kelp in, the sonar, the pearl next; the old voice: "ARE YOU QUICK ENOUGH?"); she
 //               lights it with the last of her colour, and is white for good; she slides off his helmet onto his back
 //   THE DOOR    hers, at the pocket's east end: she reaches slowly. The tunnel; at its mouth the Wreck's first sight
@@ -31,8 +33,9 @@ LEVEL = DR;
 DR.noExit = true;                                             // it ends at the Wreck's first sight
 DR.seed = 53;
 DR.pace = {walk: 1.08};                                       // on the floor and in the pocket (DESIGN: a little quicker than the Shallows')
-DR.water = DR_YN - 40;                                        // under the water everywhere but the pocket (east of its puddle)
-DR.waterX = [0, 424];
+DR.water = DR_YN - 40;                                        // under the water everywhere but the pocket (and the hatch's lock, drained)
+const DR_WATER_X = [0, 424], DR_DRY_X = [0, 312];             // (the lock's water: in till it drains)
+DR.waterX = DR_WATER_X;
 DR.waterLook = {deep: 'rgba(0,0,0,0)', tint: 'rgba(0,0,0,0)', surf: ['#000', '#000', '#000']};   // (the level paints its own water)
 DR.surfX = [];
 DR.noChute = true;                                            // (no chute in the Deep Run: under the water, and her body's over his helmet)
@@ -50,6 +53,7 @@ const DR_ST = [                                               // y0, the music's
 const DR_CP = [400, 2400, 4600, 6800, 9000, 11200, 13400, 15400];   // checkpoints (about 20 seconds apart)
 const DR_FUNNEL = 700;                                        // the trench pinching to the narrows over its last 700px
 const DR_NARROW = {x0: 142, x1: 178, h: 24};
+const DR_JAM = {y: DR_YN - DR_FUNNEL, h: 20, x0: 128, x1: 192};   // their collar at the top of the narrowing: he slips through, she wedges
 const DR_NOOK = {y0: 7780, y1: 7850, x: 10};                  // the egg's nook in the left wall
 const drStretch = y => { let s = DR_ST[0]; for(const S of DR_ST) if(y >= S.y0) s = S; return s; };
 const drStretchI = y => { let k = 0; DR_ST.forEach((S, i) => { if(y >= S.y0) k = i; }); return k; };
@@ -99,6 +103,7 @@ const DR_ROCKS = [];
     y += Math.round(lerp(270, 226, u)); }
   for(let i = 0, y = 14600; y < DR_YN - DR_FUNNEL - 100; i++, y += 330){                     // the lights: sparse, fast
     const w = 34 + rnd(i, 10) * 20; R(i % 2 ? 70 + rnd(i, 11) * 50 : 180 + rnd(i, 12) * 50, y, w, 16); }
+  R(0, DR_JAM.y, DR_JAM.x0, DR_JAM.h, {slab: true, jam: true}); R(DR_JAM.x1, DR_JAM.y, 320 - DR_JAM.x1, DR_JAM.h, {slab: true, jam: true});   // the collar
   R(0, DR_YN, DR_NARROW.x0, DR_NARROW.h, {slab: true}); R(DR_NARROW.x1, DR_YN, 320 - DR_NARROW.x1, DR_NARROW.h, {slab: true});   // the narrows
   for(const r of DR_ROCKS) if(r.loose){ r.start = r.x; }
   DR_ROCKS.sort((a, b) => a.y - b.y); }                       // (top to bottom: the collisions walk them in order)
@@ -129,6 +134,15 @@ const DR_MURAL = {x: 500, y: DR_PK.floor - 62, w: 74, h: 46};
   kitSolid(DR_LIP - 4, DR_PK.roof, 4, DR_PK.floor - DR_PK.roof, 'rock'); }                   // (the lip: no further)
 const DR_DOOR = newAlienDoor({x: 700, y: DR_PK.floor - 40, h: 40, near: -999});
 DR.solids.push(DR_DOOR);
+// THE HATCHES: their airlock. The outer one at the crawl's mouth (it slides up into the rock), the inner one over the
+// shaft (it slides west into the wall). {open: 0 shut .. 1 open}; open, a hatch is out of the way altogether
+const DR_HATCH = {x0: DR_CRAWL.x0, y: DR_CRAWL.roof, w: 8, h0: DR_CH.floor - DR_CRAWL.roof, t: 'g', mat: 'hatch', open: 0};
+const DR_HATCH2 = {x0: DR_SHAFT.x0, y: DR_PK.floor, w0: DR_SHAFT.x1 - DR_SHAFT.x0, h: 3, t: 'g', mat: 'hatch', open: 0};
+function drHatchSet(H, u){ H.open = Math.max(0, Math.min(1, u));
+  if(H === DR_HATCH){ H.x = H.open >= 1 ? -9999 : H.x0; H.h = Math.max(1, Math.round(H.h0 * (1 - H.open))); }
+  else { H.x = H.open >= 1 ? -9999 : H.x0; H.w = Math.max(1, Math.round(H.w0 * (1 - H.open))); } }
+drHatchSet(DR_HATCH, 0); drHatchSet(DR_HATCH2, 0);
+DR.solids.push(DR_HATCH, DR_HATCH2);
 DR.colliders = [...DR.solids, ...DR.plats];
 DR.spawn = {x: 155, y: 40};
 
@@ -137,7 +151,9 @@ const DR_IN = {fade: 60, rumble: 230, her: 300};             // the drop: from b
 const DR_GULP = {shut: 18, black: 70, out: 100};             // her jaws over him; the dark in her; spat out, back in
 const DR_FLIP = 16;                                          // righting himself above the chamber's floor
 const DR_TAKE = {reach: [10, 50], pull: [50, 90], flare: [90, 140], pack: [140, 170], end: 180};
-const DR_LUNGE = {crack: 60, burst: 170, hit: 214, rise: 270};
+const DR_CRASH = {hold: 130, free: 50, gone: 200, surge: 20, drift: 0.4};   // the camera on her (he drifts, in the sudden quiet); she wrenches free; out of sight; her blind charge
+const DR_HATCH_OPEN = 50;                                     // the outer hatch, waking after the kelp's taken (frames to slide open)
+const DR_LOCK = {shut: [6, 30], drain: [44, 170], open: [184, 214], end: 216};   // sealed in; the water away; the hatch over him
 const DR_END = {reach: [16, 50], lit: 56, ping: 100, voice: [120, 330], hint: 180, drain: [40, 150], end: 345};   // (hint: the Reef's timing, 80 after the ping: R2_END.kelp)
 const DR_MURAL_END = {light: 2, before: 2, at: DR_END.lit, hint: [3], hintAt: DR_END.hint};
 const DR_VOICE = {text: 'ARE YOU QUICK ENOUGH?'};             // the old voice (the owner's words), at the mural
@@ -157,31 +173,33 @@ const PLAY_DR = {
   start(L){
     L.mode = 'chase'; L.t = 0; L.camK = null; L.v = DR_FALL.base; L.vx = 0; L.on = null; L.slip = 0; L.cp = DR_CP[0]; L.deepest = 0; L.st = -1;
     L.her = {y: -9999, on: false, wedged: false, gone: false, jit: 0}; L.gulp = null; L.crash = null; L.flip = 0;
-    L.take = null; L.kelpGot = false; L.lunge = null; L.safe = false; L.inPocket = false; L.mural = null; L.muralDone = false;
-    L.voice = null; L.ping = 0; L.slide = null; L.helm = true; L.end = null; L.shake = 0; L.flash = 0; L.broken = false;
+    L.take = null; L.kelpGot = false; L.hatchT = 0; L.lock = null; L.lockDone = false; L.reachOnly = false; L.inPocket = false; L.mural = null; L.muralDone = false;
+    L.voice = null; L.ping = 0; L.slide = null; L.helm = true; L.end = null; L.shake = 0; L.flash = 0;
     drFlockReset(L); L.drip = 60; L.steps = {d: 6};
     SND.deepRunMusic(0, 1); SND.white(0); SND.setSong('deeprun');                    // (begun again: the chase's song, silent till she comes)
     for(const r of DR_ROCKS) if(r.loose){ r.x = r.start; r.go = 0; }
-    alienDoorReset(DR_DOOR); DR_DOOR.near = -999;
+    alienDoorReset(DR_DOOR); DR_DOOR.near = -999; drHatchSet(DR_HATCH, 0); drHatchSet(DR_HATCH2, 0); DR.waterX = DR_WATER_X;
     JELLY.grey = false; JELLY.away = true; JELLY.dim = 0; JELLY.sting = 0; JELLY.bleach = 0;
     P.wet = true;                                                                            // (under the water from the first frame: no splash)
     SND.deepRunMusic(0, 1); SND.duck(0); drArtReset(L);
   },
   hideHUD: () => true,
-  hold(){ const L = LEVEL; return !!L.gulp || !!L.take || !!L.mural || !!L.slide || !!L.end || (DR_DOOR.reach > 0 && DR_DOOR.reach < 1); },
+  hold(){ const L = LEVEL; return !!L.gulp || !!L.take || !!L.lock || !!L.mural || !!L.slide || !!L.end || (DR_DOOR.reach > 0 && DR_DOOR.reach < 1); },
   hidePlayer(){ return drHeadDown(LEVEL) || (!!LEVEL.gulp && LEVEL.gulp.t >= DR_GULP.shut && LEVEL.gulp.t < DR_GULP.out); },
   speed: () => inLevelWater() ? 1.8 : 1,                     // (the floor and the crawl: under the water, but her breath; not wading's half)
   move(){ const L = LEVEL; if(drHeadDown(L)) drChase(L); else movePlayer(PLAY_DR); },
   camera(){ const L = LEVEL;
-    if(drHeadDown(L)){ const d = L.her.on ? P.y - L.her.y : 200, want = 76 + Math.max(0, Math.min(78, 78 - d)) * 0.3;   // (his feet high: more to see coming; her jaws just on screen; lower as she closes)
-      L.camK = L.camK == null ? want : L.camK + (want - L.camK) * 0.05;
+    if(drHeadDown(L)){ const d = L.her.on ? P.y - L.her.y : 200, C = L.crash;
+      let want = 76 + Math.max(0, Math.min(78, 78 - d)) * 0.3, k = 0.05;                     // (his feet high: more to see coming; her jaws just on screen; lower as she closes)
+      if(C && C.t < DR_CRASH.hold){ want = Math.min(172, P.y - (DR_JAM.y - 58)); k = 0.16; }   // her crash: the camera holds on her as he falls away down the screen
+      L.camK = L.camK == null ? want : L.camK + (want - L.camK) * k;
       camX = 0; camY = Math.max(0, Math.min(CAM_MAXY, P.y - L.camK)); }
     if(L.end){ const u = ease(L.end.t / DR_VIEW.pan); camX = Math.max(0, Math.min(WW - VW, L.end.cx + (DR_LIP + 40 - VW / 2 - L.end.cx) * u)); }
     if(L.shake > 0){ camY += Math.round(Math.sin(frame * 1.9) * Math.min(3, L.shake / 6)); } },
   guideNext(){ const L = LEVEL;
-    if(drHeadDown(L) || L.gulp || L.take || L.mural || L.slide || L.end) return null;
+    if(drHeadDown(L) || L.gulp || L.take || L.lock || L.mural || L.slide || L.end) return null;
     if(!L.kelpGot) return DR_G.kelp;
-    if(!L.inPocket) return P.x + 5 < DR_CRAWL.x1 ? DR_G.crawl : DR_G.shaft;
+    if(!L.inPocket) return L.lockDone ? DR_G.shaft : DR_HATCH.open >= 1 ? DR_G.crawl : null;
     if(!L.muralDone) return DR_G.mural;
     if(DR_DOOR.h > 0) return DR_G.door;
     return DR_G.lip; },
@@ -189,6 +207,9 @@ const PLAY_DR = {
     const L = LEVEL; L.t++;
     if(L.gulp) drGulpTick(L);
     if(L.take) drTakeTick(L);
+    if(L.crash) drCrashTick(L);
+    if(L.kelpGot && DR_HATCH.open < 1 && !L.lock && !L.lockDone) drHatchTick(L);
+    if(L.lock) drLockTick(L);
     if(L.mural) drMuralTick(L);
     if(L.slide) drSlideTick(L);
     if(L.end) drEndTick(L);
@@ -204,12 +225,12 @@ const PLAY_DR = {
   update(){
     const L = LEVEL;
     if(drHeadDown(L)){ drHerTick(L); drLooseTick(L); return; }
-    if(L.lunge) drLungeTick(L);
     kitSteps(L.steps, false, L.inPocket ? {v: 0.6, wet: 0.7, echo: 9, echoV: 0.25} : undefined);
     if(!L.kelpGot && !L.take && P.grnd && Math.abs(P.x + 5 - DR_KELP.x) < 14){ L.take = {t: 0}; P.vx = 0; P.runT = 0; P.dir = P.x + 5 < DR_KELP.x ? 1 : -1; }
-    if(L.kelpGot && !L.inPocket && P.grnd && P.x + 5 > DR_SHAFT.x1 + 2 && Math.abs(drFeet() - DR_PK.floor) < 1.5){ L.inPocket = true; L.drip = 30; SND.white(1); }   // up into the air: the white theme clear
+    if(DR_HATCH.open >= 1 && !L.lock && !L.lockDone && !L.reachOnly && P.x > DR_HATCH.x0 + DR_HATCH.w + 6){ L.lock = {t: 0}; P.vx = 0; P.runT = 0; }   // all the way in: it seals behind him
+    if(L.lockDone && !L.inPocket && P.grnd && P.x + 5 > DR_SHAFT.x1 + 2 && Math.abs(drFeet() - DR_PK.floor) < 1.5){ L.inPocket = true; L.drip = 30; }   // up into the pocket
     if(L.inPocket && !L.muralDone && !L.mural && drAtMural()){ L.mural = {t: 0}; P.vx = 0; P.runT = 0; }
-    if(L.inPocket && --L.drip <= 0){ L.drip = 70 + Math.floor(Math.random() * 120); SND.sfx('drip', 0.8 + Math.random() * 0.5, kitPan(DR_SHAFT.x0 + Math.random() * 300), 0.5, 0.9); }
+    if(L.lockDone && --L.drip <= 0){ L.drip = 70 + Math.floor(Math.random() * 120); SND.sfx('drip', 0.8 + Math.random() * 0.5, kitPan(DR_SHAFT.x0 + Math.random() * 300), 0.5, 0.9); }
     if(L.muralDone && !L.slide && DR_DOOR.h <= 0 && !L.end && P.x + 5 > DR_LIP - 40){ L.end = {t: 0, cx: camX}; P.vx = 0; P.runT = 0; }
   },
   preDraw(){ },
@@ -231,8 +252,8 @@ DR.play = PLAY_DR;
 function drChase(L){
   const boost = K['Space'] || K['ArrowUp'] || K['KeyW'], dir = (K['ArrowLeft'] || K['KeyA']) ? -1 : (K['ArrowRight'] || K['KeyD']) ? 1 : 0;
   if(L.mode === 'flip'){ drFlipTick(L); return; }
-  const want = boost ? DR_FALL.boost : DR_FALL.base;
-  L.v += (want - L.v) * (L.v < want ? 0.08 : 0.1);
+  const drift = L.crash && L.crash.t < DR_CRASH.hold, want = drift ? DR_CRASH.drift : boost ? DR_FALL.boost : DR_FALL.base;   // her crash: a held beat, drifting
+  L.v += (want - L.v) * (L.v < want ? 0.08 : drift ? 0.2 : 0.1);
   L.vx += (dir * DR_FALL.steer - L.vx) * 0.25;
   if(dir) P.dir = dir;
   // across: steering, and the slip off a rock he's on
@@ -273,15 +294,23 @@ function drHerTick(L){
     if(L.t >= DR_IN.her){ H.on = true; H.y = P.y - DR_HER.from; SND.sfx('rush', 0.7, 0, 0.9); SND.deepRunMusic(1, DR_ST[drStretchI(P.y)].lvl); L.shake = 24; }
     return; }
   if(H.wedged) return;
-  const S = drStretch(P.y), d = P.y - H.y;
-  const mv = DR_FALL.base + DR_HER.creep + S.her + Math.max(0, d - DR_HER.far) * DR_HER.pull;
+  const S = drStretch(P.y), d = P.y - H.y, through = P.y > DR_JAM.y + DR_JAM.h;
+  let mv = DR_FALL.base + DR_HER.creep + S.her + Math.max(0, d - DR_HER.far) * DR_HER.pull;
+  if(through) mv = Math.max(mv, DR_CRASH.surge);                                           // he's through: she charges blind after him
   H.y += mv; H.jit = (H.jit + 1) % 4;
-  if(H.y >= DR_YN - 2 && P.y > DR_YN + DR_NARROW.h){ H.y = DR_YN - 2; H.wedged = true; drCrash(L); return; }   // the narrows: she's too big
+  if(through && H.y >= DR_JAM.y - 2){ H.y = DR_JAM.y - 2; H.wedged = true; drCrash(L); return; }   // their collar: she's too big
   if(P.y - H.y < DR_HER.gulp) drGulpStart(L);
 }
 function drCrash(L){
   L.crash = {t: 0}; L.shake = 40; SND.deepRunMusic(0); SND.sfx('crash', 0.6, 0, 1); SND.sfx('rumble', 0.6, 0, 1); SND.sfx('give', 0.5, 0, 0.9);
-  for(let k = 0; k < 24; k++) burst(DR_NARROW.x0 - 30 + Math.random() * 100, DR_YN + DR_NARROW.h, '#3a4450', 1);
+  for(let k = 0; k < 24; k++) burst(DR_JAM.x0 - 40 + Math.random() * 130, DR_JAM.y + DR_JAM.h, '#3a4450', 1);
+}
+// she fails: wedged, raging, then she wrenches free and goes back up into the black (never seen again in the level)
+function drCrashTick(L){
+  const C = L.crash, t = ++C.t, H = L.her;
+  if(t === 30 || t === 56){ L.shake = 14; SND.sfx('stomp', 0.5, 0, 0.6); for(let k = 0; k < 6; k++) burst(DR_JAM.x0 - 20 + Math.random() * 100, DR_JAM.y + DR_JAM.h, '#3a4450', 1); }
+  if(t === DR_CRASH.free){ SND.sfx('grind', 0.5, 0, 0.7); SND.sfx('rush', 0.5, 0, 0.6); L.shake = 10; }
+  if(t > DR_CRASH.free && !H.gone){ H.y -= 0.5 + (t - DR_CRASH.free) * 0.08; if(t >= DR_CRASH.gone) H.gone = true; }
 }
 // her rage: rock breaking loose from the walls ahead and sliding into his way as he comes
 function drLooseTick(L){
@@ -293,16 +322,14 @@ function drLooseTick(L){
 }
 
 // ── A GULP: her jaws over him, the dark in her (her light, the heartbeat), spat out: back at the last checkpoint ──
-function drGulpStart(L){ L.gulp = {t: 0, floor: !drHeadDown(L)}; SND.sfx('stomp', 0.55, 0, 1); SND.sfx('crash', 0.9, 0, 0.6); L.shake = 16; }
+function drGulpStart(L){ L.gulp = {t: 0}; SND.sfx('stomp', 0.55, 0, 1); SND.sfx('crash', 0.9, 0, 0.6); L.shake = 16; }
 function drGulpTick(L){
   const Q = L.gulp, t = ++Q.t, H = L.her;
-  if(t < DR_GULP.shut && !Q.floor) H.y += 3;
+  if(t < DR_GULP.shut) H.y += 3;
   if(t === 30 || t === 46) SND.sfx('heart', 0.9, 0, 0.8);
   if(t === DR_GULP.black){
-    if(Q.floor){ P.x = DR_KELP.x - 30; P.y = DR_CH.floor - P.h; P.vx = 0; P.vy = 0; P.dir = 1; if(P.crouch) setCrouch(false);
-      H.y = DR_YN - 2; H.wedged = true; L.lunge = {t: 0}; L.broken = false; }
-    else { P.x = 155; P.y = L.cp; L.v = DR_FALL.base; L.vx = 0; L.on = null; H.y = P.y - 150;
-      for(const k of DR_ROCKS) if(k.loose && k.y > L.cp - 40){ k.x = k.start; k.go = 0; } }
+    P.x = 155; P.y = L.cp; L.v = DR_FALL.base; L.vx = 0; L.on = null; H.y = P.y - 150;
+    for(const k of DR_ROCKS) if(k.loose && k.y > L.cp - 40){ k.x = k.start; k.go = 0; }
     SND.sfx('plunge', 1.1, 0, 0.8); L.flash = 20; drFlockReset(L); }
   if(t >= DR_GULP.out) L.gulp = null;
 }
@@ -315,7 +342,7 @@ function drTakeTick(L){
   if(t === T.flare[0]){ SND.sfx('chime', 1.1, 0, 0.8); SND.sfx('glint', 1.4, 0, 0.5); JELLY.thrill = 50; }
   if(t === T.pack[1]){ JELLY.thrill = 30; SND.sfx('egg', 0.8, 0, 0.6); JELLY.bleach = Math.max(JELLY.bleach, 0.9);
     SND.white(0); SND.setSong('white'); }                                                   // the kelp his: the white theme begins, muffled under the water (the owner's)
-  if(t >= T.end){ L.take = null; L.kelpGot = true; L.lunge = {t: 0}; }
+  if(t >= T.end){ L.take = null; L.kelpGot = true; L.hatchT = 0; }
 }
 function drKelpAt(L){                                          // where the kelp is: in its lights, to her, into his pack
   const Q = L.take; if(L.kelpGot) return null;
@@ -325,20 +352,32 @@ function drKelpAt(L){                                          // where the kelp
   if(Q.t < T.pack[1]) return {x: hd.x, y: hd.y + 10 - (Q.t - T.pull[1]) * 0.05};
   return null;
 }
-// ── THE LUNGE: she works loose, breaks through, and comes down for him; the crawl space or her jaws ──
-function drLungeTick(L){
-  const Q = L.lunge, t = ++Q.t, T = DR_LUNGE, H = L.her;
-  if(t === 1){ SND.sfx('rumble', 0.6, 0, 0.7); L.shake = 20; }
-  if(t === T.crack){ SND.sfx('give', 0.6, 0, 0.9); L.shake = 26; for(let k = 0; k < 10; k++) burst(DR_NARROW.x0 + Math.random() * 36, DR_YN + DR_NARROW.h, '#3a4450', 1); }
-  if(t === T.burst){ L.broken = true; H.wedged = false; L.shake = 40; SND.sfx('crash', 0.5, 0, 1); SND.sfx('rush', 0.6, 0, 0.9);
-    for(let k = 0; k < 30; k++) burst(60 + Math.random() * 200, DR_YN + DR_NARROW.h + Math.random() * 10, '#3a4450', 1); }
-  if(t > T.burst && t <= T.hit){ const u = (t - T.burst) / (T.hit - T.burst); H.y = DR_YN - 2 + (DR_CH.floor - 4 - (DR_YN - 2)) * u * u; }
-  if(t === T.hit){
-    if(P.x + P.w / 2 < DR_CRAWL.x0 + 3){ drGulpStart(L); return; }                           // caught in the open
-    L.shake = 30; SND.sfx('stomp', 0.5, kitPan(DR_CRAWL.x0), 1); SND.sfx('crash', 0.7, kitPan(DR_CRAWL.x0), 0.8);   // her jaws slam at its mouth
-    for(let k = 0; k < 16; k++) burst(DR_CRAWL.x0 - 4, DR_CH.floor - Math.random() * 20, '#4a5a68', 1); }
-  if(t > T.rise){ H.y -= 3 + (t - T.rise) * 0.1; if(H.y < DR_YN - 200){ H.gone = true; L.lunge = null; L.safe = true; } }
+// ── THE HATCH: the kelp taken, their hatch in the east wall wakes (its thread lit) and slides up into the rock ──
+function drHatchTick(L){
+  const t = ++L.hatchT;
+  if(t === 20){ SND.sfx('hum', 0.7, kitPan(DR_HATCH.x0), 0.6); SND.sfx('glint', 0.8, kitPan(DR_HATCH.x0), 0.4); }
+  if(t === 40) SND.sfx('grind', 1.1, kitPan(DR_HATCH.x0), 0.6);
+  if(t > 40) drHatchSet(DR_HATCH, (t - 40) / DR_HATCH_OPEN);
 }
+// ── THE LOCK: sealed in behind him; the water drains away through their grates; the hatch over him slides open into
+// the air (the owner's: how the wet becomes dry). Held, a still moment ──
+function drLockTick(L){
+  const Q = L.lock, t = ++Q.t, T = DR_LOCK; P.vx = 0;
+  if(t === T.shut[0]) SND.sfx('grind', 1.0, kitPan(DR_HATCH.x0), 0.6);
+  if(t >= T.shut[0] && t <= T.shut[1]) drHatchSet(DR_HATCH, 1 - (t - T.shut[0]) / (T.shut[1] - T.shut[0]));
+  if(t === T.shut[1]){ SND.sfx('stomp', 0.7, kitPan(DR_HATCH.x0), 0.5); L.shake = 6; }
+  if(t === T.drain[0]){ SND.sfx('rush', 0.4, kitPan(DR_SHAFT.x0), 0.5); }
+  if(t > T.drain[0] && t < T.drain[1] && t % 14 === 0) SND.sfx('gurgle', 0.6 + Math.random() * 0.4, kitPan(DR_CRAWL.x0 + 40 + Math.random() * 60), 0.6);
+  if(t === T.drain[1]){ DR.waterX = DR_DRY_X; P.wet = false; SND.white(1); SND.sfx('drip', 1, kitPan(P.x), 0.5); }   // in the air: the white theme clear
+  if(t === T.open[0]) SND.sfx('grind', 1.3, kitPan(DR_SHAFT.x0), 0.6);
+  if(t >= T.open[0] && t <= T.open[1]) drHatchSet(DR_HATCH2, (t - T.open[0]) / (T.open[1] - T.open[0]));
+  if(t >= T.end){ L.lock = null; L.lockDone = true; L.drip = 40; }
+}
+// the water in the lock as it drains: its surface's height (null: none, all water or all air)
+function drLockWater(L){
+  if(L.lockDone) return null; const Q = L.lock; if(!Q || Q.t < DR_LOCK.drain[0]) return null;
+  const u = Math.min(1, (Q.t - DR_LOCK.drain[0]) / (DR_LOCK.drain[1] - DR_LOCK.drain[0]));
+  return DR_PK.floor + 1 + (DR_CH.floor - DR_PK.floor - 1) * (u * u * (3 - 2 * u)); }
 
 // ── THE MURAL: the kelp in; the sonar; the old voice; the pearl next. She lights it with the last of her colour ──
 function drMuralTick(L){
@@ -385,18 +424,20 @@ function drFlockReset(L){ L.birds = Array.from({length: DR_FLOCK.n}, (_, i) => (
   vx: 0, vy: 0, ph: i * 0.9, i, sit: false, up: false, hop: 0, face: true})); L.popT = 0; }
 function drFlockTick(L){
   const t = frame, n = DR_FLOCK.n;
-  if(L.inPocket) L.popT++;
+  if(L.lockDone) L.popT++;
   for(const b of L.birds){
     let tx, ty, swim = true;
     if(drHeadDown(L)){
       if(b.i < DR_FLOCK.lead){ ty = P.y + P.h + 44 + b.i * 24; tx = drGapAt(ty, b.x) + (b.i - 1) * 5 + Math.sin(t * 0.07 + b.ph) * 3; }   // leading: into the gap
       else { const s = b.i % 2 ? 1 : -1; tx = P.x + 5 + s * (13 + (b.i - 3) * 3) + Math.sin(t * 0.05 + b.ph) * 3; ty = P.y + 2 + (b.i - 3) * 7; }   // flanking
       if(L.her.on && !L.her.wedged && P.y - L.her.y < 40) ty += 14; }                          // she's close: they bolt ahead
-    else if(!L.inPocket){
-      if(L.kelpGot || (L.take && L.take.t > DR_TAKE.pack[0])){                               // the crawl space, ahead of him: the way
-        const into = P.x + 5 > DR_CRAWL.x0 - 4 || L.safe; tx = into ? Math.min(DR_SHAFT.x0 + 6 + (b.i % 3) * 6, P.x + 30 + b.i * 9) : DR_CRAWL.x0 + 10 + b.i * 9;
+    else if(!L.lockDone){
+      if(L.lock && b.x < DR_HATCH.x0 + 8){ b.x = DR_HATCH.x0 + 10 + b.i * 4; b.vx = 0; }        // (sealed in with him: never left outside)
+      if(DR_HATCH.open >= 1 || L.lock){                                                      // the hatch open: into the lock ahead of him, the way
+        tx = Math.min(DR_SHAFT.x0 + 6 + (b.i % 3) * 6, Math.max(DR_HATCH.x0 + 12 + b.i * 4, P.x + 30 + b.i * 9));
         ty = DR_CH.floor - 7 - (b.i % 2) * 3;
-        if(tx >= DR_SHAFT.x0) ty = DR_PK.floor + 4 + (b.i % 3) * 3; }                          // (waiting at the shaft's foot, under the puddle)
+        if(tx >= DR_SHAFT.x0) ty = DR_PK.floor + 6 + (b.i % 3) * 3; }                          // (waiting in the shaft, under the inner hatch)
+      else if(L.kelpGot){ tx = DR_HATCH.x0 - 10 - b.i * 7; ty = DR_CH.floor - 10 - (b.i % 3) * 6; }   // gathered at its mouth as it wakes
       else { const a = t * 0.025 + b.ph; tx = DR_KELP.x + Math.cos(a) * (30 + b.i * 3); ty = DR_CH.floor - 34 + Math.sin(a * 1.3) * 12; } }   // round the lights
     else swim = false;
     if(swim){ b.sit = false; b.up = false;
@@ -409,10 +450,10 @@ function drFlockTick(L){
       else b.x = Math.max(DR_CH.x0 + 4, Math.min(DR_SHAFT.x1 - 4, b.x));
       if(Math.abs(b.vx) > 0.3) b.face = b.vx > 0;
       continue; }
-    // the pocket: up out of the puddle, one by one; then on foot (hops), behind him, watching
+    // the pocket: up out of the shaft, one by one; then on foot (hops), behind him, watching
     if(!b.up){ if(L.popT < 18 + b.i * 14){ b.x = DR_SHAFT.x0 + 6 + (b.i % 3) * 6; b.y = DR_PK.floor + 6; continue; }
       b.up = true; b.sit = true; b.hop = 1; b.hx0 = b.x; b.hy0 = DR_PK.floor - 4; b.hx1 = DR_SHAFT.x1 + 6 + b.i * 4; b.face = true;
-      SND.sfx('splash', 1.6 + b.i * 0.05, kitPan(b.x), 0.35); if(b.i % 3 === 0) creatureCall(b.x, 1.1 + b.i * 0.03, 0.5); continue; }
+      SND.sfx('flick', 1.6 + b.i * 0.05, kitPan(b.x), 0.3); if(b.i % 3 === 0) creatureCall(b.x, 1.1 + b.i * 0.03, 0.5); continue; }
     if(L.end){ b.sit = false; b.flyT = (b.flyT || 0) + 1; if(b.flyT > b.i * 6){ b.x += 2.2 + (b.i % 3) * 0.25; b.y = Math.max(DR_TUN.roof + 9 + (b.i % 3) * 5, b.y - 0.6) + Math.sin(t * 0.3 + b.ph) * 0.4; b.face = true; } continue; }
     if(b.hop > 0){ b.hop++; const u = Math.min(1, b.hop / 12); b.x = b.hx0 + (b.hx1 - b.hx0) * u; b.y = b.hy0 + (DR_PK.floor - b.hy0) * u - Math.sin(u * Math.PI) * 7;
       if(b.hop >= 12){ b.hop = 0; b.y = DR_PK.floor; } continue; }
@@ -423,11 +464,12 @@ function drFlockTick(L){
 }
 
 // what the reach checker (tests/reach.js) should find: the bottom (the chase is the level's own, checked by
-// tests/deeprun.js). The chamber's floor, the crawl, the shaft, up into the pocket; past her door only once it's open
+// tests/deeprun.js). The chamber's floor; the lock only once its hatch is open, the pocket only once the lock's done;
+// past her door only once it's open
 DR.reach = {
   start: {x: 150, y: DR_CH.floor},
-  prepare(L){ L.mode = 'floor'; L.her.on = true; L.her.wedged = true; L.her.gone = true; L.kelpGot = true; L.take = null; L.lunge = null; L.safe = true;
-    L.inPocket = false; L.muralDone = true; L.mural = null; L.slide = null; L.helm = false; L.end = null; L.gulp = null; JELLY.away = false; },
+  prepare(L){ L.mode = 'floor'; L.her.on = true; L.her.wedged = true; L.her.gone = true; L.kelpGot = true; L.take = null; L.crash = null; L.lock = null;
+    L.hatchT = -1e9; L.reachOnly = true; L.inPocket = false; L.muralDone = true; L.mural = null; L.slide = null; L.helm = false; L.end = null; L.gulp = null; JELLY.away = false; },
   goals: [{name: 'the kelp', x0: DR_KELP.x - 20, x1: DR_KELP.x + 20, y: DR_CH.floor},
           {name: 'the crawl space', x0: DR_CRAWL.x0 + 10, x1: DR_CRAWL.x1 - 10, y: DR_CH.floor},
           {name: 'the pocket', x0: DR_SHAFT.x1 + 4, x1: DR_SHAFT.x1 + 40, y: DR_PK.floor},
@@ -436,10 +478,16 @@ DR.reach = {
           {name: 'the tunnel', x0: DR_TUN.x0 + 20, x1: DR_TUN.x1 - 20, y: DR_PK.floor},
           {name: 'the lip', x0: DR_TUN.x1, x1: DR_LIP - 14, y: DR_PK.floor}],
   states: [
-    {name: 'her door shut', set: L => { alienDoorReset(DR_DOOR); DR_DOOR.near = -999; },
-     expect: {'the kelp': true, 'the crawl space': true, 'the pocket': true, 'the mural': true, 'before her door': true, 'the tunnel': false, 'the lip': false}},
-    {name: 'her door open', set: L => { DR_DOOR.h = 0; DR_DOOR.reach = 1; },
-     expect: {'the kelp': true, 'the pocket': true, 'the mural': true, 'the tunnel': true, 'the lip': true}},
+    {name: 'the hatches shut', set: L => { L.lockDone = false; drHatchSet(DR_HATCH, 0); drHatchSet(DR_HATCH2, 0); alienDoorReset(DR_DOOR); DR_DOOR.near = -999; },
+     expect: {'the kelp': true, 'the crawl space': false, 'the pocket': false, 'the mural': false}},
+    {name: 'the outer hatch open', set: L => { L.lockDone = false; drHatchSet(DR_HATCH, 1); drHatchSet(DR_HATCH2, 0); alienDoorReset(DR_DOOR); DR_DOOR.near = -999; },
+     expect: {'the kelp': true, 'the crawl space': true, 'the pocket': false}},
+    {name: 'her door shut', start: {x: DR_CRAWL.x0 + 40, y: DR_CH.floor},                   // (from inside the drained lock: the hatch shut behind him)
+     set: L => { L.lockDone = true; DR.waterX = DR_DRY_X; drHatchSet(DR_HATCH, 0); drHatchSet(DR_HATCH2, 1); alienDoorReset(DR_DOOR); DR_DOOR.near = -999; },
+     expect: {'the crawl space': true, 'the pocket': true, 'the mural': true, 'before her door': true, 'the tunnel': false, 'the lip': false}},
+    {name: 'her door open', start: {x: DR_CRAWL.x0 + 40, y: DR_CH.floor},
+     set: L => { L.lockDone = true; DR.waterX = DR_DRY_X; drHatchSet(DR_HATCH, 0); drHatchSet(DR_HATCH2, 1); DR_DOOR.h = 0; DR_DOOR.reach = 1; },
+     expect: {'the pocket': true, 'the mural': true, 'the tunnel': true, 'the lip': true}},
   ],
 };
 

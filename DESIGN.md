@@ -1139,9 +1139,10 @@ thinking:** no puzzles; everything in it must read at a glance. The tension is s
 | Open water | 0:30 | Wide ledges from alternate sides, pulling back less and later each time; steering learned at speed; she closes |
 | The walls | 0:40 | Ledges from alternate sides: a slalom. The egg in a side nook (taking it costs ground) |
 | Her rage | 0:40 | She smashes the walls behind; rock breaks loose ahead and tumbles into his way: she makes the obstacles |
-| The lights | 0:30 | The fastest: steering at the kelp's glow; the trench pinches to the narrows |
-| The crash | 0:30 | He slips through the narrows; she, eyes shut, too big for them, slams in and wedges (as she was too big for the blowhole). He lands and rights himself, takes the kelp; she breaks loose and lunges; he runs east and crawls into a tiny crawl space as her jaws slam at its mouth (too big again) |
-| The pocket | 0:50 | Up out of a puddle into an air pocket: the white theme clear now, drips. The makers' flat floor; the mural; her white; the tunnel; her door; the Wreck's first sight |
+| The lights | 0:30 | The fastest: steering at the kelp's glow; the trench starts to pinch |
+| The crash | 0:30 | At the top of the narrowing he slips through the makers' collar; she, eyes shut, too big for it, slams in and wedges (as she was too big for the blowhole), on screen: the camera holds on her and he drifts in the sudden quiet. She snaps at the gap, then wrenches free and is gone up into the black: she has failed. He falls on alone down the narrowing and through the narrows, rights himself and lands. He takes the kelp in peace |
+| The hatch | 0:15 | The taking wakes a makers' hatch in the east wall; he crawls in; it seals behind him; the water drains away through their grates; a hatch over him slides open into the air |
+| The pocket | 0:50 | Up the shaft into an air pocket: the white theme clear now, drips. The makers' flat floor; the mural; her white; the tunnel; her door; the Wreck's first sight |
 
 - **The kelp (the owner's):** the mural's kelp exactly (one drawing, as the coral is), magic alien kelp, lit by green, teal, yellow and blue lights at the very end of the
   run; he takes it from the centre of the lights. Its green flares through her milky bell as it goes into his pack
@@ -1160,8 +1161,8 @@ thinking:** no puzzles; everything in it must read at a glance. The tension is s
 - **The watchers (the owner's, changed after first play: they replace the little fish):** the flock that dove into the
   sea ahead of him at the end of the Reef travels with him all the way down. In the chase three lead, each steering
   into the gap under the next rock (the way, for the eye), four flank him; on the floor they circle the kelp's lights;
-  as she lunges they dart into the crawl space ahead of him (the way again). The light note: in the pocket they pop
-  up out of the puddle one by one and hop out onto the makers' floor, then follow him, watching, and sit behind him at
+  as the hatch opens they dart into the lock ahead of him (the way again) and are sealed in with him. The light note:
+  in the pocket they pop up out of the shaft one by one and hop out onto the makers' floor, then follow him, watching, and sit behind him at
   the mural; at the end they fly on ahead of him down the tunnel to the Wreck.
 - **The egg:** one, in a side nook in the walls (above). Off the way; never needed.
 - **The music (the owner's):** heart-racing electronic, "Daft Punk mixed with the Prodigy": a fast breakbeat, filtered
@@ -1170,8 +1171,8 @@ thinking:** no puzzles; everything in it must read at a glance. The tension is s
   the half step and the tritone, low detuned stabs, a low drone; in the last stretch a siren between E and F. (The
   Shallows' tune is gone from it: it made it jolly.) It hits as she comes, and cuts dead at her crash: silence on the
   floor until the kelp is his. **Then the white theme (the owner's; section 7):** muffled under the water from the kelp
-  through her lunge and the crawl space (glass alone over a drone: a cold thread, no fanfare); clear as he comes up
-  into the air pocket (the open-fifth pads, a soft flute); whole as she lights the mural with the last of her colour
+  through the lock (glass alone over a drone: a cold thread, no fanfare); clear as the lock drains and he is in the
+  air (the open-fifth pads, a soft flute); whole as she lights the mural with the last of her colour
   (the horn under the tune, a slow heartbeat); then on through her door and the tunnel until the Wreck is in sight
   and the level ends.
 - **Pace:** the chase is its own (the fall). On the floor and in the pocket, his walk a little quicker than the
@@ -1193,8 +1194,14 @@ above in place. To judge in play:
   `engine/depth.js`), only at speed.
 - **Checkpoints** every 2,200px (about 20 seconds), not at the stretches' starts, so a catch costs less than the table
   said.
-- **The lunge:** standing about, she takes him (gulped, back by the kelp, wedged again, the lunge over); running east
-  he has about three seconds to duck into the crawl space.
+- **The end, changed (the owner's, 2026-12-13: it was far too hard and didn't make sense; a quick player never saw
+  her coming until she smashed down by the lamps):** her lunge on the floor is gone. **She crashes and fails where
+  she can be seen:** their collar (`DR_JAM`) at the top of the narrowing, a gap of 64px; once he's through she charges
+  blind and slams in; the music cuts dead; the camera holds on her while he drifts (about two seconds: a held beat in
+  the quiet); she snaps at the gap, wrenches free and goes back up into the black. **The kelp in peace.** **A hatch
+  explains the wet to dry:** the taking wakes their hatch at the crawl's mouth; inside, it seals behind him (held),
+  the water drains away through grates in the duct's floor, the hatch over the shaft slides open, and he is in the
+  air (the pocket was a pool of air beside open water before; now it is sealed off from it).
 - **Her door, slow:** her reach takes twice as long as in the Reef (about 1.3 seconds), Barnes held.
 - **Not built yet:** her daughter at her side for a second; the walls blurred (the near streaks are); the
   Wreck's first sight is a placeholder hull and mast; her look in the chase is the Shallows' Mother turned jaws down
@@ -1214,7 +1221,14 @@ above in place. To judge in play:
   cage broken. **The mural's own aging (the owner's: seaweed):** draped in wrack from when the sea filled the pocket,
   brown-olive blades with a lighter rib and bladders hanging down its stone and over its panel's edges (never its
   pictures), dripping; a heap at its foot; a tide line across it and the pocket's wall, barnacles under it. The
-  crawl space a low duct of theirs; the tunnel their conduit, waking as her door opens.
+  crawl space a low duct of theirs, now their lock: a heavy hatch of their dark stone in a pale frame, her glyph on
+  it (lit as it wakes), grates in its floor, a shaft with rungs up to the hatch over it; the tunnel their conduit,
+  waking as her door opens.
+- **The Wreck's colours, creeping in (the owner's, 2026-12-13): cerise, deep purple and blue, ahead of the Wreck in
+  full.** In the pocket they come from the east: a deep purple under its roof, blue low, cerise across the floor;
+  on the mural only a hint (a cerise edge on its stone's east side, a purple cast, a little blue); leaking round her
+  door's edges while it's shut; filling the tunnel as she opens it; the Wreck's first sight in them (deep purple
+  air, blue below, cerise low and inside her hull). Never on Jelly: her white stays pure (the owner's).
 
 
 ### The Wreck (area 4)
@@ -1264,6 +1278,7 @@ above in place. To judge in play:
 | 2026-12-12 | The Deep Run, the owner's note: upright (on the floor, in the pocket, at the mural) her bell sits on his helmet as it does head down: seated by his frames (its crown just over his helmet's, its rim at the helmet's foot, centred, short tentacles at his collar); it was too low and a pixel to the side, over his visor and chest. Her light and her reach come from there. |
 | 2026-12-12 | The Deep Run's kelp (the owner's): the kelp he picks up matches its picture on the mural, as the coral does: one drawing (`MURAL_KELP`, `drawKelpStrand`, in game/mural.js), the mural's at 1, the world's at 2, standing in its basin and carried the same through her taking it (was three swaying fronds). |
 | 2026-12-12 | The Deep Run's mural (the owner's): the pearl flickers in and fades back to stone at the Reef's kelp's timing (80 frames after the sonar ping, was 90), its glow the same; the kelp glows a moment as it locks in, as the coral did; the conch and coral stay lit throughout. |
+| 2026-12-13 | The Deep Run's end (the owner's: far too hard, and the wet-to-dry made no sense): Mother crashes and fails at their collar at the top of the narrowing, on screen (the camera holds on her; he drifts in the quiet), then is gone; her lunge removed, the kelp taken in peace; a makers' hatch and lock (sealed, drained, the hatch over him open) make the wet dry; the Wreck's colours (cerise, deep purple, blue) creep in at the mural, round her door, down the tunnel and in the Wreck's first sight. |
 | 2026-12-12 | The Deep Run's art pass (the owner's): the level in the makers' visual language, more of it the deeper he goes (the owner's choice: raw rock at the top with their sliding slabs; buried pieces; their lining in runs with collars and a pulsing thread; beams; fallen blocks; far pillars; the narrows their throat; their hall at the bottom). The kelp's four lights made lamps (crystals in cages on posts, pools of light, motes; a basin for the kelp; her glyph great over the shrine, flaring as it's taken). The mural aged with wrack (seaweed blades, dripping, a heap at its foot, a tide line, barnacles). The crawl space a duct, the tunnel their conduit, her door in their frame. Drawing kept as cheap as before (the rock one textured shape a side, the bottom's back drawn once). |
 | 2026-12-12 | The jukebox (the owner's): THE WHITE THEME added, after the Deep Run's song, played whole (horn and heartbeat, as at the mural). A level can list other songs (`also`). |
 | 2026-12-12 | The white theme (the owner's), in place of the triumph from the kelp to the Wreck, which would have played over her lunge and her loss: her tune with the colour drained out (the title theme's tune at half pace, every third bleached to a fourth, open fifths, no thirds), growing as she drains: muffled glass under the water, clear in the air pocket, whole as she lights the mural. A game-wide motif: the music carries it from here on (section 7). Its song `white`; `deeprunwin` gone. |

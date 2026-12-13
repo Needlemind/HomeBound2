@@ -3,12 +3,13 @@
 // rocks bold and dark with a lit rim; her light thrown ahead of him; Mother from above (the Shallows' level 4 drawing,
 // turned jaws down), vibrating; the water smearing past; the kelp's four lamps below. The makers' work, more of it the
 // deeper he goes (the section at the end of this file).
-//   drawDRBack      the water's dark by depth; the chamber's and the pocket's back walls; her, wedged (behind the slab)
-//   drawDRTerrain   the walls row by row in the chase (drawDRWalls: rock, their lining growing in with depth); the bottom
+//   drawDRBack      the water's dark by depth; the chamber's and the pocket's back walls; her, wedged (behind the collar)
+//   drawDRTerrain   the walls row by row in the chase (drawDRWalls: rock, their lining growing in with depth); their
+//                   collar at the top of the narrowing; the bottom; the hatches and the lock's water
 //   drawDRWorld     the rocks, the kelp and its lights, the mural, her door, the watchers
 //   drawDRFront     him head down (and Jelly over his helmet), or her bell on his helmet; Mother; tentacles
 //   drawDRDark      the dark, holed by her light and the kelp's
-//   drawDRGlow      her light, the kelp's lights, the speed
+//   drawDRGlow      her light, the kelp's lights, the speed; the Wreck's colours creeping in (drawDRWreckLight)
 //   drawDROverlay   from black, a gulp's dark, the ping, the Wreck's first sight, the fade
 
 const DR_ROCK = {body: '#121a22', face: '#1a2630', rim: '#4e6274', rim2: '#2e3c4a', ink: '#05080c'};
@@ -71,40 +72,45 @@ function drawDRBack(L, cx, cy){
   ctx.save(); ctx.translate(-cx, -cy);
   if(cy + VH > DR_YN){                                                                     // the chamber's back wall, the pocket's makers' stone
     drawDRHall(); drawDRWreck(L); }                                                       // their hall, the crawl space's duct, the pocket
-  if(L.her.on && !L.her.gone && L.her.wedged) drDrawMother(L, DR_YN + 12);                // wedged in the narrows: the slab over her lips
+  if(L.her.on && !L.her.gone && L.her.wedged) drDrawMother(L, L.her.y + 14);             // wedged in their collar: its stone over her lips
   ctx.restore();
 }
 // THE WRECK'S FIRST SIGHT, beyond the tunnel's mouth: a great dark hull lying on the bottom, a mast leaning out of it
 // (a placeholder: the Wreck's own look comes with the Wreck)
 function drawDRWreck(L){
-  const x0 = DR_LIP, fl = DR_PK.floor;
-  ctx.fillStyle = '#081016'; ctx.fillRect(x0, DR_PK.roof - 200, DR_W - x0, 400);
-  ctx.fillStyle = '#0e1a22';
+  const x0 = DR_LIP, fl = DR_PK.floor, C = DR_WRECK_COL;
+  { const g = ctx.createLinearGradient(0, DR_PK.roof - 200, 0, fl + 60);                    // its air: deep purple over, the blue under, cerise low
+    g.addColorStop(0, '#07040e'); g.addColorStop(0.45, drRGB(drMix([7, 4, 14], C.purple, 0.32), 1)); g.addColorStop(0.75, drRGB(drMix([7, 4, 14], C.blue, 0.26), 1)); g.addColorStop(1, drRGB(drMix([7, 4, 14], C.cerise, 0.2), 1));
+    ctx.fillStyle = g; ctx.fillRect(x0, DR_PK.roof - 200, DR_W - x0, 400); }
+  ctx.fillStyle = '#100a18';
   ctx.beginPath(); ctx.moveTo(x0 + 40, fl + 60); ctx.quadraticCurveTo(x0 + 60, fl - 20, x0 + 150, fl - 30); ctx.lineTo(x0 + 300, fl - 24); ctx.lineTo(x0 + 320, fl + 60); ctx.fill();
-  ctx.fillStyle = '#132430'; ctx.fillRect(x0 + 60, fl - 22, 250, 3);
-  ctx.save(); ctx.translate(x0 + 170, fl - 28); ctx.rotate(-0.25); ctx.fillStyle = '#122028'; ctx.fillRect(-2, -150, 4, 150); ctx.fillRect(-40, -110, 80, 3); ctx.fillRect(-28, -70, 56, 3); ctx.restore();
-  for(let i = 0; i < 6; i++){ ctx.fillStyle = `rgba(120,140,160,${(0.15 + 0.1 * Math.sin(frame * 0.03 + i)).toFixed(2)})`; ctx.fillRect(x0 + 80 + i * 36, fl - 26, 2, 2); }   // something glinting on her deck
+  ctx.fillStyle = drRGB(drMix([16, 10, 24], C.cerise, 0.45), 1); ctx.fillRect(x0 + 60, fl - 22, 250, 1);   // her deck's edge, lit cerise from within
+  ctx.fillStyle = '#1a1226'; ctx.fillRect(x0 + 60, fl - 21, 250, 2);
+  ctx.save(); ctx.translate(x0 + 170, fl - 28); ctx.rotate(-0.25); ctx.fillStyle = '#140e1e'; ctx.fillRect(-2, -150, 4, 150); ctx.fillRect(-40, -110, 80, 3); ctx.fillRect(-28, -70, 56, 3);
+  ctx.fillStyle = drRGB(drMix([20, 14, 30], C.cerise, 0.35), 1); ctx.fillRect(1, -150, 1, 150); ctx.restore();   // the mast, rimmed in it
+  for(let i = 0; i < 6; i++){ ctx.fillStyle = drRGB(C.cerise, 0.35 + 0.2 * Math.sin(frame * 0.03 + i)); ctx.fillRect(x0 + 80 + i * 36, fl - 26, 2, 2); }   // her ports: the glow inside
 }
 
 // ── the terrain: the trench's walls row by row (the chase); the bottom's rock ──
 function drawDRTerrain(L, cx, cy){
-  if(cy < DR_YN + DR_NARROW.h) drawDRWalls(cx, cy);
+  if(cy < DR_YN + DR_NARROW.h){ drawDRWalls(cx, cy);
+    if(cy < DR_JAM.y + DR_JAM.h + 8 && cy + VH > DR_JAM.y - 8){ ctx.save(); ctx.translate(-cx, -cy);   // their collar at the top of the narrowing
+      for(const k of DR_ROCKS) if(k.jam) drawDRThroat(k, false); ctx.restore(); } }
   if(cy + VH > DR_YN){ ctx.save(); ctx.translate(-cx, -cy); const S = MAKERS_PALE, D = MAKERS_DARK, pat = drRockFill(0, 0);
     for(const s of DR.solids){ if(s === DR_DOOR || s.y > cy + VH || s.y + s.h < cy) continue;
       if(s.mat === 'stone'){ ctx.fillStyle = D.inner; ctx.fillRect(s.x, s.y, s.w, s.h); ctx.fillStyle = S.face; ctx.fillRect(s.x, s.y, s.w, 2);
         ctx.fillStyle = S.lit; ctx.fillRect(s.x, s.y, s.w, 1); for(let x = s.x; x < s.x + s.w; x += 24){ ctx.fillStyle = D.seam; ctx.fillRect(x, s.y + 2, 1, 8); }
         for(let x = s.x; x < s.x + s.w; x++) if(hash2(x, 560) < 0.08){ ctx.fillStyle = S.chip; ctx.fillRect(x, s.y, 1 + (x & 1), 1); }
         if(s.h > 20){ ctx.fillStyle = MAKERS_TEAL(0.25 + 0.1 * Math.sin(frame * 0.05)); ctx.fillRect(s.x, s.y + 6, s.w, 1); } }   // her inlay, faint
-      else if(s.narrows){ drawDRThroat(s, L.broken); }
+      else if(s.mat === 'hatch') continue;
+      else if(s.narrows){ drawDRThroat(s, false); }
       else {
         ctx.fillStyle = pat; ctx.fillRect(s.x, s.y, s.w, s.h);
         if(s.y === DR_CH.floor){ for(let x = s.x; x < s.x + s.w; x++){ const kx = x % 24;          // their paving
             ctx.fillStyle = kx === 0 ? S.ink : hash2(x, 561) < 0.08 ? S.chip : S.lit; ctx.fillRect(x, s.y, 1, 1); ctx.fillStyle = kx === 0 ? S.ink : S.shade; ctx.fillRect(x, s.y + 1, 1, 2);
             ctx.fillStyle = S.ink; ctx.fillRect(x, s.y + 3, 1, 1); ctx.fillStyle = D.inner; ctx.fillRect(x, s.y + 4, 1, 6); ctx.fillStyle = D.band; ctx.fillRect(x, s.y + 10, 1, 1); } }
         else { ctx.fillStyle = DR_ROCK.rim2; ctx.fillRect(s.x, s.y + s.h - 1, s.w, 1); ctx.fillStyle = DR_ROCK.ink; ctx.fillRect(s.x, s.y + s.h - 2, s.w, 1); } } }   // (a ceiling: its underside)
-    // the puddle at the shaft's top: the water's surface, seen from the pocket's air
-    const sy = DR_PK.floor + 2; ctx.fillStyle = 'rgba(20,60,80,0.8)'; ctx.fillRect(DR_SHAFT.x0, sy, DR_SHAFT.x1 - DR_SHAFT.x0, DR_CH.floor - sy);
-    for(let x = DR_SHAFT.x0; x < DR_SHAFT.x1; x++){ const s = Math.sin(x * 0.5 + frame * 0.08); ctx.fillStyle = s > 0.6 ? '#8ab8c8' : '#3a6a7a'; ctx.fillRect(x, sy, 1, 1); }
+    drawDRLock(L);
     ctx.restore(); }
 }
 
@@ -124,6 +130,43 @@ function drawDRThroat(s, broken){
   if(!broken){ const ex = left ? lane - 5 : lane;                                                // its lip, facing the gap: pale, her glyph
     for(let i = 0; i < 5; i++){ ctx.fillStyle = S.ink; ctx.fillRect(ex + i, s.y - 1, 1, s.h); ctx.fillStyle = i === (left ? 4 : 0) ? S.ink : i === (left ? 3 : 1) ? S.lit : S.face; ctx.fillRect(ex + i, s.y, 1, s.h - 1); }
     drawMakersGlyph(left ? lane - 10 : lane + 9, s.y + 8, 0.3 + 0.2 * Math.sin(frame * 0.05)); }
+}
+
+// THE HATCHES AND THE LOCK (the owner's: how the wet becomes dry). The outer hatch at the crawl's mouth, their dark
+// stone in a pale frame, her glyph on its lintel, its thread waking as the kelp's taken; the inner one over the shaft;
+// their grates in the lock's floor; the water draining away, its surface falling, swirling over the grates
+function drawDRLock(L){
+  const S = MAKERS_PALE, D = MAKERS_DARK, F = DR_CH.floor, H = DR_HATCH, H2 = DR_HATCH2;
+  const wake = L.kelpGot ? Math.min(1, (L.hatchT || 999) / 40) : 0, g = L.lockDone ? 0.25 : wake * (0.55 + 0.25 * Math.sin(frame * 0.08));
+  // the lock's water, draining
+  const lv = drLockWater(L);
+  if(lv != null){ const a = Math.min(0.32, (L.lock.t - DR_LOCK.drain[0]) / 30 * 0.32);
+    ctx.fillStyle = `rgba(30,84,104,${a.toFixed(3)})`;
+    const dy = Math.max(lv, DR_CRAWL.roof); if(dy < F) ctx.fillRect(H.x0 + H.w, dy, DR_SHAFT.x0 - H.x0 - H.w, F - dy); ctx.fillRect(DR_SHAFT.x0, lv, DR_SHAFT.x1 - DR_SHAFT.x0, F - lv);
+    for(let x = lv >= DR_CRAWL.roof ? H.x0 + H.w : DR_SHAFT.x0; x < DR_SHAFT.x1; x++){ const w = Math.sin(x * 0.45 + frame * 0.12); ctx.fillStyle = w > 0.5 ? 'rgba(160,210,220,0.7)' : 'rgba(70,130,150,0.5)'; ctx.fillRect(x, Math.round(lv), 1, 1); } }
+  // their grates in its floor
+  for(const gx of [DR_CRAWL.x0 + 26, DR_CRAWL.x0 + 58]){ ctx.fillStyle = S.ink; ctx.fillRect(gx - 1, F, 10, 2); ctx.fillStyle = D.seam; for(let i = 0; i < 8; i += 2) ctx.fillRect(gx + i, F, 1, 2);
+    if(lv != null) for(let k = 0; k < 3; k++){ const a = frame * 0.3 + k * 2.1; ctx.fillStyle = 'rgba(150,200,210,0.5)'; ctx.fillRect(Math.round(gx + 4 + Math.cos(a) * 4), F - 1 - (k & 1), 1, 1); } }
+  // the outer hatch: a heavy slab of their dark stone in a pale frame, her glyph on it; it slides up into the rock
+  const R0 = DR_CRAWL.roof, fx = H.x0 - 4;
+  ctx.fillStyle = S.ink; ctx.fillRect(fx - 1, R0 - 7, 4, F - R0 + 7); ctx.fillRect(fx - 1, R0 - 8, H.w + 7, 1);          // its frame: a jamb, a lintel
+  ctx.fillStyle = S.face; ctx.fillRect(fx, R0 - 7, 3, F - R0 + 7); ctx.fillStyle = S.lit; ctx.fillRect(fx, R0 - 7, 1, F - R0 + 7);
+  ctx.fillStyle = S.shade; ctx.fillRect(fx + 3, R0 - 7, H.w + 3, 6); ctx.fillStyle = S.lit; ctx.fillRect(fx, R0 - 7, H.w + 6, 1); ctx.fillStyle = S.ink; ctx.fillRect(fx + 3, R0 - 1, H.w + 3, 1);
+  for(let y = R0 + 3; y < F; y += 6){ ctx.fillStyle = S.chip; ctx.fillRect(fx + 1, y, 1, 1); }                                // its rivets
+  drawMakersGlyphSmall(H.x0 + 4, R0 - 6, 0.25 + 0.65 * wake);
+  const hh = Math.round(H.h0 * (1 - H.open));
+  if(hh > 0){ const y0 = R0, x = H.x0, w = H.w;
+    ctx.fillStyle = S.ink; ctx.fillRect(x, y0, w, hh); ctx.fillStyle = D.inner; ctx.fillRect(x + 1, y0, w - 2, hh - 1);
+    ctx.fillStyle = D.edge; ctx.fillRect(x + 1, y0, 1, hh - 1);
+    for(let y = y0 + hh - 7; y > y0; y -= 7){ ctx.fillStyle = D.band; ctx.fillRect(x + 1, y, w - 2, 1); }                   // its bands
+    ctx.fillStyle = S.lit; ctx.fillRect(x, y0 + hh - 2, w, 1); ctx.fillStyle = S.shade; ctx.fillRect(x, y0 + hh - 1, w, 1); // its pale foot
+    const gy = y0 + hh - 13; if(gy > y0) drawMakersGlyphSmall(x + 4, gy, g > 0.05 ? g : 0.12);                               // her glyph on it, lit as it wakes
+    ctx.fillStyle = g > 0.05 ? MAKERS_TEAL(g * 0.8) : D.dead; ctx.fillRect(x + w - 2, y0, 1, Math.max(0, hh - 3)); }          // its seam's thread
+  // the inner hatch over the shaft: the pale stone, sliding west into the wall
+  const ww = Math.round(H2.w0 * (1 - H2.open));
+  if(ww > 0){ const y0 = DR_PK.floor;
+    ctx.fillStyle = S.ink; ctx.fillRect(H2.x0, y0 - 1, ww, 4); ctx.fillStyle = S.face; ctx.fillRect(H2.x0, y0, ww, 2); ctx.fillStyle = S.lit; ctx.fillRect(H2.x0, y0, ww, 1);
+    ctx.fillStyle = L.lock && L.lock.t > DR_LOCK.drain[1] ? MAKERS_TEAL(0.6 + 0.3 * Math.sin(frame * 0.2)) : D.dead; ctx.fillRect(H2.x0 + 2, y0 + 2, Math.max(0, ww - 4), 1); }
 }
 
 // ── the world: the rocks, the kelp and its lights, the mural, her door, the watchers ──
@@ -151,8 +194,6 @@ function drawDRWorld(L){
       ctx.fillStyle = MAKERS_TEAL(a); for(const [dx, dy] of MAKERS_GLYPH) ctx.fillRect(DR_KELP.x + dx * 4 - 1, DR_CH.floor - 104 + dy * 4, 3, 3);
       if(fl > 0) visGlow(DR_KELP.x, DR_CH.floor - 96, 22, 0.5 * fl, JELLY_COL[1]); }
     drawDRBasin(); DR_LIGHTS.forEach((Lt, i) => drawDRLamp(Lt, i));
-    // the crawl space's mouth: a makers' lintel, her light faint in it (the way, for the eye)
-    ctx.fillStyle = MAKERS_PALE.shade; ctx.fillRect(DR_CRAWL.x0 - 2, DR_CRAWL.roof - 4, 10, 4); ctx.fillStyle = MAKERS_TEAL(0.35 + 0.2 * Math.sin(frame * 0.06)); ctx.fillRect(DR_CRAWL.x0, DR_CRAWL.roof - 2, 6, 1);
     // the mural, in a makers' frame on the pocket's back wall
     const M = DR_MURAL, t = L.mural ? L.mural.t : L.muralDone ? 9999 : 0;
     ctx.fillStyle = MAKERS_PALE.ink; ctx.fillRect(M.x - 1, M.y - 1, M.w + 2, M.h + 2);            // (its stone: drawn once with the hall)
@@ -207,9 +248,9 @@ function drawDRFront(L){
 }
 // HER, from above: the Shallows' level 4's mother, turned jaws down, vibrating with rage; her eyes squeezed shut
 function drDrawMother(L, tipsY){
-  const Q = L.gulp, lunging = L.lunge && L.lunge.t > DR_LUNGE.burst && L.lunge.t < DR_LUNGE.rise;
-  let key = L.her.wedged ? 2 : lunging ? 9 : (frame >> 1) & 1 ? 6 : 7;
-  if(Q && !Q.floor && Q.t < DR_GULP.black) key = 2; if(Q && Q.floor && Q.t < DR_GULP.black) key = 2;
+  const Q = L.gulp, C = L.crash;
+  let key = L.her.wedged ? (C && C.t < DR_CRASH.free && (C.t >> 3) & 1 ? 9 : 2) : (frame >> 1) & 1 ? 6 : 7;      // wedged: snapping at the gap she can't pass
+  if(Q && Q.t < DR_GULP.black) key = 2;
   if(!MO_CACHE[key]) MO_CACHE[key] = motherArt(key / 10);
   const img = MO_CACHE[key], tp = moTips(key / 10), top = Math.min(tp.L[1], tp.R[1]), mx = (tp.L[0] + tp.R[0]) / 2;
   const jx = ((frame * 7) % 3) - 1, jy = ((frame * 5) % 3) - 1;                             // she vibrates
@@ -239,7 +280,9 @@ function drawDRDark(L, cx, cy){
   for(const e of DR.eggs.list) if(!e.got) hole(e.x - cx, e.y - 4 - cy, 12, 0.45);   // the egg in its nook: a glint at the edge of her light
   if(cy + VH > DR_YN){ DR_LIGHTS.forEach((Lt, i) => { hole(Lt.x - cx, drLampTop(i) + 5 - cy, 64, 0.85); hole(Lt.x - cx, DR_CH.floor - cy, 30, 0.5); });
     if(!L.kelpGot) hole(DR_KELP.x - cx, DR_KELP.y - 20 - cy, 40, 0.7);
-    hole(DR_CRAWL.x0 + 3 - cx, DR_CRAWL.roof - cy, 22, 0.5);
+    if(L.kelpGot) hole(DR_HATCH.x0 + 3 - cx, DR_CRAWL.roof + 6 - cy, L.lockDone ? 20 : 28, 0.55);   // the hatch, woken
+    if(L.lock || L.lockDone) hole(DR_SHAFT.x0 + 12 - cx, DR_CH.floor - 12 - cy, 34, 0.5);
+    if(DR_DOOR.h <= 0) hole(DR_LIP + 120 - cx, DR_PK.floor - 50 - cy, 200, 0.7);          // the Wreck's light beyond the tunnel
     if(DR_DOOR.reach >= 1) hole(DR_DOOR.x + 6 - cx, DR_DOOR.y0 + 10 - cy, 40, 0.6);
     hole(DR_MURAL.x + DR_MURAL.w / 2 - cx, DR_MURAL.y + DR_MURAL.h / 2 - cy, L.mural || L.muralDone ? 70 : 34, 0.7); }
   ctx.drawImage(DR_DARK_CV, 0, 0);
@@ -250,7 +293,7 @@ function drawDRGlow(L, cx, cy){
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
   if(!inHer){ const h = drHelm(), p = 0.85 + 0.15 * Math.sin(frame * 0.09);
     drawJellyLight(h.x - cx, h.y - cy + (drHeadDown(L) ? 6 : 0), p, 1, drLightRGB()); }
-  if(cy + VH > DR_YN) drawDRLampLight(cx, cy);
+  if(cy + VH > DR_YN){ drawDRLampLight(cx, cy); drawDRWreckLight(L, cx, cy); }
   if(L.take && L.take.t >= DR_TAKE.flare[0] && L.take.t < DR_TAKE.flare[1]){ const h = drHelm(), a = Math.sin((L.take.t - DR_TAKE.flare[0]) / (DR_TAKE.flare[1] - DR_TAKE.flare[0]) * Math.PI);   // its green flaring through her
     const gr = ctx.createRadialGradient(h.x - cx, h.y - cy, 0, h.x - cx, h.y - cy, 50); gr.addColorStop(0, `rgba(110,240,130,${(0.6 * a).toFixed(3)})`); gr.addColorStop(1, 'rgba(110,240,130,0)');
     ctx.fillStyle = gr; ctx.fillRect(h.x - cx - 50, h.y - cy - 50, 100, 100); }
@@ -264,6 +307,30 @@ function drawDRGlow(L, cx, cy){
     if(a > 0) depthLayer(DR_NEAR.z, () => { for(const s of L.art.near){ const k = depthK(s.z), len = Math.round(v * 7 * k);
       ctx.fillStyle = `rgba(170,210,220,${(0.16 * a * k).toFixed(3)})`; ctx.fillRect(Math.round(s.x), Math.round(s.y), s.w + 1, len); } }, {blur: DR_NEAR.blur, haze: null}); }
 }
+// ── THE WRECK'S COLOURS, creeping in (the owner's, 2026-12-13): cerise, deep purple, blue, ahead of the Wreck in
+// full. Faint at the mural (its light falling across it from the east), leaking round her door's edges, the tunnel
+// filling with it as she opens the door, stronger at the lip. Never on her: her white stays pure ──
+const DR_WRECK_COL = {cerise: [236, 52, 128], purple: [78, 26, 120], blue: [40, 72, 176]};
+function drawDRWreckLight(L, cx, cy){
+  if(cx + VW < DR_MURAL.x - 60) return;
+  const C = DR_WRECK_COL, D = DR_DOOR, fl = DR_PK.floor - cy, open = Math.min(1, D.open / 60), br = 0.85 + 0.15 * Math.sin(frame * 0.021);
+  const rad = (x, y, r, c, a) => { const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, drRGB(c, a)); g.addColorStop(1, drRGB(c, 0)); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2); };
+  const dx = D.x + 6 - cx;
+  rad(dx, DR_PK.roof + 14 - cy, 240, C.purple, 0.12 * br);                                 // the pocket's east, a deep purple under its roof
+  rad(dx + 20, fl - 50, 200, C.blue, 0.06 * br);                                           // the blue, low
+  rad(dx, fl - 16, 230 + 60 * open, C.cerise, (0.07 + 0.08 * open) * br);                  // cerise across the floor, as far as the mural
+  if(D.h > 0){ const a = (0.32 + 0.12 * Math.sin(frame * 0.05)) * br;                      // her door's edges: the light leaking round it
+    ctx.fillStyle = drRGB(C.cerise, a); ctx.fillRect(D.x - cx - 1, D.y0 - cy, 1, D.h0); ctx.fillRect(D.x + D.w - cx, D.y0 - cy, 1, D.h0); ctx.fillRect(D.x - cx, D.y0 - cy - 1, D.w, 1);
+    ctx.fillStyle = drRGB(C.cerise, a * 0.6); ctx.fillRect(D.x - cx - 3, fl - 1, D.w + 6, 1); }
+  { const mx = DR_MURAL.x + DR_MURAL.w - cx, my = DR_MURAL.y + DR_MURAL.h / 2 - cy;       // on the mural: just creeping in, from its east side
+    rad(mx + 10, my + 4, 64, C.cerise, 0.16 * br); rad(mx - 22, my - 26, 56, C.purple, 0.16 * br); rad(mx - 54, my + 20, 48, C.blue, 0.1 * br);
+    ctx.fillStyle = drRGB(C.cerise, 0.45 * br); ctx.fillRect(mx + 6, DR_MURAL.y + 1 - cy, 1, DR_PK.floor - DR_MURAL.y - 1); }   // its stone's east edge, catching it
+  if(open > 0){ const x0 = DR_TUN.x0 - cx, x1 = DR_LIP - cx, g = ctx.createLinearGradient(x0, 0, x1, 0);   // the tunnel filling with it
+    g.addColorStop(0, drRGB(C.cerise, 0.04 * open)); g.addColorStop(0.7, drRGB(C.cerise, 0.14 * open)); g.addColorStop(1, drRGB(C.cerise, 0.18 * open));
+    ctx.fillStyle = g; ctx.fillRect(x0, DR_PK.roof - cy, x1 - x0, DR_PK.floor - DR_PK.roof);
+    rad(DR_LIP - cx, fl - 20, 90, C.cerise, 0.22 * open * br); rad(DR_LIP + 140 - cx, fl - 30, 160, C.blue, 0.12 * open); }
+}
+
 // ── the overlay: from black; a gulp's dark (her light in it, the heartbeat); spat out; the ping; the fade ──
 function drawDROverlay(L){
   if(L.t < DR_IN.fade){ ctx.fillStyle = `rgba(0,0,0,${(1 - L.t / DR_IN.fade).toFixed(3)})`; ctx.fillRect(0, 0, VW, VH); }
@@ -467,6 +534,9 @@ function drBackCanvas(){
   // THE CRAWL SPACE: a low duct of theirs, ribbed
   for(let x = DR_CRAWL.x0; x < DR_CRAWL.x1; x++) for(let y = DR_CRAWL.roof; y < F; y++){ const r = (x - DR_CRAWL.x0) % 22;
     px(x, y, r === 0 ? D.seam : r === 1 ? D.ring : y === DR_CRAWL.roof ? D.band : D.inner); }
+  // THE SHAFT up from the lock: their duct stood on end, rungs up its side
+  for(let x = DR_SHAFT.x0; x < DR_SHAFT.x1; x++) for(let y = DR_PK.floor; y < F; y++){ const r = (F - y) % 7, i = x - DR_SHAFT.x0;
+    px(x, y, i === 0 || i === DR_SHAFT.x1 - DR_SHAFT.x0 - 1 ? D.seam : (i === 3 || i === 9) && r === 0 ? S.shade : (i === 3 || i === 9) && r === 1 ? S.ink : i > 3 && i < 9 && r === 0 ? S.face : i > 3 && i < 9 && r === 1 ? S.ink : r === 4 && i > 14 ? D.ring : D.inner); }
   // THE POCKET: their wall, panelled, pilasters, two threads (dead), the tide line, barnacles under it, stains from its roof
   const pT = DR_PK.roof, pF = DR_PK.floor;
   for(let x = DR_SHAFT.x0; x < DR_LIP; x++){

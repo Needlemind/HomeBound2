@@ -397,16 +397,17 @@ const PLAY_SH3 = {
   downTaken: () => carryTakesDown(SH3_CARRY),
   tick(){
     const L = LEVEL; L.fly++;
-    if(L.fly === 30) SND.sfx('call', 1, 0.6, 0.5, 0.6);
+    watchersHerald(SH3_WATCHERS); watchersHerald(SH3_RIM);   // (each one's "look", just before it comes into view)
+    if(L.fly === 30) SND.sfx('call', 1, 0.6, 0.5, 0.6);           // look: one coming in (game/creature.js, the calls)
     sinkTick(L);
     const E = L.end; if(!E) return;
     if(E.cy !== undefined && E.cy < SH3.h + 20){ E.cv = (E.cv || 0) + 0.15; E.cy += E.cv;
       E.cv = Math.min(E.cv, 3); }                                // falling away down the shaft, no sound of it landing
     if(E.t >= SH3_E.end) return;
     const t = ++E.t;
-    if(t === SH3_E.lift) SND.sfx('call', 1, kitPan(SH3_BIRD.x), 0.7);
+    if(t === SH3_E.lift) watcherCall('look', SH3_BIRD.x, 1, 0.7);
     if(t === SH3_E.drop){ E.cy = SH3_WELL.y - 39; E.cv = 0; SND.sfx('glint', 1.2, kitPan(SH3_WELL.x), 0.6); }
-    if(t === SH3_E.sit + 10) SND.sfx('call2', 1.1, kitPan(SH3_WELL.x), 0.6);
+    if(t === SH3_E.sit + 10) watcherCall('here', SH3_WELL.x, 1.1, 0.6);   // over here: the well
     P.dir = 1; P.vx = 0;
   },
   update(){

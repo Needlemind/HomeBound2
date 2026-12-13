@@ -405,13 +405,13 @@ const r2PerchAt = (k, i) => { const x = R2_PERCH[k] + R2_FLOCK_OFF[i]; return {x
 function r2FlockStart(L){                                       // swooping in from the west, over his head, on to the first rock
   L.flock = {k: 0, t: 0, birds: R2_FLOCK_OFF.map((o, i) => { const b = {x: camX - 16 - i * 14, y: camY + 16 + hash2(i, 41) * 36, face: true};
     r2BirdGo(b, r2PerchAt(0, i), i * 4, {x: P.x + 5 + 30 - i * 6, y: P.y - 46 - hash2(i, 42) * 24}); return b; })};
-  creatureCall(camX + 10, 1, 0.9); }
+  watcherCall('look', camX + 10, 1, 0.9); }                    // (from off screen, as they come)
 function r2FlockTick(L){
   const F = L.flock; if(!F) return; const t = ++F.t, last = R2_PERCH.length - 1;
-  if(t === 26) creatureCall(P.x + 40, 1.08, 0.8);
+  if(t === 26) watcherCall('here', P.x + 40, 1.08, 0.8);       // this way: the first rock
   if(F.k < last && !L.leap && P.x + P.w / 2 > R2_PERCH[F.k] - 46){ F.k++;                     // he's near: on they go, a hop east
     F.birds.forEach((b, i) => r2BirdGo(b, r2PerchAt(F.k, i), 2 + Math.floor(hash2(i, F.k) * 24)));
-    creatureCall(R2_PERCH[F.k - 1], 0.95 + Math.random() * 0.15, 0.7); }
+    watcherCall('here', R2_PERCH[F.k - 1], 0.95 + Math.random() * 0.15, 0.7); }
   F.birds.forEach((b, i) => {
     if(b.dive){ r2BirdDive(b, i); return; }
     if(b.go){ if(b.wait > 0){ b.wait--; return; } b.sit = false;
@@ -422,7 +422,7 @@ function r2FlockTick(L){
 // off the cliff first: up and out over the drop, and down, folded, head first
 function r2BirdDive(b, i){
   const D = b.dive; if(b.gone) return; if(D.wait > 0){ D.wait--; return; } const t = ++D.t;
-  if(t === 1){ D.x0 = b.x; D.y0 = b.y; b.sit = false; b.go = false; creatureCall(b.x, 1.05 + i * 0.03, 0.6); }
+  if(t === 1){ D.x0 = b.x; D.y0 = b.y; b.sit = false; b.go = false; watcherCall('here', b.x, 1.05 + i * 0.03, 0.6); }
   if(t <= 26){ const q = sh2Bez({x: D.x0, y: D.y0}, {x: D.x0 + 24, y: D.y0 - 44}, {x: R2_CLIFF.x + 16 + i * 7, y: R2_CLIFF.top - 50 + (i % 3) * 7}, ease(t / 26));
     b.x = q.x; b.y = q.y; b.face = true; return; }
   if(!b.plunge){ b.plunge = true; D.vy = 0.5; }

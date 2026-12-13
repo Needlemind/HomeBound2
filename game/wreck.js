@@ -190,7 +190,7 @@ function wkSnatchTick(L){
   if(t > T.peek && t < T.flash && (t - T.peek) % 8 === 4) SND.sfx('snap', 0.55, kitPan(O.x), 0.4);
   if(t === T.flash){ O.mode = 'reach'; O.t = 0; O.aim = {x: O.x + 4, y: O.y}; SND.sfx('flick', 0.5, kitPan(O.x), 0.6); }
   if(O.mode === 'reach'){ O.t++; const u = Math.min(1, (t - T.flash) / (T.reach - T.flash)); O.aim = {x: O.x + 4 + (b.px - O.x - 4) * u, y: O.y + (b.py - 2 - O.y) * u}; O.tip = O.aim; }
-  if(t === T.flee){ b.flee = 1; creatureCall(b.x, 1.4, 0.8); SND.sfx('flick', 0.9, kitPan(b.x), 0.5); }
+  if(t === T.flee){ b.flee = 1; watcherCall('chat', b.x, 1.4, 0.8); SND.sfx('flick', 0.9, kitPan(b.x), 0.5); }
   if(t === T.reach + 4){ O.mode = 'stung'; O.t = 20; SND.sfx('grumble', 0.9, kitPan(O.x), 0.6); }   // missed: it sulks back in
   if(O.mode === 'stung'){ O.t++; if(O.tip){ O.tip = {x: O.tip.x + (O.x - O.tip.x) * 0.3, y: O.tip.y + (O.y + 4 - O.tip.y) * 0.3}; if(Math.hypot(O.tip.x - O.x, O.tip.y - O.y) < 3) O.tip = null; } }
   if(t >= T.back){ O.mode = 'hide'; O.t = 0; O.tip = null; L.snatch = null; L.snatched = true; }
@@ -228,7 +228,7 @@ function wkFlockTick(L){
                    : ((b.i === WK_FLOCK.low ? b.flee || L.snatched : far) ? WK_PERCH.far : WK_PERCH.near)[b.i];   // (the low one sits on till it's snatched at)
     if(px !== b.px || py !== b.py){ b.px = px; b.py = py; b.sit = false; }
     if(b.form === 0 && b.x > 190 + b.i * 22){ b.form = 1; b.morph = 1; for(let k = 0; k < 4; k++) L.feathers.push({x: b.x, y: b.y, vx: (Math.random() - 0.5) * 0.6, vy: -0.4 - Math.random() * 0.4, r: Math.random() * 6, life: 200 + Math.random() * 80});
-      SND.sfx('chime', 1.5 + b.i * 0.04, kitPan(b.x), 0.25, 0.7); if(b.i % 2 === 0) creatureCall(b.x, 1.2 + b.i * 0.02, 0.4); }
+      SND.sfx('chime', 1.5 + b.i * 0.04, kitPan(b.x), 0.25, 0.7); if(b.i % 2 === 0) watcherCall('chat', b.x, 1.2 + b.i * 0.02, 0.4); }
     if(b.morph > 0 && b.morph < 99) b.morph++;
     if(b.sit) continue;
     const ty = Math.abs(b.px - b.x) > 70 ? Math.min(b.py, 540, b.y) : b.py;           // (high till over their perch: they keep high)

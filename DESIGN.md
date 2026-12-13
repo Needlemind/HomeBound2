@@ -384,7 +384,7 @@ no bonus sections (section 8). The landing's sealed door is the one exception, a
   music from here on"; it replaced a triumph, which would have played over her loss).** Her tune with the colour
   drained out: the title theme's tune (HOMEBOUND's, turned major) at half its pace, every third bleached to a fourth
   so nothing resolves, over open fifths with no thirds at all: colourless. Slow (72), glass, a low drone, then pads,
-  flute, the horn and a slow heartbeat. First heard in the Deep Run, from the kelp to the Wreck, growing as she
+  a soft choir and a breathy lead, then brass, strings and a slow heartbeat. First heard in the Deep Run, from the kelp to the Wreck, growing as she
   drains (below). **From here on the game's music carries it** (Proposed: the Wreck's songs built on it, greyer, as
   she greys; the Lost City's on it bruised; the final level's on what's left of it; the homecoming the only place her
   tune is heard in full colour again). Its song is `white` (`game/audio.js`), not the Deep Run's, so later levels can
@@ -1026,7 +1026,7 @@ atmospheric... The thing that needs to come across is the constricted air part..
 where the water is this way. After here things get inkier, but not muckier").** The same song (B minor, the C over B),
 slower (70 from 76) and sparser, heard through grey water: a lowpass over it all that closes as his air runs down, the
 world narrowing. His breath in the helmet every two bars, close and muffled; with half his air gone, every bar, quicker
-and nearer; the heartbeat still racing when it runs low. The flute's ghost a shade flat, so it never sits right; now
+and nearer; the heartbeat still racing when it runs low. The tune on a muted voice, its ghost a shade flat, so it never sits right; now
 and then the tritone (F under B) groaning far below; once in a long while a cold three-note figure far off (B, F, B).
 The murk is this level's alone: later levels go inkier, not muddier.
 **The lancers strike from either side (the owner's, playtesting: "the threat goes up").** Behind one, nearer than
@@ -1098,8 +1098,8 @@ theme there instead, her tune drained (section 7), since a triumph would play ov
 turned major (the first game's theme in D minor, here D major), and it travels the game in a minute: dawn on the
 Shallows' lift (D, then E over D), the tune called once far off and echoed across the water; the Reef (its B minor
 and Phrygian C, its pulse, its tune); the Deep (E Phrygian, the Run's gallop and acid at well under its pace, its
-siren turned into a climb out, with a snare roll); then the theme in full, flute and a soft horn over harp and a light
-march; its answer climbing to the high B and landing home on D; and the Shallows' lift again, their tune quoted, round
+siren turned into a climb out, with a snare roll); then the theme in full, brass and strings in octaves over a driving
+half-time beat, a choir in its answer; its answer climbing to the high B and landing home on D; and the Shallows' lift again, their tune quoted, round
 to the start. HOMEBOUND's title song (`shore`) is retired.
 
 **The jukebox (Decided, the owner's, 2026-12-12).** From the title (J; a JUKEBOX box on a phone): the title theme,
@@ -1147,9 +1147,10 @@ thinking:** no puzzles; everything in it must read at a glance. The tension is s
 | Open water | 0:30 | Wide ledges from alternate sides, pulling back less and later each time; steering learned at speed; she closes |
 | The walls | 0:40 | Ledges from alternate sides: a slalom. The egg in a side nook (taking it costs ground) |
 | Her rage | 0:40 | She smashes the walls behind; rock breaks loose ahead and tumbles into his way: she makes the obstacles |
-| The lights | 0:30 | The fastest: steering at the kelp's glow; the trench pinches to the narrows |
-| The crash | 0:30 | He slips through the narrows; she, eyes shut, too big for them, slams in and wedges (as she was too big for the blowhole). He lands and rights himself, takes the kelp; she breaks loose and lunges; he runs east and crawls into a tiny crawl space as her jaws slam at its mouth (too big again) |
-| The pocket | 0:50 | Up out of a puddle into an air pocket: the white theme clear now, drips. The makers' flat floor; the mural; her white; the tunnel; her door; the Wreck's first sight |
+| The lights | 0:30 | The fastest: steering at the kelp's glow; the trench starts to pinch |
+| The crash | 0:30 | At the top of the narrowing he slips through the makers' collar; she, eyes shut, too big for it, slams in and wedges (as she was too big for the blowhole), on screen: the camera holds on her and he drifts in the sudden quiet. She snaps at the gap, then wrenches free and is gone up into the black: she has failed. He falls on alone down the narrowing and through the narrows, rights himself and lands. He takes the kelp in peace |
+| The hatch | 0:15 | The taking wakes a makers' hatch in the east wall; he crawls in; it seals behind him; the water drains away through their grates; a hatch over him slides open into the air |
+| The pocket | 0:50 | Up the shaft into an air pocket: the white theme clear now, drips. The makers' flat floor; the mural; her white; the tunnel; her door; the Wreck's first sight |
 
 - **The kelp (the owner's):** the mural's kelp exactly (one drawing, as the coral is), magic alien kelp, lit by green, teal, yellow and blue lights at the very end of the
   run; he takes it from the centre of the lights. Its green flares through her milky bell as it goes into his pack
@@ -1168,8 +1169,8 @@ thinking:** no puzzles; everything in it must read at a glance. The tension is s
 - **The watchers (the owner's, changed after first play: they replace the little fish):** the flock that dove into the
   sea ahead of him at the end of the Reef travels with him all the way down. In the chase three lead, each steering
   into the gap under the next rock (the way, for the eye), four flank him; on the floor they circle the kelp's lights;
-  as she lunges they dart into the crawl space ahead of him (the way again). The light note: in the pocket they pop
-  up out of the puddle one by one and hop out onto the makers' floor, then follow him, watching, and sit behind him at
+  as the hatch opens they dart into the lock ahead of him (the way again) and are sealed in with him. The light note:
+  in the pocket they pop up out of the shaft one by one and hop out onto the makers' floor, then follow him, watching, and sit behind him at
   the mural; at the end they fly on ahead of him down the tunnel to the Wreck.
 - **The egg:** one, in a side nook in the walls (above). Off the way; never needed.
 - **The music (the owner's):** heart-racing electronic, "Daft Punk mixed with the Prodigy": a fast breakbeat, filtered
@@ -1178,9 +1179,10 @@ thinking:** no puzzles; everything in it must read at a glance. The tension is s
   the half step and the tritone, low detuned stabs, a low drone; in the last stretch a siren between E and F. (The
   Shallows' tune is gone from it: it made it jolly.) It hits as she comes, and cuts dead at her crash: silence on the
   floor until the kelp is his. **Then the white theme (the owner's; section 7):** muffled under the water from the kelp
-  through her lunge and the crawl space (glass alone over a drone: a cold thread, no fanfare); clear as he comes up
-  into the air pocket (the open-fifth pads, a soft flute); whole as she lights the mural with the last of her colour
-  (the horn under the tune, a slow heartbeat); then on through her door and the tunnel until the Wreck is in sight
+  through the lock (glass alone over a drone: a cold thread, no fanfare); clear as the lock drains and he is in the
+  air (the open-fifth pads, a soft choir, the tune on a breathy lead); whole as she lights the mural with the last of
+  her colour (the brass under the tune, strings over it, a slow heartbeat); then on through her door and the tunnel
+  until the Wreck is in sight
   and the level ends.
 - **Pace:** the chase is its own (the fall). On the floor and in the pocket, his walk a little quicker than the
   Shallows' (Proposed: 1.08), under the test area's ceiling.
@@ -1201,8 +1203,14 @@ above in place. To judge in play:
   `engine/depth.js`), only at speed.
 - **Checkpoints** every 2,200px (about 20 seconds), not at the stretches' starts, so a catch costs less than the table
   said.
-- **The lunge:** standing about, she takes him (gulped, back by the kelp, wedged again, the lunge over); running east
-  he has about three seconds to duck into the crawl space.
+- **The end, changed (the owner's, 2026-12-13: it was far too hard and didn't make sense; a quick player never saw
+  her coming until she smashed down by the lamps):** her lunge on the floor is gone. **She crashes and fails where
+  she can be seen:** their collar (`DR_JAM`) at the top of the narrowing, a gap of 64px; once he's through she charges
+  blind and slams in; the music cuts dead; the camera holds on her while he drifts (about two seconds: a held beat in
+  the quiet); she snaps at the gap, wrenches free and goes back up into the black. **The kelp in peace.** **A hatch
+  explains the wet to dry:** the taking wakes their hatch at the crawl's mouth; inside, it seals behind him (held),
+  the water drains away through grates in the duct's floor, the hatch over the shaft slides open, and he is in the
+  air (the pocket was a pool of air beside open water before; now it is sealed off from it).
 - **Her door, slow:** her reach takes twice as long as in the Reef (about 1.3 seconds), Barnes held.
 - **Not built yet:** her daughter at her side for a second; the walls blurred (the near streaks are); the
   Wreck's first sight is a placeholder hull and mast; her look in the chase is the Shallows' Mother turned jaws down
@@ -1222,7 +1230,14 @@ above in place. To judge in play:
   cage broken. **The mural's own aging (the owner's: seaweed):** draped in wrack from when the sea filled the pocket,
   brown-olive blades with a lighter rib and bladders hanging down its stone and over its panel's edges (never its
   pictures), dripping; a heap at its foot; a tide line across it and the pocket's wall, barnacles under it. The
-  crawl space a low duct of theirs; the tunnel their conduit, waking as her door opens.
+  crawl space a low duct of theirs, now their lock: a heavy hatch of their dark stone in a pale frame, her glyph on
+  it (lit as it wakes), grates in its floor, a shaft with rungs up to the hatch over it; the tunnel their conduit,
+  waking as her door opens.
+- **The Wreck's colours, creeping in (the owner's, 2026-12-13): cerise, deep purple and blue, ahead of the Wreck in
+  full.** In the pocket they come from the east: a deep purple under its roof, blue low, cerise across the floor;
+  on the mural only a hint (a cerise edge on its stone's east side, a purple cast, a little blue); leaking round her
+  door's edges while it's shut; filling the tunnel as she opens it; the Wreck's first sight in them (deep purple
+  air, blue below, cerise low and inside her hull). Never on Jelly: her white stays pure (the owner's).
 
 
 ### The Wreck (area 4)
@@ -1407,7 +1422,7 @@ the ring slowly, and she is grey (a still moment; it says holding him up costs h
 mural, in the owner's words (to come; a starting point: "CAN YOU HOLD ON?").
 
 *The shanty.* On the white theme, keeping it colourless (open fifths, thirds bleached to fourths), recast: a rolling
-6/8 lilt; call and response (a lone voice of glass and flute calls her drained tune; a low synthetic crew answers);
+6/8 lilt; call and response (a lone voice calls her drained tune; a low synthetic crew answers);
 stamping and creaking timber for the beat; a hurdy-gurdy drone; tuning that wavers a little, like a song through a
 hull. **Proposed:** the answering crew is the octopuses, and their song is her tune, the makers' old sailing song: her
 tune older than she is, never explained. **By chapter:** the Gangway, drone, creaks and a far call, as if the ship
@@ -1564,6 +1579,11 @@ sling knocks it in); the heavy ring and yoke up in the tier's rafters are dim, r
 | Date | Change |
 |---|---|
 | 2026-12-13 | The Wreck, chapter 4 built: THE HULL (the owner's yes to the plan: the frieze gallery, the heavy ring and the crate, hiding from the bosun's lantern, the egg in his cabin, the hold's door). See its Built note. The breach is no longer the end. No chute inside the hull (mine, for the owner). |
+| 2026-12-13 | The watchers' calls given meanings (the owner's: "Can we get them to mean different things A = 'pay attention to me' B = 'over here' C = generic call", and the call "triggered just before watchers appear"). A, their warbling call: just before each watcher comes into view (about a second's walk off screen, from its side, once a visit), as they arrive (the Landing's fly-in, the Spouts' at the start, the Coral's flock from the west, the Conch's birds coming down to him, just before the Deep Run's come up out of the shaft), and when one shows him something (the Landing's vista, each stone it lights; the Stacks' watcher lifting to take the conch; the Spouts' lifting off at the end). B, the two notes: leading him (the Stacks' bird from perch to perch and its "come on", the Coral's flock hopping along the ridge and diving off the cliff ahead of him, the Spouts' bird at the well). C, a new sound (the quick pair of sweeping chirps the ambience made, now a sound of its own): everything else: perched, startled, flying off, the Deep Run's popping up, the Wreck's, and all the far-off calling in the background, a little louder than before so it isn't lost under the score. The background never uses A or B now |
+| 2026-12-13 | The sound effects modernised (the owner's: they "definitely stick out" against the new score): no longer 8-bit at 22kHz but made at the device's rate in floating point, so their tails decay clean instead of gritty and the highs are real, not folded back; each filter kept to its old colour at the new rate; the sand steps and the title's surf rolled off above 9kHz so they don't fizz; loudness as before (within the sounds' own randomness, except the blocks' scrape about 1.5 dB softer and the rumble 1.4 dB fuller). Made lazily, so starting the sound does less than before (about 140ms of work at the first tap, from about 365). The sounds themselves (what each is made of) unchanged: a redesign, sound by sound, is the next step if wanted |
+| 2026-12-13 | The new score the game's only music (the owner's, having heard it: "soooo much better... It keeps the vibe but improves everything about it. Please wire it in to the levels and remove all reference to the old tracks"). The old songs deleted from `game/audio.js` with the instruments only they used (their 8-bit harp, pad, flute, bass, drums, organ, harpsichord, acid, glass, electric piano, sub, pulse, horn, claps, shakers, his old breath), and HOMEBOUND's `deep`; the tunes and chords moved into `game/score.js`, which registers each song under its own name; `audio.js` keeps the sequencer, the sounds, the ambience and what the levels tell the music (`SND.state`). The jukebox's NEW rows and its LEVELS switch gone with them (the list as before the trial). The workbench, which played HOMEBOUND's `deep`, plays the Crags' song (the same deep ambience). The music's descriptions here brought up to the new score's instruments |
+| 2026-12-13 | The score rewritten (the owner's: "each track rewritten. Follow the guidance, the description, but drop the need for that Amiga sound. Sweeping modern electronic soundtrack is the flavour of the day. Bring emotions, drama, and intrigue to the party"), on trial: all ten songs, each to its brief (its key, tempo, tune and sections, and all a level drives: the crags' air, the coral's door, the Deep Run's stretches and crash, the white theme's and the shanty's stages, the well's fall to a heartbeat), in `game/score.js`, as `<song>_new`. Live synth voices at the full sample rate (wide pads, strings, a brass voice, a formant choir, a breathy lead), plucked arpeggios through a tempo-synced ping-pong delay, modern drums, risers, impacts and sidechain pumping, a room per song. New in the writing: the title's triumph on brass and strings in octaves over a half-time beat, with impacts; the Stacks' clock and its bell on the tritone; the Spouts' tune on a low brass; the Conch's drone and the Shallows' tune drifting down from far above (the sound pass's proposal); the Crags' tritone rising as a brass groan, his breath and heart close, past the grey water; the Coral's choir; the Deep Run's hook (the theme's shape, A D F E turned B E F E, in her rage) and a breakdown that slams back in; the white theme's choir and brass; the shanty's formant crew and a ship's horn far off. It carries the fixes (every note its whole length, heard on a phone, one loudness), so the FIXED trial is gone. In the jukebox each song as NEW (test play); its switch (N) has the levels play the new music. |
+| 2026-12-13 | (Superseded the same day by the rewrite, above.) The music's review (the owner's: graded for professional quality and atmosphere, to be memorable and cinematic). Three fixes found in every song, on trial as each song's FIXED version in the jukebox (test play only; the levels still play the songs as they were until the owner hears them): held notes last their whole length (a sample played faster for a higher note ran out early: the white theme's last D at 45% of its length, the title's high A at 48%, pad chords losing their top notes mid-bar; the flute and horn now sustain); heard on a phone (the conch's heartbeat was all but silent on a phone's speaker, the Deep Run's bass and kick lost their punch: their harmonics and a knock added, the low end kept); the songs within about 5 dB of each other (they spanned 15: the Deep Run -22 LUFS, the coral -36, the shanty far off -36): full songs -29, the Deep Run -27, the quiet scenes -31 to -32. |
 | 2026-12-13 | The Wreck, chapter 3 built: THE TOPS (the owner's: the makers' machinery taking over, the makers dark, the octopuses a threat, a captured octopus). See its Built note: the crane's slewing jib, the station and the car down to the mizzen, the specimen, the clamp, the jaw and the cutter, the hauler-grabbers, the flickering ring, the nest's view, the egg past the jaw, the breach. Vista lines are drafts for the owner. |
 | 2026-12-13 | The Wreck, from play (the owner didn't see the octopus): the chapter's end waits for the grabber's first go (landing on the far lip he reached the mast while it was still flashing; now it peeks, flashes, reaches, is stung and sulks, about two seconds, then the end). The snatch plays again on a resumed Wreck (a saved checkpoint had marked it played, so a returning player never saw it), not on Restart; and it can fire anywhere up to the well (a quick player beat the bird). |
 | 2026-12-13 | The owner's second play of the Shrouds: up to the top; the sling good now; pirate octopuses working, the makers' sci-fi coming through, Jelly's dulling noticed. Then: (1) the octopuses no threat (only shocked): stung, one now swats back, shoving him about 40px from its hole with a hop (off his ledge near its end: a tier lost), a stone knocked out of his hands (`octoShove`); on the pair's yard the near one's swat throws him into the far one's reach while her sting rests: the plug matters. (2) the first stone read as a coral-level box: the crate replaced by a makers' jointed arm holding each stone out in a black claw, a teal scan on it (open once taken). (3) no music heard: the shanty never moved to its Shrouds stage (call and response), and its Gangway stage was too faint; both fixed. (4) more makers' machinery as the Wreck goes on: the ship ensnared, the makers dark (eventually), against Jelly's warmth: for the Tops on. |
@@ -1582,6 +1602,7 @@ sling knocks it in); the heavy ring and yoke up in the tier's rafters are dim, r
 | 2026-12-12 | The Deep Run, the owner's note: upright (on the floor, in the pocket, at the mural) her bell sits on his helmet as it does head down: seated by his frames (its crown just over his helmet's, its rim at the helmet's foot, centred, short tentacles at his collar); it was too low and a pixel to the side, over his visor and chest. Her light and her reach come from there. |
 | 2026-12-12 | The Deep Run's kelp (the owner's): the kelp he picks up matches its picture on the mural, as the coral does: one drawing (`MURAL_KELP`, `drawKelpStrand`, in game/mural.js), the mural's at 1, the world's at 2, standing in its basin and carried the same through her taking it (was three swaying fronds). |
 | 2026-12-12 | The Deep Run's mural (the owner's): the pearl flickers in and fades back to stone at the Reef's kelp's timing (80 frames after the sonar ping, was 90), its glow the same; the kelp glows a moment as it locks in, as the coral did; the conch and coral stay lit throughout. |
+| 2026-12-13 | The Deep Run's end (the owner's: far too hard, and the wet-to-dry made no sense): Mother crashes and fails at their collar at the top of the narrowing, on screen (the camera holds on her; he drifts in the quiet), then is gone; her lunge removed, the kelp taken in peace; a makers' hatch and lock (sealed, drained, the hatch over him open) make the wet dry; the Wreck's colours (cerise, deep purple, blue) creep in at the mural, round her door, down the tunnel and in the Wreck's first sight. |
 | 2026-12-12 | The Deep Run's art pass (the owner's): the level in the makers' visual language, more of it the deeper he goes (the owner's choice: raw rock at the top with their sliding slabs; buried pieces; their lining in runs with collars and a pulsing thread; beams; fallen blocks; far pillars; the narrows their throat; their hall at the bottom). The kelp's four lights made lamps (crystals in cages on posts, pools of light, motes; a basin for the kelp; her glyph great over the shrine, flaring as it's taken). The mural aged with wrack (seaweed blades, dripping, a heap at its foot, a tide line, barnacles). The crawl space a duct, the tunnel their conduit, her door in their frame. Drawing kept as cheap as before (the rock one textured shape a side, the bottom's back drawn once). |
 | 2026-12-12 | The jukebox (the owner's): THE WHITE THEME added, after the Deep Run's song, played whole (horn and heartbeat, as at the mural). A level can list other songs (`also`). |
 | 2026-12-12 | The white theme (the owner's), in place of the triumph from the kelp to the Wreck, which would have played over her lunge and her loss: her tune with the colour drained out (the title theme's tune at half pace, every third bleached to a fourth, open fifths, no thirds), growing as she drains: muffled glass under the water, clear in the air pocket, whole as she lights the mural. A game-wide motif: the music carries it from here on (section 7). Its song `white`; `deeprunwin` gone. |

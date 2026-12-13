@@ -344,8 +344,8 @@ function homeTick(L){
   const H = L.home; if(!H) return;
   const t = ++H.t; P.vx = 0;
   if(P.fold > 0) P.fold--;                                       // her bell folds back onto his pack as he lands (held: the chute's own tick doesn't run)
-  if(t === 1){ H.from = SH4_WATCHERS.map(W => ({x: W.x, y: W.y})); SH4_WATCHERS.forEach(W => W.gone = true); SND.sfx('call', 1, 0, 0.7); }
-  if(t === 40) SND.sfx('call2', 1.1, 0.3, 0.6);
+  if(t === 1){ H.from = SH4_WATCHERS.map(W => ({x: W.x, y: W.y})); SH4_WATCHERS.forEach(W => W.gone = true); watcherCall('look', P.x, 1, 0.7, true); }
+  if(t === 40) watcherCall('chat', P.x + 40, 1.1, 0.6, true);
   if(t === SH4_HOME.off){ JELLY.away = true; SND.sfx('chute', 1.3, 0, 0.5); }
   if(t === SH4_HOME.take[1]) SND.sfx('glint', 1.0, 0, 0.6);
   if(t === SH4_HOME.flare[0]){ SND.sfx('chime', 1.2, 0, 0.8); SND.sfx('glint', 1.5, 0, 0.5); }
@@ -471,6 +471,7 @@ const PLAY_SH4 = {
     return s.socket === SH4_K[0] && !sh4Full(L, 0) ? SH4_G.k0 : SH4_G.stone; },
   tick(){
     const L = LEVEL;
+    watchersHerald(SH4_WATCHERS);                             // (each one's "look", just before it comes into view)
     openTick(L); airTick(L); pitTick(L); grabTick(L); homeTick(L); endTick(L); gateTick(L); seaTick(L);
     updateAlienDoor(SH4_DOOR);                                // (she works it while he stands: held)
     if(L.air) SND.conchAir(L.air.o2, !!L.grab && L.grab.t >= SH4_GRAB.dark);

@@ -28,10 +28,11 @@ function jukePlay(i){
   if(SND.deepRunMusic) SND.deepRunMusic(T.song === 'deeprun' ? 1 : 0, 4);   // the Deep Run's: at its height (once it's in)
   if(SND.white) SND.white(T.song === 'white' ? 2 : 0);                      // the white theme: whole, as at the mural
   if(SND.shanty) SND.shanty(T.song === 'shanty' ? 2 : 0);                   // the shanty: the whole crew
+  if(SND.pirate) SND.pirate(T.song === 'shanty' ? 1 : 0);                  // ...and their jig, as it ends up
   if(!SND.musicOn){ SND.toggleMusic(); showToast('MUSIC ON'); }          // choosing a song is asking to hear it
   SND.setSong(T.song); JB.playing = i;
 }
-function jukeLeave(){ SND.coralMusic(0); if(SND.deepRunMusic) SND.deepRunMusic(0, 1); if(SND.white) SND.white(0); if(SND.shanty) SND.shanty(0); SND.setSong(GAME.titleSong); mode = 'title'; titleT = 0; }
+function jukeLeave(){ SND.coralMusic(0); if(SND.deepRunMusic) SND.deepRunMusic(0, 1); if(SND.white) SND.white(0); if(SND.shanty) SND.shanty(0); if(SND.pirate) SND.pirate(0); SND.setSong(GAME.titleSong); mode = 'title'; titleT = 0; }
 
 // The list: rows on a scroll (JB.scroll, in rows). Keys move the choice and the list follows it; on a phone a finger
 // drags the list (with a little momentum), a tap plays a song, and the rows are taller, for a fingertip.

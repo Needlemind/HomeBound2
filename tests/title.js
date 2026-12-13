@@ -62,6 +62,10 @@ const line = (name, ok, r) => console.log(JSON.stringify({ [name]: ok ? 'PASS' :
       if (i < 0) return { none: true }; jukePlay(i); const song = SND.song, stage = SND.whiteStage; jukeLeave();
       return { i, d, song, stage, after: SND.whiteStage, name: ts[i].name }; });
     line('jukeboxWhite', !r.none && r.i === r.d + 1 && r.song === 'white' && r.stage === 2 && r.after === 0, r); }
+  // the shanty: as it ends up (the whole crew, stage 2, and their jig whole); leaving puts both back
+  { const r = await p.evaluate(() => { const i = jukeTracks().findIndex(T => T.song === 'shanty'); if (i < 0) return { none: true };
+      jukePlay(i); const song = SND.song, stage = SND.shantyStage, jig = SND.pirateK; jukeLeave(); return { song, stage, jig, after: [SND.shantyStage, SND.pirateK] }; });
+    line('jukeboxShanty', !r.none && r.song === 'shanty' && r.stage === 2 && r.jig === 1 && r.after.join() === '0,0', r); }
   // test play off and nothing reached: only the title's song and the first level's are open
   { const r = await p.evaluate(() => { const tp = GAME.testPlay; GAME.testPlay = false; localStorage.clear();
       const open = jukeTracks().map(T => jukeOpen(T)); openJukebox(); jukePlay(open.length - 1); const shut = SND.song !== jukeTracks()[open.length - 1].song;

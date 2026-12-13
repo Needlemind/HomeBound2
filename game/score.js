@@ -82,7 +82,12 @@
   const WH_B = [[[74,8],[0,8]], [[71,8],[76,8]], [[74,16]], [[0,16]]];                          // what's left of it: a fragment, then nothing
   const SH_A = [[[69,4],[74,2],[79,4],[76,2]], [[74,4],[74,2],[71,6]], [[71,4],[74,2],[79,4],[79,2]], [[76,4],[74,2],[76,6]]];   // the call: her tune, drained, swaying
   const SH_B = [[[74,6],[0,6]], [[71,4],[76,2],[74,6]], [[0,12]], [[69,6],[0,6]]];                                          // what's left of it
-  const SH_R = [[[0,12]], [[0,6],[62,4],[57,2]], [[0,12]], [[0,6],[57,3],[62,3]]];                                         // the crew's answer, low: "heave"
+  const SH_R = [[[0,12]], [[0,6],[62,4],[57,2]], [[0,12]], [[0,6],[57,3],[62,3]]];
+  // the crew's jig (the owner's: from the Tops the Wreck's music turns to pirates and fun): their own tune, skipping,
+  // in D with its flat seventh (C natural, the sailor's note) and its thirds: the crew's colour, not hers
+  const PJ_A = [[[74,3],[76,1],[78,2],[81,4],[78,2]], [[79,2],[78,2],[76,2],[74,3],[71,1],[74,2]], [[78,3],[79,1],[81,2],[84,2],[81,2],[78,2]], [[76,3],[74,1],[73,2],[69,6]]];
+  const PJ_B = [[[71,2],[74,2],[78,2],[76,3],[74,1],[71,2]], [[79,4],[78,2],[76,4],[74,2]], [[74,2],[78,2],[81,2],[84,3],[83,1],[81,2]], [[79,3],[78,1],[76,2],[73,6]]];
+  const PJC = { D5: { t: [62, 66, 69], b: 38 }, B5: { t: [59, 62, 66], b: 35 }, G5: { t: [55, 59, 62], b: 31 }, A4: { t: [57, 61, 64, 67], b: 33 } };   // its chords, the thirds back                                         // the crew's answer, low: "heave"
   const CH = Object.assign({}, SHC, RFC, TTC);
   const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
   let ac = null, sr = 44100, sg, glue, murk, dry, pumpG, close, revIn, rev, revOut, delIn, dL, dR, fb, cut = false;
@@ -316,6 +321,9 @@
     choir: { osc: U('sawtooth', 3, 10), vowel: 'a', a: 0.7, d: 1, s: 0.9, r: 1.8, v: 0.09, rev: 0.6 },
     choirO:{ osc: U('sawtooth', 3, 10), vowel: 'o', a: 0.25, d: 1, s: 0.9, r: 0.7, v: 0.11, rev: 0.5 },
     drone: { osc: [['sawtooth', 0, -5, 1, 0], ['sawtooth', 0, 5, 1, 1], ['sine', -12, 0, 1, 2]], f: [380, 0, 0, 0], kt: 0.2, q: 0.8, a: 2.5, d: 2, s: 0.9, r: 3, v: 0.05, rev: 0.5 },
+    steel: { bake: 1, osc: [['sine', 0, 0, 1, 2]], fm: [2, 2.2, 0.18], f: [7000, 0, 0, 0], a: 0.003, d: 0.9, s: 0, r: 0.35, v: 0.07, rev: 0.35, del: 0.2 },   // a steel pan
+    marimba: { bake: 1, osc: [['sine', 0, 0, 1, 2], ['sine', 24, 0, 0.22, 2], ['sine', 12, 3, 0.1, 2]], f: [6000, 0, 0, 0], a: 0.002, d: 0.45, s: 0, r: 0.2, v: 0.075, rev: 0.3 },
+    organ: { bake: 1, osc: [['square', 0, 0, 0.45, 2], ['sine', 12, 0, 0.6, 2], ['sine', 19, 0, 0.25, 2]], f: [1900, 0, 0, 0], a: 0.004, d: 0.12, s: 0.55, r: 0.05, v: 0.03, rev: 0.25 },   // the skank's chop
     hurdy: { osc: [['sawtooth', 0, -4, 1, 0], ['sawtooth', 0, 4, 1, 1], ['square', 0, 0, 0.4, 2]], f: [1300, 0, 0, 0], ft: 'bandpass', q: 0.9, trem: [6.5, 0.3], a: 0.15, d: 1, s: 0.9, r: 0.6, v: 0.06, rev: 0.35 },
   };
   for (const k in PR) PR[k].id = k;
@@ -625,27 +633,55 @@
   // rolling 6/8, open fifths, no thirds; a lone voice calls, a low synthetic crew answers ("heave"); a hurdy-gurdy
   // drone; stamps and creaking timber for the beat; the tuning wavering, like a song through a hull; a ship's horn far
   // off. By chapter (SND.shanty): 0, the drone, the creaks, a far call, as if the ship sang; 1, call and response,
-  // the hurdy-gurdy's pulse; 2, the whole crew, stamping and clapping ═══
+  // the hurdy-gurdy's pulse; 2, the whole crew, stamping and clapping.
+  // Then the crew's jig (SND.pirate, 0 to 1, across the Tops; the owner's: fun and pirates, a Caribbean lilt, our
+  // own tune): the ship steadies (the wavering, the drone and the "heave" fade) as a pirate band takes the song over,
+  // a layer at a time: a bouncing bass, a marimba's arpeggios, an organ's off-beat chops, bongos and a shaker, then
+  // their own skipping tune (PJ_A under her call, PJ_B in the open) on a steel pan, a whistle doubling it, and brass
+  // stabs. Her call stays drained over it all: the colour is theirs, not hers ═══
   song('shanty', {
-    bpm: 96, rows: 12, room: 'hall', fb: 0.4, dly: 0.5, trim: () => [0.57, 0.48, 0.42][ST.SHM.stage] || 0.45,
-    sec: { S1: { ch: ['D5', 'G5', 'D5', 'A4'], lead: SH_A }, S2: { ch: ['B5', 'G5', 'D5', 'A4'], lead: SH_B } },
+    bpm: 96, rows: 12, room: 'hall', fb: 0.4, dly: 0.5, trim: () => ([0.57, 0.48, 0.42][ST.SHM.stage] || 0.45) * (1 - 0.3 * (ST.SHM.pirate || 0)),
+    sec: { S1: { ch: ['D5', 'G5', 'D5', 'A4'], lead: SH_A, jig: PJ_A }, S2: { ch: ['B5', 'G5', 'D5', 'A4'], lead: SH_B, jig: PJ_B } },
     order: ['S1', 'S1', 'S2'],
     row(t, S, bar, row) {
-      const R = 60 / 96 / 4, c = WHC[S.ch[bar]], st = ST.SHM.stage, w = 9 * Math.sin(t * 0.7) + 5 * Math.sin(t * 2.3);   // (wavering, in cents)
-      if (row === 0) note(t, [c.bass + 12, c.bass + 19], 12 * R, PR.hurdy, { v: st ? 0.65 : 0.5, cents: w });
-      if (row === 0 && bar % 2 === 0) note(t, c.bass, 22 * R, PR.sub, { v: 0.75, cents: w });
-      if (st >= 1 && row % 6 === 0) note(t, c.bass + 24, 4 * R, PR.hurdy, { v: 0.35, cents: w, bright: 1.6 });   // the hurdy-gurdy's buzz
+      const R = 60 / 96 / 4, c = WHC[S.ch[bar]], st = ST.SHM.stage, k = ST.SHM.pirate || 0;
+      const rp = (a, b) => Math.max(0, Math.min(1, (k - a) / (b - a))), old = 1 - rp(0.2, 0.75);   // a layer's share; what's left of the eerie
+      const w = (9 * Math.sin(t * 0.7) + 5 * Math.sin(t * 2.3)) * (1 - 0.8 * rp(0, 0.6));      // (wavering, in cents: steadying)
+      if (row === 0 && old > 0) note(t, [c.bass + 12, c.bass + 19], 12 * R, PR.hurdy, { v: (st ? 0.65 : 0.5) * (0.3 + 0.7 * old), cents: w });
+      if (row === 0 && bar % 2 === 0 && old > 0) note(t, c.bass, 22 * R, PR.sub, { v: 0.75 * old, cents: w });
+      if (st >= 1 && row % 6 === 0 && old > 0) note(t, c.bass + 24, 4 * R, PR.hurdy, { v: 0.35 * old, cents: w, bright: 1.6 });   // the hurdy-gurdy's buzz
       if ((row === 0 && bar % 2 === 1) || (st >= 1 && row === 6)) hit(t, 'stomp', st >= 1 ? 0.55 : 0.25, st ? { rev: 0.2 } : { rev: 0.9 });   // a stamp on the boards
       if (st >= 2 && row === 0) { hit(t, 'stomp', 0.6, { rev: 0.2 }); hit(t, 'kick', 0.3); pump(t, 0.25, 0.4); }
       if (st >= 2 && (row === 3 || row === 9)) hit(t, 'clap', 0.18, { rev: 0.5, pan: 0.3 });
       if (row === 4 && (bar === 1 || bar === 3) && S.lead === SH_A) hit(t, 'creak', 0.3, { rate: 0.75 + bar * 0.05, pan: bar === 1 ? -0.6 : 0.6, rev: 0.6 });   // the timbers
-      if (S.lead === SH_B && bar === 0 && row === 0) note(t, 50, 18 * R, PR.brass, { v: 0.6, bright: 0.35, rev: 0.8, cents: w });   // a ship's horn, far off
+      if (S.lead === SH_B && bar === 0 && row === 0) note(t, 50, 18 * R, PR.brass, { v: 0.6 * (0.4 + 0.6 * old), bright: 0.35, rev: 0.8, cents: w });   // a ship's horn, far off
       for (const [m, len] of at(S.lead, bar, row)) { const d = len * R * 0.92;                                // the call
-        if (st === 0) { note(t, m, d, PR.bell, { v: 0.7, cents: w, rev: 0.9, pan: 0.3 }); note(t, m - 12, d, PR.glass, { v: 0.4, cents: w, pan: -0.3 }); }
-        else { note(t, m, d, PR.lead, { v: 0.95, cents: w, del: 0.3, pan: 0.25 }); note(t, m + 12, d, PR.glass, { v: 0.2, cents: w, pan: -0.3 }); } }
-      if (st >= 1 && S.lead === SH_A) for (const [m, len] of at(SH_R, bar, row)) { const d = len * R * 0.9;   // the crew answers
-        note(t, m - 12, d, PR.choirO, { v: st >= 2 ? 1 : 0.7, cents: w - 6, pan: -0.2 }); note(t, m - 24, d, PR.bass, { v: 0.4, cents: w });
-        if (st >= 2) note(t, m - 17, d, PR.choirO, { v: 0.7, cents: w + 7, pan: 0.4 }); }
+        if (st === 0 && k < 0.3) { note(t, m, d, PR.bell, { v: 0.7, cents: w, rev: 0.9, pan: 0.3 }); note(t, m - 12, d, PR.glass, { v: 0.4, cents: w, pan: -0.3 }); }
+        else { note(t, m, d, PR.lead, { v: 0.95, cents: w, del: 0.3, pan: 0.25 }); note(t, m + 12, d, PR.glass, { v: 0.2 * old, cents: w, pan: -0.3 }); } }
+      if (st >= 1 && S.lead === SH_A && old > 0) for (const [m, len] of at(SH_R, bar, row)) { const d = len * R * 0.9;   // the crew answers
+        note(t, m - 12, d, PR.choirO, { v: (st >= 2 ? 1 : 0.7) * old, cents: w - 6, pan: -0.2 }); note(t, m - 24, d, PR.bass, { v: 0.4 * old, cents: w });
+        if (st >= 2) note(t, m - 17, d, PR.choirO, { v: 0.7 * old, cents: w + 7, pan: 0.4 }); }
+      if (k <= 0.1) return;
+      // ── the crew's jig ──
+      const J = PJC[S.ch[bar]];
+      const bv = rp(0.1, 0.3);                                     // a bass that bounces: root, fifth, octave, fifth
+      if (bv && row % 2 === 0 && row !== 2 && row !== 8) { const m = J.b + [0, 0, 7, 12, 0, 7][row / 2]; note(t, m, (row % 6 === 0 ? 3 : 1.6) * R, PR.bass, { v: 0.9 * bv, cents: w }); }
+      const mv = rp(0.25, 0.45);                                   // a marimba's arpeggios, on the eighths
+      if (mv && row % 2 === 0) note(t, J.t[[0, 1, 2, 1, 2, 0][row / 2] % J.t.length] + 12, 2 * R, PR.marimba, { v: 0.8 * mv, pan: -0.45 + (row / 12) * 0.9 });
+      const ov = rp(0.4, 0.6);                                     // the organ's chops, off the beat
+      if (ov && (row === 4 || row === 10 || row === 2 || row === 8)) note(t, J.t, R * 0.9, PR.organ, { v: ov * (row % 6 === 4 ? 1 : 0.55), pan: 0.35 });
+      const dv = rp(0.5, 0.7);                                     // bongos and a shaker
+      if (dv) { if (row % 2 === 0) hit(t, 'shaker', 0.16 * dv * (row % 6 === 0 ? 1 : 0.6), { pan: 0.5 });
+        const bg = { 3: 2.6, 4: 3.1, 9: 2.6, 10: 3.1, 11: 3.4 }[row]; if (bg && !(row === 11 && bar % 2 === 0)) hit(t, 'tom', 0.3 * dv, { rate: bg, pan: -0.4, rev: 0.15 }); }
+      const kv = rp(0.65, 0.85);                                   // a light kick on the beats, a clap on the second
+      if (kv && row % 6 === 0) { hit(t, 'kick', 0.32 * kv); if (st < 2) pump(t, 0.15 * kv, 0.35); }
+      if (kv && row === 6) hit(t, 'clap', 0.14 * kv, { rev: 0.4, pan: -0.2 });
+      const jv = rp(0.6, 0.8);                                     // their tune: under her call in S1, in the open in S2
+      if (jv) for (const [m, len] of at(S.jig, bar, row)) { const d = len * R * 0.95, lo = S.lead === SH_A ? -12 : 0;
+        note(t, m + lo, d, PR.steel, { v: jv, pan: -0.15 });
+        if (k > 0.8 && S.lead === SH_B) note(t, m, d, PR.lead, { v: 0.7 * rp(0.8, 1), pan: 0.3, del: 0.2 }); }   // a whistle with it
+      const sv = rp(0.85, 1);                                      // brass stabs: the swagger
+      if (sv && S.lead === SH_B && (row === 0 || (row === 9 && bar % 2 === 1))) note(t, J.t.map(m => m + 12), 1.5 * R, PR.brass, { v: 0.55 * sv, bright: 1.4 });
     },
   });
 })();

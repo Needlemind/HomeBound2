@@ -272,8 +272,9 @@ const SND = (() => {
   function deepRunMusic(on, lvl) { DRM.on = on; if (lvl != null) DRM.lvl = lvl; }
   const WHM = { stage: 0 };
   function white(stage) { WHM.stage = stage; }
-  const SHM = { stage: 0 };
+  const SHM = { stage: 0, pirate: 0 };
   function shanty(stage) { SHM.stage = stage; }
+  function pirate(k) { SHM.pirate = Math.max(0, Math.min(1, k)); }   // the crew's jig taking the shanty over (0 to 1: the Tops, game/wreck.js)
   let song = null, want = 'title', sec = 0, bar = 0, row = 0, next = 0;
   // the songs (game/score.js adds each one before the music starts)
   const SONGS = {};
@@ -431,5 +432,5 @@ const SND = (() => {
   function spectrum(out) { if (!scope || !ac || ac.state !== 'running') return false; scope.getByteFrequencyData(out); return true; }
   const core = () => ac && { ac, musicBus, sampleRate: ac.sampleRate };
   const state = { SPS, CNS, CRL, DRM, WHM, SHM };
-  return { core, state, addSong, start, sfx, spectrum, songLength, songPos, lap, toggleMusic, duck, rain, setSong, wellMood, conchAir, coralMusic, deepRunMusic, white, shanty, drag, get shantyStage() { return SHM.stage; }, get deepRunOn() { return DRM.on; }, get whiteStage() { return WHM.stage; }, get coralOn() { return CRL.on; }, get song() { return want; }, get musicOn() { return musicOn; }, get running() { return !!ac && ac.state === 'running'; } };
+  return { core, state, addSong, start, sfx, spectrum, songLength, songPos, lap, toggleMusic, duck, rain, setSong, wellMood, conchAir, coralMusic, deepRunMusic, white, shanty, pirate, drag, get shantyStage() { return SHM.stage; }, get pirateK() { return SHM.pirate; }, get deepRunOn() { return DRM.on; }, get whiteStage() { return WHM.stage; }, get coralOn() { return CRL.on; }, get song() { return want; }, get musicOn() { return musicOn; }, get running() { return !!ac && ac.state === 'running'; } };
 })();

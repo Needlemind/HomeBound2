@@ -238,6 +238,14 @@ let r;
   r = await p.evaluate(() => { fresh(); const a = JELLY.bleach; go(600); const b = JELLY.bleach; stand(2000, WK_DECK.y); go(2); return {a, b, c: +JELLY.bleach.toFixed(3)}; });
   check('her white greys with progress (not time): 1 at the tunnel, still about 1 after waiting there, greyer by the well', r.a === 1 && r.b < 1.02 && r.c > 1.1, r);
 
+  // the music: the crew's jig takes the shanty over across the Tops (progress, never time, never back)
+  r = await p.evaluate(() => { fresh(); const atStart = SND.pirateK; wkSaved().cp = WK_CP_CAP; saveProgress(); beginLevel(LEVELS.findIndex(l => l.L === WK)); go(1);
+    const mast = SND.pirateK, k = []; const tk = x => { P.x = x; levelPlay().tick(); return +SND.pirateK.toFixed(2); };
+    for (const x of [2900, 3200, 3466]) k.push(tk(x)); const back = tk(2700), wait = (go(200), +SND.pirateK.toFixed(2)), end = tk(WK_POOP.hole[0] + 4);
+    fresh(); return { atStart, mast: +mast.toFixed(2), k, back, wait, end, again: SND.pirateK }; });
+  check('the shanty to the crew\'s jig: none on the Gangway or at the masthead; rising as he crosses the Tops; never back (walking west, waiting); whole at the breach; begun again, none',
+    r.atStart === 0 && r.mast < 0.05 && r.k[0] > r.mast && r.k[1] > r.k[0] && r.k[2] > r.k[1] && r.back === r.k[2] && r.wait >= r.k[2] && r.end === 1 && r.again === 0, r);
+
   console.log(JSON.stringify(errs));
   await b.close();
 })();

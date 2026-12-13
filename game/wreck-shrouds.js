@@ -31,10 +31,11 @@ const WK_FY = [                                                   // its lower y
   {x0: 2130, x1: 2292, y: 510, side: 1},                         // (through the mast and over the second's end: carrying, he drops onto it)
 ];
 const WK_FT = {x0: 2068, x1: 2302, y: 430, h: 8, rim: 300, rw: 10, hole: [2096, 2120]};   // the fore top: a sucker cup, its rims 130 tall
-const WK_STRUT = {x: 2292, w: 10};                               // its east rim runs on down to the deck: the makers' strut under the top
+const WK_STRUT = {x: 2292, w: 10, top: 268};                      // its east rim runs on down to the deck: the makers' strut under the top
+                                                                  // (its top over the rim's: neither a jump off the bracket nor a sling off the folded boom clears it)
 const WK_BRK = {x0: 2146, x1: WK_STRUT.x, y: 352};                 // the makers' bracket, clamped round the topmast, out to the strut (a sling east off the folded boom lands on it)
 const WK_POSTS = [{x: 2266, y: WK_BRK.y, to: 1}, {x: 2252, y: WK_FT.y, to: 0}];   // their switches, posts she touches: out (on the bracket), back (on the floor)
-const WK_BOOM = {px: 2200, py: 240, len: 60, a0: Math.atan2(52, -28), a1: Math.atan2(24, 58), swing: 64, drop: 6};   // their boom, pivoted on the topmast: in, its ring over the
+const WK_BOOM = {px: 2200, py: 240, len: 60, a0: Math.atan2(52, -28), a1: Math.atan2(8, 58), swing: 64, drop: 6};   // their boom, pivoted on the topmast: in, its ring over the
                                                                   // cup (the let-go); out, over the cup's east rim. Swung through the bottom, like a pendulum
 const WK_VENT = {x: 2096, w: 24, base: WK_FY[1].y, top: WK_FT.y - 26};               // their vent, up from the second yard through the top's floor
 // ── the main mast (its trunk at x 2630): the shroud's ratlines, the main top, its yards, its head ──
@@ -62,7 +63,7 @@ const WK_HATCH = [];                                              // their hatch
     S(T.x0 + T.rw, T.y, T.hole[0] - T.x0 - T.rw, T.h, 'top'); S(T.hole[1], T.y, T.x1 - T.rw - T.hole[1], T.h, 'top');
     Pl(T.hole[0], T.y, T.hole[1] - T.hole[0], 'hatch'); const H = WK.plats[WK.plats.length - 1]; H.w0 = H.w; H.w = 0; WK_HATCH.push(H);
     S(T.x0, T.rim, T.rw, T.y + T.h - T.rim, 'rim'); if(T !== WK_FT) S(T.x1 - T.rw, T.rim, T.rw, T.y + T.h - T.rim, 'rim'); }
-  S(WK_STRUT.x, WK_FT.rim, WK_STRUT.w, WK_DECK.y - WK_FT.rim, 'strut');                     // the fore top's east rim, on down to the deck
+  S(WK_STRUT.x, WK_STRUT.top, WK_STRUT.w, WK_DECK.y - WK_STRUT.top, 'strut');                     // the fore top's east rim, on down to the deck
   S(WK_MT.hole[1], WK_MT.y + WK_MT.h, WK_MT.x1 - WK_MT.hole[1], WK_SHR.top - WK_MT.y - WK_MT.h, 'bowl');   // the main top's bowl under it (a glide in under it meets it, and the shroud)
   Pl(WK_BRK.x0, WK_BRK.y, WK_BRK.x1 - WK_BRK.x0, 'bracket');
   for(const R of WK_RAT) Pl(R.x0, R.y, R.x1 - R.x0, 'rung');
@@ -163,8 +164,8 @@ function drawWKPostReach(L){
 }
 
 // where the watchers keep, as he goes: high on the foremast while he climbs it; on the main mast's head once he's across
-const WK_PERCH_FORE = [[2073, 298], [2297, 298], [2196, 116], [2700, 182], [2188, 124], [2604, 110], [2660, 112]];
-const WK_PERCH_MAIN = [[2604, 108], [2660, 110], [2630, 60], [2760, 150], [2500, 156], [2297, 298], [2188, 124]];
+const WK_PERCH_FORE = [[2073, 298], [2297, 266], [2196, 116], [2700, 182], [2188, 124], [2604, 110], [2660, 112]];
+const WK_PERCH_MAIN = [[2604, 108], [2660, 110], [2630, 60], [2760, 150], [2500, 156], [2297, 266], [2188, 124]];
 const wkShStage = L => L.cp >= WK_CP_MT || (P.x > WK_STRUT.x + 20 && P.y < WK_DECK.y - 30) ? 2 : L.cp >= WK_CP_FOOT || P.x > 2100 ? 1 : 0;
 
 // what the reach checker (tests/reach.js) should find, the whole level: the Gangway from her tunnel to the foremast's

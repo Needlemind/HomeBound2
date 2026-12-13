@@ -437,7 +437,7 @@ function wkPaintShrouds(g){
     // rim, a square clamp biting into the cup, the cut aglow
     wkCup(g, T);
     wkTent(g, [...spine.filter(([, y]) => y <= T.y + 2), ...wkCurl(cx, top, -Math.PI / 2, 11, 1.1, 1).slice(1)], 9, 1.2, {band: 11, suck: 9, side: -1});   // (the topmast rises from its floor)
-    wkMakersBeam(g, WK_STRUT.x, T.rim, WK_STRUT.w, foot - T.rim, {collar: 30, thread: true});
+    wkMakersBeam(g, WK_STRUT.x, WK_STRUT.top, WK_STRUT.w, foot - WK_STRUT.top, {collar: 30, thread: true});
     wkMakersBeam(g, WK_STRUT.x - 8, T.y - 4, 20, 14, {collar: 5}); R(WK_STRUT.x - 7, T.y, 4, 4, D.band); WK_EMIT.push([WK_STRUT.x - 12, T.y - 6, 1, 18, 'cut']);
     plaque(WK_STRUT.x + 5, T.rim + 40, 0.35);
     // their vent: an open-faced duct (a black channel, pale rails, teal seams) strapped up from the second yard to the

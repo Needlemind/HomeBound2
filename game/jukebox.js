@@ -8,7 +8,8 @@
 // (SND.spectrum, game/audio.js): bars in the copper's colours, their peaks falling slowly.
 // The songs a level scripts are set here: the coral room's lit (SND.coralMusic), his air full (SND.conchAir: the
 // conch's heartbeat steady, the crags' water clear), the Deep Run's at its height (SND.deepRunMusic, once it's in), the white theme whole (SND.white(2)).
-// A level's other songs (LEVELS' also) follow its own: the Deep Run's white theme.
+// A level's other songs (LEVELS' also) follow its own: the Deep Run's white theme; the Wreck's crew's jig (the shanty
+// as it ends up, its jig whole: an also with jig set, listed beside the eerie shanty).
 // Leaving puts the title's song back.
 
 const JB = {cur: 0, playing: 0, loud: 0, scroll: 0, vel: 0, drag: null, peaks: new Float32Array(32), bins: new Uint8Array(256)};
@@ -16,8 +17,8 @@ function jukeTracks(){
   const out = [{song: GAME.titleSong, name: 'HOMEBOUND 2', note: 'THE THEME', lvl: -1}], seen = {[GAME.titleSong]: 1};
   LEVELS.forEach((E, i) => { if(E.noJukebox || !E.song || seen[E.song]) return; seen[E.song] = 1;
     out.push({song: E.song, name: E.name, note: `LEVEL ${E.num}`, lvl: i});
-    (E.also || []).forEach(A => { if(seen[A.song]) return; seen[A.song] = 1;              // a level's other songs (also):
-      out.push({song: A.song, name: A.name, note: `LEVEL ${E.num}`, lvl: i}); }); });     // the white theme, from the Deep Run
+    (E.also || []).forEach(A => { const k = A.song + (A.jig ? ':jig' : ''); if(seen[k]) return; seen[k] = 1;              // a level's other songs (also):
+      out.push({song: A.song, name: A.name, note: `LEVEL ${E.num}`, lvl: i, jig: A.jig || 0}); }); });   // the white theme, the crew's jig
   return out;
 }
 const jukeOpen = T => !!GAME.testPlay || T.lvl <= bestLevel();
@@ -28,10 +29,11 @@ function jukePlay(i){
   if(SND.deepRunMusic) SND.deepRunMusic(T.song === 'deeprun' ? 1 : 0, 4);   // the Deep Run's: at its height (once it's in)
   if(SND.white) SND.white(T.song === 'white' ? 2 : 0);                      // the white theme: whole, as at the mural
   if(SND.shanty) SND.shanty(T.song === 'shanty' ? 2 : 0);                   // the shanty: the whole crew
+  if(SND.pirate) SND.pirate(T.jig ? 1 : 0);                                 // the crew's jig: whole (the shanty itself: eerie, none)
   if(!SND.musicOn){ SND.toggleMusic(); showToast('MUSIC ON'); }          // choosing a song is asking to hear it
   SND.setSong(T.song); JB.playing = i;
 }
-function jukeLeave(){ SND.coralMusic(0); if(SND.deepRunMusic) SND.deepRunMusic(0, 1); if(SND.white) SND.white(0); if(SND.shanty) SND.shanty(0); SND.setSong(GAME.titleSong); mode = 'title'; titleT = 0; }
+function jukeLeave(){ SND.coralMusic(0); if(SND.deepRunMusic) SND.deepRunMusic(0, 1); if(SND.white) SND.white(0); if(SND.shanty) SND.shanty(0); if(SND.pirate) SND.pirate(0); SND.setSong(GAME.titleSong); mode = 'title'; titleT = 0; }
 
 // The list: rows on a scroll (JB.scroll, in rows). Keys move the choice and the list follows it; on a phone a finger
 // drags the list (with a little momentum), a tap plays a song, and the rows are taller, for a fingertip.

@@ -108,7 +108,7 @@ const PLAY_WK = {
     L.flick = null; wkShReset(L);
     for(const O of [WK_OCTO0, ...WK_OCTOS]) octoReset(O);
     JELLY.grey = false; JELLY.away = false; JELLY.dim = 0; JELLY.sting = 0; JELLY.bleach = 1;   // white, for good (the Deep Run's end)
-    SND.shanty(L.cp >= WK_CP_FOOT ? 1 : 0, L.cp >= WK_CP_HULL ? 1 : 0); SND.setSong('shanty');   // (the song grows by chapter: from the Shrouds, call and response)
+    SND.shanty(L.cp >= WK_CP_FOOT ? 1 : 0, L.cp >= WK_CP_HULL ? 1 : 0); L.pirate = L.cp >= WK_CP_HULL ? 1 : 0; SND.pirate(L.pirate); SND.setSong('shanty');   // (the song grows by chapter: from the Shrouds, call and response; in the Hull, the jig whole)
     if(L.cp > 0) wkToCheckpoint(L, true);
     SPAWN = {x: WK_CP[L.cp].x, y: WK_CP[L.cp].y - STAND_H}; P.x = SPAWN.x; P.y = SPAWN.y;   // (there already: her first tick mustn't grey her from wherever he was)    // (the engine puts him at SPAWN after this: resumed, the checkpoint)
     wkFlockReset(L); wkArtReset(L);
@@ -130,6 +130,7 @@ const PLAY_WK = {
     const tops = L.cp >= WK_CP_CAP ? 0.12 * u((P.x - WK_CAP.x1) / (WK_JAW.x - WK_CAP.x1)) : 0;
     const hull = L.cp >= WK_CP_HULL ? 0.1 * (L.cp >= WK_CP_CREW ? 0.5 + 0.5 * u((3500 - P.x) / 760) : 0.5 * u((WK_LAND.x - P.x) / 950)) : 0;
     JELLY.bleach = Math.max(JELLY.bleach, 1 + 0.15 * u((P.x - 150) / (WK_END - 150)) + 0.15 * climb + tops + hull);   // white, greying (progress, never time): along, up, across the tops, down the hull
+    if(L.cp >= WK_CP_CAP){ L.pirate = Math.max(L.pirate || 0, L.cp >= WK_CP_HULL ? 1 : u((P.x - WK_CAP.x1) / (WK_POOP.hole[0] - WK_CAP.x1))); SND.pirate(L.pirate); }   // the crew's jig taking the shanty over, as he crosses the Tops (progress, never time; never back)
     wkTopsTick(L);
     wkFlockTick(L);
     wkArtTick(L);

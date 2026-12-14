@@ -739,11 +739,12 @@
       C: { ch: ['Dm', 'Bb', 'Gm', 'Asus'], lead: GR_C, beat: [0], thin: true }, end: { ch: ['Dm', 'Dm', 'Bb', 'Asus'], breath: true } },
     order: ['A', 'B', 'C', 'end'],
     row(t, S, bar, row) {
-      const R = 60 / 52 / 4, c = GRC[S.ch[bar]];
+      const R = 60 / 52 / 4, c = GRC[S.ch[bar]], lost = ST.LCM.lost, thin = 1 - 0.14 * lost;    // (the Lost City: a voice less with each power lost)
       if (row === 0) { note(t, c.bass, 15.5 * R, PR.sub, { v: S.breath ? 0.4 : 0.6 });
-        note(t, c.pad, 16 * R, PR.warm, { v: S.breath ? 0.3 : 0.45, bright: 0.45 }); }
+        note(t, c.pad, 16 * R, PR.warm, { v: (S.breath ? 0.3 : 0.45) * thin, bright: 0.45 - 0.05 * lost }); }
       if (row === 0 && bar % 2 === 0) note(t, [38, 45], 32 * R, PR.drone, { v: 0.35 });
-      if (row % 8 === 4 && !(S.breath && bar === 3)) { const k = (bar * 2 + (row >> 3)) % c.arp.length;   // glass: cold, slow, falling
+      if (row === 0 && bar % 2 === 1 && ST.LCM.hum > 0) note(t, [40, 47, 52], 32 * R, PR.drone, { v: 0.28 * ST.LCM.hum, pan: -0.3 });   // the city's hum: E and B, not her key
+      if (row % 8 === 4 && !(S.breath && bar === 3) && !(lost >= 1 && row === 4 && bar % 2)) { const k = (bar * 2 + (row >> 3)) % c.arp.length;   // glass: cold, slow, falling
         note(t, c.arp[c.arp.length - 1 - k] + 12, 6 * R, PR.glass, { v: S.breath ? 0.3 : 0.4, pan: -0.6 + (bar / 3) * 1.2 }); }
       if (S.beat && S.beat.includes(row) && !(S.thin && bar % 2)) hit(t, 'heart', (row ? 0.14 : 0.24) * (S.thin ? 0.7 : 1), { rev: 0.4 });   // her heart, thinning
       if (S.breath && bar === 0 && row === 2) hit(t, 'breath', 0.07, { rate: 0.5, rev: 0.9 });       // a last breath

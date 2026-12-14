@@ -1954,6 +1954,28 @@ and glossy pack (`JELLY.dark`); the grey theme's layers; the city's painting. Th
 ALONE... (the mural). 3. No ladders, no new moves; pushing blocks, yes. 4. The flower gets its own brief theme (above).
 5. The nursery's egg, hard to find. 6. The chapter names as proposed; the walk through the garden in his arms (above).
 
+**Built (2026-12-14), chapter 1, THE SEA GATE (`game/city.js`, `game/city-art.js`; her darkening in `game/jelly.js`;
+the grey theme's layers in `game/score.js`), for the owner's play test.** West to east, about two minutes: from black
+inside their gate (its portcullis down), the boom behind, the card; the passage, its runes waking as her light passes;
+her door; the hall, the lamp-crab (out to look at her light, into its lamp when he comes near); their lift (stood on, it
+rises) up to the quay; the view past its arch (the camera up the great shaft about 1,050px and back, the dark lifting to
+see it: tier on tier of their terraces, bridges, the garden's light falling from the top; his line, then the old voice
+THE END IS NEAR; a key cuts it short); the crane's ring over the first gap: off the quay's end, jumping or falling, she
+takes it on her own, holds, trembles, slips, whips back limp; no chute; he lands crouched in the dry dock, the camera
+settling on him, and looks at her: a step darker, slumped (a saved checkpoint; the grey theme a little thinner, the
+city's hum under it). The pit: the dock's block pushed east against the shelf is one high (a block short); the shelf's
+pushed west onto it makes two: out onto the far quay. A block pushed wrong sinks and comes home. Then their duct, too
+low to jump in, its block pushed on through; the glide off the quay's broken end down to the lower pier (walked off,
+he falls short onto the sump's steps and climbs back); their lock (her door), in, the fade, THE DROWNED STREETS, the end
+card. Resumed or restarted, at the dock. `tests/lostcity.js` plays it; `reach.js 8` checks it (five states).
+*Where it differs from the plan above (mine, for the owner to rule on):* (1) the chapter's later block beats are one
+block in a duct, not a block dropped into a channel as a bridge or one stopping a lift; (2) no creature she stings yet
+(the lamp-crab is harmless): her sting is unused in this chapter; (3) it ends at their lock, not at the stair down
+into the water (that stair can open chapter 2); (4) it is painted as one band, not tiles yet (tiles when the level
+climbs); (5) the losses are per checkpoint (`LC_CP[].lost`), not yet one saved `LC.lost`; (6) his line at the view,
+THE MAKERS' CITY. ALL THE WAY UP., and the password RUINS are stand-ins for the owner's own. Also changed: the
+Wreck's end card now reads ON TO THE LOST CITY; the test area is level 10.
+
 ---
 
 ## 12. Open questions
@@ -1981,6 +2003,7 @@ ALONE... (the mural). 3. No ladders, no new moves; pushing blocks, yes. 4. The f
 
 | Date | Change |
 |---|---|
+| 2026-12-14 | The Lost City, chapter 1 built (THE SEA GATE, for the play test): the opening, her door, the lamp-crab, their lift, the view up the shaft (THE END IS NEAR), the swing failing at the crane's ring into the dry dock (her first step darker, a checkpoint), the two-block pit, the duct, the glide, their lock. Its departures from the plan listed in its Built note. |
 | 2026-12-14 | The Lost City agreed (the owner's: "I agree with all of your proposed points"), with six answers: no swimming in the game; the old voice THE END IS NEAR and YOU ARE ALONE...; no ladders, no new moves; the flower's own brief theme (bright, summery, the landing's reflected) while he collects it; the nursery's egg, hard to find; the names kept, and a played walk through the garden carrying her, lifeless, with weight. The flagged conflicts rewritten (the air bar from the Lost City's chapter 2; the opening's stretch; the rationing note; climb's teal). Docs only. |
 | 2026-12-14 | The Lost City proposed (mine, for the owner's approval; nothing built): five chapters (THE SEA GATE, THE DROWNED STREETS, THE WARREN, THE TERRACES, THE GARDEN), one loss and one of his skills each; four rules for every loss; her six looks to a glossy black; the city wet to dry, dark to light; eels, scuttlers, the lamp-crab; the old voice's two slots; the grey theme losing a voice with each loss; two eggs; checkpoints; the final level's rhymes; the reach check's states; nine conflicts flagged, none rewritten. Docs only. |
 | 2026-12-14 | The Wreck's music replaced (the owner's: "I was wrong about the shanty and the jig... more spacious atmosphere, keep the basic caribbean vibes but add a dark twist"): a dark habanera in D minor at 70 (Phrygian E flat, A7 flat 9), a steel pan's call and a far answer, the Caribbean rhythm section coming in across the Tops (`SND.pirate`, as before), muffled in the Hull (`SND.shanty`, as before). The grey theme (the owner's: "a minor key version of the white theme. It's sad, it's slow. It's Jelly drawing her last breath"): song `grey`, from the pearl to the Wreck's end (`SND.grey`). In the jukebox THE CREW'S JIG is gone (the Wreck's row plays it whole); THE GREY THEME after it. See the Wreck, the music |

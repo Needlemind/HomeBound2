@@ -1,0 +1,130 @@
+// The Lost City, area 5 (game/city.js, its look in game/city-art.js; her darkening in game/jelly.js), played with real
+// key presses. Chapter 1, THE SEA GATE: from black inside their gate, the boom behind; her door; the lamp-crab hiding;
+// the lift up to the quay; the view up the great shaft (its line, the old voice; a key cuts it short); off the quay's
+// end she takes the ring on her own and her grip fails (no chute while he drops), into the dock: crouched, he looks at
+// her, a step darker (a saved checkpoint); the pit: one block a block short, two enough, the shelf's pushed too far
+// sinks and comes home; out, the duct's block pushed through; the glide down to the lower pier; their lock; the end.
+// Resumed at the dock; Restart back to it.
+//   node tests/lostcity.js     Every line PASS; last line []. Screenshots tests/out/lostcity_*.png
+const path = require('path'), fs = require('fs');
+const { chromium } = require('playwright');
+const GAME = 'file://' + path.resolve(__dirname, '..', 'index.html') + '?nolog';
+const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
+let r;
+(async () => {
+  const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 960, height: 600 } });
+  const errs = []; p.on('pageerror', e => errs.push(e.message));
+  await p.addInitScript(() => { window.requestAnimationFrame = () => 0; });
+  await p.goto(GAME); await p.waitForTimeout(300);
+  await p.evaluate(() => {
+    window.go = (n, keys) => { for (let i = 0; i < n; i++) { for (const k in K) K[k] = false; (keys || []).forEach(k => K[k] = true); update(); } };
+    window.fresh = (cp = 0) => { localStorage.clear(); lcSaved().cp = cp; saveProgress(); beginLevel(LEVELS.findIndex(l => l.L === LC)); go(1); };
+    window.stand = (x, y) => { P.x = x; P.y = y - STAND_H; P.vx = 0; P.vy = 0; P.grnd = true; P.chute = false; P.leaveB = y; P.apexY = P.y;
+      camX = Math.max(0, Math.min(WW - VW, P.x - VW / 2)); camY = Math.max(0, Math.min(CAM_MAXY, P.y - VH * 0.55)); };
+    window.feet = () => Math.round(P.y + P.h);
+    window.until = (f, max, keys) => { for (let i = 0; i < max; i++){ if (f()) return i; go(1, typeof keys === 'function' ? keys() : keys); } return f() ? max : -1; };
+  });
+  const shot = async n => { await p.evaluate(() => { ctx.setTransform(3, 0, 0, 3, 0, 0); ctx.globalAlpha = 1; draw(); }); await p.screenshot({ path: path.join(OUT, `lostcity_${n}.png`) }); };
+  const check = (name, ok, detail) => console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${ok ? '' : '  ' + JSON.stringify(detail)}`);
+
+  // 1 THE OPENING: from black, the boom of their gate behind; the card; Jelly sagging, not yet darkened; the grey song
+  r = await p.evaluate(() => { fresh(); const a = {song: SND.song, dark: JELLY.dark, sag: JELLY.sag, x: Math.round(P.x), feet: feet()}; go(30);
+    return {...a, shook: LEVEL.shake > 0 || LEVEL.t > LC_IN.boom, card: LEVEL.card && LEVEL.card.b}; });
+  check('the opening: inside their gate, the boom, the card THE SEA GATE; Jelly sagging, not dark; the grey song',
+    r.song === 'grey' && r.dark === 0 && r.sag && r.x === 54 && r.feet === 4200 && r.shook && r.card === 'THE SEA GATE', r);
+  await p.evaluate(() => go(120)); await shot('gate');
+
+  // 2 HER DOOR, THE LAMP-CRAB, THE LIFT
+  r = await p.evaluate(() => { const t = until(() => LC_DOOR.h <= 0, 900, ['ArrowRight']); return {t, x: Math.round(P.x)}; });
+  check('her door in the passage: she opens it', r.t >= 0, r);
+  r = await p.evaluate(() => { stand(500, 4200); go(1); const before = LEVEL.crab.st; until(() => P.x > LEVEL.crab.x - 40, 200, ['ArrowRight']); go(4);
+    return {before, after: LEVEL.crab.st}; });
+  check('the lamp-crab: out, then pulled into its lamp as he comes near', r.before === 'out' && r.after === 'in', r);
+  await shot('hall');
+  r = await p.evaluate(() => { until(() => P.x > 612, 200, ['ArrowRight']); const t = until(() => LEVEL.liftK.st === 'up', 400, []);
+    return {t, feet: feet(), y: LC.lift.y}; });
+  check('their lift: stood on, it rises to the quay with him on it', r.t >= 0 && r.feet === 4100 && r.y === 4100, r);
+
+  // 3 THE VIEW: out past the arch; up the shaft and back, his line then the old voice; a key cuts it short
+  r = await p.evaluate(() => { until(() => !!LEVEL.view, 400, ['ArrowRight']); const y0 = camY; let top = camY, line = null, voice = null;
+    for (let i = 0; i < 800 && LEVEL.view; i++){ go(1); top = Math.min(top, camY); const l = lcViewLine(LEVEL); if (l && !l.old && !line) line = l.text; if (l && l.old && !voice) voice = l.text; }
+    return {rise: Math.round(y0 - top), line, voice, over: !LEVEL.view, back: Math.round(camY - y0)}; });
+  check("the view: up the great shaft (1050) and back; THE MAKERS' CITY..., then the old voice: THE END IS NEAR",
+    r.rise > 900 && r.line && r.line.startsWith("THE MAKERS' CITY") && r.voice === 'THE END IS NEAR' && r.over && Math.abs(r.back) < 4, r);
+  r = await p.evaluate(() => { fresh(); stand(938, 4100); LEVEL.viewed = false; go(4, ['ArrowRight']); const on = !!LEVEL.view; go(60); go(2, ['ArrowRight']); const t = until(() => !LEVEL.view, 80, []);
+    return {on, t}; });
+  check('the view: a key cuts it short', r.on && r.t >= 0 && r.t < 70, r);
+  r = await p.evaluate(() => { fresh(); stand(938, 4100); LEVEL.viewed = false; go(4, ['ArrowRight']); go(LC_VW.up + LC_VW.voice + 20); return true; });
+  await shot('view');
+
+  // 4 THE SWING FAILS: off the quay's end she takes the ring; held, trembling; slips; no chute; into the dock; he looks at her
+  r = await p.evaluate(() => { fresh(); LEVEL.viewed = true; stand(1300, 4100); const ph = new Set(); let chute = false;
+    until(() => !!LEVEL.loss, 200, () => P.grnd && P.x > 1360 ? ['ArrowRight', 'Space'] : ['ArrowRight']);
+    for (let i = 0; i < 400 && LEVEL.loss; i++){ go(1, LEVEL.loss.ph === 'stun' ? [] : ['Space', 'ArrowRight']); if (LEVEL.loss) ph.add(LEVEL.loss.ph); if (P.chute) chute = true; }
+    go(20);
+    return {ph: [...ph], chute, feet: feet(), x: Math.round(P.x), cp: LEVEL.cp, saved: JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k => /prog|save/i.test(k)) || '{}') || '{}'), dark: JELLY.dark, noChute: LEVEL.noChute}; });
+  check('the swing fails: shot, pull, draw, hold (trembling), slip; no chute as he drops; into the dock, crouched, he looks at her',
+    ['shot', 'pull', 'draw', 'hold', 'slip', 'down', 'stun'].every(k => r.ph.includes(k)) && !r.chute && r.feet === 4200 && r.x > 1380 && r.x < 1500, r);
+  check('after: a checkpoint (the dock), Jelly a step darker, her chute back', r.cp === 1 && r.dark === 1 && !r.noChute, r);
+  r = await p.evaluate(() => { fresh(); LEVEL.viewed = true; stand(1300, 4100); until(() => !!LEVEL.loss, 200, () => P.grnd && P.x > 1360 ? ['ArrowRight', 'Space'] : ['ArrowRight']);
+    until(() => LEVEL.loss && LEVEL.loss.ph === 'hold', 100, []); go(12); return true; });
+  await shot('ring');
+  r = await p.evaluate(() => { until(() => LEVEL.loss && LEVEL.loss.ph === 'stun' && LEVEL.loss.k > 40, 300, []); return {spr: GAME.heroSprites() !== GAME.heroSprites.__none}; });
+  await shot('dock');
+
+  // 5 RESUMED at the dock: there, dark, the card
+  r = await p.evaluate(() => { fresh(1); return {x: Math.round(P.x), feet: feet(), dark: JELLY.dark, card: LEVEL.card && LEVEL.card.b, viewed: LEVEL.viewed}; });
+  check('resumed: at the dock, Jelly a step darker (no view, no ring)', r.x === 1440 && r.feet === 4200 && r.dark === 1 && r.viewed, r);
+
+  // 6 THE PIT: the dock's block pushed under the gap; a block short; the shelf's pushed on to it: out
+  r = await p.evaluate(() => { stand(1384, 4200); const t = until(() => LC_B2.x >= LC_STACK - 0.5, 400, ['ArrowRight']); go(20, ['ArrowRight']);
+    return {t, x: LC_B2.x, step: lcPitStep()}; });
+  check("the pit: the dock's block pushed east, against the shelf, under the gap", r.t >= 0 && Math.abs(r.x - 1480) < 0.5 && r.step === 1, r);
+  r = await p.evaluate(() => { stand(1484, 4180); let best = 4200; for (let i = 0; i < 60; i++){ go(1, i < 20 ? ['ArrowLeft', 'Space'] : ['ArrowRight']); best = Math.min(best, feet()); } return {best}; });
+  check('one block high: a block short of the far quay', r.best > 4100, r);
+  r = await p.evaluate(() => { stand(1630, 4180); const t = until(() => LC_B1.x <= 1466, 600, ['ArrowLeft']); go(60);
+    return {t, x: LC_B1.x, y: LC_B1.y, sink: LC_B1.sink}; });
+  check("the shelf's block pushed too far: off the dock's, onto the floor, it sinks", r.t >= 0 && r.sink > 0, r);
+  r = await p.evaluate(() => { go(80); return {x: LC_B1.x, y: LC_B1.y, sink: LC_B1.sink}; });
+  check('and comes back home, on the shelf', r.x === 1600 && r.y === 4160 && !r.sink, r);
+  r = await p.evaluate(() => { stand(1630, 4180); const t = until(() => LC_B1.x <= 1482, 600, ['ArrowLeft']); go(30);
+    return {t, x: LC_B1.x, y: LC_B1.y, step: lcPitStep()}; });
+  check("pushed onto the dock's block, two high", r.t >= 0 && r.y === 4160 && r.step === 2, r);
+  await shot('pit');
+  r = await p.evaluate(() => { stand(1503, 4180); go(1);
+    for (let i = 0; i < 80 && feet() !== 4160; i++) go(1, i < 14 ? ['ArrowLeft', 'Space'] : ['ArrowLeft']);
+    const on = feet(); go(4);
+    for (let i = 0; i < 80 && !(P.grnd && feet() === 4100); i++) go(1, ['ArrowRight', 'Space']);
+    return {on, feet: feet(), x: Math.round(P.x)}; });
+  check('up the two and out onto the far quay', r.on === 4160 && r.feet === 4100 && r.x >= 1490, r);
+
+  // 7 THE DUCT: too low to jump in, its block pushed on through
+  r = await p.evaluate(() => { stand(2190, 4100); const t = until(() => P.x > LC_DUCT.x1 + 4, 1500, ['ArrowRight']); return {t, bx: Math.round(LC_B3.x)}; });
+  check("the duct: its block pushed on through, out the far end", r.t >= 0 && r.bx > 2430, r);
+  await shot('duct');
+
+  // 8 THE GLIDE down to the lower pier; fallen short, the sump's steps back up
+  r = await p.evaluate(() => { stand(2500, 4100); for (let i = 0; i < 400 && !(P.grnd && P.x > 2640); i++) go(1, P.grnd && P.x > 2585 ? ['ArrowRight', 'Space'] : P.grnd ? ['ArrowRight'] : ['ArrowRight', 'Space']);
+    return {feet: feet(), x: Math.round(P.x)}; });
+  check('the glide from the edge: down onto the lower pier', r.feet === 4170 && r.x >= 2720, r);
+  r = await p.evaluate(() => { stand(2610, 4300); let f = 0; for (let i = 0; i < 600 && !(P.grnd && feet() === 4170); i++){ const k = ['ArrowRight']; if (P.grnd && (f++ % 30) === 0) k.push('Space'); go(1, k); }
+    return {feet: feet(), x: Math.round(P.x)}; });
+  check('fallen short into the sump: its steps back up to the pier', r.feet === 4170, r);
+
+  // 9 THEIR LOCK: she opens it; in; the end
+  r = await p.evaluate(() => { stand(2900, 4170); const t = until(() => LC_LOCKDOOR.h <= 0, 600, ['ArrowRight']); return {t}; });
+  check('their lock: she opens it', r.t >= 0, r);
+  await shot('lock');
+  r = await p.evaluate(() => { const t = until(() => !!LEVEL.fin, 400, ['ArrowRight']); go(LC_FIN.card[0] + 40); window.__fin = 1; return {t}; });
+  check('into the lock: the fade, THE DROWNED STREETS', r.t >= 0, r);
+  await shot('fin');
+  r = await p.evaluate(() => { until(() => gameover, 400, []); return {gameover, win, cp: lcSaved().cp}; });
+  check('the end: the level won (the end card)', r.gameover && r.win, r);
+
+  // 10 RESTART back to the dock
+  r = await p.evaluate(() => { fresh(1); stand(2000, 4100); LEVEL.play.restart(); return {x: Math.round(P.x), feet: feet()}; });
+  check('Restart: back to the last checkpoint (the dock)', r.x === 1440 && r.feet === 4200, r);
+
+  console.log(JSON.stringify(errs));
+  await b.close();
+})();

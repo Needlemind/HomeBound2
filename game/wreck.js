@@ -269,6 +269,6 @@ function wkFlockTick(L){
 function drawWreckEnd(t){
   ctx.fillStyle = 'rgba(2,6,18,0.85)'; ctx.fillRect(50, 140, VW - 100, 46);
   pxc('THE WRECK', 146, '#b4c8ff');
-  pxc('ON TO THE LOST CITY: MORE TO COME', 158, '#e8e4ec');
+  pxc('ON TO THE LOST CITY', 158, '#e8e4ec');
   if(t > 60 && (blink >> 4) & 1) pxc(TOUCH ? 'TAP TO GO ON' : 'FIRE TO GO ON', 172, '#8a7498');
 }

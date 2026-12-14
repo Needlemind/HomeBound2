@@ -85,6 +85,31 @@ const jellySags = () => !!JELLY.sag && typeof LEVEL !== 'undefined' && !!LEVEL &
 const HERO_JELLY_SAG = (() => { const keep = {...HERO_PAL};
   Object.assign(HERO_PAL, {h: JELLY_FLAT[0], j: JELLY_FLAT[1], J: JELLY_FLAT[2], t: '#565a5e', g: JELLY_FLAT[1], G: JELLY_FLAT[1]});
   const out = JELLY_SAG_PACK.map(buildHeroSprites); Object.assign(HERO_PAL, keep); return out; })();
+// and darkening (JELLY.dark, 0 to 5: the Lost City, DESIGN.md: one step a loss, only where a level allows it:
+// LEVEL.darkens). Her Wreck grey deepening to slate, charcoal, near black; from step 2 glossy, wet, like oil: a hard
+// white highlight on her bell that moves as she stirs, and a thin oily sheen at her rim (violet, then green). A row
+// lower each two steps, her tentacles hanging longer, stirring less (the owner's: grey to a shiny black, slumping
+// further as each power goes; never flat)
+const JELLY_DARK_END = ['#3c4048', '#17191f', '#0a0b0f'];
+const jellyDarkK = () => Math.max(0, Math.min(5, JELLY.dark || 0));
+const jellyDarkens = () => typeof LEVEL !== 'undefined' && !!LEVEL && !!LEVEL.darkens;
+const JELLY_DARK_COLS = new Map();
+function jellyDarkCols(k){ let C = JELLY_DARK_COLS.get(k); if(!C){ const u = Math.min(1, k / 5) ** 0.8; C = JELLY_FLAT.map((c, i) => jMix(c, JELLY_DARK_END[i], u)); JELLY_DARK_COLS.set(k, C); } return C; }
+const JELLY_DARK_PACK = [
+  [{r0: 8, rows: ['....', '....', '..hh', '.hjjh', 'hjjjj', 'hjjjJ', 'hjjJJ', 'jjJJJ', '.t.t', '.t.t']},
+   {r0: 8, rows: ['....', '....', '..hh', '.hjjh', 'hjjjj', 'hjjjJ', 'hjjJJ', 'jjJJJ', '.t.t', '..tt']}],
+  [{r0: 8, rows: ['....', '....', '..hh', '.hgjh', 'hjjjj', 'hjjjJ', 'GjjJJ', 'jjJJJ', '.t.t', '.t.t', '..t']},
+   {r0: 8, rows: ['....', '....', '..hh', '.hjgh', 'hjjjj', 'hjjjJ', 'hjjJG', 'jjJJJ', '.t.t', '..tt', '.t']}],
+  [{r0: 8, rows: ['....', '....', '....', '.hgh', 'hjjjh', 'hjjjJ', 'GjjJJ', 'jjJJJ', '.jJJ', '.t.t', '.t.t', '..t']},
+   {r0: 8, rows: ['....', '....', '....', '.hhg', 'hjjjh', 'hjjjJ', 'hjjJG', 'jjJJJ', '.jJJ', '.t.t', '..t.', '.t']}],
+];
+const HERO_JELLY_DARK = new Map();
+function heroJellyDark(k, sheen){ k = Math.round(k); const key = k + ':' + sheen; let out = HERO_JELLY_DARK.get(key); if(out) return out;
+  const C = jellyDarkCols(k), keep = {...HERO_PAL}, gloss = k >= 2;
+  Object.assign(HERO_PAL, {h: C[0], j: C[1], J: C[2], t: jMix('#565a5e', '#101116', Math.min(1, k / 5)),
+    g: gloss ? jMix('#c8ccd4', '#f4f6fa', (k - 2) / 3) : C[1], G: gloss ? (sheen ? '#4e3a78' : '#2e5e56') : C[1]});
+  out = JELLY_DARK_PACK[k >= 4 ? 2 : k >= 2 ? 1 : 0].map(buildHeroSprites); Object.assign(HERO_PAL, keep); HERO_JELLY_DARK.set(key, out); return out; }
+
 // and bright, for the shiver she gives when something goes into his pack (JELLY.thrill: frames left, set by whatever
 // went in: an egg, game/kit.js; the conch, level 4). It fades back here, and only here, every frame in any level
 function jellyTick(){ if(JELLY.thrill > 0) JELLY.thrill--; }
@@ -128,6 +153,7 @@ GAME.heroSprites = () => {
   if(P.chute || P.fold > 0 || JELLY.away) return HERO;
   const th = JELLY.thrill || 0;
   if(th > 0) return (th > 16 || (th >> 2) & 1 ? HERO_JELLY_BRIGHT : HERO_JELLY)[(th >> 1) & 1];   // a quick shiver (her two beats, fast), bright, then fading back
+  if(jellyDarkens() && !JELLY.grey){ const k = jellyDarkK(); return heroJellyDark(k, (frame >> 7) & 1)[(frame >> (k >= 4 ? 7 : 6)) & 1]; }   // darkening (the Lost City)
   if(jellySags() && !JELLY.grey) return HERO_JELLY_SAG[(frame >> 6) & 1];                                   // sagging: flat grey, slumped, barely stirring
   if(JELLY.sting > 0 && !JELLY.grey && JELLY.bleach > 0) return heroJellyStungWhite(stingColour())[(frame >> 4) & 1];   // white, stung: grey, her white seeping back
   if(JELLY.bleach > 1 && !JELLY.grey) return heroJellyAsh(JELLY.bleach)[(frame >> 4) & 1];                          // the Wreck: white to grey
@@ -147,7 +173,7 @@ function drawTentacle(tx, ty, t, arc = 10){
   for(let i = 1; i <= n; i++){
     const u = i / n, wave = Math.sin(u * 7 - frame * 0.25) * 3 * (1 - u) * t;
     const x = sx + (ex - sx) * u, y = sy + (ey - sy) * u + wave - Math.sin(u * Math.PI) * arc * t;
-    const C = jellySags() ? JELLY_FLAT : JELLY.grey ? JELLY_GREY : JELLY.bleach > 0 ? jellyBleachCols(JELLY.bleach) : JELLY_COL; line(px0, py0, x, y, i > n - 3 ? C[0] : C[1]);
+    const C = jellyDarkens() ? jellyDarkCols(jellyDarkK()) : jellySags() ? JELLY_FLAT : JELLY.grey ? JELLY_GREY : JELLY.bleach > 0 ? jellyBleachCols(JELLY.bleach) : JELLY_COL; line(px0, py0, x, y, i > n - 3 ? C[0] : C[1]);
     px0 = x; py0 = y;
   }
   if(t >= 1 && (frame >> 2) & 1) plot(ex, ey, '#ffffff');

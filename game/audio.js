@@ -283,6 +283,10 @@ const SND = (() => {
     if (on && want === 'shanty' && !ac) setSong('grey');                        // (no sound yet: at once)
     if (!on && GRM.from && want === 'grey') setSong('shanty');
     if (!on) GRM.from = 0; }
+  // the Lost City (DESIGN.md): the grey theme loses a voice with each of her powers lost (lost: 0 to 5), and the city's
+  // own hum, the makers' machines in cold fifths, grows into the space she leaves (hum: 0 to 1)
+  const LCM = { lost: 0, hum: 0 };
+  function lostCity(lost, hum) { LCM.lost = lost; if (hum != null) LCM.hum = hum; }
   let song = null, want = 'title', sec = 0, bar = 0, row = 0, next = 0;
   // the songs (game/score.js adds each one before the music starts)
   const SONGS = {};
@@ -442,6 +446,6 @@ const SND = (() => {
   function songPos() { return song ? ((sec * 4 + bar) * (song.rows || 16) + row) * ROW : 0; }
   function spectrum(out) { if (!scope || !ac || ac.state !== 'running') return false; scope.getByteFrequencyData(out); return true; }
   const core = () => ac && { ac, musicBus, sampleRate: ac.sampleRate };
-  const state = { SPS, CNS, CRL, DRM, WHM, SHM, GRM };
-  return { core, state, addSong, start, sfx, spectrum, songLength, songPos, lap, toggleMusic, duck, rain, setSong, wellMood, conchAir, coralMusic, deepRunMusic, white, shanty, pirate, grey, drag, get shantyStage() { return SHM.stage; }, get pirateK() { return SHM.pirate; }, get greyOn() { return GRM.on; }, get deepRunOn() { return DRM.on; }, get whiteStage() { return WHM.stage; }, get coralOn() { return CRL.on; }, get song() { return want; }, get musicOn() { return musicOn; }, get running() { return !!ac && ac.state === 'running'; } };
+  const state = { SPS, CNS, CRL, DRM, WHM, SHM, GRM, LCM };
+  return { core, state, addSong, start, sfx, spectrum, songLength, songPos, lap, toggleMusic, duck, rain, setSong, wellMood, conchAir, coralMusic, deepRunMusic, white, shanty, pirate, grey, lostCity, drag, get shantyStage() { return SHM.stage; }, get pirateK() { return SHM.pirate; }, get greyOn() { return GRM.on; }, get deepRunOn() { return DRM.on; }, get whiteStage() { return WHM.stage; }, get coralOn() { return CRL.on; }, get song() { return want; }, get musicOn() { return musicOn; }, get running() { return !!ac && ac.state === 'running'; } };
 })();

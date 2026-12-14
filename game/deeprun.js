@@ -184,6 +184,7 @@ const PLAY_DR = {
     SND.deepRunMusic(0, 1); SND.duck(0); drArtReset(L);
   },
   hideHUD: () => true,
+  jumpLabel: () => drHeadDown(LEVEL) ? 'FAST' : null,          // the touch Jump button says FAST while he dives (the owner's); JUMP on the floor, where it jumps
   hold(){ const L = LEVEL; return !!L.gulp || !!L.take || !!L.lock || !!L.mural || !!L.slide || !!L.end || (DR_DOOR.reach > 0 && DR_DOOR.reach < 1); },
   hidePlayer(){ return drHeadDown(LEVEL) || (!!LEVEL.gulp && LEVEL.gulp.t >= DR_GULP.shut && LEVEL.gulp.t < DR_GULP.out); },
   speed: () => inLevelWater() ? 1.8 : 1,                     // (the floor and the crawl: under the water, but her breath; not wading's half)
@@ -251,6 +252,7 @@ DR.play = PLAY_DR;
 // ── THE CHASE: him, head down ──
 function drChase(L){
   const boost = K['Space'] || K['ArrowUp'] || K['KeyW'], dir = (K['ArrowLeft'] || K['KeyA']) ? -1 : (K['ArrowRight'] || K['KeyD']) ? 1 : 0;
+  L.boost = !!boost;
   if(L.mode === 'flip'){ drFlipTick(L); return; }
   const drift = L.crash && L.crash.t < DR_CRASH.hold, want = drift ? DR_CRASH.drift : boost ? DR_FALL.boost : DR_FALL.base;   // her crash: a held beat, drifting
   L.v += (want - L.v) * (L.v < want ? 0.08 : drift ? 0.2 : 0.1);

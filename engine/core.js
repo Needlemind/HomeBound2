@@ -205,6 +205,7 @@ function camPixels(){
   return [Math.max(0,Math.min(Math.max(0,WW-VW),sx)), Math.max(0,Math.min(CAM_MAXY,sy))];
 }
 function draw(){
+  syncJumpLabel(mode==='play'&&levelPlay().jumpLabel?levelPlay().jumpLabel():null);   // the touch Jump button's word: a level may rename it (the Deep Run's FAST)
   { const M=MODES[mode]; if(M){ M.draw(); return; } }
   if(mode==='title'){ GAME.drawTitle(titleT); return; }
   if(mode==='pass'){ drawPass(titleT); return; }

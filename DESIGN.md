@@ -1184,6 +1184,9 @@ thinking:** no puzzles; everything in it must read at a glance. The tension is s
   her colour (the brass under the tune, strings over it, a slow heartbeat); then on through her door and the tunnel
   until the Wreck is in sight
   and the level ends.
+- **FAST (the owner's, 2026-12-14):** on a phone the Jump button says FAST for the chase (JUMP again on the floor,
+  where it jumps). Held, the speed's signs race: the specks and the near streaks rush by about twice as fast, longer
+  and brighter, the bubbles off his boots thicker and quicker, her tentacles streaming back harder.
 - **Pace:** the chase is its own (the fall). On the floor and in the pocket, his walk a little quicker than the
   Shallows' (Proposed: 1.08), under the test area's ceiling.
 - **Password:** DEPTH (the owner's).
@@ -1653,6 +1656,7 @@ sling knocks it in); the heavy ring and yoke up in the tier's rafters are dim, r
 | 2026-12-12 | The Deep Run, the owner's note: upright (on the floor, in the pocket, at the mural) her bell sits on his helmet as it does head down: seated by his frames (its crown just over his helmet's, its rim at the helmet's foot, centred, short tentacles at his collar); it was too low and a pixel to the side, over his visor and chest. Her light and her reach come from there. |
 | 2026-12-12 | The Deep Run's kelp (the owner's): the kelp he picks up matches its picture on the mural, as the coral does: one drawing (`MURAL_KELP`, `drawKelpStrand`, in game/mural.js), the mural's at 1, the world's at 2, standing in its basin and carried the same through her taking it (was three swaying fronds). |
 | 2026-12-12 | The Deep Run's mural (the owner's): the pearl flickers in and fades back to stone at the Reef's kelp's timing (80 frames after the sonar ping, was 90), its glow the same; the kelp glows a moment as it locks in, as the coral did; the conch and coral stay lit throughout. |
+| 2026-12-14 | The Deep Run (the owner's): the touch Jump button says FAST in the chase; held, the streaks and the other signs of speed race. |
 | 2026-12-13 | The Deep Run's end (the owner's: far too hard, and the wet-to-dry made no sense): Mother crashes and fails at their collar at the top of the narrowing, on screen (the camera holds on her; he drifts in the quiet), then is gone; her lunge removed, the kelp taken in peace; a makers' hatch and lock (sealed, drained, the hatch over him open) make the wet dry; the Wreck's colours (cerise, deep purple, blue) creep in at the mural, round her door, down the tunnel and in the Wreck's first sight. |
 | 2026-12-12 | The Deep Run's art pass (the owner's): the level in the makers' visual language, more of it the deeper he goes (the owner's choice: raw rock at the top with their sliding slabs; buried pieces; their lining in runs with collars and a pulsing thread; beams; fallen blocks; far pillars; the narrows their throat; their hall at the bottom). The kelp's four lights made lamps (crystals in cages on posts, pools of light, motes; a basin for the kelp; her glyph great over the shrine, flaring as it's taken). The mural aged with wrack (seaweed blades, dripping, a heap at its foot, a tide line, barnacles). The crawl space a duct, the tunnel their conduit, her door in their frame. Drawing kept as cheap as before (the rock one textured shape a side, the bottom's back drawn once). |
 | 2026-12-12 | The jukebox (the owner's): THE WHITE THEME added, after the Deep Run's song, played whole (horn and heartbeat, as at the mural). A level can list other songs (`also`). |

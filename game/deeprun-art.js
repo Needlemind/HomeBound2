@@ -19,18 +19,21 @@ const DR_DARK_G = DR_DARK_CV.getContext('2d');
 
 function drTerrain(){ const c = document.createElement('canvas'); c.width = 1; c.height = 1; return c; }
 function drArtReset(L){ L.art = {specks: Array.from({length: 70}, (_, i) => ({x: hash2(i, 81) * VW, y: hash2(i, 82) * VH, z: 0.4 + hash2(i, 83) * 0.8})),
-  near: Array.from({length: 14}, (_, i) => ({x: hash2(i, 91) * VW, y: hash2(i, 92) * VH, z: -0.35 - hash2(i, 93) * 0.3, w: 1 + (i % 3 === 0 ? 1 : 0)})), warm: 0, bub: []}; }
+  rush: 0, near: Array.from({length: 14}, (_, i) => ({x: hash2(i, 91) * VW, y: hash2(i, 92) * VH, z: -0.35 - hash2(i, 93) * 0.3, w: 1 + (i % 3 === 0 ? 1 : 0)})), warm: 0, bub: []}; }
 // the streaks nearest the camera: between it and him, soft (out of the focus: engine/depth.js), fast, long
 const DR_NEAR = {blur: 1.4, z: -0.5};
+const DR_RUSH = {speed: 1.1, near: 1.5, len: 0.9, a: 0.6};      // FAST held: how much quicker, longer and brighter the streaks go
 function drArtTick(L){
   const A = L.art; if(!A) return;
   if(A.warm < 4){ const keys = [6, 7, 2, 9]; const k = keys[A.warm]; if(!MO_CACHE[k]) MO_CACHE[k] = motherArt(k / 10); A.warm++; }   // (her pictures, one a frame)
   const v = drHeadDown(L) ? L.v : 0;
-  for(const s of A.specks){ s.y -= v * (1 + s.z) + 0.15; s.x += Math.sin((s.y + s.x) * 0.02) * 0.1; if(s.y < -12){ s.y += VH + 24; s.x = Math.random() * VW; } }
-  for(const s of A.near){ s.y -= v * 1.6 * depthK(s.z) + 0.2; s.x -= (L.vx || 0) * 0.6 * depthK(s.z); if(s.x < -4) s.x += VW + 8; if(s.x > VW + 4) s.x -= VW + 8;
+  A.rush += ((drHeadDown(L) && L.boost && !L.on ? 1 : 0) - A.rush) * 0.12;                 // FAST held: the speed's signs race (the owner's)
+  const rk = 1 + DR_RUSH.speed * A.rush;
+  for(const s of A.specks){ s.y -= v * (1 + s.z) * rk + 0.15; s.x += Math.sin((s.y + s.x) * 0.02) * 0.1; if(s.y < -12){ s.y += VH + 24; s.x = Math.random() * VW; } }
+  for(const s of A.near){ s.y -= v * 1.6 * depthK(s.z) * (1 + DR_RUSH.near * A.rush) + 0.2; s.x -= (L.vx || 0) * 0.6 * depthK(s.z); if(s.x < -4) s.x += VW + 8; if(s.x > VW + 4) s.x -= VW + 8;
     if(s.y < -60){ s.y += VH + 120; s.x = Math.random() * VW; } }
-  if(drHeadDown(L) && frame % 3 === 0) A.bub.push({x: P.x + 3 + Math.random() * 4, y: P.y + 2, life: 50});   // bubbles off his boots, left behind
-  for(const b of A.bub){ b.y -= 0.4; b.x += Math.sin(b.life * 0.3) * 0.2; b.life--; } A.bub = A.bub.filter(b => b.life > 0);
+  if(drHeadDown(L) && frame % (A.rush > 0.5 ? 2 : 3) === 0) A.bub.push({x: P.x + 3 + Math.random() * 4, y: P.y + 2, life: 50});   // bubbles off his boots, left behind
+  for(const b of A.bub){ b.y -= 0.4 + 1.2 * A.rush; b.x += Math.sin(b.life * 0.3) * 0.2; b.life--; } A.bub = A.bub.filter(b => b.life > 0);
 }
 // where her light is: his helmet (head down: the bottom of him)
 function drHelm(){ const L = LEVEL;
@@ -235,7 +238,7 @@ function drawDRFront(L){
   if(drHeadDown(L) && !(L.gulp && L.gulp.t >= DR_GULP.shut && L.gulp.t < DR_GULP.out)){
     for(const b of L.art.bub){ ctx.fillStyle = b.life > 25 ? '#8abac2' : '#4a7a84'; ctx.fillRect(Math.round(b.x), Math.round(b.y), 1, 1); }
     const flip = L.mode === 'flip' ? Math.PI * (1 - ease(L.flip / DR_FLIP)) : Math.PI - L.vx * 0.24;
-    drDrawDiver(P.x + 5, P.y + 11, flip, 4 + L.v * 1.5); }
+    drDrawDiver(P.x + 5, P.y + 11, flip, 4 + L.v * 1.5 + 2 * L.art.rush); }   // (her tentacles streaming back harder, FAST held)
   else if(L.helm && !(L.gulp && L.gulp.t >= DR_GULP.shut && L.gulp.t < DR_GULP.out) && !L.slide) drHelmBell();
   if(L.slide){ const u = ease(L.slide.t / DR_SLIDE), h = drHelm(), pk = {x: P.x + 5 - P.dir * 5, y: P.y + P.h - 12};   // off his helmet, down onto his back
     CANOPY_COL = drCols(); drawCanopy(h.x + (pk.x - h.x) * u, h.y - DR_BELL.up + (pk.y - h.y) * u, DR_BELL.w - 4 * u, DR_BELL.h - 3 * u, DR_BELL.tend + Math.round(u), null); CANOPY_COL = JELLY_COL; }
@@ -301,11 +304,12 @@ function drawDRGlow(L, cx, cy){
   ctx.restore();
   if(L.birds && !inHer) for(const b of L.birds){ const x = b.x - cx, y = b.y - cy - (b.up ? 8 : 0); if(x < -10 || x > VW + 10 || y < -10 || y > VH + 10 || (L.inPocket && !b.up)) continue;
     visGlow(x, y, 7, 0.14, JELLY_COL[1]); }                                                   // the watchers: a faint glow of her colour
-  if(drHeadDown(L)){ const v = L.v; for(const s of L.art.specks){ const len = Math.max(1, Math.round(v * 2.4 * s.z));   // the water smearing past
-    ctx.fillStyle = `rgba(150,190,200,${(0.08 + 0.1 * s.z).toFixed(2)})`; ctx.fillRect(Math.round(s.x), Math.round(s.y), 1, len); }
+  if(drHeadDown(L)){ const v = L.v, R = L.art.rush, lk = 1 + DR_RUSH.len * R, ak = 1 + DR_RUSH.a * R;
+    for(const s of L.art.specks){ const len = Math.max(1, Math.round(v * 2.4 * s.z * lk));   // the water smearing past
+    ctx.fillStyle = `rgba(150,190,200,${((0.08 + 0.1 * s.z) * ak).toFixed(2)})`; ctx.fillRect(Math.round(s.x), Math.round(s.y), 1, len); }
     const a = Math.max(0, Math.min(1, (v - 0.8) / 1.5));                                     // the near ones, soft, only at speed
-    if(a > 0) depthLayer(DR_NEAR.z, () => { for(const s of L.art.near){ const k = depthK(s.z), len = Math.round(v * 7 * k);
-      ctx.fillStyle = `rgba(170,210,220,${(0.16 * a * k).toFixed(3)})`; ctx.fillRect(Math.round(s.x), Math.round(s.y), s.w + 1, len); } }, {blur: DR_NEAR.blur, haze: null}); }
+    if(a > 0) depthLayer(DR_NEAR.z, () => { for(const s of L.art.near){ const k = depthK(s.z), len = Math.round(v * 7 * k * lk);
+      ctx.fillStyle = `rgba(170,210,220,${(0.16 * a * k * ak).toFixed(3)})`; ctx.fillRect(Math.round(s.x), Math.round(s.y), s.w + 1, len); } }, {blur: DR_NEAR.blur, haze: null}); }
 }
 // ── THE WRECK'S COLOURS, creeping in (the owner's, 2026-12-13): cerise, deep purple, blue, ahead of the Wreck in
 // full. Faint at the mural (its light falling across it from the east), leaking round her door's edges, the tunnel

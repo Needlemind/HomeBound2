@@ -1,0 +1,42 @@
+# Bugs
+
+Every bug found and fixed, one row each, kept as we go. It feeds the release report
+(`node tools/stats.js`, see below). The practice is meant to carry to every game after this one:
+copy this file's header and `tools/stats.js`, and start the table empty.
+
+## What counts
+
+- **A bug** is the game doing something other than what was meant: what `DESIGN.md` says, what a
+  test expects, or what plainly should happen (a crash, a trap, a song that won't start).
+- **Not a bug**: a change of mind ("I was wrong about the shanty"), tuning that was always going to
+  come from playtesting, or new work. Those go in the change log, not here.
+- **Only once it got out**: a slip counts once it was committed or published to the Workbench. One
+  caught while writing, before anyone else could see it, doesn't.
+- **One bug, one row**, even when several are fixed in one commit. Several symptoms of one cause are
+  one bug.
+
+## How to log one
+
+The row goes in **the same commit as the fix**, so `git blame` on the row finds the fix.
+
+| Column | What goes in it |
+|---|---|
+| Date | The day it was fixed |
+| Found by | `owner` (playtesting), `Claude` (spotted it), or `test: <script>` (a test failed) |
+| Part | `engine`, `game` or `tests` (where the fix went; more than one: the main one) |
+| What was wrong | One line, as a player would see it where possible |
+
+A bug found and not yet fixed: put `open` in Date, and the day when it's fixed.
+
+## The log
+
+| Date | Found by | Part | What was wrong |
+|---|---|---|---|
+
+## Recovered from history
+
+Bugs from before this log began (2026-12-14), rebuilt from the change log and commit messages before
+the first release. Counted separately in the report because they're a reconstruction, not a record.
+
+| Date | Found by | Part | What was wrong |
+|---|---|---|---|

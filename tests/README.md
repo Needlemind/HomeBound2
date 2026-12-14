@@ -50,6 +50,9 @@ Level numbers for `reach.js`: 0 the landing (`landing.js`), 1 the stacks (`shall
 5 the coral (`reef2.js`, `reef2-art.js`), 6 the Deep Run (`deeprun.js`, `deeprun-art.js`), 7 the Wreck (`wreck.js` and its chapters to `wreck-hold.js`, `wreck-paint.js`, `wreck-art.js`). Shared art:
 `shallows-art.js` (0 to 3), `makers-art.js` (2 and 3), `reef-art.js` (4 and 5).
 
+A test that fails because the game is wrong (not the test) has found a bug: it gets a row in `BUGS.md`
+with `test: <script>` as who found it, in the same commit as the fix.
+
 ## Proving a tidy-up changed nothing
 
 `parity.js` plays a set of scenarios (each area with random and steady input, its win and end screen, a

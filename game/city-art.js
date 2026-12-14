@@ -633,7 +633,9 @@ function drawLCGlow(L, cx, cy){
     else if(kind === 'dead'){ ctx.fillStyle = WK_TEAL(0.06 + 0.04 * Math.sin(frame * 0.02 + y)); ctx.fillRect(x - 1, y, 3, 2); } }
   { const u = lcGlowK(L); if(u > 0 && cx + VW > LC_DUCT.x1){ const x0 = LC_DUCT.x1, q = ctx.createLinearGradient(x0, 0, x0 + 160, 0);   // the back of
       q.addColorStop(0, 'rgba(40,170,150,0)'); q.addColorStop(1, `rgba(40,170,150,${(0.13 * u).toFixed(3)})`);                       //  the city: a teal
-      const op = ctx.globalCompositeOperation; ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = q; ctx.fillRect(x0, cy, LW_X0 - x0, VH);   //  air over it
+      const op = ctx.globalCompositeOperation; ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = q; ctx.fillRect(x0, cy, LW_X0 - x0, VH);
+      const f = ctx.createLinearGradient(LW_X0, 0, LW_X0 + 320, 0); f.addColorStop(0, `rgba(40,170,150,${(0.13 * u).toFixed(3)})`); f.addColorStop(1, 'rgba(40,170,150,0)');
+      ctx.fillStyle = f; ctx.fillRect(LW_X0, cy, 320, VH);                                                 //  (fading into the warren: no seam)   //  air over it
       ctx.globalCompositeOperation = op;
       for(const [x, y, w, h, kd] of LC_EMIT) if(x > x0 && x > cx - 10 && x < cx + VW + 10 && y > cy - 10 && y < cy + VH + 10 && (kd === 'bell' || kd === 'stud' || kd === 'lens'))
         lcBloom(x, y, kd === 'bell' ? 16 : 9, (kd === 'bell' ? 0.45 : 0.3) * u * (0.8 + 0.2 * Math.sin(frame * 0.05 + x)), [74, 224, 196]); } }

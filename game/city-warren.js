@@ -270,8 +270,11 @@ function lwBlack(L){
 // Their service ways, taken over: the back walls darker and rougher than the streets', scored, burrows chewed through
 // them at the floor; heaps of the makers' broken things (lamp rings, shards of their pale stone) where the scuttlers
 // nest; their lamps dead. The gallery: tall alcoves, a run of pilasters. The duct: ribbed, as their crawl spaces are
+const LW_WALL = [[LW_X0, '#0d161d'], [7200, '#141c22'], [8200, '#232b31'], [8760, '#30383e'], [9480, '#40464b'], [LW_MOUTH.x0, '#4a4f54']];
 function lwPaintBack(g){
-  const room = (x0, y0, x1, y1) => { const q = g.createLinearGradient(0, y0, 0, y1); q.addColorStop(0, '#0a1015'); q.addColorStop(1, '#05090c'); g.fillStyle = q; g.fillRect(x0, y0, x1 - x0, y1 - y0);
+  const room = (x0, y0, x1, y1) => { const q = g.createLinearGradient(x0, 0, x1, 0);              // (paler east: the streets' blue-black to their pale stone)
+    for(const [x, c] of LW_WALL) q.addColorStop(Math.max(0, Math.min(1, (x - x0) / (x1 - x0))), c); g.fillStyle = q; g.fillRect(x0, y0, x1 - x0, y1 - y0);
+    const v = g.createLinearGradient(0, y0, 0, y1); v.addColorStop(0, 'rgba(0,0,0,0.25)'); v.addColorStop(0.5, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,0.3)'); g.fillStyle = v; g.fillRect(x0, y0, x1 - x0, y1 - y0);
     for(let x = lcBakeFrom(x0, 3); x < Math.min(x1, LC_BAKE.x1); x += 3) for(let y = y0; y < y1; y += 3){ const n = lcNoise(x, y, 26); if(n > 0.64){ g.fillStyle = `rgba(30,34,40,${((n - 0.64) * 0.8).toFixed(2)})`; g.fillRect(x, y, 3, 3); } } };
   room(LW_X0, 3640, LW_MOUTH.x0, LC_H);
   // scored: claw-marks in threes, down the walls
@@ -294,8 +297,8 @@ function lwPaintBack(g){
 }
 function lwPaintThings(g){
   const S = MAKERS_PALE, R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
-  // their lamps, dead: broken pylons along the hall and the run
-  for(const x of [7020, 7350, 7840, 8150, 8700, 9120, 9330]) lcPylon(g, x, LW_FLOOR, 22 + Math.round(hash2(x, 9) * 16), true);
+  // their lamps, still lit along the hall and the run (their machines still turning); two broken
+  for(const x of [7020, 7350, 7840, 8150, 8700, 9120, 9330]) lcPylon(g, x, LW_FLOOR, 22 + Math.round(hash2(x, 9) * 16), x === 7840 || x === 9120);
   // the duct's mouths: a pale lip round each, her glyph over the far one (their way on)
   for(const x of [LW_DUCT.x0, LW_DUCT.x1]){ R(x - 2, LW_DUCT.roof - 3, 4, 3, S.lit); R(x - 1, LW_DUCT.roof, 2, LW_FLOOR - LW_DUCT.roof, S.face); }
   // the mouth over the void: a broken balustrade of theirs, a standing stone
@@ -304,11 +307,18 @@ function lwPaintThings(g){
   // the Terraces' first tiers: their pale lips (the edge painter's), lamps lit (their light, alive again)
   for(const [x, y] of LW_TERR) lcPylon(g, x + 36, y, 30, false);
 }
-// the light: the warren dark (her light is what there is: smaller since the loss); the scuttlers' eyes; the void lit
-// from below, warm, and by the far city
+// the warren's light, rising east: at their door the far ledge's (city-art.js's lsLight), the hall dim and cool, paler through
+// the gallery and the run, near white by their duct, into the void's white (DESIGN.md: wet to dry, dark to light; as
+// she darkens the world lightens round her)
+const LW_AMB = [[LW_X0, 70, 84, 96, 1], [LW_X0 + 320, 92, 106, 116, 1], [8200, 124, 132, 142, 1], [8760, 154, 160, 170, 1], [9480, 186, 190, 198, 1], [LW_MOUTH.x0, 206, 208, 216, 1]];
+function lwAmb(x){ let i = 0; while(i < LW_AMB.length - 2 && x > LW_AMB[i + 1][0]) i++;
+  const A = LW_AMB[i], B = LW_AMB[i + 1], u = Math.max(0, Math.min(1, (x - A[0]) / (B[0] - A[0])));
+  return [1, 2, 3, 4].map(j => j < 4 ? Math.round(A[j] + (B[j] - A[j]) * u) : A[j] + (B[j] - A[j]) * u); }
 function lwLight(L, box, spot){
   if(camX + VW < LW_X0) return;
-  box(LW_X0, 3640, LW_MOUTH.x0, LC_H, 'rgb(34,38,50)');
+  for(let x = Math.max(LW_X0, Math.floor((camX - 40) / 16) * 16); x < Math.min(LW_MOUTH.x0, camX + VW + 40); x += 16){ const [r, gg, b, a] = lwAmb(x + 8);
+    box(x, 3640, x + 16, LC_H, `rgba(${r},${gg},${b},${a.toFixed(2)})`); }
+  box(LW_DUCT.x0, LW_DUCT.roof, LW_DUCT.x1, LW_FLOOR, 'rgba(40,44,52,0.35)');                       // (the duct: closer)
   box(LW_MOUTH.x0, 3640, LC_W, LC_H, 'rgb(228,228,236)');
   for(const T of LW_THERM) box(T.x - 10, 3640, T.x + T.w + 10, LC_H, 'rgb(255,244,232)');
   for(const S of L.scut || []) if(S.mode === 'rush') spot(S.x, S.y - 7, 6, [150, 230, 130], 0.3);

@@ -37,6 +37,8 @@ A bug found and not yet fixed: put `open` in Date, and the day when it's fixed.
 | 2026-12-14 | owner | game | The Lost City, chapter 2: the vent's stone could be lost: step off room 2 into the water before taking it and there was no way back up to it (and a stone dropped in the hall stayed there after a blackout) |
 | 2026-12-14 | owner | game | The Lost City, chapter 2: a dry pocket under the far ledge, below the waterline: walking east along the light-well's bottom took him out of the water (land speed, the water's tint gone) |
 | 2026-12-14 | owner | game | The Lost City, chapter 2: the guide arrow pointed back west all chapter (chapter 1's guide; chapter 2's was written but never wired in) |
+| 2026-12-14 | owner | game | The Lost City, chapter 3: a hard black line in the background at the warren's door (the woken city's teal light cut off there, and the warren's dark light started at the same x) |
+| 2026-12-14 | owner | game | The Lost City, chapter 3: the warren was lit darker than the streets, against DESIGN.md's rule for the city (wet to dry, dark to light: the world lightens round her as she darkens) |
 
 ## Recovered from history
 

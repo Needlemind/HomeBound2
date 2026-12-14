@@ -2081,6 +2081,37 @@ chapter 1, let's leave it at that. Breathe should be for chapter 2. So chapter 1
   its surface lit, glints).
 - **Not done yet:** the gloams' name; their colours read more rose than violet in the dark (to tune after play).
 
+**Decided (the owner's answers, 2026-12-14): chapter 2, THE DROWNED STREETS, in detail.** My proposal, with the owner's
+four answers: a bar of 20 seconds; the centrepiece is air you plant; the watchers stay above water; east, through
+the lock. The agreed outline
+above, with chapter 1's lesson applied from the start (tricky, close-packed, tall, every power she has left used before
+it goes).
+- **Where:** east through their lock. The level grows east (3,200 to about 5,600 wide) and a little deeper (the
+  streets sunk to about 300px under the waterline). One waterline for the chapter, chapter 1's stair water at 4030
+  (the engine's `LEVEL.water`, limited to the chapter by `waterX`): the city's buildings rise out of it, and their
+  floors above the line are the rooms of air. Under water he walks at half pace, water-jumps about 70px and sinks
+  slowly (the Conch's water), so the flooded streets are vertical too: up over fallen columns, down into sunken courts.
+- **1. The free swim (breath's last good use, about 30 seconds).** Down the stair, she rises over his helmet (the
+  Deep Run), no bar. A deep sunken avenue, the makers' lamps in the murk; the watchers stay above water (the owner's),
+  waiting in the dry rooms and on the buildings' tops above the waterline as in chapter 1. Up over fallen columns, a long slow sink into a sunken court; an eel lunges
+  from its conduit and she stings it.
+- **2. Breath fails (slow).** In a flooded crossing, a room of air in sight up a stair ahead: she slides off his glass
+  onto his pack in a string of bubbles; he reaches back and holds her a moment. The AIR bar fades in, full. He walks
+  up into the room of air: a saved checkpoint.
+- **3. The race, rising.** A tall flooded block with rooms of air stacked up its side at different heights: from each,
+  down into the flood, across, and up into the next. Two lines each time: a short one past an eel's conduit (she
+  stings the first, but her sting rests, so two close together means one gets through and knocks him back: air and
+  ground lost) and a longer, safer one. Her doors under water take her time, and his air.
+- **4. The centrepiece: air you plant (the Conch's vent and stone, pushed further).** A sealed hall too long for one
+  breath. A vent halfway along it, dead; its stone in a room of air behind him. He carries the stone down through the
+  flood (slow, his air going), seats it, and the vent fills a dome over itself: the stepping-stone of air that makes
+  the hall crossable. Out too soon and it's half full, and the watchers turn away (the Conch's tell).
+- **5. The egg:** in a flooded side room off the race, reachable on one bar by the best line there and back.
+- **6. Out of the flood:** dry stairs up out of the water; a glide across a light-well (the chute, still hers); a door
+  she opens; the card THE WARREN. Checkpoints: the card, the first room after the loss, the last room.
+- **Numbers (to set in play):** a bar of 20 seconds; the longest dash about 12 by the best line, about 15 on a first
+  try; never two long dashes without a room between. Running out: blacks out, wakes in the last room he breathed in.
+
 ---
 
 ## 12. Open questions
@@ -2108,6 +2139,7 @@ chapter 1, let's leave it at that. Breathe should be for chapter 2. So chapter 1
 
 | Date | Change |
 |---|---|
+| 2026-12-14 | The Lost City's chapter 2, THE DROWNED STREETS, planned in detail and agreed (the owner's four answers): east through the lock (the level grows east), one waterline with rooms of air above it, the free swim, breath failing, the race rising past eels, air you plant as the centrepiece, the egg, out by stairs, a glide and a door; a bar of 20 seconds; the watchers stay above water. Docs only. |
 | 2026-12-14 | The Lost City's chapter 1 made tall and tricky (the owner's fourth look; see its Built note): a switchback climb up the sea wall (a stone sent up a jet, a second vent, a running jump, a glide past two hanging bells), two gloams dropping from roofs (stung, gone; never a life), the watchers as teal jellyfish flying on ahead, and the chapter's end in deep water down their stair (breath waits for chapter 2). The lower pier and lock raised 170px; the band's pictures drawn in tiles (a frame back to about 1.5ms). |
 | 2026-12-14 | The Lost City's view (the owner's): a vista's spot (the pool of light, the motes, the eye) so players know to stop; up the shaft five times as far, the city going on up and away (a tall picture painted as he comes and dropped after); his line HOW IS THIS EVEN POSSIBLE?; the password VISTA (was RUINS). |
 | 2026-12-14 | The Lost City after the owner's second play (the owner's): the lift replaced by the kit's stone, socket and vent (dry, recoloured); the duct's block made heavy, dropping into a slot as the step to a terrace, lighting the back of the city teal; the lock's disc glowing; light and air drawn smooth at screen resolution, things kept in pixels; the Lost City's own theme after the black opening, thinning with each loss, in the jukebox. |

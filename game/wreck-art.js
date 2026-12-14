@@ -328,7 +328,7 @@ function wkArtTick(L){
 function drawWKGlow(L, cx, cy){
   drawWKBackGlow(L, cx, cy);
   if(WK_RIM){ const vh = Math.min(VH, WK_H - cy);   // the field's cerise on the edges of things (softened with the world when the focus is pulled: the survey)
-    depthLayer(0, () => ctx.drawImage(WK_RIM, cx, cy, VW, vh, 0, 0, VW, vh)); drawWKSurveyRim(L, cx, cy);
+    depthLayer(0, () => ctx.drawImage(WK_RIM, cx, cy, VW, vh, 0, 0, VW, vh));
     ctx.save(); ctx.translate(-cx, -cy); abilities('drawBack'); drawPlayer(); abilities('drawFront'); ctx.restore(); }   // (and him over it: it lights what's behind him)
   ctx.save(); ctx.translate(-cx, -cy);
   drawWKGuardsGlow(LEVEL); drawWKPearlGlow(cx, cy); drawWKHoldGlow(LEVEL);                                       // the pearl's light out of the breach (wreck-way.js)

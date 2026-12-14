@@ -77,9 +77,29 @@ const MURAL_PEARL = (() => { const p = [], lit = (dx, dy) => (dy === -2 && (dx =
 function drawPearlIngr(x, y, s = 3, a = 1){                    // the pearl itself, in the world: x, y its middle; a: how much of it shows
   const [c, h] = MURAL_INGR[3], X = dx => Math.round(x + dx * s - s / 2), Y = dy => Math.round(y + dy * s - s / 2);
   ctx.globalAlpha = a; ctx.fillStyle = '#140a24'; for(const [dx, dy] of MURAL_PEARL) ctx.fillRect(X(dx) - 1, Y(dy) - 1, s + 2, s + 2);   // ink round it
+  if(s >= 2){ drawPearlSheen(X, Y, s); ctx.globalAlpha = 1; return; }
   for(const [dx, dy, k] of MURAL_PEARL){ ctx.fillStyle = k ? h : c; ctx.fillRect(X(dx), Y(dy), s, s); }
   ctx.fillStyle = mixHex(c, '#140a24', 0.4); for(const [dx, dy] of MURAL_PEARL) if(dy >= 2 || (dx >= 2 && dy >= 1)) ctx.fillRect(X(dx), Y(dy) + s - 1, s, 1);   // its underside
   ctx.globalAlpha = 1;
+}
+// big enough to shade (the owner's, 2026-12-14: "more interesting and pearlescent"): the mural's silhouette kept, its
+// blocks filled pixel by pixel. Its violet lit from the upper left, in steps (pixel art), from a deep violet on its
+// dark side up to milk at the top; in its middle tones a nacre of pink, aqua and gold drifting slowly round it; the
+// sea's cool light caught on its dark rim; the mural's own shine, white, in its lit blocks
+const PEARL_RAMP = [[50, 24, 100], [96, 56, 184], [150, 108, 240], [196, 160, 255], [228, 210, 255], [248, 242, 255]];
+const PEARL_TINT = [[255, 150, 214], [130, 236, 255], [255, 226, 150]];
+function drawPearlSheen(X, Y, s){
+  const x0 = X(-3), y0 = Y(-3), x1 = X(3) + s, y1 = Y(3) + s, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, R = (x1 - x0) / 2, t = frame * 0.02, n = PEARL_RAMP.length - 1;
+  for(const [dx, dy, k] of MURAL_PEARL){ const bx = X(dx), by = Y(dy);
+    for(let j = 0; j < s; j++) for(let i = 0; i < s; i++){ const px = bx + i, py = by + j, u = (px + 0.5 - cx) / R, v = (py + 0.5 - cy) / R, d = Math.min(1, Math.hypot(u, v));
+      let r, g, b;
+      if(k && d < 0.75){ r = 255; g = 252; b = 255; }                                                // the shine
+      else { const lit = Math.max(0, Math.min(1, 0.52 - 0.34 * u - 0.38 * v - 0.3 * d * d)), q = Math.min(n - 1, Math.round(lit * n));   // stepped
+        [r, g, b] = PEARL_RAMP[q];
+        const mid = q >= 2 && q <= 4 ? 1 : q === 1 ? 0.4 : 0, ang = Math.atan2(v, u) * 1.5 + t + d * 2;   // the nacre: in the middle tones
+        for(let c = 0; c < 3; c++){ const m = Math.max(0, Math.cos(ang - c * 2.1)) ** 2 * 0.42 * mid, T = PEARL_TINT[c]; r += (T[0] - r) * m; g += (T[1] - g) * m; b += (T[2] - b) * m; }
+        if(d > 0.84 && u + v > 0.6){ const e = Math.min(1, (d - 0.84) / 0.16) * 0.4; r += (120 - r) * e; g += (210 - g) * e; b += (255 - b) * e; } }   // the sea's light on its dark rim
+      ctx.fillStyle = `rgb(${r | 0},${g | 0},${b | 0})`; ctx.fillRect(px, py, 1, 1); } }
 }
 function drawMuralIcon(i, x, y, c, h){                 // i: 0 the conch .. 4 the flower, 5 cracked away (what combines them)
   const px1 = (x, y, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, 1, 1); };

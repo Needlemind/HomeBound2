@@ -1589,8 +1589,7 @@ violet leaks at the hold door's seams; chapter 5 gives it to him there. *The arr
 way to the hold's door (`WK_ROUTE`), puzzle steps skipped once done (the stone, its socket, the post, the crate);
 "stuck" is no nearer the next place for six seconds (it climbs, so going right meant nothing). *The egg:* its stump
 wider, nearer and lower, so any running jump off the jaw makes it. *Not done (mine):* a glide to each chapter's
-beacon as it starts (the survey covers it); the nest's view kept as well (the owner said move it: say if it should
-go).
+beacon as it starts (the survey covers it); the nest's view kept as well (removed after play, 2026-12-14: the owner's "it adds no value").
 
 **Proposed (2026-12-14, mine, for the owner): chapter 5, THE HOLD, and the way out.** The owner's brief: Barnes
 collects the pearl in the hold, surrounded by octopuses; he is not harmed and never pushed back; Jelly defends him from
@@ -1641,6 +1640,18 @@ card: THE WRECK, ON TO THE LOST CITY. The level is wider and deeper for it (4400
 3800). *Open, the owner's:* the old voice's words at this mural (none yet: the slot is ready, `WK_VOICE`); whether the
 camera's climb up their wall is the right way to hand over to the Lost City.
 
+**After play (2026-12-14, the owner's):** *"a Maker style lit path that pulses and shows the way to go... I don't
+want people to be stuck in the hold":* the makers' thread, studs set in what he walks on, pulses running along it to
+where he must go (`WK_PATH`): in by the door, along the floor and up the hoard's east steps to the pearl; once she
+blazes, down its west steps to their panel, and a chevron beating down into the hole once it's cut. Gone once he's
+through. *"More interesting and pearlescent":* the pearl in the world keeps the mural's silhouette, now shaded pixel by
+pixel (`drawPearlSheen`, game/mural.js): violet lit from the upper left in steps, milk at the top, a nacre of pink,
+aqua and gold drifting round its middle tones, the sea's cool light on its dark rim, the mural's shine; the mural's
+own icon unchanged. *A glint with no ring:* the ring up to the mizzen's first yard lost its drawing when its crew was
+taken out (2026-12-13); it hangs on its own pendant now, and a test checks every fixed ring is painted. *The views:*
+the survey's depth of field taken out (the ship no longer softened, no discs brought sharp; the tour, its lines and
+the old voice kept: my reading of "remove it", say if the whole survey should go); the view from the nest removed.
+
 **Built (2026-12-13), chapter 4, THE HULL (`game/wreck-hull.js`; drawn in `wreck-art.js` and `wreck-paint.js`):** the
 breach is no longer the end. Dropping in, the fade, and he is at its foot inside the ship: the card THE HULL and a
 saved checkpoint. Inside it is dark (the hull's own darkness, 0.84, over the light map); her light, the ship's glands
@@ -1688,6 +1699,7 @@ sling knocks it in); the heavy ring and yoke up in the tier's rafters are dim, r
 
 | Date | Change |
 |---|---|
+| 2026-12-14 | After play (the owner's): the Hold's way lit (the makers' thread, pulsing: to the pearl, then to their panel, a chevron down the hole); the pearl pearlescent (the mural's silhouette, shaded); the missing ring up to the mizzen's first yard painted (a test for every fixed ring); the survey's depth of field and the nest's view removed. |
 | 2026-12-14 | The Wreck's chapter 5, THE HOLD, built (the owner's brief and my plan; see its Built note): the door, the hoard and the pearl, the waking, her blaze and her defence (never moved), the makers' cut in her bottom, the gantry under her keel and the crew chasing along it, the last rings over the void (the last holds him longest, then she is spent), the mural (the pearl found, the flower next), up their wall: the Wreck's end. Checkpoints 9 to 11; the level 4400 by 1360. |
 | 2026-12-14 | Where a Wreck starts (the owner's): played on into from the Deep Run, from the beginning (an old checkpoint cleared); chosen from the level select or come back to, its checkpoint. Test play: Left/Right on the Wreck's row picks the chapter and checkpoint to start at, saved apart from the real one. The level select's rows close up so all nine fit (eight had run off the screen, BACK over them). |
 | 2026-12-14 | The Wreck's survey remade (the owner's): five stops, each a thing to do or to fear brought sharp out of a softened ship (the earlier views' pull of focus: `LEVEL.look`, engine/depth.js), the pearl held by two octopus guards, the old voice YOU ARE A WRECK!; the guards replace the makers' line in the breach (they drag it down into the hold); Jelly sags after failing (flat dull grey, slumped, barely stirring) until the Hold. Proposed: chapter 5, the Hold and the way out (see its note). |

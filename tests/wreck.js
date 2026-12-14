@@ -212,6 +212,12 @@ let r;
     let off = 0, dim = 0, ring = null; for (let i = 0; i < 300 && !(i > 4 && P.grnd); i++){ go(1, ['ArrowRight']); if (WK_R3.off) off++; if (JELLY.dim > 0.3) dim++; if (P.sling) ring = P.sling.a; }
     return {off, dim, ring: ring === WK_R3, feet: feet(), done: LEVEL.flick.done}; });
   check('the ring to the nest flickers once (she dims), then she offers it: up into the crow\'s nest', r.off > 10 && r.dim > 3 && r.ring && r.feet === WK_NEST.y && r.done, r);
+  // every fixed ring is drawn (the owner's, after play: a glint with no ring, the terminus's, gone with its crew); and
+  // the view from the nest is gone (the owner's: "it adds no value")
+  r = await p.evaluate(() => { const T = CUR.terrain.getContext('2d'), moving = new Set([WK_BOOMRING, ...WK_JIB, ...WK_HAUL.map(H => H.A)]);
+    const bare = WK.anchors.filter(A => !moving.has(A)).filter(A => { const d = T.getImageData(A.x - 3, A.y - 3, 7, 7).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 200) n++; return n < 6; }).map(A => [A.x, A.y]);
+    return {bare, vistas: (CUR.vistas || []).length}; });
+  check('every fixed ring is painted (the ring up to the first yard, its crew gone, on its pendant); no view from the nest', r.bare.length === 0 && r.vistas === 0, r);
   await shot('nest');
   // the egg: a running leap off the jaw's very edge onto the cut yardarm's stump
   r = await p.evaluate(() => { const E = LEVEL.eggs.list[0]; E.got = false; stand(WK_NEST.x0 + 20, WK_NEST.y); P.dir = 1;
@@ -269,6 +275,11 @@ let r;
     const door = !!LEVEL.door; go(WK_DOOR_T.end + 2); return {door, fin: !!LEVEL.fin, cp: LEVEL.cp, saved: wkSaved().cp, feet: feet(), inHold: wkInHold(), card: LEVEL.card && LEVEL.card.b, sag: jellySags()}; });
   check("the hold's door: it opens, and through it (a fade) into the hold: a checkpoint, saved, THE HOLD; she still sags", r.door && !r.fin && r.cp === WK_CP_HOLD && r.saved === WK_CP_HOLD && r.feet === WK_HOLD.y && r.inHold && r.card === 'THE HOLD' && r.sag, r);
   await shot('hold');
+  // the way, lit (the owner's, after play: "a Maker style lit path that pulses and shows the way"): asleep, along the
+  // floor and up the hoard's east steps to the pearl; it pulses (studs bright and dim, moving); then (below) to the panel
+  r = await p.evaluate(() => { const leg = wkPathLeg(LEVEL), S = WK_PATH.pearlS, end = S[S.length - 1]; const hot = () => S.map(q => { const d = ((frame * WK_PATH.run - q.s) % WK_PATH.every + WK_PATH.every) % WK_PATH.every; return d < WK_PATH.head; });
+    const a = hot(); go(10); const b = hot(); return {leg, n: S.length, start: S[0].x > 2660, end: Math.abs(end.x - WK_HPEARL.x) < 16 && end.y === WK_HOARD[3].y, lit: a.filter(Boolean).length, moved: a.some((v, i) => v !== b[i]), steps: S.filter(q => q.up).length}; });
+  check("the way, lit: the makers' thread in the hold, from the door along the floor and up the hoard's steps to the pearl, pulsing towards it", r.leg === 'pearl' && r.n > 40 && r.start && r.end && r.lit > 2 && r.lit < r.n / 2 && r.moved && r.steps >= 15, r);
   // the pearl: up the hoard, and it's his; the hold wakes (held a beat); she blazes white and stings every arm that
   // reaches, wave after wave; he is never moved, never shoved, never dragged
   r = await p.evaluate(() => { stand(WK_HOARD[3].x0 + 6, WK_HOARD[3].y); let held = 0; for (let i = 0; i < 60 && LEVEL.hold.st === 'asleep'; i++) go(1, ['ArrowRight']);
@@ -279,6 +290,8 @@ let r;
   check('the pearl: up the hoard, it goes into his pack; the hold wakes (held a beat); she blazes white, no longer sagging, and stings every arm (wave after wave); he is never moved, shoved or dragged',
     r.taken && r.held >= 60 && r.st === 'defend' && r.blaze && !r.sag && !r.grey && r.bleach === 1 && r.her > 90 && r.lashes >= 10 && r.moved === 0 && r.pushed === 0 && r.dragged === 0 && r.out >= 2, r);
   await shot('defend');
+  r = await p.evaluate(() => { const S = WK_PATH.panelS, end = S[S.length - 1]; return {leg: wkPathLeg(LEVEL), end: end.x >= WK_PANEL.x1 && end.x < WK_PANEL.x1 + 6 && end.y === WK_HOLD.y}; });
+  check('the way, lit: once she blazes, down the hoard\'s west steps to their panel', r.leg === 'panel' && r.end, r);
   // he can walk while she defends him (and still nothing touches him); the makers' cutter, woken by her, cuts the
   // panel out of her bottom; it falls, and the field's cerise pours in
   r = await p.evaluate(() => { const x0 = P.x; go(40, ['ArrowLeft']); const walked = x0 - P.x; let panelIn = WK.colliders.includes(WK_HOLD.panel);
@@ -287,8 +300,8 @@ let r;
   await shot('cut');
   // down through the hole onto their gantry: a checkpoint; the crew pour out after him along her keel
   r = await p.evaluate(() => { for (let i = 0; i < 400 && !(P.grnd && feet() === WK_SC.y); i++) go(1, ['ArrowLeft']); go(60);
-    return {feet: feet(), cp: LEVEL.cp, saved: wkSaved().cp, chase: !!LEVEL.chase, st: LEVEL.hold.st, crew: LEVEL.chase ? wkChasers(LEVEL.chase).length : 0}; });
-  check('down through the hole onto the makers\' gantry under her keel: a checkpoint; the crew pour out of the hole after him', r.feet === WK_SC.y && r.cp === WK_CP_KEEL && r.saved === WK_CP_KEEL && r.chase && r.st === 'gone' && r.crew >= 2, r);
+    return {feet: feet(), cp: LEVEL.cp, saved: wkSaved().cp, chase: !!LEVEL.chase, st: LEVEL.hold.st, crew: LEVEL.chase ? wkChasers(LEVEL.chase).length : 0, path: wkPathLeg(LEVEL)}; });
+  check('down through the hole onto the makers\' gantry under her keel: a checkpoint; the crew pour out of the hole after him; the hold\'s lit way gone', r.feet === WK_SC.y && r.cp === WK_CP_KEEL && r.saved === WK_CP_KEEL && r.chase && r.st === 'gone' && r.crew >= 2 && r.path === null, r);
   // standing still, the front one reaches down for him: she stings it off; never moved
   r = await p.evaluate(() => { const x0 = P.x, n0 = STING.n; let arm = false; for (let i = 0; i < 400 && STING.n === n0; i++){ go(1); arm = arm || !!LEVEL.chase.arm; }
     go(30); return {arm, stung: STING.n > n0, moved: Math.abs(P.x - x0), push: P.push}; });
@@ -367,12 +380,12 @@ let r;
     while (LEVEL.survey && n < 1600) { go(1); n++; const S = LEVEL.survey; if (!S) break;
       if (S.line && lines[lines.length - 1] !== S.line.text) lines.push(S.line.text); if (S.line && S.line.old) voice = S.line.text;
       const K = S.i >= 0 && WK_SURVEY[S.i];
-      if (K && S.k === K.go + 60) { stops.push({i: S.i, see: (K.see || []).length, blur: depthBlur(0), sharpOn: !!depthLook() && !!depthLook().s.sharp});
+      if (K && S.k === K.go + 60) { stops.push({i: S.i, blur: depthBlur(0), look: !!depthLook()});
         if (S.i === 1) mid = {line: S.line && S.line.text, cam: camX, octo: WK_OCTO1.mode};
         if (K.guards){ const G = wkPearlAt(LEVEL); draw(); guards = WK_GUARDS.every(O => O.mode !== 'hide' && O.tip && Math.abs(O.tip.x - G.x) < 8 && Math.abs(O.tip.y - G.y) < 10); } } }
     return {on, mid, stops, lines, voice, guards, held: P.x === x0, frames: n, blurAfter: depthBlur(0), look: !!LEVEL.look, card: LEVEL.card && LEVEL.card.b, cardSoon: LEVEL.card && LEVEL.card.t0 - LEVEL.t < 20, camBack: Math.abs(camX - Math.max(0, Math.min(WW - VW, P.x - VW / 2))) < 40}; });
-  check('the survey: a fresh Wreck opens on the whole ship (him held), five stops, each a thing to do or to fear, brought sharp out of a softened ship (the depth pull of the earlier views): the ring over the gap, the well\'s grabber (a line about its holes), the stone and its socket, the crane\'s ring, the pearl in its guards\' arms; the old voice: YOU ARE A WRECK!; back to him, the focus his again, then THE GANGWAY',
-    r.on && r.stops.length === 5 && r.stops.every(q => q.see > 0 && q.blur > 3 && q.sharpOn) && r.mid && /HOLES/.test(r.mid.line || '') && r.mid.cam > 1500 && /RING/.test(r.lines[0]) && /STONE/.test(r.lines[2]) && /CRANE/.test(r.lines[3])
+  check('the survey: a fresh Wreck opens on the whole ship (him held), five stops, each a thing to do or to fear, the ship never softened (its depth of field taken out after play): the ring over the gap, the well\'s grabber (a line about its holes), the stone and its socket, the crane\'s ring, the pearl in its guards\' arms; the old voice: YOU ARE A WRECK!; back to him, the focus his again, then THE GANGWAY',
+    r.on && r.stops.length === 5 && r.stops.every(q => q.blur === 0 && !q.look) && r.mid && /HOLES/.test(r.mid.line || '') && r.mid.cam > 1500 && /RING/.test(r.lines[0]) && /STONE/.test(r.lines[2]) && /CRANE/.test(r.lines[3])
     && r.voice === 'YOU ARE A WRECK!' && r.guards && r.held && r.frames < 1400 && r.blurAfter === 0 && !r.look && r.card === 'THE GANGWAY' && r.cardSoon && r.camBack, r);
   r = await p.evaluate(() => { localStorage.clear(); wkSaved().cp = 0; saveProgress(); beginLevel(LEVELS.findIndex(l => l.L === WK)); go(140); go(1, ['Space']); let n = 0; while (LEVEL.survey && n < 500) { go(1); n++; }
     const resumed = (() => { wkSaved().cp = WK_CP_MT; saveProgress(); beginLevel(LEVELS.findIndex(l => l.L === WK)); return !!LEVEL.survey; })(); return {n, resumed}; });

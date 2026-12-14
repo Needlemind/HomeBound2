@@ -15,7 +15,7 @@
 //   THE CREWS      on the mizzen, octopuses that haul the rings out of reach: one holding a ring's line wakes and
 //                  takes it up tight in its arm while he stands about (she can't take a ring an octopus is holding);
 //                  hesitate and it comes for him. Taken on the move, from the air, they're too slow
-//   THE NEST       the crow's nest at the mizzen's head: the view (a vista), the cutter at work over it; its far side
+//   THE NEST       the crow's nest at the mizzen's head: the cutter at work over it; its far side
 //                  the makers' jaw, flush with its floor. Jelly's first unsteady moment: the ring up to it flickers
 //                  once before she offers it
 //   THE EGG        out past the jaw, on the stump of a yardarm they cut away: a running leap off the jaw's very edge
@@ -98,9 +98,7 @@ const WK_CP_CAP = 5, WK_CP_TERM = 6;
 // Jelly's eggs (game/kit.js): the Wreck's first, out on the second yard's tip
 WK.eggs = newEggs('wk', [{x: (WK_TIP.x0 + WK_TIP.x1) / 2, y: WK_TIP.y}]);
 
-// the view from the nest (engine/vistas.js): back over the whole ship to her tunnel, down to the breach
-const WK_VISTAS = [{x: 3404, y: WK_NEST.y, face: 1, look: [150, 170],
-  lines: ["WAY BACK THERE, HER TUNNEL. WE CAME A LONG WAY.", "THEY'RE NOT FIXING THIS SHIP. THEY'RE TAKING IT APART."]}];
+// (the view from the nest, a vista, was taken out after play, 2026-12-14: the owner's "it adds no value")
 
 // ── the state of it, as he left it at a checkpoint ──
 function wkTopsReset(L){

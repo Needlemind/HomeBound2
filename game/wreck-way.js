@@ -1,38 +1,37 @@
 // ═══ The Wreck: the way (the owner's, 2026-12-13, after play: "if they have no idea what they're aiming for, why, or
 // where it is, then we've fundamentally missed a trick") ═══
-//   THE SURVEY   at the very start, before he moves: the camera glides out over the ship the way he'll go, the
-//                focus pulled off it (the earlier views' depth of field: L.look, engine/depth.js), and at each stop
-//                the one thing that matters brought sharp: the ring over the gap, the well's grabber, the stone and
-//                its socket, the crane's ring, the pearl in its guards' arms; his lines, then the old voice (YOU ARE
-//                A WRECK!). A key cuts it short. Then back to him, and the card THE GANGWAY. Only on a fresh Wreck
+//   THE SURVEY   at the very start, before he moves: the camera glides out over the ship the way he'll go, and
+//                stops on each thing that matters: the ring over the gap, the well's grabber, the stone and its
+//                socket, the crane's ring, the pearl in its guards' arms; his lines, then the old voice (YOU ARE
+//                A WRECK!). A key cuts it short. Then back to him, and the card THE GANGWAY. Only on a fresh Wreck.
+//                (Its depth of field, the ship softened and each stop's thing sharp, was taken out after play,
+//                2026-12-14: the owner's "looks shockingly bad")
 //   THE PEARL'S LIGHT  always there, out of the breach: the beacon the whole way across the tops; its guards
 //   THE ROUTE    the guide arrow's places, in order, all the way (the Wreck climbs, so "stuck" is measured by
 //                getting no nearer the next place, not by going right: game/guide.js, guideProgress). A step
 //                of a puzzle is skipped once it's done (the stone set, the boom out, the crate in)
 // Loaded after wreck-hull.js (it uses every chapter's shapes).
 
-// ── the survey: where the camera goes (its middle), how long it takes to get there, how long it stays; what it's
-// there to show (see: a disc of the world brought sharp out of the softened rest, the owner's: "every stopping point
-// must show something of significance... a point where Barnes has to do something"); a line of his; the octopus
-// shown; and at the end the old voice (the owner's words) ──
+// ── the survey: where the camera goes (its middle), how long it takes to get there, how long it stays (the owner's:
+// "every stopping point must show something of significance... a point where Barnes has to do something"); a line
+// of his; the octopus shown; and at the end the old voice (the owner's words) ──
 const WK_SURVEY = [
-  {x: WK_RINGS[0].x - 8, y: WK_CW.y - 40, go: 90, stay: 100, see: [{x: WK_RINGS[0].x, y: WK_RINGS[0].y + 2, r: 26}],
+  {x: WK_RINGS[0].x - 8, y: WK_CW.y - 40, go: 90, stay: 100,
    line: "A RING OVER THE GAP. JUMP, AND SHE'LL CATCH IT."},
-  {x: WK_OCTO1.x + 30, y: WK_OCTO1.y - 40, go: 100, stay: 100, octo: WK_OCTO1, see: [{x: WK_OCTO1.x + 4, y: WK_OCTO1.y - 8, r: 30}],
+  {x: WK_OCTO1.x + 30, y: WK_OCTO1.y - 40, go: 100, stay: 100, octo: WK_OCTO1,
    line: 'SOMETHING LIVES IN HER. KEEP CLEAR OF ITS HOLES.'},
-  {x: 2190, y: 520, go: 90, stay: 100, see: [{x: WK_CRATE.x, y: WK_CRATE.y - 8, r: 26}, {x: WK_K[0].x, y: WK_K[0].y - 8, r: 24}],
+  {x: 2190, y: 520, go: 90, stay: 100,
    line: "A STONE FOR THEIR SOCKET. IT'LL WAKE THE VENT."},
-  {x: WK_JIB[0].x + 40, y: WK_CRANE.ry + 6, go: 100, stay: 100, see: [{x: WK_JIB[0].x + 22, y: WK_CRANE.ry - 8, r: 38}],
+  {x: WK_JIB[0].x + 40, y: WK_CRANE.ry + 6, go: 100, stay: 100,
    line: "THEIR CRANE. CATCH ITS RING AND IT'LL CARRY ME."},
-  {x: (WK_POOP.hole[0] + WK_POOP.hole[1]) / 2, y: WK_POOP.y + 64, go: 100, stay: 270, guards: true, see: [{x: (WK_POOP.hole[0] + WK_POOP.hole[1]) / 2, y: WK_POOP.y + 84, r: 46}],
+  {x: (WK_POOP.hole[0] + WK_POOP.hole[1]) / 2, y: WK_POOP.y + 64, go: 100, stay: 270, guards: true,
    line: "THERE, DEEP INSIDE HER. THAT'S WHAT JELLY WANTS.", voice: 'YOU ARE A WRECK!'},
 ];
-const WK_SV = {start: 70, out: 36, back: 40, ease: 40, focus: -0.3, boost: 6, veil: 0.42};   // it starts as the black lifts; the fade out, and back in on him; the pull of focus (as the earlier views: engine/depth.js)
+const WK_SV = {start: 70, out: 36, back: 40};                   // it starts as the black lifts; the fade out, and back in on him
 const WK_PEARL = {x: (WK_POOP.hole[0] + WK_POOP.hole[1]) / 2, y: WK_POOP.y + 84, s: 3};   // the pearl (the mural's, drawPearlIngr), deep in the breach
 
 function wkSurveyStart(L){
   L.survey = {t: 0, i: -1, from: null, out: -1, back: -1, line: null, lineT: 0};
-  L.look = {focus: WK_SV.focus, boost: WK_SV.boost, veil: WK_SV.veil, veilRGB: '6,4,14', k: 0, sharp: () => drawWKSurveySharp(LEVEL)};   // (the focus pulled: engine/depth.js depthLook)
   if(L.card) L.card.t0 = 1e9;                                     // (the chapter's name after it, on him)
 }
 const wkSurveyOn = L => !!L.survey;
@@ -45,7 +44,6 @@ function wkSurveyEnd(L){
 }
 function wkSurveyTick(L){
   const S = L.survey; if(!S) return; S.t++;
-  if(L.look) L.look.k = S.back >= 0 ? 0 : S.out >= 0 ? Math.max(0, 1 - S.out / WK_SV.out) : Math.max(0, Math.min(1, (S.t - WK_SV.start) / WK_SV.ease));
   if(S.back >= 0){ if(++S.back >= WK_SV.back) wkSurveyEnd(L); return; }
   if(S.out >= 0){ if(++S.out >= WK_SV.out){ S.back = 0; S.line = null; wkGuardsReset();
       camX = Math.max(0, Math.min(WW - VW, P.x - VW / 2)); camY = Math.max(0, Math.min(CAM_MAXY, P.y - VH * 0.55)); } return; }
@@ -69,37 +67,6 @@ function wkSurveyTick(L){
   if(S.k >= K.go + K.stay){ S.from = {x: K.x, y: K.y}; S.k = 0; S.line = null; if(++S.i >= WK_SURVEY.length){ S.out = 0; S.i = WK_SURVEY.length - 1; } }
 }
 const wkSurveyDark = L => { const S = L.survey; if(!S) return 0; if(S.back >= 0) return 1 - S.back / WK_SV.back; if(S.out >= 0) return S.out / WK_SV.out; return 0; };
-// what a stop is there to show, brought sharp out of the softened world (over the vista's veil: engine/vistas.js
-// drawVistaSharp): the world's still picture and its moving things, in a disc with a soft edge, as he comes to it
-const WK_SEE = new Map();                                          // each of a stop's discs of the world's still picture, baked once: soft-edged
-function wkSeePic(W){
-  let cv = WK_SEE.get(W); if(cv) return cv;
-  const T = CUR.terrain, R = Math.round(W.r * 1.3), w = R * 2, h = Math.round(R * 1.6);
-  cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d');
-  g.drawImage(T, W.x - R, W.y - h / 2, w, h, 0, 0, w, h);
-  g.globalCompositeOperation = 'destination-in'; g.setTransform(1, 0, 0, 0.8, 0, h / 2 * 0.2);
-  const rg = g.createRadialGradient(R, h / 2, W.r * 0.8, R, h / 2, R); rg.addColorStop(0, 'rgba(0,0,0,1)'); rg.addColorStop(1, 'rgba(0,0,0,0)');
-  g.fillStyle = rg; g.fillRect(0, -h, w, h * 3);
-  WK_SEE.set(W, cv); return cv;
-}
-function drawWKSurveySharp(L){
-  const S = L.survey; if(!S || S.i < 0 || S.out >= 0) return;
-  const K = WK_SURVEY[S.i]; if(!K.see) return;
-  const f = Math.min(1, Math.max(0, (S.k - K.go * 0.55) / (K.go * 0.45)), Math.max(0, (K.go + K.stay - S.k) / 24)); if(f <= 0) return;
-  const e = ctx.globalAlpha;
-  ctx.globalAlpha = e * f;
-  for(const W of K.see){ const cv = wkSeePic(W); ctx.drawImage(cv, Math.round(W.x - cv.width / 2), Math.round(W.y - cv.height / 2)); }
-  ctx.save(); ctx.beginPath(); for(const W of K.see){ ctx.moveTo(W.x + W.r, W.y); ctx.ellipse(W.x, W.y, W.r, W.r * 0.8, 0, 0, 7); } ctx.clip(); drawWKWorld(L); ctx.restore();   // (its moving things)
-  ctx.globalAlpha = e;
-}
-function drawWKSurveyRim(L, cx, cy){                              // (and the cerise on its edges sharp there too: drawn after, in the glow pass)
-  const S = L.survey; if(!S || S.i < 0 || S.out >= 0 || !L.look) return;
-  const K = WK_SURVEY[S.i]; if(!K.see) return;
-  const f = Math.min(1, Math.max(0, (S.k - K.go * 0.55) / (K.go * 0.45)), Math.max(0, (K.go + K.stay - S.k) / 24)) * L.look.k; if(f <= 0) return;
-  ctx.save(); ctx.translate(-cx, -cy); ctx.beginPath(); for(const W of K.see){ ctx.moveTo(W.x + W.r, W.y); ctx.ellipse(W.x, W.y, W.r, W.r * 0.8, 0, 0, 7); } ctx.clip();
-  ctx.globalAlpha = f; for(const W of K.see){ const R = Math.round(W.r * 1.1), x0 = Math.max(0, W.x - R), y0 = Math.max(0, W.y - R); ctx.drawImage(WK_RIM, x0, y0, R * 2, R * 2, x0, y0, R * 2, R * 2); }
-  ctx.restore(); ctx.globalAlpha = 1;
-}
 function drawWKSurvey(L){                                         // the bars and his line (over the world, under the black)
   const S = L.survey; if(!S || S.t < WK_SV.start) return;
   const a = S.back >= 0 ? 1 - S.back / WK_SV.back : Math.min(1, (S.t - WK_SV.start) / 30);

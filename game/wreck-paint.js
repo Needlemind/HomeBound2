@@ -611,6 +611,10 @@ function wkPaintTops(g){
       g.fillStyle = gr; g.beginPath(); g.ellipse(O.x, O.y + 4, 8, 6, 0, 0, 6.3); g.fill(); wkSuckerPort(g, O.x, O.y + 2, 4); }
     // the pulleys the crews' lines run over: sucker-blocks under the yard and the nest
     for(const H of WK_HAUL){ const [x, y] = H.pulley; g.fillStyle = WK_S.ink; g.beginPath(); g.arc(x, y, 3.5, 0, 6.3); g.fill(); g.fillStyle = WK_S.brass; g.beginPath(); g.arc(x - 0.5, y - 0.5, 2.5, 0, 6.3); g.fill(); g.fillStyle = WK_S.brassL; g.fillRect(x - 2, y - 2, 1, 1); }
+    // the ring up to the first yard (its crew gone, 2026-12-13): it hangs free on a pendant from a block under the
+    // second yard (it went unpainted with its crew, 2026-12-14: the owner saw a glint with no ring)
+    { const A = WK_R1, top = WK_MZY[1].y + 4, pend = []; for(let y = top; y <= A.y - 4; y++) pend.push([A.x + 0.5, y]); wkTent(g, pend, 0.8, 0.8); wkRing(g, A.x, A.y);
+      g.fillStyle = WK_S.ink; g.beginPath(); g.arc(A.x, top, 3.5, 0, 6.3); g.fill(); g.fillStyle = WK_S.brass; g.beginPath(); g.arc(A.x - 0.5, top - 0.5, 2.5, 0, 6.3); g.fill(); }
     // the crow's nest: a small cup at its head (its east side the jaw)
     { const w = N.x1 - N.x0, cxN = (N.x0 + N.x1) / 2;
       g.fillStyle = WK_S.ink; g.beginPath(); g.moveTo(N.x0 + 2, N.y + N.h); g.lineTo(N.x1, N.y + N.h); g.quadraticCurveTo(N.x1 - 12, N.y + 28, cxN, N.y + 30); g.quadraticCurveTo(N.x0 + 12, N.y + 28, N.x0 + 2, N.y + N.h); g.fill();

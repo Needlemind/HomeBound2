@@ -421,6 +421,7 @@ function drawWKHoldFront(L){
 // cerise pouring up through the hole; the crew's flash; the mural's lights
 function drawWKHoldGlow(L){
   const Hd = L.hold; if(!Hd) return;
+  drawWKHoldPath(L);
   const [pc, ph] = MURAL_INGR[3], p = 0.78 + 0.22 * Math.sin(frame * 0.035);
   if(Hd.st === 'asleep' && Math.abs(WK_HPEARL.x - camX - VW / 2) < VW){ visGlow(WK_HPEARL.x, WK_HPEARL.y, 46, 0.3 * p, pc); visGlow(WK_HPEARL.x, WK_HPEARL.y, 16, 0.3 * p, ph);
     ctx.fillStyle = ph; for(let i = 0; i < 8; i++){ const k = ((frame * 0.4 + i * 37) % 120) / 120, x = WK_HPEARL.x - 20 + ((i * 53) % 40) + Math.sin(frame * 0.03 + i) * 3, y = WK_HPEARL.y - 6 - k * 80;
@@ -454,6 +455,34 @@ function drawWKHoldGlow(L){
             line(x0, y0, x, y, i > n - 3 ? JELLY_GREY[0] : JELLY_GREY[1]); x0 = x; y0 = y; }
           if(t < WK_ME.lit) drawPearlIngr(x0, y0, 1, 1); } }
       if(L.up){ const u = Math.min(1, L.up.t / 40); visGlow(WK_UPDOOR.x, WK_UPDOOR.y - 20, 22, 0.4 * u, JELLY_COL[1]); ctx.fillStyle = WK_TEAL(0.5 * u); ctx.fillRect(WK_UPDOOR.x - 8, WK_UPDOOR.y - 30, 16, 30); } } }
+}
+// the way, lit (the owner's, 2026-12-14, after play: "a Maker style lit path that pulses and shows the way to go... I
+// don't want people to be stuck in the hold"): the makers' thread, run in through her seams to what they want, studs
+// set in what he walks on, pulses running along it to where he must go. In by the door, along the floor and up the
+// hoard's east steps to the pearl; once she blazes, down its west steps to their panel; cut, a chevron beating over
+// the hole. Gone once he's through (the gantry has its own threads)
+const WK_PATH = {
+  pearl: [[2684, 1120], [2619, 1120], [2619, 1096], [2589, 1096], [2589, 1070], [2561, 1070], [2561, 1046], [2533, 1046], [2533, 1022], [2514, 1022]],
+  panel: [[2490, 1022], [2470, 1022], [2470, 1046], [2440, 1046], [2440, 1070], [2410, 1070], [2410, 1096], [2380, 1096], [2380, 1120], [2354, 1120]],
+  gap: 5, every: 80, run: 1.3, head: 20, base: 0.3};
+for(const k of ['pearl', 'panel']){ const out = []; let d = 0; const pts = WK_PATH[k];   // studs along it: x, y, along, upright
+  for(let i = 1; i < pts.length; i++){ const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], n = Math.max(1, Math.round(Math.hypot(x1 - x0, y1 - y0) / WK_PATH.gap));
+    for(let j = i === 1 ? 0 : 1; j <= n; j++){ const u = j / n; out.push({x: Math.round(x0 + (x1 - x0) * u), y: Math.round(y0 + (y1 - y0) * u), s: d + Math.hypot(x1 - x0, y1 - y0) * u, up: x0 === x1}); }
+    d += Math.hypot(x1 - x0, y1 - y0); }
+  WK_PATH[k + 'S'] = out; }
+const wkPathLeg = L => { const Hd = L.hold; if(!Hd || L.cp < WK_CP_HOLD || L.door) return null;
+  return Hd.st === 'asleep' ? 'pearl' : Hd.st === 'defend' || Hd.st === 'open' ? 'panel' : null; };
+function drawWKHoldPath(L){
+  const leg = wkPathLeg(L); if(!leg || Math.abs(2500 - camX - VW / 2) > VW) return;
+  const T = WK_PATH, ph = frame * T.run;
+  for(const q of T[leg + 'S']){ const d = ((ph - q.s) % T.every + T.every) % T.every, hot = d < T.head ? 1 - d / T.head : 0, b = T.base + 0.8 * hot;
+    ctx.fillStyle = '#05140f'; if(q.up) ctx.fillRect(q.x - 1, q.y - 1, 3, 4); else ctx.fillRect(q.x - 1, q.y - 1, 4, 3);   // its socket
+    ctx.fillStyle = hot > 0.6 ? '#e8fffa' : WK_TEAL(b); if(q.up) ctx.fillRect(q.x, q.y, 1, 2); else ctx.fillRect(q.x, q.y, 2, 1);
+    if(hot > 0.3) visGlow(q.x + 1, q.y, 6, 0.3 * hot, JELLY_COL[1]); }
+  if(leg === 'panel'){ const m = (WK_PANEL.x0 + WK_PANEL.x1) / 2, open = L.hold.st === 'open', k = ((frame * 0.8) % 30) / 30;   // the hole: a chevron, beating down into it
+    const y = WK_HOLD.y - 16 + (open ? k * 10 : 0), a = open ? Math.sin(k * Math.PI) : 0.35 + 0.15 * Math.sin(frame * 0.08);
+    ctx.fillStyle = WK_TEAL(a); for(let i = 0; i < 5; i++){ ctx.fillRect(m - 5 + i, y + i, 2, 1); ctx.fillRect(m + 4 - i, y + i, 2, 1); }
+    if(open) visGlow(m, y + 3, 10, 0.4 * a, JELLY_COL[1]); }
 }
 const wkCutEdge = u => { const x0 = WK_PANEL.x0, x1 = WK_PANEL.x1, y0 = WK_HOLD.y, y1 = WK_KEEL + 3, w = x1 - x0, h = y1 - y0, d = u * 2 * (w + h);   // round the panel's edge
   return d < w ? [x0 + d, y0] : d < w + h ? [x1, y0 + d - w] : d < 2 * w + h ? [x1 - (d - w - h), y1] : [x0, y1 - (d - 2 * w - h)]; };

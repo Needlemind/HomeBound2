@@ -135,13 +135,18 @@ function reset(){
   camX=Math.max(0,Math.min(WW-VW,SPAWN.x-VW/2)); camY=Math.max(0,Math.min(CAM_MAXY,SPAWN.y-VH*0.55));   // start framed on him
 }
 // reaching a level unlocks it (the level select offers every level up to the furthest one reached)
+// arrivedFresh: true while a level is being begun by playing on into it from the one before (advance), not by
+// choosing it (the level select, a password) or coming back to it; a level with saved checkpoints starts over then
+// (HOMEBOUND 2: the Wreck). The level reads it in its play.start and clears it
+let arriveNext=-1, arrivedFresh=false;
 function beginLevel(n){ for(const k in K) K[k]=false;   // nothing held over from the last level (a scripted walk, a lost lift)
+  arrivedFresh=arriveNext===n; arriveNext=-1;
   saveBest(n); paused=false; if(GAME.onBeginLevel) GAME.onBeginLevel(n); SND.setSong(LEVELS[n].song||'city'); loadLevel(n); vistaReset(); scoreAtStart=score; reset(); mode='play'; showToast(CUR.hint,240); }
 function startAt(n){ if(GAME.newRun) GAME.newRun(n); score=0; saveBest(n); if(n===0&&GAME.opening){ GAME.opening(); return; } beginLevel(n); }   // a new game can open with a scene
 function startGame(){ testRun=false; if(bestLevel()>0) openSelect(); else startAt(0); }
 // end screen: continue to the next level (through its bridge scene, if it has one), or back to the title after the last one
 function advance(){
-  if(lv<LEVELS.length-1){ saveBest(lv+1); const br=LEVELS[lv].bridge; if(br) startBridge(br,lv+1); else beginLevel(lv+1); }
+  if(lv<LEVELS.length-1){ saveBest(lv+1); arriveNext=lv+1; const br=LEVELS[lv].bridge; if(br) startBridge(br,lv+1); else beginLevel(lv+1); }
   else { mode='title'; titleT=0; SND.setSong(GAME.titleSong); }
 }
 function startEngine(){ requestAnimationFrame(loop); }

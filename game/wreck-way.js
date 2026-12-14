@@ -197,3 +197,6 @@ function wkWayUpdate(L){
 }
 function wkWayProgress(L){ const w = wkWayNext(L); if(!w) return 1e9; return (L.wp + 1) * 10000 - Math.hypot(P.x + 5 - w.x, wkFeet() - w.y); }
 function wkWayGuide(L){ if(L.survey || L.fin || L.drop || L.caught || L.reachOn) return null; const w = wkWayNext(L); return w ? w.arrow : null; }
+
+// test play's choice of where to start (engine/menus.js): every checkpoint, by name
+WK.testStarts = WK_CP.map((c, i) => (i >= WK_CP_HULL ? 'HULL' : i >= WK_CP_CAP ? 'TOPS' : i >= WK_CP_FOOT ? 'SHROUDS' : 'GANGWAY') + ': ' + c.name.toUpperCase());

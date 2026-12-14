@@ -101,10 +101,13 @@ WK.guideWait = 360;                                             // (six seconds 
 
 const wkFeet = () => P.y + P.h;
 const wkOnDeck = () => P.grnd && Math.abs(wkFeet() - WK_DECK.y) < 1.5;
-function wkSaved(){ const X = loadProgress().extra; return X.wreck || (X.wreck = {cp: 0}); }
+const WK_TEST_SAVE = {cp: 0};                                   // (test play keeps its own checkpoint: the real one untouched)
+function wkSaved(){ if(testRun) return WK_TEST_SAVE; const X = loadProgress().extra; return X.wreck || (X.wreck = {cp: 0}); }
 
 const PLAY_WK = {
   start(L){
+    if(arrivedFresh){ arrivedFresh = false; wkSaved().cp = 0; saveProgress(); }   // (played on into from the Deep Run: from the start; chosen or come back to, the checkpoint)
+    if(testRun && testStart !== null){ WK_TEST_SAVE.cp = testStart; testStart = null; }   // (test play: the checkpoint chosen to start from)
     L.t = 0; L.fin = null; L.snatch = null; L.snatched = false; L.told = false; L.drips = []; L.feathers = []; L.steps = {d: 6};
     L.cp = Math.min(wkSaved().cp || 0, WK_CP.length - 1); L.octoOff = false; L.grey0 = 1;
     L.card = L.cp === 0 ? {t0: WK_IN.card[0], b: 'THE GANGWAY'} : L.cp >= WK_CP_HULL ? {t0: 40, b: 'THE HULL'} : L.cp >= WK_CP_CAP ? {t0: 40, b: 'THE TOPS'} : L.cp >= WK_CP_FOOT ? {t0: 40, b: 'THE SHROUDS'} : null;

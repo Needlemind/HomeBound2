@@ -291,6 +291,19 @@ let r;
     r[0].cp === WK_CP_FT && r[0].feet === WK_FT.y && r[0].seated && r[0].vent === 1 && r[0].h[0] && !r[0].h[1] && r[0].boom === 0 &&
     r[1].cp === WK_CP_MT && r[1].feet === WK_MT.y && r[1].h[1] && r[1].boom === 1, r);
 
+  // where a Wreck starts (the owner's): played on into from the Deep Run, from the beginning (an old checkpoint cleared);
+  // chosen again later, from the checkpoint; test play: any checkpoint, chosen on its row, the real one untouched
+  r = await p.evaluate(() => { const iW = LEVELS.findIndex(l => l.L === WK), iD = LEVELS.findIndex(l => l.L === DR);
+    localStorage.clear(); testRun = false; wkSaved().cp = WK_CP_MT; saveProgress();
+    beginLevel(iD); advance(); let n = 0; while (mode !== 'play' && n < 2000) { update(); n++; }
+    const arrived = {lv: lv === iW, cp: LEVEL.cp, saved: wkSaved().cp, survey: !!LEVEL.survey};
+    wkSurveyEnd(LEVEL); wkSaved().cp = WK_CP_MT; saveProgress(); mode = 'title'; startAt(iW); const chosen = {cp: LEVEL.cp};
+    mode = 'title'; openSelect(true); selCur = iW; for (let i = 0; i < WK_CP_HULL; i++) selKey({code: 'ArrowRight'});
+    const label = WK.testStarts[selStart]; selKey({code: 'Enter'}); const test = {cp: LEVEL.cp, feet: feet(), real: (loadProgress().extra.wreck || {}).cp, label};
+    selKey({code: 'ArrowLeft'}); testRun = false; mode = 'play';
+    return {arrived, chosen, test}; });
+  check('where a Wreck starts: played on into from the Deep Run, from the very start (the survey; the old checkpoint cleared); chosen later, its checkpoint; test play, the checkpoint picked (the breach\'s foot), the real save untouched',
+    r.arrived.lv && r.arrived.cp === 0 && r.arrived.saved === 0 && r.arrived.survey && r.chosen.cp === WK_CP_MT && r.test.cp === WK_CP_HULL && r.test.feet === WK_GAL.y && r.test.real === WK_CP_MT && /BREACH/.test(r.test.label), r);
   // 9 THE WAY (the owner's: show the goal, the threats, the way). The survey: a fresh Wreck opens on the whole ship
   r = await p.evaluate(() => { localStorage.clear(); wkSaved().cp = 0; saveProgress(); beginLevel(LEVELS.findIndex(l => l.L === WK)); const on = !!LEVEL.survey, x0 = P.x;
     const stops = [], lines = []; let mid = null, n = 0, voice = null, guards = false;

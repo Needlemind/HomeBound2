@@ -93,36 +93,53 @@ function drawPass(t){
 
 // ── Level select: any level you've reached, including going back (or, for test play, every level) ──
 let selCur=0, selAll=false;
-const SEL_ROW=i=>({x:60,y:62+i*18,w:200,h:14});
+// (the rows close up as levels are added, so the list, its hints and BACK all fit: eight levels made it overflow)
+const selStep=()=>Math.min(18,Math.floor(104/LEVELS.length)), SEL_TOP=50;
+const SEL_ROW=i=>({x:60,y:SEL_TOP+i*selStep(),w:200,h:Math.min(14,selStep()-1)});
+const SEL_BACK={x:(VW-44)>>1,y:181,w:44,h:13};
 const selMax=()=>selAll?LEVELS.length-1:bestLevel();
-function openSelect(all){ mode='select'; selAll=!!all; testRun=selAll; selCur=bestLevel(); }
+// test play only: a level can offer where to start from (LEVEL.testStarts: the names of its checkpoints; the Wreck's),
+// chosen with Left/Right on its row (or tapping the row's right end); testStart is read and cleared by the level
+let selStart=0, testStart=null;
+const selStarts=i=>selAll&&LEVELS[i]&&LEVELS[i].L&&LEVELS[i].L.testStarts||null;
+function selGo(i){ const S=selStarts(i); testStart=S?selStart:null; startAt(i); }
+function openSelect(all){ mode='select'; selAll=!!all; testRun=selAll; selCur=bestLevel(); selStart=0; }
 function selKey(e){
   if(e.repeat&&!/Arrow/.test(e.code)) return;
-  const k=e.code, best=selMax();
+  const k=e.code, best=selMax(), S=selStarts(selCur);
   if(k==='Escape'){ mode='title'; return; }
-  if(k==='ArrowUp'||k==='KeyW'||(e.touch&&k==='Space')) { selCur=Math.max(0,selCur-1); SND.sfx('step'); }
-  else if(k==='ArrowDown'||k==='KeyS'){ selCur=Math.min(best,selCur+1); SND.sfx('step'); }
-  else if(k==='ArrowRight'||(!e.touch&&(k==='Space'||k==='Enter'))) startAt(selCur);
+  if(k==='ArrowUp'||k==='KeyW'||(e.touch&&k==='Space')) { selCur=Math.max(0,selCur-1); selStart=0; SND.sfx('step'); }
+  else if(k==='ArrowDown'||k==='KeyS'){ selCur=Math.min(best,selCur+1); selStart=0; SND.sfx('step'); }
+  else if(S&&(k==='ArrowRight'||k==='KeyD')){ selStart=(selStart+1)%S.length; SND.sfx('step'); }
+  else if(S&&(k==='ArrowLeft'||k==='KeyA')){ selStart=(selStart+S.length-1)%S.length; SND.sfx('step'); }
+  else if(k==='ArrowRight'||(!e.touch&&(k==='Space'||k==='Enter'))) selGo(selCur);
 }
 function selTap(p){
-  if(inBox(p,BACK_BOX,3)){ mode='title'; return; }
+  if(inBox(p,SEL_BACK,3)){ mode='title'; return; }
   const best=selMax();
-  for(let i=0;i<=best;i++) if(inBox(p,SEL_ROW(i),2)){ startAt(i); return; }
+  for(let i=0;i<=best;i++) if(inBox(p,SEL_ROW(i),2)){ const S=selStarts(i), b=SEL_ROW(i);
+    if(S&&i===selCur&&p.x>b.x+b.w-40){ selStart=(selStart+1)%S.length; SND.sfx('step'); return; }   // (its right end: the next start)
+    if(S&&i!==selCur){ selCur=i; selStart=0; SND.sfx('step'); return; }                               // (first tap: choose it)
+    selGo(i); return; }
 }
 function drawSelect(t){
   dimTitleBg(t);
-  pxc(selAll?'TEST PLAY: ANY LEVEL':'SELECT LEVEL',40,selAll?'#ffc060':'#8affff');
+  pxc(selAll?'TEST PLAY: ANY LEVEL':'SELECT LEVEL',36,selAll?'#ffc060':'#8affff');
   const best=selMax();
-  LEVELS.forEach((L,i)=>{ const b=SEL_ROW(i), open=i<=best;
+  LEVELS.forEach((L,i)=>{ const b=SEL_ROW(i), open=i<=best, ty=b.y+((b.h-5)>>1);
     drawBox(b,'',open&&i===selCur,t);
-    px(`LEVEL ${L.num}`,b.x+6,b.y+5,open?'#8affff':'#3a4268');
-    px(open?L.name:'LOCKED',b.x+52,b.y+5,open?'#ffffff':'#3a4268');
+    px(`LEVEL ${L.num}`,b.x+6,ty,open?'#8affff':'#3a4268');
+    const S=open&&i===selCur&&selStarts(i);
+    if(S){ const x=b.x+60; px(S[selStart],x+3,ty,'#ffc060');   // (test play: where to start, between two arrows)
+      ctx.fillStyle='#ffc060'; for(let k=0;k<3;k++){ ctx.fillRect(x-5+k,ty+2-k,1,1+k*2); ctx.fillRect(b.x+b.w-6-k,ty+2-k,1,1+k*2); } }
+    else px(open?L.name:'LOCKED',b.x+52,ty,open?'#ffffff':'#3a4268');
   });
-  const locked=(GAME.plannedLevels||LEVELS.length)-LEVELS.length;
-  if(locked>0) pxc(`${locked} MORE LEVELS TO COME`,62+LEVELS.length*18+4,'#3a4268');
-  drawBox(BACK_BOX,'BACK',false,t);
-  if(TOUCH) pxc('TAP A LEVEL TO PLAY',170,'#8a94c8');
-  else pxc('UP DOWN TO CHOOSE    ENTER TO PLAY',170,'#8a94c8');
+  const below=SEL_ROW(LEVELS.length-1).y+SEL_ROW(0).h+4;
+  if(selStarts(selCur)) pxc(TOUCH?'TAP ITS RIGHT END: WHERE TO START':'LEFT RIGHT: WHERE TO START',below,'#ffc060');
+  else { const locked=(GAME.plannedLevels||LEVELS.length)-LEVELS.length; if(locked>0) pxc(`${locked} MORE LEVELS TO COME`,below,'#3a4268'); }
+  drawBox(SEL_BACK,'BACK',false,t);
+  if(TOUCH) pxc('TAP A LEVEL TO PLAY',below+10,'#8a94c8');
+  else pxc('UP DOWN TO CHOOSE    ENTER TO PLAY',below+10,'#8a94c8');
 }
 
 // ── Pause menu: the II button on screen, or P / Esc on a keyboard ──

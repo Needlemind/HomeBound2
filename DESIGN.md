@@ -1277,7 +1277,9 @@ at its foot.
 | 5 | **The Hold** | The hoard, the captain, the pearl; **the escape** (the swing's hardest test); the mural | 3:00 |
 
 Twelve to fifteen minutes on a first play. **Checkpoints:** two a chapter, about ninety seconds apart, each **saved**
-(quitting mid-Wreck resumes there) and each **a ratchet**: a one-way piece (a ladder kicked down, a hatch that drops
+(quitting mid-Wreck resumes there; the owner's, 2026-12-14: played on into from the Deep Run's end, the Wreck starts
+from the beginning again, an old checkpoint cleared, and only a Wreck chosen or come back to resumes at one; test play
+can start at any checkpoint, its own save, the real one untouched) and each **a ratchet**: a one-way piece (a ladder kicked down, a hatch that drops
 shut) so no fall takes him below it; the ladder is then the shortcut back up. **Size without drag:** the first sight
 shows the whole route; the crow's nest looks back at her tunnel and down at the breach; one idea and a change of
 space a chapter; quiet stretches between hard ones; no going back over ground except after a fall.
@@ -1656,6 +1658,7 @@ sling knocks it in); the heavy ring and yoke up in the tier's rafters are dim, r
 
 | Date | Change |
 |---|---|
+| 2026-12-14 | Where a Wreck starts (the owner's): played on into from the Deep Run, from the beginning (an old checkpoint cleared); chosen from the level select or come back to, its checkpoint. Test play: Left/Right on the Wreck's row picks the chapter and checkpoint to start at, saved apart from the real one. The level select's rows close up so all nine fit (eight had run off the screen, BACK over them). |
 | 2026-12-14 | The Wreck's survey remade (the owner's): five stops, each a thing to do or to fear brought sharp out of a softened ship (the earlier views' pull of focus: `LEVEL.look`, engine/depth.js), the pearl held by two octopus guards, the old voice YOU ARE A WRECK!; the guards replace the makers' line in the breach (they drag it down into the hold); Jelly sags after failing (flat dull grey, slumped, barely stirring) until the Hold. Proposed: chapter 5, the Hold and the way out (see its note). |
 | 2026-12-13 | Jelly fails in the breach (the owner's): she opens, drifts him towards the pearl, it flares and drinks her light, she greys and folds; he falls hard to the gallery floor (the main deck cut under the breach), the screen shaken, down a beat. The pearl (my recommendation): a lure on the makers' line, reeled down into the hold. |
 | 2026-12-13 | The pearl made the mural's own (the owner's): one drawing shared with the mural (`MURAL_PEARL`), violet, in the breach; it sinks away as he drops in; its violet at the hold door's seams. |

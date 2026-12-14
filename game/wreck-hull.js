@@ -178,17 +178,19 @@ function wkCaughtTick(L){
 // ── THE DROP: down the breach (the Tops' end). Her failing (the owner's, 2026-12-13: "this is where Jelly should fail.
 // She starts as the chute then collapses causing Barnes to fall hard. It doesn't kill him, but it should shock the
 // player. Vibrate the screen for a fraction to emphasise the impact"). She opens as ever and he drifts down the
-// shaft towards the pearl, hung there on the makers' line: a lure. Near it, it flares their teal and drinks her light:
-// her bell flickers, greys and folds. He falls, the rest of the shaft, onto the gallery's floor: a hard landing, the
-// screen shaken, him down on one knee, her grey on his back; the line reels the pearl down into the dark of the hold.
-// Then THE HULL, a checkpoint, and her white comes back (greyer than before) ──
+// shaft towards the pearl, held there in the arms of its two guards, the octopuses' prize. Near it, it flares and
+// drinks her light: her bell flickers, greys and folds; the guards flash. He falls, the rest of the shaft, onto the
+// gallery's floor: a hard landing, the screen shaken, him down on one knee; the guards pull the pearl down into the
+// dark of the hold. Then THE HULL, a checkpoint; her white doesn't come back: she sags on his back, a flat dull grey,
+// barely stirring (JELLY.sag), till the Hold ──
 const WK_DROP = {near: 20, fail: 34, shake: 18, amp: 3, stun: 80};
 function wkDropStart(L){ L.drop = {t: 0, ph: 'fall', k: 0}; SND.sfx('creak', 0.7, kitPan(P.x), 0.6, 0.4); }
 function wkDropTick(L){
   const Q = L.drop; Q.t++; Q.k++;
   if(Q.ph === 'fall'){                                            // drifting down under her, towards it
-    if(wkFeet() > WK_PEARL.y - WK_DROP.near || Q.t > 240){ Q.ph = 'fail'; Q.k = 0; SND.sfx('hum', 0.5, kitPan(WK_PEARL.x), 0.7); SND.sfx('chime', 0.45, kitPan(WK_PEARL.x), 0.5, 0.6); } }
-  else if(Q.ph === 'fail'){                                       // it flares; her light drains into it; she gutters
+    if(wkFeet() > WK_PEARL.y - WK_DROP.near || Q.t > 240){ Q.ph = 'fail'; Q.k = 0; for(const G of WK_GUARDS){ G.mode = 'flash'; G.t = 0; } SND.sfx('hum', 0.5, kitPan(WK_PEARL.x), 0.7); SND.sfx('chime', 0.45, kitPan(WK_PEARL.x), 0.5, 0.6); } }
+  else if(Q.ph === 'fail'){                                       // it flares; her light drains into it; she gutters; its guards flash
+    for(const G of WK_GUARDS) G.t++;
     P.vy = Math.min(P.vy, 0.2); JELLY.grey = Q.k >= WK_DROP.fail - 8 || !!((Q.k >> 2) & 1);   // her white guttering to grey
     if(Q.k % 6 === 0) SND.sfx('snap', 0.5 + Q.k * 0.01, kitPan(P.x), 0.35);
     if(Q.k >= WK_DROP.fail){ Q.ph = 'down'; Q.k = 0; JELLY.grey = true; JELLY.dim = 0;      // she folds
@@ -198,7 +200,7 @@ function wkDropTick(L){
     if(P.grnd){ Q.ph = 'stun'; Q.k = 0; P.vx = 0;
       L.cp = WK_CP_HULL; wkSaved().cp = L.cp; saveProgress(); TL('ev', 'checkpoint', {i: L.cp}); wkFlockReset(L);
       SND.sfx('stomp', 0.55, kitPan(P.x), 1); SND.sfx('land', 0.6, kitPan(P.x), 0.9); SND.shanty(1, 1);
-      if(!P.crouch) setCrouch(true);
+      if(!P.crouch) setCrouch(true); JELLY.grey = false; JELLY.sag = true;   // (sagging on his back now: game/jelly.js)
       camX = Math.max(0, Math.min(WW - VW, P.x - VW / 2 + P.w / 2)); camY = Math.max(0, Math.min(CAM_MAXY, PLAY_WK.camY()));
       Q.cam = {x: camX, y: camY}; } }
   else if(Q.ph === 'stun'){                                       // the impact: the screen shaken; down a beat
@@ -206,7 +208,7 @@ function wkDropTick(L){
       camX = Q.cam.x + Math.round((Math.random() * 2 - 1) * a); camY = Q.cam.y + Math.round((Math.random() * 2 - 1) * a * 1.4); }
     if(Q.k === WK_DROP.shake + 1){ camX = Q.cam.x; camY = Q.cam.y; }
     if(Q.k === 40) SND.sfx('gurgle', 0.5, kitPan(P.x), 0.25);
-    if(Q.k >= WK_DROP.stun){ L.drop = null; JELLY.grey = false; if(P.crouch && canStand()) setCrouch(false);
+    if(Q.k >= WK_DROP.stun){ L.drop = null; if(P.crouch && canStand()) setCrouch(false);
       L.card = {t0: L.t + 10, b: 'THE HULL'}; } }
 }
 const wkDropFalling = L => !!L.drop && (L.drop.ph === 'fail' || L.drop.ph === 'down');   // (no chute: she's failed)

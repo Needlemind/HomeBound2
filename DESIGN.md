@@ -1553,28 +1553,61 @@ frames) with a longer tell (70).
 **The way (2026-12-13, the owner's, after play: "too convoluted... I struggle to establish where to go next... if
 they have no idea what they're aiming for, why, or where it is, then we've fundamentally missed a trick"; the guide
 arrow had never been wired into the Wreck):** *The survey (the owner's: "move the vista to the very start... show the
-goal, the threats, and the general path"):* a fresh Wreck opens held on him, then the camera glides over the whole
-ship the way he'll go: the break; the well's grabber peeking and flashing (SOMETHING LIVES IN HER. KEEP CLEAR OF ITS
-HOLES.); up the foremast (NO WAY ALONG HER DECK. UP THE MASTS, THEN.); the masthead's teal lamp; the mizzen's crew
-flashing; and the breach, the pearl's light rising out of it (THERE, DEEP INSIDE HER. THAT'S WHAT JELLY WANTS.).
-About fifteen seconds; any key cuts it short; back to him and the card THE GANGWAY. Lines drafted by me, for the
-owner. *The pearl (the owner's: "must visually match the graphic (and colour) on the mural... the biggest ingredient"):* one
+goal, the threats, and the general path"; then, 2026-12-14: "every stopping point on the survey must show something of
+significance. Something obvious... a point where Barnes has to do something"; "the vista needs to invoke the depth of
+field setting that we've used with all previous vistas"; the old voice: "You are a wreck!"; the pearl "must be protected
+by octopuses. She is their prized possession, the thing the makers value above all else"):* a fresh Wreck opens held on
+him, then the camera glides over the ship the way he'll go, the focus pulled off the ship as the earlier views pull it
+(`engine/depth.js`: the ship and the yard behind it soft and darkened), and at each stop the one thing that matters is
+brought sharp out of it, a soft-edged disc of the ship in focus: the ring over the gap (A RING OVER THE GAP. JUMP, AND
+SHE'LL CATCH IT.); the well's grabber in its hole, peeking and flashing (SOMETHING LIVES IN HER. KEEP CLEAR OF ITS
+HOLES.); the stone in the makers' claw and the socket at the vent's foot (A STONE FOR THEIR SOCKET. IT'LL WAKE THE
+VENT.); the crane's ring (THEIR CRANE. CATCH ITS RING AND IT'LL CARRY ME.); and the pearl deep in the breach, held in
+the arms of two octopuses in holes either side, who flash as the camera finds them (THERE, DEEP INSIDE HER. THAT'S
+WHAT JELLY WANTS.), then the old voice: YOU ARE A WRECK! About twenty-one seconds; any key cuts it short; back to
+him, the focus his again, and the card THE GANGWAY. His lines drafted by me, for the owner. (It costs what the
+Reef's view costs: about 20ms a frame headless against the Reef view's 31.) *The pearl (the owner's: "must visually match the graphic (and colour) on the mural... the biggest ingredient"):* one
 drawing, the mural's and the world's (`MURAL_PEARL`, `drawPearlIngr` in `mural.js`, as the coral and the kelp): big and
-round, violet with its lilac shine up on the left, drawn at three times the mural's size, hanging deep in the breach and
-lighting it; its violet at the lip is the beacon across the tops. *Jelly fails here (the owner's: "she starts as the
+round, violet with its lilac shine up on the left, drawn at three times the mural's size, held deep in the breach by
+its two guards and lighting it; its violet at the lip is the beacon across the tops. *Jelly fails here (the owner's: "she starts as the
 chute then collapses causing Barnes to fall hard. It doesn't kill him, but it should shock the player. Vibrate the
-screen for a fraction"):* off the poop she opens and drifts him down towards it; near, it flares (the makers' teal line
-it hangs on lit from below) and drinks her light; she gutters white to grey and folds; he falls the rest of the shaft,
-through the main deck they cut, hard onto the gallery floor: the screen shakes a third of a second, he stays down a
-beat (held, crouched), then she's white again and the card THE HULL. *What happens to the pearl (my recommendation,
-for the owner):* it was a lure on the makers' line; as she folds they reel it down into the dark of the hold, and
-from then on its violet leaks at the hold door's seams: the Hull and the Hold are the chase, and chapter 5 must give it
-to him behind that door. *The arrow:* the route all the
+screen for a fraction"):* off the poop she opens and drifts him down towards it; near, it flares and drinks her light,
+its guards flashing; she gutters white to grey and folds; he falls the rest of the shaft, through the main deck they
+cut, hard onto the gallery floor: the screen shakes a third of a second, he stays down a beat (held, crouched), and
+the guards drag the pearl down into the dark of the hold. Then the card THE HULL. *Her sag (the owner's, 2026-12-14:
+"a very dull, flat grey after failing the chute... move slightly less in his back too... as though she's sagging"):*
+her white doesn't come back. From the landing on she is one flat dull grey with no shine, slumped two rows down his
+pack, her bell spread at the base and her tentacles crumpled, stirring a quarter as often; her light smaller and grey;
+her tentacle and her sling the same grey. Through the Hull to the Hold (`JELLY.sag`). *The pearl after (settled by the
+owner, 2026-12-14: "Barnes collects the pearl and ends up in the hold"):* its guards take it down into the hold; its
+violet leaks at the hold door's seams; chapter 5 gives it to him there. *The arrow:* the route all the
 way to the hold's door (`WK_ROUTE`), puzzle steps skipped once done (the stone, its socket, the post, the crate);
 "stuck" is no nearer the next place for six seconds (it climbs, so going right meant nothing). *The egg:* its stump
 wider, nearer and lower, so any running jump off the jaw makes it. *Not done (mine):* a glide to each chapter's
 beacon as it starts (the survey covers it); the nest's view kept as well (the owner said move it: say if it should
 go).
+
+**Proposed (2026-12-14, mine, for the owner): chapter 5, THE HOLD, and the way out.** The owner's brief: Barnes
+collects the pearl in the hold, surrounded by octopuses; he is not harmed and never pushed back; Jelly defends him from
+every attack, "one of her last, strongest, moments"; then out of the hold through a hole in the ship, past the mural
+(updated, as at the end of every area), into the Lost City. *Why a hole, and who makes it:* the makers value the pearl
+above all else and have been cutting towards it from two sides: the breach from above (their cutter on the Tops) and
+a panel half cut out of the hold's side over their cradle (already in the art: "a panel is cut out of it, the cut
+glowing"). *The beats:* (1) through the hold's door: the hoard, round shiny things heaped round the mast's foot, the
+pearl on top of it in its guards' arms, the captain asleep under it; its violet the only colour. (2) He walks up the
+hoard and takes it (it goes into his pack: no puzzle of finding it, the guards brought it, we saw it). (3) The hold
+wakes: octopuses out of every hole, the captain too, closing in from all sides, reaching. (4) Jelly rises: her grey
+blazes back to white, brighter than she has been since the Deep Run; she stings every arm that comes (her sting with
+no rest and no shove: he stands his ground, never moved), wave after wave, a held scene of about ten seconds with the
+player only walking. (5) Her blaze reaches the makers' cut: their cutter outside answers her light (her touch wakes
+what they made, as their doors always have) and finishes the cut; the panel falls out of the hull into the yard, the
+cerise pouring in. (6) The escape: out of the hole onto the cradle, the octopuses pouring after, and away across the
+breaking yard by the makers' chains and gantries (the swing's hardest test, as outlined), towards the terraced wall:
+the Lost City's foot. (7) The last ring: she holds him on it longest; he lands on the mural's ledge and she lets go
+slowly, grey again (the outline's "her grey": it says holding him up costs her). (8) The mural: the pearl lights in
+violet; the old voice (the owner's words, to come); the way up the wall into the Lost City. *Her arc in the Wreck:*
+white, failing (the breach), sagging (the Hull), blazing (the Hold), spent (the mural). *Dropped from the outline:* the
+real pearl hidden among fakes, found by her light (her light is spent by then, and we have watched where it went).
 
 **Built (2026-12-13), chapter 4, THE HULL (`game/wreck-hull.js`; drawn in `wreck-art.js` and `wreck-paint.js`):** the
 breach is no longer the end. Dropping in, the fade, and he is at its foot inside the ship: the card THE HULL and a
@@ -1623,6 +1656,7 @@ sling knocks it in); the heavy ring and yoke up in the tier's rafters are dim, r
 
 | Date | Change |
 |---|---|
+| 2026-12-14 | The Wreck's survey remade (the owner's): five stops, each a thing to do or to fear brought sharp out of a softened ship (the earlier views' pull of focus: `LEVEL.look`, engine/depth.js), the pearl held by two octopus guards, the old voice YOU ARE A WRECK!; the guards replace the makers' line in the breach (they drag it down into the hold); Jelly sags after failing (flat dull grey, slumped, barely stirring) until the Hold. Proposed: chapter 5, the Hold and the way out (see its note). |
 | 2026-12-13 | Jelly fails in the breach (the owner's): she opens, drifts him towards the pearl, it flares and drinks her light, she greys and folds; he falls hard to the gallery floor (the main deck cut under the breach), the screen shaken, down a beat. The pearl (my recommendation): a lure on the makers' line, reeled down into the hold. |
 | 2026-12-13 | The pearl made the mural's own (the owner's): one drawing shared with the mural (`MURAL_PEARL`), violet, in the breach; it sinks away as he drops in; its violet at the hold door's seams. |
 | 2026-12-13 | The Wreck's way (the owner's: no idea where to go or why; the arrow never worked there): the opening survey over the whole ship (goal, threats, path), the pearl's light in the breach as a beacon, the guide arrow along the whole route (stuck measured by getting no nearer), the egg's stump easier. See the way note. |

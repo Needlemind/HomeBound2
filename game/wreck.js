@@ -110,7 +110,7 @@ const PLAY_WK = {
     L.card = L.cp === 0 ? {t0: WK_IN.card[0], b: 'THE GANGWAY'} : L.cp >= WK_CP_HULL ? {t0: 40, b: 'THE HULL'} : L.cp >= WK_CP_CAP ? {t0: 40, b: 'THE TOPS'} : L.cp >= WK_CP_FOOT ? {t0: 40, b: 'THE SHROUDS'} : null;
     L.flick = null; wkShReset(L);
     for(const O of [WK_OCTO0, ...WK_OCTOS]) octoReset(O);
-    JELLY.grey = false; JELLY.away = false; JELLY.dim = 0; JELLY.sting = 0; JELLY.bleach = 1;   // white, for good (the Deep Run's end)
+    JELLY.grey = false; JELLY.away = false; JELLY.dim = 0; JELLY.sting = 0; JELLY.bleach = 1; JELLY.sag = L.cp >= WK_CP_HULL;   // (sagging since she failed in the breach)   // white, for good (the Deep Run's end)
     SND.shanty(L.cp >= WK_CP_FOOT ? 1 : 0, L.cp >= WK_CP_HULL ? 1 : 0); L.pirate = L.cp >= WK_CP_HULL ? 1 : 0; SND.pirate(L.pirate); SND.setSong('shanty');   // (the song grows by chapter: from the Shrouds, call and response; in the Hull, the jig whole)
     if(L.cp > 0) wkToCheckpoint(L, true);
     SPAWN = {x: WK_CP[L.cp].x, y: WK_CP[L.cp].y - STAND_H}; P.x = SPAWN.x; P.y = SPAWN.y;   // (there already: her first tick mustn't grey her from wherever he was)    // (the engine puts him at SPAWN after this: resumed, the checkpoint)
@@ -174,6 +174,7 @@ const PLAY_WK = {
 };
 WK.play = PLAY_WK;
 // its depth (engine/depth.js): his plane sharp; the breaking yard behind softened and hazed into the air, the chains nearer than him blurred dark
+WK.sags = true;                                                // (Jelly sags here once she's failed: game/jelly.js)
 WK.depth = {focus: 0, range: 0.05, near: {blur: 8, cap: 3, haze: 2, max: 0.6, col: '#03050c'}, far: {blur: 2, haze: 0.9, max: 0.7, col: '#6a6478'}};
 
 // the one thing he's told, as he nears the break and the ring on the fallen yard glints: jump by it (the sling,

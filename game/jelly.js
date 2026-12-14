@@ -4,7 +4,7 @@
 // backpack (his sprites, dressed), and her tentacle reaching out (used for doors). Her colour will carry her health; for now she is
 // at full colour.
 
-const JELLY = { health: 1, grey: false, dim: 0, sting: 0, bleach: 0 };   // bleach: 0..1, her colour drained for good (the Deep Run on: milky white at 1)   // sting: her cost after a sting (game/sting.js), 0 none, 1 grey, more stacked   // dim: 0..1, her light going out (not grey: still her colours, darker)            // health: 1 = full colour; falls as the story goes on (not yet used)
+const JELLY = { health: 1, grey: false, dim: 0, sting: 0, bleach: 0, sag: false };   // sag: the Wreck after she fails (flat grey, slumped)   // bleach: 0..1, her colour drained for good (the Deep Run on: milky white at 1)   // sting: her cost after a sting (game/sting.js), 0 none, 1 grey, more stacked   // dim: 0..1, her light going out (not grey: still her colours, darker)            // health: 1 = full colour; falls as the story goes on (not yet used)
 // grey: true for the frames she flickers (her sickness showing: drained to grey, then back), set by a level
 
 // her colours: bright edge, body, deep
@@ -73,6 +73,18 @@ const JELLY_DIM = [{h: '#5ab8a8', j: '#2a8a7c', J: '#145a54', t: '#1c7a6c', g: '
                    {h: '#2a5a54', j: '#1a4a44', J: '#0e302c', t: '#123e38', g: '#3a6460', G: '#24504a'}];
 const HERO_JELLY_DIM = JELLY_DIM.map(pal => { const keep = {...HERO_PAL}; Object.assign(HERO_PAL, pal);
   const out = JELLY_PACK.map(buildHeroSprites); Object.assign(HERO_PAL, keep); return out; });
+// and sagging (JELLY.sag: the Wreck, after she fails in the breach, the owner's: "a very dull, flat grey... move
+// slightly less... as though she's sagging"): slumped two rows down his pack (its top showing above her), her bell
+// spread at the base, her tentacles crumpled; one flat grey with no shine; she stirs a quarter as often
+const JELLY_FLAT = ['#7c8084', '#6c7074', '#5c6064'];
+const JELLY_SAG_PACK = [
+  {r0: 8, rows: ['....', '....', '..hh', '.hjjh', 'hjjjj', 'hjjjJ', 'hjjJJ', 'jjJJJ', '.t.t', '.t.t']},
+  {r0: 8, rows: ['....', '....', '..hh', '.hjjh', 'hjjjj', 'hjjjJ', 'hjjJJ', 'jjJJJ', '.t.t', '..tt']},
+];
+const jellySags = () => !!JELLY.sag && typeof LEVEL !== 'undefined' && !!LEVEL && !!LEVEL.sags;   // (only where a level allows it: LEVEL.sags)
+const HERO_JELLY_SAG = (() => { const keep = {...HERO_PAL};
+  Object.assign(HERO_PAL, {h: JELLY_FLAT[0], j: JELLY_FLAT[1], J: JELLY_FLAT[2], t: '#565a5e', g: JELLY_FLAT[1], G: JELLY_FLAT[1]});
+  const out = JELLY_SAG_PACK.map(buildHeroSprites); Object.assign(HERO_PAL, keep); return out; })();
 // and bright, for the shiver she gives when something goes into his pack (JELLY.thrill: frames left, set by whatever
 // went in: an egg, game/kit.js; the conch, level 4). It fades back here, and only here, every frame in any level
 function jellyTick(){ if(JELLY.thrill > 0) JELLY.thrill--; }
@@ -116,6 +128,7 @@ GAME.heroSprites = () => {
   if(P.chute || P.fold > 0 || JELLY.away) return HERO;
   const th = JELLY.thrill || 0;
   if(th > 0) return (th > 16 || (th >> 2) & 1 ? HERO_JELLY_BRIGHT : HERO_JELLY)[(th >> 1) & 1];   // a quick shiver (her two beats, fast), bright, then fading back
+  if(jellySags() && !JELLY.grey) return HERO_JELLY_SAG[(frame >> 6) & 1];                                   // sagging: flat grey, slumped, barely stirring
   if(JELLY.sting > 0 && !JELLY.grey && JELLY.bleach > 0) return heroJellyStungWhite(stingColour())[(frame >> 4) & 1];   // white, stung: grey, her white seeping back
   if(JELLY.bleach > 1 && !JELLY.grey) return heroJellyAsh(JELLY.bleach)[(frame >> 4) & 1];                          // the Wreck: white to grey
   if(JELLY.sting > 0 && !JELLY.grey){ const step = Math.floor(stingColour() * 4);   // stung: grey, her colour seeping back
@@ -134,7 +147,7 @@ function drawTentacle(tx, ty, t, arc = 10){
   for(let i = 1; i <= n; i++){
     const u = i / n, wave = Math.sin(u * 7 - frame * 0.25) * 3 * (1 - u) * t;
     const x = sx + (ex - sx) * u, y = sy + (ey - sy) * u + wave - Math.sin(u * Math.PI) * arc * t;
-    const C = JELLY.grey ? JELLY_GREY : JELLY.bleach > 0 ? jellyBleachCols(JELLY.bleach) : JELLY_COL; line(px0, py0, x, y, i > n - 3 ? C[0] : C[1]);
+    const C = jellySags() ? JELLY_FLAT : JELLY.grey ? JELLY_GREY : JELLY.bleach > 0 ? jellyBleachCols(JELLY.bleach) : JELLY_COL; line(px0, py0, x, y, i > n - 3 ? C[0] : C[1]);
     px0 = x; py0 = y;
   }
   if(t >= 1 && (frame >> 2) & 1) plot(ex, ey, '#ffffff');

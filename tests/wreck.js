@@ -223,9 +223,9 @@ let r;
       if (D && D.ph === 'stun') { if (D.k > 0 && D.k < 10 && (camX !== D.cam.x || camY !== D.cam.y)) shook = true; if (P.crouch) crouch = true; const x = P.x; go(1, ['ArrowRight']); if (P.x === x) held++; i++; }
       if (ph.length && !LEVEL.drop) break; }
     go(40); pearlGone = !wkPearlAt(LEVEL);
-    return {ph: ph.join(','), chute, grey, shook, crouch, held, pearlGone, jellyBack: !JELLY.grey, fin: !!LEVEL.fin, cp: LEVEL.cp, saved: loadProgress().extra.wreck.cp, feet: feet(), card: LEVEL.card && LEVEL.card.b, inside: LEVEL.inside > 0.5}; });
+    return {sag: jellySags() && HERO_JELLY_SAG.includes(GAME.heroSprites()), ph: ph.join(','), chute, grey, shook, crouch, held, pearlGone, jellyBack: !JELLY.grey, fin: !!LEVEL.fin, cp: LEVEL.cp, saved: loadProgress().extra.wreck.cp, feet: feet(), card: LEVEL.card && LEVEL.card.b, inside: LEVEL.inside > 0.5}; });
   check('the breach: she opens, drifts him to the pearl; it drinks her light, she greys and folds; he falls hard (shaken, down a beat) to the hull\'s floor: THE HULL, a checkpoint',
-    r.ph === 'fall,fail,down,stun' && r.chute && r.grey && r.shook && r.crouch && r.held > 20 && r.pearlGone && r.jellyBack && !r.fin && r.cp === WK_CP_HULL && r.saved === WK_CP_HULL && r.feet === WK_GAL.y && r.card === 'THE HULL' && r.inside, r);
+    r.ph === 'fall,fail,down,stun' && r.chute && r.grey && r.sag && r.shook && r.crouch && r.held > 20 && r.pearlGone && r.jellyBack && !r.fin && r.cp === WK_CP_HULL && r.saved === WK_CP_HULL && r.feet === WK_GAL.y && r.card === 'THE HULL' && r.inside, r);
   await shot('breach');
 
   // 9 THE HULL. The gallery: her light wakes the frieze panel by panel; at the last one the makers' cutter takes it away
@@ -267,8 +267,11 @@ let r;
   await shot('end');
   // resumed on the crew deck: the crate in, the lid up
   r = await p.evaluate(() => { fresh(); wkSaved().cp = WK_CP_CREW; saveProgress(); beginLevel(LEVELS.findIndex(l => l.L === WK)); go(30);
-    return {cp: LEVEL.cp, feet: feet(), crate: LEVEL.crate.st, card: LEVEL.card && LEVEL.card.b}; });
-  check('resumed on the crew deck: there, the crate in its basket, the card THE HULL', r.cp === WK_CP_CREW && r.feet === WK_CREW.y && r.crate === 'in' && r.card === 'THE HULL', r);
+    const sag = jellySags(); wkSaved().cp = WK_CP_TERM; saveProgress(); beginLevel(LEVELS.findIndex(l => l.L === WK)); go(5); const before = jellySags();
+    beginLevel(LEVELS.findIndex(l => l.L === R1)); go(5); const elsewhere = jellySags() || HERO_JELLY_SAG.includes(GAME.heroSprites());
+    wkSaved().cp = WK_CP_CREW; saveProgress(); beginLevel(LEVELS.findIndex(l => l.L === WK)); go(30);
+    return {sag, before, elsewhere, cp: LEVEL.cp, feet: feet(), crate: LEVEL.crate.st, card: LEVEL.card && LEVEL.card.b}; });
+  check('resumed on the crew deck: there, the crate in its basket, the card THE HULL; Jelly sagging (she failed in the breach), not before it, never in another level', r.cp === WK_CP_CREW && r.feet === WK_CREW.y && r.crate === 'in' && r.card === 'THE HULL' && r.sag && !r.before && !r.elsewhere, r);
   // resumed at the terminus: there, the car back at the station
   r = await p.evaluate(() => { fresh(); wkSaved().cp = WK_CP_TERM; saveProgress(); beginLevel(LEVELS.findIndex(l => l.L === WK)); go(30);
     return {cp: LEVEL.cp, feet: feet(), x: Math.round(P.x), car: LEVEL.car.st, card: LEVEL.card && LEVEL.card.b}; });
@@ -290,11 +293,17 @@ let r;
 
   // 9 THE WAY (the owner's: show the goal, the threats, the way). The survey: a fresh Wreck opens on the whole ship
   r = await p.evaluate(() => { localStorage.clear(); wkSaved().cp = 0; saveProgress(); beginLevel(LEVELS.findIndex(l => l.L === WK)); const on = !!LEVEL.survey, x0 = P.x;
-    go(330); const mid = {i: LEVEL.survey && LEVEL.survey.i, line: LEVEL.survey && LEVEL.survey.line, cam: camX, octo: WK_OCTO1.mode};
-    let n = 0; while (LEVEL.survey && n < 1500) { go(1); n++; }
-    return {on, mid, held: P.x === x0, frames: 330 + n, card: LEVEL.card && LEVEL.card.b, cardSoon: LEVEL.card && LEVEL.card.t0 - LEVEL.t < 20, camBack: Math.abs(camX - Math.max(0, Math.min(WW - VW, P.x - VW / 2))) < 40}; });
-  check('the survey: a fresh Wreck opens on the whole ship (him held): the break, the well\'s grabber peeking out (a line about the holes), the masts, the tops, the pearl\'s light in the breach; back to him, then THE GANGWAY',
-    r.on && r.mid.i === 1 && /HOLES/.test(r.mid.line || '') && r.mid.cam > 1500 && r.held && r.frames < 1200 && r.card === 'THE GANGWAY' && r.cardSoon && r.camBack, r);
+    const stops = [], lines = []; let mid = null, n = 0, voice = null, guards = false;
+    while (LEVEL.survey && n < 1600) { go(1); n++; const S = LEVEL.survey; if (!S) break;
+      if (S.line && lines[lines.length - 1] !== S.line.text) lines.push(S.line.text); if (S.line && S.line.old) voice = S.line.text;
+      const K = S.i >= 0 && WK_SURVEY[S.i];
+      if (K && S.k === K.go + 60) { stops.push({i: S.i, see: (K.see || []).length, blur: depthBlur(0), sharpOn: !!depthLook() && !!depthLook().s.sharp});
+        if (S.i === 1) mid = {line: S.line && S.line.text, cam: camX, octo: WK_OCTO1.mode};
+        if (K.guards){ const G = wkPearlAt(LEVEL); draw(); guards = WK_GUARDS.every(O => O.mode !== 'hide' && O.tip && Math.abs(O.tip.x - G.x) < 8 && Math.abs(O.tip.y - G.y) < 10); } } }
+    return {on, mid, stops, lines, voice, guards, held: P.x === x0, frames: n, blurAfter: depthBlur(0), look: !!LEVEL.look, card: LEVEL.card && LEVEL.card.b, cardSoon: LEVEL.card && LEVEL.card.t0 - LEVEL.t < 20, camBack: Math.abs(camX - Math.max(0, Math.min(WW - VW, P.x - VW / 2))) < 40}; });
+  check('the survey: a fresh Wreck opens on the whole ship (him held), five stops, each a thing to do or to fear, brought sharp out of a softened ship (the depth pull of the earlier views): the ring over the gap, the well\'s grabber (a line about its holes), the stone and its socket, the crane\'s ring, the pearl in its guards\' arms; the old voice: YOU ARE A WRECK!; back to him, the focus his again, then THE GANGWAY',
+    r.on && r.stops.length === 5 && r.stops.every(q => q.see > 0 && q.blur > 3 && q.sharpOn) && r.mid && /HOLES/.test(r.mid.line || '') && r.mid.cam > 1500 && /RING/.test(r.lines[0]) && /STONE/.test(r.lines[2]) && /CRANE/.test(r.lines[3])
+    && r.voice === 'YOU ARE A WRECK!' && r.guards && r.held && r.frames < 1400 && r.blurAfter === 0 && !r.look && r.card === 'THE GANGWAY' && r.cardSoon && r.camBack, r);
   r = await p.evaluate(() => { localStorage.clear(); wkSaved().cp = 0; saveProgress(); beginLevel(LEVELS.findIndex(l => l.L === WK)); go(140); go(1, ['Space']); let n = 0; while (LEVEL.survey && n < 500) { go(1); n++; }
     const resumed = (() => { wkSaved().cp = WK_CP_MT; saveProgress(); beginLevel(LEVELS.findIndex(l => l.L === WK)); return !!LEVEL.survey; })(); return {n, resumed}; });
   check('a key cuts the survey short (about a second and a half); a resumed Wreck has none', r.n < 100 && !r.resumed, r);

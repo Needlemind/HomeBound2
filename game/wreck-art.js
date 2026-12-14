@@ -184,7 +184,7 @@ function drawWKTerrain(L, cx, cy, vh){ const T = CUR.terrain; if(!T || T.width <
 
 // ── the world: the octopuses; the Shrouds' moving parts (the makers': square, straight, black, pale and teal, at odds
 // with the ship's curls) ──
-function drawWKWorld(L){ drawWKTopsBack(L); drawOcto(WK_OCTO0); for(const O of WK_OCTOS) drawOcto(O); drawWKShWorld(L); drawWKTopsWorld(L); drawWKHullWorld(L); }
+function drawWKWorld(L){ drawWKTopsBack(L); drawOcto(WK_OCTO0); for(const O of WK_OCTOS) drawOcto(O); drawWKShWorld(L); drawWKTopsWorld(L); drawWKHullWorld(L); drawWKGuards(L); }
 function drawWKFront(L){ if(P.carry) drawCarryStone(P.carry, WK_CARRY); drawWKPostReach(L); drawWKHullFront(L); }
 const WK_MK = {black: '#06090c', panel: '#0e161c', edge: '#2e5a66', teal: '#78ffe6', white: '#e8fffa'};
 function drawWKShWorld(L){
@@ -269,7 +269,8 @@ function drawWKShGlow(L, cx, cy){
 const WK_LM = document.createElement('canvas'); WK_LM.width = 80; WK_LM.height = 50; const WK_LG = WK_LM.getContext('2d');
 const wkInk = y => { const u = Math.max(0, Math.min(1, (y - 250) / 750)); return [Math.round(112 - 64 * u), Math.round(132 - 72 * u), Math.round(206 - 92 * u)]; };   // inky blue by height
 const wkRGB = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
-function wkHer(){ const ash = Math.max(0, Math.min(1, JELLY.bleach - 1)); return {r: 62 - 12 * ash, c: [255 - 30 * ash, 255 - 26 * ash, 252 - 18 * ash]}; }   // her light: cooling and a little smaller as she greys
+function wkHer(){ const ash = Math.max(0, Math.min(1, JELLY.bleach - 1)); if(jellySags()) return {r: 48, c: [150, 154, 158]};   // (sagging: small, flat grey)
+  return {r: 62 - 12 * ash, c: [255 - 30 * ash, 255 - 26 * ash, 252 - 18 * ash]}; }   // her light: cooling and a little smaller as she greys
 function drawWKLight(L, cx, cy){
   const g = WK_LG, k = 4;
   const gr = g.createLinearGradient(0, 0, 0, 50); gr.addColorStop(0, wkRGB(wkInk(cy), 1)); gr.addColorStop(1, wkRGB(wkInk(cy + VH), 1)); g.fillStyle = gr; g.fillRect(0, 0, 80, 50);
@@ -324,10 +325,11 @@ function wkArtTick(L){
 }
 function drawWKGlow(L, cx, cy){
   drawWKBackGlow(L, cx, cy);
-  if(WK_RIM){ const vh = Math.min(VH, WK_H - cy); ctx.drawImage(WK_RIM, cx, cy, VW, vh, 0, 0, VW, vh);   // the field's cerise on the edges of things
+  if(WK_RIM){ const vh = Math.min(VH, WK_H - cy);   // the field's cerise on the edges of things (softened with the world when the focus is pulled: the survey)
+    depthLayer(0, () => ctx.drawImage(WK_RIM, cx, cy, VW, vh, 0, 0, VW, vh)); drawWKSurveyRim(L, cx, cy);
     ctx.save(); ctx.translate(-cx, -cy); abilities('drawBack'); drawPlayer(); abilities('drawFront'); ctx.restore(); }   // (and him over it: it lights what's behind him)
   ctx.save(); ctx.translate(-cx, -cy);
-  drawWKPearlGlow(cx, cy);                                       // the pearl's light out of the breach (wreck-way.js)
+  drawWKGuardsGlow(LEVEL); drawWKPearlGlow(cx, cy);                                       // the pearl's light out of the breach (wreck-way.js)
   // the makers' teal: their thread (pulses running east), their lamps, the arch's glyph, the clamp's studs
   for(const [x, y, w, h, kind] of WK_EMIT){ if(x + w < cx - 4 || x > cx + VW + 4 || y < cy - 8 || y > cy + VH + 8) continue;
     if(kind === 'thread'){ for(let i = 0; i < w; i += 2){ const a = makersPulse(x + i, 1) * 0.8; ctx.fillStyle = WK_TEAL(a); ctx.fillRect(x + i, y, 2, 1); } }

@@ -108,7 +108,7 @@ const SLING_ABILITY = defineAbility({
 // her tentacle: shot out like a sticky web (a bright blob at its head, two fine strands wavering behind); stuck, two
 // strands to the ring and a splat of web round it; stretching, the strands drawn thin and bright, trembling; after
 // the ping, a flick back to her
-const slingCols = () => JELLY.grey ? JELLY_GREY : JELLY.bleach > 0 ? jellyBleachCols(JELLY.bleach) : JELLY_COL;
+const slingCols = () => jellySags() ? JELLY_FLAT : JELLY.grey ? JELLY_GREY : JELLY.bleach > 0 ? jellyBleachCols(JELLY.bleach) : JELLY_COL;
 const slingFrom = () => ({x: Math.round(P.x) + (P.dir > 0 ? -2 : 12), y: Math.round(P.y) + 6});
 function slingStrands(from, ex, ey, sag, wob, C, gap = 0.5){
   const n = Math.max(4, Math.round(Math.hypot(ex - from.x, ey - from.y) / 4)); let a = from, b = from;

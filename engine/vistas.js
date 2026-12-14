@@ -80,9 +80,9 @@ function drawVistaMarks(){
   }
 }
 
-function drawVistaSharp(cx,cy){
-  const s=VIS.cur; if(!s||!s.sharp||VIS.k<=0) return;
-  const e=VIS.k*VIS.k*(3-2*VIS.k), veil=s.veil===undefined?0.38:s.veil;
+function drawVistaSharp(cx,cy){                         // (or a level's own look, LEVEL.look: engine/depth.js depthLook)
+  const W=depthLook(), s=W&&W.s; if(!s||!s.sharp||W.k<=0) return;
+  const e=W.k*W.k*(3-2*W.k), veil=s.veil===undefined?0.38:s.veil;
   if(veil>0){ ctx.fillStyle=`rgba(${s.veilRGB||'4,10,16'},${(veil*e).toFixed(3)})`; ctx.fillRect(0,0,VW,VH); }
   ctx.save(); ctx.translate(-cx,-cy); ctx.globalAlpha=e; s.sharp(); ctx.restore(); ctx.globalAlpha=1;
 }

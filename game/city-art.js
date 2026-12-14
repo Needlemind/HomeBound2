@@ -96,35 +96,54 @@ function lcNoise(x, y, s){ const gx = Math.floor(x / s), gy = Math.floor(y / s),
 function lcStone(v){ v = Math.max(0, Math.min(LC_STONE.length - 1.001, v)); const i = Math.floor(v), f = v - i, a = LC_STONE[i], b = LC_STONE[i + 1]; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f]; }
 
 // ── the terrain ──
+// Baked in strips (LC_STRIP wide, with LC_MARGIN either side so edges, rounded corners and the rim's halo meet), each
+// cut into tiles as it's done: no canvas the level's whole width is ever made (on a phone, four of those were most of
+// what a page may have). The solid mask is the whole level's (small: a byte a pixel), so every edge is found as before;
+// the level's own ends aren't edges (no margin past them); the painters paint the whole level each strip, clipped (what they add to LC_EMIT is kept from the first strip only).
+// Tiles with nothing in them are left null (the inner void is mostly air)
+const LC_STRIP = 2048, LC_MARGIN = 64;
+const LC_BAKE = {x0: 0, x1: Infinity};                              // the strip being baked: a painter's own pixel loops may skip what's off it
+const lcBakeFrom = (x0, step) => x0 + step * Math.max(0, Math.floor((LC_BAKE.x0 - x0) / step) - 1);   // (on its own grid, a step early)
 function lcTerrain(){
   LC_EMIT.length = 0;
-  const W = LC_W, H = LC_H - LC_TY, mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
-  const back = mk(), front = mk(), m = lcMask();
-  { const g = back.getContext('2d'); g.translate(0, -LC_TY); lcPaintBack(g); lsPaintBack(g); }
-  lcPaintMass(front, m);
-  { const g = front.getContext('2d'); g.translate(0, -LC_TY); lcPaintEdges(g, m); lcPaintThings(g); lsPaintThings(g); }
-  { const g = back.getContext('2d'); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(2,5,10,0.35)'; g.fillRect(0, 0, W, H); }   // the backs of rooms: further, darker
-  const rim = wkRimMask(front, 0.8, 0.3); rim.getContext('2d').clearRect(0, 0, W, LC_FADE + 6);   // (no edge where the masses fade out at the top)
-  { const rg = rim.getContext('2d'), im = rg.getImageData(0, 0, W, H), d = im.data, f = front.getContext('2d').getImageData(0, 0, W, H).data;   // under a roof: not the Wreck's
-    for(let i = 0; i < W * H; i++){ const p = i * 4; if(!d[p + 3] || d[p] !== WK_BLACK[0] || d[p + 1] !== WK_BLACK[1] || d[p + 2] !== WK_BLACK[2]) continue;   // black, which hid it,
-      const open = i + W >= W * H || f[p + W * 4 + 3] <= 220;                                        // but their light along its edge
-      if(open){ d[p] = WK_TEAL_C[0]; d[p + 1] = WK_TEAL_C[1]; d[p + 2] = WK_TEAL_C[2]; d[p + 3] = 150; } else d[p + 3] = 0; }
-    rg.putImageData(im, 0, 0); }
-  let soft; { const h = document.createElement('canvas'); h.width = W; h.height = H; const g = h.getContext('2d'); g.filter = 'blur(2.5px)'; g.drawImage(rim, 0, 0);   // its halo: the
-    g.filter = 'none'; soft = h; }                                                                                                                       //  edges' light, spilling
-  LC_ART.back = lcTiles(back); LC_ART.front = lcTiles(front); LC_ART.rim = lcTiles(rim); LC_ART.rimSoft = lcTiles(soft);   // (in tiles: one picture this big draws ten times slower)
-  LC_ART.shaft = lcPaintShaft();
+  const H = LC_H - LC_TY, m = lcMask(), n = Math.ceil(LC_W / LC_TILE), A = {back: [], front: [], rim: [], rimSoft: []};
+  let emitN = -1;
+  for(let sx = 0; sx < LC_W; sx += LC_STRIP){
+    const ox = Math.max(0, sx - LC_MARGIN), W = Math.min(LC_W, sx + LC_STRIP + LC_MARGIN) - ox, mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
+    const back = mk(), front = mk(); LC_BAKE.x0 = ox; LC_BAKE.x1 = ox + W;
+    { const g = back.getContext('2d'); g.translate(-ox, -LC_TY); lcPaintBack(g); lsPaintBack(g); lwPaintBack(g); }
+    lcPaintMass(front, m, ox);
+    { const g = front.getContext('2d'); g.translate(-ox, -LC_TY); lcPaintEdges(g, m); lcPaintThings(g); lsPaintThings(g); lwPaintThings(g); }
+    if(emitN < 0) emitN = LC_EMIT.length; else LC_EMIT.length = emitN;
+    { const g = back.getContext('2d'); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(2,5,10,0.35)'; g.fillRect(0, 0, W, H); }   // the backs of rooms: further, darker
+    const rim = wkRimMask(front, 0.8, 0.3); rim.getContext('2d').clearRect(0, 0, W, LC_FADE + 6);   // (no edge where the masses fade out at the top)
+    { const rg = rim.getContext('2d'), im = rg.getImageData(0, 0, W, H), d = im.data, f = front.getContext('2d').getImageData(0, 0, W, H).data;   // under a roof: not the Wreck's
+      for(let i = 0; i < W * H; i++){ const p = i * 4; if(!d[p + 3] || d[p] !== WK_BLACK[0] || d[p + 1] !== WK_BLACK[1] || d[p + 2] !== WK_BLACK[2]) continue;   // black, which hid it,
+        const open = i + W >= W * H || f[p + W * 4 + 3] <= 220;                                        // but their light along its edge
+        if(open){ d[p] = WK_TEAL_C[0]; d[p + 1] = WK_TEAL_C[1]; d[p + 2] = WK_TEAL_C[2]; d[p + 3] = 150; } else d[p + 3] = 0; }
+      rg.putImageData(im, 0, 0); }
+    let soft; { const h = mk(), g = h.getContext('2d'); g.filter = 'blur(2.5px)'; g.drawImage(rim, 0, 0);   // its halo: the
+      g.filter = 'none'; soft = h; }                                                                     //  edges' light, spilling
+    for(let x = sx; x < Math.min(LC_W, sx + LC_STRIP); x += LC_TILE){ const i = x / LC_TILE, tw = Math.min(LC_TILE, LC_W - x), solid = lcMaskAny(m, x - 8, x + tw + 8);
+      for(const [k, cv] of [['back', back], ['front', front], ['rim', rim], ['rimSoft', soft]])
+        A[k][i] = (solid || (k === 'back' && lcAny(cv, x - ox, tw))) ? lcCut(cv, x - ox, tw) : null; }
+    for(const c of [back, front, rim, soft]) c.width = c.height = 0;                               // (let them go now, not at the next collection)
+  }
+  LC_BAKE.x0 = 0; LC_BAKE.x1 = Infinity;
+  for(const k in A){ LC_ART[k] = {w: LC_W, h: H, tiles: A[k]}; A[k].length = n; }
+  LC_ART.shaft = lcPaintShaft(); lvBake();
   return LC_ART.front;
 }
 // the band's pictures cut into tiles, fresh canvases (none read back): drawn a view's width at a time, one picture the
 // level's whole size (and read back while it was painted) costs about 10ms a frame; tiles, about 1
 const LC_TILE = 512;
-function lcTiles(cv){ const T = {w: cv.width, h: cv.height, tiles: []};
-  for(let x = 0; x < cv.width; x += LC_TILE){ const c = document.createElement('canvas'); c.width = Math.min(LC_TILE, cv.width - x); c.height = cv.height; c.getContext('2d').drawImage(cv, -x, 0); T.tiles.push(c); }
-  return T; }
+function lcCut(cv, x, w){ const c = document.createElement('canvas'); c.width = w; c.height = cv.height; c.getContext('2d').drawImage(cv, -x, 0); return c; }
+function lcMaskAny(m, x0, x1){ const W = LC_W, H = LC_H - LC_TY; x0 = Math.max(0, x0); x1 = Math.min(W, x1);
+  for(let y = 0; y < H; y++){ const r = y * W; for(let x = x0; x < x1; x++) if(m[r + x]) return true; } return false; }
+function lcAny(cv, x, w){ const d = cv.getContext('2d').getImageData(x, 0, w, cv.height).data; for(let i = 3; i < d.length; i += 4) if(d[i]) return true; return false; }
 function lcBlit(T, sx, sy, sw, sh, dx, dy){
-  for(let i = Math.max(0, Math.floor(sx / LC_TILE)); i < T.tiles.length && i * LC_TILE < sx + sw; i++){ const x0 = i * LC_TILE, a = Math.max(sx, x0), b = Math.min(sx + sw, x0 + T.tiles[i].width);
-    if(b > a) ctx.drawImage(T.tiles[i], a - x0, sy, b - a, sh, dx + a - sx, dy, b - a, sh); } }
+  for(let i = Math.max(0, Math.floor(sx / LC_TILE)); i < T.tiles.length && i * LC_TILE < sx + sw; i++){ const t = T.tiles[i]; if(!t) continue; const x0 = i * LC_TILE, a = Math.max(sx, x0), b = Math.min(sx + sw, x0 + t.width);
+    if(b > a) ctx.drawImage(t, a - x0, sy, b - a, sh, dx + a - sx, dy, b - a, sh); } }
 
 // what's solid, as a picture: the level's shapes, those running on above the band carried up to its top, every corner
 // that stands free rounded (a walked edge a little; a roof's underside more; a building's top most)
@@ -143,17 +162,17 @@ function lcMask(){
 }
 // the stone itself, pixel by pixel: lit along the top where it meets the air, darkening down into it, shadowed above an
 // underside; broad soft mottling, no seams; stains weeping down from the lips here and there; faded out at the band's top
-function lcPaintMass(cv, m){
-  const W = LC_W, H = LC_H - LC_TY, g = cv.getContext('2d'), img = g.createImageData(W, H), d = img.data, depth = new Int16Array(W * H), hang = new Int16Array(W * H);
-  for(let x = 0; x < W; x++){ let run = -1; for(let y = 0; y < H; y++){ const i = y * W + x; if(!m[i]){ run = -1; continue; } if(run < 0) run = y === 0 ? -400 : y; depth[i] = Math.min(400, y - run); }
-    let h = 400; for(let y = H - 1; y >= 0; y--){ const i = y * W + x; if(!m[i]){ h = -1; continue; } h = h < 0 ? 0 : Math.min(400, h + 1); hang[i] = h; } }
-  for(let y = 0; y < H; y++) for(let x = 0; x < W; x++){ const i = y * W + x; if(!m[i]) continue;
-    const dp = depth[i], hg = hang[i], wy = y + LC_TY;
+function lcPaintMass(cv, m, ox){                                                                    // (ox: the strip's left, in the world)
+  const MW = LC_W, W = cv.width, H = LC_H - LC_TY, g = cv.getContext('2d'), img = g.createImageData(W, H), d = img.data, depth = new Int16Array(W * H), hang = new Int16Array(W * H);
+  for(let x = 0; x < W; x++){ const wx = x + ox; let run = -1; for(let y = 0; y < H; y++){ const i = y * W + x; if(!m[y * MW + wx]){ run = -1; continue; } if(run < 0) run = y === 0 ? -400 : y; depth[i] = Math.min(400, y - run); }
+    let h = 400; for(let y = H - 1; y >= 0; y--){ const i = y * W + x; if(!m[y * MW + wx]){ h = -1; continue; } h = h < 0 ? 0 : Math.min(400, h + 1); hang[i] = h; } }
+  for(let y = 0; y < H; y++){ const row = y * MW + ox; for(let lx = 0; lx < W; lx++){ if(!m[row + lx]) continue; const i = y * W + lx;
+    const x = lx + ox, dp = depth[i], hg = hang[i], wy = y + LC_TY;
     let v = 1.35 + 2.6 * Math.exp(-dp / 9) + 0.8 * (lcNoise(x, wy, 46) - 0.5) + 0.3 * (lcNoise(x + 7, wy, 11) - 0.5) - (hg < 6 ? (6 - hg) * 0.2 : 0);
     let [r, gg, b] = lcStone(v);
     if(dp < 400 && hash2(x >> 1, 71) < 0.05 && dp < 6 + hash2(x >> 1, 72) * 40){ const k = 0.35 * (1 - dp / 46); r += (34 - r) * k; gg += (50 - gg) * k; b += (38 - b) * k; }   // stained from the lip
     if(hash2(x, wy) < 0.012){ r *= 0.7; gg *= 0.7; b *= 0.7; }                                     // pitted
-    const p = i * 4; d[p] = r; d[p + 1] = gg; d[p + 2] = b; d[p + 3] = y < LC_FADE ? Math.round(255 * y / LC_FADE) : 255; }
+    const p = i * 4; d[p] = r; d[p + 1] = gg; d[p + 2] = b; d[p + 3] = y < LC_FADE ? Math.round(255 * y / LC_FADE) : 255; } }
   g.putImageData(img, 0, 0);
 }
 // the edges: a lip of their pale cut stone along every top he walks on (a thread of their light set in it, a lens now and
@@ -224,7 +243,7 @@ function lcPylon(g, px, ground, h, broken){
 // tube ringed with light; the lock their round chamber
 function lcPaintBack(g){
   const room = (x0, y0, x1, y1) => { const q = g.createLinearGradient(0, y0, 0, y1); q.addColorStop(0, '#0d151c'); q.addColorStop(1, '#091017'); g.fillStyle = q; g.fillRect(x0, y0, x1 - x0, y1 - y0);
-    for(let x = x0; x < x1; x += 3) for(let y = y0; y < y1; y += 3){ const n = lcNoise(x, y, 30); if(n > 0.62){ g.fillStyle = `rgba(30,46,56,${((n - 0.62) * 0.6).toFixed(2)})`; g.fillRect(x, y, 3, 3); } } };
+    for(let x = lcBakeFrom(x0, 3); x < Math.min(x1, LC_BAKE.x1); x += 3) for(let y = y0; y < y1; y += 3){ const n = lcNoise(x, y, 30); if(n > 0.62){ g.fillStyle = `rgba(30,46,56,${((n - 0.62) * 0.6).toFixed(2)})`; g.fillRect(x, y, 3, 3); } } };
   room(0, 3880, LC_GATE.x1, LC_PASS.floor);
   room(LC_GATE.x1, LC_PASS.roof - 4, LC_PASS.x1, LC_PASS.floor);                                     // the passage: alcoves
   for(let x = 70; x < LC_PASS.x1 - 30; x += 64) if(Math.abs(x - 440) > 30) lcAlcove(g, x, LC_PASS.roof + 6, 22, LC_PASS.floor - LC_PASS.roof - 6, x);
@@ -240,7 +259,7 @@ function lcPaintBack(g){
   { const q = g.createLinearGradient(0, LC_DUCT.roof, 0, LC_DUCT.y); q.addColorStop(0, 'rgba(40,60,70,0.35)'); q.addColorStop(0.5, 'rgba(0,0,0,0)'); q.addColorStop(1, 'rgba(40,60,70,0.25)'); g.fillStyle = q; g.fillRect(LC_DUCT.x0, LC_DUCT.roof, LC_DUCT.x1 - LC_DUCT.x0, LC_DUCT.y - LC_DUCT.roof); }
   for(let x = LC_DUCT.x0 + 12; x < LC_DUCT.x1 - 6; x += 24){ LC_EMIT.push([x, LC_DUCT.roof + 1, 1, LC_DUCT.y - LC_DUCT.roof - 2, 'vring']); }
   // the lock: their round chamber, a great disc of rings carved in its back
-  room(LC_LOCK.x + 6, LC_LOCK.roof, LC_W - 8, LC_LOW.y);
+  room(LC_LOCK.x + 6, LC_LOCK.roof, LW_X0, LC_LOW.y);
   { const cx = LC_DISC.x, cy = LC_DISC.y; for(const [r, c] of [[26, '#1a2a32'], [25, '#060a0e'], [18, '#14222a'], [17, '#060a0e'], [10, '#1a2a32'], [9, '#060a0e']]){ g.fillStyle = c; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fill(); }
     for(let i = 0; i < 12; i++){ const a = i / 12 * Math.PI * 2; lcRune(g, Math.round(cx + Math.cos(a) * 21) - 1, Math.round(cy + Math.sin(a) * 21) - 2, i); }
     }
@@ -470,6 +489,7 @@ function lcArtTick(L){
 }
 
 function drawLCBack(L, cx, cy){
+  if(lvShows(cx) && !L.view){ drawLVBack(L, cx, cy); return; }                                     // chapter 3: the inner void (game/city-void.js)
   ctx.fillStyle = '#020407'; ctx.fillRect(0, 0, VW, VH);
   const S = LC_ART.shaft; if(!S) return;
   const V = L.view, T = V && LC_ART.tall;
@@ -506,7 +526,7 @@ function drawLCWorld(L){
   for(const b of LC_BLOCKS) drawMakersBlock(b, b === LC_B3 && L.glow ? 0.55 + 0.45 * lcGlowK(L) : 0.55);
   lcDrawRing(L);
   lcDrawCrab(L.crab);
-  drawLSDome(L); drawLSWorld(L);
+  drawLSDome(L); drawLSWorld(L); drawLVAir(L); drawLWWorld(L);
 }
 // the slot: empty, the block's outline hangs over it in her light, motes rising (as a socket waits for its stone);
 // filled, a seam of her light runs from it along the terrace's foot and on to their lock (LC_SEAM), the way she'd go
@@ -530,7 +550,7 @@ function drawLCFront(L){
   const T = lcLossTentacle(L);
   if(T){ const j = T.tremble ? (((frame >> 1) & 1) ? 0.6 : -0.6) * T.tremble : 0; drawTentacle(T.x, T.y + j, 1, T.limp ? -8 : 4); }
   if(P.carry) drawCarryStone(P.carry, LC_CARRY);
-  drawLSFront(L);
+  drawLSFront(L); drawLWFront(L); drawLVNear(L);
 }
 // the ring: their ring on its strand of light from the bough's tip. Before she's lost the swing, it breathes the Wreck's white
 // glint, near and far (she'd take it); after, it hangs dead
@@ -561,8 +581,8 @@ function drawLCLight(L, cx, cy){
   box(LC_HALL.x0, LC_HALL.roof, LC_HALL.x1, LC_HALL.floor + 2, 'rgb(30,36,50)');
   box(LC_SLAB.x0, LC_SLAB.y + LC_SLAB.h, LC_DOCK.x1, LC_DOCK.floor + 2, 'rgba(18,24,34,0.6)');               // under the deck
   box(LC_DUCT.x0, LC_DUCT.roof, LC_DUCT.x1, LC_DUCT.y + 2, 'rgb(30,36,50)');                                // the duct
-  box(LC_LOCK.x + 6, LC_LOCK.roof, LC_W, LC_WATER.y, 'rgb(26,32,46)');                                       // the lock
-  box(0, 4214, LC_W, LC_H, 'rgba(20,26,36,0.5)');                                                           // the depths below
+  box(LC_LOCK.x + 6, LC_LOCK.roof, LW_X0, LC_WATER.y, 'rgb(26,32,46)');                                       // the lock
+  box(0, 4214, LW_X0, LC_H, 'rgba(20,26,36,0.5)');                                                           // the depths below
   const spot = (x, y, r, c, a) => { const sx = (x - cx) / k, sy = (y - cy) / k; if(sx < -r || sx > 80 + r || sy < -r || sy > 50 + r) return;
     const q = g.createRadialGradient(sx, sy, 0, sx, sy, r); q.addColorStop(0, wkRGB(c, a)); q.addColorStop(0.55, wkRGB(c, a * 0.55)); q.addColorStop(1, wkRGB(c, 0)); g.fillStyle = q; g.fillRect(sx - r, sy - r, r * 2, r * 2); };
   for(const [x, y, w, h, kd] of LC_EMIT){ if(x < cx - 40 || x > cx + VW + 40 || y < cy - 40 || y > cy + VH + 40) continue;
@@ -584,7 +604,7 @@ function drawLCLight(L, cx, cy){
       g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = q; g.fillRect(x0, 0, 80 - x0 + 200, 50); g.restore();
       for(const [x, y] of lcSeamPts(u).filter((_, i) => i % 8 === 0)) spot(x, y, 5, [150, 255, 230], 0.5); } }
   spot(LC_DISC.x, LC_DISC.y, 16, [150, 255, 230], lcDiscA(L) * 0.6);                                       // the lock's carved disc, when awake
-  lsLight(L, box, spot);                                                                                // chapter 2's
+  lsLight(L, box, spot); lwLight(L, box, spot);                                                        // chapter 2's, 3's
   const H = lcHer(), hid = 0; if(H.r > 0) spot(P.x + 5, P.y + 9, H.r / k, H.c, 1 - 0.5 * hid);
   ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.imageSmoothingEnabled = true; ctx.drawImage(LC_LM, 0, 0, VW, VH); ctx.restore();
 }
@@ -613,7 +633,7 @@ function drawLCGlow(L, cx, cy){
     else if(kind === 'dead'){ ctx.fillStyle = WK_TEAL(0.06 + 0.04 * Math.sin(frame * 0.02 + y)); ctx.fillRect(x - 1, y, 3, 2); } }
   { const u = lcGlowK(L); if(u > 0 && cx + VW > LC_DUCT.x1){ const x0 = LC_DUCT.x1, q = ctx.createLinearGradient(x0, 0, x0 + 160, 0);   // the back of
       q.addColorStop(0, 'rgba(40,170,150,0)'); q.addColorStop(1, `rgba(40,170,150,${(0.13 * u).toFixed(3)})`);                       //  the city: a teal
-      const op = ctx.globalCompositeOperation; ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = q; ctx.fillRect(x0, cy, LC_W - x0, VH);   //  air over it
+      const op = ctx.globalCompositeOperation; ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = q; ctx.fillRect(x0, cy, LW_X0 - x0, VH);   //  air over it
       ctx.globalCompositeOperation = op;
       for(const [x, y, w, h, kd] of LC_EMIT) if(x > x0 && x > cx - 10 && x < cx + VW + 10 && y > cy - 10 && y < cy + VH + 10 && (kd === 'bell' || kd === 'stud' || kd === 'lens'))
         lcBloom(x, y, kd === 'bell' ? 16 : 9, (kd === 'bell' ? 0.45 : 0.3) * u * (0.8 + 0.2 * Math.sin(frame * 0.05 + x)), [74, 224, 196]); } }
@@ -634,7 +654,7 @@ function drawLCGlow(L, cx, cy){
   for(const G of L.gloams || []) lcDrawGloam(G, true);                                        // the gloams' sick light; the watchers, bright
   for(const W of L.flock || []) if(W.x > cx - 30 && W.x < cx + VW + 30 && W.y > cy - 40 && W.y < cy + VH + 40){ lcDrawWatcher(W, true); lcDrawWatcher(W, false); }
   for(const Ls of STING.lashes) if(Ls.t < STING_LASH * 0.6) lcBloom(Ls.x, Ls.y, 14, 0.5 * (1 - Ls.t / STING_LASH), [230, 255, 250]);   // her sting's flash
-  lsGlow(L);
+  lsGlow(L); lwGlow(L);
   ctx.restore();
   lcDrawDust(L, cx, cy);
   if(!L.viewed && !L.view){ const p = 0.5 + 0.5 * Math.sin(frame * 0.06), X = LC_VISTA.x - cx, Y = LC_VISTA.y - cy;
@@ -651,7 +671,7 @@ function drawLCCaption(L){
     const ln = lcViewLine(L); if(ln){ if(ln.old) drawOldVoice(ln.text, VH - 15, ln.a); else { ctx.globalAlpha = ln.a; pxc(ln.text, VH - 15, '#ffd8a8'); ctx.globalAlpha = 1; } }
     if(V.t > 40 && V.out < 0){ ctx.globalAlpha = 0.5; pxc(TOUCH ? 'TAP TO SKIP' : 'ANY KEY TO SKIP', 4, '#8a90a8'); ctx.globalAlpha = 1; } }
   const F = L.fin; let C = L.card, t = C ? L.t - C.t0 : -1;
-  if(F && F.t >= LC_FIN.card[0]){ C = {b: 'THE WARREN'}; t = F.t - LC_FIN.card[0]; if(t > LC_FIN.card[1] - LC_FIN.card[0]) return; }
+  if(F && F.t >= LC_FIN.card[0]){ C = {b: 'THE TERRACES'}; t = F.t - LC_FIN.card[0]; if(t > LC_FIN.card[1] - LC_FIN.card[0]) return; }
   else if(!C || t < 0 || t > LC_CARD){ if(C && t > LC_CARD) L.card = null; return; }
   const a = Math.min(1, t / 30, (LC_CARD - t) / 30); ctx.globalAlpha = Math.max(0, a);
   ctx.fillStyle = 'rgba(2,6,14,0.55)'; ctx.fillRect(0, VH - 30, VW, 22);
@@ -661,6 +681,7 @@ function drawLCOverlay(L){
   let a = 0; if(L.t < LC_IN.fade) a = 1 - L.t / LC_IN.fade;
   if(L.fin){ const [f0, f1] = LC_FIN.fade; a = Math.max(a, Math.min(1, Math.max(0, (L.fin.t - f0) / (f1 - f0)))); }
   if(gameover && win) a = 1;
+  a = Math.max(a, lwBlack(L));                                                                // (chapter 3: caught; lost in the void)
   if(a > 0){ ctx.fillStyle = `rgba(1,2,5,${a.toFixed(2)})`; ctx.fillRect(0, 0, VW, VH); }
   if(L.fin) drawLCCaption(L);                                                                 // (the next chapter's name, over the black)
 }
@@ -673,10 +694,10 @@ function drawLCOverlay(L){
 const LS_LAMPS = [[3700, 4044], [3880, 4044], [4090, 4044], [4330, 4044], [4870, 4044], [5380, LS_HALL.roof], [5700, LS_HALL.roof], [5880, LS_HALL.roof]];   // hung (x, the roof's underside)
 function lsPaintBack(g){
   const room = (x0, y0, x1, y1, deep) => { const q = g.createLinearGradient(0, y0, 0, y1); q.addColorStop(0, deep ? '#0b151b' : '#0d161d'); q.addColorStop(1, deep ? '#060d12' : '#0a1117'); g.fillStyle = q; g.fillRect(x0, y0, x1 - x0, y1 - y0);
-    for(let x = x0; x < x1; x += 3) for(let y = y0; y < y1; y += 3){ const n = lcNoise(x, y, 34); if(n > 0.6){ g.fillStyle = `rgba(28,48,56,${((n - 0.6) * 0.7).toFixed(2)})`; g.fillRect(x, y, 3, 3); } } };
+    for(let x = lcBakeFrom(x0, 3); x < Math.min(x1, LC_BAKE.x1); x += 3) for(let y = y0; y < y1; y += 3){ const n = lcNoise(x, y, 34); if(n > 0.6){ g.fillStyle = `rgba(28,48,56,${((n - 0.6) * 0.7).toFixed(2)})`; g.fillRect(x, y, 3, 3); } } };
   room(LC_LOCK.x + 6, 3760, LS_LIP.x1, LC_H, true);                                                   // the streets, the rooms, the hall
   room(LS_LIP.x1, LC.water, LS_FAR.x0, LC_H, true);                                                   // under the light-well's water
-  room(LS_FAR.x0, 3640, LC_W, LC_H, false);                                                           // the far ledge, the way on
+  room(LS_FAR.x0, 3640, LW_X0, LC_H, false);                                                           // the far ledge, the way on
   { const x0 = LS_LIP.x1, x1 = LS_FAR.x0, q = g.createLinearGradient(0, 3640, 0, LC.water);            // the light-well's walls: lit from above
     q.addColorStop(0, 'rgba(40,60,66,0.0)'); q.addColorStop(1, 'rgba(18,30,36,0.9)'); g.fillStyle = q; g.fillRect(x0, 3640, x1 - x0, LC.water - 3640); }
   // drowned facades: their round-topped windows down the streets' backs; a great medallion in the court
@@ -730,7 +751,7 @@ function lsPaintThings(g){
 // lamps; the eels' spots; the dome's planted air; the door
 function lsLight(L, box, spot){
   for(const [x0, x1, y0] of [[LS_CROSS.x1, 4780, LS_R1.roof], [5030, LS_HALL.x0, LS_R2.roof], [LS_HALL.x1, LS_LIP.x1, 3640]]) box(x0, y0, x1, LC.water, 'rgb(58,70,84)');
-  box(LS_LIP.x1, 3640, LS_FAR.x0, LC.water, 'rgb(120,138,146)'); box(LS_FAR.x0, 3640, LC_W, LS_FAR.y, 'rgb(70,84,96)');
+  box(LS_LIP.x1, 3640, LS_FAR.x0, LC.water, 'rgb(120,138,146)'); box(LS_FAR.x0, 3640, LW_X0, LS_FAR.y, 'rgb(70,84,96)');
   for(const [x, y, w, h, kd] of LC_EMIT) if(kd === 'lamp' && Math.abs(x - camX - VW / 2) < VW) spot(x, y, 14, [150, 255, 230], 0.6);
   for(const F of LS_EELS) if(F.mode !== 'gone') spot(F.x - F.dir * 10, F.y, F.mode === 'coil' ? 7 : 5, F.mode === 'coil' ? [255, 170, 90] : [120, 220, 200], 0.45 * F.a);
   if(L.pk > 0) spot((LS_DOME.x0 + LS_DOME.x1) / 2, LS_DOME.top + 40, 12, [170, 240, 240], 0.6 * L.pk);

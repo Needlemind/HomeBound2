@@ -301,7 +301,7 @@ const PLAY_LC = {
                                                                                                                   //  fall can stop half a pixel short)
     // the view: its spot on the quay (the engine's marks); stood still on, the eye opens and the view begins. Its tall
     // picture is painted a little each frame as he comes up onto the quay, and dropped when it's done with
-    if(L.reachOn) return;
+    if(L.reachOn){ lwUpdate(L); return; }                       // (chapter 3's reach rule: lost in the void, back on its mouth)
     if(!L.viewed && VIS.cur && VIS.cur.lc){ VIS.cur = null; VIS.k = 0; L.viewed = true; lcViewStart(L); }
     { const vs = VIS.spots.find(s => s.lc); if(vs) vs.seen = L.viewed; }
     if(!L.viewed && L.cp < LC_CP_DOCK && P.x > LC_QUAY.x0 - 90 && lcFeet() <= LC_QUAY.y + 2) lcTallWork(3);

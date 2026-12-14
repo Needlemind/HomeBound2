@@ -51,6 +51,7 @@ function lcDrawMist(cx, cy, k, a, dy, drift){                                   
 // the garden's light falling down the shaft: long soft rays, breathing, seen where the shaft is open
 function lcDrawRays(cx, cy, top = -30){
   const gx = 470 - cx * LC_SH.kx;                               // (the garden's place in the shaft picture, on screen)
+  if(gx < -240 || gx > VW + 240) return;                        // (off screen: never drawn; their huge fills cost ~12ms in the void)
   const op = ctx.globalCompositeOperation; ctx.globalCompositeOperation = 'lighter';
   for(let i = 0; i < 5; i++){ const sp = -0.55 + i * 0.27 + 0.03 * Math.sin(frame * 0.004 + i), a = 0.045 + 0.025 * Math.sin(frame * 0.011 + i * 1.7);
     const x0 = gx + i * 6 - 12, len = 320, x1 = x0 + Math.sin(sp) * len, y1 = top + Math.cos(sp) * len, w = 10 + i * 3;

@@ -98,6 +98,9 @@ function lvPaintNear(g, W, H, k){
 
 // ── drawn: the sky, the far layers, the warm air (his plane), the near one in front of him ──
 function lvShows(cx){ return cx + VW > LW_MOUTH.x0 - 10; }
+// a layer, only the part of it on screen (drawn whole, the near one cost ~13ms a frame at the duct's mouth)
+function lvDraw(c, x, y){ const sx = Math.max(0, -x), sy = Math.max(0, -y), w = Math.min(c.width - sx, VW - Math.max(0, x)), h = Math.min(c.height - sy, VH - Math.max(0, y));
+  if(w > 0 && h > 0) ctx.drawImage(c, sx, sy, w, h, x + sx, y + sy, w, h); }
 function drawLVBack(L, cx, cy){
   const q = ctx.createLinearGradient(0, 0, 0, VH), u = Math.max(0, Math.min(1, (cy - LV_CAM.y0) / (LV_CAM.y1 - LV_CAM.y0)));
   q.addColorStop(0, '#03070a'); q.addColorStop(0.55 - 0.2 * u, '#0a1a1e'); q.addColorStop(1, '#120f10'); ctx.fillStyle = q; ctx.fillRect(0, 0, VW, VH);
@@ -105,7 +108,7 @@ function drawLVBack(L, cx, cy){
   if(!LV_ART.layers) return;
   { const yb = depthY(LC_H + 40, 2, cy), g = ctx.createLinearGradient(0, yb - 160, 0, yb); g.addColorStop(0, lvWarm(0)); g.addColorStop(1, lvWarm(0.22));   // the depths' warmth, a band
     ctx.fillStyle = g; ctx.fillRect(0, yb - 160, VW, 160); if(yb < VH){ ctx.fillStyle = lvWarm(0.22); ctx.fillRect(0, yb, VW, VH - yb); } }
-  for(const Lr of LV_ART.layers){ if(Lr.near) continue; const o = lvOrigin(Lr, cx, cy); ctx.drawImage(Lr.c, Math.round(o.x), Math.round(o.y));
+  for(const Lr of LV_ART.layers){ if(Lr.near) continue; const o = lvOrigin(Lr, cx, cy); lvDraw(Lr.c, Math.round(o.x), Math.round(o.y));
     if(Lr.z > 6) for(let i = 0; i < 40; i++){ const x = Math.round(o.x + hash2(i, 61) * Lr.w), y = Math.round(o.y + Lr.h * (0.15 + 0.7 * hash2(i, 62)));   // the far lights, twinkling
       if(x < 0 || x >= VW || y < 0 || y >= VH) continue; const a = 0.5 + 0.5 * Math.sin(frame * (0.02 + hash2(i, 63) * 0.04) + i); ctx.fillStyle = lvTeal(0.5 * a); ctx.fillRect(x, y, 1, 1); }
     if(Lr.z > 2 && Lr.z < 3){ lvFall(Lr, cx, cy); lvJellies(Lr, cx, cy); } }
@@ -151,5 +154,5 @@ function drawLVAir(L){
 function drawLVNear(L){
   if(!LV_ART.layers || !lvShows(camX)) return;
   const Lr = LV_ART.layers.find(l => l.near), o = lvOrigin(Lr, ...camPixels());
-  const [cx, cy] = camPixels(); ctx.save(); ctx.translate(cx, cy); ctx.globalAlpha = 0.92; ctx.drawImage(Lr.c, Math.round(o.x), Math.round(o.y)); ctx.restore();
+  const [cx, cy] = camPixels(); ctx.save(); ctx.translate(cx, cy); ctx.globalAlpha = 0.92; lvDraw(Lr.c, Math.round(o.x), Math.round(o.y)); ctx.restore();
 }

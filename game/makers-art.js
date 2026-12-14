@@ -144,12 +144,11 @@ function drawMakersBlockLit(b, a){
   ctx.fillStyle = MAKERS_TEAL(0.06 + 0.2 * a); ctx.fillRect(x + 2, y + cut + 4, 1, b.h - cut - 8); ctx.fillRect(x + b.w - 3, y + cut + 4, 1, b.h - cut - 8);
   visGlow(px, py + 2, 6 + 3 * a, 0.12 + 0.25 * a, JELLY_COL[1]);
 }
-// THE MAKERS' LIFT, as the Coral built it first (game/reef2-art.js) and the lost city uses it again, exactly: the
+// THE MAKERS' LIFT, as the Coral built it (game/reef2-art.js), kept here for any level of theirs to use as it is: the
 // well's shaft sunk in the back wall over the travel (top: the upper floor; bot: the lower), rings of light in it; two
 // standing stones framing it, the west under the lip, the east capped; the plate, her doors' stone rimmed in the spouts'
-// pale stone, her glyph in it; under it, when it's up, a braided column of her light. F: {x, w, h, y, lo, flip}; c: how
-// awake it is (0-1); up(y): how lit a thing at height y is. shaft: {img}, a cache the level keeps. The Coral's upper
-// floor is west of it; F.flip mirrors the stones and the stop for one whose upper floor is east (the lost city's)
+// pale stone, her glyph in it; under it, when it's up, a braided column of her light. F: {x, w, h, y, lo}; c: how
+// awake it is (0-1); up(y): how lit a thing at height y is. shaft: {img}, a cache the level keeps
 function makersLiftRows(top, bot){ const r = []; for(let y = top + 6; y < bot - 2; y += 14) r.push(y); return r; }
 function makersLiftPost(x, top, bot, cap, up, c){
   const P0 = MAKERS_PALE;
@@ -174,9 +173,8 @@ function drawMakersLift(F, top, bot, c, up, shaft, rows){ const y = Math.round(F
       for(const k of [0, 1, 2]){ const sx = Math.round(mid + Math.sin(yy * 0.18 + frame * 0.12 + k * 2.1) * 3);   // its braided strands
         ctx.fillStyle = MAKERS_TEAL(0.5 + 0.3 * Math.sin(yy * 0.5 + k - frame * 0.3) * (1 - u * 0.3)); ctx.fillRect(sx, yy, 1, 1); } }
     if(frame % 6 === 0) burst(mid - 2 + Math.random() * 4, bot - 4 - Math.random() * (bot - b0 - 4), '#7affe6', 1); }
-  const fl = !!F.flip;
-  makersLiftPost(fl ? F.x + F.w : F.x - 6, top + 8, bot, false, up, c);                            // the stone under the lip, carrying its end
-  makersLiftPost(fl ? F.x - 6 : F.x + F.w, top - 10, bot, true, up, c);                            // the far stone, capped
+  makersLiftPost(F.x - 6, top + 8, bot, false, up, c);                                             // the west stone, carrying the lip's end
+  makersLiftPost(F.x + F.w, top - 10, bot, true, up, c);                                           // the east stone, capped
   for(let i = 0; i < F.w; i++) for(let j = 0; j < F.h; j++){                                       // the plate
     const end = i < 2 || i >= F.w - 2, n = hash2(F.x + i, j + 40);
     ctx.fillStyle = j === 0 ? (end ? P0.lit : n < 0.15 ? P0.worn : P0.face) : j === 1 ? (end ? P0.face : P0.shade) : j === F.h - 1 ? P0.ink
@@ -185,11 +183,11 @@ function drawMakersLift(F, top, bot, c, up, shaft, rows){ const y = Math.round(F
   ctx.fillStyle = MAKERS_TEAL(0.2 + 0.6 * c); ctx.fillRect(F.x + 3, y + 3, F.w / 2 - 7, 1); ctx.fillRect(F.x + F.w / 2 + 4, y + 3, F.w / 2 - 7, 1);   // its inlay
   drawMakersGlyphSmall(F.x + F.w / 2, y + 1, 0.3 + 0.7 * c);
   ctx.fillStyle = P0.face; ctx.fillRect(F.x + F.w / 2 - 3, y + F.h, 6, 1); ctx.fillStyle = P0.ink; ctx.fillRect(F.x + F.w / 2 - 2, y + F.h + 1, 4, 1);   // where her light meets it
-  const sx = fl ? F.x + F.w - 2 : F.x; ctx.fillStyle = P0.shade; ctx.fillRect(sx, y - 2, 2, 2); ctx.fillStyle = P0.lit; ctx.fillRect(sx, y - 2, 2, 1);   // the stop
+  ctx.fillStyle = P0.shade; ctx.fillRect(F.x, y - 2, 2, 2); ctx.fillStyle = P0.lit; ctx.fillRect(F.x, y - 2, 2, 1);   // the stop
 }
 function drawMakersLiftLit(F, top, bot, c, up, rows){ const mid = F.x + F.w / 2;                 // through the dark: halos
   visGlow(mid, F.y + 3, 10, 0.12 + 0.3 * c, JELLY_COL[1]);
   if(F.y < F.lo - 1) for(let yy = F.y + 16; yy < bot; yy += 16) visGlow(mid, yy, 8, 0.22, JELLY_COL[1]);
   visGlow(mid, bot - 1, 6, 0.08 + 0.25 * c, JELLY_COL[1]);
   for(const ry of rows){ const u = up(ry); if(u > 0.4) visGlow(mid, ry, 12, 0.18 * u, JELLY_COL[1]); }   // the rings as they wake
-  visGlow(F.flip ? F.x - 3 : F.x + F.w + 3, top - 8, 5, 0.08 + 0.2 * c, JELLY_COL[1]); }
+  visGlow(F.x + F.w + 3, top - 8, 5, 0.08 + 0.2 * c, JELLY_COL[1]); }

@@ -285,8 +285,8 @@ const SND = (() => {
     if (!on) GRM.from = 0; }
   // the Lost City (DESIGN.md): the grey theme loses a voice with each of her powers lost (lost: 0 to 5), and the city's
   // own hum, the makers' machines in cold fifths, grows into the space she leaves (hum: 0 to 1)
-  const LCM = { lost: 0, hum: 0 };
-  function lostCity(lost, hum) { LCM.lost = lost; if (hum != null) LCM.hum = hum; }
+  const LCM = { lost: 0, hum: 0, city: 0 };
+  function lostCity(lost, hum, city) { LCM.lost = lost; if (hum != null) LCM.hum = hum; if (city != null) LCM.city = city ? 1 : 0; }   // city: its own theme, at the next bar line
   let song = null, want = 'title', sec = 0, bar = 0, row = 0, next = 0;
   // the songs (game/score.js adds each one before the music starts)
   const SONGS = {};
@@ -316,6 +316,7 @@ const SND = (() => {
   function setSong(name) {
     if (name === 'shanty' && GRM.on) name = 'grey';                             // (the grey theme on: the Wreck's song is the grey theme)
     if (name !== 'shanty' && name !== 'grey') GRM.on = GRM.from = 0; else if (name === 'grey' && GRM.on) GRM.from = 1;
+    if (name !== 'grey' && name !== 'city') LCM.city = 0; else if (name === 'grey' && LCM.city) name = 'city';   // (the city's theme, once it has come: stays)
     if (!SONGS[name] || (name === want && song === SONGS[name])) return; want = name; if (duckK) duck(0); if (ac) applySong(); }   // (a new song is never left ducked)
   let nextCall = 0;
   function tick() {
@@ -323,7 +324,8 @@ const SND = (() => {
     if (dragG && dragAt && now - dragAt > 0.12) { dragAt = 0; dragG.gain.setTargetAtTime(0, now, 0.03); dragW.gain.setTargetAtTime(0, now, 0.03); }   // (no longer told: paused, or the level gone)
     if (next < now) next = now + 0.05;
     while (next < now + 0.2) { if (musicOn && song) scheduleRow(next); next += ROW; advance();
-      if (GRM.on && want === 'shanty' && row === 0) setSong('grey'); }            // the Wreck giving way to the grey theme, at a bar line
+      if (GRM.on && want === 'shanty' && row === 0) setSong('grey');             // the Wreck giving way to the grey theme, at a bar line
+      if (LCM.city && want === 'grey' && row === 0 && SONGS.city) setSong('city'); }   // the Lost City's theme taking over from it
     if (now > nextCall && amb(want) === 'deep') { // somewhere in the rock, something is drilling
       nextCall = now + 9 + Math.random() * 12;
       const s2 = ac.createBufferSource(), g = ac.createGain(), p = panner();

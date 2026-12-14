@@ -353,6 +353,9 @@
     block: { bake: 1, osc: [['sine', 0, 0, 1, 2], ['sine', 19, 0, 0.45, 2]], f: [5000, 0, 0, 0], a: 0.001, d: 0.07, s: 0, r: 0.05, v: 0.05, rev: 0.35, del: 0.2 },   // claves, a woodblock
     thin:  { osc: [['sine', 0, 0, 1, 2], ['triangle', 12, 3, 0.1, 2]], f: [2400, 0, 0, 0], kt: 0.4, a: 0.3, d: 1.6, s: 0.65, r: 2.4, v: 0.1, br: 0.05, rev: 0.65, del: 0.35, vib: [4, 16, 0.7] },   // the grey theme's: a thread of a voice
   };
+  // the Lost City's: an old music box, and a ghost of a voice ("oo", wavering, far off)
+  PR.box = { bake: 1, osc: [['sine', 0, 0, 1, 2], ['sine', 24, 0, 0.22, 2], ['sine', 31, 4, 0.07, 2]], f: [9000, 0, 0, 0], a: 0.002, d: 1.9, s: 0, r: 1.1, v: 0.05, rev: 0.6, del: 0.35 };
+  PR.ghost = { osc: U('sawtooth', 3, 14), vowel: 'u', a: 1.3, d: 1, s: 0.9, r: 2.6, v: 0.06, rev: 0.9, vib: [4.6, 24, 1.4] };
   for (const k in PR) PR[k].id = k;
   // the notes of a tune starting on this row: [[midi, length in rows]]
   const at = (seq, bar, row) => { const o = []; let p = 0; for (const [m, len] of seq[bar]) { if (p === row && m) o.push([m, len]); p += len; } return o; };
@@ -752,6 +755,54 @@
       if (S.lead) for (const [m, len] of at(S.lead, bar, row)) { const d = len * R * 0.98, fade = 1 - 0.3 * (row / 16) - (bar === 3 ? 0.15 : 0);   // (each phrase fading as it goes)
         note(t, m, d, PR.thin, { v: (S.thin ? 0.85 : 1) * fade, pan: 0.1 });
         if (row === 0 && !S.thin) note(t, m + 12, d, PR.glass, { v: 0.18, pan: -0.4 }); }
+    },
+  });
+
+  // ═══ THE LOST CITY (the owner's, 2026-12-14: "haunting, lilting, ghost-like, creepy"). The city's own key, E (its
+  // hum's E and B, against her D), in a lilting 6/8 at 66 (twelve rows a bar): an old music box turning a lullaby over a
+  // pedal E, its notes a little out of true and wandering further as it goes; the Phrygian F over the E (their dark),
+  // a tritone (B flat) where a lullaby would rest; a ghost of a voice, far off, wordless; long breaths of air rising;
+  // and her heart, faint, under it. A: the box alone over the hum. B: its lullaby. C: the lullaby answered, sinking by
+  // half steps. D: the ghost (the box out of tune, the voice, a swell). B again, and E: the box winding down. With each
+  // power she loses (SND.lostCity) a voice of it goes. Takes over from the grey theme as the passage's runes wake ═══
+  const LCC = {
+    Em9:    { pad: [52, 59, 62, 66], arp: [64, 67, 71, 74, 78], bass: 40 },
+    'F/E':  { pad: [53, 57, 60, 64], arp: [65, 69, 72, 76, 77], bass: 40 },
+    Cmaj7:  { pad: [48, 55, 59, 64], arp: [60, 64, 67, 71, 76], bass: 36 },
+    Am6:    { pad: [45, 52, 57, 60, 66], arp: [57, 60, 64, 66, 69], bass: 33 },
+    B7b9:   { pad: [47, 51, 54, 57, 60], arp: [59, 63, 66, 69, 72], bass: 35 },
+    'G#o7': { pad: [44, 50, 53, 59], arp: [56, 59, 62, 65, 68], bass: 40 },
+  };
+  const LC_A = [[[71,4],[76,2],[79,4],[78,2]], [[76,6],[74,2],[71,4]], [[72,4],[76,2],[81,4],[79,2]], [[78,8],[0,4]]];   // the lullaby
+  const LC_B = [[[79,4],[77,2],[76,4],[75,2]], [[76,6],[71,6]], [[72,4],[71,2],[70,4],[71,2]], [[64,10],[0,2]]];          // answered: F, D sharp, B flat
+  const LC_C = [[[83,12]], [[82,6],[0,6]], [[79,4],[78,2],[77,6]], [[76,12]]];                                             // the ghost's: B, B flat; G, F sharp, F; E
+  const LC_BOX = [0, 2, 4, 3, 1, 2];                                                                                       // the box's figure, an eighth a step
+  song('city', {
+    bpm: 66, rows: 12, room: 'vast', fb: 0.5, trim: 0.55,
+    sec: { A: { ch: ['Em9', 'F/E', 'Em9', 'F/E'], intro: true }, B: { ch: ['Em9', 'Cmaj7', 'Am6', 'B7b9'], lead: LC_A },
+      C: { ch: ['Cmaj7', 'F/E', 'Em9', 'B7b9'], lead: LC_B }, D: { ch: ['F/E', 'G#o7', 'F/E', 'Em9'], lead: LC_C, ghost: true },
+      E: { ch: ['Em9', 'F/E', 'Em9', 'Em9'], wind: true } },
+    order: ['A', 'B', 'C', 'D', 'B', 'E'],
+    row(t, S, bar, row) {
+      const R = 60 / 66 / 4, c = LCC[S.ch[bar]], lost = ST.LCM.lost, keep = k => lost < k;           // (a voice less with each power lost)
+      const sour = (S.ghost ? 22 : 7) + 4 * lost, cents = () => (Math.random() * 2 - 1) * sour;      // the box, out of true
+      if (row === 0) { note(t, c.bass, 11.5 * R, PR.sub, { v: 0.5 });
+        note(t, c.pad, 12 * R, PR.warm, { v: (S.intro || S.wind ? 0.28 : 0.38) * (1 - 0.12 * lost), bright: 0.4 }); }
+      if (row === 0 && bar % 2 === 0) note(t, [40, 47], 24 * R, PR.drone, { v: 0.32 });                     // the city's hum: E and B
+      if (row === 0 && bar % 2 === 1 && ST.LCM.hum > 0) note(t, [41, 47, 52], 24 * R, PR.drone, { v: 0.2 * ST.LCM.hum, pan: -0.3 });   // and its F, rubbing
+      if (row % 2 === 0 && keep(4) && !(S.wind && bar === 3 && row > 4)) {                                   // the music box: an eighth a note,
+        const k = LC_BOX[(row / 2) % 6], wd = S.wind ? 1 + bar * 0.35 : 1;                                     //  winding down at the end
+        if (!(S.wind && row % (2 * Math.ceil(wd)) !== 0)) note(t + (S.wind ? bar * 0.02 * (row / 2) : 0), c.arp[k % c.arp.length] + 12, 4 * R, PR.box,
+          { v: (row === 0 ? 0.62 : 0.42) * (S.lead && keep(2) ? 0.75 : 1), pan: -0.45 + (row / 12) * 0.9, cents: cents() }); }
+      if (S.lead && keep(3)) for (const [m, len] of at(S.lead, bar, row)) { const d = len * R * 0.97;            // the tune: the box, an octave up, sweet and
+        note(t, m + 12, d, PR.box, { v: S.ghost ? 0.5 : 0.75, pan: 0.15, cents: cents() * 0.6 });               //  wrong; doubled by a thread of a voice
+        note(t, m, d, PR.thin, { v: S.ghost ? 0.5 : 0.62, pan: -0.1 });
+        if (S.ghost && keep(2)) note(t, m - 12, d, PR.ghost, { v: 0.55, pan: 0.5 * Math.sin(bar + row), bright: 1.1 }); }
+      if (S.ghost && row === 0 && bar === 0) hit(t, 'swell', 0.08, { rate: 0.7, rev: 0.9 });                  // air, rising
+      if (S.ghost && row === 6 && bar % 2 === 1 && keep(3)) note(t, 70, 9 * R, PR.glass, { v: 0.3, pan: 0.7, cents: -30 });   // the tritone, cold
+      if (!S.intro && row === 0 && bar === 2 && keep(1)) note(t, [88, 95], 10 * R, PR.ghost, { v: 0.22, pan: -0.7 });   // high, far off: a ghost's sigh
+      if (row === 0 || row === 6) hit(t, 'heart', (row ? 0.09 : 0.15) * (1 - 0.18 * lost), { rev: 0.5 });     // her heart, faint
+      if (S.wind && bar === 3 && row === 0) hit(t, 'breath', 0.06, { rate: 0.45, rev: 0.95 });
     },
   });
 })();

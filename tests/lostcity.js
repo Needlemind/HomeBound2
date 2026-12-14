@@ -1,9 +1,9 @@
 // The Lost City, area 5 (game/city.js, its look in game/city-art.js; her darkening in game/jelly.js), played with real
 // key presses. Chapter 1, THE SEA GATE: from black inside their gate, the boom behind; her door; the lamp-crab hiding;
-// the lift up to the quay; the view up the great shaft (its line, the old voice; a key cuts it short); off the quay's
+// the vent's stone carried to its socket and the vent up to the quay; the view up the great shaft (its line, the old voice; a key cuts it short); off the quay's
 // end she takes the ring on her own and her grip fails (no chute while he drops), into the dock: crouched, he looks at
 // her, a step darker (a saved checkpoint); the pit: one block a block short, two enough, the shelf's pushed too far
-// sinks and comes home; out, under the fallen piece on hands and knees, the duct's block pushed through; the glide down to the lower pier; their lock; the end.
+// sinks and comes home; out, under the fallen piece on hands and knees, the duct's heavy block pushed through, into its slot, the back of the city waking teal, the step up to the terrace; the glide down to the lower pier; their lock; the end.
 // Resumed at the dock; Restart back to it.
 //   node tests/lostcity.js     Every line PASS; last line []. Screenshots tests/out/lostcity_*.png
 const path = require('path'), fs = require('fs');
@@ -41,9 +41,15 @@ let r;
     return {before, after: LEVEL.crab.st}; });
   check('the lamp-crab: out, then pulled into its lamp as he comes near', r.before === 'out' && r.after === 'in', r);
   await shot('hall');
-  r = await p.evaluate(() => { until(() => P.x > 612, 200, ['ArrowRight']); const t = until(() => LEVEL.liftK.st === 'up', 400, []);
-    return {t, feet: feet(), y: LC.lift.y}; });
-  check('their lift: stood on, it rises to the quay with him on it', r.t >= 0 && r.feet === 4100 && r.y === 4100, r);
+  r = await p.evaluate(() => { stand(560, 4200); go(1); const before = LC_VENT_S.k; until(() => P.x > 600, 200, ['ArrowRight']); go(60, ['ArrowRight']);
+    const dead = {k: LC_VENT_S.k, feet: feet()};
+    stand(470, 4200); go(1); until(() => P.x + 5 > LC_CARRY.stones[0].x + 2, 100, ['ArrowRight']); go(1, ['ArrowDown']); go(2); const took = !!P.carry;
+    until(() => P.x + 5 + 9 > LC_SOCK.x - 2, 200, ['ArrowRight']); go(1, ['ArrowDown']); go(2); const seated = !!LC_SOCK.stone;
+    go(30); const k = LC_VENT_S.k; until(() => P.x > LC_VENT.x + 4, 100, ['ArrowRight']); let top = feet();
+    for (let i = 0; i < 160; i++){ go(1, i > 70 ? ['ArrowRight'] : []); top = Math.min(top, feet()); }
+    return {before, dead, took, seated, k, top, feet: feet(), x: Math.round(P.x)}; });
+  check("their vent (the Shallows' spout, dry): asleep without its stone; the stone carried to its socket, it blows, up and off onto the quay",
+    r.before === 0 && r.dead.k === 0 && r.dead.feet === 4200 && r.took && r.seated && r.k > 0.9 && r.top < 4100 && r.feet === 4100 && r.x >= 640, r);
 
   // 3 THE VIEW: out past the arch; up the shaft and back, his line then the old voice; a key cuts it short
   r = await p.evaluate(() => { until(() => !!LEVEL.view, 400, ['ArrowRight']); const y0 = camY; let top = camY, line = null, voice = null;
@@ -77,9 +83,6 @@ let r;
   await shot('ring');
   r = await p.evaluate(() => { until(() => LEVEL.loss && LEVEL.loss.ph === 'stun' && LEVEL.loss.k > 40, 300, []); return {spr: GAME.heroSprites() !== GAME.heroSprites.__none}; });
   await shot('dock');
-
-  r = await p.evaluate(() => ({w: LC.lift.w, h: LC.lift.h, cw: R2_LIFT.w, ch: R2_LIFT.h}));
-  check("the lift: the Coral's, its size (drawn by the same code: drawMakersLift)", r.w === r.cw && r.h === r.ch, r);
 
   // 5 RESUMED at the dock: there, dark, the card
   r = await p.evaluate(() => { fresh(1); return {x: Math.round(P.x), feet: feet(), dark: JELLY.dark, card: LEVEL.card && LEVEL.card.b, viewed: LEVEL.viewed}; });
@@ -116,15 +119,25 @@ let r;
     r.walked <= r.x0 + 1 && r.jumped <= r.x0 + 1 && r.t >= 0 && !r.crouch && r.feet === 4100, r);
   await shot('crawl');
 
-  // 7 THE DUCT: too low to jump in, its block pushed on through
-  r = await p.evaluate(() => { stand(2190, 4100); const t = until(() => P.x > LC_DUCT.x1 + 4, 1500, ['ArrowRight']); return {t, bx: Math.round(LC_B3.x)}; });
-  check("the duct: its block pushed on through, out the far end", r.t >= 0 && r.bx > 2430, r);
+  // 7 THE DUCT: too low to jump in, its block heavy, pushed on through in heaves; into its slot: the step to the terrace
+  r = await p.evaluate(() => { stand(2190, 4100); go(1); const jump = (() => { for (let i = 0; i < 60; i++) go(1, ['ArrowRight', 'Space']); return Math.round(P.x); })();
+    stand(2190, 4100); go(1); let a = null; const t0 = LEVEL.t; const vs = []; let last = LC_B3.x;
+    const t = until(() => lcB3Seated(), 3000, () => { vs.push(LC_B3.x - last); last = LC_B3.x; return ['ArrowRight']; });
+    const moving = vs.filter(v => v > 0), avg = moving.length ? (LC_B3.x - 2226) / vs.length : 0;
+    go(10); const glow0 = !!LEVEL.glow; go(160); const k = lcGlowK(LEVEL), wake = LEVEL.wake;
+    return {jump, t, avg: +avg.toFixed(3), max: +Math.max(...vs).toFixed(2), glow0, k, wake, by: Math.round(LC_B3.y + 20)}; });
+  check("the duct: its block heavy, pushed in heaves (well under the pit's pace), out, and into its slot", r.jump <= 2216 && r.t > 900 && r.avg < 0.3 && r.by === 4108, r);
+  check("seated: the back of the city wakes, her teal light out along it", r.glow0 && r.k === 1 && r.wake >= 3200, r);
   await shot('duct');
+  r = await p.evaluate(() => { stand(2440, 4100); go(1); let terr = 0; for (let i = 0; i < 120 && !terr; i++){ go(1, ['ArrowRight', 'Space']); if (P.grnd && feet() === LC_TERR.y) terr = 1; }
+    lcSet(true, true, false, false)(LEVEL); stand(2440, 4100); go(1); let without = 0; for (let i = 0; i < 160; i++){ go(1, i % 25 < 15 ? ['ArrowRight', 'Space'] : ['ArrowRight']); if (P.grnd && feet() === LC_TERR.y) without = 1; }
+    lcSet(true, true, true, false)(LEVEL); return {terr, without}; });
+  check('the block in its slot is the step up to the terrace (without it, out of reach)', r.terr === 1 && r.without === 0, r);
 
   // 8 THE GLIDE down to the lower pier; fallen short, the sump's steps back up
-  r = await p.evaluate(() => { stand(2500, 4100); for (let i = 0; i < 400 && !(P.grnd && P.x > 2640); i++) go(1, P.grnd && P.x > 2585 ? ['ArrowRight', 'Space'] : P.grnd ? ['ArrowRight'] : ['ArrowRight', 'Space']);
+  r = await p.evaluate(() => { stand(2500, LC_TERR.y); for (let i = 0; i < 400 && !(P.grnd && P.x > 2640); i++) go(1, P.grnd && P.x > 2585 ? ['ArrowRight', 'Space'] : P.grnd ? ['ArrowRight'] : ['ArrowRight', 'Space']);
     return {feet: feet(), x: Math.round(P.x)}; });
-  check('the glide from the edge: down onto the lower pier', r.feet === 4170 && r.x >= 2720, r);
+  check('the glide from the terrace\'s edge: down onto the lower pier', r.feet === 4170 && r.x >= 2720, r);
   r = await p.evaluate(() => { stand(2610, 4300); let f = 0; for (let i = 0; i < 600 && !(P.grnd && feet() === 4170); i++){ const k = ['ArrowRight']; if (P.grnd && (f++ % 30) === 0) k.push('Space'); go(1, k); }
     return {feet: feet(), x: Math.round(P.x)}; });
   check('fallen short into the sump: its steps back up to the pier', r.feet === 4170, r);

@@ -14,12 +14,82 @@
 const LC_TY = 3860;                                                // the painted band's top (chapter 1's)
 const LC_FADE = 80;                                                // masses running on above it fade out over this
 const LC_EMIT = [];                                                // what glows: [x, y, w, h, kind]
-const LC_ART = {front: null, back: null, rim: null, shaft: null};
+const LC_ART = {front: null, back: null, rim: null, rimSoft: null, shaft: null};
 const LC_HER_R = [30, 26, 22, 17, 12, 0];                          // her light, a step smaller with each loss (DESIGN.md)
 const LC_STONE = [[6, 9, 13], [11, 17, 23], [17, 26, 33], [24, 36, 46], [32, 48, 60], [44, 64, 78]];   // her doors' dark stone, deep to lit
 const LC_WALK = {quay: 1, floor: 1, deck: 1, shelf: 1, step: 1};
 const LC_PAINTS = {gate: 1, wall: 1, floor: 1, well: 1, quay: 1, deck: 1, pier: 1, shelf: 1, step: 1, fallen: 1};
 const LC_TEAL_DIM = '#17413c';                                     // their light, asleep, as cut into the stone
+const LC_DISC = {x: 3100, y: 4140};                                  // the lock's carved disc of rune rings
+
+// ── light, smooth (the owner's: things in the game's pixels, light and air at the screen's own resolution) ──
+// lcBloom: a soft round glow, a cached gradient drawn smoothed and added (no rings, no steps)
+const LC_BLOOMS = {};
+function lcBloomImg(c){ const key = c.join(','); if(LC_BLOOMS[key]) return LC_BLOOMS[key];
+  const cv = document.createElement('canvas'); cv.width = cv.height = 64; const g = cv.getContext('2d'), q = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  for(const [t, a] of [[0, 1], [0.15, 0.72], [0.35, 0.36], [0.6, 0.12], [0.8, 0.035], [1, 0]]) q.addColorStop(t, `rgba(${key},${a})`);
+  g.fillStyle = q; g.fillRect(0, 0, 64, 64); return LC_BLOOMS[key] = cv; }
+function lcBloom(x, y, r, a, c){ if(a <= 0.005) return; const sm = ctx.imageSmoothingEnabled, op = ctx.globalCompositeOperation, ga = ctx.globalAlpha;
+  ctx.imageSmoothingEnabled = true; ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, a);
+  ctx.drawImage(lcBloomImg(c), x - r, y - r, r * 2, r * 2);
+  ctx.imageSmoothingEnabled = sm; ctx.globalCompositeOperation = op; ctx.globalAlpha = ga; }
+const lcRGB = c => c[0] === '#' ? [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)) : c.match(/\d+/g).slice(0, 3).map(Number);
+const lcGlowV = (x, y, r, a, c) => lcBloom(x, y, r * 1.25, a * 0.8, lcRGB(c || '#ffc060'));        // (visGlow's call, smooth)
+// AIR: the city's mist, in drifting banks between the far tiers and the near (soft, smoothed, at the screen's resolution)
+const LC_MIST = (() => { const W = 640, H = 160, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for(let i = 0; i < 70; i++){ const x = rnd() * W, y = H * (0.3 + rnd() * 0.45), rx = 30 + rnd() * 70, ry = 8 + rnd() * 18;
+    for(const dx of [-W, 0, W]){ const q = g.createRadialGradient(x + dx, y, 0, x + dx, y, rx); q.addColorStop(0, `rgba(120,150,165,${(0.05 + rnd() * 0.05).toFixed(3)})`); q.addColorStop(1, 'rgba(120,150,165,0)');
+      g.save(); g.translate(x + dx, y); g.scale(1, ry / rx); g.translate(-(x + dx), -y); g.fillStyle = q; g.fillRect(x + dx - rx, y - rx, rx * 2, rx * 2); g.restore(); } }
+  return cv; })();
+function lcDrawMist(cx, cy, k, a, dy, drift){                                                       // one bank: its parallax k, its height
+  const W = LC_MIST.width, x = -(((cx * k + frame * drift) % W) + W) % W, y = dy - (cy - LC_SH.y0) * k * 0.25;
+  if(y > VH + 40 || y < -200) return;
+  const sm = ctx.imageSmoothingEnabled, ga = ctx.globalAlpha, op = ctx.globalCompositeOperation; ctx.imageSmoothingEnabled = true; ctx.globalAlpha = a; ctx.globalCompositeOperation = 'screen';
+  for(let ox = x; ox < VW; ox += W) ctx.drawImage(LC_MIST, ox, y);
+  ctx.imageSmoothingEnabled = sm; ctx.globalAlpha = ga; ctx.globalCompositeOperation = op; }
+// the garden's light falling down the shaft: long soft rays, breathing, seen where the shaft is open
+function lcDrawRays(cx, cy){
+  const gx = 470 / LC_SH.kx * 0 + (470 - (cx * LC_SH.kx)) , top = -30;                               // (the garden's place in the shaft picture, on screen)
+  const op = ctx.globalCompositeOperation; ctx.globalCompositeOperation = 'lighter';
+  for(let i = 0; i < 5; i++){ const sp = -0.55 + i * 0.27 + 0.03 * Math.sin(frame * 0.004 + i), a = 0.045 + 0.025 * Math.sin(frame * 0.011 + i * 1.7);
+    const x0 = gx + i * 6 - 12, len = 320, x1 = x0 + Math.sin(sp) * len, y1 = top + Math.cos(sp) * len, w = 10 + i * 3;
+    const q = ctx.createLinearGradient(x0, top, x1, y1); q.addColorStop(0, `rgba(255,236,190,${(a * 1.4).toFixed(3)})`); q.addColorStop(0.6, `rgba(200,230,220,${(a * 0.5).toFixed(3)})`); q.addColorStop(1, 'rgba(160,210,210,0)');
+    ctx.fillStyle = q; ctx.beginPath(); ctx.moveTo(x0 - 2, top); ctx.lineTo(x0 + 2, top); ctx.lineTo(x1 + w, y1); ctx.lineTo(x1 - w, y1); ctx.closePath(); ctx.fill(); }
+  ctx.globalCompositeOperation = op; }
+// dust in the air: fine motes at the screen's resolution, drifting, catching the light near her and near their lights
+const LC_DUST = Array.from({length: 48}, (_, i) => ({x: hash2(i, 1) * 360, y: hash2(i, 2) * 240, z: 0.6 + hash2(i, 3) * 0.8, ph: hash2(i, 4) * 6.3}));
+function lcDrawDust(L, cx, cy){
+  const H = lcHer(), hx = P.x + 5 - cx, hy = P.y + 9 - cy, op = ctx.globalCompositeOperation; ctx.globalCompositeOperation = 'lighter';
+  for(const d of LC_DUST){ const x = ((d.x - cx * d.z * 0.6 + Math.sin(frame * 0.007 + d.ph) * 8 + frame * 0.03 * d.z) % 360 + 360) % 360 - 20,
+      y = ((d.y - cy * d.z * 0.6 - frame * 0.02 * d.z) % 240 + 240) % 240 - 20;
+    const near = Math.max(0, 1 - Math.hypot(x - hx, y - hy) / (H.r * 0.9 + 20)), a = (0.08 + 0.5 * near) * (0.6 + 0.4 * Math.sin(frame * 0.05 + d.ph * 3));
+    if(a < 0.03) continue; const sz = 0.33 * d.z + 0.2; ctx.fillStyle = `rgba(190,230,225,${a.toFixed(3)})`; ctx.fillRect(x, y, sz, sz); }
+  ctx.globalCompositeOperation = op; }
+// the frame's grade: a soft vignette, the corners sinking into the dark
+const LC_VIGN = (() => { const cv = document.createElement('canvas'); cv.width = 320; cv.height = 200; const g = cv.getContext('2d'), q = g.createRadialGradient(160, 96, 60, 160, 100, 205);
+  q.addColorStop(0, 'rgba(0,0,0,0)'); q.addColorStop(0.65, 'rgba(0,2,6,0.18)'); q.addColorStop(1, 'rgba(0,2,6,0.55)'); g.fillStyle = q; g.fillRect(0, 0, 320, 200); return cv; })();
+// the lock's disc, awake: its three rings glowing, a light running round each (the middle one against the others), its
+// runes lit in a wave round it, her glyph at its heart, a soft halo. Wakes as her light nears it; fully, the block seated
+const lcDiscA = L => Math.max(0.12, Math.min(1, (L.wake - (LC_DISC.x - 140)) / 120) * 0.6, lcGlowK(L));
+function lcDrawDisc(L){
+  const {x: cx, y: cy} = LC_DISC; if(Math.abs(cx - camX - VW / 2) > VW || Math.abs(cy - camY - VH / 2) > VH) return;
+  const a = lcDiscA(L), op = ctx.globalCompositeOperation; ctx.globalCompositeOperation = 'lighter';
+  lcBloom(cx, cy, 44, 0.22 * a, [74, 224, 196]);
+  [[25.5, 0.021], [17.5, -0.034], [9.5, 0.05]].forEach(([r, sp], j) => {
+    ctx.lineWidth = 0.7; ctx.strokeStyle = `rgba(60,210,180,${(0.16 + 0.3 * a + 0.08 * Math.sin(frame * 0.04 + j)).toFixed(3)})`;
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+    const th = frame * sp + j * 2.1;                                                                   // its running light: a comet, fading behind
+    for(let i = 0; i < 10; i++){ ctx.strokeStyle = `rgba(150,255,232,${(a * 0.75 * (1 - i / 10)).toFixed(3)})`; ctx.lineWidth = 1.1 - i * 0.06;
+      ctx.beginPath(); ctx.arc(cx, cy, r, th - Math.sign(sp) * i * 0.06, th - Math.sign(sp) * (i + 1) * 0.06, sp < 0); ctx.stroke(); }
+    lcBloom(cx + Math.cos(th) * r, cy + Math.sin(th) * r, 5, 0.5 * a, [150, 255, 230]); });
+  ctx.globalCompositeOperation = op;
+  for(let i = 0; i < 12; i++){ const ang = i / 12 * Math.PI * 2, x = Math.round(cx + Math.cos(ang) * 21) - 1, y = Math.round(cy + Math.sin(ang) * 21) - 2;
+    const w = 0.5 + 0.5 * Math.sin(frame * 0.05 - i * 0.52), al = a * (0.35 + 0.65 * w);             // a wave round it
+    ctx.fillStyle = `rgba(200,255,244,${al.toFixed(3)})`; for(const [dx, dy] of WK_RUNES[i % WK_RUNES.length]) ctx.fillRect(x + dx, y + dy, 1, 1);
+    lcBloom(x + 1, y + 2, 4, 0.35 * al, [120, 255, 230]); }
+  drawMakersGlyph(cx, cy - 2, 0.35 + 0.6 * a); lcBloom(cx, cy, 7, 0.4 * a, [200, 255, 244]);
+}
 
 function lcNoise(x, y, s){ const gx = Math.floor(x / s), gy = Math.floor(y / s), fx = x / s - gx, fy = y / s - gy, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
   const a = hash2(gx, gy), b = hash2(gx + 1, gy), c = hash2(gx, gy + 1), d = hash2(gx + 1, gy + 1); return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v; }
@@ -35,13 +105,14 @@ function lcTerrain(){
   { const g = front.getContext('2d'); g.translate(0, -LC_TY); lcPaintEdges(g, m); lcPaintThings(g); }
   { const g = back.getContext('2d'); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(2,5,10,0.35)'; g.fillRect(0, 0, W, H); }   // the backs of rooms: further, darker
   const rim = wkRimMask(front, 0.8, 0.3); rim.getContext('2d').clearRect(0, 0, W, LC_FADE + 6);   // (no edge where the masses fade out at the top)
-  rim.getContext('2d').clearRect(LC_LIFT.x, LC_LIFT.y0 + LC_LIFT.h - LC_TY, LC_LIFT.w, 3);          // (nor in the lift's slot, under its plate)
   { const rg = rim.getContext('2d'), im = rg.getImageData(0, 0, W, H), d = im.data, f = front.getContext('2d').getImageData(0, 0, W, H).data;   // under a roof: not the Wreck's
     for(let i = 0; i < W * H; i++){ const p = i * 4; if(!d[p + 3] || d[p] !== WK_BLACK[0] || d[p + 1] !== WK_BLACK[1] || d[p + 2] !== WK_BLACK[2]) continue;   // black, which hid it,
       const open = i + W >= W * H || f[p + W * 4 + 3] <= 220;                                        // but their light along its edge
       if(open){ d[p] = WK_TEAL_C[0]; d[p + 1] = WK_TEAL_C[1]; d[p + 2] = WK_TEAL_C[2]; d[p + 3] = 150; } else d[p + 3] = 0; }
     rg.putImageData(im, 0, 0); }
   LC_ART.back = back; LC_ART.front = front; LC_ART.rim = rim;
+  { const h = document.createElement('canvas'); h.width = W; h.height = H; const g = h.getContext('2d'); g.filter = 'blur(2.5px)'; g.drawImage(rim, 0, 0);   // its halo: the
+    g.filter = 'none'; LC_ART.rimSoft = h; }                                                                                                             //  edges' light, spilling
   LC_ART.shaft = lcPaintShaft();
   return front;
 }
@@ -161,9 +232,9 @@ function lcPaintBack(g){
   for(let x = LC_DUCT.x0 + 12; x < LC_DUCT.x1 - 6; x += 24){ LC_EMIT.push([x, LC_DUCT.roof + 1, 1, LC_DUCT.y - LC_DUCT.roof - 2, 'vring']); }
   // the lock: their round chamber, a great disc of rings carved in its back
   room(LC_LOCK.x + 6, LC_LOCK.roof, LC_W - 8, LC_LOW.y);
-  { const cx = 3100, cy = LC_LOW.y - 30; for(const [r, c] of [[26, '#1a2a32'], [25, '#060a0e'], [18, '#14222a'], [17, '#060a0e'], [10, '#1a2a32'], [9, '#060a0e']]){ g.fillStyle = c; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fill(); }
+  { const cx = LC_DISC.x, cy = LC_DISC.y; for(const [r, c] of [[26, '#1a2a32'], [25, '#060a0e'], [18, '#14222a'], [17, '#060a0e'], [10, '#1a2a32'], [9, '#060a0e']]){ g.fillStyle = c; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fill(); }
     for(let i = 0; i < 12; i++){ const a = i / 12 * Math.PI * 2; lcRune(g, Math.round(cx + Math.cos(a) * 21) - 1, Math.round(cy + Math.sin(a) * 21) - 2, i); }
-    LC_EMIT.push([cx, cy - 2, 0, 0, 'glyph']); }
+    }
 }
 
 // their things set on and in the stone: the great door of the gate, shut; her glyph over her door; the hall's mouth; the
@@ -211,7 +282,10 @@ function lcPaintThings(g){
     g.fillStyle = S.face; g.beginPath(); g.roundRect(x, LC_DUCT.roof - 3, 3, LC_DUCT.y - LC_DUCT.roof + 3, 1); g.fill(); R(x, LC_DUCT.roof - 3, 1, LC_DUCT.y - LC_DUCT.roof + 3, S.lit); }
   lcMedallion(g, LC_DUCT.x0 + 120, LC_DUCT.roof - 40, 10, 13);
   for(const x of [2240, 2400]){ R(x - 3, LC_DUCT.roof - 72, 7, 7, S.ink); g.fillStyle = '#0a2a2a'; g.beginPath(); g.arc(x + 0.5, LC_DUCT.roof - 68.5, 3, 0, 7); g.fill(); LC_EMIT.push([x, LC_DUCT.roof - 69, 0, 0, 'lens']); }   // round windows
-  lcPylon(g, 2540, LC_QUAY.y, 24, false);                                                             // the edge's standing stone
+  lcPylon(g, 2560, LC_TERR.y, 24, false);                                                             // the edge's standing stone, on the terrace
+  { const S = MAKERS_PALE; R(LC_SLOT.x0 - 2, LC_QUAY.y, 2, 3, S.lit); R(LC_SLOT.x0 - 2, LC_QUAY.y + 3, 2, LC_SLOT.y - LC_QUAY.y - 3, S.shade);   // the slot: cut
+    R(LC_SLOT.x0, LC_SLOT.y + 1, LC_SLOT.x1 - LC_SLOT.x0, 1, LC_TEAL_DIM); lcMedallion(g, LC_TERR.x0 + 30, LC_TERR.y + 34, 7, 10);  //  clean, a dead line in its floor;
+    for(let i = 0; i < 5; i++) lcRune(g, LC_TERR.x0 + 50 + i * 10, LC_TERR.y + 30, 30 + i); }                                      //  their mark over it on the terrace's face
   // the lock: a ring of the pale stone round its door, runes round it, standing stones either side, her glyph over it
   { const cx = LC_LOCK.x + 6, cy = LC_LOW.y - 30;
     for(const [w, c] of [[9, S.ink], [6, S.face]]){ g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(cx, cy, 38, Math.PI, 2 * Math.PI); g.stroke(); }
@@ -287,8 +361,12 @@ function lcArtTick(L){
 function drawLCBack(L, cx, cy){
   ctx.fillStyle = '#020407'; ctx.fillRect(0, 0, VW, VH);
   const S = LC_ART.shaft; if(!S) return;
-  const sx = Math.max(0, Math.min(LC_SH.w - VW, Math.round(cx * LC_SH.kx))), sy = Math.max(0, Math.min(LC_SH.h - VH, Math.round((cy - LC_SH.y0) * LC_SH.ky)));
-  ctx.drawImage(S, sx, sy, VW, VH, 0, 0, VW, VH);
+  const fx = Math.max(0, Math.min(LC_SH.w - VW - 1, cx * LC_SH.kx)), fy = Math.max(0, Math.min(LC_SH.h - VH - 1, (cy - LC_SH.y0) * LC_SH.ky));
+  const sx = Math.floor(fx), sy = Math.floor(fy);                                                   // (scrolled by the screen's pixel, not the game's: smooth)
+  ctx.drawImage(S, sx, sy, VW + 1, VH + 1, sx - fx, sy - fy, VW + 1, VH + 1);
+  lcDrawMist(cx, cy, 0.45, 0.55, 70 - (fy - sy), 0.05);                                             // a far bank of mist between the tiers
+  lcDrawRays(cx, cy);
+  lcDrawMist(cx, cy, 0.7, 0.45, 120, 0.11);                                                         // a nearer one
 }
 function drawLCTerrain(L, cx, cy, vh){
   const y = cy - LC_TY, sy = Math.max(0, y), dy = sy - y, h = Math.min(vh - dy, LC_H - LC_TY - sy); if(h <= 0) return;
@@ -296,28 +374,37 @@ function drawLCTerrain(L, cx, cy, vh){
   ctx.drawImage(LC_ART.front, cx, sy, VW, h, 0, dy, VW, h);
 }
 function drawLCWorld(L){
-  lcDrawLift(L);
+  drawSeam([[LC_SOCK.x + 8, LC_SOCK.y + 3], [LC_VENT.x + LC_VENT.w / 2, LC_SOCK.y + 3]], socketOn(LC_CARRY, LC_SOCK));   // the seam of light, socket to vent
+  drawSpout(LC_VENT_S);
+  drawCarry(LC_CARRY);
   drawAlienDoor(LC_DOOR); drawAlienDoor(LC_LOCKDOOR);
-  for(const b of LC_BLOCKS) drawMakersBlock(b, 0.55);
+  lcDrawSlot(L);
+  for(const b of LC_BLOCKS) drawMakersBlock(b, b === LC_B3 && L.glow ? 0.55 + 0.45 * lcGlowK(L) : 0.55);
   lcDrawRing(L);
   lcDrawCrab(L.crab);
 }
-// their lift: the Coral's own (drawMakersLift, game/makers-art.js), mirrored to fit (the quay, its upper floor, is east
-// of it). The charge and the light by height as the Coral's: lcLiftCharge as r2LiftCharge, lcLiftUp as r2LiftUp
-function lcLiftCharge(L){ const Q = L.liftK; if(!Q) return 0; return Q.st === 'rising' || Q.st === 'sinking' ? 1 : Q.st === 'down' ? Math.min(1, Q.t / LC_LIFT.wait) : 0.5; }
-const LC_LIFT_SHAFT = {img: null}, LC_LIFT_ROWS = makersLiftRows(LC_LIFT.y1, LC_LIFT.y0);
-const lcLiftUp = (L, y) => { const c = lcLiftCharge(L);
-  if(!L.liftK || L.liftK.st === 'down') return 0.12 + 0.75 * Math.max(0, Math.min(1, c * 1.25 - (LC_LIFT.y0 - y) / (LC_LIFT.y0 - LC_LIFT.y1)));
-  return 0.12 + c * (0.35 + 0.5 * Math.max(0, 1 - Math.abs(y - LC.lift.y) / 30)); };
-const lcLiftF = () => ({x: LC.lift.x, w: LC.lift.w, h: LC.lift.h, y: LC.lift.y, lo: LC_LIFT.y0, flip: true});
-function lcDrawLift(L){ drawMakersLift(lcLiftF(), LC_LIFT.y1, LC_LIFT.y0, lcLiftCharge(L), y => lcLiftUp(L, y), LC_LIFT_SHAFT, LC_LIFT_ROWS); }
-function lcLiftLit(L){ drawMakersLiftLit(lcLiftF(), LC_LIFT.y1, LC_LIFT.y0, lcLiftCharge(L), y => lcLiftUp(L, y), LC_LIFT_ROWS);
-  const p = LC.lift, y = Math.round(p.y); ctx.fillStyle = `rgba(${WK_MK_HI.join(',')},0.55)`; ctx.fillRect(p.x, y, p.w, 1);   // (the edge light every floor here
-  ctx.fillStyle = `rgba(${WK_TEAL_C.join(',')},0.3)`; ctx.fillRect(p.x, y + 1, p.w, 1); }                       //  has, so it reads as one in the dark)
+// the slot: empty, the block's outline hangs over it in her light, motes rising (as a socket waits for its stone);
+// filled, a seam of her light runs from it along the terrace's foot and on to their lock (LC_SEAM), the way she'd go
+const LC_SEAM = [[LC_SLOT.x1 + 1, LC_SLOT.y - 2], [LC_SLOT.x1 + 1, LC_TERR.y + 5], [LC_EDGE - 6, LC_TERR.y + 5],   // (up the terrace's face, along its
+  [LC_LOW.x0 + 6, LC_LOW.y + 5], [LC_LOCK.x - 4, LC_LOW.y + 5]];                                                    //  lip; a leap; along the pier's)
+const lcSegN = (a, b) => a[0] !== b[0] && a[1] !== b[1] ? 30 : Math.abs(b[0] - a[0]) + Math.abs(b[1] - a[1]);   // (a diagonal: a leap, no dots)
+const lcSeamLen = (() => { let n = 0; for(let i = 1; i < LC_SEAM.length; i++) n += lcSegN(LC_SEAM[i - 1], LC_SEAM[i]); return n; })();
+function lcSeamPts(u){ const out = []; let left = u * lcSeamLen;                                   // the seam's dots, lit as far as u (0-1)
+  for(let i = 1; i < LC_SEAM.length && left > 0; i++){ const [ax, ay] = LC_SEAM[i - 1], [bx, by] = LC_SEAM[i], n = lcSegN(LC_SEAM[i - 1], LC_SEAM[i]);
+    if(ax !== bx && ay !== by){ left -= n; continue; }
+    for(let j = 0; j <= Math.min(n, left); j += 2) out.push([Math.round(ax + (bx - ax) * j / n), Math.round(ay + (by - ay) * j / n)]); left -= n; }
+  return out; }
+function lcDrawSlot(L){
+  if(!L.glow && !lcB3Seated()){ const br = 0.5 + 0.5 * Math.sin(frame * 0.06), x0 = LC_SLOT.x0 + 1, y0 = LC_SLOT.y - 20;
+    ctx.fillStyle = MAKERS_TEAL(0.18 + 0.2 * br); ctx.fillRect(x0, y0, 20, 1); ctx.fillRect(x0, y0, 1, 20); ctx.fillRect(x0 + 19, y0, 1, 20);
+    for(let i = 0; i < 3; i++){ const u = (frame * 0.008 + i / 3) % 1; ctx.fillStyle = MAKERS_TEAL((1 - u) * 0.5); ctx.fillRect(Math.round(x0 + 5 + i * 5 + Math.sin(u * 6 + i) * 1.5), Math.round(LC_SLOT.y - 2 - u * 26), 1, 1); } }
+  ctx.fillStyle = '#123a36'; for(const [x, y] of lcSeamPts(1)) ctx.fillRect(x, y, 1, 1);
+}
 function drawLCFront(L){
   drawAlienDoorReach(LC_DOOR); drawAlienDoorReach(LC_LOCKDOOR);
   const T = lcLossTentacle(L);
   if(T){ const j = T.tremble ? (((frame >> 1) & 1) ? 0.6 : -0.6) * T.tremble : 0; drawTentacle(T.x, T.y + j, 1, T.limp ? -8 : 4); }
+  if(P.carry) drawCarryStone(P.carry, LC_CARRY);
 }
 // the ring: their ring on its strand of light from the bough's tip. Before she's lost the swing, it breathes the Wreck's white
 // glint, near and far (she'd take it); after, it hangs dead
@@ -359,13 +446,25 @@ function drawLCLight(L, cx, cy){
     else if(kd === 'rune' && x < L.wake) spot(x + 1, y + 2, 2.2, [150, 255, 230], 0.3); }
   if(L.crab) spot(L.crab.x, LC_HALL.floor - 4, 4, [150, 255, 230], 0.5);
   for(const b of LC_BLOCKS) if(!b.sink) spot(b.x + 10, b.y + 10, 7, [150, 220, 210], 0.7);                 // the blocks: their inlay's light (they're the puzzle: seen)
-  if(L.liftK){ const c = lcLiftCharge(L); spot(LC.lift.x + LC.lift.w / 2, LC.lift.y + 4, 12 + 6 * c, [150, 255, 230], 0.45 + 0.35 * c); }   // (asleep, still seen: it's the way on)
+  { const V = LC_VENT_S, k = V.k; spot(V.x + V.w / 2, V.base - 3, 8 + 8 * k, [150, 255, 230], 0.4 + 0.3 * k);   // the vent: its mouth; blowing, its column
+    if(k > 0.1) for(let y = V.base - 16; y > V.top; y -= 18) spot(V.x + V.w / 2, y, 10, [150, 255, 230], 0.35 * k);
+    for(const st of LC_CARRY.stones) if(!st.held) spot(st.x + 4, st.y + 4, 6, [150, 255, 230], 0.45); spot(LC_SOCK.x, LC_SOCK.y - 3, 6, [150, 255, 230], 0.35); }
+  { const u = lcGlowK(L); if(u > 0){ const x0 = (LC_DUCT.x1 - cx) / k, q = g.createLinearGradient(x0, 0, x0 + 30, 0);     // the back of the city, woken: teal
+      q.addColorStop(0, 'rgba(70,200,180,0)'); q.addColorStop(1, `rgba(70,200,180,${(0.85 * u).toFixed(2)})`);
+      g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = q; g.fillRect(x0, 0, 80 - x0 + 200, 50); g.restore();
+      for(const [x, y] of lcSeamPts(u).filter((_, i) => i % 8 === 0)) spot(x, y, 5, [150, 255, 230], 0.5); } }
+  spot(LC_DISC.x, LC_DISC.y, 16, [150, 255, 230], lcDiscA(L) * 0.6);                                       // the lock's carved disc, when awake
   const H = lcHer(), hid = 0; if(H.r > 0) spot(P.x + 5, P.y + 9, H.r / k, H.c, 1 - 0.5 * hid);
   ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.imageSmoothingEnabled = true; ctx.drawImage(LC_LM, 0, 0, VW, VH); ctx.restore();
 }
 function drawLCGlow(L, cx, cy){
-  if(LC_ART.rim){ const y = cy - LC_TY, sy = Math.max(0, y), dy = sy - y, h = Math.min(VH - dy, LC_H - LC_TY - sy); if(h > 0) ctx.drawImage(LC_ART.rim, cx, sy, VW, h, 0, dy, VW, h);
+  if(LC_ART.rim){ const y = cy - LC_TY, sy = Math.max(0, y), dy = sy - y, h = Math.min(VH - dy, LC_H - LC_TY - sy);
+    if(h > 0 && LC_ART.rimSoft){ const sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = true; ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.55;
+      ctx.drawImage(LC_ART.rimSoft, cx, sy, VW, h, 0, dy, VW, h); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.imageSmoothingEnabled = sm; }
+    if(h > 0) ctx.drawImage(LC_ART.rim, cx, sy, VW, h, 0, dy, VW, h);
     ctx.save(); ctx.translate(-cx, -cy); abilities('drawBack'); drawPlayer(); abilities('drawFront'); drawLCFront(L); ctx.restore(); }   // (him over it)
+  drawCarryLit(LC_CARRY, cx, cy);
+  if(LC_VENT_S.k > 0 && Math.abs(LC_VENT.x - cx - VW / 2) < VW){ ctx.save(); ctx.translate(-cx, -cy); ctx.globalAlpha = 0.75; drawSpout(LC_VENT_S); ctx.globalAlpha = 1; ctx.restore(); }   // (the vent: its own light)
   ctx.save(); ctx.translate(-cx, -cy);
   for(const [x, y, w, h, kind] of LC_EMIT){ if(x + w < cx - 4 || x > cx + VW + 4 || y + h < cy - 8 || y > cy + VH + 8) continue;
     const woke = x < L.wake;
@@ -374,24 +473,36 @@ function drawLCGlow(L, cx, cy){
     else if(kind === 'dot'){ ctx.fillStyle = WK_TEAL((woke ? 0.35 : 0.12) + 0.2 * Math.sin(frame * 0.04 + x)); ctx.fillRect(x, y, 1, 1); }
     else if(kind === 'glyph') drawMakersGlyph(x, y, (woke ? 0.45 : 0.15) + 0.15 * Math.sin(frame * 0.05));
     else if(kind === 'rune'){ if(!woke) continue; const u = Math.min(1, (L.wake - x) / 60), a = (0.3 + 0.25 * Math.sin(frame * 0.03 + x * 0.7 + y * 0.3)) * u; ctx.fillStyle = WK_TEAL(a); for(const [dx, dy] of WK_RUNES[w]) ctx.fillRect(x + dx, y + dy, 1, 1); }
-    else if(kind === 'stud'){ const a = (woke ? 0.45 : 0.15) + 0.2 * makersPulse(x, woke ? 1 : 0); ctx.fillStyle = WK_TEAL(a); ctx.fillRect(x, y, 1, 1); if(woke) visGlow(x, y, 4, 0.12, JELLY_COL[1]); }
-    else if(kind === 'lens'){ const a = 0.3 + 0.25 * Math.sin(frame * 0.04 + x); ctx.fillStyle = WK_TEAL(a + (woke ? 0.3 : 0)); ctx.fillRect(x - 1, y, 2, 1); visGlow(x, y, 6, 0.15 + (woke ? 0.1 : 0), JELLY_COL[1]); }
+    else if(kind === 'stud'){ const a = (woke ? 0.45 : 0.15) + 0.2 * makersPulse(x, woke ? 1 : 0); ctx.fillStyle = WK_TEAL(a); ctx.fillRect(x, y, 1, 1); if(woke) lcGlowV(x, y, 4, 0.12, JELLY_COL[1]); }
+    else if(kind === 'lens'){ const a = 0.3 + 0.25 * Math.sin(frame * 0.04 + x); ctx.fillStyle = WK_TEAL(a + (woke ? 0.3 : 0)); ctx.fillRect(x - 1, y, 2, 1); lcGlowV(x, y, 6, 0.15 + (woke ? 0.1 : 0), JELLY_COL[1]); }
     else if(kind === 'band'){ const a = (woke ? 0.55 : 0.2) + 0.25 * Math.sin(frame * 0.04 - y * 0.25); ctx.fillStyle = WK_TEAL(a); ctx.fillRect(x, y, w, 1); }
-    else if(kind === 'bell'){ const a = 0.6 + 0.25 * Math.sin(frame * 0.04 + x); ctx.fillStyle = WK_TEAL(a); ctx.fillRect(x - 1, y - 1, 2, 2); visGlow(x, y, 9, 0.22, JELLY_COL[1]); }
-    else if(kind === 'vring'){ const a = makersPulse(x, woke ? 1 : 0) * 0.5; ctx.fillStyle = WK_TEAL(a); for(let i = 0; i < h; i += 2){ const bow = Math.round(Math.sin(i / h * Math.PI) * 1.5); ctx.fillRect(x + bow, y + i, 1, 1); } if(woke && a > 0.3) visGlow(x, y + h / 2, 8, 0.12, JELLY_COL[1]); }   // (dotted, bowed: a ring seen edge on, not a bar)
+    else if(kind === 'bell'){ const a = 0.6 + 0.25 * Math.sin(frame * 0.04 + x); ctx.fillStyle = WK_TEAL(a); ctx.fillRect(x - 1, y - 1, 2, 2); lcGlowV(x, y, 9, 0.22, JELLY_COL[1]); }
+    else if(kind === 'vring'){ const a = makersPulse(x, woke ? 1 : 0) * 0.5; ctx.fillStyle = WK_TEAL(a); for(let i = 0; i < h; i += 2){ const bow = Math.round(Math.sin(i / h * Math.PI) * 1.5); ctx.fillRect(x + bow, y + i, 1, 1); } if(woke && a > 0.3) lcGlowV(x, y + h / 2, 8, 0.12, JELLY_COL[1]); }   // (dotted, bowed: a ring seen edge on, not a bar)
     else if(kind === 'strand'){ for(let i = 0; i < h; i++){ const a = 0.25 + 0.3 * Math.max(0, Math.sin(i * 0.4 - frame * 0.15)); ctx.fillStyle = WK_TEAL(L.cp < LC_CP_DOCK ? a : a * 0.4); ctx.fillRect(x + Math.round(Math.sin(i * 0.2 + frame * 0.03) * 0.6), y + i, 1, 1); } }
     else if(kind === 'dead'){ ctx.fillStyle = WK_TEAL(0.06 + 0.04 * Math.sin(frame * 0.02 + y)); ctx.fillRect(x - 1, y, 3, 2); } }
+  { const u = lcGlowK(L); if(u > 0 && cx + VW > LC_DUCT.x1){ const x0 = LC_DUCT.x1, q = ctx.createLinearGradient(x0, 0, x0 + 160, 0);   // the back of
+      q.addColorStop(0, 'rgba(40,170,150,0)'); q.addColorStop(1, `rgba(40,170,150,${(0.13 * u).toFixed(3)})`);                       //  the city: a teal
+      const op = ctx.globalCompositeOperation; ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = q; ctx.fillRect(x0, cy, LC_W - x0, VH);   //  air over it
+      ctx.globalCompositeOperation = op;
+      for(const [x, y, w, h, kd] of LC_EMIT) if(x > x0 && x > cx - 10 && x < cx + VW + 10 && y > cy - 10 && y < cy + VH + 10 && (kd === 'bell' || kd === 'stud' || kd === 'lens'))
+        lcBloom(x, y, kd === 'bell' ? 16 : 9, (kd === 'bell' ? 0.45 : 0.3) * u * (0.8 + 0.2 * Math.sin(frame * 0.05 + x)), [74, 224, 196]); } }
+  { const u = lcGlowK(L); if(u > 0){ const pts = lcSeamPts(u), n = pts.length;                    // the seam, her light running along it
+      pts.forEach(([x, y], i) => { ctx.fillStyle = i > n - 6 ? '#e8fffa' : MAKERS_TEAL(0.55 + 0.3 * Math.sin(i * 0.3 - frame * 0.12)); ctx.fillRect(x, y, 1, 1); });
+      if(n && u < 1) lcBloom(pts[n - 1][0], pts[n - 1][1], 10, 0.7, [150, 255, 230]);
+      lcBloom(LC_B3.x + 10, LC_B3.y + 10, 22, 0.35 * u, [74, 224, 196]); } }                          // (the block, seated: lit through)
+  lcDrawDisc(L);
   // the ring's glint: hers to take, till she can't
   if(L.cp < LC_CP_DOCK && !L.loss){ const A = LC_RING, near = Math.abs(P.x + 5 - A.x) < 120 && Math.abs(P.y - A.y) < 120, tw = (frame >> 3) & 1;
-    if(near){ ctx.fillStyle = '#ffffff'; ctx.fillRect(A.x - 1 - tw, A.y - 4, 1, 1); ctx.fillRect(A.x + 2 + tw, A.y - 4, 1, 1); ctx.fillRect(A.x + 3, A.y + 1, 1, 1); visGlow(A.x, A.y, 7, 0.22 + 0.1 * tw, '#ffffff'); }
-    else { const a = 0.35 + 0.25 * Math.sin(frame * 0.05 + A.x * 0.1); ctx.fillStyle = `rgba(255,255,255,${a.toFixed(2)})`; ctx.fillRect(A.x, A.y - 4, 1, 1); visGlow(A.x, A.y, 5, a * 0.25, '#ffffff'); } }
+    if(near){ ctx.fillStyle = '#ffffff'; ctx.fillRect(A.x - 1 - tw, A.y - 4, 1, 1); ctx.fillRect(A.x + 2 + tw, A.y - 4, 1, 1); ctx.fillRect(A.x + 3, A.y + 1, 1, 1); lcGlowV(A.x, A.y, 7, 0.22 + 0.1 * tw, '#ffffff'); }
+    else { const a = 0.35 + 0.25 * Math.sin(frame * 0.05 + A.x * 0.1); ctx.fillStyle = `rgba(255,255,255,${a.toFixed(2)})`; ctx.fillRect(A.x, A.y - 4, 1, 1); lcGlowV(A.x, A.y, 5, a * 0.25, '#ffffff'); } }
   // the crab's lamp; drips; her motes and her bloom, small and cool
-  lcLiftLit(L);
-  if(L.crab){ const C = L.crab; visGlow(C.x, LC_HALL.floor - 3, 6, 0.25 + 0.08 * Math.sin(frame * 0.05), JELLY_COL[1]); }
+  if(L.crab){ const C = L.crab; lcGlowV(C.x, LC_HALL.floor - 3, 6, 0.25 + 0.08 * Math.sin(frame * 0.05), JELLY_COL[1]); }
   for(const d of L.art.drips){ ctx.fillStyle = 'rgba(170,200,210,0.6)'; ctx.fillRect(Math.round(d.x), Math.round(d.y), 1, 2); }
   { const H = lcHer(), c = H.c.join(','); for(const m of L.art.motes){ ctx.fillStyle = `rgba(${c},${(m.life / 50 * 0.5).toFixed(2)})`; ctx.fillRect(Math.round(m.x), Math.round(m.y), 1, 1); }
-    if(!P.chute && H.r > 0) visGlow(P.x + 3 + (P.dir > 0 ? 0 : 4), P.y + 10, 6, 0.12, `rgb(${c})`); else if(P.chute) visGlow(P.x + 5, P.y - 18, 12, 0.14, `rgb(${c})`); }
+    if(!P.chute && H.r > 0) lcGlowV(P.x + 3 + (P.dir > 0 ? 0 : 4), P.y + 10, 6, 0.12, `rgb(${c})`); else if(P.chute) lcGlowV(P.x + 5, P.y - 18, 12, 0.14, `rgb(${c})`); }
   ctx.restore();
+  lcDrawDust(L, cx, cy);
+  { const sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = true; ctx.drawImage(LC_VIGN, 0, 0, VW, VH); ctx.imageSmoothingEnabled = sm; }
 }
 
 // ── captions, the view's bars and lines, the fades ──

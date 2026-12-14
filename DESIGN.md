@@ -1990,6 +1990,23 @@ it had been black), so he sees what he hits his head on; the passage and the loc
 the same code, `drawMakersLift`), mirrored only because the quay is east of it; when her grip fails he first hangs
 under the ring, arms up, swinging in to rest, unable to move, about a second and a half, the creaks quickening,
 before she lets go; and a crawl (the skill remembered): a fallen dome of theirs on the far quay, 20px under it.
+*After the owner's second play (same day):* the lift is gone from the hall; in its place the early levels' own way up,
+the kit's unchanged: a stone of hers lying in the passage, carried to a socket in the hall floor, wakes a vent (the
+kit's spout, dry: her light without water, recoloured for the dark, humming), which carries him up and off onto the
+quay; the guide light points to the stone, then the socket. The duct's block was a chore by design (departure (1)
+above: pushed through only to clear the way); now it is the chapter's puzzle: heavy (he heaves it in surges, about
+two-fifths his walking pace, leaning longer before it moves), and beyond the duct it drops into a slot cut for it at
+the foot of a terrace, as the step up (the terrace is out of his jump without it); seated, it lights, and the back of
+the city wakes in her healthy teal: a seam of light runs from it up the terrace and across to their lock, the bells,
+studs and lenses glow, and the glide to the lower pier now leaves from the terrace. The lock's disc on the back wall
+glows: three turning rings of light and a wave of runes round her glyph. The look (the owner's: "pixels for things,
+smooth for light"): things stay in the game's pixels; light and air are drawn at the screen's resolution: soft
+blooms in place of stepped glows, a halo baked round the pale lips, banks of mist, the garden's rays, drifting dust,
+a vignette, the shaft scrolling smoothly. The music: the grey theme in the black behind the gate; as the passage's
+runes wake, the Lost City's own theme takes over at a bar line: E, a slow 6/8 lullaby on a detuned music box over a
+drone, a wordless ghost of a voice answering, a tritone of glass, a heartbeat; a layer goes with each loss. In the
+jukebox. `reach.js 8` now checks six states (the stone where it lies; the vent blowing; in the dock; one high; the
+duct's block in the duct; seated, all reachable).
 
 ---
 
@@ -2018,6 +2035,7 @@ before she lets go; and a crawl (the skill remembered): a fallen dome of theirs 
 
 | Date | Change |
 |---|---|
+| 2026-12-14 | The Lost City after the owner's second play (the owner's): the lift replaced by the kit's stone, socket and vent (dry, recoloured); the duct's block made heavy, dropping into a slot as the step to a terrace, lighting the back of the city teal; the lock's disc glowing; light and air drawn smooth at screen resolution, things kept in pixels; the Lost City's own theme after the black opening, thinning with each loss, in the jukebox. |
 | 2026-12-14 | The Lost City after the owner's first play (the owner's): roofs shown (lit undersides); the lift made the Coral's exactly (shared `drawMakersLift`); a dangle before her grip gives (he hangs, unable to move, then drops); a crawl under a fallen dome on the far quay. |
 | 2026-12-14 | The Lost City's look (the owner's): the early levels' makers, streamlined, their light as their magic (the runes), not the Wreck's straight lines and pipes; chapter 1 repainted so (smooth rounded stone, pale lips with a thread of light, standing stones, alcoves of runes, medallions, the Coral's lift, a swan-necked bough for the ring; the shaft in flowing terraces, domes and spires). The eels' homes: conduits, not pipes. |
 | 2026-12-14 | The Lost City, chapter 1 built (THE SEA GATE, for the play test): the opening, her door, the lamp-crab, their lift, the view up the shaft (THE END IS NEAR), the swing failing at the crane's ring into the dry dock (her first step darker, a checkpoint), the two-block pit, the duct, the glide, their lock. Its departures from the plan listed in its Built note. |

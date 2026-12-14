@@ -380,12 +380,14 @@ function drawSeesaw(Z){
 // and his steering is weak in it, so walking or gliding in he's lifted before he's through. The top: he bobs
 // there and can steer off. A spout's on() says whether it blows (a beat, a ring's lid, always). stonesOnly: a
 // thin jet that lifts a stone and never him (the throat, the Shallows' level 3).
-// {x, w, base, top, on, out, stonesOnly, sputter}
+// {x, w, base, top, on, out, stonesOnly, sputter, dry}. dry: a vent in a dry place (the lost city): the same column, of
+// her light and the air it stirs, not spray
 function newSpout(o){ return {w: 24, ...o, k: 0}; }
 const inSpout = (S) => !S.stonesOnly && S.k > 0.6 && P.x + P.w > S.x + 3 && P.x < S.x + S.w - 3 && P.y + P.h > S.top && P.y < S.base;
 function updateSpout(S){
   const was = S.k; S.k = Math.max(0, Math.min(1, S.k + (S.on() ? 0.08 : -0.06)));
-  if(was <= 0 && S.k > 0) SND.sfx('splash', 0.7 + Math.random() * 0.1, kitPan(S.x), 0.5 * kitNear(S.x));
+  if(was <= 0 && S.k > 0){ if(S.dry){ SND.sfx('hum', 0.9, kitPan(S.x), 0.5 * kitNear(S.x)); SND.sfx('flick', 0.6, kitPan(S.x), 0.3 * kitNear(S.x)); }
+    else SND.sfx('splash', 0.7 + Math.random() * 0.1, kitPan(S.x), 0.5 * kitNear(S.x)); }
   if(inSpout(S) && P.y + P.h > S.top + 2){ P.chute = false; P.vy = -3.2 * S.k; P.grnd = false; P.leaveB = P.y + P.h; }
 }
 const spoutSlows = (spouts) => spouts.some(S => inSpout(S) && P.y + P.h > S.top + 10) ? 0.35 : 1;   // (a level's speed())
@@ -405,6 +407,10 @@ function drawSpoutMouth(S, glow, bad){
   if(glow > 0.12 && !bad){ ctx.fillStyle = col; ctx.globalAlpha = Math.min(1, glow * 1.5); ctx.fillRect(cx - 4, y0 + 3, 8, 1); ctx.globalAlpha = 1; }   // light down in the hole
   if(glow > 0.15 && !bad) visGlow(cx, S.base - 2, 8 + glow * 6, 0.18 + glow * 0.2, JELLY_COL[1]);
 }
+const SPOUT_WET = {sheath: 'rgba(170,235,255,0.22)', mid: 'rgba(225,252,255,0.22)', edge: 'rgba(240,255,255,0.7)', edge2: 'rgba(200,245,255,0.5)',
+  drop: 'rgba(230,252,255,0.7)', drop2: 'rgba(140,225,255,0.55)', crown: 'rgba(255,255,255,0.9)', crown2: 'rgba(200,245,255,0.6)'};
+const SPOUT_DRY = {sheath: 'rgba(74,224,196,0.13)', mid: 'rgba(168,255,240,0.16)', edge: 'rgba(168,255,240,0.55)', edge2: 'rgba(74,224,196,0.4)',   // (a dry vent: her
+  drop: 'rgba(200,255,244,0.75)', drop2: 'rgba(74,224,196,0.6)', crown: 'rgba(232,255,250,0.85)', crown2: 'rgba(120,255,230,0.5)'};               //  light, motes)
 function drawSpout(S){
   const h = S.base - S.top, cx = S.x + S.w / 2, wet = spoutWet(S);
   if(S.sputter && S.sputter()){                      // coughing: short, broken spurts
@@ -419,15 +425,15 @@ function drawSpout(S){
       plot(cx - 1 + Math.round(Math.sin(frame * 0.06 + i * 2) * 1.5), S.base - 5 - u * (wet ? 26 : 8), wet ? 'rgba(200,245,255,0.7)' : `rgba(220,250,255,${(0.5 * (1 - u)).toFixed(2)})`); }
     if(S.warn && S.warn()) for(let i = 0; i < 3; i++) plot(S.x + 6 + ((frame * 3 + i * 7) % (S.w - 12)), S.base - 5 - ((frame + i * 5) % 4), '#c8f4ff');
     return; }
-  const top = S.base - h * S.k, H = S.base - 3 - top;
+  const top = S.base - h * S.k, H = S.base - 3 - top, C = S.dry ? SPOUT_DRY : SPOUT_WET;
   drawSpoutMouth(S, S.k, false);
   for(let y = Math.round(top) + 2; y < S.base - 3; y += 2){                       // the sheath: spray, shimmering at its edges
     const e = Math.sin(y * 0.17 + frame * 0.22) * 1.5, f = Math.sin(y * 0.11 - frame * 0.17) * 1.2;
     const l = Math.round(S.x + 4 + e), w = Math.round(S.w - 8 - e + f);
-    ctx.fillStyle = 'rgba(170,235,255,0.22)'; ctx.fillRect(l, y, w, 2);
-    ctx.fillStyle = 'rgba(225,252,255,0.22)'; ctx.fillRect(Math.round(cx - 4 + f), y, 8, 2);
-    if((y + (frame >> 1)) % 6 < 4){ ctx.fillStyle = 'rgba(240,255,255,0.7)'; ctx.fillRect(l, y, 1, 2); }          // its bright edges, running
-    if((y + 3 + (frame >> 1)) % 6 < 4){ ctx.fillStyle = 'rgba(200,245,255,0.5)'; ctx.fillRect(l + w - 1, y, 1, 2); } }
+    ctx.fillStyle = C.sheath; ctx.fillRect(l, y, w, 2);
+    ctx.fillStyle = C.mid; ctx.fillRect(Math.round(cx - 4 + f), y, 8, 2);
+    if((y + (frame >> 1)) % 6 < 4){ ctx.fillStyle = C.edge; ctx.fillRect(l, y, 1, 2); }          // its bright edges, running
+    if((y + 3 + (frame >> 1)) % 6 < 4){ ctx.fillStyle = C.edge2; ctx.fillRect(l + w - 1, y, 1, 2); } }
   for(const ph of [0, Math.PI]){                                                  // the core: two strands of her light, braided
     for(let y = Math.round(top) + 3; y < S.base - 3; y++){ const a = y * 0.13 - frame * 0.24 + ph, x = Math.round(cx + Math.sin(a) * 3.5 - 0.5);
       const front = Math.cos(a) > 0; ctx.fillStyle = front ? (ph ? 'rgba(255,255,255,0.7)' : 'rgba(168,255,240,0.75)') : 'rgba(74,224,196,0.35)';
@@ -435,7 +441,7 @@ function drawSpout(S){
   for(let i = 0; i < 22; i++){                                                    // droplets, rising
     const u = ((frame * 2.2 + i * 37) % h) / h, y = S.base - 4 - u * h; if(y < top + 2) continue;
     const wob = Math.sin(i * 1.7 + frame * 0.2) * (S.w / 2 - 4) * (0.4 + u * 0.6);
-    ctx.fillStyle = i % 3 ? 'rgba(230,252,255,0.7)' : 'rgba(140,225,255,0.55)'; ctx.fillRect(Math.round(cx + wob), Math.round(y), 1, 2); }
+    ctx.fillStyle = i % 3 ? C.drop : C.drop2; ctx.fillRect(Math.round(cx + wob), Math.round(y), 1, S.dry ? 1 : 2); }
   for(let i = 0; i < 4; i++){                                                     // her glyph, rising in motes
     const u = ((frame * 0.9 + i * 61) % H) / H, y = Math.round(S.base - 6 - u * H), x = Math.round(cx + Math.sin(frame * 0.05 + i * 2.1) * 5);
     ctx.globalAlpha = Math.min(1, (1 - u) * 1.6) * S.k; ctx.fillStyle = JELLY_COL[0];
@@ -443,7 +449,7 @@ function drawSpout(S){
   for(let i = 0; i < 20; i++){                                                    // the crown: a plume, droplets thrown out and falling back
     const u = ((frame * 0.022 + i / 20) % 1), d = i & 1 ? 1 : -1, sp = 8 + (i * 5) % 11;
     const x = cx + d * u * sp, y = top + 1 - Math.sin(Math.min(1, u * 1.6) * Math.PI * 0.5) * 9 + Math.max(0, u - 0.6) * 36;
-    ctx.fillStyle = u < 0.5 ? 'rgba(255,255,255,0.9)' : 'rgba(200,245,255,0.6)'; ctx.fillRect(Math.round(x), Math.round(y), 1, 1); }
+    ctx.fillStyle = u < 0.5 ? C.crown : C.crown2; ctx.fillRect(Math.round(x), Math.round(y), 1, 1); }
   visGlow(cx, top + 2, 10, 0.25 * S.k, JELLY_COL[0]);
 }
 
@@ -1104,7 +1110,7 @@ function drawLancer(F){
 // anything on it. Pushed past an edge (its middle over nothing) it tips off and falls, landing heavily: blocks fall
 // onto blocks. Nothing is lost: the level's lost(b) says when one is where it can't be brought back, and then it sinks
 // into the floor and rises again at its home (b.home: set it when its home changes, e.g. where it first landed).
-//   const K = newBlock({x, y (its top), w, h, pal})   push it into L.solids; blocksReset(Ks) in play.start;
+//   const K = newBlock({x, y (its top), w, h, pal})   push it into L.solids (K.push: its own pace, if heavier); blocksReset(Ks) in play.start;
 //   updateBlocks(Ks, {lost(b), lean(b), onPush(b), onLand(b), canPush(b, dir)}) in play.update; drawBlock(b) in drawWorld
 const BLOCK_PUSH = 0.55, BLOCK_LEAN = 14, BLOCK_SINK = 34;
 function newBlock(o){ return {w: 20, h: 20, ...o, t: 'g', mat: 'stone', start: {x: o.x, y: o.y}}; }
@@ -1145,7 +1151,7 @@ function updateBlocks(Ks, o = {}){
     if(b.lean < need){ if(b.lean === 0 && o.onLean) o.onLean(b); b.lean++; if(b.lean === need) SND.sfx('give', 1, kitPan(b.x), 0.8, blockWet()); continue; }
     if(blockLoaded(b)) continue;                                                  // (something on it: too heavy)
     if(o.canPush && !o.canPush(b, dir)) continue;                                // (the level's say: it won't go that way)
-    const nx = b.x + dir * BLOCK_PUSH;
+    const nx = b.x + dir * (b.push === undefined ? BLOCK_PUSH : b.push);            // (b.push: a heavier one, slower)
     if(blockHit(b, nx, b.y)) continue;                                            // against a wall: it won't go
     b.x = nx; b.moved = true; P.pushMove = true; if(o.onPush) o.onPush(b);
     dragged = b;

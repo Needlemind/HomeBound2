@@ -20,7 +20,7 @@ LEVELS.push(
    build(){ this.terrain = drTerrain(); }},
   {L:WK, num:8, name:'THE WRECK', password:'WRECK', hint:'', song:'shanty', also:[{song:'grey', name:'THE GREY THEME'}], drawEnd: t => drawWreckEnd(t),
    build(){ this.terrain = wkTerrain(); for(let k = 0; k <= 5; k++) heroJellyAsh(1 + k / 5); }},   // (her greys, built now, not mid-play)
-  {L:LC, num:9, name:'THE LOST CITY', password:'RUINS', hint:'', song:'grey', noJukebox: true, drawEnd: t => drawLostCityEnd(t),
+  {L:LC, num:9, name:'THE LOST CITY', password:'RUINS', hint:'', song:'city', drawEnd: t => drawLostCityEnd(t),
    build(){ this.terrain = lcTerrain(); for(let k = 0; k <= 5; k++){ heroJellyDark(k, 0); heroJellyDark(k, 1); } }},   // (her darks, built now, not mid-play)
   {L:TA, num:10, name:'TEST AREA', password:'BENCH', hint:'THE WORKBENCH: A PLACE TO TRY THINGS', song:'crags', noJukebox: true,
    build(){ this.terrain = buildTestTerrain(TA); }},

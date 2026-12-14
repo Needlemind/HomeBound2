@@ -1980,8 +1980,8 @@ card. Resumed or restarted, at the dock. `tests/lostcity.js` plays it; `reach.js
 block in a duct, not a block dropped into a channel as a bridge or one stopping a lift; (2) no creature she stings yet
 (the lamp-crab is harmless): her sting is unused in this chapter; (3) it ends at their lock, not at the stair down
 into the water (that stair can open chapter 2); (4) it is painted as one band, not tiles yet (tiles when the level
-climbs); (5) the losses are per checkpoint (`LC_CP[].lost`), not yet one saved `LC.lost`; (6) his line at the view,
-THE MAKERS' CITY. ALL THE WAY UP., and the password RUINS are stand-ins for the owner's own. Also changed: the
+climbs); (5) the losses are per checkpoint (`LC_CP[].lost`), not yet one saved `LC.lost`; (6) his line at the view
+and the password were stand-ins (now the owner's: HOW IS THIS EVEN POSSIBLE? and VISTA). Also changed: the
 Wreck's end card now reads ON TO THE LOST CITY; the test area is level 10. *Repainted the same day* in the early
 levels' makers' look (the owner's, above): the Wreck's girders, panels and pipes taken out. *After the owner's first
 play (same day):* every roof's underside now shows (a lip of the pale stone with a thread of their light in it, where
@@ -2007,6 +2007,16 @@ runes wake, the Lost City's own theme takes over at a bar line: E, a slow 6/8 lu
 drone, a wordless ghost of a voice answering, a tritone of glass, a heartbeat; a layer goes with each loss. In the
 jukebox. `reach.js 8` now checks six states (the stone where it lies; the vent blowing; in the dock; one high; the
 duct's block in the duct; seated, all reachable).
+*After the owner's third look (same day):* the view is now a vista's spot (the engine's own marks, as in the
+early levels: the pool of light, the motes, the eye that opens as he stands still), on the quay under the arch, so
+players know to stop there; walked past, it waits. Stood on, the view goes up the shaft five times as far as before
+(the world's camera stops at its old height; past that only the shaft moves): the city goes on up and away, tier on
+tier, smaller, hazier and backlit the higher it is, their great towers standing through many tiers, bridges, countless
+lights, mist banks passing, to the garden's light at the very top. That tall picture is painted a little each frame
+while he comes along the quay and dropped as soon as the view is over (never kept). His line is the owner's: HOW IS
+THIS EVEN POSSIBLE?, then the old voice, THE END IS NEAR. The password is VISTA (the owner's; RUINS was mine, and
+wrong: the city isn't in ruins). *Mine, for the owner to rule on:* the view is now optional, like every vista, so a
+player who walks past never hears THE END IS NEAR.
 
 ---
 
@@ -2035,6 +2045,7 @@ duct's block in the duct; seated, all reachable).
 
 | Date | Change |
 |---|---|
+| 2026-12-14 | The Lost City's view (the owner's): a vista's spot (the pool of light, the motes, the eye) so players know to stop; up the shaft five times as far, the city going on up and away (a tall picture painted as he comes and dropped after); his line HOW IS THIS EVEN POSSIBLE?; the password VISTA (was RUINS). |
 | 2026-12-14 | The Lost City after the owner's second play (the owner's): the lift replaced by the kit's stone, socket and vent (dry, recoloured); the duct's block made heavy, dropping into a slot as the step to a terrace, lighting the back of the city teal; the lock's disc glowing; light and air drawn smooth at screen resolution, things kept in pixels; the Lost City's own theme after the black opening, thinning with each loss, in the jukebox. |
 | 2026-12-14 | The Lost City after the owner's first play (the owner's): roofs shown (lit undersides); the lift made the Coral's exactly (shared `drawMakersLift`); a dangle before her grip gives (he hangs, unable to move, then drops); a crawl under a fallen dome on the far quay. |
 | 2026-12-14 | The Lost City's look (the owner's): the early levels' makers, streamlined, their light as their magic (the runes), not the Wreck's straight lines and pipes; chapter 1 repainted so (smooth rounded stone, pale lips with a thread of light, standing stones, alcoves of runes, medallions, the Coral's lift, a swan-necked bough for the ring; the shaft in flowing terraces, domes and spires). The eels' homes: conduits, not pipes. |

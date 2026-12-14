@@ -1,6 +1,6 @@
 // The Lost City, area 5 (game/city.js, its look in game/city-art.js; her darkening in game/jelly.js), played with real
 // key presses. Chapter 1, THE SEA GATE: from black inside their gate, the boom behind; her door; the lamp-crab hiding;
-// the vent's stone carried to its socket and the vent up to the quay; the view up the great shaft (its line, the old voice; a key cuts it short); off the quay's
+// the vent's stone carried to its socket and the vent up to the quay; the view from its spot (stood still on) up the great shaft, five times as far (its line, the old voice; a key cuts it short); off the quay's
 // end she takes the ring on her own and her grip fails (no chute while he drops), into the dock: crouched, he looks at
 // her, a step darker (a saved checkpoint); the pit: one block a block short, two enough, the shelf's pushed too far
 // sinks and comes home; out, under the fallen piece on hands and knees, the duct's heavy block pushed through, into its slot, the back of the city waking teal, the step up to the terrace; the glide down to the lower pier; their lock; the end.
@@ -51,16 +51,32 @@ let r;
   check("their vent (the Shallows' spout, dry): asleep without its stone; the stone carried to its socket, it blows, up and off onto the quay",
     r.before === 0 && r.dead.k === 0 && r.dead.feet === 4200 && r.took && r.seated && r.k > 0.9 && r.top < 4100 && r.feet === 4100 && r.x >= 640, r);
 
-  // 3 THE VIEW: out past the arch; up the shaft and back, his line then the old voice; a key cuts it short
-  r = await p.evaluate(() => { until(() => !!LEVEL.view, 400, ['ArrowRight']); const y0 = camY; let top = camY, line = null, voice = null;
-    for (let i = 0; i < 800 && LEVEL.view; i++){ go(1); top = Math.min(top, camY); const l = lcViewLine(LEVEL); if (l && !l.old && !line) line = l.text; if (l && l.old && !voice) voice = l.text; }
-    return {rise: Math.round(y0 - top), line, voice, over: !LEVEL.view, back: Math.round(camY - y0)}; });
-  check("the view: up the great shaft (1050) and back; THE MAKERS' CITY..., then the old voice: THE END IS NEAR",
-    r.rise > 900 && r.line && r.line.startsWith("THE MAKERS' CITY") && r.voice === 'THE END IS NEAR' && r.over && Math.abs(r.back) < 4, r);
-  r = await p.evaluate(() => { fresh(); stand(938, 4100); LEVEL.viewed = false; go(4, ['ArrowRight']); const on = !!LEVEL.view; go(60); go(2, ['ArrowRight']); const t = until(() => !LEVEL.view, 80, []);
-    return {on, t}; });
-  check('the view: a key cuts it short', r.on && r.t >= 0 && r.t < 70, r);
-  r = await p.evaluate(() => { fresh(); stand(938, 4100); LEVEL.viewed = false; go(4, ['ArrowRight']); go(LC_VW.up + LC_VW.voice + 20); return true; });
+  // 3 THE VIEW: its spot on the quay (the engine's marks: the pool of light, the eye); walked over, nothing; stood still
+  // on, the eye opens and the view goes up the shaft five times as far (its tall picture, built as he came, dropped after)
+  // and back; his line, then the old voice; a key cuts it short
+  r = await p.evaluate(() => { const mark = VIS.spots.some(s => s.lc && !s.seen);
+    until(() => P.x + P.w / 2 >= LC_VISTA.x - 4, 400, ['ArrowRight']); const walked = !LEVEL.view, built = !!LC_ART.tall;
+    const t = until(() => !!LEVEL.view, 200, []); const y0 = camY; let top = camY, vtop = camY, line = null, voice = null;
+    for (let i = 0; i < 1400 && LEVEL.view; i++){ go(1); top = Math.min(top, camY); if (LEVEL.view) vtop = Math.min(vtop, LEVEL.view.vy);
+      const l = lcViewLine(LEVEL); if (l && !l.old && !line) line = l.text; if (l && l.old && !voice) voice = l.text; }
+    return {mark, walked, built, t, rise: Math.round(y0 - top), vrise: Math.round(y0 - vtop), line, voice, over: !LEVEL.view, back: Math.round(camY - y0),
+      freed: !LC_ART.tall, seen: VIS.spots.find(s => s.lc).seen}; });
+  check("the view: a vista's spot; stood still on (the eye's second), up the great shaft five times as far (5250; the world's camera 1050) and back; HOW IS THIS EVEN POSSIBLE?, then the old voice: THE END IS NEAR; its picture dropped",
+    r.mark && r.walked && r.built && r.t >= 55 && r.t < 120 && r.vrise >= 5200 && r.rise > 1000 && r.rise <= 1050 && r.line === 'HOW IS THIS EVEN POSSIBLE?' && r.voice === 'THE END IS NEAR' && r.over && Math.abs(r.back) < 4 && r.freed && r.seen, r);
+  r = await p.evaluate(() => { fresh(); stand(LC_VISTA.x - 80, 4100); LEVEL.viewed = false; go(90, ['ArrowRight']); return {view: !!LEVEL.view, viewed: LEVEL.viewed, x: Math.round(P.x)}; });
+  check('the view: walked straight past, it waits (no view)', !r.view && !r.viewed && r.x > 976, r);
+  r = await p.evaluate(() => { fresh(); stand(LC_VISTA.x - 5, 4100); LEVEL.viewed = false; const t0 = until(() => !!LEVEL.view, 150, []); go(60); go(2, ['ArrowRight']); const t = until(() => !LEVEL.view, 80, []);
+    return {t0, t}; });
+  check('the view: a key cuts it short', r.t0 > 0 && r.t >= 0 && r.t < 70, r);
+  r = await p.evaluate(() => { fresh(); LEVEL.t = 400; stand(LC_VISTA.x - 40, 4100); LEVEL.viewed = false; go(30); return true; });
+  await shot('vista_mark');
+  r = await p.evaluate(() => { stand(LC_VISTA.x - 5, 4100); go(40, []); return true; });
+  await shot('vista_eye');
+  r = await p.evaluate(() => { until(() => !!LEVEL.view, 150, []); go(LC_VW.up * 0.45); return true; });
+  await shot('view_rise');
+  r = await p.evaluate(() => { go(LC_VW.up * 0.55 + LC_VW.line + 20); return true; });
+  await shot('view_line');
+  r = await p.evaluate(() => { go(LC_VW.voice - LC_VW.line); return true; });
   await shot('view');
 
   // 4 THE SWING FAILS: off the quay's end she takes the ring; held, trembling; slips; no chute; into the dock; he looks at her

@@ -35,6 +35,10 @@ const LC_HALL = {x0: 520, x1: 640, floor: 4200, roof: 3990};     // the lift's h
 const LC_VENT = {x: 612, w: 24, top: 4076, sock: 570, stone: 488};   // their vent up to the quay (the Shallows' spout, dry), its socket, its stone
 const LC_QUAY = {x0: 640, x1: 1380, y: 4100};                    // the sea wall's quay, open to the great shaft
 const LC_VIEW = {x: 940};                                        // where the view comes
+// the view's spot (engine/vistas.js: its pool of light, motes and the eye that opens; stood still on, the view begins,
+// the level's own, LC_VW, not the engine's drift: `lc` marks it)
+const LC_VISTA = {x: LC_VIEW.x + 16, y: LC_QUAY.y, face: 1, look: [0, 0], lines: [], lc: 1};
+const LC_VISTAS = [LC_VISTA];
 const LC_RING = {x: 1442, y: 4042};                              // the ring over the first gap
 const LC_DOCK = {x0: 1380, x1: 1920, floor: 4200};               // the dry dock under it (the pit)
 const LC_SLAB = {x0: 1500, x1: 1920, y: 4100, h: 12};            // the far quay's deck, over the dock
@@ -98,11 +102,12 @@ LC.testStarts = LC_CP.map(c => 'SEA GATE: ' + c.name.toUpperCase());
 
 // the scenes, in frames
 const LC_IN = {fade: 90, boom: 24, card: [60, 260]};
-const LC_VW = {up: 200, stay: 330, back: 110, rise: 1050, line: 60, voice: 200};   // the view: up the shaft and back; when its lines come
+const LC_VW = {up: 480, stay: 330, back: 170, rise: 5250, world: 1050, line: 60, voice: 200};   // the view: up the shaft (rise: five times what the
+                                                                                 //  world's camera can; past `world` only the shaft moves) and back; its lines
 const LC_LOSS = {shot: 9, pull: 10, draw: 16, hold: 20, hang: 84, slip: 14, stun: 64, look: [26, 58]};
 const LC_FIN = {fade: [10, 70], card: [40, 230], end: 250};
 const LC_CARD = 200;
-const LC_LINES = {view: "THE MAKERS' CITY. ALL THE WAY UP.", voice: 'THE END IS NEAR'};
+const LC_LINES = {view: 'HOW IS THIS EVEN POSSIBLE?', voice: 'THE END IS NEAR'};   // (the owner's)
 
 LC.hints = [];
 LC.guideWait = 420;
@@ -158,9 +163,13 @@ const PLAY_LC = {
     updateBlocks(LC_BLOCKS, {lost: lcBlockLost, lean: b => b === LC_B3 ? 40 : BLOCK_LEAN, onLand: b => { if(b === LC_B1 && Math.abs(b.y + b.h - LC_DOCK.floor) < 1) b.sink = 1; }});
     if(!L.glow && !L.reachOn && !LC_B3.fall && lcB3Seated()){ LC_B3.y = LC_SLOT.y - LC_B3.h; lcGlowStart(L); }   // in its slot (settled to it: the kit's
                                                                                                                   //  fall can stop half a pixel short)
-    // the view: as he first walks out onto the quay, past its arch
+    // the view: its spot on the quay (the engine's marks); stood still on, the eye opens and the view begins. Its tall
+    // picture is painted a little each frame as he comes up onto the quay, and dropped when it's done with
     if(L.reachOn) return;
-    if(!L.viewed && P.grnd && Math.abs(lcFeet() - LC_QUAY.y) < 1.5 && P.x + 5 > LC_VIEW.x){ L.viewed = true; lcViewStart(L); }
+    if(!L.viewed && VIS.cur && VIS.cur.lc){ VIS.cur = null; VIS.k = 0; L.viewed = true; lcViewStart(L); }
+    { const vs = VIS.spots.find(s => s.lc); if(vs) vs.seen = L.viewed; }
+    if(!L.viewed && L.cp < LC_CP_DOCK && P.x > LC_QUAY.x0 - 90 && lcFeet() <= LC_QUAY.y + 2) lcTallWork(3);
+    if((L.viewed || L.cp >= LC_CP_DOCK) && !L.view && (LC_ART.tall || lcTallJob)) lcTallFree();
     // the first gap: off the quay's end over it, jumping or falling, she takes the ring
     if(!L.loss && L.cp < LC_CP_DOCK && !P.grnd && P.x + 5 > LC_QUAY.x1 - 6 && P.x < LC_SLAB.x0 && lcFeet() < LC_QUAY.y + 30) lcLossStart(L);
     // the end: into their lock
@@ -194,16 +203,18 @@ function lcBoom(L){ SND.sfx('stomp', 0.35, -0.8, 1); SND.sfx('grind', 0.4, -0.8,
 
 // ── THE VIEW: out on the quay, the camera goes up the great shaft, tier on tier of their city rising into the dark,
 // to the garden's light far above (where they're going), and back. A line of his; the old voice. A key cuts it short ──
-function lcViewStart(L){ L.view = {t: 0, y0: camY, out: -1}; P.vx = 0; P.runT = 0; SND.sfx('hum', 0.5, 0, 0.35); }
+function lcViewStart(L){ lcTallWork(1e9); L.view = {t: 0, y0: camY, vy: camY, out: -1}; P.vx = 0; P.runT = 0; SND.sfx('hum', 0.5, 0, 0.35); }
+function lcViewEnd(L){ camY = L.view.y0; L.view = null; lcTallFree(); }
 function lcViewTick(L){
-  const V = L.view, t = ++V.t, T = LC_VW, top = Math.max(0, V.y0 - T.rise);
+  const V = L.view, t = ++V.t, T = LC_VW, top = V.y0 - T.rise, wtop = Math.max(0, V.y0 - T.world);
+  const at = vy => { V.vy = vy; camY = Math.max(wtop, vy); };                           // (vy: where the view's camera is; the world's stops at wtop)
   if(t > 40 && V.out < 0 && visMoveKey()) V.out = t;                                     // (a key: cut it short)
-  if(V.out >= 0 && t < V.out + 50){ const u = ease((t - V.out) / 50); camY = V.cut + (V.y0 - V.cut) * u; if(t === V.out + 49){ L.view = null; camY = V.y0; } return; }
-  if(t <= T.up) camY = V.y0 + (top - V.y0) * ease(t / T.up);
-  else if(t <= T.up + T.stay) camY = top;
-  else if(t <= T.up + T.stay + T.back) camY = top + (V.y0 - top) * ease((t - T.up - T.stay) / T.back);
-  else { L.view = null; camY = V.y0; return; }
-  V.cut = camY;
+  if(V.out >= 0 && t < V.out + 50){ at(V.cut + (V.y0 - V.cut) * ease((t - V.out) / 50)); if(t === V.out + 49) lcViewEnd(L); return; }
+  if(t <= T.up) at(V.y0 + (top - V.y0) * ease(t / T.up));
+  else if(t <= T.up + T.stay) at(top);
+  else if(t <= T.up + T.stay + T.back) at(top + (V.y0 - top) * ease((t - T.up - T.stay) / T.back));
+  else { lcViewEnd(L); return; }
+  V.cut = V.vy;
   if(t === T.up + T.voice - 20) SND.sfx('hum', 0.4, 0, 0.4);
 }
 const lcViewLine = L => { const V = L.view; if(!V || V.out >= 0) return null; const t = V.t - LC_VW.up, T = LC_VW;

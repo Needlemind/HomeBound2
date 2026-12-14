@@ -14,7 +14,7 @@
 const LC_TY = 3860;                                                // the painted band's top (chapter 1's)
 const LC_FADE = 80;                                                // masses running on above it fade out over this
 const LC_EMIT = [];                                                // what glows: [x, y, w, h, kind]
-const LC_ART = {front: null, back: null, rim: null, rimSoft: null, shaft: null};
+const LC_ART = {front: null, back: null, rim: null, rimSoft: null, shaft: null, tall: null};
 const LC_HER_R = [30, 26, 22, 17, 12, 0];                          // her light, a step smaller with each loss (DESIGN.md)
 const LC_STONE = [[6, 9, 13], [11, 17, 23], [17, 26, 33], [24, 36, 46], [32, 48, 60], [44, 64, 78]];   // her doors' dark stone, deep to lit
 const LC_WALK = {quay: 1, floor: 1, deck: 1, shelf: 1, step: 1};
@@ -49,8 +49,8 @@ function lcDrawMist(cx, cy, k, a, dy, drift){                                   
   for(let ox = x; ox < VW; ox += W) ctx.drawImage(LC_MIST, ox, y);
   ctx.imageSmoothingEnabled = sm; ctx.globalAlpha = ga; ctx.globalCompositeOperation = op; }
 // the garden's light falling down the shaft: long soft rays, breathing, seen where the shaft is open
-function lcDrawRays(cx, cy){
-  const gx = 470 / LC_SH.kx * 0 + (470 - (cx * LC_SH.kx)) , top = -30;                               // (the garden's place in the shaft picture, on screen)
+function lcDrawRays(cx, cy, top = -30){
+  const gx = 470 - cx * LC_SH.kx;                               // (the garden's place in the shaft picture, on screen)
   const op = ctx.globalCompositeOperation; ctx.globalCompositeOperation = 'lighter';
   for(let i = 0; i < 5; i++){ const sp = -0.55 + i * 0.27 + 0.03 * Math.sin(frame * 0.004 + i), a = 0.045 + 0.025 * Math.sin(frame * 0.011 + i * 1.7);
     const x0 = gx + i * 6 - 12, len = 320, x1 = x0 + Math.sin(sp) * len, y1 = top + Math.cos(sp) * len, w = 10 + i * 3;
@@ -295,6 +295,33 @@ function lcPaintThings(g){
     lcMedallion(g, cx, cy - 56, 6, 8); }
 }
 
+// a tier: a terrace flowing along the shaft's wall, its lip a gentle wave of the pale stone, a facade under it with
+// round-topped windows, some lit; domes and spires rising off it here and there. s: its size (1 near; smaller, further
+// up and away: the view's tall picture); o: its colours ({col(y, far, k), lit(y), teal(a)})
+function lcShaftTier(g, W, y0, k, far, o, s = 1){
+  const {col, teal} = o, litOf = o.lit;
+  const amp = (far ? 3 : 6) * s, f = 0.004 + hash2(k, 3) * 0.004, ph = hash2(k, 4) * 6, lipY = x => y0 + Math.sin(x * f + ph) * amp + Math.sin(x * f * 2.7 + ph) * amp * 0.3;
+  const fh = (far ? 18 : 30) * s, lit = litOf(y0);
+  g.fillStyle = col(y0, far, 0.55); g.beginPath(); g.moveTo(0, lipY(0)); for(let x = 0; x <= W; x += 8) g.lineTo(x, lipY(x)); g.lineTo(W, lipY(W) + fh); for(let x = W; x >= 0; x -= 8) g.lineTo(x, lipY(x) + fh + 4 * Math.sin(x * 0.02 + k)); g.fill();
+  const bay = (far ? 22 : 34) * s;
+  for(let x = (k * 13) % bay; x < W; x += bay){ const yy = lipY(x) + 5, ww = bay * 0.42, hh = fh - 9 * s, n = hash2(x, k);   // its windows
+    g.fillStyle = col(y0, far, 0.15); g.beginPath(); g.moveTo(x, yy + hh); g.lineTo(x, yy + ww / 2); g.arc(x + ww / 2, yy + ww / 2, ww / 2, Math.PI, 0); g.lineTo(x + ww, yy + hh); g.fill();
+    if(n < 0.16){ g.fillStyle = teal((0.18 + 0.4 * lit) * (far ? 0.6 : 1)); g.beginPath(); g.arc(x + ww / 2, yy + ww / 2 + 2, ww * 0.22, 0, 7); g.fill(); }
+    else if(n < 0.24) for(let r = 0; r < 3; r++){ g.fillStyle = teal((0.16 + 0.3 * lit) * (far ? 0.6 : 1)); g.fillRect(Math.round(x + ww / 2), Math.round(yy + (6 + r * 5) * s), 1, Math.max(1, Math.round(3 * s))); } }
+  g.strokeStyle = col(y0, far, 1.5); g.lineWidth = Math.max(1, (far ? 2 : 3) * s); g.beginPath(); for(let x = 0; x <= W; x += 6) x ? g.lineTo(x, lipY(x)) : g.moveTo(x, lipY(x)); g.stroke();   // the lip
+  g.strokeStyle = teal((0.08 + 0.3 * lit) * (far ? 0.5 : 1)); g.lineWidth = 1; g.beginPath(); for(let x = 0; x <= W; x += 6) x ? g.lineTo(x, lipY(x) + 2) : g.moveTo(x, lipY(x) + 2); g.stroke();   // its thread
+  for(let i = 0; i < (far ? 3 : 2); i++){ const x = 60 + hash2(k, i + 10) * (W - 120), by = lipY(x), n = hash2(k, i + 20);   // a dome, or a spire
+    if(n < 0.55){ const r = (far ? 10 + n * 10 : 16 + n * 16) * s;
+      g.fillStyle = col(y0, far, 0.75); g.beginPath(); g.ellipse(x, by, r, r * 0.85, 0, Math.PI, 0); g.fill();
+      g.strokeStyle = col(y0, far, 1.6); g.lineWidth = 1; g.beginPath(); g.ellipse(x, by, r, r * 0.85, 0, Math.PI * 1.1, Math.PI * 1.6); g.stroke();
+      for(const t of [0.35, 0.65]){ g.strokeStyle = teal((0.12 + 0.35 * lit) * (far ? 0.5 : 1)); g.beginPath(); g.ellipse(x, by - r * 0.85 * t, r * Math.sqrt(1 - t * t), 1.5, 0, 0, Math.PI); g.stroke(); }   // rings of light round it
+      g.fillStyle = teal(0.3 + 0.5 * lit); g.fillRect(Math.round(x), Math.round(by - r * 0.85 - 3), 1, 3); }
+    else { const h = (far ? 30 + n * 30 : 50 + n * 60) * s, sw = 4 * s;
+      g.fillStyle = col(y0, far, 0.8); g.beginPath(); g.moveTo(x - sw, by); g.quadraticCurveTo(x - sw / 2, by - h * 0.6, x, by - h); g.quadraticCurveTo(x + sw / 2, by - h * 0.6, x + sw, by); g.fill();
+      g.fillStyle = teal(0.35 + 0.5 * lit); g.beginPath(); g.arc(x, by - h, Math.max(0.8, 1.6 * s), 0, 7); g.fill();
+      const q = g.createRadialGradient(x, by - h, 0, x, by - h, 8); q.addColorStop(0, teal(0.2 * (0.4 + lit))); q.addColorStop(1, teal(0)); g.fillStyle = q; g.fillRect(x - 8, by - h - 8, 16, 16); } }
+}
+
 // ── THE SHAFT: the great well of their city, seen far off (a picture of its own, moved slower than the world). Their
 // city rising out of black water: flowing terraces, curved, in tiers; domes, each ringed with light; slender spires lit
 // at their tips; arched bridges between; round windows; far up, the garden's light falling ──
@@ -308,29 +335,7 @@ function lcPaintShaft(){
   const col = (y, far, k) => { const lit = Math.max(0, 1 - y / (H * 0.85)), f = (0.3 + 0.7 * lit) * (far ? 0.5 : 1) * k, hz = far ? 0.5 : 0.15;
     return `rgb(${Math.round(40 * f + 10 * hz)},${Math.round(58 * f + 16 * hz)},${Math.round(70 * f + 20 * hz)})`; };
   const litOf = y => Math.max(0, 1 - y / (H * 0.85));
-  // a tier: a terrace flowing along the shaft's wall, its lip a gentle wave of the pale stone, a facade under it with
-  // round-topped windows, some lit; domes and spires rising off it here and there
-  const tier = (y0, k, far) => {
-    const amp = far ? 3 : 6, f = 0.004 + hash2(k, 3) * 0.004, ph = hash2(k, 4) * 6, lipY = x => y0 + Math.sin(x * f + ph) * amp + Math.sin(x * f * 2.7 + ph) * amp * 0.3;
-    const fh = far ? 18 : 30, lit = litOf(y0);
-    g.fillStyle = col(y0, far, 0.55); g.beginPath(); g.moveTo(0, lipY(0)); for(let x = 0; x <= W; x += 8) g.lineTo(x, lipY(x)); g.lineTo(W, lipY(W) + fh); for(let x = W; x >= 0; x -= 8) g.lineTo(x, lipY(x) + fh + 4 * Math.sin(x * 0.02 + k)); g.fill();
-    const bay = far ? 22 : 34;
-    for(let x = (k * 13) % bay; x < W; x += bay){ const yy = lipY(x) + 5, ww = bay * 0.42, hh = fh - 9, n = hash2(x, k);   // its windows
-      g.fillStyle = col(y0, far, 0.15); g.beginPath(); g.moveTo(x, yy + hh); g.lineTo(x, yy + ww / 2); g.arc(x + ww / 2, yy + ww / 2, ww / 2, Math.PI, 0); g.lineTo(x + ww, yy + hh); g.fill();
-      if(n < 0.16){ g.fillStyle = teal((0.18 + 0.4 * lit) * (far ? 0.6 : 1)); g.beginPath(); g.arc(x + ww / 2, yy + ww / 2 + 2, ww * 0.22, 0, 7); g.fill(); }
-      else if(n < 0.24) for(let r = 0; r < 3; r++){ g.fillStyle = teal((0.16 + 0.3 * lit) * (far ? 0.6 : 1)); g.fillRect(Math.round(x + ww / 2), Math.round(yy + 6 + r * 5), 1, 3); } }
-    g.strokeStyle = col(y0, far, 1.5); g.lineWidth = far ? 2 : 3; g.beginPath(); for(let x = 0; x <= W; x += 6) x ? g.lineTo(x, lipY(x)) : g.moveTo(x, lipY(x)); g.stroke();   // the lip
-    g.strokeStyle = teal((0.08 + 0.3 * lit) * (far ? 0.5 : 1)); g.lineWidth = 1; g.beginPath(); for(let x = 0; x <= W; x += 6) x ? g.lineTo(x, lipY(x) + 2) : g.moveTo(x, lipY(x) + 2); g.stroke();   // its thread
-    for(let i = 0; i < (far ? 3 : 2); i++){ const x = 60 + hash2(k, i + 10) * (W - 120), by = lipY(x), n = hash2(k, i + 20);   // a dome, or a spire
-      if(n < 0.55){ const r = far ? 10 + n * 10 : 16 + n * 16;
-        g.fillStyle = col(y0, far, 0.75); g.beginPath(); g.ellipse(x, by, r, r * 0.85, 0, Math.PI, 0); g.fill();
-        g.strokeStyle = col(y0, far, 1.6); g.lineWidth = 1; g.beginPath(); g.ellipse(x, by, r, r * 0.85, 0, Math.PI * 1.1, Math.PI * 1.6); g.stroke();
-        for(const t of [0.35, 0.65]){ g.strokeStyle = teal((0.12 + 0.35 * lit) * (far ? 0.5 : 1)); g.beginPath(); g.ellipse(x, by - r * 0.85 * t, r * Math.sqrt(1 - t * t), 1.5, 0, 0, Math.PI); g.stroke(); }   // rings of light round it
-        g.fillStyle = teal(0.3 + 0.5 * lit); g.fillRect(Math.round(x), Math.round(by - r * 0.85 - 3), 1, 3); }
-      else { const h = far ? 30 + n * 30 : 50 + n * 60;
-        g.fillStyle = col(y0, far, 0.8); g.beginPath(); g.moveTo(x - 4, by); g.quadraticCurveTo(x - 2, by - h * 0.6, x, by - h); g.quadraticCurveTo(x + 2, by - h * 0.6, x + 4, by); g.fill();
-        g.fillStyle = teal(0.35 + 0.5 * lit); g.beginPath(); g.arc(x, by - h, 1.6, 0, 7); g.fill();
-        const q = g.createRadialGradient(x, by - h, 0, x, by - h, 8); q.addColorStop(0, teal(0.2 * (0.4 + lit))); q.addColorStop(1, teal(0)); g.fillStyle = q; g.fillRect(x - 8, by - h - 8, 16, 16); } } };
+  const tier = (y0, k, far) => lcShaftTier(g, W, y0, k, far, {col, lit: litOf, teal});
   for(let k = 0; k < 14; k++) tier(50 + k * 48, k + 40, true);                                         // the far side of the shaft
   { const hz = g.createLinearGradient(0, 0, 0, H); hz.addColorStop(0, 'rgba(20,34,38,0.35)'); hz.addColorStop(1, 'rgba(2,5,8,0.5)'); g.fillStyle = hz; g.fillRect(0, 0, W, H); }
   glow(150, 0.35);
@@ -345,6 +350,87 @@ function lcPaintShaft(){
     for(let i = 0; i < 140; i++){ const x = hash2(i, 31) * W, y = wy + hash2(i, 32) * (H - wy - 2); g.fillStyle = `rgba(80,190,175,${(0.05 + hash2(i, 34) * 0.12).toFixed(2)})`; g.fillRect(x, y, 2 + hash2(i, 33) * 10, 1); } }
   return c;
 }
+
+// ── THE VIEW'S TALL PICTURE (the owner's: "it must be MASSIVE"): the shaft five times as high as the everyday picture
+// shows, the city going on up and away above it, tier on tier, smaller and hazier the higher they are, countless
+// lights, the garden's opening at the very top. Built only for the view (painted a little each frame as he comes
+// along the quay, so nothing stalls), dropped once it's over: never seen again, never kept ──
+const LC_TALL = {E: 1500, W: 520, H: 2120, pad: 100};              // E: rows above the everyday picture's top; W: a window of it round the view
+let lcTallJob = null;
+const lcTallOx = () => Math.floor(Math.max(0, Math.min(WW - VW, LC_VISTA.x - VW / 2)) * LC_SH.kx) - LC_TALL.pad;
+function* lcTallSteps(){
+  const {E, W, H} = LC_TALL, ox = lcTallOx(), J = E + 330;                                          // J: where it gives way to the everyday picture
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  const d = document.createElement('canvas'); d.width = W; d.height = J; const q = d.getContext('2d'), fl = () => (q.getImageData(0, 0, 1, 1), g.getImageData(0, 0, 1, 1));   // (fl: makes each step's painting happen now, not all at the end)
+  const gx = 470 - ox, gy = 70, teal = a => `rgba(120,255,230,${Math.max(0, a).toFixed(3)})`;
+  const u = y => Math.max(0, Math.min(1, 1 - y / (J - 10)));                                        // 0 at the join, 1 at the top: how far up and away
+  const sky = q.createLinearGradient(0, 0, 0, J); sky.addColorStop(0, '#2a4442'); sky.addColorStop(0.06, '#18292c'); sky.addColorStop(0.35, '#0c181b'); sky.addColorStop(0.8, '#14272a'); sky.addColorStop(1, '#26403e');
+  q.fillStyle = sky; q.fillRect(0, 0, W, J);
+  yield fl();
+  const glow = (r, a) => { const G = q.createRadialGradient(gx, gy, 1, gx, gy, r); G.addColorStop(0, `rgba(255,250,224,${a})`); G.addColorStop(0.2, `rgba(220,240,200,${a * 0.5})`); G.addColorStop(0.55, `rgba(120,190,170,${a * 0.18})`); G.addColorStop(1, 'rgba(40,80,80,0)'); q.fillStyle = G; q.fillRect(gx - r, Math.max(0, gy - r), r * 2, r * 2); };
+  glow(600, 0.3); yield fl();
+  const litOf = y => 0.12 + 0.88 * Math.pow(u(y), 2);
+  const col = (y, far, k) => { const f = (0.4 + 0.4 * (1 - u(y))) * (far ? 0.5 : 1) * k, hz = far ? 0.5 : 0.15, m = 0.22 * Math.pow(u(y), 0.8);   // (dark against the light above: backlit)
+    const rgb = [40 * f + 10 * hz, 58 * f + 16 * hz, 70 * f + 20 * hz], H2 = [56, 82, 82];               // (the air between: further, paler, toward the haze)
+    return `rgb(${rgb.map((v, i) => Math.round(v + (H2[i] - v) * m)).join(',')})`; };
+  const o = {col, lit: litOf, teal}, sc = y => 0.18 + 0.82 * Math.pow(1 - u(y), 1.4);               // a tier's size: smaller the higher (further) it is
+  let n = 0;
+  for(let y = J - 20; y > gy + 30; y -= 48 * sc(y)){ lcShaftTier(q, W, y, 200 + n, true, o, sc(y)); if(++n % 4 === 0) yield fl(); }   // the far side, on up
+  { const hz = q.createLinearGradient(0, 0, 0, J); hz.addColorStop(0, 'rgba(40,62,62,0.08)'); hz.addColorStop(0.5, 'rgba(20,34,38,0.25)'); hz.addColorStop(1, 'rgba(8,14,18,0.3)'); q.fillStyle = hz; q.fillRect(0, 0, W, J); }
+  glow(300, 0.25); yield fl();
+  for(let i = 0; i < 7; i++){ const x = gx - 60 + i * 18 + hash2(i, 19) * 8, w = 4 + hash2(i, 20) * 8, L = J, S = q.createLinearGradient(0, gy, 0, gy + L);   // its light falling, all the way down
+    S.addColorStop(0, 'rgba(240,250,226,0.1)'); S.addColorStop(0.35, 'rgba(220,244,226,0.025)'); S.addColorStop(1, 'rgba(210,240,220,0)'); q.fillStyle = S;
+    q.beginPath(); q.moveTo(x, gy); q.lineTo(x + w, gy); q.lineTo(x + w * 5 + (i - 3) * 60, gy + L); q.lineTo(x + (i - 3) * 60, gy + L); q.fill(); }
+  yield fl();
+  // their great towers, each standing through many tiers: a tapering body, rows of lit windows, a dome ringed with
+  // light, a spire; smaller and paler the higher they stand
+  for(let i = 0; i < 9; i++){ const by = J - 60 - i * (J - 240) / 8.5 - hash2(i, 71) * 60, s = sc(by) * (0.9 + hash2(i, 72) * 0.5), x = 30 + hash2(i, 73) * (W - 60);
+    const h = 380 * s, w = 34 * s, dr = 30 * s, f = litOf(by);
+    q.fillStyle = col(by, false, 0.7); q.beginPath(); q.moveTo(x - w, by); q.quadraticCurveTo(x - w * 0.55, by - h * 0.5, x - w * 0.6, by - h); q.lineTo(x + w * 0.6, by - h); q.quadraticCurveTo(x + w * 0.55, by - h * 0.5, x + w, by); q.fill();
+    q.strokeStyle = col(by, false, 1.4); q.lineWidth = Math.max(1, s); q.beginPath(); q.moveTo(x - w, by); q.quadraticCurveTo(x - w * 0.55, by - h * 0.5, x - w * 0.6, by - h); q.stroke();
+    for(let r = 1; r < 9; r++){ const yy = by - h * r / 9, ww = w * (1 - 0.4 * r / 9);              // its windows, in rows
+      for(let c = -2; c <= 2; c++) if(hash2(i * 9 + r, c + 80) < 0.45){ q.fillStyle = teal((0.25 + 0.5 * f) * (0.5 + 0.5 * hash2(r, c + i))); q.fillRect(Math.round(x + c * ww * 0.32), Math.round(yy), 1, Math.max(1, Math.round(3 * s))); } }
+    q.fillStyle = col(by, false, 0.85); q.beginPath(); q.ellipse(x, by - h, dr, dr * 0.9, 0, Math.PI, 0); q.fill();
+    for(const t of [0.25, 0.55, 0.8]){ q.strokeStyle = teal(0.2 + 0.5 * f); q.lineWidth = 1; q.beginPath(); q.ellipse(x, by - h - dr * 0.9 * t, dr * Math.sqrt(1 - t * t) + 2 * s, Math.max(1, 2.5 * s), 0, 0, Math.PI); q.stroke(); }
+    const sh = 90 * s; q.fillStyle = col(by, false, 0.9); q.beginPath(); q.moveTo(x - 3 * s, by - h - dr * 0.85); q.quadraticCurveTo(x, by - h - dr - sh * 0.6, x, by - h - dr - sh); q.quadraticCurveTo(x, by - h - dr - sh * 0.6, x + 3 * s, by - h - dr * 0.85); q.fill();
+    const G = q.createRadialGradient(x, by - h - dr - sh, 0, x, by - h - dr - sh, 14 * s + 4); G.addColorStop(0, teal(0.7)); G.addColorStop(0.3, teal(0.2)); G.addColorStop(1, teal(0)); q.fillStyle = G; q.fillRect(x - 20, by - h - dr - sh - 20, 40, 40);
+    if(i % 2) yield fl(); }
+  n = 0;
+  for(let y = J - 10; y > gy + 60; y -= 76 * sc(y)){                                                // the near side, on up: in runs, with gaps to see on through
+    q.save(); q.beginPath(); let x = -hash2(n, 91) * 200;
+    while(x < W){ const len = 160 + hash2(n, x | 0) * 260; q.rect(x, y - 200 * sc(y), len, 260 * sc(y)); x += len + 40 + hash2(x | 0, n) * 140; }
+    q.clip(); lcShaftTier(q, W, y, 300 + n, false, o, sc(y)); q.restore(); if(++n % 3 === 0) yield fl(); }
+  for(let i = 0; i < 16; i++){ const y = 140 + (i + hash2(i, 41)) * (J - 260) / 16, s = sc(y), x0 = hash2(i, 42) * W * 0.6 - 40, x1 = x0 + (200 + hash2(i, 43) * 220) * s + 60, f = litOf(y), rise = 40 * s;   // their bridges, high across
+    q.strokeStyle = col(y, false, 1.2); q.lineWidth = Math.max(1, 3 * s); q.beginPath(); q.moveTo(x0, y); q.quadraticCurveTo((x0 + x1) / 2, y - rise, x1, y); q.stroke();
+    for(let v = 0.08; v < 0.95; v += 0.07){ const x = (1 - v) * (1 - v) * x0 + 2 * (1 - v) * v * (x0 + x1) / 2 + v * v * x1, yy = (1 - v) * (1 - v) * y + 2 * (1 - v) * v * (y - rise) + v * v * y;
+      q.fillStyle = teal(0.25 + 0.45 * f); q.fillRect(Math.round(x), Math.round(yy) - 2, 1, 1); } }
+  yield fl();
+  for(let i = 0; i < 2600; i++){ const v = Math.pow(hash2(i, 51), 0.6), y = (1 - v) * (J - 30) + 10, x = hash2(i, 52) * W, a = 0.18 + 0.5 * hash2(i, 53);   // countless lights, thicker further off
+    q.fillStyle = hash2(i, 54) < 0.82 ? teal(a * (0.5 + 0.5 * litOf(y))) : `rgba(255,226,170,${(a * 0.7).toFixed(3)})`; q.fillRect(Math.round(x), Math.round(y), 1, 1);
+    if(i % 800 === 799) yield fl(); }
+  // the garden's opening at the very top: only its light, too far to see more
+  yield fl();
+  glow(90, 0.5);
+  yield fl();
+  const bd = document.createElement('canvas'); bd.width = W; bd.height = 110; const bq = bd.getContext('2d');           // its foot fading into the everyday picture
+  bq.drawImage(d, 0, J - 110, W, 110, 0, 0, W, 110); bq.globalCompositeOperation = 'destination-in';
+  { const F = bq.createLinearGradient(0, 0, 0, 110); F.addColorStop(0, 'rgba(0,0,0,1)'); F.addColorStop(1, 'rgba(0,0,0,0)'); bq.fillStyle = F; bq.fillRect(0, 0, W, 110); }
+  yield fl();
+  g.fillStyle = '#010306'; g.fillRect(0, 0, W, H);
+  g.drawImage(LC_ART.shaft, ox, 0, W, H - E, 0, E, W, H - E);                                            // the everyday picture, as it is, at the foot
+  yield fl();
+  g.drawImage(d, 0, 0, W, J - 110, 0, 0, W, J - 110); yield fl();
+  g.drawImage(bd, 0, J - 110);
+  LC_ART.tall = {c, ox};
+}
+function lcTallWork(ms){                                                                            // paint some more of it (true: it's ready)
+  if(LC_ART.tall) return true; if(!LC_ART.shaft) return false;
+  if(!lcTallJob) lcTallJob = lcTallSteps();
+  const t0 = performance.now();
+  do { if(lcTallJob.next().done){ lcTallJob = null; return true; } } while(performance.now() - t0 < ms);
+  return false;
+}
+function lcTallFree(){ LC_ART.tall = null; lcTallJob = null; }
 
 // ── each frame ──
 function lcArtReset(L){ L.art = {motes: [], drips: [], dripT: 40}; }
@@ -361,6 +447,17 @@ function lcArtTick(L){
 function drawLCBack(L, cx, cy){
   ctx.fillStyle = '#020407'; ctx.fillRect(0, 0, VW, VH);
   const S = LC_ART.shaft; if(!S) return;
+  const V = L.view, T = V && LC_ART.tall;
+  if(T){                                                                                            // the view: its tall picture, the camera far above the world
+    const vy = V.vy, fx = Math.max(0, Math.min(LC_TALL.W - VW - 1, cx * LC_SH.kx - T.ox)), fy = Math.max(0, Math.min(LC_TALL.H - VH - 1, LC_TALL.E + (vy - LC_SH.y0) * LC_SH.ky));
+    const sx = Math.floor(fx), sy = Math.floor(fy);
+    ctx.drawImage(T.c, sx, sy, VW + 1, VH + 1, sx - fx, sy - fy, VW + 1, VH + 1);
+    const thin = 1 - 0.55 * Math.min(1, (V.y0 - vy) / LC_VW.rise);                            // (thinner, higher up)
+    for(let j = 0; j < 4; j++) lcDrawMist(cx, vy, 0.45, (0.55 - j * 0.06) * thin, 70 - j * 210, 0.05);    // banks of mist, passing as he looks on up
+    lcDrawRays(cx, vy, Math.max(-30, 70 - fy));
+    for(let j = 0; j < 4; j++) lcDrawMist(cx, vy, 0.7, (0.45 - j * 0.05) * thin, 120 - j * 300, 0.11);
+    return;
+  }
   const fx = Math.max(0, Math.min(LC_SH.w - VW - 1, cx * LC_SH.kx)), fy = Math.max(0, Math.min(LC_SH.h - VH - 1, (cy - LC_SH.y0) * LC_SH.ky));
   const sx = Math.floor(fx), sy = Math.floor(fy);                                                   // (scrolled by the screen's pixel, not the game's: smooth)
   ctx.drawImage(S, sx, sy, VW + 1, VH + 1, sx - fx, sy - fy, VW + 1, VH + 1);
@@ -502,6 +599,9 @@ function drawLCGlow(L, cx, cy){
     if(!P.chute && H.r > 0) lcGlowV(P.x + 3 + (P.dir > 0 ? 0 : 4), P.y + 10, 6, 0.12, `rgb(${c})`); else if(P.chute) lcGlowV(P.x + 5, P.y - 18, 12, 0.14, `rgb(${c})`); }
   ctx.restore();
   lcDrawDust(L, cx, cy);
+  if(!L.viewed && !L.view){ const p = 0.5 + 0.5 * Math.sin(frame * 0.06), X = LC_VISTA.x - cx, Y = LC_VISTA.y - cy;
+    lcBloom(X, Y - 2, 22, 0.16 + 0.08 * p, [255, 176, 80]); lcBloom(X + 0.5, Y - 42, 16, 0.2 + 0.08 * p, [255, 210, 150]);
+    ctx.save(); ctx.translate(-cx, -cy); drawVistaMarks(); ctx.restore(); }   // the view's spot, its light and eye, through the dark
   { const sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = true; ctx.drawImage(LC_VIGN, 0, 0, VW, VH); ctx.imageSmoothingEnabled = sm; }
 }
 

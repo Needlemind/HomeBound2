@@ -3,7 +3,7 @@
 // the vent's stone carried to its socket and the vent up to the quay; the view from its spot (stood still on) up the great shaft, five times as far (its line, the old voice; a key cuts it short); off the quay's
 // end she takes the ring on her own and her grip fails (no chute while he drops), into the dock: crouched, he looks at
 // her, a step darker (a saved checkpoint); the pit: one block a block short, two enough, the shelf's pushed too far
-// sinks and comes home; out, under the fallen piece on hands and knees, the duct's heavy block pushed through, into its slot, the back of the city waking teal, the step up to the terrace; the glide down to the lower pier; their lock; the end.
+// sinks and comes home; out, under the fallen piece on hands and knees, the duct's heavy block pushed through, into its slot, the back of the city waking teal, the step up to the terrace; the climb (the gloams, the jet, the second vent, the running jump), the watchers; the glide past the bells to the lower pier; their lock; down into the deep water; the end.
 // Resumed at the dock; Restart back to it.
 //   node tests/lostcity.js     Every line PASS; last line []. Screenshots tests/out/lostcity_*.png
 const path = require('path'), fs = require('fs');
@@ -150,25 +150,84 @@ let r;
     lcSet(true, true, true, false)(LEVEL); return {terr, without}; });
   check('the block in its slot is the step up to the terrace (without it, out of reach)', r.terr === 1 && r.without === 0, r);
 
-  // 8 THE GLIDE down to the lower pier; fallen short, the sump's steps back up
-  r = await p.evaluate(() => { stand(2500, LC_TERR.y); for (let i = 0; i < 400 && !(P.grnd && P.x > 2640); i++) go(1, P.grnd && P.x > 2585 ? ['ArrowRight', 'Space'] : P.grnd ? ['ArrowRight'] : ['ArrowRight', 'Space']);
-    return {feet: feet(), x: Math.round(P.x)}; });
-  check('the glide from the terrace\'s edge: down onto the lower pier', r.feet === 4170 && r.x >= 2720, r);
-  r = await p.evaluate(() => { stand(2610, 4300); let f = 0; for (let i = 0; i < 600 && !(P.grnd && feet() === 4170); i++){ const k = ['ArrowRight']; if (P.grnd && (f++ % 30) === 0) k.push('Space'); go(1, k); }
-    return {feet: feet(), x: Math.round(P.x)}; });
-  check('fallen short into the sump: its steps back up to the pier', r.feet === 4170, r);
+  // 8 THE CLIMB (the owner's: a tall city, all her powers used before they're taken): the first gloam, dropping on him
+  // out of the crawl, stung and gone; one she's too tired to sting slaps his helmet, splats and climbs back
+  r = await p.evaluate(() => { fresh(1); lcSet(true, true, false, false)(LEVEL); stand(2156, 4100); P.dir = 1; go(1); const G = () => LEVEL.gloams[0], seen = []; let push = 0, lash = 0;
+    for (let i = 0; i < 400; i++){ go(1); push = Math.max(push, P.push || 0); lash = Math.max(lash, STING.lashes.length); if (seen[seen.length - 1] !== G().mode) seen.push(G().mode); if (G().mode === 'gone') break; }
+    const gone = G().mode; lcGloamsReset(LEVEL, true); return {seen: seen.join(','), push, lash, gone, kept: LEVEL.gloams[0].mode}; });
+  check('the first gloam: it wakes as he comes out from under the fallen dome, drops toward him; her sting: it shrinks and fades, gone (and stays gone)',
+    r.seen === 'wake,drop,stung,gone' && r.push === 0 && r.lash > 0 && r.kept === 'gone', r);
+  await p.evaluate(() => { fresh(1); lcSet(true, true, false, false)(LEVEL); stand(2156, 4100); P.dir = 1; go(1); const G = LEVEL.gloams[0]; until(() => G.mode === 'drop' && G.y > 4040, 200, []); });
+  await shot('gloam');
+  r = await p.evaluate(() => { fresh(1); lcSet(true, true, false, false)(LEVEL); stand(2156, 4100); P.dir = 1; go(1); JELLY.sting = 1.2; const G = () => LEVEL.gloams[0], seen = []; let push = 0;
+    for (let i = 0; i < 500; i++){ go(1); JELLY.sting = Math.max(JELLY.sting, 1.2); push = Math.max(push, P.push || 0); if (seen[seen.length - 1] !== G().mode) seen.push(G().mode); if (seen.length > 5 && G().mode === 'hang') break; }
+    return {seen: seen.join(','), push, y: G().y, roof: G().cfg.roof}; });
+  check('too tired to sting: it slaps his helmet (a shove, never a life), splats, and pulls itself back up to its roof',
+    r.seen === 'wake,drop,slap,splat,climb,hang' && r.push > 0 && r.y === r.roof, r);
 
-  // 9 THEIR LOCK: she opens it; in; the end
-  r = await p.evaluate(() => { stand(2900, 4170); const t = until(() => LC_LOCKDOOR.h <= 0, 600, ['ArrowRight']); return {t}; });
+  // the jet beside the second tier lifts a stone, never him; the stone up it onto the tier, he jumps up after it, seats it
+  r = await p.evaluate(() => { fresh(1); lcSet(true, true, true, true)(LEVEL); const st = LC_CARRY.stones[1];
+    stand(2505, LC_TERR.y); P.dir = 1; go(1); let top = feet(); for (let i = 0; i < 60; i++){ go(1, ['ArrowRight']); top = Math.min(top, feet()); }
+    const him = top;
+    stand(2560, LC_TERR.y); P.dir = 1; go(1); until(() => P.x + 5 > st.x + 2, 60, ['ArrowRight']); go(2); go(1, ['ArrowDown']); go(2); const took = !!P.carry;
+    until(() => P.x <= 2512, 200, ['ArrowLeft']); go(1, ['ArrowRight']); go(2); go(1, ['ArrowDown']); go(2); const put = !P.carry;
+    let sTop = 9999; for (let i = 0; i < 120; i++){ go(1); sTop = Math.min(sTop, st.y + 9); }
+    const onT2 = Math.round(st.y + 9) === LC_T2.y && st.x + 8 <= LC_T2.x1 + 1;
+    stand(2532, LC_TERR.y); go(1); go(1, ['ArrowLeft', 'Space']); until(() => P.grnd, 80, ['ArrowLeft']); const up = feet();
+    until(() => Math.abs(P.x + 5 - st.x - 4) < 5, 200, () => [st.x + 4 < P.x + 5 ? 'ArrowLeft' : 'ArrowRight']); go(2); go(1, ['ArrowDown']); go(2); const took2 = !!P.carry;
+    until(() => P.x + 5 - 7 <= LC_SOCK2.x + 1, 400, ['ArrowLeft']); go(2); go(1, ['ArrowDown']); go(30);
+    return {him, took, put, sTop: Math.round(sTop), onT2, up, took2, seated: !!LC_SOCK2.stone, k: LC_V2_S.k}; });
+  check('the jet lifts the stone, never him: the stone up it and tipped onto the second tier; he jumps up after it and seats it in its socket; the vent wakes',
+    r.him === 4024 && r.took && r.put && r.onT2 && r.up === 3960 && r.took2 && r.seated && r.k > 0.9, r);
+  await shot('jet');
+  r = await p.evaluate(() => { stand(2200, LC_T2.y); go(1); let top = feet(); const t = until(() => P.grnd && feet() === LC_T3.y, 300, () => { top = Math.min(top, feet()); return ['ArrowLeft']; });
+    return {t, feet: feet(), x: Math.round(P.x), top}; });
+  check('the second vent: walked into, it blows him up against the third tier\'s buttress and over onto it', r.t >= 0 && r.feet === 3840 && r.x < 2150, r);
+  await shot('vent2');
+  r = await p.evaluate(() => { const land = keys => { stand(2450, LC_T3.y); go(1); for (let i = 0; i < 200 && !(P.grnd && P.x > 2480); i++){ go(1, keys()); if (feet() > 3900) break; } return {feet: feet(), x: Math.round(P.x)}; };
+    const walk = land(() => P.x + 5 >= 2464 && P.grnd ? ['ArrowRight', 'Space'] : ['ArrowRight']);
+    stand(2200, LC_T3.y); go(1); for (let i = 0; i < 400 && !(P.grnd && P.x > 2480); i++){ go(1, P.x + 5 >= 2464 && P.grnd ? ['ArrowRight', 'Space'] : ['ArrowRight']); if (feet() > 3900) break; }
+    return {walk, run: {feet: feet(), x: Math.round(P.x)}}; });
+  check('the gap to the high ledge: a walking jump falls short; a running jump clears it', r.walk.feet > 3840 && r.run.feet === 3840 && r.run.x >= 2512, r);
+  r = await p.evaluate(() => { lcSet(true, true, true, true, true, true)(LEVEL); lcGloamsReset(LEVEL); stand(2530, LC_HIGH.y); P.dir = 1; go(1); const G = () => LEVEL.gloams[1];
+    const t = until(() => G().mode === 'gone', 300, ['ArrowRight']); return {t, push: P.push || 0}; });
+  check('the second gloam, under the arch on the high ledge: stung and gone', r.t >= 0, r);
+  await shot('high');
+
+  // THE WATCHERS, fully formed now: teal jellyfish waiting where he'll come, flying on ahead as he climbs (calling here
+  // as they go), each perch in the open air; a sting startles them
+  r = await p.evaluate(() => { const rock = (x, y) => LEVEL.colliders.some(c => c.t === 'g' && x >= c.x - 6 && x < c.x + c.w + 6 && y >= c.y - 8 && y < c.y + c.h + 14);
+    const inRock = LC_PERCH.flat().filter(([x, y]) => rock(x, y));
+    fresh(1); lcSet(true, true, true, true, true, true)(LEVEL); stand(1440, 4200); go(30); const st0 = LEVEL.flockSt, n = LEVEL.flock.length;
+    const calls = []; const was = window.watcherCall; window.watcherCall = (k, ...a) => { calls.push(k); return was(k, ...a); };
+    stand(2300, LC_T3.y); go(900); window.watcherCall = was;
+    const at = LEVEL.flock.every((W, i) => Math.hypot(W.x - LC_PERCH[3][i][0], W.y - LC_PERCH[3][i][1]) < 6);
+    return {inRock, st0, n, st: LEVEL.flockSt, here: calls.includes('here'), at}; });
+  check('the watchers: four teal jellyfish, waiting over the dock; on ahead up the climb as he goes (calling), to perches in the open air',
+    r.inRock.length === 0 && r.st0 === 1 && r.n === 4 && r.st === 3 && r.here && r.at, r);
+  await shot('watchers');
+
+  // 9 THE GLIDE past their hanging bells (sinking under the first, over the second) down onto the lower pier; fallen
+  // short, the sump's steps back up
+  r = await p.evaluate(() => { stand(2690, LC_HIGH.y); go(1); let under = 0; for (let i = 0; i < 600 && !(P.grnd && P.x > 2720); i++){ go(1, ['ArrowRight']); if (P.x > LC_BELL.x + LC_BELL.w && !under) under = feet(); }
+    return {feet: feet(), x: Math.round(P.x), under, y1: LC_BELL.y1}; });
+  check('the glide off the high ledge: under the first bell, over the second, down onto the lower pier', r.feet === 4000 && r.x >= 2880 && r.under > r.y1, r);
+  await shot('bells');
+  r = await p.evaluate(() => { stand(2660, LC_SUMP.y); let f = 0; for (let i = 0; i < 600 && !(P.grnd && feet() === 4000); i++){ const k = ['ArrowRight']; if (P.grnd && (f++ % 30) === 0) k.push('Space'); go(1, k); }
+    return {feet: feet(), x: Math.round(P.x)}; });
+  check('fallen short into the sump: its steps back up to the pier', r.feet === 4000, r);
+
+  // 10 THEIR LOCK: she opens it; through, down their stair into the deep water; the end
+  r = await p.evaluate(() => { stand(2900, 4000); const t = until(() => LC_LOCKDOOR.h <= 0, 600, ['ArrowRight']); return {t}; });
   check('their lock: she opens it', r.t >= 0, r);
   await shot('lock');
   r = await p.evaluate(() => { const t = until(() => !!LEVEL.fin, 400, ['ArrowRight']); go(LC_FIN.card[0] + 40); window.__fin = 1; return {t}; });
-  check('into the lock: the fade, THE DROWNED STREETS', r.t >= 0, r);
+  check('down their stair into the deep water: the fade, THE DROWNED STREETS', r.t >= 0, r);
   await shot('fin');
   r = await p.evaluate(() => { until(() => gameover, 400, []); return {gameover, win, cp: lcSaved().cp}; });
   check('the end: the level won (the end card)', r.gameover && r.win, r);
 
-  // 10 RESTART back to the dock
+  // 11 RESTART back to the dock
   r = await p.evaluate(() => { fresh(1); stand(2000, 4100); LEVEL.play.restart(); return {x: Math.round(P.x), feet: feet()}; });
   check('Restart: back to the last checkpoint (the dock)', r.x === 1440 && r.feet === 4200, r);
 

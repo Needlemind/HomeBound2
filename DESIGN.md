@@ -2017,6 +2017,69 @@ while he comes along the quay and dropped as soon as the view is over (never kep
 THIS EVEN POSSIBLE?, then the old voice, THE END IS NEAR. The password is VISTA (the owner's; RUINS was mine, and
 wrong: the city isn't in ruins). *Mine, for the owner to rule on:* the view is now optional, like every vista, so a
 player who walks past never hears THE END IS NEAR.
+*After the owner's fourth look (same day): "It's not very tricky, is it? ... quite spaced out ... not a lot of verticality
+for such a tall city ... we should really see all of Jelly's powers used within this first section, so that we can feel
+them when they're taken away."* **Decided (the owner's answers to my proposal, same day):** climb the second half;
+the creature drops from above; the watchers fully formed here; and no breath in this chapter ("we've lost the sling in
+chapter 1, let's leave it at that. Breathe should be for chapter 2. So chapter 1 needs to end in deep water").
+- **Why it read flat (mine).** The whole chapter sat in a band 310px high in a city 4,400px tall, each beat followed by a
+  long empty walk, every puzzle with one answer visible at once.
+- **The climb.** The first half as built (passage, door, vent, quay and view, the swing failing, the pit). Then a
+  switchback up the sea wall's tiers, about 260px above the far quay (from the dock's floor, 360):
+  1. *The crawl* (as built). Crawling, he can't run: the first creature drops from the fallen dome's underside onto
+     him, and she stings it.
+  2. *The terrace* (the first tier): the heavy block into its slot as the step (as built). A pillar of the sea wall now
+     closes its east end (no way round the climb).
+  3. *The second tier,* back west over the duct: a jump up from the terrace. On it, a vent and its socket; the vent's
+     stone lies on the terrace below. Carrying it he can't jump up, so he sets it in a thin jet of her light on the
+     terrace that lifts only stones (the Shallows' rule): it carries the stone up onto the tier. Then he follows,
+     seats it, and the vent blows.
+  4. *The third tier,* east again: the vent carries him up to it. A gap at its end, too wide for a standing jump: a
+     running jump across to the high ledge. Missed, he drops back to the second tier.
+  5. *The high ledge:* the second creature hangs under an arch over it and drops as he lands; she stings it.
+  6. *The glide* (the chute's good use): off the high ledge's end, east and down past their hanging bells to the lower
+     pier. Falling short, the sump's steps lead back up.
+  7. *Their lock* (her door: the keys). Inside, the old stairs go down into deep water, black and still, the drowned
+     streets under it. He walks down into it: the fade, THE DROWNED STREETS. (Chapter 2 opens wading in: breath's last
+     good use.)
+- **Her powers in this chapter:** the keys (two doors), the sting (twice), the chute (the long glide, short ones off the
+  tiers). The swing is lost; breath waits for chapter 2.
+- **The creature (a name to come; "the gloam" for now):** jelly-like, not a Jelly. A soft hanging lump of translucent
+  jelly the size of his helmet, no bell, no tentacles, an oily violet with a sick yellow light inside. It clings under
+  roofs; when he comes under it, its light brightens and it sags (the tell, as the lancer's coil), then drops, drifting
+  toward him. Her sting meets it: it jolts, shrinks and fades to nothing as it falls (the Reef's first stung lancer:
+  hurt, gone for good). He is never harmed.
+- **The watchers here (changed, the owner's: they had been shut out by the gate):** fully formed jellyfish now: a bell,
+  a soft pulse, trailing tentacles, teal and healthy, hovering where they perch and flying ahead to the next place,
+  calling in their usual ways (A as one comes into view, B leading him on, C now and then), and watching each creature
+  and each step of the climb (startled by a sting, then back). Beside her, darkening, slumped: the contrast is the
+  point. This shows their full form here, not in the final level (the owner's).
+
+**Built (2026-12-14), the climb, the gloams and the watchers (`game/city.js`; `game/city-life.js`; drawn in
+`game/city-art.js`):** to the plan above; where it differs, marked *(mine)*.
+- **The climb** as planned: the terrace's east end closed by the sea wall's pillar; the second tier a jump up from the
+  terrace's far end; the jet (dry, thin, stones only) beside it; the second vent at the tier's west end; the third tier;
+  the 52px gap (a running jump, with about seven frames of take-off; a walking jump falls short, back onto the second
+  tier); the high ledge under its arch; the glide; their lock; the stair down into the water.
+- *(mine)* **The third tier's west end is a buttress down to the second tier,** and the vent rises against it, as the
+  first vent rises against the quay: he is carried up and over, holding either way. A free-standing vent threw him off
+  west over the whole city. A wall behind the buttress stops a glide back over the first gap.
+- *(mine)* **The lower pier, the lock and the water sit 170px higher than in the first build.** The glide loses about
+  0.4px for every 1px forward, and from the high ledge to the old pier it would have needed 800px. There were 180.
+- *(mine)* **Two bells, not a bell and a column.** The column in the sump split it in two (a trap). The first bell is
+  hung low enough that the glide sinks under it (he slides down its face, or lets go); the second hangs low on a long
+  chain, and the glide passes over it. Either can be stood on.
+- *(mine)* **The first gloam hangs under the second tier just past the fallen dome,** not from the dome itself: it wakes
+  as he crawls out and drops as he stands.
+- **The gloams:** wake (light swells, it sags), drop and drift toward him, stung: a jolt, shrinking and fading, gone, and
+  gone for good after a Restart. If her sting is resting, it slaps his helmet (a shove), splats, and pulls itself back up
+  to its roof. They never drift into rock.
+- **The watchers:** four teal jellyfish, perched over the quay, the dock, the climb, the high ledge and the pier, each
+  group by how far he has come. They fly on ahead one after another with the here call; chat now and then; a sting
+  startles them.
+- **The end:** down their stair into the water: the fade, THE DROWNED STREETS. The water is drawn over him (dark,
+  its surface lit, glints).
+- **Not done yet:** the gloams' name; their colours read more rose than violet in the dark (to tune after play).
 
 ---
 
@@ -2045,6 +2108,7 @@ player who walks past never hears THE END IS NEAR.
 
 | Date | Change |
 |---|---|
+| 2026-12-14 | The Lost City's chapter 1 made tall and tricky (the owner's fourth look; see its Built note): a switchback climb up the sea wall (a stone sent up a jet, a second vent, a running jump, a glide past two hanging bells), two gloams dropping from roofs (stung, gone; never a life), the watchers as teal jellyfish flying on ahead, and the chapter's end in deep water down their stair (breath waits for chapter 2). The lower pier and lock raised 170px; the band's pictures drawn in tiles (a frame back to about 1.5ms). |
 | 2026-12-14 | The Lost City's view (the owner's): a vista's spot (the pool of light, the motes, the eye) so players know to stop; up the shaft five times as far, the city going on up and away (a tall picture painted as he comes and dropped after); his line HOW IS THIS EVEN POSSIBLE?; the password VISTA (was RUINS). |
 | 2026-12-14 | The Lost City after the owner's second play (the owner's): the lift replaced by the kit's stone, socket and vent (dry, recoloured); the duct's block made heavy, dropping into a slot as the step to a terrace, lighting the back of the city teal; the lock's disc glowing; light and air drawn smooth at screen resolution, things kept in pixels; the Lost City's own theme after the black opening, thinning with each loss, in the jukebox. |
 | 2026-12-14 | The Lost City after the owner's first play (the owner's): roofs shown (lit undersides); the lift made the Coral's exactly (shared `drawMakersLift`); a dangle before her grip gives (he hangs, unable to move, then drops); a crawl under a fallen dome on the far quay. |

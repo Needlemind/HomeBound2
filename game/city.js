@@ -47,10 +47,23 @@ const LC_CRAWL = {x0: 2030, x1: 2150, roof: 4080, top: 3960};  // a fallen piece
 const LC_DUCT = {x0: 2200, x1: 2440, y: 4100, roof: 4070};       // their low duct (too low to jump in)
 const LC_SLOT = {x0: 2460, x1: 2482, y: 4108};                  // their slot at the terrace's foot: the duct's block drops in
 const LC_TERR = {x0: 2482, y: 4024};                              // the terrace (too high to jump to; the block in the slot: a step)
-const LC_EDGE = 2600;                                            // the glide's edge, the terrace's end
-const LC_SUMP = {x0: 2600, x1: 2720, y: 4300};                   // under it: fallen short, steps back up
-const LC_LOW = {x0: 2720, x1: 3200, y: 4170};                    // the lower pier, the lock at its east end
-const LC_LOCK = {x: 2990, roof: 4110, end: 3040};                // their lock: its door; past `end`, the chapter's end
+const LC_EDGE = 2600;                                            // the terrace's end: the sea wall's pillar
+// the climb (the owner's: "not a lot of verticality for such a tall city"): a switchback up the sea wall's tiers
+const LC_PILLAR = {x0: 2600, x1: 2640};                          // closes the terrace's east end; holds up the high ledge
+const LC_T2 = {x0: 2150, x1: 2520, y: 3960, h: 30};              // the second tier, back west over the duct (a jump up from the terrace)
+const LC_JET = {x: 2526, w: 12, top: 3946};                      // a thin jet of her light on the terrace: lifts a stone (never him) up onto it
+const LC_V2 = {x: 2150, w: 24, top: 3816, sock: 2246, stone: 2580};   // the second tier's vent, its socket; its stone lies on the terrace
+const LC_T3 = {x0: 2174, x1: 2470, y: 3840, h: 28};              // the third tier, east again (the vent up to it)
+const LC_T3W = {x0: 2050, x1: 2150};                             // its west end, a buttress down to the second tier: the vent rises against it (as the first against the quay)
+const LC_HIGH = {x0: 2522, x1: 2700, y: 3840, h: 40};            // the high ledge: across a gap only a running jump clears
+const LC_ARCH = {x0: 2556, x1: 2652, y: 3760, h: 30};            // an arch over it (the second creature hangs under it)
+const LC_BELLS = () => [LC_BELL, LC_BELL2];
+const LC_BELL = {x: 2752, w: 30, y0: 3700, top: 3846, y1: 3884}; // their hanging bell in the glide's way, on its chain: sink under it
+const LC_BELL2 = {x: 2822, w: 30, y0: 3700, top: 3962, y1: 4000}; // a second, hung low on a long chain: glide over it
+const LC_SUMP = {x0: 2640, x1: 2880, y: 4140};                   // under the glide: fallen short, steps back up
+const LC_LOW = {x0: 2880, x1: 3040, y: 4000};                    // the lower pier, the lock at its east end
+const LC_LOCK = {x: 3000, roof: 3940};                            // their lock: its door
+const LC_WATER = {x0: 3040, y: 4030, end: 4040};                 // in it, their stair down into deep water (the drowned streets); feet past `end`: the chapter's end
 
 const LC_DOOR = newAlienDoor({x: 440, y: LC_PASS.roof, h: LC_PASS.floor - LC_PASS.roof});
 const LC_LOCKDOOR = newAlienDoor({x: LC_LOCK.x, y: LC_LOCK.roof, h: LC_LOW.y - LC_LOCK.roof});
@@ -76,18 +89,36 @@ const LC_STACK = LC_SHELF.x0 - 20;                                // where the d
   S(LC_TERR.x0, LC_TERR.y, LC_EDGE - LC_TERR.x0, LC_H - LC_TERR.y, 'quay');              // the terrace, out to the edge
   S(LC_CRAWL.x0, LC_CRAWL.top, LC_CRAWL.x1 - LC_CRAWL.x0, LC_CRAWL.roof - LC_CRAWL.top, 'fallen');   // the fallen piece (one of their domes) (a crawl under it)
   S(LC_DUCT.x0, 3960, LC_DUCT.x1 - LC_DUCT.x0, LC_DUCT.roof - 3960, 'wall');           // the duct's roof
+  S(LC_PILLAR.x0, LC_HIGH.y + LC_HIGH.h, LC_PILLAR.x1 - LC_PILLAR.x0, LC_H - LC_HIGH.y - LC_HIGH.h, 'wall');   // the sea wall's pillar
+  S(LC_T2.x0, LC_T2.y, LC_T2.x1 - LC_T2.x0, LC_T2.h, 'quay');                         // the second tier
+  S(LC_T3.x0, LC_T3.y, LC_T3.x1 - LC_T3.x0, LC_T3.h, 'quay');                         // the third
+  S(LC_T3W.x0 - 20, 3700, 20, LC_T2.y - 3700, 'wall');                                // the sea wall's buttress behind it (no glide back west)
+  S(LC_T3W.x0, LC_T3.y, LC_T3W.x1 - LC_T3W.x0, LC_T2.y - LC_T3.y, 'quay');           // its west end, down to the second tier
+  S(LC_HIGH.x0, LC_HIGH.y, LC_HIGH.x1 - LC_HIGH.x0, LC_HIGH.h, 'quay');               // the high ledge
+  S(LC_ARCH.x0, LC_ARCH.y, LC_ARCH.x1 - LC_ARCH.x0, LC_ARCH.h, 'wall');               // the arch's lintel over it
+  for(const B of [LC_BELL, LC_BELL2]) S(B.x, B.top, B.w, B.y1 - B.top, 'bell');       // their bells, hanging (drawn by hand; their chains are art)
   S(LC_SUMP.x0, LC_SUMP.y, LC_SUMP.x1 - LC_SUMP.x0, LC_H - LC_SUMP.y, 'floor');        // the sump under the glide
-  S(2640, 4255, 80, LC_SUMP.y - 4255, 'step'); S(2680, 4212, 40, 4255 - 4212, 'step');  // its steps up to the pier
+  S(LC_SUMP.x1 - 80, 4085, 80, LC_SUMP.y - 4085, 'step'); S(LC_SUMP.x1 - 40, 4042, 40, 4085 - 4042, 'step');   // its steps up to the pier
   S(LC_LOW.x0, LC_LOW.y, LC_LOW.x1 - LC_LOW.x0, LC_H - LC_LOW.y, 'quay');             // the lower pier
-  S(LC_LOCK.x - 10, 3940, LC_W - LC_LOCK.x + 10, LC_LOCK.roof - 3940, 'wall');          // the lock's roof
-  S(LC_W - 8, LC_LOCK.roof, 8, LC_LOW.y - LC_LOCK.roof, 'wall'); }                      // its far end
+  for(const [x, y] of [[3040, LC_LOW.y + 20], [3070, LC_LOW.y + 40], [3100, LC_LOW.y + 60], [3130, LC_LOW.y + 80]]) S(x, y, 30, LC_H - y, 'step');   // the stair down into the water
+  S(3160, LC_LOW.y + 100, LC_W - 8 - 3160, LC_H - LC_LOW.y - 100, 'floor');                                // the drowned floor, deep under it
+  S(LC_LOCK.x - 10, 3760, LC_W - LC_LOCK.x + 10, LC_LOCK.roof - 3760, 'wall');          // the lock's roof
+  S(LC_W - 8, LC_LOCK.roof, 8, LC_H - LC_LOCK.roof, 'wall'); }                          // its far end
 LC.solids.push(LC_DOOR, LC_LOCKDOOR, ...LC_BLOCKS);
 // their vent (the kit's, as the Shallows' spouts: a stone carried to its socket, the seam of light lit, and it blows):
 // dry here, a column of her light and the air it stirs, up to the quay
 const LC_SOCK = newSocket({x: LC_VENT.sock, y: LC_HALL.floor});
 const LC_VENT_S = newSpout({x: LC_VENT.x, w: LC_VENT.w, base: LC_HALL.floor, top: LC_VENT.top, out: 1, dry: true, on: () => socketOn(LC_CARRY, LC_SOCK)});
-const LC_CARRY = {stones: [newCarryStone({x: LC_VENT.stone, y: LC_PASS.floor})], sockets: [LC_SOCK], spouts: [LC_VENT_S]};
-function lcSeat(){ const s = LC_CARRY.stones[0]; LC_SOCK.stone = s; s.socket = LC_SOCK; s.held = false; s.x = LC_SOCK.x - 4; s.y = LC_SOCK.y - 9; if(P.carry === s) P.carry = null; }
+// the climb's vent: its socket up on the second tier, its stone down on the terrace; carrying, he can't jump up, so the
+// stone goes up the thin jet beside the tier (the Shallows' rule: it lifts a stone, never him) and he follows
+const LC_SOCK2 = newSocket({x: LC_V2.sock, y: LC_T2.y});
+const LC_V2_S = newSpout({x: LC_V2.x, w: LC_V2.w, base: LC_T2.y, top: LC_V2.top, out: 1, dry: true, on: () => socketOn(LC_CARRY, LC_SOCK2)});
+const LC_JET_S = newSpout({x: LC_JET.x, w: LC_JET.w, base: LC_TERR.y, top: LC_JET.top, out: -1, dry: true, stonesOnly: true, on: () => true});
+const LC_CARRY = {stones: [newCarryStone({x: LC_VENT.stone, y: LC_PASS.floor}), newCarryStone({x: LC_V2.stone, y: LC_TERR.y})], sockets: [LC_SOCK, LC_SOCK2],
+  spouts: [LC_VENT_S, LC_V2_S, LC_JET_S], lost: s => s === LC_CARRY.stones[1] && s.y + 9 > LC_TERR.y + 12};   // (the climb's off the tiers: back to the terrace)
+function lcSeatIn(i, k){ const s = LC_CARRY.stones[i]; k.stone = s; s.socket = k; s.held = false; s.x = k.x - 4; s.y = k.y - 9; if(P.carry === s) P.carry = null; }
+function lcSeat(){ lcSeatIn(0, LC_SOCK); }
+function lcSeat2(){ lcSeatIn(1, LC_SOCK2); }
 LC.colliders = [...LC.solids, ...LC.plats];
 LC.spawn = {x: 54, y: LC_PASS.floor - 22};
 
@@ -122,7 +153,7 @@ const PLAY_LC = {
     if(testRun && testStart !== null){ LC_TEST_SAVE.cp = testStart; testStart = null; }
     L.t = 0; L.cp = Math.min(lcSaved().cp || 0, LC_CP.length - 1);
     L.view = null; L.viewed = L.cp > 0; L.loss = null; L.fin = null; L.glow = null; L.noChute = false; L.steps = {d: 6}; L.shake = 0;
-    L.wake = L.cp > 0 ? LC_W : 0; carryReset(LC_CARRY); LC_VENT_S.k = 0; if(L.cp > 0){ lcSeat(); LC_VENT_S.k = 1; }
+    L.wake = L.cp > 0 ? LC_W : 0; carryReset(LC_CARRY); LC_VENT_S.k = 0; LC_V2_S.k = 0; LC_JET_S.k = 1; if(L.cp > 0){ lcSeat(); LC_VENT_S.k = 1; }
     L.card = L.cp === 0 ? {t0: LC_IN.card[0], b: 'THE SEA GATE'} : {t0: 40, b: 'THE SEA GATE'};
     alienDoorReset(LC_DOOR); alienDoorReset(LC_LOCKDOOR); blocksReset(LC_BLOCKS);
     JELLY.grey = false; JELLY.away = false; JELLY.dim = 0; JELLY.sting = 0; JELLY.bleach = 2; JELLY.sag = true;
@@ -131,13 +162,14 @@ const PLAY_LC = {
     SND.setSong(L.cp > 0 ? 'city' : 'grey');                                                    // (in the black behind their gate: still the grey theme)
     lcCrabReset(L); lcArtReset(L);
     SPAWN = {x: LC_CP[L.cp].x, y: LC_CP[L.cp].y - STAND_H}; P.x = SPAWN.x; P.y = SPAWN.y;
+    lcLifeReset(L);                                                                           // (after he's placed: the watchers wait where he is)
   },
   hideHUD: () => true,
   hold(){ const L = LEVEL; return !!L.view || (!!L.loss && L.loss.ph !== 'down') || !!L.fin || stingHolds(); },
   camY(){ return P.y - VH * 0.58; },
   restart(){ lcToCheckpoint(LEVEL); return true; },
   downTaken: () => carryTakesDown(LC_CARRY),
-  speed: () => spoutSlows([LC_VENT_S]),
+  speed: () => spoutSlows([LC_VENT_S, LC_V2_S]),
   camera(){ const L = LEVEL; if(L.shake > 0){ L.shake--; camY += Math.round((Math.random() * 2 - 1) * 2 * L.shake / 16); } },   // (the gate's boom)
   tick(){
     const L = LEVEL; L.t++;
@@ -147,7 +179,7 @@ const PLAY_LC = {
     if(L.loss && L.loss.ph === 'stun'){ const want = Math.max(0, Math.min(CAM_MAXY, P.y - VH * 0.58)); camY += (want - camY) * 0.08; }   // (held, crouched: the view settles on him)
     if(L.fin) lcFinTick(L);
     if(L.glow) L.glow.t++;
-    lcCrabTick(L);
+    lcCrabTick(L); lcLifeTick(L);
     stingBeatTick();
     L.wake = Math.max(L.wake, P.x + 70);                          // the runes waking as her light passes
     if(!SND.state.LCM.city && P.x > 150 && !L.reachOn) SND.lostCity(SND.state.LCM.lost, null, 1);   // and with them the city's theme (at a bar line)
@@ -158,7 +190,7 @@ const PLAY_LC = {
     kitSteps(L.steps, false, {v: 0.85, wet: 0.3, echo: 22, echoV: 0.25});
     if(!L.reachOn){ updateAlienDoor(LC_DOOR); updateAlienDoor(LC_LOCKDOOR); }
     updateCarry(LC_CARRY);
-    updateSpout(LC_VENT_S);
+    updateSpout(LC_VENT_S); updateSpout(LC_V2_S); updateSpout(LC_JET_S);
     LC_B3.push = lcHeave(L);
     updateBlocks(LC_BLOCKS, {lost: lcBlockLost, lean: b => b === LC_B3 ? 40 : BLOCK_LEAN, onLand: b => { if(b === LC_B1 && Math.abs(b.y + b.h - LC_DOCK.floor) < 1) b.sink = 1; }});
     if(!L.glow && !L.reachOn && !LC_B3.fall && lcB3Seated()){ LC_B3.y = LC_SLOT.y - LC_B3.h; lcGlowStart(L); }   // in its slot (settled to it: the kit's
@@ -172,8 +204,10 @@ const PLAY_LC = {
     if((L.viewed || L.cp >= LC_CP_DOCK) && !L.view && (LC_ART.tall || lcTallJob)) lcTallFree();
     // the first gap: off the quay's end over it, jumping or falling, she takes the ring
     if(!L.loss && L.cp < LC_CP_DOCK && !P.grnd && P.x + 5 > LC_QUAY.x1 - 6 && P.x < LC_SLAB.x0 && lcFeet() < LC_QUAY.y + 30) lcLossStart(L);
-    // the end: into their lock
-    if(!L.fin && P.x + 5 > LC_LOCK.end && lcFeet() <= LC_LOW.y + 1) lcFinStart(L);
+    // the gloams, dropping from their roofs (city-life.js)
+    lcGloamsUpdate(L);
+    // the end: down their stair into the deep water
+    if(!L.fin && P.x + 5 > LC_WATER.x0 && lcFeet() > LC_WATER.end) lcFinStart(L);
   },
   guideNext: () => lcGuide(LEVEL),
   guideProgress: () => lcProgress(LEVEL),
@@ -194,7 +228,8 @@ function lcToCheckpoint(L){
   const C = LC_CP[L.cp]; P.x = C.x; P.y = C.y - STAND_H; P.vx = 0; P.vy = 0; P.grnd = true; P.dir = 1; P.sling = null; P.shot = null;
   P.chute = false; P.fold = 0; P.leaveB = C.y; P.apexY = P.y; if(P.crouch) setCrouch(false);
   L.loss = null; L.noChute = false; L.view = null;
-  if(P.carry || !LC_SOCK.stone){ carryReset(LC_CARRY); if(L.cp > 0) lcSeat(); }     // (the vent's stone: home, or seated past it)
+  { const two = !!LC_SOCK2.stone && !P.carry; carryReset(LC_CARRY); if(L.cp > 0) lcSeat(); if(two) lcSeat2(); }   // (the vents' stones: home, or seated past them)
+  lcLifeReset(L, true);                                                                    // (stung gloams stay gone; the watchers wait where he is)
   camX = Math.max(0, Math.min(WW - VW, P.x - VW / 2)); camY = Math.max(0, Math.min(CAM_MAXY, P.y - VH * 0.58));
 }
 
@@ -288,9 +323,9 @@ function lcBlockLost(b){
 }
 
 // ── the chapter's end: into their lock; the fade; the next chapter's name; the end card ──
-function lcFinStart(L){ L.fin = {t: 0}; P.vx = 0; SND.sfx('hum', 0.6, 0.6, 0.5); }
+function lcFinStart(L){ L.fin = {t: 0}; P.vx = 0; SND.sfx('hum', 0.6, 0.6, 0.5); SND.sfx('splash', 0.6, 0.6, 0.5); }   // (down into the water)
 function lcFinTick(L){
-  const Q = L.fin, t = ++Q.t; P.vx *= 0.9;
+  const Q = L.fin, t = ++Q.t; P.vx *= 0.9; P.x += 0.3; P.y += 0.25;                        // (on down, under)
   if(t === 1){ lcSaved().cp = 0; saveProgress(); }                                           // (a replay starts at the gate, for now)
   if(t === 30) SND.sfx('grind', 0.8, 0.6, 0.6);
   if(t >= LC_FIN.end && !gameover){ gameover = true; win = true; overAt = frame; }
@@ -308,27 +343,49 @@ function lcCrabTick(L){
   else { C.peek = Math.max(0, C.peek - 0.2); if(!near && C.t > 90){ C.st = 'out'; C.t = 0; C.dir = P.x + 5 > C.x ? 1 : -1; } }
 }
 
-// ── the way: the places to head for; in the dock, the puzzle's next step ──
+// ── the way: the places to head for; in the dock, the puzzle's next step; on the climb, its next step ──
 const LC_WAY = [{x: 446, y: LC_PASS.floor - 30}, {x: LC_VENT.x + 12, y: LC_VENT.top - 10}, {x: LC_VIEW.x + 10, y: LC_QUAY.y - 24},
-  {x: LC_QUAY.x1 - 20, y: LC_QUAY.y - 24}, {x: LC_CRAWL.x0 - 12, y: LC_QUAY.y - 12}, {x: 2180, y: LC_QUAY.y - 24}, {x: LC_SLOT.x0 + 11, y: LC_SLOT.y - 34}, {x: LC_EDGE - 10, y: LC_TERR.y - 24},
-  {x: LC_LOCK.x - 10, y: LC_LOW.y - 24}];
+  {x: LC_QUAY.x1 - 20, y: LC_QUAY.y - 24}, {x: LC_CRAWL.x0 - 12, y: LC_QUAY.y - 12}, {x: 2180, y: LC_QUAY.y - 24}, {x: LC_SLOT.x0 + 11, y: LC_SLOT.y - 34}];
 const LC_STEP = [{x: LC_B2.x - 6, y: LC_DOCK.floor - 24}, {x: LC_B1.x + 26, y: LC_SHELF.y - 24}, {x: LC_STACK + 6, y: LC_SHELF.y - 44}];
+// the climb's places: the jet, up onto the second tier, its socket, its vent, the gap's far side, the glide's edge, the lock
+const LC_CLIMB = {jet: {x: LC_JET.x + 6, y: LC_TERR.y - 22}, up: {x: LC_T2.x1 - 10, y: LC_T2.y - 24}, sock: {x: LC_SOCK2.x, y: LC_T2.y - 20},
+  vent: {x: LC_V2.x + 12, y: LC_V2.top - 10}, gap: {x: LC_HIGH.x0 + 12, y: LC_HIGH.y - 24}, edge: {x: LC_HIGH.x1 - 6, y: LC_HIGH.y - 24},
+  lock: {x: LC_LOCK.x - 10, y: LC_LOW.y - 24}, water: {x: 3110, y: LC_WATER.y + 6}, stone: {x: 0, y: 0}};
 const lcInDock = () => lcFeet() > LC_QUAY.y + 20 && P.x + 5 > LC_DOCK.x0 && P.x < LC_DOCK.x1;
 function lcPitStep(){ return Math.abs(LC_B2.x - LC_STACK) > 1 ? 0 : Math.abs(LC_B1.x - LC_B2.x) >= 10 || Math.abs(LC_B1.y + 20 - LC_B2.y) > 1 ? 1 : 2; }   // (the shelf's on it: anywhere it won't tip)
+// where he is on the climb: 0 not on it; 1 the terrace; 2 the second tier; 3 the third; 4 the high ledge; 5 past it (the glide, the pier, the lock)
+function lcTier(){ const f = lcFeet(), x = P.x + 5, on = (y) => Math.abs(f - y) < 3;
+  if(x > LC_PILLAR.x1 && f > LC_HIGH.y + 8) return 5;
+  if(x >= LC_HIGH.x0 - 2 && f <= LC_HIGH.y + 2) return 4;
+  if(f <= LC_T3.y + 2 && x > LC_T3W.x0 - 4 && x < LC_T3.x1 + 8) return 3;
+  if(f <= LC_T2.y + 30 && f < LC_TERR.y - 20 && x > LC_V2.x - 20 && x < LC_JET.x + 14) return 2;
+  if(on(LC_TERR.y) && x >= LC_TERR.x0) return 1;
+  return 0; }
 function lcGuide(L){
   if(L.cp === 0 && !LC_SOCK.stone && P.y > LC_QUAY.y){ const st = LC_CARRY.stones[0];          // the vent: its stone, then its socket
     return P.carry ? {x: LC_SOCK.x, y: LC_SOCK.y - 20} : {x: st.x + 4, y: st.y - 12}; }
   if(L.cp >= LC_CP_DOCK && lcInDock()){ const s = lcPitStep(); return s === 0 ? {x: LC_B2.x - 4, y: LC_DOCK.floor - 24} : LC_STEP[s]; }
+  const T = lcTier(), C = LC_CLIMB, st = LC_CARRY.stones[1], up = !st.held && !st.wash && st.y + 9 <= LC_T2.y + 1;   // (up: the stone's on the second tier)
+  const stone = () => { C.stone.x = Math.round(st.x + 4); C.stone.y = Math.round(st.y - 12); return C.stone; };
+  if(T === 1) return LC_SOCK2.stone || up ? C.up : P.carry ? C.jet : stone();
+  if(T === 2) return LC_SOCK2.stone ? C.vent : P.carry ? C.sock : stone();
+  if(T === 3) return C.gap;
+  if(T === 4) return C.edge;
+  if(T === 5) return LC_LOCKDOOR.h > 0 || P.x + 5 < LC_LOCK.x ? C.lock : C.water;
   return LC_WAY.find(g => lcProgress(L) < g.x - 12) || null;
 }
-const lcProgress = L => (L.cp >= LC_CP_DOCK && lcInDock() ? 1380 + lcPitStep() * 40 + (P.y < LC_SHELF.y - 30 ? 20 : 0) : P.x + 5);
+// how far along: the way east, then each tier of the climb (it doubles back) as new ground of its own
+const lcProgress = L => { if(L.cp >= LC_CP_DOCK && lcInDock()) return 1380 + lcPitStep() * 40 + (P.y < LC_SHELF.y - 30 ? 20 : 0);
+  const T = lcTier(); if(!T) return P.x + 5;
+  return 3000 + T * 400 + (T === 1 ? (LC_SOCK2.stone ? 60 : P.carry ? 20 : 0) : T === 2 ? (LC_SOCK2.stone ? 60 : P.carry ? 30 : 0) : T === 3 ? (P.x - LC_T3.x0) / 2 : T === 4 ? (P.x - LC_HIGH.x0) / 2 : P.x / 4); };
 
 // what the reach checker (tests/reach.js) should find: the shapes, the scenes out of it, the doors open; the vent's
 // stone seated (it blows) but where it says otherwise. The ring is a scene, not a sling: the first gap is crossed only by the dock's two blocks stacked
 // under it (one is a block short); the duct's block (too high to jump over in there) is pushed on through it into
 // its slot, the step up to the terrace
-const lcSet = (b2, b1, b3, lock, vent = true) => L => { blocksReset(LC_BLOCKS);
+const lcSet = (b2, b1, b3, lock, vent = true, v2 = false) => L => { blocksReset(LC_BLOCKS);
   carryReset(LC_CARRY); if(vent){ lcSeat(); LC_VENT_S.k = 1; } else LC_VENT_S.k = 0;
+  if(v2){ lcSeat2(); LC_V2_S.k = 1; } else LC_V2_S.k = 0; LC_JET_S.k = 1;
   if(b2){ LC_B2.x = LC_STACK; }
   if(b1){ LC_B1.x = LC_STACK; LC_B1.y = LC_B2.y - 20; }
   if(b3){ LC_B3.x = LC_SLOT.x0 + 1; LC_B3.y = LC_SLOT.y - 20; }
@@ -338,7 +395,7 @@ LC.reach = {
   start: {x: 54, y: LC_PASS.floor},
   everyStateSpots: true,                                          // (the blocks, moved, are new ground)
   prepare(L){ L.reachOn = true; L.view = null; L.viewed = true; L.loss = null; L.fin = null; L.cp = 0; L.noChute = false;
-    LC_DOOR.h = 0; LC_DOOR.reach = 1; carryReset(LC_CARRY); lcSeat(); LC_VENT_S.k = 1; },
+    LC_DOOR.h = 0; LC_DOOR.reach = 1; carryReset(LC_CARRY); lcSeat(); LC_VENT_S.k = 1; lcGloamsReset(L); for(const G of L.gloams) G.mode = 'gone'; },
   goals: [{name: 'the hall', x0: LC_HALL.x0, x1: LC_QUAY.x0, y: LC_HALL.floor},
           {name: 'the quay', x0: LC_QUAY.x0, x1: LC_QUAY.x1, y: LC_QUAY.y},
           {name: 'the dock', x0: LC_DOCK.x0, x1: LC_SHELF.x0, y: LC_DOCK.floor},
@@ -347,9 +404,12 @@ LC.reach = {
           {name: 'past the crawl', x0: LC_CRAWL.x1, x1: LC_DUCT.x0, y: LC_QUAY.y},
           {name: 'past the duct', x0: LC_DUCT.x1, x1: LC_SLOT.x0, y: LC_QUAY.y},
           {name: 'the terrace', x0: LC_TERR.x0, x1: LC_EDGE, y: LC_TERR.y},
-          {name: 'the sump', x0: LC_SUMP.x0, x1: 2640, y: LC_SUMP.y},
+          {name: 'the second tier', x0: LC_V2.x + LC_V2.w, x1: LC_T2.x1, y: LC_T2.y},
+          {name: 'the third tier', x0: LC_T3W.x0, x1: LC_T3.x1, y: LC_T3.y},
+          {name: 'the high ledge', x0: LC_HIGH.x0, x1: LC_HIGH.x1, y: LC_HIGH.y},
+          {name: 'the sump', x0: LC_SUMP.x0, x1: LC_SUMP.x1 - 80, y: LC_SUMP.y},
           {name: 'the lower pier', x0: LC_LOW.x0, x1: LC_LOCK.x, y: LC_LOW.y},
-          {name: 'the lock', x0: LC_LOCK.x + 14, x1: LC_W - 10, y: LC_LOW.y}],   // (last: the way on, for the trap check)
+          {name: 'the water', x0: 3100, x1: 3130, y: LC_LOW.y + 60}],   // (last: the way on, for the trap check)
   states: [
     {name: "the opening, the vent's stone where it lies: the quay out of reach", set: lcSet(false, false, false, false, false),
      expect: {'the hall': true, 'the quay': false}},
@@ -360,9 +420,11 @@ LC.reach = {
     {name: "the dock's block under the gap (one high: a block short)", set: lcSet(true, false, false, false), start: LC_DOCKSTART,
      expect: {'the shelf': true, 'the far quay': false}},
     {name: "and the shelf's on it (two high): out, under the fallen dome; the duct's block in the duct (the terrace out of reach)", set: lcSet(true, true, false, false), start: LC_DOCKSTART,
-     expect: {'the far quay': true, 'past the crawl': true, 'the terrace': false, 'the lower pier': false, 'the lock': false}},
-    {name: "the duct's block in its slot (a step up to the terrace), the lock open (everything)", set: lcSet(true, true, true, true), start: LC_DOCKSTART,
-     expect: {'the far quay': true, 'past the duct': true, 'the terrace': true, 'the sump': true, 'the lower pier': true, 'the lock': true, 'the quay': false}},
+     expect: {'the far quay': true, 'past the crawl': true, 'the terrace': false, 'the second tier': false, 'the lower pier': false, 'the water': false}},
+    {name: "the duct's block in its slot (a step up to the terrace): up onto the second tier, its vent asleep (no further)", set: lcSet(true, true, true, true), start: LC_DOCKSTART,
+     expect: {'past the duct': true, 'the terrace': true, 'the second tier': true, 'the third tier': false, 'the high ledge': false, 'the sump': false, 'the lower pier': false, 'the water': false}},
+    {name: "the second tier's vent blowing, the lock open (everything: the third tier, the running jump to the high ledge, the glide)", set: lcSet(true, true, true, true, true, true), start: LC_DOCKSTART,
+     expect: {'the far quay': true, 'the terrace': true, 'the second tier': true, 'the third tier': true, 'the high ledge': true, 'the sump': true, 'the lower pier': true, 'the water': true, 'the quay': false}},
   ],
 };
 

@@ -11,7 +11,7 @@
 // Baked once when the level is built (the terrain in two layers: the backs of rooms, no edge light; the solids, with
 // it), the shaft as one far picture; per frame the live things, one low-resolution light pass, the glows.
 
-const LC_TY = 3860;                                                // the painted band's top (chapter 1's)
+const LC_TY = 3640;                                                // the painted band's top (chapter 1's, up to the climb's high ledge)
 const LC_FADE = 80;                                                // masses running on above it fade out over this
 const LC_EMIT = [];                                                // what glows: [x, y, w, h, kind]
 const LC_ART = {front: null, back: null, rim: null, rimSoft: null, shaft: null, tall: null};
@@ -20,7 +20,7 @@ const LC_STONE = [[6, 9, 13], [11, 17, 23], [17, 26, 33], [24, 36, 46], [32, 48,
 const LC_WALK = {quay: 1, floor: 1, deck: 1, shelf: 1, step: 1};
 const LC_PAINTS = {gate: 1, wall: 1, floor: 1, well: 1, quay: 1, deck: 1, pier: 1, shelf: 1, step: 1, fallen: 1};
 const LC_TEAL_DIM = '#17413c';                                     // their light, asleep, as cut into the stone
-const LC_DISC = {x: 3100, y: 4140};                                  // the lock's carved disc of rune rings
+const LC_DISC = {x: 3100, y: 3970};                                  // the lock's carved disc of rune rings
 
 // ── light, smooth (the owner's: things in the game's pixels, light and air at the screen's own resolution) ──
 // lcBloom: a soft round glow, a cached gradient drawn smoothed and added (no rings, no steps)
@@ -110,18 +110,27 @@ function lcTerrain(){
       const open = i + W >= W * H || f[p + W * 4 + 3] <= 220;                                        // but their light along its edge
       if(open){ d[p] = WK_TEAL_C[0]; d[p + 1] = WK_TEAL_C[1]; d[p + 2] = WK_TEAL_C[2]; d[p + 3] = 150; } else d[p + 3] = 0; }
     rg.putImageData(im, 0, 0); }
-  LC_ART.back = back; LC_ART.front = front; LC_ART.rim = rim;
-  { const h = document.createElement('canvas'); h.width = W; h.height = H; const g = h.getContext('2d'); g.filter = 'blur(2.5px)'; g.drawImage(rim, 0, 0);   // its halo: the
-    g.filter = 'none'; LC_ART.rimSoft = h; }                                                                                                             //  edges' light, spilling
+  let soft; { const h = document.createElement('canvas'); h.width = W; h.height = H; const g = h.getContext('2d'); g.filter = 'blur(2.5px)'; g.drawImage(rim, 0, 0);   // its halo: the
+    g.filter = 'none'; soft = h; }                                                                                                                       //  edges' light, spilling
+  LC_ART.back = lcTiles(back); LC_ART.front = lcTiles(front); LC_ART.rim = lcTiles(rim); LC_ART.rimSoft = lcTiles(soft);   // (in tiles: one picture this big draws ten times slower)
   LC_ART.shaft = lcPaintShaft();
-  return front;
+  return LC_ART.front;
 }
+// the band's pictures cut into tiles, fresh canvases (none read back): drawn a view's width at a time, one picture the
+// level's whole size (and read back while it was painted) costs about 10ms a frame; tiles, about 1
+const LC_TILE = 512;
+function lcTiles(cv){ const T = {w: cv.width, h: cv.height, tiles: []};
+  for(let x = 0; x < cv.width; x += LC_TILE){ const c = document.createElement('canvas'); c.width = Math.min(LC_TILE, cv.width - x); c.height = cv.height; c.getContext('2d').drawImage(cv, -x, 0); T.tiles.push(c); }
+  return T; }
+function lcBlit(T, sx, sy, sw, sh, dx, dy){
+  for(let i = Math.max(0, Math.floor(sx / LC_TILE)); i < T.tiles.length && i * LC_TILE < sx + sw; i++){ const x0 = i * LC_TILE, a = Math.max(sx, x0), b = Math.min(sx + sw, x0 + T.tiles[i].width);
+    if(b > a) ctx.drawImage(T.tiles[i], a - x0, sy, b - a, sh, dx + a - sx, dy, b - a, sh); } }
 
 // what's solid, as a picture: the level's shapes, those running on above the band carried up to its top, every corner
 // that stands free rounded (a walked edge a little; a roof's underside more; a building's top most)
 function lcMask(){
   const W = LC_W, H = LC_H - LC_TY, m = new Uint8Array(W * H), S = LC.solids.filter(c => LC_PAINTS[c.mat]);
-  const y0Of = c => c.y <= 3880 ? LC_TY : c.y;
+  const y0Of = c => c.y === 3880 && c.x < 700 ? LC_TY : c.y;                     // (the great masses run on up: the gate, the passage's and the hall's roofs)
   for(const c of S) for(let y = Math.max(LC_TY, y0Of(c)); y < Math.min(LC_H, c.y + c.h); y++){ const r = (y - LC_TY) * W; for(let x = Math.max(0, c.x); x < Math.min(W, c.x + c.w); x++) m[r + x] = 1; }
   const at = (x, y) => x >= 0 && x < W && y >= LC_TY && y < LC_H && m[(y - LC_TY) * W + x] === 1, cuts = [];
   for(const c of S){ const x0 = c.x, x1 = c.x + c.w - 1, y0 = y0Of(c), y1 = Math.min(LC_H - 1, c.y + c.h - 1);
@@ -293,6 +302,22 @@ function lcPaintThings(g){
     for(let i = 1; i < 12; i++){ const a = Math.PI * (1 + i / 12), x = Math.round(cx + Math.cos(a) * 38), y = Math.round(cy + Math.sin(a) * 38); R(x - 2, y - 3, 5, 7, '#060a0e'); lcRune(g, x - 1, y - 2, i); }
     lcPylon(g, cx - 50, LC_LOW.y, 46, false); lcPylon(g, cx + 44, LC_LOW.y, 46, false);
     lcMedallion(g, cx, cy - 56, 6, 8); }
+  // the climb: the second tier's face, a medallion and runes; the third's standing stones; the arch over the high ledge
+  // (two standing stones and its lintel, her glyph on it); the glide's standing stone at the ledge's end; the bell on its
+  // chain; the sump's column capped; their stair into the water, runes down its side
+  lcMedallion(g, (LC_T2.x0 + LC_T2.x1) / 2 + 40, LC_T2.y + 16, 6, 8);
+  for(let i = 0; i < 6; i++) lcRune(g, LC_T2.x0 + 120 + i * 10, LC_T2.y + 14, 40 + i);
+  for(const x of [LC_T3.x0 + 40, LC_T3.x1 - 30]) lcPylon(g, x, LC_T3.y, 22, false);
+  lcPylon(g, LC_ARCH.x0, LC_HIGH.y, LC_HIGH.y - LC_ARCH.y - LC_ARCH.h, false); lcPylon(g, LC_ARCH.x1 - 6, LC_HIGH.y, LC_HIGH.y - LC_ARCH.y - LC_ARCH.h, false);
+  lcMedallion(g, (LC_ARCH.x0 + LC_ARCH.x1) / 2, LC_ARCH.y + 14, 5, 7);
+  lcPylon(g, LC_HIGH.x1 - 12, LC_HIGH.y, 30, false);
+  for(const B of LC_BELLS()){ const mx = B.x + B.w / 2;                                                            // the bell: a chain of their
+    for(let y = B.y0; y < B.top; y += 4){ R(mx - 1, y, 3, 3, S.ink); R(mx, y + 1, 1, 1, S.face); }      //  rings down to it, its dome of
+    g.fillStyle = S.ink; g.beginPath(); g.moveTo(B.x - 1, B.y1); g.quadraticCurveTo(B.x + 2, B.top - 2, mx, B.top - 2); g.quadraticCurveTo(B.x + B.w - 2, B.top - 2, B.x + B.w + 1, B.y1); g.fill();   //  the pale stone,
+    g.fillStyle = S.face; g.beginPath(); g.moveTo(B.x, B.y1 - 1); g.quadraticCurveTo(B.x + 3, B.top - 1, mx, B.top - 1); g.quadraticCurveTo(B.x + B.w - 3, B.top - 1, B.x + B.w, B.y1 - 1); g.fill();   //  a band of light
+    R(B.x - 1, B.y1 - 3, B.w + 2, 3, S.shade); R(B.x - 1, B.y1 - 3, B.w + 2, 1, S.lit);                                                                    //  round it, her
+    R(B.x + 4, B.y1 - 12, B.w - 8, 1, LC_TEAL_DIM); LC_EMIT.push([B.x + 4, B.y1 - 12, B.w - 8, 1, 'band']); LC_EMIT.push([mx, B.top + 12, 0, 0, 'bell']); }   //  glyph's bell lit
+  for(let i = 0; i < 5; i++) lcRune(g, 3046, LC_LOW.y - 50 + i * 12, 50 + i);
 }
 
 // a tier: a terrace flowing along the shaft's wall, its lip a gentle wave of the pale stone, a facade under it with
@@ -467,13 +492,15 @@ function drawLCBack(L, cx, cy){
 }
 function drawLCTerrain(L, cx, cy, vh){
   const y = cy - LC_TY, sy = Math.max(0, y), dy = sy - y, h = Math.min(vh - dy, LC_H - LC_TY - sy); if(h <= 0) return;
-  ctx.drawImage(LC_ART.back, cx, sy, VW, h, 0, dy, VW, h);
-  ctx.drawImage(LC_ART.front, cx, sy, VW, h, 0, dy, VW, h);
+  lcBlit(LC_ART.back, cx, sy, VW, h, 0, dy); lcBlit(LC_ART.front, cx, sy, VW, h, 0, dy);
 }
 function drawLCWorld(L){
   drawSeam([[LC_SOCK.x + 8, LC_SOCK.y + 3], [LC_VENT.x + LC_VENT.w / 2, LC_SOCK.y + 3]], socketOn(LC_CARRY, LC_SOCK));   // the seam of light, socket to vent
   drawSpout(LC_VENT_S);
+  drawSeam([[LC_SOCK2.x - 8, LC_SOCK2.y + 3], [LC_V2.x + LC_V2.w / 2, LC_SOCK2.y + 3]], socketOn(LC_CARRY, LC_SOCK2));   // the climb's: socket to vent
+  drawSpout(LC_V2_S); drawSpout(LC_JET_S);
   drawCarry(LC_CARRY);
+  for(const G of L.gloams || []) lcDrawGloam(G, false);
   drawAlienDoor(LC_DOOR); drawAlienDoor(LC_LOCKDOOR);
   lcDrawSlot(L);
   for(const b of LC_BLOCKS) drawMakersBlock(b, b === LC_B3 && L.glow ? 0.55 + 0.45 * lcGlowK(L) : 0.55);
@@ -497,7 +524,20 @@ function lcDrawSlot(L){
     for(let i = 0; i < 3; i++){ const u = (frame * 0.008 + i / 3) % 1; ctx.fillStyle = MAKERS_TEAL((1 - u) * 0.5); ctx.fillRect(Math.round(x0 + 5 + i * 5 + Math.sin(u * 6 + i) * 1.5), Math.round(LC_SLOT.y - 2 - u * 26), 1, 1); } }
   ctx.fillStyle = '#123a36'; for(const [x, y] of lcSeamPts(1)) ctx.fillRect(x, y, 1, 1);
 }
+// the deep water at the stair's foot: the drowned streets (chapter 2). Its body is drawn over him, dark and cold, so he
+// goes down into it; lit: a moving skin of their light on its surface, glints, the stair's runes wavering under it
+function lcDrawWater(L, lit){
+  const x0 = LC_WATER.x0, x1 = LC_W - 8, y0 = LC_WATER.y, w = x1 - x0;
+  if(!lit){ const q = ctx.createLinearGradient(0, y0, 0, y0 + 120); q.addColorStop(0, 'rgba(8,30,40,0.55)'); q.addColorStop(1, 'rgba(2,8,12,0.92)');
+    ctx.fillStyle = q; ctx.fillRect(x0, y0 + 1, w, LC_H - y0 - 1); return; }
+  for(let x = x0; x < x1; x += 2){ const y = y0 + Math.round(Math.sin(x * 0.11 + frame * 0.05) * 0.6), a = 0.28 + 0.22 * Math.sin(x * 0.07 - frame * 0.04);
+    ctx.fillStyle = `rgba(120,220,210,${a.toFixed(2)})`; ctx.fillRect(x, y, 2, 1); }
+  for(let i = 0; i < 6; i++){ const u = (frame * 0.004 + i / 6) % 1, x = x0 + 6 + ((i * 53 + Math.floor(frame / 90) * 17) % (w - 12)); if(u < 0.4){ ctx.fillStyle = `rgba(230,255,250,${(0.6 * (1 - u / 0.4)).toFixed(2)})`; ctx.fillRect(x, y0, 1, 1); } }
+  for(let j = 3; j < 40; j += 5){ const a = 0.08 * (1 - j / 40); ctx.fillStyle = `rgba(60,180,170,${a.toFixed(3)})`; ctx.fillRect(x0, y0 + j + Math.round(Math.sin(j + frame * 0.03)), w, 1); }
+  lcBloom(x0 + w / 2, y0, 60, 0.12 + 0.03 * Math.sin(frame * 0.03), [74, 224, 196]);
+}
 function drawLCFront(L){
+  lcDrawWater(L, false);
   drawAlienDoorReach(LC_DOOR); drawAlienDoorReach(LC_LOCKDOOR);
   const T = lcLossTentacle(L);
   if(T){ const j = T.tremble ? (((frame >> 1) & 1) ? 0.6 : -0.6) * T.tremble : 0; drawTentacle(T.x, T.y + j, 1, T.limp ? -8 : 4); }
@@ -532,7 +572,7 @@ function drawLCLight(L, cx, cy){
   box(LC_HALL.x0, LC_HALL.roof, LC_HALL.x1, LC_HALL.floor + 2, 'rgb(30,36,50)');
   box(LC_SLAB.x0, LC_SLAB.y + LC_SLAB.h, LC_DOCK.x1, LC_DOCK.floor + 2, 'rgba(18,24,34,0.6)');               // under the deck
   box(LC_DUCT.x0, LC_DUCT.roof, LC_DUCT.x1, LC_DUCT.y + 2, 'rgb(30,36,50)');                                // the duct
-  box(LC_LOCK.x + 6, LC_LOCK.roof, LC_W, LC_LOW.y + 2, 'rgb(26,32,46)');                                    // the lock
+  box(LC_LOCK.x + 6, LC_LOCK.roof, LC_W, LC_WATER.y, 'rgb(26,32,46)');                                       // the lock
   box(0, 4214, LC_W, LC_H, 'rgba(20,26,36,0.5)');                                                           // the depths below
   const spot = (x, y, r, c, a) => { const sx = (x - cx) / k, sy = (y - cy) / k; if(sx < -r || sx > 80 + r || sy < -r || sy > 50 + r) return;
     const q = g.createRadialGradient(sx, sy, 0, sx, sy, r); q.addColorStop(0, wkRGB(c, a)); q.addColorStop(0.55, wkRGB(c, a * 0.55)); q.addColorStop(1, wkRGB(c, 0)); g.fillStyle = q; g.fillRect(sx - r, sy - r, r * 2, r * 2); };
@@ -545,7 +585,11 @@ function drawLCLight(L, cx, cy){
   for(const b of LC_BLOCKS) if(!b.sink) spot(b.x + 10, b.y + 10, 7, [150, 220, 210], 0.7);                 // the blocks: their inlay's light (they're the puzzle: seen)
   { const V = LC_VENT_S, k = V.k; spot(V.x + V.w / 2, V.base - 3, 8 + 8 * k, [150, 255, 230], 0.4 + 0.3 * k);   // the vent: its mouth; blowing, its column
     if(k > 0.1) for(let y = V.base - 16; y > V.top; y -= 18) spot(V.x + V.w / 2, y, 10, [150, 255, 230], 0.35 * k);
-    for(const st of LC_CARRY.stones) if(!st.held) spot(st.x + 4, st.y + 4, 6, [150, 255, 230], 0.45); spot(LC_SOCK.x, LC_SOCK.y - 3, 6, [150, 255, 230], 0.35); }
+    for(const st of LC_CARRY.stones) if(!st.held) spot(st.x + 4, st.y + 4, 6, [150, 255, 230], 0.45); spot(LC_SOCK.x, LC_SOCK.y - 3, 6, [150, 255, 230], 0.35); spot(LC_SOCK2.x, LC_SOCK2.y - 3, 6, [150, 255, 230], 0.35); }
+  for(const V of [LC_V2_S, LC_JET_S]){ const k = V.k; spot(V.x + V.w / 2, V.base - 3, 6 + 6 * k, [150, 255, 230], 0.35 + 0.3 * k);   // the climb's vent and jet
+    if(k > 0.1) for(let y = V.base - 16; y > V.top; y -= 18) spot(V.x + V.w / 2, y, V.stonesOnly ? 6 : 10, [150, 255, 230], 0.3 * k); }
+  for(const W of L.flock || []) spot(W.x, W.y + 2, 6, [120, 255, 225], 0.5);                              // the watchers: their own light
+  for(const G of L.gloams || []) if(G.mode !== 'gone') spot(G.x, lcGloamShape(G).top + 5, 3 + 4 * G.k, [230, 210, 120], (0.2 + 0.4 * G.k) * G.a);
   { const u = lcGlowK(L); if(u > 0){ const x0 = (LC_DUCT.x1 - cx) / k, q = g.createLinearGradient(x0, 0, x0 + 30, 0);     // the back of the city, woken: teal
       q.addColorStop(0, 'rgba(70,200,180,0)'); q.addColorStop(1, `rgba(70,200,180,${(0.85 * u).toFixed(2)})`);
       g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = q; g.fillRect(x0, 0, 80 - x0 + 200, 50); g.restore();
@@ -557,11 +601,11 @@ function drawLCLight(L, cx, cy){
 function drawLCGlow(L, cx, cy){
   if(LC_ART.rim){ const y = cy - LC_TY, sy = Math.max(0, y), dy = sy - y, h = Math.min(VH - dy, LC_H - LC_TY - sy);
     if(h > 0 && LC_ART.rimSoft){ const sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = true; ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.55;
-      ctx.drawImage(LC_ART.rimSoft, cx, sy, VW, h, 0, dy, VW, h); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.imageSmoothingEnabled = sm; }
-    if(h > 0) ctx.drawImage(LC_ART.rim, cx, sy, VW, h, 0, dy, VW, h);
+      lcBlit(LC_ART.rimSoft, cx, sy, VW, h, 0, dy); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.imageSmoothingEnabled = sm; }
+    if(h > 0) lcBlit(LC_ART.rim, cx, sy, VW, h, 0, dy);
     ctx.save(); ctx.translate(-cx, -cy); abilities('drawBack'); drawPlayer(); abilities('drawFront'); drawLCFront(L); ctx.restore(); }   // (him over it)
   drawCarryLit(LC_CARRY, cx, cy);
-  if(LC_VENT_S.k > 0 && Math.abs(LC_VENT.x - cx - VW / 2) < VW){ ctx.save(); ctx.translate(-cx, -cy); ctx.globalAlpha = 0.75; drawSpout(LC_VENT_S); ctx.globalAlpha = 1; ctx.restore(); }   // (the vent: its own light)
+  for(const V of [LC_VENT_S, LC_V2_S, LC_JET_S]) if(V.k > 0 && Math.abs(V.x - cx - VW / 2) < VW){ ctx.save(); ctx.translate(-cx, -cy); ctx.globalAlpha = 0.75; drawSpout(V); ctx.globalAlpha = 1; ctx.restore(); }   // (the vents: their own light)
   ctx.save(); ctx.translate(-cx, -cy);
   for(const [x, y, w, h, kind] of LC_EMIT){ if(x + w < cx - 4 || x > cx + VW + 4 || y + h < cy - 8 || y > cy + VH + 8) continue;
     const woke = x < L.wake;
@@ -597,6 +641,10 @@ function drawLCGlow(L, cx, cy){
   for(const d of L.art.drips){ ctx.fillStyle = 'rgba(170,200,210,0.6)'; ctx.fillRect(Math.round(d.x), Math.round(d.y), 1, 2); }
   { const H = lcHer(), c = H.c.join(','); for(const m of L.art.motes){ ctx.fillStyle = `rgba(${c},${(m.life / 50 * 0.5).toFixed(2)})`; ctx.fillRect(Math.round(m.x), Math.round(m.y), 1, 1); }
     if(!P.chute && H.r > 0) lcGlowV(P.x + 3 + (P.dir > 0 ? 0 : 4), P.y + 10, 6, 0.12, `rgb(${c})`); else if(P.chute) lcGlowV(P.x + 5, P.y - 18, 12, 0.14, `rgb(${c})`); }
+  lcDrawWater(L, true);
+  for(const G of L.gloams || []) lcDrawGloam(G, true);                                        // the gloams' sick light; the watchers, bright
+  for(const W of L.flock || []) if(W.x > cx - 30 && W.x < cx + VW + 30 && W.y > cy - 40 && W.y < cy + VH + 40){ lcDrawWatcher(W, true); lcDrawWatcher(W, false); }
+  for(const Ls of STING.lashes) if(Ls.t < STING_LASH * 0.6) lcBloom(Ls.x, Ls.y, 14, 0.5 * (1 - Ls.t / STING_LASH), [230, 255, 250]);   // her sting's flash
   ctx.restore();
   lcDrawDust(L, cx, cy);
   if(!L.viewed && !L.view){ const p = 0.5 + 0.5 * Math.sin(frame * 0.06), X = LC_VISTA.x - cx, Y = LC_VISTA.y - cy;

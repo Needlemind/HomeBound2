@@ -301,10 +301,11 @@ let r;
     until(() => P.x + 5 >= LS_STONE.x + 4, 100, [LS_STONE.x + 4 > P.x + 5 ? 'ArrowRight' : 'ArrowLeft']); go(1, ['ArrowDown']); go(2); const took = P.carry === LS_STONE;
     const t = auto(1200, () => P.grnd && feet() === LS_DOME.mound && P.x + 5 + 9 > LS_SOCK.x - 2); go(1, ['ArrowDown']); go(2); const seated = !!LS_SOCK.stone, o = +LEVEL.air.o2.toFixed(2);
     const tf = until(() => LEVEL.pk >= 1, 400, []); const filled = LEVEL.air.o2; go(80); const breathed = LEVEL.air.o2;
+    const hole = (LC.waterHoles(0, 0)[0] || [])[3];   // (its air out of the water's tint, level 4's: the top down to its surface)
     const t2 = auto(1500, () => LEVEL.cp === LC_CP_R3 || LEVEL.air.out > 0, () => P.x + 5 > 5950 && feet() > LS_R3.floor);
-    return {took, t, seated, o, tf, filled: +filled.toFixed(2), breathed, t2, out: LEVEL.air.out, cp: LEVEL.cp}; });
-  check('the stone carried down the hall and up the mound, seated: the dome fills (about 3s), he breathes in it; on to room 3 on one bar (a checkpoint)',
-    r.took && r.t > 0 && r.seated && r.o > 0.25 && r.tf > 120 && r.tf < 200 && r.breathed === 1 && r.t2 > 0 && !r.out && r.cp === 5, r);
+    return {took, t, seated, o, tf, filled: +filled.toFixed(2), breathed, hole, t2, out: LEVEL.air.out, cp: LEVEL.cp}; });
+  check('the stone carried down the hall and up the mound, seated: the vent drinks the dome down (about 3s; its air clear of the water), he breathes in it; on to room 3 on one bar (a checkpoint)',
+    r.took && r.t > 0 && r.seated && r.o > 0.25 && r.tf > 120 && r.tf < 200 && r.breathed === 1 && r.hole === 79 && r.t2 > 0 && !r.out && r.cp === 5, r);
   await shot('ch2_dome');
   r = await p.evaluate(() => { fresh(4); stand(LS_STONE.x + 4 - 5, LS_HALL.floor); go(1); go(1, ['ArrowDown']); go(2); const took = P.carry === LS_STONE;
     stand(5400, LS_HALL.floor); P.carry = LS_STONE; LEVEL.air.o2 = 0.01; go(100); until(() => !LEVEL.air.out, 200, []);
@@ -338,7 +339,7 @@ let r;
     return {stair: at(2, 3300, 4100), r1: at(3), r2: at(4, LS_R2.x1 - 30, LS_R2.floor), carry: at(4, 5320, LS_HALL.floor, true), r3: at(5), far: at(5, LS_FAR.x0 + 20, LS_FAR.y), stone: {x: LS_STONE.home.x}}; });
   check("chapter 2's arrow: from the stair, room 1 and room 3 it points on east; in room 2 at the stone on the bottom below; carrying it, at the dome; on the far ledge, at their door",
     r.stair && r.stair.gx > r.stair.px && r.r1 && r.r1.gx > r.r1.px && r.r3 && r.r3.gx > r.r3.px && r.r2 && Math.abs(r.r2.gx - r.stone.x) < 2 && r.r2.gy > 4200 &&
-    r.carry && r.carry.gx === 5560 && r.far && r.far.gx >= 6778, r);   // (the dome's socket; their door)
+    r.carry && r.carry.gx === 5548 && r.far && r.far.gx >= 6778, r);   // (the dome's socket; their door)
 
   // the watchers in chapter 2: only ever above the water, in the open air; on ahead room to room
   r = await p.evaluate(() => { const rock = (x, y) => LEVEL.colliders.some(c => c.t === 'g' && x >= c.x - 6 && x < c.x + c.w + 6 && y >= c.y - 8 && y < c.y + c.h + 14);

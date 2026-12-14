@@ -21,7 +21,11 @@ const LS_EELS = [newLancer({x: 3985, y: 4390, dir: 1}), newLancer({x: LS_EEL.x0 
 // the vent's stone, on the bottom just below room 2's east edge (where he lands if he steps off; room 2 can't be
 // climbed back into from the water), and its socket on the mound's top, under the dome
 const LS_STONE = newCarryStone({x: LS_R2.x1 + 22, y: LS_HALL.floor});
-const LS_SOCK = newSocket({x: (LS_DOME.x0 + LS_DOME.x1) / 2, y: LS_DOME.mound});
+const LS_SOCK = newSocket({x: LS_DOME.x0 + 28, y: LS_DOME.mound});
+// the vent: the makers' carved mouth beside its socket (the Shallows' level 4: socket, then mouth), drinking the dome's
+// water down while the stone sits in it (game/kit.js: drawDrinkingVent, level 4's)
+const LS_VENT = {x: LS_DOME.x0 + 40, w: 24, base: LS_DOME.mound, top: LS_DOME.top, on: () => socketOn(LC_CARRY, LS_SOCK)};
+const LS_DRINK = {speck: [190, 240, 232], speck2: [120, 220, 200], ripple: [200, 255, 244], dip: 'rgba(4,22,30,0.55)'};
 LC_CARRY.stones.push(LS_STONE); LC_CARRY.sockets.push(LS_SOCK);
 const LS_STONE_I = LC_CARRY.stones.length - 1;
 // the egg, under room 1 (reachable on one bar from it and back, by the ledges up to room 1's lip)
@@ -45,7 +49,7 @@ function lsReset(L){
   L.ch2 = L.cp >= LC_CP_STAIR; L.breathLost = L.cp >= LC_CP_R1; L.breath = null;
   L.helmK = 0; JELLY.helm = false; L.air = L.breathLost ? lsNewAir() : null; L.airIn = -999;
   if(L.air) L.air.check = {x: LC_CP[L.cp].x, y: LC_CP[L.cp].y};
-  L.pk = L.cp >= LC_CP_R3 ? 1 : 0;
+  L.pk = L.cp >= LC_CP_R3 ? 1 : 0; L.ventOn = L.cp >= LC_CP_R3;
   if(L.cp >= LC_CP_R3) lcSeatIn(LS_STONE_I, LS_SOCK);
   L.lsEggLoop = false;
   for(const F of LS_EELS) lancerReset(F);
@@ -88,9 +92,9 @@ function lsUpdate(L){
     if(Math.abs(f - LS_R3.floor) < 2 && x > LS_R3.x0 && x < LS_R3.x1) lsCheckpoint(L, LC_CP_R3); }
   for(const F of LS_EELS) updateLancer(F);
   // the vent: seated, it fills its dome
-  if(socketOn(LC_CARRY, LS_SOCK) && L.pk < 1){ L.pk = Math.min(1, L.pk + 1 / LS_DOME_FILL);
-    if(frame % 10 === 0) SND.sfx('gurgle', 1.4 + L.pk * 0.6, kitPan(LS_SOCK.x), 0.25);
-    if(L.pk >= 1) SND.sfx('chime', 1.3, kitPan(LS_SOCK.x), 0.6); }
+  { const on = LS_VENT.on(); if(on && !L.ventOn) SND.sfx('hum', 1.4, kitPan(LS_VENT.x), 0.5); L.ventOn = on; }   // (level 4's sounds: a hum as it wakes,
+  if(LS_VENT.on() && L.pk < 1){ L.pk = Math.min(1, L.pk + 1 / LS_DOME_FILL);                                           //  a chime when it's full)
+    if(L.pk >= 1) SND.sfx('chime', 1.3, kitPan(LS_VENT.x), 0.6); }
   if(!L.reachOn) updateAlienDoor(LS_DOORW);
   // the end: through their door, on
   if(!L.fin && LS_DOORW.h <= 0 && P.x + 5 > LS_END) lcFinStart(L);
@@ -168,13 +172,22 @@ function drawLSFront(L){
   drawAlienDoorReach(LS_DOORW);
   if(L.air) drawAirReach(L);
 }
-// the dome's air, planted: a silver pool under the dome's crown, its surface lowering as it fills; the vent's bubbles
+// the dome's air, planted (level 4's, in the city's colours): the vent drinking the water down, its surface lowering;
+// the air above it clear of the water (LC.waterHoles), its surface and the bright skin under it drawn over the water
 function drawLSDome(L){
-  const D = LS_DOME, s = Math.round(lsDomeSurf(L));
-  if(L.pk > 0){ ctx.fillStyle = 'rgba(160,220,230,0.10)'; ctx.fillRect(D.x0, D.top, D.x1 - D.x0, s - D.top);
-    for(let x = D.x0; x < D.x1; x++){ const w = Math.sin(x * 0.3 + frame * 0.08); ctx.fillStyle = w > 0.5 ? '#c8fff4' : '#6ac8c0'; ctx.fillRect(x, s + (w > 0.8 ? -1 : 0), 1, 1); } }
-  if(socketOn(LC_CARRY, LS_SOCK) && L.pk < 1) for(let k = 0; k < 6; k++){ const y = LS_SOCK.y - 6 - ((frame * 1.2 + k * 13) % (LS_SOCK.y - 6 - s));
-    ctx.fillStyle = k & 1 ? '#c8f4ff' : '#8adfff'; ctx.fillRect(Math.round(LS_SOCK.x + Math.sin(frame * 0.1 + k) * 3), Math.round(y), 1, 1); }
+  const v = LS_VENT, on = v.on();
+  drawSpoutMouth(v, on ? 0.8 : 0.1 + 0.2 * (0.5 + 0.5 * Math.sin(frame * 0.05)), false);
+  drawDrinkingVent(v, Math.round(lsDomeSurf(L)), on, LS_DRINK);
+}
+LC.waterHoles = (cx, cy) => { const L = LEVEL, D = LS_DOME; if(!(L.pk > 0)) return [];
+  return [[D.x0 - cx, D.top - cy, D.x1 - D.x0, Math.round(lsDomeSurf(L)) - D.top + 1]]; };
+function lsDomeOver(cx, cy){
+  const L = LEVEL, D = LS_DOME; if(!(L.pk > 0) || D.x1 - cx < 0 || D.x0 - cx > VW) return;
+  const W = LC.waterLook, sy = Math.round(lsDomeSurf(L));
+  for(let x = D.x0; x < D.x1; x++){ const s = Math.sin(x * 0.15 + frame * 0.05) + Math.sin(x * 0.07 - frame * 0.03);   // its surface
+    ctx.fillStyle = s > 1.2 ? W.surf[0] : s > 0.2 ? W.surf[1] : W.surf[2]; ctx.fillRect(x - cx, sy - cy + (s > 1.4 ? -1 : 0), 1, 1);
+    const s2 = Math.sin(x * 0.21 - frame * 0.06) + Math.sin(x * 0.09 + frame * 0.04);                                   // from beneath: a bright skin, rippling
+    if(s2 > 0.9){ ctx.fillStyle = `rgba(200,250,255,${(0.12 + (s2 - 0.9) * 0.12).toFixed(2)})`; ctx.fillRect(x - cx, sy + 2 - cy, 1, 1); } }
 }
 
 // ── the way: room to room ──

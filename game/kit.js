@@ -407,6 +407,28 @@ function drawSpoutMouth(S, glow, bad){
   if(glow > 0.12 && !bad){ ctx.fillStyle = col; ctx.globalAlpha = Math.min(1, glow * 1.5); ctx.fillRect(cx - 4, y0 + 3, 8, 1); ctx.globalAlpha = 1; }   // light down in the hole
   if(glow > 0.15 && !bad) visGlow(cx, S.base - 2, 8 + glow * 6, 0.18 + glow * 0.2, JELLY_COL[1]);
 }
+// a vent drinking a sealed dome's water down (the Shallows' level 4, the owner's: it drinks the water, not blows air
+// in; the Lost City's dome too): specks in the water drawn in and down to its mouth, spiralling, faster as they near
+// it; the mouth dark, drinking; the surface drawn down over it, ripples running in. top: the water's surface over it.
+// C: the colours of the specks and ripples (level 4's if not given)
+const DRINK_LOOK = {speck: [200, 236, 240], speck2: [150, 210, 190], ripple: [230, 250, 255], dip: 'rgba(10,30,40,0.5)'};
+function drawDrinkingVent(v, top, on, C){
+  C = C || DRINK_LOOK; const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a.toFixed(2)})`;
+  const cx = v.x + v.w / 2, mouth = v.base - 5, n = on ? 44 : 2, H = mouth - top - 2;
+  for(let i = 0; i < n; i++){                                   // specks in the water, drawn in and down, spiralling, faster as they near it
+    const u = ((frame * (on ? 0.7 : 0.25) + i * 29) % 60) / 60, e = u * u, r = (1 - e) * (on ? 24 : 3) * (0.5 + hash2(i, 3) * 0.7);
+    const a = frame * 0.06 + i * 2.3 + e * 6, x = cx + Math.cos(a) * r, y = mouth - 1 - (1 - e) * H * (0.25 + hash2(i, 5) * 0.75);
+    const al = Math.min(1, u * 3) * (1 - Math.max(0, u - 0.9) * 10);   // fading in out in the water, gone into the mouth
+    ctx.fillStyle = i % 3 ? rgba(C.speck, 0.85 * al) : rgba(C.speck2, 0.75 * al);
+    const big = i % 5 === 0; ctx.fillRect(Math.round(x), Math.round(y), big ? 2 : 1, big || (u > 0.65 && i % 2) ? 2 : 1);   // (streaked as they rush in)
+    if(u > 0.55){ const pa = a - 0.35, pr = r * 1.25, px = cx + Math.cos(pa) * pr, py = y - 2 - (1 - u) * 3; ctx.fillStyle = rgba(C.speck, 0.3 * al); ctx.fillRect(Math.round(px), Math.round(py), 1, 1); } }   // a trail behind it
+  if(on){ const g = ctx.createRadialGradient(cx, mouth, 0, cx, mouth, 10); g.addColorStop(0, 'rgba(0,6,10,0.7)'); g.addColorStop(1, 'rgba(0,6,10,0)');   // the mouth dark: drinking
+    ctx.fillStyle = g; ctx.fillRect(cx - 10, mouth - 10, 20, 12); }
+  if(on){ const sy = top;                                        // the water's surface drawn down over it: a dip, ripples running in to it
+    for(let k = 0; k < 4; k++){ const ph = ((frame * 0.6 + k * 9) % 36) / 36, half = Math.round(4 + (1 - ph) * 14);
+      ctx.fillStyle = rgba(C.ripple, 0.45 * ph); ctx.fillRect(Math.round(cx - half), sy + 1, 2, 1); ctx.fillRect(Math.round(cx + half - 2), sy + 1, 2, 1); }
+    ctx.fillStyle = C.dip; ctx.fillRect(Math.round(cx - 3), sy, 6, 1); ctx.fillRect(Math.round(cx - 1), sy + 1, 2, 1); }
+}
 const SPOUT_WET = {sheath: 'rgba(170,235,255,0.22)', mid: 'rgba(225,252,255,0.22)', edge: 'rgba(240,255,255,0.7)', edge2: 'rgba(200,245,255,0.5)',
   drop: 'rgba(230,252,255,0.7)', drop2: 'rgba(140,225,255,0.55)', crown: 'rgba(255,255,255,0.9)', crown2: 'rgba(200,245,255,0.6)'};
 const SPOUT_DRY = {sheath: 'rgba(74,224,196,0.13)', mid: 'rgba(168,255,240,0.16)', edge: 'rgba(168,255,240,0.55)', edge2: 'rgba(74,224,196,0.4)',   // (a dry vent: her

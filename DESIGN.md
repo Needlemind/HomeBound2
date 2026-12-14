@@ -2138,8 +2138,10 @@ it goes).
 - **The sealed hall (air you plant):** too long for one breath (he blacks out, wakes in room 2). The vent's stone on
   the bottom just below room 2's east edge *(the owner's, after the first play: on room 2's floor it could be lost:
   step off before taking it and room 2 can't be climbed back into from the water)*, so he lands beside it; carried
-  along the hall and up the vent's mound (steps low enough to climb carrying) into the dome over it; seated, the dome
-  fills in about 3 seconds and he breathes there. A blackout sends an unseated stone, held or dropped, back to the
+  along the hall and up the vent's mound (steps low enough to climb carrying) into the dome over it; seated, the vent
+  drinks the dome's water down in about 3 seconds and he breathes there. *(The owner's, after the first play: exactly
+  level 4's vent and dome but for the colours: the makers' carved mouth beside the socket, the specks spiralling in,
+  the dip and ripples, the air clear of the water, its surface and bright skin; its hum and chime.)* A blackout sends an unseated stone, held or dropped, back to the
   bottom. Each half of the hall then takes about 15 seconds. Room 3: a checkpoint.
 - **Out of the flood:** dry stairs up from room 3; the light-well, open to the shaft, a glide (her chute) to the far
   ledge; their door, she opens it; through it, the fade, the card THE WARREN, the end (for now a replay starts at the
@@ -2187,6 +2189,7 @@ it goes).
 
 | Date | Change |
 |---|---|
+| 2026-12-14 | The Lost City's dome made level 4's (the owner's): the vent drinks the water down (the makers' carved mouth beside the socket, `drawDrinkingVent` now shared in the kit), the planted air clear of the water's tint (the engine's `waterHoles`), level 4's surface and sounds, in the city's colours. |
 | 2026-12-14 | The Lost City's chapter 2 after the owner's second play: the far ledge made rock to the bottom (a dry pocket under it let him walk out of the water at land speed); chapter 2's arrow wired in (chapter 1's had been pointing back west all chapter). |
 | 2026-12-14 | The Lost City's chapter 2 after the owner's first play (the owner's): the vent's stone moved from room 2's floor to the bottom just below its east edge (stepping off first lost it); a blackout sends it home there, held or dropped. |
 | 2026-12-14 | The Lost City's chapter 2 built: THE DROWNED STREETS (see its Built note): her bell over his helmet in the free swim, the court's eel stung, breath failing in the crossing (the AIR bar, 20 seconds), the race past the conduit's two eels or along the floor, the egg under room 1, the sealed hall and the dome's planted air, the light-well's glide, their door, THE WARREN. The level grows east to 6900. Three things flagged as not built, for the owner. |

@@ -1720,6 +1720,248 @@ fade, the end card (THE HULL: MORE TO COME). *Engine:* a ring can be held (`hold
 makers on the frieze and the chart's mark are my guesses at what they show; a jump can't reach the crate (only a
 sling knocks it in); the heavy ring and yoke up in the tier's rafters are dim, readable but not inviting.
 
+### The Lost City (area 5)
+**Decided (the owner's, 2026-12-14; recorded in sections 4, 6 and 7):** one level in chapters, as the Wreck. Her powers
+fail in play, one per chapter, in the reverse of the order she gave them: the swing, breath, the sting, the chute, her
+tentacle's reach (the keys). Each failure is a scene the player plays, never a trap, and each is answered by one of
+Barnes's own skills, which he must use to carry on. She goes from grey to a shiny black (wet, glossy, like oil, with
+highlights), slumping further and her light shrinking with each loss. At the mural she can't lift the flower: he picks
+it and places it himself, then she goes still, and the final level starts with her in his arms. Climb is dropped: the
+city's own lifts, ladders and stairs do the climbing. It begins on the far side of the Wreck's gate, in the dark, with
+no way back.
+
+**Proposed (2026-12-14, mine, for the owner's approval; nothing built).** Everything below is a proposal until agreed.
+Where it would change something already in this document, it says so under *Conflicts*, and nothing there has been
+rewritten yet.
+
+*The idea in one line.* Up through the makers' city out of the sea, wet to dry and dark to light, while she goes the
+other way: each chapter takes one of her gifts and hands the work to his body, so by the garden at the top he is doing
+everything himself, and the last thing she can't do is the one that matters.
+
+*Four rules for every loss* (they make five losses feel like five different griefs, not one beat repeated):
+1. **A last good use first.** Each power is used, and used well, shortly before it goes, so the player feels what is
+   taken: the Wreck's rings for the swing; a free swim at the start of chapter 2 for breath; a sting at the start of
+   chapter 3; a long glide at the start of chapter 4; her doors all through chapters 1 to 4.
+2. **Each failure staged differently**: sudden (the swing), slow (breath), protective (the sting), nothing at all (the
+   chute), reaching (the keys). The chute's must not repeat the Wreck's breach (*Conflicts*, 5).
+3. **A saved checkpoint straight after each loss,** so no fall, blackout or grab ever makes the player watch her fail
+   twice. A loss plays again only if the player quits before it.
+4. **Barnes answers her each time, more than the last** (section 4's "Barnes protecting her more as she weakens"): he
+   looks back at her; he reaches back and steadies her on his pack; he turns his back to shield her; he stops and waits
+   for her; at the mural he takes her into his arms. Small animations, never a cut-scene; the player keeps control
+   except at the swing's drop and the mural.
+
+*Chapters.* Five, a card each as in the Wreck (the card names are mine, for the owner to rename). About eleven minutes
+on a first play: shorter than the Wreck (the longest level), denser than anything before it (section 4: "short enough
+to bear").
+
+| # | Card | Where | Her loss | His answer | About |
+|---|---|---|---|---|---|
+| 1 | **THE SEA GATE** | The undercroft behind the gate: the city's docks and machinery, dry, dark | The swing | Pushing | 2:30 |
+| 2 | **THE DROWNED STREETS** | The lower city, flooded to its ceilings, rooms of air above the waterline | Breath | His own air: run the dry rooms, dash the flooded ones | 2:30 |
+| 3 | **THE WARREN** | The city's service ways: ducts, cisterns, its machines' conduits | The sting | Hiding and crawling | 2:00 |
+| 4 | **THE TERRACES** | The city's tiers round its great shaft, open, high, dry | The chute | His running jump; descents in steps | 2:00 |
+| 5 | **THE GARDEN** | The crown: halls of carried keys, and a dry garden under glass, the sea's light falling through | The keys | Carrying | 2:00 |
+
+**1. THE SEA GATE.** *The opening (about 45 seconds, safe, no creatures that strike):* black; the grey theme carrying
+on from the Wreck's end card; the gate's last boom behind them (the deep one, heard, never seen again). Her dull light,
+then the city answers it: runes waking down the passage's walls, one after another, teal (the makers' thread from the
+Hold, now the city's own way: pulses running along studs to where he must go). It teaches the city in three things,
+each once: **a door she opens** (her touch-plate, as ever: the keys still work), **a lift** (the makers' platform on a
+column, his weight starts it: the city climbs for him now), **a ladder** (if kept: *Questions*). And **a lamp-crab**
+(below) in a fallen lamp: the first living thing, and the first light note. Then **the view:** the passage opens on
+the city's great shaft, tier on tier of the makers' city rising out of black water into the dark, and far above,
+faint, the garden's light. The goal shown, from the very bottom (the owner's lesson from the Wreck: show what they're
+aiming for and where it is). The old voice's first slot here, and a line of his.
+*The swing fails (early, hard):* the first gap, between the shaft's sea wall and the next quay, a makers' ring over it,
+too wide to jump. Whether he jumps for the ring or falls short, she shoots and takes it **on her own**, as she caught
+him over the causeway's break the first time in the Wreck (a rhyme the player will feel): the web, the stick, the draw
+in under the ring, the stretch, and at the stretch her grip gives. The tentacle slides off the ring and whips back
+limp; no ping. He drops into the pit under the gap (a dry dock, about two tiers deep): a jolt, crouched a beat, no
+harm, and he turns and looks at her. She has gone a step darker and slumps a row. The screen does not shake (that was
+the breach's). A saved checkpoint where he lands.
+*Pushing (his answer):* the dock's old blocks, the Coral's kind, used as he learned them, now harder: a two-block stair
+out of the dock onto the far quay (forward: the loss costs nothing behind). Then **on**: blocks through the rest of the
+chapter as the way up the docks (a block pushed off a quay drops into a channel and is the bridge; a block under a
+lift's column stops it at a tier). Her other powers still work and are used alongside: a short glide, a door, one
+creature she stings. Ends at the drowned streets' first stair down into the water: the card.
+
+**2. THE DROWNED STREETS.** *Breath's last good use:* he wades in and she rises over his helmet as in the Deep Run;
+a free stretch under water, no bar, the street's makers' lamps in the murk. *Breath fails (slow):* in a flooded
+crossing, in sight of a room of air, she slides down off his glass onto his pack, a string of bubbles; he reaches back
+and holds her in place for a moment. **The AIR bar** fades in, full (his suit's own air, the Conch's and the Reef's
+bar): she had been breathing for him. A saved checkpoint at the room of air ahead. *His answer:* the race between
+rooms. The streets are flooded to their ceilings; above the waterline are the makers' rooms of air (dry floors,
+runnable). He runs the dry rooms (his run doesn't work in water: section 3), drops into the flooded doors, walks and
+water-jumps the shortest line to the next room, its stair up into air filling the bar. Reading the route is the skill:
+the clock is his own breath. **Numbers (Proposed):** a bar of 20 seconds; the longest flooded stretch about 12 by the
+best line, about 15 by a first try's; never two long ones without a room between. **Running out** (the Conch's rule,
+failure costs ground): he blacks out and wakes in the last room of air he breathed in. Eels in the pipes (below),
+stung while she still can, so air and creatures together. Ends on dry stairs climbing out of the flood: the card.
+
+**3. THE WARREN.** *The sting's last good use:* a scuttler (below) comes for him; she lashes, it flees, as ever.
+*The sting fails (protective):* in a cistern hall, the next one comes; her tentacles come out short, a dull spark, no
+crackle. It flinches, a beat, and that beat is all she gives him; he turns his back to it to shield her and the
+nook beside him (built there for this) is his. A saved checkpoint in the nook. *His answer:* hiding (still in a nook,
+as in the Hull; she dims herself, what's left of her light) and crawling (the service ducts, 20px, where scuttlers
+can't follow). **The scuttlers are drawn to light,** so her shrinking light is the bait: the hiding is shielding her.
+Caught: hauled back to the last checkpoint (ground, never life). Her chute and keys still work: a glide out of a duct's
+mouth across a hall; doors.
+
+**4. THE TERRACES.** *The chute's last good use:* out of the warren onto the open terraces, a long glide down across the
+great shaft to a far tier: the most beautiful glide of the level, and the last. *The chute fails (nothing):* the next
+step off an edge, a drop of one tier onto a balcony right under it. She doesn't open. Her bell stirs on his back and
+sinks. He just falls, the short way, lands, crouched a beat, and looks over his shoulder. No collapse, no shake, no
+spectacle: the horror is that nothing happens. A saved checkpoint on the balcony. *His answer:* the running jump,
+measured: gaps between the tiers' quays at 50 to 55px (only a full running jump; section 3: 56px), each with a clear
+run-up of 80px or more; and **descents in steps**: drops he takes a ledge at a time, because overshooting a ledge drops
+him to the court far below, and the stairs back up are the cost (15 to 30 seconds, never below the checkpoint). Her
+keys still open the terraces' doors. Ends at the crown's first hall: the card.
+
+**5. THE GARDEN.** *The keys fail (reaching):* the hall's door; she reaches, slower than ever, the tentacle stopping a
+hand short of the plate, and falls. He waits for her a moment; nothing. Then he sees what the makers left beside every
+door here: a socket in the floor and, nearby, a key stone, worn smooth by use. A saved checkpoint at the door. *His
+answer:* carrying (the kit's stones and sockets): each door's stone found and carried to its socket, through a
+chapter that asks for everything he has left at once: pushing, his air in one last flooded cistern, hiding from the
+last scuttlers, the running jump, carrying (a tenth slower, as
+ever). The hardest stretch of the game, and his alone. *The garden:* the crown's dome, dry, ribbed glass, the
+sea's light falling through from above (they are near the surface but not through it: section 1 keeps that for the
+final level). Plants grown wild under it; the flower on its stem in the light, pink, the only warm colour in the city,
+the mural's own drawing (the rule of the coral, kelp and pearl). *The mural:* beside it. She reaches for the flower and
+can't lift it; her tentacle lies on it. He picks it himself (Down, as carrying), walks to the mural and puts it in
+himself: the first ingredient she doesn't place. It lights pink; the five lit; the sonar's ping; the cracked sixth.
+Then the second turn: she goes still. He feels it (her last stir stops), takes her off his pack into his arms, and
+stands. The old voice's last slot. Fade, the end card. The final level begins from that pose.
+
+*Her look, step by step.* Six states, one per loss and her start, each held from its loss to the next (`JELLY.dark`, 0
+to 5, saved with the checkpoint): **0** the Wreck's flat grey, sagging (as she ends it). **1 to 4** the grey deepening to
+slate, then charcoal, then near black; from 2 on it turns **glossy**: a hard white highlight along her bell's top, a
+second smaller one moving as she stirs, and a faint oily sheen (violet to green, thin) at her rim, so she reads as wet
+and alive, never flat. A row lower each loss, tentacles hanging longer, stirring less. **5** (the keys gone): black, the
+highlights the brightest thing on her, barely stirring. Her **light** shrinks a step each loss (30, 26, 22, 17, 12, then
+out as she goes still), cooler each time. *Readability:* a black jelly on a dark background is the risk, so the city
+pales as it rises (below), she gets a thin cool rim light from the city's runes, and her highlights never go.
+
+*The city's look (pure makers': no ship, no cerise).* The vocabulary of the Wreck's round 2, never simplified
+(`wkMakersBeam`, `wkMakersWall`, `WK_RUNES`, `wkGadget`): girders with pale lips and dark panelled cores, riveted seams,
+bevelled bolted panels with vents, rune columns, clamped pipes, switch boxes, valve wheels, cable loops; their edge
+light (white-teal on top, teal down the sides, black under). **Wet to dry, dark to light:** the sea gate and the drowned
+streets blue-black, lit only by runes and her; the warren close and dim, its machines still turning; the terraces open,
+pale stone and silver, a cool light from far above; the garden bright under glass. So as she darkens the world lightens
+round her: she stays readable and the contrast says what's happening. **What the makers were, shown, never said:**
+everything is built for bodies like hers (doorways tall and rounded like a bell, touch plates where a tentacle would
+reach, ramps beside stairs), and the key stones by every door, worn smooth, say they built for those of their own who
+could no longer reach: for the old and the weak. Statues on the terraces: tall, bell-headed, robed (the frieze's
+figures), seen closer than before, still veiled. The full answer stays with the final level, as the watchers' does.
+
+*Creatures.* No octopuses (left behind with the deep one). New, as section 1 asks:
+- **Eels** (the drowned streets): long, pale, living in the makers' pipes; a light in the pipe's mouth and bubbles
+  (the tell), then a lunge across the street. While she can, she stings them (the sting's rest, as in the Wreck); one
+  drawn, the next gets through: he's knocked back along the street (air and ground lost, never life).
+- **Scuttlers** (the warren to the garden): the city's scavengers, armoured, the size of a big dog, many-legged, who
+  hoard the makers' shiny fittings in heaps (comic: one runs off with a lamp, one fights another over a bolt). Drawn to
+  light. Their tell: their eye-stalks turn and glow; then they come at a scuttle. Caught: hauled back by the ankle to
+  their heap, then he walks out (the last checkpoint at worst). Can't crawl, can't climb ladders or ride lifts.
+- **The lamp-crab** (the light note, section 4's rule): small, shy, living in a fallen makers' lamp it drags about; it
+  follows him in the opening, flees from the first scuttler in the warren, and is in the garden at the end, peering at
+  her. Warm, never useful: it lights nothing he needs (Pillar 2: no stand-in for her light).
+- **The watchers:** not in the city (the gate shut them out). Seen once, through the garden's glass, high above, in the
+  sea's light, waiting. (Proposed; or left out entirely and saved for the final level.)
+
+*The old voice (slots for the owner's words).* Two, as the Wreck has two: **at the view** in chapter 1 (the goal; a
+starting point, to be rewritten: "YOU HAVE COME TO THE END OF THE ROAD") and **at the mural** (after she goes still;
+none suggested: it's the owner's line). None at the losses: they are hers and his, and a voice would make them a
+lecture. Barnes's own lines (drafted by me when built, the owner's to rewrite): at the view, and once in each chapter
+after the loss, a few words at most (e.g. "HANG ON, JELLY." / "I'VE GOT YOU."). Password: the owner's.
+
+*The music.* The grey theme carries in from the Wreck's end (D minor, 52; song `grey`). **Each loss takes a voice out of
+it,** so the music loses what she loses (Pillar 1): the breathy lead goes with breath; the slow heartbeat thins with the
+sting and stops with the chute; the glass and the pads thin, chapter by chapter; by the garden the tune is a single line
+of notes. **The city grows into the space she leaves:** its own drone (the makers' machines, a low organ-like hum in
+fifths, not her key's) rises chapter by chapter, colder, so the level never goes silent, only lonelier. In water the
+music is muffled (as in the Hull), with his breathing over it once the bar is back. **At the mural:** as he places the
+flower, the tune plays one last phrase and, for the first time, comes home to D (the grey theme's last E has never
+resolved). Then nothing: she goes still in silence. (Proposed; the resolution is the strongest single idea here and
+the owner's to accept or not.)
+
+*Jelly's eggs, two (the last of the ten).* Both found by his own skills, never by a power she may have lost, so neither
+is ever behind a loss. **The drowned streets:** in a flooded side room off the race, just reachable on one bar by the
+best line and back to air: a detour that tests his air. **The garden's halls:** behind a side door that wants a spare
+key stone carried from out of the way: the makers' nursery, a room of empty egg cradles, one still holding her egg,
+glowing faintly. (It says something about the makers and the eggs without a word; the one risk is that it says too
+much before the homecoming. My recommendation is to keep it.)
+
+*Checkpoints (failure costs ground, never life).* Two a chapter, saved, as in the Wreck: one at each chapter's card and
+one straight after each loss (rule 3), plus a third where a chapter runs long (the drowned streets' last room). Each a
+ratchet where the ground allows (a lift that won't go down again, a stair that seals). A fall, blackout, lunge or grab
+costs at most the climb back to the last one (15 to 30 seconds, never more than 40). **Her state is saved with the
+checkpoint** (which powers are gone, her colour, her light), so resuming mid-level is exactly where she was; a replay
+from the level select starts at the sea gate with her grey and every power but the swing's last ring still to lose.
+Test play: Left/Right on the row picks chapter and checkpoint (as the Wreck), its own save.
+
+*Rhyme, not repeat (Pillar 7): how each obstacle here differs from its echo in the final level.* The rule: here every
+obstacle is **mastery** (fast, precise, his whole body, her still on his back, the run his); there every one is
+**weight** (slow, no run, her in his arms, the burden itself the difficulty). The final level's design is its own;
+these are the lines it must not cross back over.
+
+| Here (losing her) | There (carrying her, still) |
+|---|---|
+| Pushing: puzzles of where (stairs, bridges, stops), several blocks, quick | Pushing with his arms full: he must set her down to push, and go back for her. Few blocks, heavy, slow |
+| Air: a race, run in the dry, route-reading, a bar of 20 seconds | If air is used there at all (section 6, Proposed): short, shallow, at a walk; the fear is for her, not the clock |
+| Hiding and crawling: creatures that hunt, timing, her dimming herself to hide him | Her light gone: hiding in true dark; crawling with her in his arms, slow, short |
+| Jumps: full running jumps at their limit, measured descents | No run: walking jumps only (37px), few, and every drop a careful step down |
+| Carrying: key stones to sockets, a puzzle of which and where | Carrying her: the condition of the whole level, not a task in it |
+
+*The reach check's states (`L.reach`, tests/reach.js).* One state per stretch between losses, each with the powers she
+still has then, each started at its loss's checkpoint, and traps judged with those powers only:
+1. **The opening, everything:** the first gap's near lip reachable; its far quay **not** (no running jump, glide or
+   other route crosses it, so the loss always plays: the ring is scripted, `anchors` off for the check).
+2. **The pit, no swing:** out of the pit, the chapter's end, every block stair (`everyStateSpots`, as the Coral).
+3. **The drowned streets, no swing:** every room of air and the chapter's end; the egg. Air isn't modelled by reach, so
+   the level's own test (`tests/lostcity.js`) walks the best line between rooms on an autopilot and checks it against
+   the bar with a margin (no stretch over 60 per cent of a bar by the best line).
+4. **The warren, no swing or breath:** every nook and duct, the chapter's end (the sting can't change ground).
+5. **The terraces, no chute** (`noChute`, as the Deep Run): every quay and the chapter's end; no drop that strands him
+   (traps); every fall lands at or above the checkpoint.
+6. **The garden, no keys:** sockets empty, its doors shut (the mural **not** reachable); stones set, open (reachable);
+   the nursery's egg.
+And across all of them, the owner's rule as a check: **after each loss, every later state is run with that power off,**
+so nothing ahead can need it; and no state leaves him stuck.
+
+*Conflicts with the rest of this document (flagged; not rewritten until the owner agrees).*
+1. **The air bar.** Section 6 (Proposed) and section 4's pacing (Decided, 2026-12-12: "once breath is given the air bar
+   is gone, so air can no longer be how he fails") say it's gone until the final level. The owner's pairing brings it
+   back in chapter 2. My recommendation: running out is the Conch's blackout, waking in the last air (ground lost), so
+   "failure costs ground, never life" still holds; both places to be rewritten.
+2. **Swimming.** Dropped (2026-12-11, the Reef: "Swimming is no longer planned anywhere"); the owner's pairing says he
+   "runs and swims". My recommendation: no swimming (it would be a new verb taught in the hardest level, and the run
+   doesn't work in water): he runs the dry rooms and walks and water-jumps the flooded ones, as in the Conch. To decide.
+3. **"The Lost City opens with a short, safe stretch of climb"** (section 4, pacing): climb is dropped; to read "a
+   short, safe stretch teaching the city".
+4. **"Ration she fails, then recovers... the one real failure kept for the end of the Lost City"** (section 4, pacing):
+   now five failures, none recovering. The principle survives (she never comes back); the sentence needs rewriting.
+5. **The chute already failed once, in the Wreck's breach** (collapse, a hard fall, the screen shaken), and was never
+   seen working again in the Wreck. So the Lost City must show it working before chapter 4 (a glide in chapters 1 and
+   3, the long one at chapter 4's start), and its failure must be unlike the breach's (nothing happens: above).
+6. **The old voice's rule** (2026-12-09: when he learns a skill, then once per area): I propose two slots, as the Wreck
+   already has (its survey and its mural). To decide.
+7. **The sling note in the Wreck** calls "the teal waking at her touch" "the Lost City's climb", and the 2026-12-08 log
+   "climbing is surfaces that shine teal at her touch": stale since climb was dropped. To tidy.
+8. **Ladders** (the owner's decision 5) are a new move for him (there are none in the game yet). His own body, not
+   hers, so they don't break Pillar 2; taught once in the opening. I recommend keeping them, few, where a lift would be
+   absurd. To confirm.
+9. **Section 1 and the final level climb "out of the sea".** Not a conflict, a constraint: the garden is under glass,
+   near the surface, never through it.
+
+*Building it (once agreed): a chapter at a time, a play test between.* Chapter 1 first, as the slice that proves the
+pieces the rest stand on: the level in tiles from the start (the Wreck's plan); the losses as one saved state
+(`LC.lost`, what each switches off: anchors, `noChute`, `sting`, the air bar on, doors needing sockets); her darkening
+and glossy pack (`JELLY.dark`); the grey theme's layers; the city's painting. Then one chapter per round, each with
+`tests/lostcity.js` growing, `reach.js` on the level (number 8), and the Workbench updated.
+
+*Questions for the owner* (the rest I'd build as written unless told otherwise): swimming (conflict 2); the old voice's
+two slots (6); ladders (8); the grey theme coming home to D at the flower; the makers' nursery egg; the chapter names.
+
 ---
 
 ## 12. Open questions
@@ -1747,6 +1989,7 @@ sling knocks it in); the heavy ring and yoke up in the tier's rafters are dim, r
 
 | Date | Change |
 |---|---|
+| 2026-12-14 | The Lost City proposed (mine, for the owner's approval; nothing built): five chapters (THE SEA GATE, THE DROWNED STREETS, THE WARREN, THE TERRACES, THE GARDEN), one loss and one of his skills each; four rules for every loss; her six looks to a glossy black; the city wet to dry, dark to light; eels, scuttlers, the lamp-crab; the old voice's two slots; the grey theme losing a voice with each loss; two eggs; checkpoints; the final level's rhymes; the reach check's states; nine conflicts flagged, none rewritten. Docs only. |
 | 2026-12-14 | The Wreck's music replaced (the owner's: "I was wrong about the shanty and the jig... more spacious atmosphere, keep the basic caribbean vibes but add a dark twist"): a dark habanera in D minor at 70 (Phrygian E flat, A7 flat 9), a steel pan's call and a far answer, the Caribbean rhythm section coming in across the Tops (`SND.pirate`, as before), muffled in the Hull (`SND.shanty`, as before). The grey theme (the owner's: "a minor key version of the white theme. It's sad, it's slow. It's Jelly drawing her last breath"): song `grey`, from the pearl to the Wreck's end (`SND.grey`). In the jukebox THE CREW'S JIG is gone (the Wreck's row plays it whole); THE GREY THEME after it. See the Wreck, the music |
 | 2026-12-14 | The Lost City's heart (the owner's): her powers fail in play there, one per chapter, in reverse order (the swing, breath, the sting, the chute, her tentacle's reach), each answered by one of his own skills; she darkens from grey to a shiny black, slumping; he places the flower in the mural himself. Climb dropped as her power. Replaces: powers working fully to the end of the Lost City, and bruised purple. |
 | 2026-12-14 | The Wreck's end (the owner's): their gate into the Lost City; he walks in; the deep one pulls their tower, the tower's arm, her stern and the last span down into the void; the gate slams; black, the grey theme alone; the end card. The climb up their wall removed. |

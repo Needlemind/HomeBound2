@@ -2205,6 +2205,49 @@ half the bar left, the dome's stone is seated with about half), and stone-to-soc
   past the eels the brave choice rather than the quick one. Say if the long line should be harder.
 - Reach doesn't run the current (it ignores air and carried stones as before).
 
+**Chapter 2 done (the owner's, 2026-12-14: "This is it, this chapter done").** The flume (step 2 above) is not built:
+the owner closed the chapter on step 1.
+
+**Decided (the owner's answers, 2026-12-14): chapter 3, THE WARREN.** The owner's four answers:
+- **One power: the sting** (as planned; the chute and the keys stay with chapters 4 and 5).
+- **The shape (the owner's words):** "this one is all about losing the sting, so she needs to start by stinging plenty
+  of enemies; they're swarmed by them but still moving forward; and then, just when it looks as though they're going to
+  get through this, she loses that power, the sting goes, she gets darker, and Barnes has to absolutely book it." This
+  replaces the plan's single scuttler before the loss and its hiding after it.
+- **On east,** beyond the far ledge (the level grows wider again).
+- **Merge chapters 1 and 2 to main** once the reach check passes.
+
+My reading in detail (*mine, for the owner to confirm before building*):
+- **Where:** through their door on the far ledge, the card THE WARREN: the city's service ways, dry, close and dim, its
+  machines still turning (rings of light turning slowly in round housings, braided columns of their light running up
+  through the floors), heaps of the makers' shiny fittings in the alcoves. About 2,400px on east, at about the far
+  ledge's height, a few steps up and down but no climb (the climbing is the terraces').
+- **The swarm (the sting at its best, about a minute):** scuttlers come out of their heaps as her light passes, in ones,
+  then twos and threes from both sides, more as he goes. She stings each as it reaches him and it flees (the plan's
+  "it flees, as ever"), and he keeps walking east: she wins every fight. Her sting doesn't tire in the swarm (no rest:
+  it's her last good use, and a rest would make it a fight she loses before she loses it). The pressure is the
+  numbers and the noise, not damage. The lamp-crab bolts from the first.
+- **The loss (protective, as planned):** a long gallery, the far end lit, the swarm thinning: through. Then the last
+  ones come out of the heaps ahead and behind; her tentacles come out short, a dull spark, no crackle; the nearest
+  flinches, one beat. She goes a step darker (3: glossy charcoal, the first highlight) and slumps a row; he turns his
+  back to them to shield her. The heartbeat drops out of the music. A saved checkpoint there (rule 3).
+- **The run (his answer):** he books it east, the swarm pouring after him: a chase. They run a little slower than his
+  full run and faster than his walk, so he has to build his run and keep it: low obstacles to clear with a running
+  jump without breaking stride, a gap or two, a door she opens on the move (her keys still work). Caught: dragged back
+  to the checkpoint at the loss (ground, never life; the loss itself never plays twice).
+- **The way out (crawling, the plan's other answer, kept):** the chase ends at a duct's mouth low in a wall, 20px: he
+  dives in on hands and knees, and they can't follow; their legs claw at the mouth behind him, eye-stalks glowing in
+  the dark, then go. Quiet. The duct runs on to its end over a hall, and her chute (still hers) carries them out across
+  it: the end of the chapter, THE TERRACES (for now, more to come).
+- **Hiding:** dropped from this chapter (the owner's shape has no place to stop). The Hull has it; the final level has
+  hiding in the true dark.
+- **Scuttlers:** as planned (armoured, many-legged, the size of a big dog, hoarding fittings; drawn to light; their
+  tell, eye-stalks turning and glowing before they come; one comic beat, one making off with a lamp). Can't crawl.
+- **Watchers:** perched over the door at the card and over the hall at the end; never in the swarm or the chase.
+- **Checkpoints:** the card; the loss. **Time:** about two minutes. **Reach:** a state for the warren, no swing or
+  breath (the sting changes no ground); the chase is checked by the level's own test (he outruns them running; they
+  catch him walking).
+
 
 ---
 
@@ -2233,6 +2276,7 @@ half the bar left, the dome's stone is seated with about half), and stone-to-soc
 
 | Date | Change |
 |---|---|
+| 2026-12-14 | The Lost City's chapter 2 closed (the owner's; the flume not built). Chapter 3, THE WARREN, decided (the owner's answers: the sting only; swarmed, she stings plenty as they push on, then just short of getting through it goes, she darkens, and he runs for it; on east), with my detailed reading for the owner to confirm. Docs only. |
 | 2026-12-14 | The Lost City's chapter 2, step 1 built: the makers' current (a surge east, a draw west stronger than he swims, every 5.5s; its tell, light along their lips; the court its lee), the hall's race (the stone his anchor), the air tight: about a sixth of the bar left at best, the short line failing at the wrong moment. |
 | 2026-12-14 | The Lost City's chapter 2 to be made a step up from level 4 (the owner's, decided; see its Decided note after the Built note): the makers' current (the Reef's tide, telegraphed by light along the conduits) in the streets, the race and the sealed hall (the stone his anchor); the air tightened to about a fifth left; the makers' flume as the climax, breaths snatched at grilles. Current and air first, then the pipe. Docs only. |
 | 2026-12-14 | The Lost City's dome made level 4's (the owner's): the vent drinks the water down (the makers' carved mouth beside the socket, `drawDrinkingVent` now shared in the kit), the planted air clear of the water's tint (the engine's `waterHoles`), level 4's surface and sounds, in the city's colours. |

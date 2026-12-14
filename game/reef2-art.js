@@ -288,65 +288,21 @@ function r2ArtTick(L){
     if(!L.leap) SND.sfx('drip', 0.7 + Math.random() * 0.6, Math.random() * 1.6 - 0.8, inA ? 0.8 : 0.35, 0.9); }
 }
 
-// THE MAKERS' LIFT, in the well's own language (game/kit.js: it is the same people's work, and the Wreck and the lost
-// city will build on it): the well's shaft (`makersShaftImg`) sunk in the back wall from the lip to the floor, rings of
-// light in it; two standing stones of her doors' stone framing it (the well mouth's pylons grown into posts: the west
-// one carries the lip's end), bands of light down them; the plate, her doors' stone with a rim of the spouts' pale cut
-// stone, her glyph in it; under it, when it's up, a column of her light from a socket in the floor (it rides on her
-// light, as a spout's stone does). r2LiftCharge: how awake it is (0 asleep; filling as it hums, the rings and bands
-// lighting from the floor up; 1 on the move; up top, resting, half)
-let R2_LIFT_SHAFT = null;
-const R2_LIFT_ROWS = (() => { const r = []; for(let y = R2_C.floor + 6; y < R2_D.floor - 2; y += 14) r.push(y); return r; })();
+// THE MAKERS' LIFT: the kit's (drawMakersLift, game/makers-art.js), first built here. r2LiftCharge: how awake it is
+// (0 asleep; filling as it hums, the rings and bands lighting from the floor up; 1 on the move; up top, resting, half)
+const R2_LIFT_SHAFT = {img: null};
+const R2_LIFT_ROWS = makersLiftRows(R2_C.floor, R2_D.floor);
 function r2LiftCharge(L){ const S = L.lift; if(!S) return 0;
   return S.m === 'up' || S.m === 'down' ? 1 : S.m === 'low' && S.wait > 0 ? Math.min(1, S.wait / R2_LIFT_T.hum) : S.m === 'high' ? 0.5 : 0; }
 const r2LiftUp = (L, y) => { const c = r2LiftCharge(L), S = L.lift || {};            // how lit a thing at height y is
   if(S.m === 'low') return 0.12 + 0.75 * Math.max(0, Math.min(1, c * 1.25 - (R2_D.floor - y) / (R2_D.floor - R2_C.floor)));   // filling up from the floor
   const near = Math.max(0, 1 - Math.abs(y - R2_LIFT.y) / 30);
   return 0.12 + c * (0.35 + 0.5 * near); };
-function r2LiftPost(L, x, top, bot, cap){
-  const P0 = MAKERS_PALE;
-  ctx.fillStyle = P0.shade; ctx.fillRect(x - 1, bot - 3, 8, 3); ctx.fillStyle = P0.lit; ctx.fillRect(x - 1, bot - 3, 8, 1);   // the plinth
-  for(let j = top; j < bot - 3; j++){ ctx.fillStyle = '#0c1218'; ctx.fillRect(x, j, 6, 1);
-    ctx.fillStyle = '#22323c'; ctx.fillRect(x + 1, j, 1, 1);                                          // lit down its left side
-    if(hash2(x + 3, j) < 0.08){ ctx.fillStyle = '#26302e'; ctx.fillRect(x + 3, j, 1, 1); } }          // stains
-  for(let j = bot - 9; j > top + 3; j -= 6){ ctx.fillStyle = MAKERS_TEAL(r2LiftUp(L, j)); ctx.fillRect(x + 2, j, 3, 1); ctx.fillStyle = '#1c3a40'; ctx.fillRect(x + 2, j + 1, 3, 1); }
-  if(cap){ ctx.fillStyle = P0.worn; ctx.fillRect(x - 1, top - 2, 8, 2); ctx.fillStyle = P0.lit; ctx.fillRect(x, top - 3, 6, 1); ctx.fillRect(x - 1, top - 2, 3, 1);
-    ctx.fillStyle = MAKERS_TEAL(0.3 + 0.6 * r2LiftCharge(L)); ctx.fillRect(x + 2, top + 1, 2, 2); }   // her glyph's bell, lit
-  else { ctx.fillStyle = P0.worn; ctx.fillRect(x - 1, top, 8, 2); ctx.fillStyle = P0.ink; ctx.fillRect(x - 1, top + 2, 8, 1); }   // a capital under the lip
-}
-function r2DrawLift(L){ const F = R2_LIFT, c = r2LiftCharge(L), y = Math.round(F.y), top = R2_C.floor, bot = R2_D.floor, P0 = MAKERS_PALE;
-  if(!R2_LIFT_SHAFT) R2_LIFT_SHAFT = makersShaftImg(F.w, bot - top, false);
-  ctx.drawImage(R2_LIFT_SHAFT, F.x, top);                                                          // the well's shaft
-  for(const ry of R2_LIFT_ROWS){ ctx.fillStyle = MAKERS_TEAL(r2LiftUp(L, ry)); ctx.fillRect(F.x + 2, ry, F.w - 4, 1); }   // its rings
-  ctx.fillStyle = P0.shade; ctx.fillRect(F.x + F.w / 2 - 6, bot - 1, 12, 1);                        // the socket in its floor
-  ctx.fillStyle = MAKERS_TEAL(0.2 + 0.7 * c); ctx.fillRect(F.x + F.w / 2 - 2, bot - 1, 4, 1);
-  if(y < F.lo - 1){ const b0 = y + F.h, mid = F.x + F.w / 2;                                        // her light, carrying it
-    for(let yy = b0; yy < bot - 1; yy++){ const u = (yy - b0) / Math.max(1, bot - 1 - b0);
-      ctx.fillStyle = `rgba(74,224,196,${(0.22 + 0.1 * Math.sin(yy * 0.3 - frame * 0.4)).toFixed(2)})`; ctx.fillRect(mid - 4, yy, 8, 1);
-      for(const k of [0, 1, 2]){ const sx = Math.round(mid + Math.sin(yy * 0.18 + frame * 0.12 + k * 2.1) * 3);   // its braided strands
-        ctx.fillStyle = MAKERS_TEAL(0.5 + 0.3 * Math.sin(yy * 0.5 + k - frame * 0.3) * (1 - u * 0.3)); ctx.fillRect(sx, yy, 1, 1); } }
-    if(frame % 6 === 0) burst(mid - 2 + Math.random() * 4, bot - 4 - Math.random() * (bot - b0 - 4), '#7affe6', 1); }
-  r2LiftPost(L, F.x - 6, top + 8, bot, false);                                                     // the west stone, carrying the lip's end
-  r2LiftPost(L, F.x + F.w, top - 10, bot, true);                                                   // the east stone, capped
-  for(let i = 0; i < F.w; i++) for(let j = 0; j < F.h; j++){                                       // the plate
-    const end = i < 2 || i >= F.w - 2, n = hash2(F.x + i, j + 40);
-    ctx.fillStyle = j === 0 ? (end ? P0.lit : n < 0.15 ? P0.worn : P0.face) : j === 1 ? (end ? P0.face : P0.shade) : j === F.h - 1 ? P0.ink
-      : end ? (j === 2 ? P0.shade : P0.deep) : n < 0.06 ? MAKERS_DARK.chip : '#0c1218';
-    ctx.fillRect(F.x + i, y + j, 1, 1); }
-  ctx.fillStyle = MAKERS_TEAL(0.2 + 0.6 * c); ctx.fillRect(F.x + 3, y + 3, F.w / 2 - 7, 1); ctx.fillRect(F.x + F.w / 2 + 4, y + 3, F.w / 2 - 7, 1);   // its inlay
-  drawMakersGlyphSmall(F.x + F.w / 2, y + 1, 0.3 + 0.7 * c);
-  ctx.fillStyle = P0.face; ctx.fillRect(F.x + F.w / 2 - 3, y + F.h, 6, 1); ctx.fillStyle = P0.ink; ctx.fillRect(F.x + F.w / 2 - 2, y + F.h + 1, 4, 1);   // where her light meets it
-  ctx.fillStyle = P0.shade; ctx.fillRect(F.x, y - 2, 2, 2); ctx.fillStyle = P0.lit; ctx.fillRect(F.x, y - 2, 2, 1);   // the stop
-}
+function r2DrawLift(L){ drawMakersLift(R2_LIFT, R2_C.floor, R2_D.floor, r2LiftCharge(L), y => r2LiftUp(L, y), R2_LIFT_SHAFT, R2_LIFT_ROWS); }
 // the blocks, the makers' own: their glyphs breathe; brighter leant on, pushed, or riding her light
 function r2BlockLit(L, b){ const S = L.lift, rides = S && (S.m === 'up' || S.m === 'down') && r2OnLift(b);
   return Math.min(1, 0.25 + 0.15 * Math.sin(frame * 0.04 + b.start.x) + (b.lean > 0 ? 0.35 : 0) + (rides ? 0.5 : 0)); }
-function r2LiftLit(L){ const F = R2_LIFT, c = r2LiftCharge(L), mid = F.x + F.w / 2;               // through the dark: halos
-  visGlow(mid, F.y + 3, 10, 0.12 + 0.3 * c, JELLY_COL[1]);
-  if(F.y < F.lo - 1) for(let yy = F.y + 16; yy < R2_D.floor; yy += 16) visGlow(mid, yy, 8, 0.22, JELLY_COL[1]);
-  visGlow(mid, R2_D.floor - 1, 6, 0.08 + 0.25 * c, JELLY_COL[1]);
-  for(const ry of R2_LIFT_ROWS){ const u = r2LiftUp(L, ry); if(u > 0.4) visGlow(mid, ry, 12, 0.18 * u, JELLY_COL[1]); }   // the rings as they wake
-  visGlow(F.x + F.w + 3, R2_C.floor - 8, 5, 0.08 + 0.2 * c, JELLY_COL[1]); }
+function r2LiftLit(L){ drawMakersLiftLit(R2_LIFT, R2_C.floor, R2_D.floor, r2LiftCharge(L), y => r2LiftUp(L, y), R2_LIFT_ROWS); }
 function drawR2World(L){
   // the puddle: flat, black, a glint on it now and then; rings where they came out of it
   ctx.fillStyle = '#060c10'; ctx.fillRect(R2_POOL.x0, R2_POOL.surf, R2_POOL.x1 - R2_POOL.x0, R2_POOL.bot - R2_POOL.surf);

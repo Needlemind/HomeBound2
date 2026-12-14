@@ -3,7 +3,7 @@
 // the lift up to the quay; the view up the great shaft (its line, the old voice; a key cuts it short); off the quay's
 // end she takes the ring on her own and her grip fails (no chute while he drops), into the dock: crouched, he looks at
 // her, a step darker (a saved checkpoint); the pit: one block a block short, two enough, the shelf's pushed too far
-// sinks and comes home; out, the duct's block pushed through; the glide down to the lower pier; their lock; the end.
+// sinks and comes home; out, under the fallen piece on hands and knees, the duct's block pushed through; the glide down to the lower pier; their lock; the end.
 // Resumed at the dock; Restart back to it.
 //   node tests/lostcity.js     Every line PASS; last line []. Screenshots tests/out/lostcity_*.png
 const path = require('path'), fs = require('fs');
@@ -64,13 +64,22 @@ let r;
     go(20);
     return {ph: [...ph], chute, feet: feet(), x: Math.round(P.x), cp: LEVEL.cp, saved: JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k => /prog|save/i.test(k)) || '{}') || '{}'), dark: JELLY.dark, noChute: LEVEL.noChute}; });
   check('the swing fails: shot, pull, draw, hold (trembling), slip; no chute as he drops; into the dock, crouched, he looks at her',
-    ['shot', 'pull', 'draw', 'hold', 'slip', 'down', 'stun'].every(k => r.ph.includes(k)) && !r.chute && r.feet === 4200 && r.x > 1380 && r.x < 1500, r);
+    ['shot', 'pull', 'draw', 'hold', 'hang', 'slip', 'down', 'stun'].every(k => r.ph.includes(k)) && !r.chute && r.feet === 4200 && r.x > 1380 && r.x < 1500, r);
   check('after: a checkpoint (the dock), Jelly a step darker, her chute back', r.cp === 1 && r.dark === 1 && !r.noChute, r);
+  r = await p.evaluate(() => { fresh(); LEVEL.viewed = true; stand(1300, 4100); until(() => !!LEVEL.loss, 200, () => P.grnd && P.x > 1360 ? ['ArrowRight', 'Space'] : ['ArrowRight']);
+    until(() => LEVEL.loss && LEVEL.loss.ph === 'hang', 100, []); const n0 = LEVEL.loss.k, x0 = P.x, y0 = P.y; let pose = 0, n = 0, moved = 0;
+    while (LEVEL.loss && LEVEL.loss.ph === 'hang'){ go(1, n % 2 ? ['ArrowLeft', 'Space'] : ['ArrowRight', 'ArrowUp']); n++; if (!LEVEL.loss || LEVEL.loss.ph !== 'hang') break; if (abilityFirst('pose') === 'hang') pose++; moved = Math.max(moved, Math.abs(P.y - (LC_RING.y + 22))); }
+    return {n, pose, moved, dx: Math.round(Math.abs(P.x - (LC_RING.x - 5)))}; });
+  check('the dangle: before her grip gives he hangs under the ring a while (arms up), keys or not, swinging in to rest under it',
+    r.n >= 60 && r.pose === r.n - 1 && r.moved <= 8.5 && r.dx <= 2, r);
   r = await p.evaluate(() => { fresh(); LEVEL.viewed = true; stand(1300, 4100); until(() => !!LEVEL.loss, 200, () => P.grnd && P.x > 1360 ? ['ArrowRight', 'Space'] : ['ArrowRight']);
     until(() => LEVEL.loss && LEVEL.loss.ph === 'hold', 100, []); go(12); return true; });
   await shot('ring');
   r = await p.evaluate(() => { until(() => LEVEL.loss && LEVEL.loss.ph === 'stun' && LEVEL.loss.k > 40, 300, []); return {spr: GAME.heroSprites() !== GAME.heroSprites.__none}; });
   await shot('dock');
+
+  r = await p.evaluate(() => ({w: LC.lift.w, h: LC.lift.h, cw: R2_LIFT.w, ch: R2_LIFT.h}));
+  check("the lift: the Coral's, its size (drawn by the same code: drawMakersLift)", r.w === r.cw && r.h === r.ch, r);
 
   // 5 RESUMED at the dock: there, dark, the card
   r = await p.evaluate(() => { fresh(1); return {x: Math.round(P.x), feet: feet(), dark: JELLY.dark, card: LEVEL.card && LEVEL.card.b, viewed: LEVEL.viewed}; });
@@ -97,6 +106,15 @@ let r;
     for (let i = 0; i < 80 && !(P.grnd && feet() === 4100); i++) go(1, ['ArrowRight', 'Space']);
     return {on, feet: feet(), x: Math.round(P.x)}; });
   check('up the two and out onto the far quay', r.on === 4160 && r.feet === 4100 && r.x >= 1490, r);
+
+  // 6b THE CRAWL: under the fallen piece only on hands and knees (walking, he stops at it; jumping can't clear it)
+  r = await p.evaluate(() => { stand(1960, 4100); go(1); go(120, ['ArrowRight']); const walked = Math.round(P.x + P.w);
+    stand(1960, 4100); go(1); for (let i = 0; i < 160; i++) go(1, P.grnd && i % 30 === 0 ? ['ArrowRight', 'Space'] : ['ArrowRight']); const jumped = Math.round(P.x + P.w);
+    stand(1960, 4100); go(1); const t = until(() => P.x > LC_CRAWL.x1 + 2, 600, () => P.x < LC_CRAWL.x1 - 2 ? ['ArrowRight', 'ArrowDown'] : ['ArrowRight']);
+    go(20, ['ArrowRight']); return {walked, jumped, t, crouch: P.crouch, feet: feet(), x0: LC_CRAWL.x0}; });
+  check('the crawl: walking or jumping, he stops at the fallen piece; on hands and knees under it, out the far side, standing',
+    r.walked <= r.x0 + 1 && r.jumped <= r.x0 + 1 && r.t >= 0 && !r.crouch && r.feet === 4100, r);
+  await shot('crawl');
 
   // 7 THE DUCT: too low to jump in, its block pushed on through
   r = await p.evaluate(() => { stand(2190, 4100); const t = until(() => P.x > LC_DUCT.x1 + 4, 1500, ['ArrowRight']); return {t, bx: Math.round(LC_B3.x)}; });

@@ -32,6 +32,8 @@ A bug found and not yet fixed: put `open` in Date, and the day when it's fixed.
 
 | Date | Found by | Part | What was wrong |
 |---|---|---|---|
+| 2026-12-14 | owner | game | The Lost City: roofs couldn't be seen (their undersides painted black), so his jump seemed short when he hit his head on them |
+| 2026-12-14 | owner | game | The Lost City: its lift was called the Coral's but wasn't (bigger, no standing stones, its light different) |
 
 ## Recovered from history
 

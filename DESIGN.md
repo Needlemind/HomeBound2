@@ -1983,7 +1983,13 @@ into the water (that stair can open chapter 2); (4) it is painted as one band, n
 climbs); (5) the losses are per checkpoint (`LC_CP[].lost`), not yet one saved `LC.lost`; (6) his line at the view,
 THE MAKERS' CITY. ALL THE WAY UP., and the password RUINS are stand-ins for the owner's own. Also changed: the
 Wreck's end card now reads ON TO THE LOST CITY; the test area is level 10. *Repainted the same day* in the early
-levels' makers' look (the owner's, above): the Wreck's girders, panels and pipes taken out.
+levels' makers' look (the owner's, above): the Wreck's girders, panels and pipes taken out. *After the owner's first
+play (same day):* every roof's underside now shows (a lip of the pale stone with a thread of their light in it, where
+it had been black), so he sees what he hits his head on; the passage and the lock are 60px high, under his jump (about
+70px), on purpose as low rooms; their lift is now the Coral's exactly (34 by 6, its stones, rings and light, drawn by
+the same code, `drawMakersLift`), mirrored only because the quay is east of it; when her grip fails he first hangs
+under the ring, arms up, swinging in to rest, unable to move, about a second and a half, the creaks quickening,
+before she lets go; and a crawl (the skill remembered): a fallen dome of theirs on the far quay, 20px under it.
 
 ---
 
@@ -2012,6 +2018,7 @@ levels' makers' look (the owner's, above): the Wreck's girders, panels and pipes
 
 | Date | Change |
 |---|---|
+| 2026-12-14 | The Lost City after the owner's first play (the owner's): roofs shown (lit undersides); the lift made the Coral's exactly (shared `drawMakersLift`); a dangle before her grip gives (he hangs, unable to move, then drops); a crawl under a fallen dome on the far quay. |
 | 2026-12-14 | The Lost City's look (the owner's): the early levels' makers, streamlined, their light as their magic (the runes), not the Wreck's straight lines and pipes; chapter 1 repainted so (smooth rounded stone, pale lips with a thread of light, standing stones, alcoves of runes, medallions, the Coral's lift, a swan-necked bough for the ring; the shaft in flowing terraces, domes and spires). The eels' homes: conduits, not pipes. |
 | 2026-12-14 | The Lost City, chapter 1 built (THE SEA GATE, for the play test): the opening, her door, the lamp-crab, their lift, the view up the shaft (THE END IS NEAR), the swing failing at the crane's ring into the dry dock (her first step darker, a checkpoint), the two-block pit, the duct, the glide, their lock. Its departures from the plan listed in its Built note. |
 | 2026-12-14 | The Lost City agreed (the owner's: "I agree with all of your proposed points"), with six answers: no swimming in the game; the old voice THE END IS NEAR and YOU ARE ALONE...; no ladders, no new moves; the flower's own brief theme (bright, summery, the landing's reflected) while he collects it; the nursery's egg, hard to find; the names kept, and a played walk through the garden carrying her, lifeless, with weight. The flagged conflicts rewritten (the air bar from the Lost City's chapter 2; the opening's stretch; the rationing note; climb's teal). Docs only. |

@@ -11,7 +11,8 @@
 //                 far above (the goal), a line of his, the old voice: THE END IS NEAR. Then the first gap, a ring over
 //                 it: whether he jumps for it or falls, she takes it on her own (as she first did over the causeway's
 //                 break) and her grip gives: he drops into the dry dock below (no harm), a checkpoint; she is a step
-//                 darker. HIS ANSWER, pushing: two of their blocks stacked under the gap is the way out. On: a block
+//                 darker. HIS ANSWER, pushing: two of their blocks stacked under the gap is the way out. On: under a
+//                 fallen piece of their city on hands and knees (the crawl, remembered); a block
 //                 barring their low duct, pushed out of it; a glide (her chute still works) down to the lower pier;
 //                 their lock, opened by her: the end of the chapter (THE DROWNED STREETS next)
 // Failure costs ground, never life. No air yet (dry). Chute, sting, keys; the swing taken in the first gap.
@@ -31,13 +32,14 @@ LC.dust = '#6a6670';
 const LC_GATE = {x1: 36};                                        // their gate, shut behind them
 const LC_PASS = {x0: 36, x1: 520, floor: 4200, roof: 4140};      // the passage in from it
 const LC_HALL = {x0: 520, x1: 640, floor: 4200, roof: 3990};     // the lift's hall
-const LC_LIFT = {x: 600, w: 40, y0: 4200, y1: 4100, h: 10, wait: 24, ride: 110, back: 150};   // their lift: up to the quay
+const LC_LIFT = {x: 600, w: 34, y0: 4200, y1: 4100, h: 6, wait: 24, ride: 110, back: 150};    // their lift (the Coral's, its size): up to the quay
 const LC_QUAY = {x0: 640, x1: 1380, y: 4100};                    // the sea wall's quay, open to the great shaft
 const LC_VIEW = {x: 940};                                        // where the view comes
 const LC_RING = {x: 1442, y: 4042};                              // the ring over the first gap
 const LC_DOCK = {x0: 1380, x1: 1920, floor: 4200};               // the dry dock under it (the pit)
 const LC_SLAB = {x0: 1500, x1: 1920, y: 4100, h: 12};            // the far quay's deck, over the dock
 const LC_SHELF = {x0: 1500, x1: 1700, y: 4180};                  // a shelf in the dock, under the deck
+const LC_CRAWL = {x0: 2030, x1: 2150, roof: 4080, top: 3960};  // a fallen piece of their city on the far quay: a crawl under it
 const LC_DUCT = {x0: 2200, x1: 2440, y: 4100, roof: 4070};       // their low duct (too low to jump in)
 const LC_EDGE = 2600;                                            // the glide's edge
 const LC_SUMP = {x0: 2600, x1: 2720, y: 4300};                   // under it: fallen short, steps back up
@@ -59,12 +61,15 @@ const LC_STACK = LC_SHELF.x0 - 20;                                // where the d
   S(LC_GATE.x1, LC_PASS.floor, LC_LIFT.x - LC_GATE.x1, LC_H - LC_PASS.floor, 'floor'); // its floor and the hall's
   S(LC_HALL.x0, 3880, LC_HALL.x1 - LC_HALL.x0, LC_HALL.roof - 3880, 'wall');          // the hall's roof
   S(LC_LIFT.x, LC_LIFT.y0 + LC_LIFT.h, LC_LIFT.w, LC_H - LC_LIFT.y0 - LC_LIFT.h, 'well');   // the lift's well
+  S(LC_LIFT.x + LC_LIFT.w, LC_LIFT.y0, LC_QUAY.x0 - LC_LIFT.x - LC_LIFT.w, LC_H - LC_LIFT.y0, 'floor');   // under its stone, the quay side
+  S(LC_LIFT.x + LC_LIFT.w, LC_QUAY.y, LC_QUAY.x0 - LC_LIFT.x - LC_LIFT.w, 8, 'quay');   // the quay's lip over that stone (as the Coral's)
   S(LC_QUAY.x0, LC_QUAY.y, LC_QUAY.x1 - LC_QUAY.x0, LC_H - LC_QUAY.y, 'quay');        // the quay, the sea wall
   S(LC_DOCK.x0, LC_DOCK.floor, LC_DOCK.x1 - LC_DOCK.x0, LC_H - LC_DOCK.floor, 'floor'); // the dock's floor
   S(LC_SLAB.x0, LC_SLAB.y, LC_SLAB.x1 - LC_SLAB.x0, LC_SLAB.h, 'deck');               // the far quay's deck over it
   S(LC_SLAB.x1 - 20, LC_SLAB.y + LC_SLAB.h, 20, LC_DOCK.floor - LC_SLAB.y - LC_SLAB.h, 'pier');
   S(LC_SHELF.x0, LC_SHELF.y, LC_SHELF.x1 - LC_SHELF.x0, LC_DOCK.floor - LC_SHELF.y, 'shelf');
   S(LC_SLAB.x1, LC_QUAY.y, LC_EDGE - LC_SLAB.x1, LC_H - LC_QUAY.y, 'quay');            // the far quay, the duct's floor, the run to the edge
+  S(LC_CRAWL.x0, LC_CRAWL.top, LC_CRAWL.x1 - LC_CRAWL.x0, LC_CRAWL.roof - LC_CRAWL.top, 'fallen');   // the fallen piece (one of their domes) (a crawl under it)
   S(LC_DUCT.x0, 3960, LC_DUCT.x1 - LC_DUCT.x0, LC_DUCT.roof - 3960, 'wall');           // the duct's roof
   S(LC_SUMP.x0, LC_SUMP.y, LC_SUMP.x1 - LC_SUMP.x0, LC_H - LC_SUMP.y, 'floor');        // the sump under the glide
   S(2640, 4255, 80, LC_SUMP.y - 4255, 'step'); S(2680, 4212, 40, 4255 - 4212, 'step');  // its steps up to the pier
@@ -88,7 +93,7 @@ LC.testStarts = LC_CP.map(c => 'SEA GATE: ' + c.name.toUpperCase());
 // the scenes, in frames
 const LC_IN = {fade: 90, boom: 24, card: [60, 260]};
 const LC_VW = {up: 200, stay: 330, back: 110, rise: 1050, line: 60, voice: 200};   // the view: up the shaft and back; when its lines come
-const LC_LOSS = {shot: 9, pull: 10, draw: 16, hold: 30, slip: 14, stun: 64, look: [26, 58]};
+const LC_LOSS = {shot: 9, pull: 10, draw: 16, hold: 20, hang: 84, slip: 14, stun: 64, look: [26, 58]};
 const LC_FIN = {fade: [10, 70], card: [40, 230], end: 250};
 const LC_CARD = 200;
 const LC_LINES = {view: "THE MAKERS' CITY. ALL THE WAY UP.", voice: 'THE END IS NEAR'};
@@ -228,7 +233,12 @@ function lcLossTick(L){
     if(Q.k >= T.draw){ Q.ph = 'hold'; Q.k = 0; } }
   else if(Q.ph === 'hold'){ P.x = back.x + ((Q.k >> 1) & 1) * 0.5; P.y = back.y;                // the stretch held, trembling: a beat too long
     if(Q.k % 6 === 0) SND.sfx('creak', 1.9 - Q.k * 0.01, kitPan(R.x), 0.3);
-    if(Q.k >= T.hold){ Q.ph = 'slip'; Q.k = 0; SND.sfx('snap', 0.6, kitPan(R.x), 0.8); SND.sfx('drop'); } }
+    if(Q.k >= T.hold){ Q.ph = 'hang'; Q.k = 0; } }
+  else if(Q.ph === 'hang'){ const k = Q.k, sw = Math.cos(k * 0.11) * Math.exp(-k / 34);           // he swings back in under it and hangs
+    P.x = under.x + (back.x - under.x) * sw + Math.sin(k * 0.07) * 0.6; P.y = under.y + (back.y - under.y) * sw * sw + (k > T.hang - 24 ? ((k >> 1) & 1) * 0.5 : 0);   // there, swaying,
+    P.vx = 0; P.vy = 0; P.dir = 1;                                                              //  nothing he can do; her grip going
+    if(k % Math.max(4, 14 - (k >> 3)) === 0) SND.sfx('creak', 2.1 - k * 0.006, kitPan(R.x), 0.25 + k * 0.002);
+    if(k >= T.hang){ Q.ph = 'slip'; Q.k = 0; SND.sfx('snap', 0.6, kitPan(R.x), 0.8); SND.sfx('drop'); } }
   else if(Q.ph === 'slip'){ if(Q.k === 1){ P.vx = 0.35; P.vy = 0.5; L.noChute = true; P.apexY = P.y; }   // her grip gives
     JELLY.dark = (Q.k >> 1) & 1 ? 1 : 0;
     if(Q.k >= T.slip){ Q.ph = 'down'; Q.k = 0; JELLY.dark = 1; } }
@@ -241,13 +251,15 @@ function lcLossTick(L){
     if(Q.k === T.look[0]) SND.sfx('gurgle', 0.45, kitPan(P.x), 0.2);
     if(Q.k >= T.stun){ L.loss = null; L.noChute = false; if(P.crouch && canStand()) setCrouch(false); P.dir = 1; } }
 }
+// he hangs from her in it, arms up (the sling's pose), from the pull to her grip giving
+defineAbility({id: 'lcpose', pose: () => LEVEL === LC && LEVEL.loss && ['pull', 'draw', 'hold', 'hang'].includes(LEVEL.loss.ph) ? 'hang' : null});
 // her tentacle in the scene: out to the ring and held; slipping off it and whipping back limp
 function lcLossTentacle(L){
   const Q = L.loss; if(!Q || Q.ph === 'down' || Q.ph === 'stun') return null;
   const h = lcPt(), R = LC_RING, d = Math.hypot(R.x - h.x, R.y - h.y);
   if(Q.ph === 'shot') return {x: h.x + (R.x - h.x) * Math.min(1, Q.k * 11 / d), y: h.y + (R.y - h.y) * Math.min(1, Q.k * 11 / d), taut: 0.6};
   if(Q.ph === 'slip'){ const u = Q.k / LC_LOSS.slip; return {x: R.x + (h.x - R.x) * u, y: R.y + 6 + (h.y + 14 - R.y) * u * u, taut: 0, limp: true}; }
-  return {x: R.x, y: R.y + 3, taut: Q.ph === 'hold' ? 1 : 0.8, tremble: Q.ph === 'hold'};
+  return {x: R.x, y: R.y + 3, taut: Q.ph === 'hold' || Q.ph === 'hang' ? 1 : 0.8, tremble: Q.ph === 'hold' || Q.ph === 'hang' ? (Q.ph === 'hang' ? 1 + Q.k / LC_LOSS.hang : 1) : 0};
 }
 
 // ── the blocks: nothing is lost (DESIGN.md: no loss may leave the player stuck). The dock's block against the near
@@ -283,7 +295,7 @@ function lcCrabTick(L){
 
 // ── the way: the places to head for; in the dock, the puzzle's next step ──
 const LC_WAY = [{x: 446, y: LC_PASS.floor - 30}, {x: 620, y: LC_LIFT.y0 - 24}, {x: LC_VIEW.x + 10, y: LC_QUAY.y - 24},
-  {x: LC_QUAY.x1 - 20, y: LC_QUAY.y - 24}, {x: 2180, y: LC_QUAY.y - 24}, {x: LC_DUCT.x1 + 20, y: LC_QUAY.y - 24}, {x: LC_EDGE - 10, y: LC_QUAY.y - 24},
+  {x: LC_QUAY.x1 - 20, y: LC_QUAY.y - 24}, {x: LC_CRAWL.x0 - 12, y: LC_QUAY.y - 12}, {x: 2180, y: LC_QUAY.y - 24}, {x: LC_DUCT.x1 + 20, y: LC_QUAY.y - 24}, {x: LC_EDGE - 10, y: LC_QUAY.y - 24},
   {x: LC_LOCK.x - 10, y: LC_LOW.y - 24}];
 const LC_STEP = [{x: LC_B2.x - 6, y: LC_DOCK.floor - 24}, {x: LC_B1.x + 26, y: LC_SHELF.y - 24}, {x: LC_STACK + 6, y: LC_SHELF.y - 44}];
 const lcInDock = () => lcFeet() > LC_QUAY.y + 20 && P.x + 5 > LC_DOCK.x0 && P.x < LC_DOCK.x1;
@@ -313,7 +325,8 @@ LC.reach = {
           {name: 'the quay', x0: LC_QUAY.x0, x1: LC_QUAY.x1, y: LC_QUAY.y},
           {name: 'the dock', x0: LC_DOCK.x0, x1: LC_SHELF.x0, y: LC_DOCK.floor},
           {name: 'the shelf', x0: LC_SHELF.x0, x1: LC_SHELF.x1, y: LC_SHELF.y},
-          {name: 'the far quay', x0: LC_SLAB.x0, x1: LC_DUCT.x0, y: LC_QUAY.y},
+          {name: 'the far quay', x0: LC_SLAB.x0, x1: LC_CRAWL.x0, y: LC_QUAY.y},
+          {name: 'past the crawl', x0: LC_CRAWL.x1, x1: LC_DUCT.x0, y: LC_QUAY.y},
           {name: 'past the duct', x0: LC_DUCT.x1, x1: LC_EDGE, y: LC_QUAY.y},
           {name: 'the sump', x0: LC_SUMP.x0, x1: 2640, y: LC_SUMP.y},
           {name: 'the lower pier', x0: LC_LOW.x0, x1: LC_LOCK.x, y: LC_LOW.y},
@@ -326,7 +339,7 @@ LC.reach = {
     {name: "the dock's block under the gap (one high: a block short)", set: lcSet(true, false, false, false), start: LC_DOCKSTART,
      expect: {'the shelf': true, 'the far quay': false}},
     {name: "and the shelf's on it (two high): out, and through the duct pushing its block (the lock shut)", set: lcSet(true, true, false, false), start: LC_DOCKSTART,
-     expect: {'the far quay': true, 'past the duct': true, 'the lower pier': true, 'the lock': false}},
+     expect: {'the far quay': true, 'past the crawl': true, 'past the duct': true, 'the lower pier': true, 'the lock': false}},
     {name: "the duct's block pushed out, the lock open (everything)", set: lcSet(true, true, true, true), start: LC_DOCKSTART, rides: true,
      expect: {'the far quay': true, 'past the duct': true, 'the sump': true, 'the lower pier': true, 'the lock': true, 'the quay': false}},
   ],

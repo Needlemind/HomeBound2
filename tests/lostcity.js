@@ -268,12 +268,22 @@ let r;
     LEVEL.play.lancerHit = was; return {m1: LS_EELS[1].mode, m2: LS_EELS[2].mode, hits: hits.length, cost: hits.length ? +(o - LEVEL.air.o2).toFixed(2) : 0}; });
   check("the race's short line: the conduit's two eels lunge together; she stings one (it flees), her sting resting, the other gets through: a shove, air lost",
     (r.m1 === 'stung' || r.m1 === 'gone') && r.hits === 1 && r.cost >= 0.15, r);
-  r = await p.evaluate(() => { fresh(3); for (const F of LS_EELS) F.mode = 'gone'; stand(LS_R1.x1 - 12, LS_R1.floor); go(1); const t = auto(1500, () => LEVEL.cp === LC_CP_R2);
-    return {t, out: LEVEL.air.out}; });
-  check('room 1 to room 2 by the short line: about 12 seconds of a 20-second bar; a checkpoint (room 2)', r.t > 0 && r.t < 16 * 60 && !r.out, r);
-  r = await p.evaluate(() => { fresh(3); for (const F of LS_EELS) F.mode = 'gone'; stand(4720, LS_LOW.floor); LEVEL.air.o2 = 1 - 200 / 1200; go(1); let min = 1;
-    const t = auto(1500, () => LEVEL.cp === LC_CP_R2 || LEVEL.air.out > 0, () => P.x + 5 > 4940 && feet() > LS_R2.floor); return {t, out: LEVEL.air.out, o: +LEVEL.air.o2.toFixed(2)}; });
-  check('the long line, along the street floor under the shelf (no eels): on one bar too', r.t > 0 && !r.out, r);
+  // THE MAKERS' CURRENT (the owner's, after the second play): room 1 to room 2 left at each moment of the tide (every
+  // 30 frames through its 330): on the surge he arrives with a little of the bar; against it, the short line doesn't
+  // arrive. The long line, under the shelf: swept back, he can breathe at the egg room's open water and go again
+  r = await p.evaluate(() => { const runs = {short: [], long: []};
+    for (const line of ['short', 'long']) for (let w = 0; w < LS_TIDE.period; w += 30){ fresh(3); for (const F of LS_EELS) F.mode = 'gone'; stand(LS_R1.x1 - 12, LS_R1.floor); go(1 + w);
+      let mo = 1; const t = auto(2400, () => { mo = Math.min(mo, LEVEL.air.o2); return LEVEL.cp === LC_CP_R2 || LEVEL.air.out > 0; }, line === 'long' ? () => P.x + 5 > 4940 && feet() > LS_R2.floor : null);
+      runs[line].push(LEVEL.air.out ? -1 : +mo.toFixed(2)); }
+    const best = a => Math.max(...a), outs = a => a.filter(v => v < 0).length; return {short: runs.short.join(' '), long: runs.long.join(' '), sb: best(runs.short), so: outs(runs.short), lb: best(runs.long), lo: outs(runs.long)}; });
+  check("the race against the makers' current, the short line: left at the right moment he arrives in room 2 with about a sixth of the bar; at the wrong one he doesn't arrive",
+    r.sb >= 0.1 && r.sb <= 0.3 && r.so >= 2, r);
+  check("the long line, under the shelf: on one bar at any moment (swept back, a breath at the egg room's open water)", r.lb >= 0.2 && r.lo === 0, r);
+  r = await p.evaluate(() => { fresh(2); stand(LS_COURT.x0 + 60, LS_COURT.floor); go(1); let still = 0; for (let i = 0; i < LS_TIDE.period; i++){ const x = P.x; go(1); if (Math.abs(P.x - x) < 0.01) still++; }
+    const lee = still; stand(LS_AVE.x0 + 200, LS_AVE.floor); go(1); let lo = 1e9, hi = -1e9; for (let i = 0; i < LS_TIDE.period; i++){ go(1); lo = Math.min(lo, P.x); hi = Math.max(hi, P.x); }
+    let tells = 0; for (let i = 0; i < LS_TIDE.period; i++) if (lsTell(i) === 0) tells++;
+    return {lee, swept: Math.round(hi - lo), tells}; });
+  check("the current: on the avenue it sweeps him to and fro (a surge east, a draw back west); down in the sunken court he's in its lee; one tell a cycle", r.lee >= 300 && r.swept > 60 && r.tells === 1, r);
 
   // 14 THE EGG, under room 1: down the slabs, to it, back up them into room 1, on one bar
   r = await p.evaluate(() => { fresh(3); stand(4660, LS_R1.floor); go(5); let worst = 1;
@@ -288,6 +298,9 @@ let r;
   r = await p.evaluate(() => { fresh(4); stand(LS_R2.x1 - 12, LS_R2.floor); go(1); const t = auto(2400, () => LEVEL.air.out > 0, () => P.x + 5 > 5950 && feet() > 4000);
     until(() => !LEVEL.air.out, 200, []); return {t, x: Math.round(P.x), feet: feet()}; });
   check('the sealed hall, no stone: too long for one breath; he blacks out and wakes in room 2', r.t > 0 && r.feet === 3990 && r.x > 5120, r);   // (room 2's floor)
+  r = await p.evaluate(() => { fresh(4); go(1); until(() => P.x > LS_R2.x1 + 1, 300, ['ArrowRight']); go(2); until(() => P.grnd, 400, []); let mx = 0;
+    for (let i = 0; i < 600; i++){ go(1, ['ArrowRight']); mx = Math.max(mx, P.x + 5); } return {mx: Math.round(mx)}; });
+  check("the hall's race, without the stone: swept back, he never gets past its first stretch", r.mx < 5330, r);
   // the stone is on the bottom below room 2's east edge: stepped off (stone or not), he lands beside it
   r = await p.evaluate(() => { fresh(4); go(1); const st = {x: Math.round(LS_STONE.x + 4), feet: Math.round(LS_STONE.y + 9)};
     until(() => P.x > LS_R2.x1 + 1, 300, ['ArrowRight']); go(2); const tl = until(() => P.grnd, 400, []); const land = {x: Math.round(P.x + 5), feet: feet()};
@@ -304,8 +317,8 @@ let r;
     const hole = (LC.waterHoles(0, 0)[0] || [])[3];   // (its air out of the water's tint, level 4's: the top down to its surface)
     const t2 = auto(1500, () => LEVEL.cp === LC_CP_R3 || LEVEL.air.out > 0, () => P.x + 5 > 5950 && feet() > LS_R3.floor);
     return {took, t, seated, o, tf, filled: +filled.toFixed(2), breathed, hole, t2, out: LEVEL.air.out, cp: LEVEL.cp}; });
-  check('the stone carried down the hall and up the mound, seated: the vent drinks the dome down (about 3s; its air clear of the water), he breathes in it; on to room 3 on one bar (a checkpoint)',
-    r.took && r.t > 0 && r.seated && r.o > 0.25 && r.tf > 120 && r.tf < 200 && r.breathed === 1 && r.hole === 79 && r.t2 > 0 && !r.out && r.cp === 5, r);
+  check('the stone carried down the hall (anchored against its race, slow: about a sixth of the bar left) and up the mound, seated: the vent drinks the dome down (about 3s; its air clear of the water), he breathes in it; on to room 3 on one bar (a checkpoint)',
+    r.took && r.t > 0 && r.seated && r.o > 0.1 && r.tf > 120 && r.tf < 200 && r.breathed === 1 && r.hole === 79 && r.o < 0.3 && r.t2 > 0 && !r.out && r.cp === 5, r);
   await shot('ch2_dome');
   r = await p.evaluate(() => { fresh(4); stand(LS_STONE.x + 4 - 5, LS_HALL.floor); go(1); go(1, ['ArrowDown']); go(2); const took = P.carry === LS_STONE;
     stand(5400, LS_HALL.floor); P.carry = LS_STONE; LEVEL.air.o2 = 0.01; go(100); until(() => !LEVEL.air.out, 200, []);

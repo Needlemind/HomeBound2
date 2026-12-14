@@ -2187,6 +2187,24 @@ half the bar left, the dome's stone is seated with about half), and stone-to-soc
 - **Order of building:** first the current and the tighter air (most of the step up, mostly the Reef's code), a play
   test; then the pipe (a new way of moving: the expensive part).
 
+**Built (2026-12-14), step 1: the makers' current and the tighter air** (`game/city-streets.js`, `LS_TIDE`, `LS_ZONES`).
+- **The tide:** every 5.5 seconds a surge east (1.3px a frame at its height) and a long draw west as strong, stronger
+  than he swims: against it he goes back. Measured: room 1 to room 2 by the short line, left at the best moment, he
+  arrives with about a sixth of the bar; left at the wrong one (4 of 11 moments tried) he doesn't arrive. A draw of
+  1.25 or less never failed him; 1.3 is where it starts to.
+- **The tell:** a second before each surge, light runs east along the threads of their lips under the water (a bright
+  head, a long tail), with a low rush (the Reef's surge sound). The motes in the water drift with it, streaked when it
+  runs hard.
+- **The lee:** the sunken court, below the street, is out of the current (its eel's ground, where she stings from his
+  helmet; somewhere to wait). *(Mine: the surge swept him past the eel before it could lunge.)*
+- **The hall's race:** its west half runs west always (0.8, more than he swims), dashes of light streaming along its
+  floor. Without the stone he never gets past its first stretch; with it he's anchored, at six tenths of his pace,
+  and reaches the dome with about a sixth of the bar. A stone set down in it rolls back west to its home.
+- **For the owner's play:** the long line, along the street floor under the shelf, is now the safer one: swept back,
+  he can breathe at the egg room's open water and go again. That's reading the rhythm, but it makes the short line
+  past the eels the brave choice rather than the quick one. Say if the long line should be harder.
+- Reach doesn't run the current (it ignores air and carried stones as before).
+
 
 ---
 
@@ -2215,6 +2233,7 @@ half the bar left, the dome's stone is seated with about half), and stone-to-soc
 
 | Date | Change |
 |---|---|
+| 2026-12-14 | The Lost City's chapter 2, step 1 built: the makers' current (a surge east, a draw west stronger than he swims, every 5.5s; its tell, light along their lips; the court its lee), the hall's race (the stone his anchor), the air tight: about a sixth of the bar left at best, the short line failing at the wrong moment. |
 | 2026-12-14 | The Lost City's chapter 2 to be made a step up from level 4 (the owner's, decided; see its Decided note after the Built note): the makers' current (the Reef's tide, telegraphed by light along the conduits) in the streets, the race and the sealed hall (the stone his anchor); the air tightened to about a fifth left; the makers' flume as the climax, breaths snatched at grilles. Current and air first, then the pipe. Docs only. |
 | 2026-12-14 | The Lost City's dome made level 4's (the owner's): the vent drinks the water down (the makers' carved mouth beside the socket, `drawDrinkingVent` now shared in the kit), the planted air clear of the water's tint (the engine's `waterHoles`), level 4's surface and sounds, in the city's colours. |
 | 2026-12-14 | The Lost City's chapter 2 after the owner's second play: the far ledge made rock to the bottom (a dry pocket under it let him walk out of the water at land speed); chapter 2's arrow wired in (chapter 1's had been pointing back west all chapter). |

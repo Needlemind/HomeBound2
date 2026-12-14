@@ -747,6 +747,23 @@ function lsGlow(L){
     if(F.mode === 'coil') lcBloom(F.x - F.dir * 8, F.y, 10, 0.25, [255, 150, 70]); }
   if(L.pk > 0){ const D = LS_DOME; lcBloom((D.x0 + D.x1) / 2, lsDomeSurf(L), 26, 0.18 * L.pk, [180, 240, 240]); }
 }
+// the makers' current, read (the owner's: telegraphed): the second before a surge, light runs east along the threads of
+// their lips under the water, a bright head and a fading tail; through the hall's race, dashes of it stream west always
+function lsCurrentGlow(L){
+  const x0 = camX - 8, x1 = camX + VW + 8, tell = lsTell();
+  for(const c of LC.solids){ const top = c.y; if(top <= LC.water + 4 || c.x > x1 || c.x + c.w < x0 || top < camY - 4 || top > camY + VH + 4) continue;
+    const a = Math.max(c.x, x0), b = Math.min(c.x + c.w, x1);
+    if(tell >= 0){ const head = camX - 30 + tell * (VW + 60), fade = Math.sin(Math.PI * Math.min(1, tell * 1.1));
+      for(let x = Math.round(Math.max(a, head - 90)); x < Math.min(b, head + 1); x++){ const k = lsZoneK(LS_ZONES[0], x) || lsZoneK(LS_ZONES[1], x); if(!k) continue;
+        const u = 1 - (head - x) / 90, al = Math.min(1, u * u * 1.3) * k * fade;                 // a bright head, a long fading tail
+        ctx.fillStyle = `rgba(200,255,244,${al.toFixed(2)})`; ctx.fillRect(x, top - 1, 1, 2);
+        if(u > 0.7){ ctx.fillStyle = `rgba(140,255,225,${(al * 0.5).toFixed(2)})`; ctx.fillRect(x, top - 2, 1, 1); ctx.fillRect(x, top + 1, 1, 1); } }
+      if(head > a && head < b && (lsZoneK(LS_ZONES[0], head) || lsZoneK(LS_ZONES[1], head))) lcBloom(head, top, 16, 0.55 * fade, [150, 255, 230]); }
+    const H = LS_ZONES[2];                                                      // the hall's race: always west
+    for(let x = Math.round(Math.max(a, H.x0 - H.ease)); x < Math.min(b, H.x1 + H.ease); x++){ const k = lsZoneK(H, x); if(!k) continue;
+      const ph = ((x + frame * 1.6) % 23 + 23) % 23; if(ph > 8) continue;
+      ctx.fillStyle = `rgba(190,255,240,${((1 - ph / 8) * 0.85 * k).toFixed(2)})`; ctx.fillRect(x, top - 1, 1, 2); } }
+}
 // the water itself (engine/water.js draws it; this is its light): soft shafts of light down from the open surfaces
 // (the rooms of air, the well brightest), a slow drift of motes
 function lsWaterFront(cx, cy, x0, x1, wy){
@@ -756,7 +773,9 @@ function lsWaterFront(cx, cy, x0, x1, wy){
     for(let i = 0; i < 3; i++){ const w0 = (sb - sa) * (0.3 + 0.2 * i), mid = sa + (sb - sa) * (0.25 + 0.25 * i) + Math.sin(frame * 0.01 + i + a) * 6, al = (0.035 + 0.015 * Math.sin(frame * 0.02 + i * 2 + a)) * k;
       const q = ctx.createLinearGradient(0, wy, 0, wy + len); q.addColorStop(0, `rgba(120,220,210,${al.toFixed(3)})`); q.addColorStop(1, 'rgba(120,220,210,0)');
       ctx.fillStyle = q; ctx.beginPath(); ctx.moveTo(mid - w0 / 2, wy); ctx.lineTo(mid + w0 / 2, wy); ctx.lineTo(mid + w0 / 2 + 18, wy + len); ctx.lineTo(mid - w0 / 2 + 6, wy + len); ctx.closePath(); ctx.fill(); } }
-  for(let k = 0; k < 14; k++){ const x = ((k * 73 - cx * 0.9 + Math.sin(frame * 0.006 + k) * 10) % VW + VW) % VW, y = wy + 4 + ((k * 41 + frame * 0.05 * (1 + (k & 3)) - cy * 0.1) % Math.max(1, VH - wy + 200) + 400) % Math.max(1, VH - wy);
-    if(y < wy + 2 || y > VH) continue; ctx.fillStyle = `rgba(150,220,210,${(0.15 + 0.1 * Math.sin(frame * 0.05 + k)).toFixed(2)})`; ctx.fillRect(x, y, 1, 1); }
+  const dr = LEVEL.drift || 0, cur = lsOn(LEVEL) ? lsCurrent(cx + VW / 2) : 0;   // (the motes go with the makers' current; streaked when it runs hard)
+  for(let k = 0; k < 22; k++){ const x = ((k * 73 - cx * 0.9 + dr + Math.sin(frame * 0.006 + k) * 10) % VW + VW) % VW, y = wy + 4 + ((k * 41 + frame * 0.05 * (1 + (k & 3)) - cy * 0.1) % Math.max(1, VH - wy + 200) + 400) % Math.max(1, VH - wy);
+    if(y < wy + 2 || y > VH) continue; ctx.fillStyle = `rgba(150,220,210,${(0.15 + 0.1 * Math.sin(frame * 0.05 + k)).toFixed(2)})`;
+    const len = Math.min(5, Math.round(Math.abs(cur) * 3)); ctx.fillRect(cur < 0 ? x : x - len, y, 1 + len, 1); }
   ctx.globalCompositeOperation = op;
 }

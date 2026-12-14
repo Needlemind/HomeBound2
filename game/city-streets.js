@@ -44,6 +44,36 @@ const lsNewAir = () => newAir({check: {x: LC_CP[LC_CP_R1].x, y: LC_CP[LC_CP_R1].
     if(!LS_STONE.socket && !LS_STONE.held) lsStoneHome(LS_STONE); }});        // (dropped anywhere, unseated: home to the bottom)
 function lsStoneHome(s){ s.x = s.home.x - 4; s.y = s.home.y - 9; s.vx = 0; s.vy = 0; s.socket = null; s.wash = 0; }
 
+// THE MAKERS' CURRENT (the owner's, after the second play: the Reef's tide, in the makers' look). The city's pumps
+// still breathe: a surge east (with him), then a long draw back west that pushes him back, every 5.5 seconds; a
+// second before each surge, light runs along the threads of their lips (the tell). In the streets it's free (her bell
+// over him); in the race it decides who arrives (leave on the surge). Through the sealed hall's west half a steady race
+// runs west, stronger than he walks: a stone in his arms anchors him (the Reef's rule), slow and heavy. Under the
+// water only; never in reach's runs (game/city.js: reach ignores air and carried stones)
+const LS_TIDE = {period: 330, surge: 110, draw: 190, S: 1.3, D: 1.3, tell: 60};   // (the draw stronger than he swims: against it he goes back)
+function lsTide(f = frame){ const T = LS_TIDE, p = ((f % T.period) + T.period) % T.period;
+  if(p < T.surge) return T.S * Math.sin(Math.PI * p / T.surge);
+  if(p < T.surge + T.draw) return -T.D * Math.sin(Math.PI * (p - T.surge) / T.draw);
+  return 0; }
+const lsTell = (f = frame) => { const T = LS_TIDE, p = ((f % T.period) + T.period) % T.period; return p >= T.period - T.tell ? (p - (T.period - T.tell)) / T.tell : -1; };   // 0..1 through the tell, or -1
+const LS_ZONES = [
+  {name: 'streets', x0: 3170, x1: 4440, tide: 1, ease: 60},          // the free swim (with her bell): to learn it
+  {name: 'race', x0: 4800, x1: 5110, tide: 1, ease: 30},             // room 1 to room 2 (the egg's room, under room 1, in its lee)
+  {name: 'hall', x0: 5300, x1: 5470, tide: 0, run: -0.8, ease: 24},  // the sealed hall's west half: a race west
+];
+const lsZoneK = (Z, x) => x < Z.x0 - Z.ease || x > Z.x1 + Z.ease ? 0 : Math.min(1, (x - Z.x0 + Z.ease) / Z.ease, (Z.x1 + Z.ease - x) / Z.ease);
+function lsCurrent(x, f = frame){ let c = 0; for(const Z of LS_ZONES){ const k = lsZoneK(Z, x); if(k > 0) c += k * ((Z.tide ? lsTide(f) * Z.tide : 0) + (Z.run || 0)); } return c; }
+const lsInHallRace = () => lsZoneK(LS_ZONES[2], P.x + 5) > 0.5;
+// the lee: down in the sunken court, below the street, the current passes over him (its eel's ground; somewhere to wait)
+const lsInLee = () => { const x = P.x + 5; return x > LS_COURT.x0 + 6 && x < LS_COURT.x1 - 6 && P.y + P.h > LS_AVE.floor + 12; };
+// what pushes him: under the water, not carrying, not in the lee, in play
+function lsWind(L){ if(L.reachOn || !lsOn(L) || L.breath || L.fin || P.carry || !inLevelWater() || lsInLee()) return 0; return lsCurrent(P.x + 5); }
+// carrying the stone through the hall's race: anchored, but leaning into it (slow and heavy)
+const lsSpeed = L => P.carry && lsOn(L) && inLevelWater() && lsInHallRace() ? 0.6 : 1;
+// what rolls a stone set down on the bottom: the hall's race (back west to the shaft under room 2, its home)
+const lsRoll = x => { const k = lsZoneK(LS_ZONES[2], x); return k > 0 ? LS_ZONES[2].run * k : 0; };
+LC_CARRY.current = lsRoll;
+
 // set up for where he starts (the level's start, a checkpoint, Restart)
 function lsReset(L){
   L.ch2 = L.cp >= LC_CP_STAIR; L.breathLost = L.cp >= LC_CP_R1; L.breath = null;
@@ -72,6 +102,8 @@ function lsCheckpoint(L, i){ if(L.cp >= i) return; L.cp = i; lcSaved().cp = i; s
 
 const lsHolds = L => !!L.breath || (!!L.air && L.air.out > 0);
 function lsTick(L){
+  if(lsOn(L) && !L.reachOn){ L.drift = (L.drift || 0) + lsCurrent(camX + VW / 2);   // (the motes go with the water)
+    if(lsTell() === 0 && lcFeet() > LC.water && Math.abs(lsCurrent(P.x + 5, frame + LS_TIDE.tell + 30)) > 0.3) SND.sfx('surge', 1.15, 0, 0.8); }   // a low rush building
   if(L.breath) lsBreathTick(L);
   if(L.air) airTick(L);
 }

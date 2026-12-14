@@ -89,7 +89,7 @@ const WK_UP = {pan: 170, rise: 300, fin: 100};                       // up their
 function wkHoldReset(L){
   const out = L.cp >= WK_CP_KEEL;
   L.hold = {st: out ? 'gone' : 'asleep', t: 0, pearl: out, cut: out ? 1 : 0, panel: null, dk: 0, stir: 0};
-  blocksReset([WK_HBLOCK]); if(out){ WK_HBLOCK.x = WK_HFACE - WK_HBLOCK.w; WK_HBLOCK.home = {x: WK_HBLOCK.x, y: WK_HBLOCK.y}; }
+  blocksReset([WK_HBLOCK]); if(out){ WK_HBLOCK.x = WK_HFACE; WK_HBLOCK.home = {x: WK_HBLOCK.x, y: WK_HBLOCK.y}; }
   wkPanel(!out);
   L.door = null; L.blaze = out ? {t: 99} : null; L.chase = null; L.lastR = null; L.spent = null; L.mural = null; L.muralDone = false; L.up = null; L.ping = 0; L.voice = null;
   for(const O of WK_ATT) octoReset(O);
@@ -273,7 +273,7 @@ function wkHoldUpdate(L){
 { const R = WK.reach, prep = R.prepare;
   R.prepare = L => { prep(L); L.door = null; L.mural = null; L.up = null; L.spent = null; L.chase = null; if(L.hold){ L.hold.st = 'asleep'; } wkPanel(true); blocksReset([WK_HBLOCK]); };
   const panel = (on, face) => L => { wkShSet(true, true)(L); L.reachJib = 'both'; wkJibPlace(L); L.reachLid = true; L.yoke = {k: 1}; wkYokePlace(L); wkPanel(on);
-    if(face) WK_HBLOCK.x = WK_HFACE - WK_HBLOCK.w; };   // (the block: where it lies, or pushed against the hoard's face)
+    if(face) WK_HBLOCK.x = WK_HFACE; };   // (the block: where it lies, or pushed against the hoard's face)
   R.goals.push({name: "the hold's floor", x0: 2620, x1: WK_HOLD.x1, y: WK_HOLD.y},
                {name: "the hoard's top", x0: WK_HOARD[3].x0, x1: WK_HOARD[3].x1, y: WK_HOARD[3].y},
                {name: 'by the panel', x0: WK_HOLD.x0, x1: WK_HOARD[0].x0, y: WK_HOLD.y},

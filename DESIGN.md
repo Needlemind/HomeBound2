@@ -2143,7 +2143,10 @@ it goes).
   bottom. Each half of the hall then takes about 15 seconds. Room 3: a checkpoint.
 - **Out of the flood:** dry stairs up from room 3; the light-well, open to the shaft, a glide (her chute) to the far
   ledge; their door, she opens it; through it, the fade, the card THE WARREN, the end (for now a replay starts at the
-  gate). Fallen into the well's water (too deep to breathe, its walls too high) he blacks out and wakes in room 3.
+  gate). Fallen into the well's water (too deep to breathe, its walls too high) he blacks out and wakes in room 3. The far ledge is rock to the bottom (the water stops at its face), and no arrow
+  shows in the well.
+- **The arrow** in chapter 2 is chapter 2's own: on east room to room, in room 2 to the stone below, carrying it to
+  the dome, then room 3, the lip, their door.
 - **The watchers** stay above the water (the owner's): in the lock's air over the stair, then room to room ahead of him.
 - **Checkpoints:** the stair, room 1, room 2, room 3 (test play lists them as DROWNED STREETS).
 - **Not built, for the owner:** (1) the watchers turning away when the stone comes out of the vent too early (they
@@ -2184,6 +2187,7 @@ it goes).
 
 | Date | Change |
 |---|---|
+| 2026-12-14 | The Lost City's chapter 2 after the owner's second play: the far ledge made rock to the bottom (a dry pocket under it let him walk out of the water at land speed); chapter 2's arrow wired in (chapter 1's had been pointing back west all chapter). |
 | 2026-12-14 | The Lost City's chapter 2 after the owner's first play (the owner's): the vent's stone moved from room 2's floor to the bottom just below its east edge (stepping off first lost it); a blackout sends it home there, held or dropped. |
 | 2026-12-14 | The Lost City's chapter 2 built: THE DROWNED STREETS (see its Built note): her bell over his helmet in the free swim, the court's eel stung, breath failing in the crossing (the AIR bar, 20 seconds), the race past the conduit's two eels or along the floor, the egg under room 1, the sealed hall and the dome's planted air, the light-well's glide, their door, THE WARREN. The level grows east to 6900. Three things flagged as not built, for the owner. |
 | 2026-12-14 | The Lost City's chapter 2, THE DROWNED STREETS, planned in detail and agreed (the owner's four answers): east through the lock (the level grows east), one waterline with rooms of air above it, the free swim, breath failing, the race rising past eels, air you plant as the centrepiece, the egg, out by stairs, a glide and a door; a bar of 20 seconds; the watchers stay above water. Docs only. |

@@ -35,6 +35,8 @@ A bug found and not yet fixed: put `open` in Date, and the day when it's fixed.
 | 2026-12-14 | owner | game | The Lost City: roofs couldn't be seen (their undersides painted black), so his jump seemed short when he hit his head on them |
 | 2026-12-14 | owner | game | The Lost City: its lift was called the Coral's but wasn't (bigger, no standing stones, its light different) |
 | 2026-12-14 | owner | game | The Lost City, chapter 2: the vent's stone could be lost: step off room 2 into the water before taking it and there was no way back up to it (and a stone dropped in the hall stayed there after a blackout) |
+| 2026-12-14 | owner | game | The Lost City, chapter 2: a dry pocket under the far ledge, below the waterline: walking east along the light-well's bottom took him out of the water (land speed, the water's tint gone) |
+| 2026-12-14 | owner | game | The Lost City, chapter 2: the guide arrow pointed back west all chapter (chapter 1's guide; chapter 2's was written but never wired in) |
 
 ## Recovered from history
 

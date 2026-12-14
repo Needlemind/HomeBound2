@@ -180,11 +180,14 @@ function drawLSDome(L){
 // ── the way: room to room ──
 const LS_WAY = [{x: 3300, y: 4100 - 24}, {x: 3560, y: LS_AVE.floor - 24}, {x: 4100, y: LS_COURT.floor - 24}, {x: LS_CROSS.x1 - 20, y: LS_CROSS.floor - 24},
   {x: LS_R1.x0 + 30, y: LS_R1.floor - 24}, {x: 4900, y: LS_SHELF.y - 24}, {x: LS_R2.x0 + 30, y: LS_R2.floor - 24}];
+// how far along chapter 2 (new ground for the arrow's wait): east, the dome's stone and its air counting as ground
+const lsProgress = L => P.x + 5 + (P.carry === LS_STONE ? 40 : 0) + (socketOn(LC_CARRY, LS_SOCK) ? 80 : 0);
 const LS_LATE = {dome: {x: LS_SOCK.x, y: LS_DOME.mound - 24}, r3: {x: LS_R3.x0 + 20, y: LS_R3.floor - 24}, lip: {x: LS_LIP.x1 - 6, y: LS_LIP.y - 24},
   door: {x: LS_DOOR.x - 10, y: LS_FAR.y - 24}, stone: {x: 0, y: 0}};
 function lsGuide(L){
   const x = P.x + 5;
-  if(x < LS_R2.x1 - 20) return LS_WAY.find(g => x < g.x - 12) || LS_WAY[LS_WAY.length - 1];
+  if(x > LS_LIP.x1 && x < LS_FAR.x0 && lcFeet() > LS_FAR.y + 20) return null;   // in the light-well's water: no way out but the dark (he wakes in room 3)
+  if(x < LS_R2.x0 + 20) return LS_WAY.find(g => x < g.x - 12) || LS_WAY[LS_WAY.length - 1];
   if(L.pk < 0.9 && x < LS_DOME.x1){ const st = LS_STONE;
     if(socketOn(LC_CARRY, LS_SOCK)) return LS_LATE.dome;
     if(P.carry === st) return LS_LATE.dome;

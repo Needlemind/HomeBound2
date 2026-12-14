@@ -166,7 +166,7 @@ const LC_STACK = LC_SHELF.x0 - 20;                                // where the d
   for(const [x, y] of [[6260, 3950], [6290, 3910], [6320, 3870], [6350, 3830]]) S(x, y, 30, 4070 - y, 'step');   // dry stairs up
   S(LS_LIP.x0, LS_LIP.y, LS_LIP.x1 - LS_LIP.x0, 4070 - LS_LIP.y, 'quay');               // the well's near lip
   S(LS_R3.x1, 3640, LS_LIP.x1 - LS_R3.x1, 3740 - 3640, 'wall');                          // the roof over the stairs
-  S(LS_FAR.x0, LS_FAR.y, LS_FAR.x1 - LS_FAR.x0, 4070 - LS_FAR.y, 'quay');               // the far ledge
+  S(LS_FAR.x0, LS_FAR.y, LC_W - 8 - LS_FAR.x0, LS_HALL.floor - LS_FAR.y, 'quay');      // the far ledge, solid to the bottom (no dry pocket under it: the water stops at its face)
   S(LS_FAR.x0 + 60, 3640, LC_W - LS_FAR.x0 - 60, 3870 - 3640, 'wall');                   // over their door and the way on
   S(LC_W - 8, 3640, 8, LC_H - 3640, 'wall'); }                                          // the level's east end
 LC.solids.push(LC_DOOR, LC_LOCKDOOR, ...LC_BLOCKS);
@@ -434,6 +434,7 @@ function lcTier(){ const f = lcFeet(), x = P.x + 5, on = (y) => Math.abs(f - y) 
   if(on(LC_TERR.y) && x >= LC_TERR.x0) return 1;
   return 0; }
 function lcGuide(L){
+  if(lsOn(L)) return lsGuide(L);                                                                // chapter 2's own (game/city-streets.js)
   if(L.cp === 0 && !LC_SOCK.stone && P.y > LC_QUAY.y){ const st = LC_CARRY.stones[0];          // the vent: its stone, then its socket
     return P.carry ? {x: LC_SOCK.x, y: LC_SOCK.y - 20} : {x: st.x + 4, y: st.y - 12}; }
   if(L.cp >= LC_CP_DOCK && lcInDock()){ const s = lcPitStep(); return s === 0 ? {x: LC_B2.x - 4, y: LC_DOCK.floor - 24} : LC_STEP[s]; }
@@ -447,7 +448,8 @@ function lcGuide(L){
   return LC_WAY.find(g => lcProgress(L) < g.x - 12) || null;
 }
 // how far along: the way east, then each tier of the climb (it doubles back) as new ground of its own
-const lcProgress = L => { if(L.cp >= LC_CP_DOCK && lcInDock()) return 1380 + lcPitStep() * 40 + (P.y < LC_SHELF.y - 30 ? 20 : 0);
+const lcProgress = L => { if(lsOn(L)) return 10000 + lsProgress(L);
+  if(L.cp >= LC_CP_DOCK && lcInDock()) return 1380 + lcPitStep() * 40 + (P.y < LC_SHELF.y - 30 ? 20 : 0);
   const T = lcTier(); if(!T) return P.x + 5;
   return 3000 + T * 400 + (T === 1 ? (LC_SOCK2.stone ? 60 : P.carry ? 20 : 0) : T === 2 ? (LC_SOCK2.stone ? 60 : P.carry ? 30 : 0) : T === 3 ? (P.x - LC_T3.x0) / 2 : T === 4 ? (P.x - LC_HIGH.x0) / 2 : P.x / 4); };
 

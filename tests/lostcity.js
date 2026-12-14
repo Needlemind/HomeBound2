@@ -327,9 +327,18 @@ let r;
   await shot('fin');
   r = await p.evaluate(() => { until(() => gameover, 400, []); return {gameover, win, cp: lcSaved().cp}; });
   check('the end: the level won (the end card)', r.gameover && r.win, r);
-  r = await p.evaluate(() => { fresh(5); stand(LS_LIP.x1 + 30, LS_HALL.floor); go(1); const t = until(() => LEVEL.air.out > 0, 1400, ['ArrowRight']); until(() => !LEVEL.air.out, 200, []);
-    return {t, x: Math.round(P.x), feet: feet()}; });
-  check("fallen into the light-well's water (too deep to breathe, its walls too high): he blacks out, wakes in room 3", r.t > 0 && r.feet === 3990 && r.x > 6110, r);
+  r = await p.evaluate(() => { fresh(5); stand(LS_LIP.x1 + 30, LS_HALL.floor); go(1); let maxX = 0, dry = 0, fast = 0, arrow = 0;
+    const t = until(() => { if (!LEVEL.air.out){ maxX = Math.max(maxX, P.x + P.w); if (!inLevelWater()) dry++; if (Math.abs(P.vx) > 0.7) fast++; if (guideNext()) arrow++; }
+      return LEVEL.air.out > 0; }, 1400, ['ArrowRight']); until(() => !LEVEL.air.out, 200, []);
+    return {t, maxX: Math.round(maxX), dry, fast, arrow, x: Math.round(P.x), feet: feet()}; });
+  check("fallen into the light-well's water (too deep to breathe, its walls too high): walking east along its bottom he stays in the water (the far ledge's face stops him, no dry pocket under it, never land speed) and no arrow; he blacks out, wakes in room 3",
+    r.t > 0 && r.maxX <= 6681 && !r.dry && !r.fast && !r.arrow && r.feet === 3990 && r.x > 6110, r);
+  // the arrow in chapter 2 is chapter 2's (it pointed back west to chapter 1's lock): east to the next room, the stone, the dome, the door
+  r = await p.evaluate(() => { const at = (cp, x, y, carry) => { fresh(cp); if (x) stand(x, y); if (carry){ P.carry = LS_STONE; LS_STONE.held = true; } go(1); const g = guideNext(); return g ? {gx: g.x, gy: g.y, px: Math.round(P.x + 5)} : null; };
+    return {stair: at(2, 3300, 4100), r1: at(3), r2: at(4, LS_R2.x1 - 30, LS_R2.floor), carry: at(4, 5320, LS_HALL.floor, true), r3: at(5), far: at(5, LS_FAR.x0 + 20, LS_FAR.y), stone: {x: LS_STONE.home.x}}; });
+  check("chapter 2's arrow: from the stair, room 1 and room 3 it points on east; in room 2 at the stone on the bottom below; carrying it, at the dome; on the far ledge, at their door",
+    r.stair && r.stair.gx > r.stair.px && r.r1 && r.r1.gx > r.r1.px && r.r3 && r.r3.gx > r.r3.px && r.r2 && Math.abs(r.r2.gx - r.stone.x) < 2 && r.r2.gy > 4200 &&
+    r.carry && r.carry.gx === 5560 && r.far && r.far.gx >= 6778, r);   // (the dome's socket; their door)
 
   // the watchers in chapter 2: only ever above the water, in the open air; on ahead room to room
   r = await p.evaluate(() => { const rock = (x, y) => LEVEL.colliders.some(c => c.t === 'g' && x >= c.x - 6 && x < c.x + c.w + 6 && y >= c.y - 8 && y < c.y + c.h + 14);

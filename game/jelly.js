@@ -150,7 +150,7 @@ const HERO_JELLY_BLEACH = [0.2, 0.4, 0.6, 0.8, 1].map(b => { const keep = {...HE
   const out = JELLY_PACK.map(buildHeroSprites); Object.assign(HERO_PAL, keep); return out; });
 const jellyBleachStep = () => Math.min(5, Math.round((JELLY.bleach || 0) * 5));   // 0 her own colour, 5 white
 GAME.heroSprites = () => {
-  if(P.chute || P.fold > 0 || JELLY.away) return HERO;
+  if(P.chute || P.fold > 0 || JELLY.away || JELLY.helm) return HERO;   // (JELLY.helm: on his helmet, the Lost City draws her there)
   const th = JELLY.thrill || 0;
   if(th > 0) return (th > 16 || (th >> 2) & 1 ? HERO_JELLY_BRIGHT : HERO_JELLY)[(th >> 1) & 1];   // a quick shiver (her two beats, fast), bright, then fading back
   if(jellyDarkens() && !JELLY.grey){ const k = jellyDarkK(); return heroJellyDark(k, (frame >> 7) & 1)[(frame >> (k >= 4 ? 7 : 6)) & 1]; }   // darkening (the Lost City)

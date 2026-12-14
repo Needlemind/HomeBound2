@@ -86,8 +86,16 @@ const LC_PERCH = [
   [[1488, 4072], [1626, 4060], [1772, 4078], [1902, 4054]],
   [[2100, 3800], [2306, 3924], [2470, 3900], [2590, 3930]],
   [[2420, 3798], [2602, 3734], [2726, 3800], [2866, 3930]],
-  [[2900, 3942], [2942, 3908], [2862, 3930], [2966, 3952]]];
+  [[2900, 3942], [2942, 3908], [2862, 3930], [2966, 3952]],
+  // chapter 2: above the water only (the owner's), in the lock's air over the stair, then the rooms of air ahead of him
+  [[3070, 3990], [3170, 3972], [3280, 3996], [3370, 3978]],
+  [[4570, 3972], [4632, 3958], [4706, 3984], [4762, 3968]],
+  [[5132, 3950], [5188, 3940], [5240, 3962], [5284, 3986]],
+  [[6130, 3925], [6196, 3906], [6306, 3812], [6420, 3768]],
+  [[6560, 3830], [6700, 3896], [6630, 3850], [6860, 3900]]];
 function lcWatchStage(L){
+  if(L.cp >= LC_CP_STAIR){ const x = P.x + 5;                                           // chapter 2: the room of air ahead of him
+    return x < LS_CROSS.x0 && !L.breathLost ? 5 : x < LS_R1.x1 + 30 ? 6 : x < LS_DOME.x1 ? 7 : x < LS_LIP.x1 ? 8 : 9; }
   if(L.cp < LC_CP_DOCK) return 0;
   const T = lcTier(); if(T === 5) return 4; if(T >= 3) return 3;
   if(T >= 1 || (P.x + 5 > LC_SLAB.x1 && !lcInDock())) return 2;

@@ -2112,6 +2112,49 @@ it goes).
 - **Numbers (to set in play):** a bar of 20 seconds; the longest dash about 12 by the best line, about 15 on a first
   try; never two long dashes without a room between. Running out: blacks out, wakes in the last room he breathed in.
 
+**Built (2026-12-14), chapter 2, THE DROWNED STREETS (`game/city-streets.js`; its shapes in `game/city.js`, its look in
+`game/city-art.js`):** to the plan above; where it differs, marked *(mine)*. The level is now 6900 by 4480.
+- **The free swim:** down their stair the card and a checkpoint (the stair); as his head goes under she rises off his
+  pack over his helmet (the Deep Run's bell) and breathes for him; no bar. The sunken avenue (two fallen columns, water
+  jumps), the long slow sink into the court; its eel lunges from its conduit and she stings it from his helmet. About
+  40 seconds, not 30.
+- *(mine)* **She is over his helmet only while his head is under.** Back up their stair out of the water she settles on
+  his pack again (her chute works there), and rises again as he goes back in.
+- **Breath fails** in the crossing, room 1's light up the stair ahead: a held scene. A string of bubbles; she slides
+  down off his glass onto his pack; a step darker (`JELLY.dark` 2). The AIR bar fades in, full. The checkpoint is room
+  1, saved as the scene ends (rule 3: she never fails twice).
+- *(mine, for the owner)* **He turns and looks back at her; he doesn't reach back and hold her.** There's no
+  reaching-back pose for him yet. Adding one means a change to his sprites (engine/hero.js). Say if you want it.
+- **The bar:** 20 seconds under water; any air fills it (a room, the dome, his head out at an open surface). Running
+  out he blacks out and wakes where he last breathed standing; a stone he was carrying goes home.
+- **The race:** room 1 to room 2 two ways. The short line drops onto a shelf past the eels' conduit: two eels hang
+  at its mouth together, both lunge, she stings the first, her sting resting, and the second gets through (a shove and
+  18% of his air). Jumping as they coil dodges both; following one back to its conduit as it swims home slips past. About
+  12 seconds. The long line runs along the street's floor under the shelf (no eels): about 17 seconds.
+- **The egg,** under room 1, on the street's floor: down a stair of slabs, to it, back up them into room 1, about 15
+  seconds there and back.
+- *(mine)* **The egg's room has one-way slabs** (he jumps up through them, Down drops through), and the shelf's west
+  end is one. Thick ledges in the water had him bumping his head on every jump.
+- **The sealed hall (air you plant):** too long for one breath (he blacks out, wakes in room 2). The vent's stone on
+  room 2's floor, carried down into the hall and up the vent's mound (steps low enough to climb carrying) into the dome
+  over it; seated, the dome fills in about 3 seconds and he breathes there. Each half of the hall then takes about 15
+  seconds. Room 3: a checkpoint.
+- **Out of the flood:** dry stairs up from room 3; the light-well, open to the shaft, a glide (her chute) to the far
+  ledge; their door, she opens it; through it, the fade, the card THE WARREN, the end (for now a replay starts at the
+  gate). Fallen into the well's water (too deep to breathe, its walls too high) he blacks out and wakes in room 3.
+- **The watchers** stay above the water (the owner's): in the lock's air over the stair, then room to room ahead of him.
+- **Checkpoints:** the stair, room 1, room 2, room 3 (test play lists them as DROWNED STREETS).
+- **Not built, for the owner:** (1) the watchers turning away when the stone comes out of the vent too early (they
+  can't see under the water); (2) her doors under the water costing time and air; (3) the race rises only a little
+  (room 1 at 4010, rooms 2 and 3 at 3990). The verticality in this chapter is down into the court and the egg's room
+  and back up, not rooms stacked up a tall block. Say if you want the rooms stacked higher.
+- **Art:** their drowned streets painted (facades of round-topped rune windows, the court's great medallion, standing
+  lamps and lamps hung from the roofs still burning, the eels' round conduit mouths, the dome's rim and runes, tide-lines
+  in the rooms of air, their door's arch). The water is the engine's now, with soft shafts of light down from the open
+  surfaces (the well's brightest) and drifting motes. The eels are drawn as eels: long, dark, a pale belly, teal spots
+  that burn orange as they coil.
+
+
 ---
 
 ## 12. Open questions
@@ -2139,6 +2182,7 @@ it goes).
 
 | Date | Change |
 |---|---|
+| 2026-12-14 | The Lost City's chapter 2 built: THE DROWNED STREETS (see its Built note): her bell over his helmet in the free swim, the court's eel stung, breath failing in the crossing (the AIR bar, 20 seconds), the race past the conduit's two eels or along the floor, the egg under room 1, the sealed hall and the dome's planted air, the light-well's glide, their door, THE WARREN. The level grows east to 6900. Three things flagged as not built, for the owner. |
 | 2026-12-14 | The Lost City's chapter 2, THE DROWNED STREETS, planned in detail and agreed (the owner's four answers): east through the lock (the level grows east), one waterline with rooms of air above it, the free swim, breath failing, the race rising past eels, air you plant as the centrepiece, the egg, out by stairs, a glide and a door; a bar of 20 seconds; the watchers stay above water. Docs only. |
 | 2026-12-14 | The Lost City's chapter 1 made tall and tricky (the owner's fourth look; see its Built note): a switchback climb up the sea wall (a stone sent up a jet, a second vent, a running jump, a glide past two hanging bells), two gloams dropping from roofs (stung, gone; never a life), the watchers as teal jellyfish flying on ahead, and the chapter's end in deep water down their stair (breath waits for chapter 2). The lower pier and lock raised 170px; the band's pictures drawn in tiles (a frame back to about 1.5ms). |
 | 2026-12-14 | The Lost City's view (the owner's): a vista's spot (the pool of light, the motes, the eye) so players know to stop; up the shaft five times as far, the city going on up and away (a tall picture painted as he comes and dropped after); his line HOW IS THIS EVEN POSSIBLE?; the password VISTA (was RUINS). |

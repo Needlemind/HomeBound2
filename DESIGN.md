@@ -1850,9 +1850,17 @@ highlights the brightest thing on her, barely stirring. Her **light** shrinks a 
 out as she goes still), cooler each time. *Readability:* a black jelly on a dark background is the risk, so the city
 pales as it rises (below), she gets a thin cool rim light from the city's runes, and her highlights never go.
 
-*The city's look (pure makers': no ship, no cerise).* The vocabulary of the Wreck's round 2, never simplified
-(`wkMakersBeam`, `wkMakersWall`, `WK_RUNES`, `wkGadget`): girders with pale lips and dark panelled cores, riveted seams,
-bevelled bolted panels with vents, rune columns, clamped pipes, switch boxes, valve wheels, cable loops; their edge
+*The city's look (pure makers': no ship, no cerise).* **Decided (the owner's, 2026-12-14, after the first build):
+"stream lined, beautiful, technically similar to magic (the runes!), not straight lines and metal pipes everywhere. The
+vents in the early levels work because they're not like that."** The makers of the early levels (the well, the spouts,
+the Coral's lift), not the Wreck's machinery, which was theirs bolted onto a stranger's ship: their dark stone (her
+doors'), smooth and seamless, rounded where it turns free; a lip of the spouts' pale cut stone along what he walks on, a
+thread of their light set in it, small lenses along it; standing stones with lit bands and her glyph's bell (the well
+mouth's; a tall one banded only at its head, never like rungs: there are no ladders); alcoves the shape of her door
+holding columns of their runes; oval medallions carrying her glyph; rings of light (the well's) and braided columns of
+it (the Coral's lift); a swan's neck of stone holding the ring out on a strand of light. Their light is their
+machinery: no panels, rivets, girders, pipes, gadgets. Far off, the city in flowing terraces, domes ringed with light,
+slender spires lit at their tips, arched bridges. Old: stained from the lips, chipped, moss, sparingly. Their edge
 light (white-teal on top, teal down the sides, black under). **Wet to dry, dark to light:** the sea gate and the drowned
 streets blue-black, lit only by runes and her; the warren close and dim, its machines still turning; the terraces open,
 pale stone and silver, a cool light from far above; the garden bright under glass. So as she darkens the world lightens
@@ -1863,7 +1871,7 @@ could no longer reach: for the old and the weak. Statues on the terraces: tall, 
 figures), seen closer than before, still veiled. The full answer stays with the final level, as the watchers' does.
 
 *Creatures.* No octopuses (left behind with the deep one). New, as section 1 asks:
-- **Eels** (the drowned streets): long, pale, living in the makers' pipes; a light in the pipe's mouth and bubbles
+- **Eels** (the drowned streets): long, pale, living in the makers' conduits (round-mouthed, the Crags' kind: not pipes, per the look above); a light in the conduit's mouth and bubbles
   (the tell), then a lunge across the street. While she can, she stings them (the sting's rest, as in the Wreck); one
   drawn, the next gets through: he's knocked back along the street (air and ground lost, never life).
 - **Scuttlers** (the warren to the garden): the city's scavengers, armoured, the size of a big dog, many-legged, who
@@ -1974,7 +1982,8 @@ block in a duct, not a block dropped into a channel as a bridge or one stopping 
 into the water (that stair can open chapter 2); (4) it is painted as one band, not tiles yet (tiles when the level
 climbs); (5) the losses are per checkpoint (`LC_CP[].lost`), not yet one saved `LC.lost`; (6) his line at the view,
 THE MAKERS' CITY. ALL THE WAY UP., and the password RUINS are stand-ins for the owner's own. Also changed: the
-Wreck's end card now reads ON TO THE LOST CITY; the test area is level 10.
+Wreck's end card now reads ON TO THE LOST CITY; the test area is level 10. *Repainted the same day* in the early
+levels' makers' look (the owner's, above): the Wreck's girders, panels and pipes taken out.
 
 ---
 
@@ -2003,6 +2012,7 @@ Wreck's end card now reads ON TO THE LOST CITY; the test area is level 10.
 
 | Date | Change |
 |---|---|
+| 2026-12-14 | The Lost City's look (the owner's): the early levels' makers, streamlined, their light as their magic (the runes), not the Wreck's straight lines and pipes; chapter 1 repainted so (smooth rounded stone, pale lips with a thread of light, standing stones, alcoves of runes, medallions, the Coral's lift, a swan-necked bough for the ring; the shaft in flowing terraces, domes and spires). The eels' homes: conduits, not pipes. |
 | 2026-12-14 | The Lost City, chapter 1 built (THE SEA GATE, for the play test): the opening, her door, the lamp-crab, their lift, the view up the shaft (THE END IS NEAR), the swing failing at the crane's ring into the dry dock (her first step darker, a checkpoint), the two-block pit, the duct, the glide, their lock. Its departures from the plan listed in its Built note. |
 | 2026-12-14 | The Lost City agreed (the owner's: "I agree with all of your proposed points"), with six answers: no swimming in the game; the old voice THE END IS NEAR and YOU ARE ALONE...; no ladders, no new moves; the flower's own brief theme (bright, summery, the landing's reflected) while he collects it; the nursery's egg, hard to find; the names kept, and a played walk through the garden carrying her, lifeless, with weight. The flagged conflicts rewritten (the air bar from the Lost City's chapter 2; the opening's stretch; the rationing note; climb's teal). Docs only. |
 | 2026-12-14 | The Lost City proposed (mine, for the owner's approval; nothing built): five chapters (THE SEA GATE, THE DROWNED STREETS, THE WARREN, THE TERRACES, THE GARDEN), one loss and one of his skills each; four rules for every loss; her six looks to a glossy black; the city wet to dry, dark to light; eels, scuttlers, the lamp-crab; the old voice's two slots; the grey theme losing a voice with each loss; two eggs; checkpoints; the final level's rhymes; the reach check's states; nine conflicts flagged, none rewritten. Docs only. |

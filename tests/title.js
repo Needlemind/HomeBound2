@@ -26,8 +26,8 @@ const line = (name, ok, r) => console.log(JSON.stringify({ [name]: ok ? 'PASS' :
 
   await p.keyboard.press('KeyJ'); await p.waitForTimeout(200);
   { const r = await p.evaluate(() => {
-      const songs = jukeTracks().map(T => T.song + (T.jig ? ':jig' : '')), want = [GAME.titleSong];
-      LEVELS.forEach(E => { if (E.noJukebox || !E.song) return; [E.song, ...(E.also || []).map(A => A.song + (A.jig ? ':jig' : ''))].forEach(s => { if (!want.includes(s)) want.push(s); }); });
+      const songs = jukeTracks().map(T => T.song), want = [GAME.titleSong];
+      LEVELS.forEach(E => { if (E.noJukebox || !E.song) return; [E.song, ...(E.also || []).map(A => A.song)].forEach(s => { if (!want.includes(s)) want.push(s); }); });
       return { mode, songs, want, unique: new Set(songs).size === songs.length };
     });
     line('jukeboxList', r.mode === 'jukebox' && r.unique && JSON.stringify(r.songs) === JSON.stringify(r.want), r); }
@@ -62,11 +62,20 @@ const line = (name, ok, r) => console.log(JSON.stringify({ [name]: ok ? 'PASS' :
       if (i < 0) return { none: true }; jukePlay(i); const song = SND.song, stage = SND.whiteStage; jukeLeave();
       return { i, d, song, stage, after: SND.whiteStage, name: ts[i].name }; });
     line('jukeboxWhite', !r.none && r.i === r.d + 1 && r.song === 'white' && r.stage === 2 && r.after === 0, r); }
-  // the shanty: the whole crew (stage 2), eerie, no jig; then the crew's jig, its own row after it, whole; leaving puts both back
-  { const r = await p.evaluate(() => { const ts = jukeTracks(), i = ts.findIndex(T => T.song === 'shanty' && !T.jig), j = ts.findIndex(T => T.jig); if (i < 0 || j < 0) return { none: true };
-      jukePlay(i); const a = [SND.song, SND.shantyStage, SND.pirateK]; jukePlay(j); const b = [SND.song, SND.shantyStage, SND.pirateK];
-      jukeLeave(); return { a, b, next: j === i + 1, name: ts[j].name, after: [SND.shantyStage, SND.pirateK] }; });
-    line('jukeboxShanty', !r.none && r.a.join() === 'shanty,2,0' && r.b.join() === 'shanty,2,1' && r.next && r.after.join() === '0,0', r); }
+  // the Wreck's song: whole (stage 2, its rhythm section in); then the grey theme, its own row after it (the grey
+  // control off: the Wreck's own row never turns grey); leaving puts both back
+  { const r = await p.evaluate(() => { const ts = jukeTracks(), i = ts.findIndex(T => T.song === 'shanty'), j = ts.findIndex(T => T.song === 'grey'); if (i < 0 || j < 0) return { none: true };
+      jukePlay(i); const a = [SND.song, SND.shantyStage, SND.pirateK, SND.greyOn]; jukePlay(j); const b = [SND.song, SND.shantyStage, SND.pirateK, SND.greyOn];
+      jukeLeave(); return { a, b, next: j === i + 1, name: ts[j].name, after: [SND.shantyStage, SND.pirateK, SND.greyOn, SND.song === GAME.titleSong] }; });
+    line('jukeboxWreck', !r.none && r.a.join() === 'shanty,2,1,0' && r.b.join() === 'grey,0,0,0' && r.next && r.after.join() === '0,0,0,true', r); }
+  // the grey theme in the Wreck (SND.grey): on, the Wreck's song gives way at its next bar line (about 3.4 seconds at
+  // most), not at once; asked for the Wreck's song again, the grey theme; off, the Wreck's song back; another song forgets it
+  { await p.evaluate(() => { SND.grey(0); SND.shanty(1); SND.pirate(0); SND.setSong('shanty'); }); await p.waitForTimeout(1200);
+    const a = await p.evaluate(() => { SND.grey(1); return { song: SND.song, on: SND.greyOn }; });
+    await p.waitForTimeout(3700);
+    const b = await p.evaluate(() => { const song = SND.song; SND.setSong('shanty'); const again = SND.song; SND.grey(0); const off = SND.song;
+      SND.grey(1); SND.setSong(GAME.titleSong); const other = [SND.song, SND.greyOn]; SND.shanty(0); return { song, again, off, other }; });
+    line('greyTheme', a.song === 'shanty' && a.on === 1 && b.song === 'grey' && b.again === 'grey' && b.off === 'shanty' && b.other[1] === 0 && b.other[0] !== 'grey', { a, b }); }
   // test play off and nothing reached: only the title's song and the first level's are open
   { const r = await p.evaluate(() => { const tp = GAME.testPlay; GAME.testPlay = false; localStorage.clear();
       const open = jukeTracks().map(T => jukeOpen(T)); openJukebox(); jukePlay(open.length - 1); const shut = SND.song !== jukeTracks()[open.length - 1].song;

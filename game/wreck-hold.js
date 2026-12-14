@@ -257,7 +257,7 @@ function wkUpTick(L){
 function wkHoldUpdate(L){
   const Hd = L.hold; if(!Hd || L.reachOn) return;
   if(Hd.st === 'asleep' && L.cp >= WK_CP_HOLD && wkFeetOn(WK_HOARD[3].y, WK_HPEARL.x - 12, WK_HPEARL.x + 12)){
-    Hd.st = 'taken'; Hd.t = 0; Hd.pearl = true; P.vx = 0; P.runT = 0; for(const G of WK_HG) G.tip = null;
+    Hd.st = 'taken'; Hd.t = 0; Hd.pearl = true; P.vx = 0; P.runT = 0; for(const G of WK_HG) G.tip = null; SND.grey(true);   // the grey theme (the owner's: 'once the pearl is collected ... Jelly drawing her last breath'), to the end
     SND.sfx('glint', 1, kitPan(WK_HPEARL.x), 0.8); SND.sfx('chime', 1.1, kitPan(WK_HPEARL.x), 0.6); TL('ev', 'the pearl', {}); }
   if(L.cp === WK_CP_HOLD && !L.door && Hd.st !== 'gone')                     // the block: pushed (the kit's), lost against the door's wall: home again
     updateBlocks([WK_HBLOCK], {lost: b => b.x + b.w > WK_HOLD.x1 - 6, onPush: b => { if(Hd.st === 'asleep' && frame % 50 === 0){ Hd.stir = 70; SND.sfx('gurgle', 0.6 + Math.random() * 0.2, kitPan(b.x), 0.35); } }});

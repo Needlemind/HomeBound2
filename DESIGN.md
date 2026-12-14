@@ -386,7 +386,7 @@ no bonus sections (section 8). The landing's sealed door is the one exception, a
   so nothing resolves, over open fifths with no thirds at all: colourless. Slow (72), glass, a low drone, then pads,
   a soft choir and a breathy lead, then brass, strings and a slow heartbeat. First heard in the Deep Run, from the kelp to the Wreck, growing as she
   drains (below). **From here on the game's music carries it** (Proposed: the Wreck's songs built on it, greyer, as
-  she greys; the Lost City's on it bruised; the final level's on what's left of it; the homecoming the only place her
+  she greys (Decided for the Wreck's end: the grey theme, it in minor, from the pearl); the Lost City's on it bruised; the final level's on what's left of it; the homecoming the only place her
   tune is heard in full colour again). Its song is `white` (`game/audio.js`), not the Deep Run's, so later levels can
   use it.
 
@@ -1104,7 +1104,7 @@ to the start. HOMEBOUND's title song (`shore`) is retired.
 
 **The jukebox (Decided, the owner's, 2026-12-12).** From the title (J; a JUKEBOX box on a phone): the title theme,
 then each level's own song once, in the order the levels come (a level's other songs after its own: the Deep Run's,
-then THE WHITE THEME, played whole, as at the mural; the owner's, 2026-12-12), with the music's spectrum underneath in the
+then THE WHITE THEME, played whole, as at the mural; the owner's, 2026-12-12; the Wreck's, whole, then THE GREY THEME), with the music's spectrum underneath in the
 copper's colours. A level's song is open once that level has been reached (the save's furthest level), so the list
 never gives away what's ahead; while the game is being made (test play) every song is open. A song a level
 scripts plays in its calm state (the coral room lit; his air full). Each song shows its length (one pass through it, before it loops), and the one playing its place in it. Choosing a song turns the music on if it was off. On a phone the list scrolls with a swipe; a tap plays.
@@ -1252,7 +1252,7 @@ above in place. To judge in play:
 - **The light:** the whole place lit with an eerie cerise glow, unlike anything before. **Jelly's white glow trumps
   it:** she is angelic here in appearance, the purest light in the place; her decline (white to grey, section 7)
   reads against the cerise, never tinted by it.
-- **The music:** a sci-fi sea shanty built on the white theme: eerie, not cheery.
+- **The music:** a dark habanera, spacious, Caribbean with a dark twist (it replaced the sci-fi sea shanty and the crew's jig, the owner's, 2026-12-14); from the pearl, the grey theme (below, *The music.*).
 - **The story:** we learn more about the Makers (Jelly's ancestors); the Wreck itself is a mystery (open question 5).
 - **Enemies return, not fish: pirate octopuses with stretchy tentacles.** "Pull 'im down, lads!", not "kill!": they
   grab and drag him off ledges and rigging to the deck below (failure costs ground, never life).
@@ -1426,23 +1426,29 @@ and whether the cerise field has anything to do with what is making the world si
 the ring slowly, and she is grey (a still moment; it says holding him up costs her). **The old voice:** once, at the
 mural, in the owner's words (to come; a starting point: "CAN YOU HOLD ON?").
 
-*The shanty.* On the white theme, keeping it colourless (open fifths, thirds bleached to fourths), recast: a rolling
-6/8 lilt; call and response (a lone voice calls her drained tune; a low synthetic crew answers);
-stamping and creaking timber for the beat; a hurdy-gurdy drone; tuning that wavers a little, like a song through a
-hull. **Proposed:** the answering crew is the octopuses, and their song is her tune, the makers' old sailing song: her
-tune older than she is, never explained. **By chapter:** the Gangway, drone, creaks and a far call, as if the ship
-sang; the Shrouds and the Tops, call and response, high and open; the Hull, close and muffled, the response louder near
-the crew (sound as a warning); the Hold, the whole crew singing and stamping round the hoard; the captain awake, double
-time, a "pull 'im down" chant; at the mural, thinning back into the white theme, greyer.
-**Decided (the owner's, 2026-12-13): from the Tops the shanty turns into fun and pirates**, in the spirit of the
-classic pirate adventure games' Caribbean scores, never their notes: the crew's jig. As he crosses the Tops (his
-progress, never time, never back) the ship steadies (the wavering, the drone, the "heave" fade) and a pirate band
-takes the song over a layer at a time: a bouncing bass, a marimba's arpeggios, an organ's off-beat chops, bongos and a
-shaker, a light kick and clap, then their own skipping tune (in D with the sailor's flat seventh, and the thirds back)
-on a steel pan, a whistle with it, and brass stabs; whole at the breach. Her call stays drained over it all: the
-colour is the crew's, not hers. **Decided (mine, on merging the Hull):** both kept. In the Hull the jig plays on whole
-but heard through the timbers (at half strength, under the muffled call), the crew's party somewhere below; their
-"heave" comes back with it, louder the nearer he is to them. Begun again in the Hull, the jig is whole from the start.
+*The music.* **Decided (the owner's, 2026-12-14: "I was wrong about the shanty and the jig. Can we please create
+something with more spacious atmosphere, keep the basic caribbean vibes but add a dark twist"):** the shanty and the
+crew's jig are gone (their history in the change log). The Wreck's song (still `shanty` in the code) is a dark
+habanera: D minor at 70, with its Phrygian shadow (E flat over the D) and the harmonic minor's A7 flat 9; lots of air.
+A low drone always; a soft steel pan calls her tune's opening (A, D, F) and finds E flat where the E was, its notes
+repeating through a long echo in a vast room; in the gaps an answer from far off (a dark bell, a low hummed voice: the
+crew); creaking timbers, a ship's horn far off, dissonant string swells into each phrase's end. **By chapter**
+(`SND.shanty`): the Gangway, the drone, the far call and its answer, as if the ship sang; from the Shrouds, a soft bass
+on the habanera's first beats, a dark pad, the crew humming, a slow drum far down; the whole crew (stage 2), a choir's
+shadow. **Across the Tops** (`SND.pirate`, his progress, never time, never back) the Caribbean rhythm section comes in
+a layer at a time, sparse and soft: a shaker, the full habanera bass and congas, a marimba's tresillo off the beat,
+claves and a deep drum, a low steel pan's counter-line; whole at the breach. **In the Hull** all of it through the
+timbers (muffled, softer, the call an octave down), the crew's answer louder the nearer he is to them, and close
+(past the timbers) when near. Begun again in the Hull, the rhythm section is whole from the start.
+**The grey theme (Decided, the owner's, 2026-12-14: "once the pearl is collected i want you to create the Grey theme -
+this is a minor key version of the white theme. It's sad, it's slow. It's Jelly drawing her last breath").** Song
+`grey`: the white theme's tune in D minor (its bleached fourths fallen to minor thirds: the first game's own tune at
+last) at 52, over the white theme's chords made minor (D minor, B flat, G minor, A); its fragment sighing down a half
+step (B flat to A) and sinking to F; the tune again with fewer notes, its last E left hanging, never home to D; then a
+long breath and nothing, and round again. A thread of a voice (a breathy sine, slow to speak, each phrase fading as it
+goes), a thin pad, cold glass falling, a faint heartbeat thinning section by section. From the pearl to the Wreck's
+end: `SND.grey(true)`; the Wreck's song plays nothing new, its echoes ring out, and the grey theme takes over at the
+next bar line (at most about 3.4 seconds; my call: a clean switch at a bar, the echoes as the crossfade).
 
 *The watchers.* Always seen, always high: on the mastheads, the makers' clamps, the field's rim. They still face the
 next thing (a teal mark on the far masthead says where the way goes), but from afar, and never come into octopus
@@ -1652,11 +1658,31 @@ taken out (2026-12-13); it hangs on its own pendant now, and a test checks every
 the survey's depth of field taken out (the ship no longer softened, no discs brought sharp; the tour, its lines and
 the old voice kept: my reading of "remove it", say if the whole survey should go); the view from the nest removed.
 
+**After play, round 2 (2026-12-14, the owner's ten points).** *1. The makers' look simplified:* their beams and walls
+repainted with the detail of the Crags and the Coral (`wkMakersBeam`, `wkMakersWall`, game/wreck-paint.js): girders
+with pale lips and a dark panelled core, riveted seams, a dim inlay dead in stretches, teal runes (`WK_RUNES`, glowing
+softly, the `rune` kind), and gadgets hung under the longer ones (`wkGadget`: a box with two lights, a valve wheel, a
+cable loop, a clamp); walls in bevelled, bolted panels, each with vent slats, a rune column, a clamped pipe, a switch
+box or a crack. *2. Pushing:* the hoard's east face is sheer and too tall to jump (76px); their block (`WK_HBLOCK`,
+the Coral's kind) lies by the door, and pushed to the face's foot it is the step up. The hold stirs (eyes open, a
+gurgle) at the scrape. Lost against the door's wall, it sinks and comes home. *(mine: one block, not a stack; this
+room can't hold a stack that rises above its own surfaces. Say if you want a harder puzzle here.)* *3. The pearl:*
+half the size (1.6), its shading kept. *4. Her defence seen:* each lash she shivers (`JELLY.thrill`), a small flare
+where the lash leaves her, and the lash meets the arm about 32px out from him (`wkMeet`), so it's seen crossing
+between them. *5. The dark:* the hold is black in the light map; only her glow shows the way, and her glow fades the
+longer he spends there before the pearl (48 to 30 over 45 seconds, `WK_FADE`): she's failing. The pearl's own glow,
+the lit path and the block's glyph stay. *6, 7. One octopus:* the bosun, the hangers on the keel and the captain all
+drawn with the crew's body now (`drawOctoBody`, game/octopus.js): the bosun with a hat, a scar and his lantern; the
+hangers upside down; the captain crew-sized with hat, scar and ring, its eyes shut while it sleeps. *8. The mural:*
+drawn behind him (it was drawn in the glow pass, over him). *9. The music:* the shanty and the jig replaced by a
+dark habanera (the Wreck's *The music.* note above). *10. The grey theme:* from the pearl taken to the end: the white theme in
+D minor, slow (52), the tune thinning and ending on an E that never comes home.
+
 **Built (2026-12-13), chapter 4, THE HULL (`game/wreck-hull.js`; drawn in `wreck-art.js` and `wreck-paint.js`):** the
 breach is no longer the end. Dropping in, the fade, and he is at its foot inside the ship: the card THE HULL and a
 saved checkpoint. Inside it is dark (the hull's own darkness, 0.84, over the light map); her light, the ship's glands
 and a few lanterns are what he sees by. No chute inside the hull (a drop there would be four seconds of gliding; my
-call, for the owner). The shanty muffled (glass and pad, lower), the crew's answer louder near the hold's door.
+call, for the owner). The music muffled (through the timbers, softer, the call lower), the crew's answer louder near the hold's door.
 **The gallery:** the makers' frieze along the upper deck, six panels in pale frames. Her light wakes each as he
 passes (the makers, robed figures with round heads; the sea; a ship; the jellies). At the sixth, the makers' cutter
 comes down through the deck and erases it as he arrives (my addition, the owner's yes): a hole where it was. **The
@@ -1699,6 +1725,8 @@ sling knocks it in); the heavy ring and yoke up in the tier's rafters are dim, r
 
 | Date | Change |
 |---|---|
+| 2026-12-14 | The Wreck's music replaced (the owner's: "I was wrong about the shanty and the jig... more spacious atmosphere, keep the basic caribbean vibes but add a dark twist"): a dark habanera in D minor at 70 (Phrygian E flat, A7 flat 9), a steel pan's call and a far answer, the Caribbean rhythm section coming in across the Tops (`SND.pirate`, as before), muffled in the Hull (`SND.shanty`, as before). The grey theme (the owner's: "a minor key version of the white theme. It's sad, it's slow. It's Jelly drawing her last breath"): song `grey`, from the pearl to the Wreck's end (`SND.grey`). In the jukebox THE CREW'S JIG is gone (the Wreck's row plays it whole); THE GREY THEME after it. See the Wreck, the music |
+| 2026-12-14 | After play, round 2 (the owner's): the makers' detail back (runes, rivets, vents, switches, gadgets); their block in the hold (the hoard's east face sheer); the pearl half the size; her lashes seen (a shiver, met out from him); the hold black, her glow fading; the bosun, the keel crew and the captain drawn as the crew; the mural behind him; the grey theme from the pearl. |
 | 2026-12-14 | After play (the owner's): the Hold's way lit (the makers' thread, pulsing: to the pearl, then to their panel, a chevron down the hole); the pearl pearlescent (the mural's silhouette, shaded); the missing ring up to the mizzen's first yard painted (a test for every fixed ring); the survey's depth of field and the nest's view removed. |
 | 2026-12-14 | The Wreck's chapter 5, THE HOLD, built (the owner's brief and my plan; see its Built note): the door, the hoard and the pearl, the waking, her blaze and her defence (never moved), the makers' cut in her bottom, the gantry under her keel and the crew chasing along it, the last rings over the void (the last holds him longest, then she is spent), the mural (the pearl found, the flower next), up their wall: the Wreck's end. Checkpoints 9 to 11; the level 4400 by 1360. |
 | 2026-12-14 | Where a Wreck starts (the owner's): played on into from the Deep Run, from the beginning (an old checkpoint cleared); chosen from the level select or come back to, its checkpoint. Test play: Left/Right on the Wreck's row picks the chapter and checkpoint to start at, saved apart from the real one. The level select's rows close up so all nine fit (eight had run off the screen, BACK over them). |

@@ -259,7 +259,7 @@ const SND = (() => {
   }
 
   // ── what the levels tell the music (game/score.js reads these): the well's fall to a heartbeat, his air, the
-  // coral's door, the Deep Run's stretches and crash, the white theme's and the shanty's stages ──
+  // coral's door, the Deep Run's stretches and crash, the white theme's and the Wreck's stages, the grey theme ──
   const SPS = { fade: 0, want: 0 };
   function wellMood(on) { SPS.want = on ? 1 : 0;           // the music to silence, the sea too; only the heartbeat
     if (ac && ambGains.shallows) ambGains.shallows.gain.setTargetAtTime(on ? 0 : ambGains.shallows.level, ac.currentTime, 1.2);
@@ -274,7 +274,15 @@ const SND = (() => {
   function white(stage) { WHM.stage = stage; }
   const SHM = { stage: 0, muffle: 0, crew: 0, pirate: 0 };
   function shanty(stage, muffle = 0, crew = 0) { SHM.stage = stage; SHM.muffle = muffle; SHM.crew = crew; }   // muffle: heard through the hull; crew: 0 to 1, near them
-  function pirate(k) { SHM.pirate = Math.max(0, Math.min(1, k)); }   // the crew's jig taking the shanty over (0 to 1: the Tops, game/wreck.js)
+  function pirate(k) { SHM.pirate = Math.max(0, Math.min(1, k)); }   // the Wreck's Caribbean rhythm section coming in (0 to 1: the Tops, game/wreck.js)
+  // the grey theme (from the pearl to the Wreck's end): on, the Wreck's song plays nothing new and gives way to `grey`
+  // at its next bar line (tick, below); asked for the Wreck's song while it's on, the grey theme plays instead; off,
+  // the Wreck's song back (if the grey theme came from it). Any other song forgets it
+  const GRM = { on: 0, from: 0 };
+  function grey(on) { GRM.on = on ? 1 : 0;
+    if (on && want === 'shanty' && !ac) setSong('grey');                        // (no sound yet: at once)
+    if (!on && GRM.from && want === 'grey') setSong('shanty');
+    if (!on) GRM.from = 0; }
   let song = null, want = 'title', sec = 0, bar = 0, row = 0, next = 0;
   // the songs (game/score.js adds each one before the music starts)
   const SONGS = {};
@@ -302,13 +310,16 @@ const SND = (() => {
       if (lapG && amb(want) !== 'shallows') lapG.gain.setTargetAtTime(0, ac.currentTime, 0.6); }
   }
   function setSong(name) {
+    if (name === 'shanty' && GRM.on) name = 'grey';                             // (the grey theme on: the Wreck's song is the grey theme)
+    if (name !== 'shanty' && name !== 'grey') GRM.on = GRM.from = 0; else if (name === 'grey' && GRM.on) GRM.from = 1;
     if (!SONGS[name] || (name === want && song === SONGS[name])) return; want = name; if (duckK) duck(0); if (ac) applySong(); }   // (a new song is never left ducked)
   let nextCall = 0;
   function tick() {
     const now = ac.currentTime;
     if (dragG && dragAt && now - dragAt > 0.12) { dragAt = 0; dragG.gain.setTargetAtTime(0, now, 0.03); dragW.gain.setTargetAtTime(0, now, 0.03); }   // (no longer told: paused, or the level gone)
     if (next < now) next = now + 0.05;
-    while (next < now + 0.2) { if (musicOn && song) scheduleRow(next); next += ROW; advance(); }
+    while (next < now + 0.2) { if (musicOn && song) scheduleRow(next); next += ROW; advance();
+      if (GRM.on && want === 'shanty' && row === 0) setSong('grey'); }            // the Wreck giving way to the grey theme, at a bar line
     if (now > nextCall && amb(want) === 'deep') { // somewhere in the rock, something is drilling
       nextCall = now + 9 + Math.random() * 12;
       const s2 = ac.createBufferSource(), g = ac.createGain(), p = panner();
@@ -319,7 +330,7 @@ const SND = (() => {
     // game/creature.js, so they're kept for when they do): across the water in the Shallows, and somewhere about
     // everywhere else (not in the dark room, only the drips; not in the Deep Run or on the Wreck)
     const shore = amb(want) === 'shallows' && !SPS.want;
-    if (now > nextCall && (shore || !(want === 'coral' && !CRL.on) && !['deeprun', 'white', 'shanty'].includes(want))) {
+    if (now > nextCall && (shore || !(want === 'coral' && !CRL.on) && !['deeprun', 'white', 'shanty', 'grey'].includes(want))) {
       nextCall = now + (shore ? 10 + Math.random() * 12 : 7 + Math.random() * 9);
       const s2 = ac.createBufferSource(), g = ac.createGain(), p = panner();
       s2.buffer = got('chirp'); s2.playbackRate.value = 0.7 + Math.random() * 0.5; g.gain.value = 0.04 + Math.random() * 0.025;
@@ -431,6 +442,6 @@ const SND = (() => {
   function songPos() { return song ? ((sec * 4 + bar) * (song.rows || 16) + row) * ROW : 0; }
   function spectrum(out) { if (!scope || !ac || ac.state !== 'running') return false; scope.getByteFrequencyData(out); return true; }
   const core = () => ac && { ac, musicBus, sampleRate: ac.sampleRate };
-  const state = { SPS, CNS, CRL, DRM, WHM, SHM };
-  return { core, state, addSong, start, sfx, spectrum, songLength, songPos, lap, toggleMusic, duck, rain, setSong, wellMood, conchAir, coralMusic, deepRunMusic, white, shanty, pirate, drag, get shantyStage() { return SHM.stage; }, get pirateK() { return SHM.pirate; }, get deepRunOn() { return DRM.on; }, get whiteStage() { return WHM.stage; }, get coralOn() { return CRL.on; }, get song() { return want; }, get musicOn() { return musicOn; }, get running() { return !!ac && ac.state === 'running'; } };
+  const state = { SPS, CNS, CRL, DRM, WHM, SHM, GRM };
+  return { core, state, addSong, start, sfx, spectrum, songLength, songPos, lap, toggleMusic, duck, rain, setSong, wellMood, conchAir, coralMusic, deepRunMusic, white, shanty, pirate, grey, drag, get shantyStage() { return SHM.stage; }, get pirateK() { return SHM.pirate; }, get greyOn() { return GRM.on; }, get deepRunOn() { return DRM.on; }, get whiteStage() { return WHM.stage; }, get coralOn() { return CRL.on; }, get song() { return want; }, get musicOn() { return musicOn; }, get running() { return !!ac && ac.state === 'running'; } };
 })();

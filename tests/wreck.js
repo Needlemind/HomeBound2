@@ -307,6 +307,8 @@ let r;
   check('the pearl: up the hoard, it goes into his pack; the hold wakes (held a beat); she blazes white, no longer sagging, and stings every arm (wave after wave); he is never moved, shoved or dragged',
     r.taken && r.held >= 60 && r.st === 'defend' && r.blaze && !r.sag && !r.grey && r.bleach === 1 && r.her > 90 && r.lashes >= 10 && r.moved === 0 && r.pushed === 0 && r.dragged === 0 && r.out >= 2, r);
   await shot('defend');
+  r = await p.evaluate(() => ({grey: !!SND.greyOn}));
+  check('the grey theme (the owner\'s: "once the pearl is collected ... Jelly drawing her last breath"): on from the pearl taken', r.grey === true, r);
   // her, defending him (the owner's: "some visual to show she's trying, even if it's just a little wiggle"): each lash
   // a shiver; her lash meets the arm away from him (seen), not at him
   r = await p.evaluate(() => { let th = 0, n0 = STING.n; for (let i = 0; i < 120; i++) { go(1); th = Math.max(th, JELLY.thrill); }
@@ -353,17 +355,17 @@ let r;
     r.mural && r.found && r.ping && r.up && r.rose > 40 && r.over && r.win && r.saved === 0, r);
   // resumed under her keel: there; the panel gone, the pearl in his pack; she is white (blazing still), not sagging
   r = await p.evaluate(() => { fresh(); wkSaved().cp = WK_CP_KEEL; saveProgress(); beginLevel(LEVELS.findIndex(l => l.L === WK)); go(30);
-    return {cp: LEVEL.cp, feet: feet(), panel: WK.colliders.includes(WK_HOLD.panel), pearl: LEVEL.hold.pearl, sag: jellySags(), white: JELLY.bleach === 1 && !JELLY.grey, card: LEVEL.card && LEVEL.card.b, chase: !!LEVEL.chase,
+    return {cp: LEVEL.cp, feet: feet(), panel: WK.colliders.includes(WK_HOLD.panel), pearl: LEVEL.hold.pearl, sag: jellySags(), white: JELLY.bleach === 1 && !JELLY.grey, card: LEVEL.card && LEVEL.card.b, chase: !!LEVEL.chase, grey: !!SND.greyOn,
       starts: WK.testStarts.slice(WK_CP_HOLD)}; });
-  check('resumed under her keel: there, the panel gone, the pearl in his pack, the crew after him; she is white, not sagging; THE HOLD; test play lists the Hold\'s checkpoints',
-    r.cp === WK_CP_KEEL && r.feet === WK_SC.y && !r.panel && r.pearl && !r.sag && r.white && r.card === 'THE HOLD' && r.chase && r.starts[0] === 'HOLD: THE HOLD', r);
+  check('resumed under her keel: there, the panel gone, the pearl in his pack, the crew after him; she is white, not sagging; the grey theme; THE HOLD; test play lists the Hold\'s checkpoints',
+    r.cp === WK_CP_KEEL && r.feet === WK_SC.y && !r.panel && r.pearl && !r.sag && r.white && r.card === 'THE HOLD' && r.chase && r.grey && r.starts[0] === 'HOLD: THE HOLD', r);
   // resumed on the crew deck: the crate in, the lid up
   r = await p.evaluate(() => { fresh(); wkSaved().cp = WK_CP_CREW; saveProgress(); beginLevel(LEVELS.findIndex(l => l.L === WK)); go(30);
     const sag = jellySags(); wkSaved().cp = WK_CP_TERM; saveProgress(); beginLevel(LEVELS.findIndex(l => l.L === WK)); go(5); const before = jellySags();
     beginLevel(LEVELS.findIndex(l => l.L === R1)); go(5); const elsewhere = jellySags() || HERO_JELLY_SAG.includes(GAME.heroSprites());
     wkSaved().cp = WK_CP_CREW; saveProgress(); beginLevel(LEVELS.findIndex(l => l.L === WK)); go(30);
-    return {sag, before, elsewhere, cp: LEVEL.cp, feet: feet(), crate: LEVEL.crate.st, card: LEVEL.card && LEVEL.card.b}; });
-  check('resumed on the crew deck: there, the crate in its basket, the card THE HULL; Jelly sagging (she failed in the breach), not before it, never in another level', r.cp === WK_CP_CREW && r.feet === WK_CREW.y && r.crate === 'in' && r.card === 'THE HULL' && r.sag && !r.before && !r.elsewhere, r);
+    return {sag, before, elsewhere, cp: LEVEL.cp, feet: feet(), crate: LEVEL.crate.st, card: LEVEL.card && LEVEL.card.b, grey: !!SND.greyOn}; });
+  check('resumed on the crew deck: there, the crate in its basket, the card THE HULL; Jelly sagging (she failed in the breach), not before it, never in another level; no grey theme yet', r.cp === WK_CP_CREW && r.feet === WK_CREW.y && r.crate === 'in' && r.card === 'THE HULL' && r.sag && !r.before && !r.elsewhere && !r.grey, r);
   // resumed at the terminus: there, the car back at the station
   r = await p.evaluate(() => { fresh(); wkSaved().cp = WK_CP_TERM; saveProgress(); beginLevel(LEVELS.findIndex(l => l.L === WK)); go(30);
     return {cp: LEVEL.cp, feet: feet(), x: Math.round(P.x), car: LEVEL.car.st, card: LEVEL.card && LEVEL.card.b}; });
@@ -426,16 +428,16 @@ let r;
   r = await p.evaluate(() => { fresh(); const a = JELLY.bleach; go(600); const b = JELLY.bleach; stand(2000, WK_DECK.y); go(2); return {a, b, c: +JELLY.bleach.toFixed(3)}; });
   check('her white greys with progress (not time): 1 at the tunnel, still about 1 after waiting there, greyer by the well', r.a === 1 && r.b < 1.02 && r.c > 1.1, r);
 
-  // the music: the crew's jig takes the shanty over across the Tops (progress, never time, never back)
+  // the music: the Wreck's Caribbean rhythm section (SND.pirate) comes in across the Tops (progress, never time, never back)
   r = await p.evaluate(() => { fresh(); const atStart = SND.pirateK; wkSaved().cp = WK_CP_CAP; saveProgress(); beginLevel(LEVELS.findIndex(l => l.L === WK)); go(1);
     const mast = SND.pirateK, k = []; const tk = x => { P.x = x; levelPlay().tick(); return +SND.pirateK.toFixed(2); };
     for (const x of [2900, 3200, 3466]) k.push(tk(x)); const back = tk(2700), wait = (go(200), +SND.pirateK.toFixed(2)), end = tk(WK_POOP.hole[0] + 4);
     fresh(); return { atStart, mast: +mast.toFixed(2), k, back, wait, end, again: SND.pirateK }; });
-  check('the shanty to the crew\'s jig: none on the Gangway or at the masthead; rising as he crosses the Tops; never back (walking west, waiting); whole at the breach; begun again, none',
+  check('the Wreck\'s rhythm section: none on the Gangway or at the masthead; rising as he crosses the Tops; never back (walking west, waiting); whole at the breach; begun again, none',
     r.atStart === 0 && r.mast < 0.05 && r.k[0] > r.mast && r.k[1] > r.k[0] && r.k[2] > r.k[1] && r.back === r.k[2] && r.wait >= r.k[2] && r.end === 1 && r.again === 0, r);
   r = await p.evaluate(() => { fresh(); wkSaved().cp = WK_CP_HULL; saveProgress(); beginLevel(LEVELS.findIndex(l => l.L === WK)); go(30);
     const o = { k: SND.pirateK, muffle: SND.state.SHM.muffle }; fresh(); return o; });
-  check('in the Hull the jig is whole (heard through the timbers): begun on its checkpoints, the jig 1 and the shanty muffled', r.k === 1 && r.muffle === 1, r);
+  check('in the Hull the rhythm section is whole (heard through the timbers): begun on its checkpoints, pirate 1 and the music muffled', r.k === 1 && r.muffle === 1, r);
 
   console.log(JSON.stringify(errs));
   await b.close();

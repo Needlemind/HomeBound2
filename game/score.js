@@ -3,7 +3,7 @@
 // the day. Bring emotions, drama, and intrigue to the party"; and, hearing it, made the game's only music) ═══
 // Each song keeps its brief (DESIGN.md): its key, tempo, tune,
 // sections, and everything a level drives (the crags' air, the coral's door, the Deep Run's stretches and crash, the
-// white theme's and the shanty's stages, the well's fall to a heartbeat). What changes is the sound: live synth
+// white theme's and the Wreck's stages, the Wreck's grey theme, the well's fall to a heartbeat). What changes is the sound: live synth
 // voices at the full sample rate, not 8-bit samples (wide detuned pads, strings, a brass voice, a formant choir,
 // plucked arpeggios through a tempo-synced ping-pong delay), modern drums, risers, impacts and sidechain pumping, a
 // room per song, and a glue compressor over the whole, so every note lasts as long as it's written, the bass and the
@@ -80,14 +80,36 @@
   const bleach = m => m + ([6, 1].includes(((m % 12) + 12) % 12) ? 1 : 0);                   // F sharp, C sharp up: the thirds gone
   const WH_A = TT_A.map(b => b.map(([m, len]) => [bleach(m), len]));                           // her tune, drained
   const WH_B = [[[74,8],[0,8]], [[71,8],[76,8]], [[74,16]], [[0,16]]];                          // what's left of it: a fragment, then nothing
-  const SH_A = [[[69,4],[74,2],[79,4],[76,2]], [[74,4],[74,2],[71,6]], [[71,4],[74,2],[79,4],[79,2]], [[76,4],[74,2],[76,6]]];   // the call: her tune, drained, swaying
-  const SH_B = [[[74,6],[0,6]], [[71,4],[76,2],[74,6]], [[0,12]], [[69,6],[0,6]]];                                          // what's left of it
-  const SH_R = [[[0,12]], [[0,6],[62,4],[57,2]], [[0,12]], [[0,6],[57,3],[62,3]]];                                         // the crew's answer, low: "heave"
-  // the crew's jig (the owner's: from the Tops the Wreck's music turns to pirates and fun): their own tune, skipping,
-  // in D with its flat seventh (C natural, the sailor's note) and its thirds: the crew's colour, not hers
-  const PJ_A = [[[74,3],[76,1],[78,2],[81,4],[78,2]], [[79,2],[78,2],[76,2],[74,3],[71,1],[74,2]], [[78,3],[79,1],[81,2],[84,2],[81,2],[78,2]], [[76,3],[74,1],[73,2],[69,6]]];
-  const PJ_B = [[[71,2],[74,2],[78,2],[76,3],[74,1],[71,2]], [[79,4],[78,2],[76,4],[74,2]], [[74,2],[78,2],[81,2],[84,3],[83,1],[81,2]], [[79,3],[78,1],[76,2],[73,6]]];
-  const PJC = { D5: { t: [62, 66, 69], b: 38 }, B5: { t: [59, 62, 66], b: 35 }, G5: { t: [55, 59, 62], b: 31 }, A4: { t: [57, 61, 64, 67], b: 33 } };   // its chords, the thirds back                                         // the crew's answer, low: "heave"
+  // the Wreck's (a dark habanera): D minor with its Phrygian shadow, E flat over the D (and A7 flat 9, the harmonic
+  // minor's C sharp and B flat at once). Pads, a voice's notes, the bass
+  const WKC = {
+    Dm:       { pad: [50, 57, 62, 65], arp: [62, 65, 69, 74], bass: 38 },
+    'Eb/D':   { pad: [51, 55, 58, 63], arp: [63, 67, 70, 75], bass: 38 },
+    Bbmaj7:   { pad: [46, 53, 57, 62], arp: [58, 62, 65, 69], bass: 34 },
+    Gm:       { pad: [43, 50, 55, 58], arp: [55, 58, 62, 67], bass: 31 },
+    A7b9:     { pad: [45, 55, 61, 70], arp: [57, 61, 64, 70], bass: 33 },
+  };
+  // the call: her tune's opening (A, D, F, then E) in the habanera's 3+3+2, its E turned to E flat; long gaps
+  const WK_CA = [[[69,6],[74,6],[77,4]], [[75,10],[0,6]], [[0,16]], [[73,6],[70,6],[69,4]]];
+  const WK_CB = [[[74,6],[77,6],[81,4]], [[79,10],[0,6]], [[75,6],[74,6],[70,4]], [[69,12],[0,4]]];
+  // the answer from far off, in the gaps (the crew: louder near them in the Hull)
+  const WK_FA = [[[0,16]], [[0,16]], [[0,4],[77,6],[75,6]], [[0,16]]];
+  const WK_FB = [[[0,16]], [[0,8],[70,4],[69,4]], [[0,16]], [[0,8],[75,8]]];
+  const WK_FC = [[[0,16]], [[0,4],[69,6],[74,6]], [[77,6],[75,10]], [[0,16]]];                  // (alone: the call, sung by them)
+  // the grey theme's: the white theme's tune with its colour gone the other way: into D minor (its bleached fourths
+  // fallen to minor thirds, B to B flat: the first game's own tune, MEL_A, at last), over the white theme's chords made
+  // minor; its fragment sighing down a half step; the tune again, and its last E left hanging, never home to D
+  const GRC = {
+    Dm:     { pad: [50, 57, 62, 65], arp: [62, 65, 69, 74, 77], bass: 38 },
+    Bb:     { pad: [46, 53, 58, 62], arp: [58, 62, 65, 70, 74], bass: 34 },
+    Gm:     { pad: [43, 50, 55, 58], arp: [55, 58, 62, 67, 70], bass: 31 },
+    A:      { pad: [45, 52, 57, 61], arp: [57, 61, 64, 69, 73], bass: 33 },
+    Asus:   { pad: [45, 52, 57, 62], arp: [57, 62, 64, 69, 74], bass: 33 },
+    'Dm/F': { pad: [53, 57, 62],     arp: [53, 57, 62, 65, 69], bass: 29 },
+  };
+  const GR_A = MEL_A;                                                                           // A D F E, D C B flat, B flat D G F, E C sharp E
+  const GR_B = [[[74,8],[0,8]], [[70,8],[69,8]], [[65,12],[0,4]], [[0,16]]];                   // D; B flat, sighing to A; F; nothing
+  const GR_C = [[[69,4],[74,4],[77,8]], [[74,6],[72,2],[70,8]], [[70,4],[74,4],[79,8]], [[76,10],[0,6]]];   // fewer notes; the E left hanging
   const CH = Object.assign({}, SHC, RFC, TTC);
   const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
   let ac = null, sr = 44100, sg, glue, murk, dry, pumpG, close, revIn, rev, revOut, delIn, dL, dR, fb, cut = false;
@@ -96,6 +118,8 @@
   // the loudness (each song's trim, measured on the songs, EBU R128, music alone): the full songs at -29 LUFS, which
   // sits them right against the sounds; the Deep Run at its height -27, growing to it from -30;
   // the quiet scenes -31 to -32 (the coral, the conch's heartbeat, the white theme under the water, the ship far off)
+  // (the Wreck's and the grey theme's, 2026-12-14, measured as RMS on the music bus against the title's: the Wreck about
+  // the title's level, 3 dB softer in the Hull; the grey theme 2 dB softer)
   // ── the rig: song gain ← murk ← glue ← (dry, pumped, the room, the delay); `close` skips the murk (his breath) ──
   function rig() {
     const C = SND.core(); ac = C.ac; sr = ac.sampleRate;
@@ -325,6 +349,9 @@
     marimba: { bake: 1, osc: [['sine', 0, 0, 1, 2], ['sine', 24, 0, 0.22, 2], ['sine', 12, 3, 0.1, 2]], f: [6000, 0, 0, 0], a: 0.002, d: 0.45, s: 0, r: 0.2, v: 0.075, rev: 0.3 },
     organ: { bake: 1, osc: [['square', 0, 0, 0.45, 2], ['sine', 12, 0, 0.6, 2], ['sine', 19, 0, 0.25, 2]], f: [1900, 0, 0, 0], a: 0.004, d: 0.12, s: 0.55, r: 0.05, v: 0.03, rev: 0.25 },   // the skank's chop
     hurdy: { osc: [['sawtooth', 0, -4, 1, 0], ['sawtooth', 0, 4, 1, 1], ['square', 0, 0, 0.4, 2]], f: [1300, 0, 0, 0], ft: 'bandpass', q: 0.9, trem: [6.5, 0.3], a: 0.15, d: 1, s: 0.9, r: 0.6, v: 0.06, rev: 0.35 },
+    tank:  { bake: 1, osc: [['sine', 0, 0, 1, 2], ['sine', 12, 4, 0.12, 2]], fm: [2, 1.3, 0.35], f: [5200, 0, 0, 0], kt: 0.3, a: 0.004, d: 2.6, s: 0, r: 1.4, v: 0.075, rev: 0.6, del: 0.45 },   // a steel pan, soft and long (the Wreck's)
+    block: { bake: 1, osc: [['sine', 0, 0, 1, 2], ['sine', 19, 0, 0.45, 2]], f: [5000, 0, 0, 0], a: 0.001, d: 0.07, s: 0, r: 0.05, v: 0.05, rev: 0.35, del: 0.2 },   // claves, a woodblock
+    thin:  { osc: [['sine', 0, 0, 1, 2], ['triangle', 12, 3, 0.1, 2]], f: [2400, 0, 0, 0], kt: 0.4, a: 0.3, d: 1.6, s: 0.65, r: 2.4, v: 0.1, br: 0.05, rev: 0.65, del: 0.35, vib: [4, 16, 0.7] },   // the grey theme's: a thread of a voice
   };
   for (const k in PR) PR[k].id = k;
   // the notes of a tune starting on this row: [[midi, length in rows]]
@@ -629,63 +656,101 @@
     },
   });
 
-  // ═══ THE SHANTY (the Wreck): a sci-fi sea shanty on the white theme, eerie, not cheery. Her drained tune in a
-  // rolling 6/8, open fifths, no thirds; a lone voice calls, a low synthetic crew answers ("heave"); a hurdy-gurdy
-  // drone; stamps and creaking timber for the beat; the tuning wavering, like a song through a hull; a ship's horn far
-  // off. By chapter (SND.shanty): 0, the drone, the creaks, a far call, as if the ship sang; 1, call and response,
-  // the hurdy-gurdy's pulse; 2, the whole crew, stamping and clapping.
-  // Then the crew's jig (SND.pirate, 0 to 1, across the Tops; the owner's: fun and pirates, a Caribbean lilt, our
-  // own tune): the ship steadies (the wavering, the drone and the "heave" fade) as a pirate band takes the song over,
-  // a layer at a time: a bouncing bass, a marimba's arpeggios, an organ's off-beat chops, bongos and a shaker, then
-  // their own skipping tune (PJ_A under her call, PJ_B in the open) on a steel pan, a whistle doubling it, and brass
-  // stabs. Her call stays drained over it all: the colour is theirs, not hers
-  // Inside the hull (SND.shanty's muffle, the Hull): the call behind glass, lower and softer; the crew's answer
-  // louder the nearer he is to them (its crew, 0 to 1), and their jig heard through the timbers, at half strength ═══
+  // ═══ THE WRECK (its song is still called 'shanty'; the owner's, 2026-12-14: "I was wrong about the shanty and the
+  // jig... more spacious atmosphere, keep the basic caribbean vibes but add a dark twist"). A dark habanera: D minor at
+  // 70 with its Phrygian shadow (E flat over the D) and the harmonic minor's A7 flat 9; lots of air. A low drone
+  // always; a soft steel pan calls her tune's opening (A, D, F) and finds E flat where the E was, its notes repeating
+  // through a long ping-pong echo into a vast room; in the gaps an answer from far off (a dark bell, a low hummed voice:
+  // the crew), never close; creaking timbers; a ship's horn far off; dissonant string swells (D against E flat, A
+  // against B flat) into each phrase's end. By chapter (SND.shanty): 0, the drone, the far call and its answer, as if
+  // the ship sang; 1, a soft bass on the habanera's first beats, a dark pad, a hummed answer, a slow drum far down;
+  // 2, a choir's shadow over the pad. Across the Tops (SND.pirate, 0 to 1, his progress) the Caribbean rhythm section
+  // comes in a layer at a time, sparse and soft: a shaker; the full habanera bass and congas; a marimba's tresillo
+  // off the beat; claves (3-2) and a deep drum; a low steel pan's counter-line; whole at the breach. Never cheery: the
+  // call stays dark over it all.
+  // Inside the hull (SND.shanty's muffle): all of it through the timbers (lowpassed), the call an octave down; the
+  // crew's answer louder the nearer he is to them (crew, 0 to 1), and close (past the timbers) when near.
+  // When the grey theme is asked for (SND.grey) the Wreck plays nothing new: its echoes ring out and at the next bar
+  // line the grey theme takes over (game/audio.js) ═══
   song('shanty', {
-    bpm: 96, rows: 12, room: 'hall', fb: 0.4, dly: 0.5, trim: () => ([0.57, 0.48, 0.42][ST.SHM.stage] || 0.45) * (1 - 0.3 * (ST.SHM.pirate || 0)),
-    sec: { S1: { ch: ['D5', 'G5', 'D5', 'A4'], lead: SH_A, jig: PJ_A }, S2: { ch: ['B5', 'G5', 'D5', 'A4'], lead: SH_B, jig: PJ_B } },
-    order: ['S1', 'S1', 'S2'],
+    bpm: 70, room: 'vast', fb: 0.55, dly: 0.75, trim: () => ([0.62, 0.56, 0.52][ST.SHM.stage] || 0.55) * (1 - 0.2 * (ST.SHM.pirate || 0)) * (ST.SHM.muffle ? 0.75 : 1),
+    sec: { A: { ch: ['Dm', 'Eb/D', 'Dm', 'A7b9'], lead: WK_CA, far: WK_FA, creak: true }, B: { ch: ['Bbmaj7', 'Gm', 'Eb/D', 'A7b9'], lead: WK_CB, far: WK_FB },
+      C: { ch: ['Dm', 'Eb/D', 'Dm', 'Eb/D'], far: WK_FC, horn: true, creak: true } },
+    order: ['A', 'B', 'A', 'C'],
     row(t, S, bar, row) {
-      const R = 60 / 96 / 4, c = WHC[S.ch[bar]], st = ST.SHM.stage, k = ST.SHM.pirate || 0;
-      const rp = (a, b) => Math.max(0, Math.min(1, (k - a) / (b - a))), old = 1 - rp(0.2, 0.75);   // a layer's share; what's left of the eerie
-      const w = (9 * Math.sin(t * 0.7) + 5 * Math.sin(t * 2.3)) * (1 - 0.8 * rp(0, 0.6));      // (wavering, in cents: steadying)
-      if (row === 0 && old > 0) note(t, [c.bass + 12, c.bass + 19], 12 * R, PR.hurdy, { v: (st ? 0.65 : 0.5) * (0.3 + 0.7 * old), cents: w });
-      if (row === 0 && bar % 2 === 0 && old > 0) note(t, c.bass, 22 * R, PR.sub, { v: 0.75 * old, cents: w });
-      if (st >= 1 && row % 6 === 0 && old > 0) note(t, c.bass + 24, 4 * R, PR.hurdy, { v: 0.35 * old, cents: w, bright: 1.6 });   // the hurdy-gurdy's buzz
-      if ((row === 0 && bar % 2 === 1) || (st >= 1 && row === 6)) hit(t, 'stomp', st >= 1 ? 0.55 : 0.25, st ? { rev: 0.2 } : { rev: 0.9 });   // a stamp on the boards
-      if (st >= 2 && row === 0) { hit(t, 'stomp', 0.6, { rev: 0.2 }); hit(t, 'kick', 0.3); pump(t, 0.25, 0.4); }
-      if (st >= 2 && (row === 3 || row === 9)) hit(t, 'clap', 0.18, { rev: 0.5, pan: 0.3 });
-      if (row === 4 && (bar === 1 || bar === 3) && S.lead === SH_A) hit(t, 'creak', 0.3, { rate: 0.75 + bar * 0.05, pan: bar === 1 ? -0.6 : 0.6, rev: 0.6 });   // the timbers
-      if (S.lead === SH_B && bar === 0 && row === 0) note(t, 50, 18 * R, PR.brass, { v: 0.6 * (0.4 + 0.6 * old), bright: 0.35, rev: 0.8, cents: w });   // a ship's horn, far off
-      const mu = ST.SHM.muffle || 0, cr = mu ? 0.5 + 1.3 * (ST.SHM.crew || 0) : 1, oa = mu ? 1 : old, jm = mu ? 0.5 : 1;   // (inside the hull)
-      for (const [m, len] of at(S.lead, bar, row)) { const d = len * R * 0.92;                                // the call
-        if (mu) { note(t, m - 12, d, PR.glass, { v: 0.45, cents: w, rev: 0.9, pan: 0.3 }); note(t, m - 24, d, PR.pad, { v: 0.3, cents: w, pan: -0.3 }); }
-        else if (st === 0 && k < 0.3) { note(t, m, d, PR.bell, { v: 0.7, cents: w, rev: 0.9, pan: 0.3 }); note(t, m - 12, d, PR.glass, { v: 0.4, cents: w, pan: -0.3 }); }
-        else { note(t, m, d, PR.lead, { v: 0.95, cents: w, del: 0.3, pan: 0.25 }); note(t, m + 12, d, PR.glass, { v: 0.2 * old, cents: w, pan: -0.3 }); } }
-      if (st >= 1 && S.lead === SH_A && oa > 0) for (const [m, len] of at(SH_R, bar, row)) { const d = len * R * 0.9;   // the crew answers
-        note(t, m - 12, d, PR.choirO, { v: Math.min(1.3, (st >= 2 ? 1 : 0.7) * cr) * oa, cents: w - 6, pan: -0.2 }); note(t, m - 24, d, PR.bass, { v: 0.4 * cr * oa, cents: w });
-        if (st >= 2) note(t, m - 17, d, PR.choirO, { v: Math.min(1.1, 0.7 * cr) * oa, cents: w + 7, pan: 0.4 }); }
-      if (k <= 0.1) return;
-      // ── the crew's jig ──
-      const J = PJC[S.ch[bar]];
-      const bv = jm * rp(0.1, 0.3);                                     // a bass that bounces: root, fifth, octave, fifth
-      if (bv && row % 2 === 0 && row !== 2 && row !== 8) { const m = J.b + [0, 0, 7, 12, 0, 7][row / 2]; note(t, m, (row % 6 === 0 ? 3 : 1.6) * R, PR.bass, { v: 0.9 * bv, cents: w }); }
-      const mv = jm * rp(0.25, 0.45);                                   // a marimba's arpeggios, on the eighths
-      if (mv && row % 2 === 0) note(t, J.t[[0, 1, 2, 1, 2, 0][row / 2] % J.t.length] + 12, 2 * R, PR.marimba, { v: 0.8 * mv, pan: -0.45 + (row / 12) * 0.9 });
-      const ov = jm * rp(0.4, 0.6);                                     // the organ's chops, off the beat
-      if (ov && (row === 4 || row === 10 || row === 2 || row === 8)) note(t, J.t, R * 0.9, PR.organ, { v: ov * (row % 6 === 4 ? 1 : 0.55), pan: 0.35 });
-      const dv = jm * rp(0.5, 0.7);                                     // bongos and a shaker
-      if (dv) { if (row % 2 === 0) hit(t, 'shaker', 0.16 * dv * (row % 6 === 0 ? 1 : 0.6), { pan: 0.5 });
-        const bg = { 3: 2.6, 4: 3.1, 9: 2.6, 10: 3.1, 11: 3.4 }[row]; if (bg && !(row === 11 && bar % 2 === 0)) hit(t, 'tom', 0.3 * dv, { rate: bg, pan: -0.4, rev: 0.15 }); }
-      const kv = jm * rp(0.65, 0.85);                                   // a light kick on the beats, a clap on the second
-      if (kv && row % 6 === 0) { hit(t, 'kick', 0.32 * kv); if (st < 2) pump(t, 0.15 * kv, 0.35); }
-      if (kv && row === 6) hit(t, 'clap', 0.14 * kv, { rev: 0.4, pan: -0.2 });
-      const jv = jm * rp(0.6, 0.8);                                     // their tune: under her call in S1, in the open in S2
-      if (jv) for (const [m, len] of at(S.jig, bar, row)) { const d = len * R * 0.95, lo = S.lead === SH_A ? -12 : 0;
-        note(t, m + lo, d, PR.steel, { v: jv, pan: -0.15 });
-        if (k > 0.8 && S.lead === SH_B) note(t, m, d, PR.lead, { v: 0.7 * jm * rp(0.8, 1), pan: 0.3, del: 0.2 }); }   // a whistle with it
-      const sv = jm * rp(0.85, 1);                                      // brass stabs: the swagger
-      if (sv && S.lead === SH_B && (row === 0 || (row === 9 && bar % 2 === 1))) note(t, J.t.map(m => m + 12), 1.5 * R, PR.brass, { v: 0.55 * sv, bright: 1.4 });
+      if (ST.GRM.on) return;                                                                            // (giving way to the grey theme)
+      const R = 60 / 70 / 4, c = WKC[S.ch[bar]], H = ST.SHM, st = H.stage, k = H.pirate || 0, mu = H.muffle || 0;
+      const rp = (a, b) => Math.max(0, Math.min(1, (k - a) / (b - a)));                              // a layer's share
+      const w = 6 * Math.sin(t * 0.5) + 3 * Math.sin(t * 1.7);                                          // (a little wavering, in cents)
+      const cr = mu ? 0.5 + 1.3 * (H.crew || 0) : 1, lo = mu ? -12 : 0, rv = mu ? 0.75 : 1;            // (inside the hull)
+      if (row === 0) murkTo(mu ? 650 : 20000, t, 0.4);
+      // the deep: a drone on D always, the root under it, the pad from the Shrouds, a choir's shadow from stage 2
+      if (row === 0 && bar % 2 === 0) note(t, [38, 45], 32 * R, PR.drone, { v: 0.6, cents: w });
+      if (row === 0) note(t, c.bass, 15 * R, PR.sub, { v: st ? 0.7 : 0.5 });
+      if (row === 0 && st >= 1) note(t, c.pad, 16 * R, PR.warm, { v: 0.5, bright: 0.55, cents: w });
+      if (row === 0 && st >= 2) note(t + 0.1, c.pad.map(m => m + 12), 16 * R, PR.choir, { v: 0.2, rev: 0.85, cents: w });
+      // the timbers, the horn, the swells
+      if (S.creak && row === 4 && (bar === 1 || bar === 3)) hit(t, 'creak', 0.25, { rate: 0.7 + bar * 0.05, pan: bar === 1 ? -0.7 : 0.7, rev: 0.8 });
+      if (S.horn && bar === 0 && row === 0) note(t, 38, 24 * R, PR.brass, { v: 0.55, bright: 0.3, rev: 0.95, cents: w });   // a ship's horn, far off
+      if (bar === 3 && row === 4) note(t, S.ch[3] === 'A7b9' ? [69, 70] : [62, 63, 69], 12 * R, PR.str, { v: 0.32, rev: 0.8, cents: w, pan: 0.2 });   // a dissonant swell
+      if (bar === 3 && row === 8) hit(t, 'swell', 0.08 * rv, { rate: 2.5 / (8 * R), rev: 0.6 });
+      // the bass: the habanera's first beats from the Shrouds (rows 0 and 6); its whole as the rhythm comes (8, 12)
+      if (st >= 1 && row === 0) note(t, c.bass + 12, 5 * R, PR.bass, { v: 0.55, bright: 0.5 });
+      if (st >= 1 && row === 6) note(t, c.bass + 12, 2 * R, PR.bass, { v: 0.35, bright: 0.5 });
+      const hv = rp(0.2, 0.45);
+      if (hv && row === 8) note(t, c.bass + 19, 3 * R, PR.bass, { v: 0.5 * hv, bright: 0.5 });
+      if (hv && row === 12) note(t, c.bass + 12, 3 * R, PR.bass, { v: 0.45 * hv, bright: 0.5 });
+      if (st >= 1 && row === 0 && bar % 2 === 0) hit(t, 'tom', 0.16, { rate: 0.55, rev: 0.7 });         // a slow drum, far down
+      // the call: the steel pan, its echoes (a breathy shadow under it from the Shrouds)
+      for (const [m, len] of at(S.lead || [[], [], [], []], bar, row)) { const d = len * R * 0.95;
+        note(t, m + lo, d, PR.tank, { v: (st ? 1 : 0.85) * rv, cents: w, pan: 0.2, rev: st ? 0.6 : 0.85 });
+        if (st >= 1) note(t, m - 12 + lo, d, PR.thin, { v: 0.35 * rv, cents: w, pan: -0.2, del: 0.2 }); }
+      // the answer, from far off: a dark bell across the water, and (from the Shrouds) the crew humming it low
+      for (const [m, len] of at(S.far, bar, row)) { const d = len * R * 0.95, side = bar % 2 ? -0.8 : 0.8;
+        note(t, m + 12, d, PR.bell, { v: 0.55 * rv, bright: 0.3, rev: 1, del: 0.5, pan: side, cents: w - 8 });
+        if (st >= 1) note(t, m - 12, d, PR.choirO, { v: Math.min(1.2, 0.6 * cr), cents: w - 6, pan: -side * 0.5, rev: 0.8, close: mu && (H.crew || 0) > 0.5 }); }
+      if (k <= 0.05) return;
+      // ── the Caribbean rhythm section, a layer at a time across the Tops (soft: through the timbers in the Hull) ──
+      const jm = mu ? 0.7 : 1;
+      const sv = jm * rp(0.05, 0.3);                                                                    // a shaker on the off-beats
+      if (sv && row % 4 === 2) hit(t, 'shaker', 0.08 * sv * (row === 6 || row === 14 ? 1 : 0.6), { pan: 0.5, rev: 0.4 });
+      const gv = jm * rp(0.25, 0.5);                                                                    // congas
+      if (gv) { const cg = { 6: 2.3, 7: 2.8, 12: 2.3, 14: 2.8 }[row]; if (cg && !(row === 7 && bar % 2)) hit(t, 'tom', 0.2 * gv * (row === 7 ? 0.6 : 1), { rate: cg, pan: -0.45, rev: 0.4 }); }
+      const mv = jm * rp(0.45, 0.7);                                                                    // the marimba, off the beat
+      if (mv && (row === 3 || row === 6 || row === 11)) note(t, c.arp[(row + bar) % c.arp.length] + (row === 11 ? 12 : 0), 2 * R, PR.marimba, { v: 0.5 * mv, pan: -0.5 + (row / 16), rev: 0.5, del: 0.3 });
+      const kv = jm * rp(0.65, 0.9);                                                                    // claves (3-2) and a deep drum
+      if (kv && (bar % 2 === 0 ? [0, 6, 12] : [4, 8]).includes(row)) note(t, 91, 0.3 * R, PR.block, { v: 0.7 * kv, pan: 0.55 });
+      if (kv && (row === 0 || row === 10)) hit(t, 'tom', (row ? 0.18 : 0.26) * kv, { rate: 0.8, rev: 0.5 });
+      const pv = jm * rp(0.85, 1);                                                                      // a low steel pan's counter-line
+      if (pv && (row === 2 || row === 10) && !(S.lead && at(S.lead, bar, row).length)) note(t, c.arp[(bar + row / 2) % c.arp.length] - 12 + lo, 4 * R, PR.tank, { v: 0.55 * pv, pan: -0.35, cents: w });
+    },
+  });
+
+  // ═══ THE GREY THEME (the owner's, 2026-12-14: "once the pearl is collected... a minor key version of the white
+  // theme. It's sad, it's slow. It's Jelly drawing her last breath"). The white theme's tune in D minor (GR_A: its
+  // fourths fallen to minor thirds, the first game's own tune at last) at 52, over the white theme's chords made minor
+  // (D minor, B flat, G minor, A); its fragment sighing down a half step (B flat to A) and sinking to F; the tune again
+  // with fewer notes and its last E left hanging, never home to D; then a long breath and nothing. A thread of a voice
+  // (a breathy sine, slow to speak, each phrase fading as it goes, its echo carrying), a thin pad, cold glass falling,
+  // a faint heartbeat that thins section by section and stops. Played from the pearl to the Wreck's end (SND.grey) ═══
+  song('grey', {
+    bpm: 52, room: 'vast', fb: 0.5, trim: 0.43,
+    sec: { A: { ch: ['Dm', 'Bb', 'Gm', 'A'], lead: GR_A, beat: [0, 6] }, B: { ch: ['Gm', 'Bb', 'Dm/F', 'Asus'], lead: GR_B, beat: [0] },
+      C: { ch: ['Dm', 'Bb', 'Gm', 'Asus'], lead: GR_C, beat: [0], thin: true }, end: { ch: ['Dm', 'Dm', 'Bb', 'Asus'], breath: true } },
+    order: ['A', 'B', 'C', 'end'],
+    row(t, S, bar, row) {
+      const R = 60 / 52 / 4, c = GRC[S.ch[bar]];
+      if (row === 0) { note(t, c.bass, 15.5 * R, PR.sub, { v: S.breath ? 0.4 : 0.6 });
+        note(t, c.pad, 16 * R, PR.warm, { v: S.breath ? 0.3 : 0.45, bright: 0.45 }); }
+      if (row === 0 && bar % 2 === 0) note(t, [38, 45], 32 * R, PR.drone, { v: 0.35 });
+      if (row % 8 === 4 && !(S.breath && bar === 3)) { const k = (bar * 2 + (row >> 3)) % c.arp.length;   // glass: cold, slow, falling
+        note(t, c.arp[c.arp.length - 1 - k] + 12, 6 * R, PR.glass, { v: S.breath ? 0.3 : 0.4, pan: -0.6 + (bar / 3) * 1.2 }); }
+      if (S.beat && S.beat.includes(row) && !(S.thin && bar % 2)) hit(t, 'heart', (row ? 0.14 : 0.24) * (S.thin ? 0.7 : 1), { rev: 0.4 });   // her heart, thinning
+      if (S.breath && bar === 0 && row === 2) hit(t, 'breath', 0.07, { rate: 0.5, rev: 0.9 });       // a last breath
+      if (S.breath && bar === 2 && row === 0) note(t, 81, 12 * R, PR.glass, { v: 0.3, rev: 0.9, pan: 0.5 });   // her call's first note, unanswered
+      if (S.lead) for (const [m, len] of at(S.lead, bar, row)) { const d = len * R * 0.98, fade = 1 - 0.3 * (row / 16) - (bar === 3 ? 0.15 : 0);   // (each phrase fading as it goes)
+        note(t, m, d, PR.thin, { v: (S.thin ? 0.85 : 1) * fade, pan: 0.1 });
+        if (row === 0 && !S.thin) note(t, m + 12, d, PR.glass, { v: 0.18, pan: -0.4 }); }
     },
   });
 })();

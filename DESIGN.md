@@ -2248,6 +2248,19 @@ My reading in detail (*mine, for the owner to confirm before building*):
   breath (the sting changes no ground); the chase is checked by the level's own test (he outruns them running; they
   catch him walking).
 
+**Decided (the owner's, 2026-12-14): my reading confirmed, and the chute's last good use moved here.** "The chute to
+the Terraces has to be the longest chute ride ever, to see the power at its maximum before it goes in the next chapter.
+The ride should be graceful, beautiful even. Taking in the scenery (we need real depth and parallaxing at this point:
+something that has been missing throughout the Lost City level so far)." So the chapter ends on **the long glide**:
+out of the duct's mouth high in the wall of the city's great inner void, about 25 seconds across it under her (the
+longest in the game: about 1,800px across, 700 down at her pace), down to the first terrace: THE TERRACES. Nothing to
+dodge: a ride to look at. The void in real depth (`engine/depth.js`, as the Reef and the Wreck): the far city in
+layers (terraces, domes ringed with light, spires lit at their tips, arched bridges, at depths 1 to 6, softer and
+hazier the further), slow motes and their light falling, and near silhouettes passing between him and the camera. So
+the glide can fall that far, the warren climbs as it goes east (a few lifts and stairs in the swarm, none in the chase).
+*Mine, flagged:* the earlier chapters have no depth layers either; worth giving chapters 1 and 2 the same treatment
+after this chapter (the owner to say). Chapter 4 (THE TERRACES) then opens on the chute's failure, not its last use.
+
 
 ---
 
@@ -2276,6 +2289,7 @@ My reading in detail (*mine, for the owner to confirm before building*):
 
 | Date | Change |
 |---|---|
+| 2026-12-14 | Chapter 3's reading confirmed (the owner's), and the chute's last good use moved to its end: the longest glide in the game (about 25 seconds) across the city's great inner void, in real depth and parallax (the Lost City's first). Docs only. |
 | 2026-12-14 | The Lost City's chapter 2 closed (the owner's; the flume not built). Chapter 3, THE WARREN, decided (the owner's answers: the sting only; swarmed, she stings plenty as they push on, then just short of getting through it goes, she darkens, and he runs for it; on east), with my detailed reading for the owner to confirm. Docs only. |
 | 2026-12-14 | The Lost City's chapter 2, step 1 built: the makers' current (a surge east, a draw west stronger than he swims, every 5.5s; its tell, light along their lips; the court its lee), the hall's race (the stone his anchor), the air tight: about a sixth of the bar left at best, the short line failing at the wrong moment. |
 | 2026-12-14 | The Lost City's chapter 2 to be made a step up from level 4 (the owner's, decided; see its Decided note after the Built note): the makers' current (the Reef's tide, telegraphed by light along the conduits) in the streets, the race and the sealed hall (the stone his anchor); the air tightened to about a fifth left; the makers' flume as the climax, breaths snatched at grilles. Current and air first, then the pipe. Docs only. |

@@ -6,7 +6,7 @@
 // sinks and comes home; out, under the fallen piece on hands and knees, the duct's heavy block pushed through, into its slot, the back of the city waking teal, the step up to the terrace; the climb (the gloams, the jet, the second vent, the running jump), the watchers; the glide past the bells to the lower pier; their lock; down into the deep water.
 // Chapter 2, THE DROWNED STREETS: her bell over his helmet (the free swim, no bar), the court's eel stung; breath failing in the crossing (the bar,
 // 20 seconds); the race (the shelf's two eels, the long line), the egg there and back on one bar; the sealed hall (the stone, the dome's planted air);
-// blackouts (waking in the last room; the stone home); the light-well's glide, their door, THE WARREN, the end; the watchers above the water.
+// blackouts (waking in the last room; the stone home to the bottom); the light-well's glide, their door, THE WARREN, the end; the watchers above the water.
 // Resumed at the dock; Restart back to it.
 //   node tests/lostcity.js     Every line PASS; last line []. Screenshots tests/out/lostcity_*.png
 const path = require('path'), fs = require('fs');
@@ -283,12 +283,22 @@ let r;
   check("the egg, under room 1: there and back up into room 1 on one bar (in his pack, kept)", r.got && r.t < 1200 && r.feet === r.r1 && !r.out && r.kept >= 1, r);
   await shot('ch2_egg');
 
-  // 15 THE SEALED HALL: too long for one breath (he blacks out, wakes in room 2); the vent's stone carried down to its
+  // 15 THE SEALED HALL: too long for one breath (he blacks out, wakes in room 2); the vent's stone (on the bottom below room 2) carried to its
   // mound, seated: the dome fills with air; breathed there, the rest of the hall on one bar; room 3 (a checkpoint)
   r = await p.evaluate(() => { fresh(4); stand(LS_R2.x1 - 12, LS_R2.floor); go(1); const t = auto(2400, () => LEVEL.air.out > 0, () => P.x + 5 > 5950 && feet() > 4000);
     until(() => !LEVEL.air.out, 200, []); return {t, x: Math.round(P.x), feet: feet()}; });
   check('the sealed hall, no stone: too long for one breath; he blacks out and wakes in room 2', r.t > 0 && r.feet === 3990 && r.x > 5120, r);   // (room 2's floor)
-  r = await p.evaluate(() => { fresh(4); stand(LS_STONE.x + 4 - 5, LS_R2.floor); go(1); go(1, ['ArrowDown']); go(2); const took = P.carry === LS_STONE;
+  // the stone is on the bottom below room 2's east edge: stepped off (stone or not), he lands beside it
+  r = await p.evaluate(() => { fresh(4); go(1); const st = {x: Math.round(LS_STONE.x + 4), feet: Math.round(LS_STONE.y + 9)};
+    until(() => P.x > LS_R2.x1 + 1, 300, ['ArrowRight']); go(2); const tl = until(() => P.grnd, 400, []); const land = {x: Math.round(P.x + 5), feet: feet()};
+    until(() => P.x + 5 >= LS_STONE.x + 4, 100, [LS_STONE.x + 4 > P.x + 5 ? 'ArrowRight' : 'ArrowLeft']); go(1, ['ArrowDown']); go(2);
+    return {st, tl, land, took: P.carry === LS_STONE, o: +LEVEL.air.o2.toFixed(2)}; });
+  check("the vent's stone on the bottom below room 2: stepped off room 2's edge he sinks and lands beside it, and takes it, the bar barely spent",
+    r.st.feet === 4260 && r.land.feet === 4260 && Math.abs(r.land.x - r.st.x) < 24 && r.took && r.o > 0.85, r);
+  await p.evaluate(() => { fresh(4); go(1); until(() => P.x > LS_R2.x1 + 1, 300, ['ArrowRight']); go(2); until(() => P.grnd, 400, []); go(20); });
+  await shot('ch2_stone');
+  r = await p.evaluate(() => { fresh(4); go(1); until(() => P.x > LS_R2.x1 + 1, 300, ['ArrowRight']); go(2); until(() => P.grnd, 400, []);
+    until(() => P.x + 5 >= LS_STONE.x + 4, 100, [LS_STONE.x + 4 > P.x + 5 ? 'ArrowRight' : 'ArrowLeft']); go(1, ['ArrowDown']); go(2); const took = P.carry === LS_STONE;
     const t = auto(1200, () => P.grnd && feet() === LS_DOME.mound && P.x + 5 + 9 > LS_SOCK.x - 2); go(1, ['ArrowDown']); go(2); const seated = !!LS_SOCK.stone, o = +LEVEL.air.o2.toFixed(2);
     const tf = until(() => LEVEL.pk >= 1, 400, []); const filled = LEVEL.air.o2; go(80); const breathed = LEVEL.air.o2;
     const t2 = auto(1500, () => LEVEL.cp === LC_CP_R3 || LEVEL.air.out > 0, () => P.x + 5 > 5950 && feet() > LS_R3.floor);
@@ -296,10 +306,13 @@ let r;
   check('the stone carried down the hall and up the mound, seated: the dome fills (about 3s), he breathes in it; on to room 3 on one bar (a checkpoint)',
     r.took && r.t > 0 && r.seated && r.o > 0.25 && r.tf > 120 && r.tf < 200 && r.breathed === 1 && r.t2 > 0 && !r.out && r.cp === 5, r);
   await shot('ch2_dome');
-  r = await p.evaluate(() => { fresh(4); stand(LS_STONE.x + 4 - 5, LS_R2.floor); go(1); go(1, ['ArrowDown']); go(2); const took = P.carry === LS_STONE;
+  r = await p.evaluate(() => { fresh(4); stand(LS_STONE.x + 4 - 5, LS_HALL.floor); go(1); go(1, ['ArrowDown']); go(2); const took = P.carry === LS_STONE;
     stand(5400, LS_HALL.floor); P.carry = LS_STONE; LEVEL.air.o2 = 0.01; go(100); until(() => !LEVEL.air.out, 200, []);
-    return {took, home: Math.round(LS_STONE.x + 4) === LS_STONE.home.x && !LS_STONE.held, carry: !!P.carry, feet: feet()}; });
-  check('blacked out carrying the stone: it goes home to room 2; he wakes there', r.took && r.home && !r.carry && r.feet === 3990, r);
+    const a = {took, home: Math.round(LS_STONE.x + 4) === LS_STONE.home.x && !LS_STONE.held, carry: !!P.carry, feet: feet()};
+    fresh(4); LS_STONE.x = 5440; LS_STONE.y = LS_HALL.floor - 9; stand(5400, LS_HALL.floor); LEVEL.air.o2 = 0.01; go(100); until(() => !LEVEL.air.out, 200, []);
+    return {a, dropped: Math.round(LS_STONE.x + 4) === LS_STONE.home.x && Math.round(LS_STONE.y + 9) === LS_STONE.home.y}; });
+  check('blacked out carrying the stone, or having dropped it in the hall: it goes home to the bottom below room 2; he wakes in room 2',
+    r.a.took && r.a.home && !r.a.carry && r.a.feet === 3990 && r.dropped, r);
 
   // 16 OUT OF THE FLOOD: dry stairs up from room 3; the light-well, a glide (her chute) to the far ledge; their door (she
   // opens it); on through it: the fade, THE WARREN, the end. Fallen into the well: he blacks out, wakes in room 3

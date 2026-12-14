@@ -5,7 +5,7 @@
 // pack in a string of bubbles; he turns and looks back at her; she's a step darker. The AIR bar fades in, full (his
 // suit's own: 20 seconds). HIS ANSWER, the race: room to room of air, reading the line. Room 1; two lines to room 2
 // (the short along the shelf past the eels' conduit: two together, and her sting rests, so one gets through; the long
-// along the street's floor), the egg under room 1. Room 2: the vent's stone. The sealed hall, too long for one
+// along the street's floor), the egg under room 1. Room 2, and below it on the bottom the vent's stone. The sealed hall, too long for one
 // breath: the stone carried down to the dead vent on its mound halfway, and its dome fills with air (air you plant).
 // Room 3, dry stairs up, the light-well (a glide), their door: THE WARREN (to come).
 
@@ -18,8 +18,9 @@ const LS_EEL_COST = 0.18;                                         // an eel gett
 // the eels (the kit's lancers: game/kit.js; drawn as eels here, lsDrawEel): one in the court's conduit; two at the
 // mouth of the conduit over the shelf, together (one stung, the other through)
 const LS_EELS = [newLancer({x: 3985, y: 4390, dir: 1}), newLancer({x: LS_EEL.x0 - 2, y: 4138, dir: -1}), newLancer({x: LS_EEL.x0 - 2, y: 4146, dir: -1})];
-// the vent's stone (room 2's floor) and its socket on the mound's top, under the dome
-const LS_STONE = newCarryStone({x: 5200, y: LS_R2.floor});
+// the vent's stone, on the bottom just below room 2's east edge (where he lands if he steps off; room 2 can't be
+// climbed back into from the water), and its socket on the mound's top, under the dome
+const LS_STONE = newCarryStone({x: LS_R2.x1 + 22, y: LS_HALL.floor});
 const LS_SOCK = newSocket({x: (LS_DOME.x0 + LS_DOME.x1) / 2, y: LS_DOME.mound});
 LC_CARRY.stones.push(LS_STONE); LC_CARRY.sockets.push(LS_SOCK);
 const LS_STONE_I = LC_CARRY.stones.length - 1;
@@ -35,7 +36,8 @@ const lsInDome = () => P.x + 2 >= LS_DOME.x0 && P.x + 8 <= LS_DOME.x1 && P.y < L
 const lsDomeSurf = L => LS_DOME.top + (L.pk || 0) * (LS_DOME.full - LS_DOME.top);   // the dome's air, down to here
 const lsAirFill = L => (P.y + 7 < LC.water || (lsInDome() && P.y + 7 < lsDomeSurf(L))) ? 0.02 : 0;
 const lsNewAir = () => newAir({check: {x: LC_CP[LC_CP_R1].x, y: LC_CP[LC_CP_R1].y}, secs: LS_AIR_SECS, fill: lsAirFill, headOut: L => lsAirFill(L) > 0,
-  onOut(){ if(P.carry){ const s = P.carry; s.held = false; P.carry = null; lsStoneHome(s); } }});
+  onOut(){ if(P.carry){ const s = P.carry; s.held = false; P.carry = null; lsStoneHome(s); }
+    if(!LS_STONE.socket && !LS_STONE.held) lsStoneHome(LS_STONE); }});        // (dropped anywhere, unseated: home to the bottom)
 function lsStoneHome(s){ s.x = s.home.x - 4; s.y = s.home.y - 9; s.vx = 0; s.vy = 0; s.socket = null; s.wash = 0; }
 
 // set up for where he starts (the level's start, a checkpoint, Restart)

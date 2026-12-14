@@ -2136,9 +2136,11 @@ it goes).
 - *(mine)* **The egg's room has one-way slabs** (he jumps up through them, Down drops through), and the shelf's west
   end is one. Thick ledges in the water had him bumping his head on every jump.
 - **The sealed hall (air you plant):** too long for one breath (he blacks out, wakes in room 2). The vent's stone on
-  room 2's floor, carried down into the hall and up the vent's mound (steps low enough to climb carrying) into the dome
-  over it; seated, the dome fills in about 3 seconds and he breathes there. Each half of the hall then takes about 15
-  seconds. Room 3: a checkpoint.
+  the bottom just below room 2's east edge *(the owner's, after the first play: on room 2's floor it could be lost:
+  step off before taking it and room 2 can't be climbed back into from the water)*, so he lands beside it; carried
+  along the hall and up the vent's mound (steps low enough to climb carrying) into the dome over it; seated, the dome
+  fills in about 3 seconds and he breathes there. A blackout sends an unseated stone, held or dropped, back to the
+  bottom. Each half of the hall then takes about 15 seconds. Room 3: a checkpoint.
 - **Out of the flood:** dry stairs up from room 3; the light-well, open to the shaft, a glide (her chute) to the far
   ledge; their door, she opens it; through it, the fade, the card THE WARREN, the end (for now a replay starts at the
   gate). Fallen into the well's water (too deep to breathe, its walls too high) he blacks out and wakes in room 3.
@@ -2182,6 +2184,7 @@ it goes).
 
 | Date | Change |
 |---|---|
+| 2026-12-14 | The Lost City's chapter 2 after the owner's first play (the owner's): the vent's stone moved from room 2's floor to the bottom just below its east edge (stepping off first lost it); a blackout sends it home there, held or dropped. |
 | 2026-12-14 | The Lost City's chapter 2 built: THE DROWNED STREETS (see its Built note): her bell over his helmet in the free swim, the court's eel stung, breath failing in the crossing (the AIR bar, 20 seconds), the race past the conduit's two eels or along the floor, the egg under room 1, the sealed hall and the dome's planted air, the light-well's glide, their door, THE WARREN. The level grows east to 6900. Three things flagged as not built, for the owner. |
 | 2026-12-14 | The Lost City's chapter 2, THE DROWNED STREETS, planned in detail and agreed (the owner's four answers): east through the lock (the level grows east), one waterline with rooms of air above it, the free swim, breath failing, the race rising past eels, air you plant as the centrepiece, the egg, out by stairs, a glide and a door; a bar of 20 seconds; the watchers stay above water. Docs only. |
 | 2026-12-14 | The Lost City's chapter 1 made tall and tricky (the owner's fourth look; see its Built note): a switchback climb up the sea wall (a stone sent up a jet, a second vent, a running jump, a glide past two hanging bells), two gloams dropping from roofs (stung, gone; never a life), the watchers as teal jellyfish flying on ahead, and the chapter's end in deep water down their stair (breath waits for chapter 2). The lower pier and lock raised 170px; the band's pictures drawn in tiles (a frame back to about 1.5ms). |

@@ -34,6 +34,7 @@ A bug found and not yet fixed: put `open` in Date, and the day when it's fixed.
 |---|---|---|---|
 | 2026-12-14 | owner | game | The Lost City: roofs couldn't be seen (their undersides painted black), so his jump seemed short when he hit his head on them |
 | 2026-12-14 | owner | game | The Lost City: its lift was called the Coral's but wasn't (bigger, no standing stones, its light different) |
+| 2026-12-14 | owner | game | The Lost City, chapter 2: the vent's stone could be lost: step off room 2 into the water before taking it and there was no way back up to it (and a stone dropped in the hall stayed there after a blackout) |
 
 ## Recovered from history
 

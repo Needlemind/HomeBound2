@@ -87,7 +87,7 @@ function lwScutTick(L, S){
   if(S.mode === 'rush'){
     S.dir = S.x < P.x + 5 ? 1 : -1; S.x += S.dir * LW_SC.rush; S.y = LW_FLOOR - lwHop(S);
     if(Math.abs(S.x - (P.x + 5)) < LW_SC.reach){
-      if(stingReady()){ stingAt(S.x, S.y - 3); S.mode = 'stung'; S.t = 0; }
+      if(stingReady()){ stingAt(S.x, S.y - 7); S.mode = 'stung'; S.t = 0; }
       else { S.mode = 'flee'; S.t = 0; } }                                                     // (her sting gone: the loss takes over)
     return; }
 }
@@ -168,33 +168,81 @@ function lwGuide(L){
   return LW_WAY.find(g => x < g.x - 12) || {x: LW_TERR[0][0] + 30, y: LW_TERR[0][1] - 24};
 }
 
-// ── how they look: small dark scuttlers, legs a blur, a hard shell catching her light, two eyes giving it back ──
-const LW_SHELL = ['#1a1418', '#2a2026', '#4a3a40', '#6e5a5e'];
+// ── how they look: dog-sized scuttlers, low and long. A segmented shell, a blunt head, mandibles working, antennae
+// feeling ahead; six jointed legs in a tripod gait. Their own light: a sickly green along the seams of the shell,
+// pulsing, and amber eyes (the glow pass), so a swarm reads in the dark as a mass of them. Stung: grey, legs curled.
+// Body space: origin at the feet's centre, dx forward, dy up (negative); flipped for those hanging from the roof
+const LW_SHELL = ['#0e0b0e', '#241c22', '#3a2e36', '#5e4c56', '#8a7280'];
+const LW_GREY = ['#2a2c30', '#4a4e54', '#6a6e74', '#90949a', '#b4b8bc'];
+function lwScutMap(S){
+  const x = Math.round(S.x), y = Math.round(S.y), d = S.dir, roof = !!S.roof;
+  const sink = S.mode === 'out' ? Math.max(0, 11 - Math.max(0, S.t)) : 0;                    // (out of the heap: rising from it)
+  const X = (dx, w = 1) => d > 0 ? x + dx : x - dx - w + 1, Y = (dy, h = 1) => roof ? y - dy - h + 1 : y + dy + sink;
+  const px = (dx, dy, w, h, c) => { let yy = Y(dy, h), hh = h; if(sink && yy + hh - 1 > y) hh = y - yy + 1; if(hh <= 0) return; ctx.fillStyle = c; ctx.fillRect(X(dx, w), yy, w, hh); };
+  const ln = (ax, ay, bx, by, c) => { if(sink && Math.max(Y(ay), Y(by)) > y) return; line(X(ax), Y(ay), X(bx), Y(by), c); };
+  return {x, y, d, roof, sink, X, Y, px, ln};
+}
 function lwDrawScut(S, k = 1){
-  const x = Math.round(S.x), y = Math.round(S.y), d = S.dir, grey = S.mode === 'stung' || (S.mode === 'flee' && S.t < 30), fl = S.fl;
-  const C = grey ? ['#3a3c40', '#5a5e64', '#8a8e94', '#b4b8bc'] : LW_SHELL, step = (S.leg >> 1) & 1;
   if(S.mode === 'out' && S.t < 0) return;
-  const up = S.mode === 'out' ? Math.max(0, 6 - S.t / 2) : 0; if(up >= 6) return;              // (out of the heap: rising from it)
+  const M = lwScutMap(S); if(M.sink >= 11) return;
+  const grey = S.mode === 'stung' || (S.mode === 'flee' && S.t < 30), C = grey ? LW_GREY : LW_SHELL, {px, ln} = M;
+  const g = S.leg || 0, sway = Math.sin((g + (S.seed || 0)) * 0.21);
   ctx.globalAlpha = k;
-  ctx.fillStyle = C[0]; for(let i = 0; i < 3; i++){ const lx = x - 4 + i * 3 + (step ^ (i & 1) ? 1 : 0); ctx.fillRect(lx, y - 2 + up, 1, 2); ctx.fillRect(lx - d, y - 1 + up, 1, 1); }   // legs
-  ctx.fillStyle = C[1]; ctx.fillRect(x - 5, y - 5 + up, 10, 3); ctx.fillRect(x - 4, y - 6 + up, 8, 1);   // the shell
-  ctx.fillStyle = C[2]; ctx.fillRect(x - 3, y - 6 + up, 5, 1);
-  ctx.fillStyle = C[3]; ctx.fillRect(x - 2 + (d > 0 ? 1 : 0), y - 6 + up, 2, 1);                  // her light on it
-  ctx.fillStyle = C[0]; ctx.fillRect(x + d * 5, y - 4 + up, 1, 1); ctx.fillRect(x + d * 6, y - 5 + up, 1, 1);   // mandibles
-  if(!grey){ ctx.fillStyle = fl ? '#ffffff' : '#d8f0c8'; ctx.fillRect(x + d * 3, y - 5 + up, 1, 1); ctx.fillRect(x + d * 4 - (d > 0 ? 0 : 0), y - 4 + up, 1, 1); }   // eyes
+  // legs: a far three (darker, behind), a near three (over the belly); tripod gait, the lifted foot swinging forward
+  const leg = (hx, out, side, c) => { const ph = ((g >> 2) + side + (hx > 0 ? 1 : 0) + (hx < -2 ? 1 : 0)) & 1, lift = grey ? 0 : ph, sw = grey ? 0 : (ph ? 1 : -1);
+    if(grey){ ln(hx, -4, hx + out, -6, c); ln(hx + out, -6, hx + out * 2, -5, c); return; }       // (curled up)
+    const kx = hx + out * 2 + sw, fx = hx + out * 3 + sw * 2;
+    ln(hx, -4, kx, -6 - lift, c); ln(kx, -6 - lift, fx, -lift, c); };
+  leg(4, 1, 0, C[0]); leg(0, 0, 1, C[0]); leg(-4, -1, 0, C[0]);
+  // the shell: three plates, a hard top catching light, a dark belly; a spiked tail
+  px(-3, -11, 6, 1, C[2]); px(-5, -10, 10, 1, C[2]); px(-7, -9, 13, 4, C[1]); px(-6, -5, 11, 1, C[0]);
+  px(-2, -10, 3, 1, C[4]); px(-5, -9, 2, 1, C[3]); px(-1, -9, 3, 1, C[3]); px(3, -9, 2, 1, C[3]);     // (her light on each plate)
+  px(-3, -10, 1, 5, C[0]); px(1, -10, 1, 5, C[0]);                                              // the seams
+  px(-8, -8, 1, 2, C[1]); px(-9, -7, 1, 1, C[0]); px(-10, -7, 1, 1, C[0]);                       // the tail
+  // the head: blunt, low, mandibles working
+  px(6, -9, 3, 4, C[1]); px(6, -9, 2, 1, C[2]); px(8, -6, 1, 1, C[0]);
+  const open = !grey && ((g >> 1) & 1);
+  if(open){ px(9, -9, 1, 1, C[2]); px(10, -10, 1, 1, C[2]); px(9, -5, 1, 1, C[2]); px(10, -4, 1, 1, C[2]); }
+  else { px(9, -8, 1, 1, C[2]); px(10, -7, 1, 1, C[2]); px(9, -6, 1, 1, C[2]); px(10, -7, 1, 1, C[2]); }
+  // antennae: feeling ahead, swaying (laid back when stung)
+  if(grey){ ln(6, -9, 1, -13, C[2]); }
+  else { ln(7, -10, 10 + Math.round(sway), -14, C[2]); ln(10 + Math.round(sway), -14, 14 + Math.round(sway * 2), -12, C[3]);
+         ln(6, -10, 8 - Math.round(sway), -15, C[1]); }
+  leg(5, 1, 1, C[2]); leg(1, 0, 0, C[2]); leg(-3, -1, 1, C[2]);                                 // (the near three)
   ctx.globalAlpha = 1;
 }
-// the swarm in the chase: a mass pouring along the floor and up the walls and over the roof, densest at its front
-function lwDrawSwarm(L){
-  const C = L.chase; if(!C || !(C.front > camX - 40)) return;
+// their own light, drawn after the light map: amber eyes, the seams pulsing green, a cold rim along the shell's top
+function lwScutGlow(S, a, i){
+  if(a <= 0 || (S.mode === 'out' && S.t < 0)) return;
+  const grey = S.mode === 'stung' || (S.mode === 'flee' && S.t < 30); if(grey) return;
+  const M = lwScutMap(S); if(M.sink >= 11) return;
+  const near = Math.max(0, 1 - Math.hypot(S.x - (P.x + 5), S.y - (P.y + 12)) / 110);           // her light, catching them
+  lwDrawScut(S, a * (0.28 + 0.5 * near));
+  const {px} = M, p = 0.55 + 0.45 * Math.sin(frame * 0.09 + i * 1.3 + (S.seed || 0)), G = (al) => `rgba(130,235,115,${(al * p * a).toFixed(2)})`;
+  px(-6, -5, 11, 1, G(0.4)); px(-4, -5, 7, 1, G(0.35));                                         // a stripe along the belly
+  px(-3, -7, 1, 1, G(0.75)); px(1, -8, 1, 1, G(0.75)); px(-6, -7, 1, 1, G(0.5));               // spots at the seams
+  px(-3, -11, 6, 1, `rgba(170,210,200,${(0.25 * a * (0.4 + near)).toFixed(2)})`);
+  const blink = ((frame + i * 37) % 160) < 6; if(blink) return;                                  // (now and then one blinks)
+  const e = S.fl ? '255,255,255' : '255,176,64';
+  px(7, -8, 1, 1, `rgba(${e},${(0.95 * a).toFixed(2)})`); px(8, -8, 1, 1, `rgba(${e},${(0.6 * a).toFixed(2)})`);
+}
+// the swarm in the chase: a mass pouring along the floor, riding over each other's backs, hanging from the roof,
+// densest at its front. One list, for the body and the glow alike
+function lwSwarmMembers(L){
+  const C = L.chase, out = []; if(!C || L.lwLoss || !(C.front > camX - 40)) return out;
   const f = C.front, n = 34;
   for(let i = 0; i < n; i++){
     const back = (i * 9 + hash2(i, 1) * 8) * (0.4 + i / n), x = f - back + Math.sin(frame * 0.3 + i) * 1.5;
-    if(x < camX - 12 || x > camX + VW + 12) continue;
-    const roofY = lwRoofAt(x), onRoof = i % 5 === 3, wall = i % 7 === 5;
-    const y = onRoof ? roofY + 6 : wall ? LW_FLOOR - 8 - hash2(i, 3) * Math.max(0, LW_FLOOR - roofY - 20) : lwFloorAt(x);
-    lwDrawScut({x, y, dir: 1, mode: 'rush', leg: frame + i * 3, t: 99}, 0.75 + 0.25 * (1 - i / n));
+    if(x < camX - 16 || x > camX + VW + 16) continue;
+    const roof = i % 5 === 3, rider = !roof && i % 4 === 1;
+    const y = roof ? lwRoofAt(x) : lwFloorAt(x) - (rider ? 7 + Math.round(Math.abs(Math.sin(frame * 0.2 + i)) * 2) : 0);
+    out.push({x, y, dir: 1, roof, mode: 'rush', leg: frame + i * 3, t: 99, seed: i * 7, k: 0.75 + 0.25 * (1 - i / n), i});
   }
+  return out;
+}
+function lwDrawSwarm(L){
+  const C = L.chase; if(!C || !(C.front > camX - 40)) return;
+  for(const S of lwSwarmMembers(L)) lwDrawScut(S, S.k);
   if(C.front >= LW_DUCT.x0 - 6) for(let j = 0; j < 4; j++){ const reach = LW_CHASE.claw * (0.5 + 0.5 * Math.sin(frame * 0.4 + j * 1.7));   // their legs, clawing into the mouth
     ctx.fillStyle = '#2a2026'; const yy = LW_FLOOR - 3 - j * 4; for(let i = 0; i < reach; i++) ctx.fillRect(Math.round(LW_DUCT.x0 - 4 + i), yy + ((i + j) & 1), 1, 1); }
 }
@@ -263,22 +311,16 @@ function lwLight(L, box, spot){
   box(LW_X0, 3640, LW_MOUTH.x0, LC_H, 'rgb(34,38,50)');
   box(LW_MOUTH.x0, 3640, LC_W, LC_H, 'rgb(228,228,236)');
   for(const T of LW_THERM) box(T.x - 10, 3640, T.x + T.w + 10, LC_H, 'rgb(255,244,232)');
-  for(const S of L.scut || []) if(S.mode === 'rush') spot(S.x, S.y - 5, 4, [200, 240, 190], 0.25);
+  for(const S of L.scut || []) if(S.mode === 'rush') spot(S.x, S.y - 7, 6, [150, 230, 130], 0.3);
   if(L.chase && !L.lwLoss) spot(L.chase.front - 20, LW_FLOOR - 10, 12, [120, 130, 110], 0.25);
   for(const [x, y] of LW_TERR) spot(x + 39, y - 30, 10, [150, 255, 230], 0.5);
 }
-// what shows through the dark (city-art.js's glow, after the light): their eyes, giving her light back, two by two;
-// her dud lash
-function lwEyes(x, y, d, a){ ctx.fillStyle = `rgba(216,240,200,${a.toFixed(2)})`; ctx.fillRect(Math.round(x + d * 3), Math.round(y - 5), 1, 1); ctx.fillRect(Math.round(x + d * 4), Math.round(y - 4), 1, 1); }
+// what shows through the dark (city-art.js's glow, after the light): their own light (lwScutGlow); her dud lash
 function lwGlow(L){
   if(camX + VW < LW_X0) return;
-  const blink = (S, i) => ((frame + i * 37) % 160) < 6 ? 0 : 1;                                // (now and then one blinks)
-  for(const [i, S] of (L.scut || []).entries()) if(S.mode === 'rush' || S.mode === 'out') lwEyes(S.x, S.y, S.dir, 0.8 * blink(S, i));
-  if(L.lwLoss) L.lossPack.forEach((S, i) => lwEyes(S.x, S.y, S.dir, (S.fl ? 1 : 0.75) * blink(S, i)));
-  if(L.chase && !L.lwLoss){ const f = L.chase.front;
-    for(let i = 0; i < 34; i++){ const back = (i * 9 + hash2(i, 1) * 8) * (0.4 + i / 34), x = f - back + Math.sin(frame * 0.3 + i) * 1.5; if(x < camX - 12 || x > camX + VW + 12) continue;
-      const roofY = lwRoofAt(x), y = i % 5 === 3 ? roofY + 6 : i % 7 === 5 ? LW_FLOOR - 8 - hash2(i, 3) * Math.max(0, LW_FLOOR - roofY - 20) : lwFloorAt(x);
-      lwEyes(x, y, 1, (0.85 - 0.5 * i / 34) * blink(null, i)); } }
+  for(const [i, S] of (L.scut || []).entries()) if(S.mode === 'rush' || S.mode === 'out' || S.mode === 'flee') lwScutGlow(S, 0.85, i);
+  if(L.lwLoss) L.lossPack.forEach((S, i) => lwScutGlow(S, S.fl ? 1 : 0.8, i));
+  for(const S of lwSwarmMembers(L)) lwScutGlow(S, 0.95 - 0.5 * S.i / 34, S.i);
   const D = L.dud; if(D){ const from = stingFrom(), u = D.t < 10 ? D.t / 10 : 1 - (D.t - 10) / 20;
     for(let j = 0; j < 3; j++){ const ex = from.x + (D.x - from.x) * 0.5 * u, ey = from.y + (D.y + (j - 1) * 4 - from.y) * 0.5 * u;
       line(from.x, from.y, ex, ey + Math.sin(j + D.t * 0.2), j === 1 ? '#8a9096' : '#5a6068'); }

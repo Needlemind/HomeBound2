@@ -2307,9 +2307,11 @@ dry, no bar. One floor (3930) under low roofs, west to east:
   Lost in the void (let go of her, below 4440): black, back on the mouth's ledge.
 - **The Terraces' first tiers** (three, 50 apart): on the top one, the end: the fade, THE TERRACES (more to come).
 - **The look:** the warren darker than the streets (her light is what there is), scored walls, heaps of their broken
-  things with a burrow in each, dead lamps, the gallery's tall alcoves; the scuttlers small, dark-shelled, their eyes
-  giving her light back in pairs through the dark (blinking now and then), pouring along the floor, the walls and the
-  roof in the chase. The void (the Lost City's first real depth): four layers baked once and drawn at their own
+  things with a burrow in each, dead lamps, the gallery's tall alcoves; the scuttlers dog-sized (about 15px long, 12
+  high): a three-plated shell, a blunt head, mandibles working, antennae feeling ahead, six jointed legs in a tripod
+  gait; their own light a pulsing green stripe along the belly and spots at the seams, amber eyes (blinking now and
+  then), her light catching their shells when they're near; stung, grey with legs curled. In the chase they pour along
+  the floor, ride over each other's backs and hang from the roof. The void (the Lost City's first real depth): four layers baked once and drawn at their own
   depth's pace (`depthK`): the far side of the round hollow, tier on tier of their windows bowing toward the eye at
   the middle, countless lights (warmer lower); great spires hanging from the dark above, bridges strung between,
   a lamp at each tip, a thread of water falling the whole height, five of the watchers' kind drifting up; pillars
@@ -2328,6 +2330,7 @@ dry, no bar. One floor (3930) under low roofs, west to east:
 
 | Date | Change |
 |---|---|
+| 2026-12-14 | Scuttler art pass (owner: "too basic"): bigger, segmented, legs with a gait, mandibles, antennae; their own green light and amber eyes so a swarm reads in the dark; riders and roof-hangers in the chase. Art only. |
 | 2026-12-14 | The Lost City's chapter 3 built: THE WARREN (see its Built note): the swarm (every scuttler stung, her sting never resting), the loss in the gallery (a dud lash; she darkens; he turns his back), the chase (outrun at a run, rising to faster than his run by the duct; caught, back to the loss), their duct, the long glide across the inner void on three columns of warm air (26 seconds), in four layers of depth, to the Terraces' first tiers. The level grows east to 12,000; its terrain bake works in strips. Three things not built, flagged. Chapters 1 and 2 merged to main after the reach check passed. |
 | 2026-12-14 | Chapter 3's reading confirmed (the owner's), and the chute's last good use moved to its end: the longest glide in the game (about 25 seconds) across the city's great inner void, in real depth and parallax (the Lost City's first). Docs only. |
 | 2026-12-14 | The Lost City's chapter 2 closed (the owner's; the flume not built). Chapter 3, THE WARREN, decided (the owner's answers: the sting only; swarmed, she stings plenty as they push on, then just short of getting through it goes, she darkens, and he runs for it; on east), with my detailed reading for the owner to confirm. Docs only. |

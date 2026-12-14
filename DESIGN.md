@@ -23,7 +23,7 @@ it keeps. `ARCHITECTURE.md` says how the code is built; this document says what 
 sentient jellyfish who became his parachute in the first game, is sick. To heal her he must gather
 ingredients from across the ocean, each one guarded by a region he can only cross with a power she gives
 him. But every ingredient he gathers comes too slowly: she fades from full colour to white, to grey, to a
-bruised purple, and goes still. At the end he climbs out of the sea, alone, carrying her, into a building of glass and metal, to
+shiny black, losing her powers one by one, and goes still. At the end he climbs out of the sea, alone, carrying her, into a building of glass and metal, to
 reach the place where they can be combined, and give her to it. It costs him dearly. He succeeds. Just.
 
 **The heart of it:** in the first game she carried him. In this one, he carries her.
@@ -127,7 +127,7 @@ If the answer to the third is "nothing", it needs rethinking.
 | **The Deep Run** | Down: her breath, a fast vertical chase into the deep, a short sharp shock. One level. The kelp. | Her colour drains throughout; she ends it white, for good | Decided (changed, 2026-12-12) |
 | **First turn** | Three ingredients found, too slowly. From the kelp on the white theme plays (her tune drained, section 7), to the Wreck and beyond: the turning point (the owner's: it supersedes the title theme here). | White, for good | Decided (changed, 2026-12-12: it was after the Reef) |
 | **The Wreck** | The bottom: swinging through its masts and rigging; one big exploration of height and danger. One level. The pearl. | White, turning grey by its end | Decided (changed, 2026-12-12) |
-| **The Lost City** | Up: climbing the makers' city out of the sea; every challenge before it put together, the most taxing level. One level. The flower, in a dry place. | Grey, dulling to a bruised purple by its end | Decided (changed, 2026-12-12) |
+| **The Lost City** | Up: climbing the makers' city out of the sea; every challenge before it put together, the most taxing level. One level. The flower, in a dry place. Her powers fail one by one in play, in the reverse of the order she gave them (the swing, breath, the sting, the chute, her tentacle's reach); each loss answered by one of his own skills. At the mural he places the flower himself. | Grey, darkening to a shiny black by its end; slumping further as each power goes | Decided (changed, the owner's, 2026-12-14: her powers worked fully to its end; bruised purple) |
 | **Second turn** | All five found, at the end of the Lost City. She goes still. The cracked sixth, the final level, ahead. | Still | Decided (changed, 2026-12-12: she was grey, her powers flickering) |
 | **The final level** | Up from the sea into the building, Barnes alone. She is lifeless in his arms from its start: no powers at all, a burden (a necessary one), not a help. Only his own skills: crawl, carry, push. | Still, carried | Decided (changed, 2026-12-12: her powers had failed one by one there) |
 | **The ending** | He reaches the device, puts in the five ingredients, then her, at great cost. Jelly is healed. | Restored | Decided (the cost: Open) |
@@ -319,18 +319,18 @@ changed when the landing is next touched.)
 | **Sting** | Lashes out at threatening creatures, keeping him alive without his having to fight | Stinging cells | The Reef | Decided (called "spikes" in early notes) |
 | **Breath** | Lets him breathe underwater | Her body sealed over his helmet | The Deep Run | Decided |
 | **Swing** | Swinging across gaps: swashbuckling through the Wreck's masts and rigging | A tentacle thrown and caught | The Wreck | Decided |
-| **Climb** | Climbing walls. Jelly triggers a change in a climbing surface: it shines with teal light, and he can then climb it | Her glow, answered by the Lost City's surfaces (her touch wakes something its builders made) | The Lost City | Decided |
+| ~~**Climb**~~ | Dropped (the owner's, 2026-12-14): nothing new is given in a level about losing (Pillar 2). The city's own lifts, ladders and stairs do its climbing | | | Dropped |
 | **Keys** | Opens alien doors | Tentacle tips | Every area | Decided |
 
 ### Which areas need which powers
 
-| Area | Chute | Sting | Breath | Swing | Climb |
+| Area | Chute | Sting | Breath | Swing | Climb (dropped) |
 |---|---|---|---|---|---|
 | The Shallows | ● | | | | |
 | The Reef | ● | ● new | | | |
 | The Deep Run | | ● | ● new | | |
 | The Wreck | ● | ● | | ● new | |
-| The Lost City | ● | ● | | | ● new |
+| The Lost City | ● (fails 4th) | ● (fails 3rd) | ● (fails 2nd) | ● (fails 1st) | |
 | The final level | | | | | (none: she is still) |
 
 **Decided.** This is the core of the level design. A level may only *require* the powers in its row.
@@ -352,12 +352,19 @@ no bonus sections (section 8). The landing's sealed door is the one exception, a
 | **Sick** | The Shallows and the Reef | Full colour, flickering to grey and back | All work | Decided |
 | **Draining** | The Deep Run | Her colour drains throughout the level | All work | Decided (2026-12-12) |
 | **White** | The end of the Deep Run (the first turn), into the Wreck | White, for good (proposed: bleached, milky and clouded, as sick coral bleaches, never white-hot) | All work | Decided (2026-12-12) |
-| **Grey** | By the end of the Wreck, into the Lost City | Grey | All work fully; they may only *look* unsteady | Decided (2026-12-12) |
-| **Bruised** | By the end of the Lost City | The grey dulled to a bruised purple | All work fully | Decided (2026-12-12) |
+| **Grey** | By the end of the Wreck, into the Lost City | Grey | All work fully to the Wreck's end (its last ring costs her: spent) | Decided (2026-12-12) |
+| **Black** | Through the Lost City | Grey darkening to a shiny black (wet, glossy, like oil, with highlights: not flat); slumping further with each loss | Failing one by one in play, in reverse order: the swing, breath, the sting, the chute, her tentacle's reach | Decided (changed, the owner's, 2026-12-14: it was Bruised, purple, all working) |
 | **Still** | The end of the Lost City (the second turn), and the whole of the final level | Lifeless, in his arms | None | Decided (changed, 2026-12-12: it was the end of the final level) |
 | **Restored** | After the ending, at the homecoming | Full colour | All, at once, for the first time: what opens the nursery | Decided |
 
-- **Decided (changed, 2026-12-12):** her powers work fully, with no weakening in play, right up to the moment she
+- **Decided (changed, the owner's, 2026-12-14): in the Lost City her powers fail in play, one per chapter,** in the
+  reverse of the order she gave them: the swing first (she throws for a ring over its first gap and her tentacle gives
+  way halfway: he drops into a safe pit and pushes blocks to get out), then breath (the air bar returns), the sting,
+  the chute, and last her tentacle's reach (the keys): at the mural she can't lift the flower, and he places it
+  himself. Each loss is a played scene, never a trap (Pillar 6), and is answered by one of his own skills. After a
+  loss nothing behind or ahead needs that power. She goes still after the mural, as decided. The Lost City's design
+  works out the rest (its own chat). This replaces the bullet below and the Bruised stage.
+- *(Superseded 2026-12-14.)* **Decided (changed, 2026-12-12):** her powers work fully, with no weakening in play, right up to the moment she
   goes still at the end of the Lost City. Her decline is in how she looks, never in what the player can do; then
   all of it at once. (Before: they failed one by one in the final level; a Failing stage and a Warning stage, a
   purple flash before she went grey, are gone: purple is now her last colour, not a warning.)
@@ -367,9 +374,9 @@ no bonus sections (section 8). The landing's sealed door is the one exception, a
   opens. (Earlier: she was dull and flickered back to her old colour. Flickering away from her colour keeps
   her colour something to lose.)
 - **Decided (the owner's, 2026-12-12): one step of colour per area from the Deep Run,** each reached by the area's
-  end: white, grey, bruised purple, still. Pillar 6 holds: she goes still at a safe moment (the end of the Lost City,
-  a scene), and nothing the player needs is taken in play.
-- **Decided:** in the Grey and Bruised stages her powers may *look* unsteady, so the player starts to doubt her, but
+  end: white, grey, shiny black (changed 2026-12-14: bruised purple), still. Pillar 6 holds: she goes still at a safe
+  moment (the end of the Lost City, a scene); in the Lost City her powers are taken in play, each a played beat, never a trap.
+- **Decided (the Grey stage; the Black stage superseded it, 2026-12-14):** in the Grey stage her powers may *look* unsteady, so the player starts to doubt her, but
   they never fail or weaken in play before she goes still.
 - **Decided:** the first time she unfurls again after the ending is made a moment of, not passed over.
 - **Decided (the owner's, 2026-12-13, after playing the Gangway's art pass): in the Wreck she feels powered up, not
@@ -386,7 +393,7 @@ no bonus sections (section 8). The landing's sealed door is the one exception, a
   so nothing resolves, over open fifths with no thirds at all: colourless. Slow (72), glass, a low drone, then pads,
   a soft choir and a breathy lead, then brass, strings and a slow heartbeat. First heard in the Deep Run, from the kelp to the Wreck, growing as she
   drains (below). **From here on the game's music carries it** (Proposed: the Wreck's songs built on it, greyer, as
-  she greys (Decided for the Wreck's end: the grey theme, it in minor, from the pearl); the Lost City's on it bruised; the final level's on what's left of it; the homecoming the only place her
+  she greys (Decided for the Wreck's end: the grey theme, it in minor, from the pearl); the Lost City's on it darkening to black; the final level's on what's left of it; the homecoming the only place her
   tune is heard in full colour again). Its song is `white` (`game/audio.js`), not the Deep Run's, so later levels can
   use it.
 
@@ -1741,6 +1748,7 @@ sling knocks it in); the heavy ring and yoke up in the tier's rafters are dim, r
 | Date | Change |
 |---|---|
 | 2026-12-14 | The Wreck's music replaced (the owner's: "I was wrong about the shanty and the jig... more spacious atmosphere, keep the basic caribbean vibes but add a dark twist"): a dark habanera in D minor at 70 (Phrygian E flat, A7 flat 9), a steel pan's call and a far answer, the Caribbean rhythm section coming in across the Tops (`SND.pirate`, as before), muffled in the Hull (`SND.shanty`, as before). The grey theme (the owner's: "a minor key version of the white theme. It's sad, it's slow. It's Jelly drawing her last breath"): song `grey`, from the pearl to the Wreck's end (`SND.grey`). In the jukebox THE CREW'S JIG is gone (the Wreck's row plays it whole); THE GREY THEME after it. See the Wreck, the music |
+| 2026-12-14 | The Lost City's heart (the owner's): her powers fail in play there, one per chapter, in reverse order (the swing, breath, the sting, the chute, her tentacle's reach), each answered by one of his own skills; she darkens from grey to a shiny black, slumping; he places the flower in the mural himself. Climb dropped as her power. Replaces: powers working fully to the end of the Lost City, and bruised purple. |
 | 2026-12-14 | The Wreck's end (the owner's): their gate into the Lost City; he walks in; the deep one pulls their tower, the tower's arm, her stern and the last span down into the void; the gate slams; black, the grey theme alone; the end card. The climb up their wall removed. |
 | 2026-12-14 | After play, round 2 (the owner's): the makers' detail back (runes, rivets, vents, switches, gadgets); their block in the hold (the hoard's east face sheer); the pearl half the size; her lashes seen (a shiver, met out from him); the hold black, her glow fading; the bosun, the keel crew and the captain drawn as the crew; the mural behind him; the grey theme from the pearl. |
 | 2026-12-14 | After play (the owner's): the Hold's way lit (the makers' thread, pulsing: to the pearl, then to their panel, a chevron down the hole); the pearl pearlescent (the mural's silhouette, shaded); the missing ring up to the mizzen's first yard painted (a test for every fixed ring); the survey's depth of field and the nest's view removed. |

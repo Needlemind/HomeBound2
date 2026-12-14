@@ -1,5 +1,5 @@
-// The Wreck, area 4: its first four chapters, THE GANGWAY, THE SHROUDS, THE TOPS and THE HULL (game/wreck.js,
-// game/wreck-shrouds.js, game/wreck-tops.js, game/wreck-hull.js, its look
+// The Wreck, area 4: its five chapters, THE GANGWAY, THE SHROUDS, THE TOPS, THE HULL and THE HOLD (game/wreck.js,
+// game/wreck-shrouds.js, game/wreck-tops.js, game/wreck-hull.js, game/wreck-hold.js, its look
 // in game/wreck-art.js and game/wreck-paint.js; the sling in
 // game/sling.js, the octopuses in game/octopus.js), played with real key presses: out of her tunnel, the watchers
 // changing as they fly out; the glide down onto the causeway; the break (the one line of help as he nears it; a
@@ -15,7 +15,11 @@
 // to the nest flickering once; the egg's leap; resumed at the terminus. The Hull: the breach, the drop to its foot
 // (a checkpoint, THE HULL); the frieze woken by her light, its last panel erased; the heavy ring (his weight lifts the
 // lid); the crate knocked into the basket; the crew deck (a checkpoint); the bosun's lantern (caught, dragged back);
-// hiding in a nook (she dims); the egg in his cabin; the hold's door, the end; resumed on the crew deck.
+// hiding in a nook (she dims); the egg in his cabin; resumed on the crew deck. The Hold: the hold's door (a checkpoint,
+// THE HOLD); the pearl taken, the waking, her blaze and her defence (never moved); the cut, the panel falling; down
+// onto the gantry under her keel (a checkpoint), the crew after him on her keel (stung off); a ring; a fall into the
+// void (back to the checkpoint); the last rings, the last holding him longest onto their ledge, her white spent; the
+// mural (the pearl found), up their wall, the end; resumed under her keel.
 //   node tests/wreck.js     Every line PASS; last line []. Screenshots tests/out/wreck_*.png
 const path = require('path'), fs = require('fs');
 const { chromium } = require('playwright');
@@ -39,8 +43,8 @@ let r;
       for (let i = 0; i < 400 && !P.grnd; i++, t++) go(1, again !== undefined && t === again ? ['ArrowRight', 'Space'] : ['ArrowRight']); };
     window.feet = () => Math.round(P.y + P.h);
   });
-  const {WK_CRATE, WK_K, WK_CW, WK_LOW, WK_RUB, WK_FC, WK_DECK, WK_TW, WK_HOLES, WK_CP, WK_CP_FOOT, WK_CP_FT, WK_CP_MT, WK_CP_CAP, WK_CP_TERM, WK_FY, WK_FT, WK_MT, WK_VENT, WK_BRK, WK_SHR, WK_MM, WK_RAT, WK_MY, WK_CRD, WK_STA, WK_CAR, WK_NEST, WK_TERM, WK_CAP, WK_CP_HULL, WK_CP_CREW, WK_GAL, WK_CREW, WK_CABIN} = await p.evaluate(() =>
-    ({WK_CRATE, WK_K, WK_CW, WK_LOW, WK_RUB, WK_FC, WK_DECK, WK_TW, WK_HOLES, WK_CP, WK_CP_FOOT, WK_CP_FT, WK_CP_MT, WK_CP_CAP, WK_CP_TERM, WK_FY, WK_FT, WK_MT, WK_VENT, WK_BRK, WK_SHR, WK_MM, WK_RAT, WK_MY, WK_CRD, WK_STA, WK_CAR, WK_NEST, WK_TERM, WK_CAP, WK_CP_HULL, WK_CP_CREW, WK_GAL, WK_CREW, WK_CABIN}));   // (its shapes, for the checks)
+  const {WK_CP_HOLD, WK_CP_KEEL, WK_HOLD, WK_SC, WK_LEDGE, WK_CRATE, WK_K, WK_CW, WK_LOW, WK_RUB, WK_FC, WK_DECK, WK_TW, WK_HOLES, WK_CP, WK_CP_FOOT, WK_CP_FT, WK_CP_MT, WK_CP_CAP, WK_CP_TERM, WK_FY, WK_FT, WK_MT, WK_VENT, WK_BRK, WK_SHR, WK_MM, WK_RAT, WK_MY, WK_CRD, WK_STA, WK_CAR, WK_NEST, WK_TERM, WK_CAP, WK_CP_HULL, WK_CP_CREW, WK_GAL, WK_CREW, WK_CABIN} = await p.evaluate(() =>
+    ({WK_CP_HOLD, WK_CP_KEEL, WK_HOLD: {y: WK_HOLD.y}, WK_SC: {y: WK_SC.y}, WK_LEDGE: {y: WK_LEDGE.y}, WK_CRATE, WK_K, WK_CW, WK_LOW, WK_RUB, WK_FC, WK_DECK, WK_TW, WK_HOLES, WK_CP, WK_CP_FOOT, WK_CP_FT, WK_CP_MT, WK_CP_CAP, WK_CP_TERM, WK_FY, WK_FT, WK_MT, WK_VENT, WK_BRK, WK_SHR, WK_MM, WK_RAT, WK_MY, WK_CRD, WK_STA, WK_CAR, WK_NEST, WK_TERM, WK_CAP, WK_CP_HULL, WK_CP_CREW, WK_GAL, WK_CREW, WK_CABIN}));   // (its shapes, for the checks)
   const shot = async n => { await p.evaluate(() => { ctx.setTransform(3, 0, 0, 3, 0, 0); ctx.globalAlpha = 1; draw(); }); await p.screenshot({ path: path.join(OUT, `wreck_${n}.png`) }); };
   const check = (name, ok, detail) => console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${ok ? '' : '  ' + JSON.stringify(detail)}`);
 
@@ -260,11 +264,64 @@ let r;
   r = await p.evaluate(() => { LEVEL.bosun = {x: 2900, dir: -1, st: 'walk', t: 0}; const E = LEVEL.eggs.list.find(e => e.key === 'wk:1'); E.got = false;
     stand(WK_CREW.hatch[0] + 4, WK_CREW.y); P.grnd = false; go(60); for (let i = 0; i < 60 && !E.got; i++) go(1, ['ArrowLeft']); return {got: E.got, kept: eggsKept().includes('wk:1'), feet: feet()}; });
   check('the egg: down the hatch into the bosun\'s cabin', r.got && r.kept && r.feet === WK_CABIN.y, r);
-  // the hold's door: the end
-  r = await p.evaluate(() => { LEVEL.bosun = {x: 3300, dir: 1, st: 'walk', t: 0}; stand(WK_DOOR.to + 30, WK_CREW.y); for (let i = 0; i < 200 && !LEVEL.fin; i++) go(1, ['ArrowLeft']);
-    const fin = !!LEVEL.fin; go(WK_FIN.fade[1] + 10); return {fin, over: gameover, win, saved: loadProgress().extra.wreck.cp}; });
-  check('the hold\'s door: the chapter won, the checkpoint cleared', r.fin && r.over && r.win && r.saved === 0, r);
-  await shot('end');
+  // THE HOLD (game/wreck-hold.js). The hold's door: it dilates, through it (a fade) into the hold: a checkpoint, THE HOLD
+  r = await p.evaluate(() => { LEVEL.bosun = {x: 3300, dir: 1, st: 'walk', t: 0}; stand(WK_DOOR.to + 30, WK_CREW.y); for (let i = 0; i < 200 && !LEVEL.door; i++) go(1, ['ArrowLeft']);
+    const door = !!LEVEL.door; go(WK_DOOR_T.end + 2); return {door, fin: !!LEVEL.fin, cp: LEVEL.cp, saved: wkSaved().cp, feet: feet(), inHold: wkInHold(), card: LEVEL.card && LEVEL.card.b, sag: jellySags()}; });
+  check("the hold's door: it opens, and through it (a fade) into the hold: a checkpoint, saved, THE HOLD; she still sags", r.door && !r.fin && r.cp === WK_CP_HOLD && r.saved === WK_CP_HOLD && r.feet === WK_HOLD.y && r.inHold && r.card === 'THE HOLD' && r.sag, r);
+  await shot('hold');
+  // the pearl: up the hoard, and it's his; the hold wakes (held a beat); she blazes white and stings every arm that
+  // reaches, wave after wave; he is never moved, never shoved, never dragged
+  r = await p.evaluate(() => { stand(WK_HOARD[3].x0 + 6, WK_HOARD[3].y); let held = 0; for (let i = 0; i < 60 && LEVEL.hold.st === 'asleep'; i++) go(1, ['ArrowRight']);
+    const taken = LEVEL.hold.st === 'taken' && LEVEL.hold.pearl; for (let i = 0; i < 200 && LEVEL.hold.st !== 'defend'; i++){ if (PLAY_WK.hold()) held++; go(1); }
+    const x0 = P.x, y0 = P.y, n0 = STING.n; let moved = 0, pushed = 0, dragged = 0, out = 0;
+    for (let i = 0; i < 300; i++){ go(1); moved = Math.max(moved, Math.abs(P.x - x0), Math.abs(P.y - y0)); if (P.push > 0) pushed++; if ([...WK_ATT, ...WK_HG].some(O => O.mode === 'drag')) dragged++; out = Math.max(out, WK_ATT.filter(O => O.tip).length); }
+    return {taken, held, st: LEVEL.hold.st, blaze: !!LEVEL.blaze, sag: jellySags(), grey: JELLY.grey, bleach: JELLY.bleach, her: wkHer().r, lashes: STING.n - n0, moved: +moved.toFixed(2), pushed, dragged, out}; });
+  check('the pearl: up the hoard, it goes into his pack; the hold wakes (held a beat); she blazes white, no longer sagging, and stings every arm (wave after wave); he is never moved, shoved or dragged',
+    r.taken && r.held >= 60 && r.st === 'defend' && r.blaze && !r.sag && !r.grey && r.bleach === 1 && r.her > 90 && r.lashes >= 10 && r.moved === 0 && r.pushed === 0 && r.dragged === 0 && r.out >= 2, r);
+  await shot('defend');
+  // he can walk while she defends him (and still nothing touches him); the makers' cutter, woken by her, cuts the
+  // panel out of her bottom; it falls, and the field's cerise pours in
+  r = await p.evaluate(() => { const x0 = P.x; go(40, ['ArrowLeft']); const walked = x0 - P.x; let panelIn = WK.colliders.includes(WK_HOLD.panel);
+    for (let i = 0; i < 900 && LEVEL.hold.st === 'defend'; i++) go(1); return {walked: Math.round(walked), panelIn, st: LEVEL.hold.st, gone: !WK.colliders.includes(WK_HOLD.panel), cut: LEVEL.hold.cut, t: LEVEL.hold.t}; });
+  check('walking while she defends him; the cutter goes round the panel (about ten seconds of her defence) and it falls: the way out', r.walked > 30 && r.panelIn && r.st === 'open' && r.gone && r.cut === 1 && r.t > 500 && r.t < 620, r);
+  await shot('cut');
+  // down through the hole onto their gantry: a checkpoint; the crew pour out after him along her keel
+  r = await p.evaluate(() => { for (let i = 0; i < 400 && !(P.grnd && feet() === WK_SC.y); i++) go(1, ['ArrowLeft']); go(60);
+    return {feet: feet(), cp: LEVEL.cp, saved: wkSaved().cp, chase: !!LEVEL.chase, st: LEVEL.hold.st, crew: LEVEL.chase ? wkChasers(LEVEL.chase).length : 0}; });
+  check('down through the hole onto the makers\' gantry under her keel: a checkpoint; the crew pour out of the hole after him', r.feet === WK_SC.y && r.cp === WK_CP_KEEL && r.saved === WK_CP_KEEL && r.chase && r.st === 'gone' && r.crew >= 2, r);
+  // standing still, the front one reaches down for him: she stings it off; never moved
+  r = await p.evaluate(() => { const x0 = P.x, n0 = STING.n; let arm = false; for (let i = 0; i < 400 && STING.n === n0; i++){ go(1); arm = arm || !!LEVEL.chase.arm; }
+    go(30); return {arm, stung: STING.n > n0, moved: Math.abs(P.x - x0), push: P.push}; });
+  check('the crew on her keel: standing still, the front one reaches down; she stings it off; he is not moved', r.arm && r.stung && r.moved === 0 && !r.push, r);
+  await shot('keel');
+  // a ring under her keel: over the first gap
+  r = await p.evaluate(() => { LEVEL.chase.x = WK_HOLD.x0; stand(2560, WK_SC.y); const caught = jumpFor(2634); slingOver(); return {caught, feet: feet(), x: Math.round(P.x)}; });
+  check('the first gap: a running jump by the ring on her keel; she slings him over', r.caught && r.feet === WK_SC.y && r.x > 2750, r);
+  // a fall off the gantry: lost, back to the checkpoint (never a life)
+  r = await p.evaluate(() => { stand(2985, WK_SC.y); for (let i = 0; i < 200 && !LEVEL.caught; i++) go(1, ['ArrowRight']); const lost = !!LEVEL.caught; go(120);
+    return {lost, cp: LEVEL.cp, x: Math.round(P.x), feet: feet(), over: gameover}; });
+  check('off the gantry into the void: lost, back to the checkpoint under her keel (never a life)', r.lost && r.cp === WK_CP_KEEL && r.feet === WK_SC.y && r.x < 2400 && !r.over, r);
+  // the last three rings: over the void past her stern; the last holds him longest and swings him onto their ledge;
+  // then she lets go, slowly, grey again
+  r = await p.evaluate(() => { LEVEL.chase.x = 3500; stand(3720, WK_SC.y); const caught = jumpFor(3784); let last = false, t = 0, i = 0;
+    for (; i < 600 && !(P.grnd && feet() === WK_LEDGE.y); i++){ go(1, ['ArrowRight'].concat(!P.sling && !P.grnd && (i % 6 === 0) ? ['Space'] : [])); if (wkLastHeld()){ last = true; t++; } }
+    const a = {caught, last, held: t, feet: feet(), spent: !!LEVEL.spent}; go(WK_SPENT + 5); return {...a, grey: JELLY.grey, sag: jellySags()}; });
+  check('the last rings, over the void: the last holds him longest (about two seconds) and swings him onto their ledge; she lets go, slowly, grey again',
+    r.caught && r.last && r.held > 100 && r.feet === WK_LEDGE.y && r.spent && r.grey && r.sag, r);
+  await shot('ledge');
+  // the mural: the pearl lights in it (kept), the sonar, the flower next; then up their wall: the end
+  await p.evaluate(() => { for (let i = 0; i < 200 && !LEVEL.mural; i++) go(1, ['ArrowRight']); const mural = !!LEVEL.mural; go(WK_ME.lit + 2); const found = muralFound(3);
+    go(WK_ME.ping - WK_ME.lit); const ping = LEVEL.ping > 0; go(WK_ME.end); const up = !!LEVEL.up, cy = camY; go(60); window._wkUp = {mural, found, ping, up, rose: Math.round(cy - camY)}; });
+  await shot('up');
+  r = await p.evaluate(() => { for (let i = 0; i < 400 && !gameover; i++) go(1); return {..._wkUp, over: gameover, win, saved: loadProgress().extra.wreck.cp}; });
+  check('the mural: the pearl lights in it (kept in the save), the sonar; then up their wall towards the city: the Wreck won, the checkpoint cleared',
+    r.mural && r.found && r.ping && r.up && r.rose > 40 && r.over && r.win && r.saved === 0, r);
+  // resumed under her keel: there; the panel gone, the pearl in his pack; she is white (blazing still), not sagging
+  r = await p.evaluate(() => { fresh(); wkSaved().cp = WK_CP_KEEL; saveProgress(); beginLevel(LEVELS.findIndex(l => l.L === WK)); go(30);
+    return {cp: LEVEL.cp, feet: feet(), panel: WK.colliders.includes(WK_HOLD.panel), pearl: LEVEL.hold.pearl, sag: jellySags(), white: JELLY.bleach === 1 && !JELLY.grey, card: LEVEL.card && LEVEL.card.b, chase: !!LEVEL.chase,
+      starts: WK.testStarts.slice(WK_CP_HOLD)}; });
+  check('resumed under her keel: there, the panel gone, the pearl in his pack, the crew after him; she is white, not sagging; THE HOLD; test play lists the Hold\'s checkpoints',
+    r.cp === WK_CP_KEEL && r.feet === WK_SC.y && !r.panel && r.pearl && !r.sag && r.white && r.card === 'THE HOLD' && r.chase && r.starts[0] === 'HOLD: THE HOLD', r);
   // resumed on the crew deck: the crate in, the lid up
   r = await p.evaluate(() => { fresh(); wkSaved().cp = WK_CP_CREW; saveProgress(); beginLevel(LEVELS.findIndex(l => l.L === WK)); go(30);
     const sag = jellySags(); wkSaved().cp = WK_CP_TERM; saveProgress(); beginLevel(LEVELS.findIndex(l => l.L === WK)); go(5); const before = jellySags();

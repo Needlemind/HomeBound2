@@ -19,10 +19,11 @@
 //                the foremast's foot (the chapter's end: a checkpoint, and the Shrouds' name as he starts up)
 // Failure costs ground, never life. No air (it's air). Chute, sting and sling (DESIGN.md, section 6).
 
-const WK_W = 3800, WK_H = 1200, WK_KEEL = 1140;
+const WK_W = 4400, WK_H = 1360, WK_KEEL = 1140;
+const WK_STERN = 3800;                                         // the ship's stern (east of it, the makers' tower, the void, their wall: the Hold's end)
 const WK = newLevel(WK_W, WK_H, {x: 0, y: 0});
 LEVEL = WK;
-WK.noExit = true;                                             // it ends its own way (for now, at the hold's door: wreck-hull.js)
+WK.noExit = true;                                             // it ends its own way (up the makers' wall past the mural: wreck-hold.js)
 WK.seed = 71;
 WK.sting = true;                                              // her sting (game/sting.js); a sting tires her
 WK.stingRest = 0.5;                                           //  (no second till she's half back: the crews' chance)
@@ -34,10 +35,11 @@ const WK_CW = {y: 600, h: 14, x0: 150, gap0: 560, gap1: 680, x1: 1130};   // the
 const WK_LOW = {x0: 470, x1: 800, y: 690};                    // the ledge under the span (a fall there: the rubble back up)
 const WK_RUB = {x0: 564, x1: 590, y: 652};
 const WK_FC = {x0: 1110, x1: 1420, y: 700};                   // the forecastle (the bow's raised deck)
-const WK_DECK = {y: 760, h: 10, x0: 1420, x1: WK_W};          // the waist: the main deck
+const WK_DECK = {y: 760, h: 10, x0: 1420, x1: WK_STERN};          // the waist: the main deck
 const WK_TW = {y: 830};                                       // the tween deck's floor, under it
 const WK_HULL = {x0: 2700, x1: 3780};
-const WK_BREACH = {x0: 3640, x1: 3720};                       // the breach they've cut, from the poop down into the gallery                         // the Hull: the stern half, inside (wreck-hull.js)
+const WK_BREACH = {x0: 3640, x1: 3720};                       // the breach they've cut, from the poop down into the gallery (the Hull: the stern half, inside: wreck-hull.js)
+const WK_HOLD = {x0: 2280, x1: 2690, top: 840, y: 1120};       // the hold, under the main mast, west of the hold's door (wreck-hold.js)
 const WK_HOLES = [{x0: 1500, x1: 1580}, {x0: 1660, x1: 1780}, {x0: 1880, x1: 2080, well: true}];   // two hatches, the cargo well
 const WK_BULK = [1620, 1820];                                 // the tween deck's bulkheads (a fall costs one step, not a walk)
 const WK_CRATES = [{x0: 1500, x1: 1520}, {x0: 1660, x1: 1680}, {x0: 1880, x1: 1900}];   // to climb back by (tops 30 above the floor)
@@ -69,7 +71,7 @@ const wkStayY = x => WK_STAY.y0 + (WK_STAY.y1 - WK_STAY.y0) * (x - WK_STAY.x0) /
   for(const H of WK_HOLES){ S(x, WK_DECK.y, H.x0 - x, WK_DECK.h, 'wood'); x = H.x1; }
   S(x, WK_DECK.y, WK_BREACH.x0 - x, WK_DECK.h, 'wood');                             // (the breach goes on through it:
   S(WK_BREACH.x1, WK_DECK.y, WK_DECK.x1 - WK_BREACH.x1, WK_DECK.h, 'wood');      //  down into the gallery)
-  S(WK_DECK.x0, WK_TW.y, WK_HULL.x0 - WK_DECK.x0, WK_H - WK_TW.y, 'wood');             // the tween deck's floor, the hull under it (aft of it, the Hull's decks)
+  S(WK_DECK.x0, WK_TW.y, WK_HOLD.x0 - WK_DECK.x0, WK_H - WK_TW.y, 'wood');             // the tween deck's floor, the hull under it, to the cradle and below (aft of it, the Hold and the Hull's decks)
   for(const b of WK_BULK) S(b, WK_DECK.y + WK_DECK.h, 10, WK_TW.y - WK_DECK.y - WK_DECK.h, 'wood');
   S(2080, WK_DECK.y + WK_DECK.h, 20, WK_TW.y - WK_DECK.y - WK_DECK.h, 'wood');          // the cargo well's east wall (the octopus's porthole)
   for(const C of WK_CRATES) S(C.x0, WK_TW.y - 30, C.x1 - C.x0, 30, 'crate'); }
@@ -92,7 +94,7 @@ const WK_OCTOS = [WK_OCTO1];
 // the scenes, in frames
 const WK_IN = {fade: 70, card: [50, 250]};                    // from black; the chapter's name
 const WK_SNATCH = {peek: 20, flash: 46, reach: 58, flee: 60, back: 90};
-const WK_FIN = {fade: [30, 90]};                               // the Hull's end (the slice's): at the hold's door
+const WK_FIN = {fade: [30, 90]};                               // the Wreck's end: up their wall (wreck-hold.js, wkUpTick)
 const WK_CARD = 200;                                           // a chapter's name, held
 
 WK.hints = [];
@@ -110,10 +112,10 @@ const PLAY_WK = {
     if(testRun && testStart !== null){ WK_TEST_SAVE.cp = testStart; testStart = null; }   // (test play: the checkpoint chosen to start from)
     L.t = 0; L.fin = null; L.snatch = null; L.snatched = false; L.told = false; L.drips = []; L.feathers = []; L.steps = {d: 6};
     L.cp = Math.min(wkSaved().cp || 0, WK_CP.length - 1); L.octoOff = false; L.grey0 = 1;
-    L.card = L.cp === 0 ? {t0: WK_IN.card[0], b: 'THE GANGWAY'} : L.cp >= WK_CP_HULL ? {t0: 40, b: 'THE HULL'} : L.cp >= WK_CP_CAP ? {t0: 40, b: 'THE TOPS'} : L.cp >= WK_CP_FOOT ? {t0: 40, b: 'THE SHROUDS'} : null;
+    L.card = L.cp === 0 ? {t0: WK_IN.card[0], b: 'THE GANGWAY'} : L.cp >= WK_CP_HOLD ? {t0: 40, b: 'THE HOLD'} : L.cp >= WK_CP_HULL ? {t0: 40, b: 'THE HULL'} : L.cp >= WK_CP_CAP ? {t0: 40, b: 'THE TOPS'} : L.cp >= WK_CP_FOOT ? {t0: 40, b: 'THE SHROUDS'} : null;
     L.flick = null; wkShReset(L);
     for(const O of [WK_OCTO0, ...WK_OCTOS]) octoReset(O);
-    JELLY.grey = false; JELLY.away = false; JELLY.dim = 0; JELLY.sting = 0; JELLY.bleach = 1; JELLY.sag = L.cp >= WK_CP_HULL;   // (sagging since she failed in the breach)   // white, for good (the Deep Run's end)
+    JELLY.grey = false; JELLY.away = false; JELLY.dim = 0; JELLY.sting = 0; JELLY.bleach = 1; JELLY.sag = L.cp >= WK_CP_HULL && L.cp < WK_CP_KEEL;   // (sagging since she failed in the breach)   // white, for good (the Deep Run's end)
     SND.shanty(L.cp >= WK_CP_FOOT ? 1 : 0, L.cp >= WK_CP_HULL ? 1 : 0); L.pirate = L.cp >= WK_CP_HULL ? 1 : 0; SND.pirate(L.pirate); SND.setSong('shanty');   // (the song grows by chapter: from the Shrouds, call and response; in the Hull, the jig whole)
     if(L.cp > 0) wkToCheckpoint(L, true);
     SPAWN = {x: WK_CP[L.cp].x, y: WK_CP[L.cp].y - STAND_H}; P.x = SPAWN.x; P.y = SPAWN.y;   // (there already: her first tick mustn't grey her from wherever he was)    // (the engine puts him at SPAWN after this: resumed, the checkpoint)
@@ -121,10 +123,10 @@ const PLAY_WK = {
     L.wp = null; L.survey = null; if(L.cp === 0){ wkSurveyStart(L); L.octoOff = true; }   // (the opening survey: a fresh Wreck only, wreck-way.js)
   },
   hideHUD: () => true,
-  hold(){ return wkSurveyOn(LEVEL) || WK_OCTOS.some(octoHolds) || stingHolds() || wkHullHolds(LEVEL); },   // (the drop down the breach, and caught: held in the dark)
+  hold(){ return wkSurveyOn(LEVEL) || WK_OCTOS.some(octoHolds) || stingHolds() || wkHullHolds(LEVEL) || wkHoldHolds(LEVEL); },   // (the drop down the breach, and caught: held in the dark)
   speed: () => wkShSpeed(),
   camY: () => P.y - VH * (0.55 + 0.17 * wkShLook()) + VIS.cy,   // up the masts, framed lower: the next tier and its ring in view
-  downTaken: () => wkShDown() || wkOnLid(),          // (the hatch's lid is a moving plat: Down must not drop him through it)
+  downTaken: () => wkShDown() || wkOnLid() || wkLastHeld(),   // (and the last ring: she doesn't let go)          // (the hatch's lid is a moving plat: Down must not drop him through it)
   restart(){ wkToCheckpoint(LEVEL); return true; },
   camera(){ const D = LEVEL.drop; if(D && D.ph === 'down') camY += (Math.max(0, Math.min(CAM_MAXY, P.y - VH * 0.5)) - camY) * 0.4; },   // (falling hard: kept with him)           // (Restart Level: back to the last checkpoint)
   tick(){
@@ -143,6 +145,7 @@ const PLAY_WK = {
     wkTopsTick(L);
     wkFlockTick(L);
     wkArtTick(L);
+    wkHoldTick(L);                                 // (the Hold: last, so her blaze overrides her greying)
   },
   update(){
     const L = LEVEL;
@@ -160,6 +163,7 @@ const PLAY_WK = {
     // the Tops' end: down the breach, into the dark (the drop: set down at the breach's foot, wreck-hull.js)
     if(!L.drop && !L.reachOn && P.x + 5 > WK_POOP.hole[0] && P.x + 5 < WK_POOP.hole[1] && wkFeet() > WK_POOP.y + 40 && wkFeet() < WK_DECK.y){ wkDropStart(L); P.runT = 0; }
     wkHullUpdate(L);
+    wkHoldUpdate(L);
     wkWayUpdate(L);
   },
   guideNext: () => wkWayGuide(LEVEL),            // the arrow: the route, all the way (wreck-way.js)
@@ -210,7 +214,7 @@ function wkSnatchTick(L){
   if(t >= T.back){ O.mode = 'hide'; O.t = 0; O.tip = null; L.snatch = null; L.snatched = true; }
 }
 
-// ── THE CHAPTER'S END (the slice's): down the breach he falls into the dark; the fade; the end card ──
+// ── THE WRECK'S END: up their wall from the mural's ledge (wreck-hold.js); the fade; the end card ──
 function wkFinTick(L){
   const Q = L.fin, t = ++Q.t; P.vx *= 0.9;
   if(t === 1){ wkSaved().cp = 0; saveProgress(); SND.sfx('creak', 0.7, kitPan(P.x), 0.6, 0.4); }   // (a replay starts at the beginning)
@@ -264,6 +268,6 @@ function wkFlockTick(L){
 function drawWreckEnd(t){
   ctx.fillStyle = 'rgba(2,6,18,0.85)'; ctx.fillRect(50, 140, VW - 100, 46);
   pxc('THE WRECK', 146, '#b4c8ff');
-  pxc('THE HULL: MORE TO COME', 158, '#e8e4ec');
+  pxc('ON TO THE LOST CITY: MORE TO COME', 158, '#e8e4ec');
   if(t > 60 && (blink >> 4) & 1) pxc(TOUCH ? 'TAP TO GO ON' : 'FIRE TO GO ON', 172, '#8a7498');
 }

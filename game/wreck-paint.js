@@ -250,15 +250,15 @@ function wkPaint(g){
   // the hull: its side from the forecastle's deck and the tween deck's floor down to the keel, the bow's stem curving in
   const keel = WK_KEEL, stem = y => WK_FC.x0 + Math.pow(Math.max(0, (y - WK_FC.y) / (keel - WK_FC.y)), 1.8) * 90;
   const sideTop = x => x < WK_FC.x1 ? WK_FC.y + 3 : WK_TW.y + 4;
-  wkPlates(g, WK_FC.x0, WK_FC.y + 3, WK_W, keel, (x, y) => y >= sideTop(x) && x >= stem(y));
+  wkPlates(g, WK_FC.x0, WK_FC.y + 3, WK_STERN, keel, (x, y) => y >= sideTop(x) && x >= stem(y));
   for(let y = WK_FC.y + 3; y < keel; y++){ const x0 = Math.round(stem(y)); R(x0, y, 2, 1, WK_S.ink); R(x0 + 2, y, 1, 1, WK_S.plateL); }
-  for(let x = WK_FC.x0 + 40; x < WK_W; x++){ R(x, keel, 1, 3, WK_S.ink); R(x, keel - 1, 1, 1, WK_S.plateD); }
+  for(let x = WK_FC.x0 + 40; x < WK_STERN; x++){ R(x, keel, 1, 3, WK_S.ink); R(x, keel - 1, 1, 1, WK_S.plateD); }
   // along her side: a gun deck of ink cannons in sucker-rimmed ports; rows of great suckers lower down; her pipes
-  for(let x = 1470; x < WK_W - 20; x += 108) wkSuckerPort(g, x, 872, 7, true);
+  for(let x = 1470; x < WK_STERN - 20; x += 108) wkSuckerPort(g, x, 872, 7, true);
   for(let x = 1240; x < 1400; x += 70) wkSuckerPort(g, x, 760, 6, true);
-  for(let x = 1180; x < WK_W; x += 26) if(x + 8 > stem(980)) wkSucker(g, x + ((x / 26) & 1) * 13, 980 + ((x / 26) & 1) * 10, 4);
-  wkTent(g, wkBez([1160, 840], [1500, 900], [1900, 830], [2300, 905]), 3, 3, {band: 7}); wkTent(g, wkBez([2300, 905], [2500, 950], [2650, 880], [2800, 920]), 3, 3, {band: 7}); wkTent(g, wkBez([2800, 920], [3000, 890], [3200, 960], [WK_W, 900]), 3, 3, {band: 7});
-  wkTent(g, wkBez([1250, 1030], [1700, 1000], [2200, 1050], [2800, 1010]), 4, 4, {band: 8}); wkTent(g, wkBez([2800, 1010], [3100, 990], [3400, 1040], [WK_W, 1000]), 4, 4, {band: 8});
+  for(let x = 1180; x < WK_STERN; x += 26) if(x + 8 > stem(980)) wkSucker(g, x + ((x / 26) & 1) * 13, 980 + ((x / 26) & 1) * 10, 4);
+  wkTent(g, wkBez([1160, 840], [1500, 900], [1900, 830], [2300, 905]), 3, 3, {band: 7}); wkTent(g, wkBez([2300, 905], [2500, 950], [2650, 880], [2800, 920]), 3, 3, {band: 7}); wkTent(g, wkBez([2800, 920], [3000, 890], [3200, 960], [WK_STERN, 900]), 3, 3, {band: 7});
+  wkTent(g, wkBez([1250, 1030], [1700, 1000], [2200, 1050], [2800, 1010]), 4, 4, {band: 8}); wkTent(g, wkBez([2800, 1010], [3100, 990], [3400, 1040], [WK_STERN, 1000]), 4, 4, {band: 8});
   wkTent(g, wkBez([1420, 790], [1418, 830], [1380, 850], [1340, 835]), 2.5, 1, {band: 5, suck: 6, side: -1});        // a pipe curling out of the forecastle's step
   // the makers' inspection, bolted on: a probe into her side (their pale spike, its tip aglow, a conduit trailing away)
   for(const [x, y, a] of [[1520, 940, -0.5], [2250, 925, -2.7]]){ const ex = x + Math.cos(a) * 46, ey = y + Math.sin(a) * 46 + 40;
@@ -326,6 +326,7 @@ function wkPaint(g){
   wkPaintShrouds(g);
   wkPaintTops(g);
   wkPaintHull(g);
+  wkPaintHold(g);
   const cable = (pts, r) => wkTent(g, pts, r, r, {band: 6, col: {ink: WK_S.ink, d: WK_S.pipeD, b: WK_S.pipe, l: WK_S.pipeL}});
   cable(wkBez([WK_STAY.x0, WK_STAY.y0], [1500, 640], [1900, 580], [WK_STAY.x1 - 6, WK_STAY.y1]).map(([x]) => [x, wkStayY(x)]), 1.6);   // the low stay
   cable(wkBez([1100, 640], [1500, 420], [1900, 200], [WK_MAST.x + 4, WK_MAST.top + 22]), 1.2);                          // the forestay
@@ -528,13 +529,13 @@ function wkPaintTops(g){
 
   // ══ THE STERN CASTLE: her poop, high and plated, rows of stern lights; the breach they've cut in it ══
   { const P = WK_POOP, keel = WK_KEEL, [h0, h1] = P.hole;
-    wkPlates(g, P.x0, P.y + 3, WK_W, keel, (x, y) => (x < h0 || x >= h1) && y < keel, 15);
-    R(P.x0, P.y, WK_W - P.x0, 10, WK_S.plateD); R(P.x0, P.y, WK_W - P.x0, 1, WK_S.plateH); R(P.x0, P.y + 1, WK_W - P.x0, 2, WK_S.plateL); R(P.x0, P.y + 9, WK_W - P.x0, 1, WK_S.ink);
-    for(let x = P.x0 + 4; x < WK_W - 2; x += 7) if(x < h0 - 2 || x > h1 + 2) wkSucker(g, x, P.y + 5, 1.1);
-    for(let y = P.y + 50; y < 700; y += 64) for(let x = P.x0 + 40 + ((y >> 6) & 1) * 30; x < WK_W - 20; x += 62) if(x < h0 - 16 || x > h1 + 16) wkSuckerPort(g, x, y, 6, y > 600);
+    wkPlates(g, P.x0, P.y + 3, WK_STERN, keel, (x, y) => (x < h0 || x >= h1) && y < keel, 15);
+    R(P.x0, P.y, WK_STERN - P.x0, 10, WK_S.plateD); R(P.x0, P.y, WK_STERN - P.x0, 1, WK_S.plateH); R(P.x0, P.y + 1, WK_STERN - P.x0, 2, WK_S.plateL); R(P.x0, P.y + 9, WK_STERN - P.x0, 1, WK_S.ink);
+    for(let x = P.x0 + 4; x < WK_STERN - 2; x += 7) if(x < h0 - 2 || x > h1 + 2) wkSucker(g, x, P.y + 5, 1.1);
+    for(let y = P.y + 50; y < 700; y += 64) for(let x = P.x0 + 40 + ((y >> 6) & 1) * 30; x < WK_STERN - 20; x += 62) if(x < h0 - 16 || x > h1 + 16) wkSuckerPort(g, x, y, 6, y > 600);
     wkTent(g, wkBez([P.x0, P.y + 30], [3560, P.y + 40], [3620, P.y + 20], [h0 - 6, P.y + 34]), 2.5, 2, {band: 6});
-    wkTent(g, wkBez([h1 + 6, P.y + 34], [3740, P.y + 22], [3780, P.y + 44], [WK_W, P.y + 30]), 2.5, 2, {band: 6});
-    const tips = []; for(let x = P.x0 + 10; x < WK_W - 6; x += 26) if(x < h0 - 8 || x > h1 + 8) tips.push(x);       // her rail: curled tips
+    wkTent(g, wkBez([h1 + 6, P.y + 34], [3740, P.y + 22], [3780, P.y + 44], [WK_STERN, P.y + 30]), 2.5, 2, {band: 6});
+    const tips = []; for(let x = P.x0 + 10; x < WK_STERN - 6; x += 26) if(x < h0 - 8 || x > h1 + 8) tips.push(x);       // her rail: curled tips
     for(const x of tips) wkTent(g, [...wkBez([x, P.y], [x, P.y - 4], [x + 1, P.y - 7], [x, P.y - 9]), ...wkCurl(x, P.y - 9, -Math.PI / 2, 1.6, 0.75, (x >> 3) & 1 ? 1 : -1).slice(1)], 1.8, 0.6);
     // the breach: a square hole through her, straight down into the dark of her hold; their black frame bolted round
     // its lip, the cut glowing down its sides; their thread on the frame
@@ -685,7 +686,7 @@ function wkPaintHull(g){
   // the solid parts first: under the crew deck (the hold's roof, for now), the steering flat, the stern, the bulkheads
   body(H.x0 - 10, WK_GAL.top, H.x0, WK_GAL.y); body(H.x0 - 120, WK_GAL.y + 10, H.x0, K);                          // (west of the decks: her thick body round the mainmast's foot)
   body(WK_TIER.x1, WK_TIER.top, H.x1, K);
-  body(H.x1, WK_GAL.top, WK_W, K);
+  body(H.x1, WK_GAL.top, WK_STERN, K);
   body(H.x0, WK_CREW.y + 10, WK_CABIN.x0, K); body(WK_CABIN.x1, WK_CREW.y + 10, WK_CREW.x1, K); body(WK_CABIN.x0, WK_CABIN.y, WK_CABIN.x1, K);
   // the steering flat: her rudder's great stock, a tentacle down through it, banded
   wkTent(g, wkBez([3680, WK_TIER.top + 4], [3700, 960], [3660, 1050], [3690, K - 4]), 9, 7, {band: 8, suck: 9, side: 1});
@@ -769,7 +770,7 @@ function wkPaintHull(g){
     wkPod(g, C.crate.x0, C.crate.top, C.crate.x1 - C.crate.x0, C.y - C.crate.top);
     R(C.x0, C.y, C.x1 - C.x0, 1, WK_S.plateH); R(C.x0, C.y + 1, C.x1 - C.x0, 2, WK_S.plateL); R(C.x0, C.y + 3, C.x1 - C.x0, 1, WK_S.ink); }
   // the keel along the bottom, the hull's outer line round the stern
-  for(let x = H.x0 - 10; x < WK_W; x++){ R(x, K, 1, 3, WK_S.ink); R(x, K - 1, 1, 1, WK_S.plateD); }
+  for(let x = H.x0 - 10; x < WK_STERN; x++){ R(x, K, 1, 3, WK_S.ink); R(x, K - 1, 1, 1, WK_S.plateD); }
 }
 // the frieze's pictures (the makers' carving, in the mural's style: a few lines, figures tall and faceless: how the
 // makers look is the owner's to settle). Drawn faint into the stone, and bright as her light wakes them (wreck-art.js)

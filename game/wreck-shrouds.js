@@ -199,7 +199,7 @@ WK.reach = {
           {name: 'the third yard', x0: WK_FY[2].x0, x1: WK_FY[2].x1, y: WK_FY[2].y},
           {name: 'the fore top', x0: WK_FT.x0, x1: WK_FT.x1, y: WK_FT.y},
           {name: 'the bracket', x0: WK_BRK.x0, x1: WK_BRK.x1, y: WK_BRK.y},
-          {name: 'the main deck', x0: WK_STRUT.x + WK_STRUT.w, x1: WK_W, y: WK_DECK.y},
+          {name: 'the main deck', x0: WK_STRUT.x + WK_STRUT.w, x1: WK_STERN, y: WK_DECK.y},
           {name: 'the ratlines', x0: WK_RAT[3].x0, x1: WK_RAT[6].x1, y: WK_RAT[5].y},
           {name: 'the main top', x0: WK_MT.x0, x1: WK_MT.x1, y: WK_MT.y},
           {name: "the lone grabber's yard", x0: WK_MY[0].x0, x1: WK_MY[0].x1, y: WK_MY[0].y},

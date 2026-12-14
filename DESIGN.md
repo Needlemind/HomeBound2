@@ -1614,6 +1614,33 @@ violet; the old voice (the owner's words, to come); the way up the wall into the
 white, failing (the breach), sagging (the Hull), blazing (the Hold), spent (the mural). *Dropped from the outline:* the
 real pearl hidden among fakes, found by her light (her light is spent by then, and we have watched where it went).
 
+**Built (2026-12-14), chapter 5, THE HOLD (`game/wreck-hold.js`), to the plan above; where it differs, marked
+*(mine)*.** The hold's door dilates; a fade; he is inside (the card THE HOLD, a saved checkpoint). The hold is under the
+main mast, west of the door: the mast's root comes down through the deckhead into the hoard, four tiers of loot (each a
+jump up), the pearl on top in its two guards' arms (the breach's two, the hat and the scar), the captain asleep across
+the summit behind it, the crew's eyes in holes round the walls. He climbs up and takes the pearl: it flies into his
+pack (a violet glint at his back from then on). The hold wakes, held a beat: every hole's octopus out and flashing, the
+captain rearing up behind the hoard. Then she blazes: white again, no longer sagging, her light beating out round him;
+every arm that reaches for him (at most four at once, so each sting reads; the captain's two great arms in turn) she
+meets with a lash, and it jerks back and comes again. No rest, no shove, no drag: he is never moved. He can walk (and
+jump) through it *(mine: the plan said only walking)*. Her blaze wakes the makers' cutter under the keel: its point goes
+round a panel in her bottom at the hold's west end (about eight seconds), and the panel falls; the field's cerise pours
+up through the hole. Her defence lasts as long as the cut, about ten seconds from her blaze. *The hole is in her
+bottom, not her side (mine):* side on, her bottom is what we can see cut. Down through it onto **the makers' gantry
+under her keel** (a checkpoint), slung from their cradle *(mine: not the cradle itself, and not across the yard, which
+is the far background)*. The crew pour out of the hole after him and crawl along her keel overhead, upside down,
+reaching down when they're close; she stings them off (still blazing). They never pass him, and stop at her stern. East
+along the gantry over three gaps by rings clamped to her keel (one, a chain of two, one; a checkpoint at the gantry's
+middle), past her stern under the makers' tower (it closes the ship off: no gliding off the poop to the end), then over
+the void by three rings on the tower's arm. The last holds him longest (drawn in, he hangs a moment, she swings him over
+onto the ledge of their wall; Down can't let go of it). She lets go, slowly, and her white drains to grey (spent). A
+fall off the gantry into the void: back to its checkpoint, never a life. On the ledge **the mural**: her grey tentacle
+carries the pearl into it and it lights violet (found, kept in the save), the sonar, the flower flares next (the Lost
+City). Then their door at the ledge's end opens, the camera goes up their wall past lit windows, the fade, and the end
+card: THE WRECK, ON TO THE LOST CITY. The level is wider and deeper for it (4400 by 1360; the ship ends at `WK_STERN`,
+3800). *Open, the owner's:* the old voice's words at this mural (none yet: the slot is ready, `WK_VOICE`); whether the
+camera's climb up their wall is the right way to hand over to the Lost City.
+
 **Built (2026-12-13), chapter 4, THE HULL (`game/wreck-hull.js`; drawn in `wreck-art.js` and `wreck-paint.js`):** the
 breach is no longer the end. Dropping in, the fade, and he is at its foot inside the ship: the card THE HULL and a
 saved checkpoint. Inside it is dark (the hull's own darkness, 0.84, over the light map); her light, the ship's glands
@@ -1661,6 +1688,7 @@ sling knocks it in); the heavy ring and yoke up in the tier's rafters are dim, r
 
 | Date | Change |
 |---|---|
+| 2026-12-14 | The Wreck's chapter 5, THE HOLD, built (the owner's brief and my plan; see its Built note): the door, the hoard and the pearl, the waking, her blaze and her defence (never moved), the makers' cut in her bottom, the gantry under her keel and the crew chasing along it, the last rings over the void (the last holds him longest, then she is spent), the mural (the pearl found, the flower next), up their wall: the Wreck's end. Checkpoints 9 to 11; the level 4400 by 1360. |
 | 2026-12-14 | Where a Wreck starts (the owner's): played on into from the Deep Run, from the beginning (an old checkpoint cleared); chosen from the level select or come back to, its checkpoint. Test play: Left/Right on the Wreck's row picks the chapter and checkpoint to start at, saved apart from the real one. The level select's rows close up so all nine fit (eight had run off the screen, BACK over them). |
 | 2026-12-14 | The Wreck's survey remade (the owner's): five stops, each a thing to do or to fear brought sharp out of a softened ship (the earlier views' pull of focus: `LEVEL.look`, engine/depth.js), the pearl held by two octopus guards, the old voice YOU ARE A WRECK!; the guards replace the makers' line in the breach (they drag it down into the hold); Jelly sags after failing (flat dull grey, slumped, barely stirring) until the Hold. Proposed: chapter 5, the Hold and the way out (see its note). |
 | 2026-12-13 | Jelly fails in the breach (the owner's): she opens, drifts him towards the pearl, it flares and drinks her light, she greys and folds; he falls hard to the gallery floor (the main deck cut under the breach), the screen shaken, down a beat. The pearl (my recommendation): a lure on the makers' line, reeled down into the hold. |

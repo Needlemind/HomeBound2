@@ -184,8 +184,8 @@ function drawWKTerrain(L, cx, cy, vh){ const T = CUR.terrain; if(!T || T.width <
 
 // ── the world: the octopuses; the Shrouds' moving parts (the makers': square, straight, black, pale and teal, at odds
 // with the ship's curls) ──
-function drawWKWorld(L){ drawWKTopsBack(L); drawOcto(WK_OCTO0); for(const O of WK_OCTOS) drawOcto(O); drawWKShWorld(L); drawWKTopsWorld(L); drawWKHullWorld(L); drawWKGuards(L); }
-function drawWKFront(L){ if(P.carry) drawCarryStone(P.carry, WK_CARRY); drawWKPostReach(L); drawWKHullFront(L); }
+function drawWKWorld(L){ drawWKTopsBack(L); drawOcto(WK_OCTO0); for(const O of WK_OCTOS) drawOcto(O); drawWKShWorld(L); drawWKTopsWorld(L); drawWKHullWorld(L); drawWKGuards(L); drawWKHoldWorld(L); }
+function drawWKFront(L){ if(P.carry) drawCarryStone(P.carry, WK_CARRY); drawWKPostReach(L); drawWKHullFront(L); drawWKHoldFront(L); }
 const WK_MK = {black: '#06090c', panel: '#0e161c', edge: '#2e5a66', teal: '#78ffe6', white: '#e8fffa'};
 function drawWKShWorld(L){
   for(const S of WK_VENTS) drawWKVent(S);
@@ -270,6 +270,7 @@ const WK_LM = document.createElement('canvas'); WK_LM.width = 80; WK_LM.height =
 const wkInk = y => { const u = Math.max(0, Math.min(1, (y - 250) / 750)); return [Math.round(112 - 64 * u), Math.round(132 - 72 * u), Math.round(206 - 92 * u)]; };   // inky blue by height
 const wkRGB = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
 function wkHer(){ const ash = Math.max(0, Math.min(1, JELLY.bleach - 1)); if(jellySags()) return {r: 48, c: [150, 154, 158]};   // (sagging: small, flat grey)
+  if(LEVEL.blaze && !LEVEL.spent) return {r: 104, c: [255, 255, 255]};                                                            // (blazing: the Hold)
   return {r: 62 - 12 * ash, c: [255 - 30 * ash, 255 - 26 * ash, 252 - 18 * ash]}; }   // her light: cooling and a little smaller as she greys
 function drawWKLight(L, cx, cy){
   const g = WK_LG, k = 4;
@@ -285,13 +286,14 @@ function drawWKLight(L, cx, cy){
   for(const [x, y, w, h, kd] of WK_EMIT){ if(kd === 'lamp') spot(x, y + 6, 9, [170, 255, 236], 0.6); else if(kd === 'gland') spot(x, y, 4, [255, 110, 190], 0.4); else if(kd === 'cut' && w * h > 30) spot(x + w / 2, y + h / 2, 5, [170, 255, 236], 0.35); }
   for(const O of [WK_OCTO0, ...WK_OCTOS]) if(octoOut(O) > 0) spot(O.x + O.face * 6, O.y, 5, [255, 190, 226], 0.55);   // an octopus out of its hole: its own dim glow, so it's seen in the dark
   box(WK_HULL.x0 - 10, WK_DECK.y + WK_DECK.h, WK_HULL.x1, WK_KEEL, 'rgba(8,9,26,0.9)');                          // the Hull: dark inside
+  box(WK_HOLD.x0, WK_HOLD.top, WK_HOLD.x1, WK_KEEL, 'rgba(8,9,26,0.9)');                                         // and the Hold
   if(L.inside > 0.01){ g.fillStyle = `rgba(5,6,16,${(0.84 * L.inside).toFixed(3)})`; g.fillRect(0, 0, 80, 50); }   // inside her: all dark but what has its own light   // inside her: all dark but what has its own light
   if(L.yoke){ spot((WK_POOP.hole[0] + WK_POOP.hole[1]) / 2, WK_DECK.y + 14, 7, [255, 96, 184], 0.55);                 // the breach: the field's light falling in
     WK_FRIEZE.xs.forEach((X, i) => { if(i < 5 && L.frieze[i]) spot(X, WK_FRIEZE.y + 20, 7, [170, 255, 236], 0.3 * L.frieze[i]); });
     if(L.erase.t >= 0 && !L.erase.done) spot(WK_FRIEZE.xs[5], WK_FRIEZE.y + 20, 6, [170, 255, 236], 0.5);
     { const B = L.bosun, lx = B.x + B.dir * 9, ly = WK_CREW.y - 16; spot(lx, ly, 5, [255, 170, 210], 0.9); for(const [d, r, a] of [[24, 6, 0.6], [48, 7, 0.45], [72, 7, 0.3]]) spot(lx + B.dir * d, ly + 2, r, [255, 150, 200], a); }
     for(const [x, y] of WK_HULL_LAMPS) spot(x, y + 6, 8, [255, 120, 196], 0.5);
-    spot(2732, 1030, 8, [255, 96, 184], 0.45); spot(2732, WK_CREW.y - 2, 6, [255, 96, 184], 0.5); }
+    spot(2732, 1030, 8, [255, 96, 184], 0.45); spot(2732, WK_CREW.y - 2, 6, [255, 96, 184], 0.5); wkHoldLight(L, spot, box); }
   const H = wkHer(), hid = L.hide >= 10 ? Math.min(1, (L.hide - 6) / 10) : 0; spot(P.x + 5, P.y + 9, H.r / k * (1 - 0.65 * hid), H.c, 1 - 0.5 * hid);
   if(P.sling) spot(P.sling.a.x, P.sling.a.y, 5, H.c, 0.7);                                                    // what she holds, in her light
   ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.imageSmoothingEnabled = true; ctx.drawImage(WK_LM, 0, 0, VW, VH); ctx.restore();
@@ -329,7 +331,7 @@ function drawWKGlow(L, cx, cy){
     depthLayer(0, () => ctx.drawImage(WK_RIM, cx, cy, VW, vh, 0, 0, VW, vh)); drawWKSurveyRim(L, cx, cy);
     ctx.save(); ctx.translate(-cx, -cy); abilities('drawBack'); drawPlayer(); abilities('drawFront'); ctx.restore(); }   // (and him over it: it lights what's behind him)
   ctx.save(); ctx.translate(-cx, -cy);
-  drawWKGuardsGlow(LEVEL); drawWKPearlGlow(cx, cy);                                       // the pearl's light out of the breach (wreck-way.js)
+  drawWKGuardsGlow(LEVEL); drawWKPearlGlow(cx, cy); drawWKHoldGlow(LEVEL);                                       // the pearl's light out of the breach (wreck-way.js)
   // the makers' teal: their thread (pulses running east), their lamps, the arch's glyph, the clamp's studs
   for(const [x, y, w, h, kind] of WK_EMIT){ if(x + w < cx - 4 || x > cx + VW + 4 || y < cy - 8 || y > cy + VH + 8) continue;
     if(kind === 'thread'){ for(let i = 0; i < w; i += 2){ const a = makersPulse(x + i, 1) * 0.8; ctx.fillStyle = WK_TEAL(a); ctx.fillRect(x + i, y, 2, 1); } }
@@ -397,7 +399,7 @@ function drawWKWatcher(b){
 }
 
 function drawWKCaption(L){                                       // a chapter's name: the Gangway from black; the Shrouds as he starts up
-  drawWKSurvey(L);
+  drawWKSurvey(L); drawWKHoldCaption(L);
   const C = L.card; if(!C) return; const t = L.t - C.t0; if(t < 0 || t > WK_CARD){ if(t > WK_CARD) L.card = null; return; }
   const a = Math.min(1, t / 30, (WK_CARD - t) / 30); ctx.globalAlpha = a;
   ctx.fillStyle = 'rgba(2,6,18,0.55)'; ctx.fillRect(0, VH - 30, VW, 22);
@@ -406,7 +408,8 @@ function drawWKCaption(L){                                       // a chapter's 
 function drawWKOverlay(L){
   let a = 0; if(L.t < WK_IN.fade) a = 1 - L.t / WK_IN.fade;
   if(L.fin){ const [f0, f1] = WK_FIN.fade; a = Math.max(a, Math.min(1, Math.max(0, (L.fin.t - f0) / (f1 - f0)))); }
-  a = Math.max(a, wkDropDark(L), wkSurveyDark(L));                                 // down the breach; caught by the crew
+  a = Math.max(a, wkDropDark(L), wkSurveyDark(L), wkDoorDark(L));                                 // down the breach; caught by the crew
+  if(L.ping > 0) drawMuralPing(L.ping);
   if(gameover && win) a = 1;
   if(a > 0){ ctx.fillStyle = `rgba(2,4,12,${a.toFixed(2)})`; ctx.fillRect(0, 0, VW, VH); }
 }

@@ -181,6 +181,12 @@ const WK_ROUTE = [
   {x: WK_TIER.lid[0] - 14, y: WK_TIER.y, near: 14},                 // the lid's hatch, up now
   {x: 3500, y: WK_CREW.y, cp: WK_CP_CREW},
   {x: WK_DOOR.to + 10, y: WK_CREW.y},                               // the hold's door
+  {x: WK_HIN.x, y: WK_HOLD.y, cp: WK_CP_HOLD},                      // the Hold (wreck-hold.js): in by its door
+  {x: WK_HPEARL.x, y: WK_HOARD[3].y, near: 12, skip: L => !!L.hold && L.hold.st !== 'asleep'},   // the pearl, on the hoard
+  {x: (WK_PANEL.x0 + WK_PANEL.x1) / 2, y: WK_HOLD.y, near: 20},         // the panel they're cutting
+  {x: WK_HOLD.x0 + 20, y: WK_SC.y, cp: WK_CP_KEEL},                 // under her keel
+  {x: 2790, y: WK_SC.y}, {x: 3230, y: WK_SC.y, cp: WK_CP_GANTRY}, {x: 3600, y: WK_SC.y}, {x: 3770, y: WK_SC.y, near: 20},
+  {x: WK_LEDGE.x0 + 30, y: WK_LEDGE.y}, {x: WK_HMURAL.x + 40, y: WK_LEDGE.y, near: 14},   // the last ring; the mural
 ];
 const WK_ROUTE_CP = {};
 WK_ROUTE.forEach((w, i) => { w.i = i; w.arrow = {x: w.x, y: w.y - 24}; if(w.cp != null) WK_ROUTE_CP[w.cp] = i; });   // (the arrow's place: the same object while it stands)
@@ -196,7 +202,7 @@ function wkWayUpdate(L){
   if(L.wp >= stone && L.wp < stone + 2 && !WK_K[0].stone && P.carry !== WK_CARRY.stones[0]) L.wp = stone - 1;
 }
 function wkWayProgress(L){ const w = wkWayNext(L); if(!w) return 1e9; return (L.wp + 1) * 10000 - Math.hypot(P.x + 5 - w.x, wkFeet() - w.y); }
-function wkWayGuide(L){ if(L.survey || L.fin || L.drop || L.caught || L.reachOn) return null; const w = wkWayNext(L); return w ? w.arrow : null; }
+function wkWayGuide(L){ if(L.survey || L.fin || L.drop || L.caught || L.reachOn || wkHoldHolds(L) || P.sling) return null; const w = wkWayNext(L); return w ? w.arrow : null; }
 
 // test play's choice of where to start (engine/menus.js): every checkpoint, by name
-WK.testStarts = WK_CP.map((c, i) => (i >= WK_CP_HULL ? 'HULL' : i >= WK_CP_CAP ? 'TOPS' : i >= WK_CP_FOOT ? 'SHROUDS' : 'GANGWAY') + ': ' + c.name.toUpperCase());
+WK.testStarts = WK_CP.map((c, i) => (i >= WK_CP_HOLD ? 'HOLD' : i >= WK_CP_HULL ? 'HULL' : i >= WK_CP_CAP ? 'TOPS' : i >= WK_CP_FOOT ? 'SHROUDS' : 'GANGWAY') + ': ' + c.name.toUpperCase());

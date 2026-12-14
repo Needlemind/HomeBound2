@@ -31,7 +31,7 @@ const WK_DOOR = {x: WK_HULL.x0, to: 2770};                                      
 
 { const S = kitSolid, Pl = (x, y, w, mat) => { plat(x, y, w); const p = WK.plats[WK.plats.length - 1]; p.mat = mat; return p; }, K = WK_KEEL;
   S(WK_HULL.x0 - 10, WK_GAL.top, 10, WK_GAL.y - WK_GAL.top, 'bulk');                                        // the gallery's west bulkhead (below it, the hull's)
-  S(WK_HULL.x1, WK_GAL.top, WK_W - WK_HULL.x1, K - WK_GAL.top, 'stern');                                     // the stern
+  S(WK_HULL.x1, WK_GAL.top, WK_STERN - WK_HULL.x1, K - WK_GAL.top, 'stern');                                     // the stern
   S(WK_HULL.x0, WK_GAL.y, WK_GAL.hatch[0] - WK_HULL.x0, 10, 'deck'); S(WK_GAL.hatch[1], WK_GAL.y, WK_HULL.x1 - WK_GAL.hatch[1], 10, 'deck');
   S(WK_TIER.x1, WK_TIER.top, WK_HULL.x1 - WK_TIER.x1, K - WK_TIER.top, 'bulk');                             // under the gallery's east end: the steering flat, shut
   S(WK_HULL.x0, WK_TIER.y, WK_TIER.lid[0] - WK_HULL.x0, 10, 'deck'); S(WK_TIER.lid[1], WK_TIER.y, WK_TIER.x1 - WK_TIER.lid[1], 10, 'deck');
@@ -43,7 +43,7 @@ const WK_DOOR = {x: WK_HULL.x0, to: 2770};                                      
   WK_HULL.lid = Pl(WK_TIER.lid[0], WK_TIER.y, WK_TIER.lid[1] - WK_TIER.lid[0], 'lid'); }
 WK.colliders = [...WK.solids, ...WK.plats];
 // no chute inside: under the deckheads there's no room for her bell (a drop down a hatch is quick, not a slow float)
-Object.defineProperty(WK, 'noChute', {get: () => (P.x > WK_HULL.x0 - 10 && P.x < WK_HULL.x1 && P.y > WK_GAL.top - 4) || wkDropFalling(WK), configurable: true});
+Object.defineProperty(WK, 'noChute', {get: () => (P.x > WK_HOLD.x0 - 10 && P.x < WK_HULL.x1 && P.y > WK_GAL.top - 4 && P.y < WK_KEEL) || wkDropFalling(WK), configurable: true});   // (and in the Hold)
 
 // ── the heavy ring and its works: a yoke on one line, the ring under its east end, a basket under its west end;
 // the line up over a pulley, along under the deckhead and down to the lid. Weight on the yoke (him, or the crate)
@@ -88,6 +88,7 @@ function wkHullReset(L){
   L.bosun = {x: WK_BOSUN.start, dir: -1, st: 'walk', t: 0}; L.hide = 0; L.caught = null; L.drop = null;
   WK_HR.off = !!L.reachOn;
   wkYokePlace(L);
+  wkHoldReset(L);                                                  // (the Hold: wreck-hold.js)
 }
 function wkYokePlace(L){
   const k = ease(L.yoke.k), s = WK_YOKE.sink * k;
@@ -216,7 +217,7 @@ const wkDropDark = L => { const D = L.caught; if(!D) return 0; const t = D.t;
   return t < 50 ? Math.min(1, Math.max(0, (t - 14) / 30)) : Math.max(0, 1 - (t - 50) / 40); };
 
 function wkHullUpdate(L){
-  const ins = P.x > WK_HULL.x0 - 20 && P.y > WK_DECK.y - 6 && P.x < WK_HULL.x1 ? 1 : 0; L.inside = (L.inside || 0) + (ins - (L.inside || 0)) * 0.08;   // (the dark: wreck-art.js)
+  const ins = (P.x > WK_HULL.x0 - 20 && P.y > WK_DECK.y - 6 && P.x < WK_HULL.x1) || wkInHold() ? 1 : 0; L.inside = (L.inside || 0) + (ins - (L.inside || 0)) * 0.08;   // (the dark: wreck-art.js)
   wkYokeTick(L);
   if(L.reachOn) return;
   wkCrateTick(L);
@@ -226,8 +227,8 @@ function wkHullUpdate(L){
   // the shanty, through the hull: the crew's answer louder near them
   if(L.cp >= WK_CP_HULL){ const near = wkOnDeckOf(WK_CREW, 40) ? 1 - Math.min(1, Math.abs(P.x - L.bosun.x) / 300) : P.y > WK_TIER.top ? 0.25 : 0;
     SND.shanty(P.x + 5 < WK_DOOR.to + 60 && wkOnDeckOf(WK_CREW, 40) ? 2 : 1, 1, near); }
-  // the end: the hold's door
-  if(!L.fin && P.grnd && wkOnDeckOf(WK_CREW) && P.x + 5 < WK_DOOR.to){ L.fin = {t: 0}; P.runT = 0; }
+  // the hold's door: through it, into the Hold (wreck-hold.js)
+  if(!L.door && L.cp < WK_CP_HOLD && P.grnd && wkOnDeckOf(WK_CREW) && P.x + 5 < WK_DOOR.to){ L.door = {t: 0}; P.runT = 0; P.vx = 0; }
 }
 function wkHullTick(L){
   if(L.drop) wkDropTick(L);

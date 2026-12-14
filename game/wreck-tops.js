@@ -61,7 +61,7 @@ const WK_TOPS3 = [WK_MZT, WK_NEST];
   S(WK_JAW.x, WK_JAW.top, WK_JAW.w, WK_MZT.y + WK_MZT.h - WK_JAW.top, 'jaw');                         // the top's east lip and the nest's: their jaw
   S(WK_CLAMP.x0, WK_CLAMP.top, WK_CLAMP.x1 - WK_CLAMP.x0, WK_DECK.y - WK_CLAMP.top, 'clamp');
   S(WK_POOP.x0, WK_POOP.y, WK_POOP.hole[0] - WK_POOP.x0, WK_DECK.y - WK_POOP.y, 'poop');                // the poop, either side of the breach (down to the deck:
-  S(WK_POOP.hole[1], WK_POOP.y, WK_W - WK_POOP.hole[1], WK_DECK.y - WK_POOP.y, 'poop'); }                 //  under it, the Hull's gallery)
+  S(WK_POOP.hole[1], WK_POOP.y, WK_STERN - WK_POOP.hole[1], WK_DECK.y - WK_POOP.y, 'poop'); }                 //  under it, the Hull's gallery)
 WK.colliders = [...WK.solids, ...WK.plats];
 
 // the rings: the jib's (it moves: one ring, west or east; the other a stand-in the reach checker uses), the crews'
@@ -215,7 +215,7 @@ const WK_PERCH_MZ = [[3384, 46], [3470, 148], [3430, 134], [3448, 90], [3520, 55
                {name: "the mizzen's second yard", x0: WK_MZY[1].x0, x1: WK_MZY[1].x1, y: WK_MZY[1].y},
                {name: "the egg's tip", x0: WK_TIP.x0, x1: WK_TIP.x1, y: WK_TIP.y},
                {name: 'the crow\'s nest', x0: WK_NEST.x0 + WK_NEST.rw, x1: WK_NEST.x1, y: WK_NEST.y},
-               {name: 'the poop, by the breach', x0: WK_POOP.x0, x1: WK_W, y: WK_POOP.y});   // (last: the way on: in, and the chapter ends; either side of it, a step from the end)
+               {name: 'the poop, by the breach', x0: WK_POOP.x0, x1: WK_STERN, y: WK_POOP.y});   // (last: the way on: in, and the chapter ends; either side of it, a step from the end)
   R.rides = [{name: 'the car', from: {x0: WK_CAR.x0, x1: WK_CAR.x0 + WK_CAR.w, y: WK_CAR.y0}, to: {x: WK_TERM.x0 + 10, y: WK_TERM.y}}];
   const jib = (k, ride) => L => { wkShSet(true, true)(L); L.reachJib = k; wkJibPlace(L); };
   const S4 = R.states[R.states.length - 1]; S4.expect['the station'] = false; S4.expect['the terminus'] = false;

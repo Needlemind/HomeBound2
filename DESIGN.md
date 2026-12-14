@@ -2161,6 +2161,32 @@ it goes).
   surfaces (the well's brightest) and drifting motes. The eels are drawn as eels: long, dark, a pale belly, teal spots
   that burn orange as they coil.
 
+**Decided (the owner's, 2026-12-14, after the second play): chapter 2 made a step up from level 4.** The owner:
+the puzzles are very straightforward; it plays as a grander level 4, the same notes, with very little tension. Not to
+be too difficult, but a step up. Two causes (mine, agreed): the air bar never bites (the race arrives at room 2 with
+half the bar left, the dome's stone is seated with about half), and stone-to-socket is the centrepiece a third time
+(level 4, chapter 1 twice). What's decided:
+
+- **The makers' current (the Reef's, re-introduced in the makers' look).** The city's pumps still breathe: a surge
+  east, a draw back west, about every five seconds (the Reef's tide, its rhythm). It's readable before it comes: a
+  second before each surge, light runs along their conduits. Not water to fight blindly: a rhythm to read.
+- **The streets (the free swim):** the current is there, and costs nothing (her bell is over his helmet). Where he
+  learns to read it.
+- **Room to room (the race):** the current matters. Leave on the surge and he's carried; against it he's held. The
+  gaps tightened so a well-timed leave arrives with about a fifth of the bar and a badly timed one doesn't arrive. The
+  tension is at the room's edge: watching the runes, choosing the moment.
+- **The sealed hall:** a steady current against him. The Reef's rule: a stone in his arms anchors him. Without it he's
+  swept back; with it he walks, slow and heavy. The stone is the anchor as well as the key (stone-to-socket made new).
+  Seated, the dome is drunk down as now (level 4's).
+- **The pipe, the chapter's climax (in place of the dry stairs out of room 3):** the makers' flume. He steps into a
+  conduit's mouth and the water takes them both, fast, through the city's insides, the bar running. Grilles along it
+  with pockets of air above them: Up as he passes snatches a breath. Miss too many and he blacks out, wakes in room
+  3. It throws them out into the light-well (the glide, their door). About 15 seconds. Something he does, not
+  something he watches (a ride with no input is dead time on every retry).
+- **Not too difficult:** every room still a checkpoint; the current always telegraphed; a blackout costs one leg.
+- **Order of building:** first the current and the tighter air (most of the step up, mostly the Reef's code), a play
+  test; then the pipe (a new way of moving: the expensive part).
+
 
 ---
 
@@ -2189,6 +2215,7 @@ it goes).
 
 | Date | Change |
 |---|---|
+| 2026-12-14 | The Lost City's chapter 2 to be made a step up from level 4 (the owner's, decided; see its Decided note after the Built note): the makers' current (the Reef's tide, telegraphed by light along the conduits) in the streets, the race and the sealed hall (the stone his anchor); the air tightened to about a fifth left; the makers' flume as the climax, breaths snatched at grilles. Current and air first, then the pipe. Docs only. |
 | 2026-12-14 | The Lost City's dome made level 4's (the owner's): the vent drinks the water down (the makers' carved mouth beside the socket, `drawDrinkingVent` now shared in the kit), the planted air clear of the water's tint (the engine's `waterHoles`), level 4's surface and sounds, in the city's colours. |
 | 2026-12-14 | The Lost City's chapter 2 after the owner's second play: the far ledge made rock to the bottom (a dry pocket under it let him walk out of the water at land speed); chapter 2's arrow wired in (chapter 1's had been pointing back west all chapter). |
 | 2026-12-14 | The Lost City's chapter 2 after the owner's first play (the owner's): the vent's stone moved from room 2's floor to the bottom just below its east edge (stepping off first lost it); a blackout sends it home there, held or dropped. |

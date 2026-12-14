@@ -27,7 +27,7 @@ Run them from anywhere with `node tests/<name>.js`. They need Playwright with Ch
 | `watchers.js` | The watchers' calls: what each means (look, the warbling call; here, the two notes; chat, the chirps); in the Stacks, the Spouts and the Conch, the camera swept along at each watcher's height (an opening played out first): each one's look call from the right just before it comes into view (within about a second's walk), none for one already in view; once: a second pass is silent, begun again they call again | Every line `PASS`; last line `[]` |
 | `parity.js` | A change that should alter nothing really didn't (see below) | `ALL SCENARIOS IDENTICAL` |
 
-## When to run what (the owner's rule, 2026-12-12)
+## When to run what (the owner's rule, 2026-12-12; `reach.js` changed 2026-12-14)
 
 High quality, but efficient: a test is run when what changed could break what it checks, not "just because".
 Every run's report says what was run, what was skipped, and why.
@@ -36,14 +36,14 @@ Every run's report says what was run, what was skipped, and why.
 |---|---|---|
 | Documentation only (`*.md`, comments) | Nothing | No code changed |
 | Any code | Every suite in the table above (except `reach.js` and `parity.js`) | About a minute for all of them, and they catch knock-on effects across the game |
-| A level's own files (its script, and its art where the art makes its ground) | `reach.js` on that level | Its ground, gates and goals may have moved |
-| What every level stands on: `engine/player.js` (movement), `engine/abilities.js`, `game/kit.js` (blocks, spouts, shoals, gates, carrying), `game/jelly.js` (her glide), `game/sling.js` | `reach.js` on every level | What he can get to anywhere may have changed |
+| New one-way ground in a level: a drop he can't climb back up, a one-way door, a fall that strands him | `reach.js` on that level, in the background | The one thing a play test misses: a trap in a spot nobody thinks to try |
 | Code that shouldn't change play: a tidy-up, the engine, shared game code, the title, menus, music | `parity.js` (before on the old code, after on the new, compare) | Proves play didn't change. Not after a deliberate gameplay change: there the traces are meant to differ, and the level's own test is the check |
-| Merging main, where code conflicted | Every suite, plus `reach.js` on the levels whose files conflicted (every level if the shared files above did) | The merged code is new code |
+| Merging main, where code conflicted | Every suite | The merged code is new code |
 
-Nothing else changes `reach.js`'s answer: the title, the jukebox, the music, menus, HUD and pictures that aren't
-ground can't move a ledge. When unsure whether a file reaches the ground, run it: a missed trap costs more
-than the minutes. (The coral's, level 5, is the slow one: about eight minutes, its blocks multiplying the
+**`reach.js` is not a merge gate (the owner's, 2026-12-14).** The owner's play test is the real check. `reach.js`
+is run only for new one-way ground, as above, in the background; it never holds up a merge, and a merge needs
+no reach pass. Why: on the Lost City it mostly confirmed what play tests had found, its one late fail was its own
+model's flaw, and a run there now takes about 40 minutes. (The coral's, level 5, is the slow one: about eight minutes, its blocks multiplying the
 states it explores; the rest take seconds to half a minute each.)
 
 Level numbers for `reach.js`: 0 the landing (`landing.js`), 1 the stacks (`shallows2.js`), 2 the spouts

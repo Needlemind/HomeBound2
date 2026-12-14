@@ -2332,6 +2332,7 @@ dry, no bar. One floor (3930) under low roofs, west to east:
 
 | Date | Change |
 |---|---|
+| 2026-12-14 | Working rule changed (the owner's): `tests/reach.js` is no longer a merge gate; it's run only when a level adds one-way ground (a drop, a one-way door, a fall that strands him), in the background. Play tests are the real check (tests/README.md). Chapter 3 merged to main without a final reach pass. |
 | 2026-12-14 | The warren's light put right (the owner's: "I thought the plan was for this level to get lighter, and whiter as it went on?"): it lightens east from their door to the void, as the city's rule says; its lamps lit; the seam at their door gone. Light and art only. |
 | 2026-12-14 | Scuttler art pass (owner: "too basic"): bigger, segmented, legs with a gait, mandibles, antennae; their own green light and amber eyes so a swarm reads in the dark; riders and roof-hangers in the chase. Art only. |
 | 2026-12-14 | The Lost City's chapter 3 built: THE WARREN (see its Built note): the swarm (every scuttler stung, her sting never resting), the loss in the gallery (a dud lash; she darkens; he turns his back), the chase (outrun at a run, rising to faster than his run by the duct; caught, back to the loss), their duct, the long glide across the inner void on three columns of warm air (26 seconds), in four layers of depth, to the Terraces' first tiers. The level grows east to 12,000; its terrain bake works in strips. Three things not built, flagged. Chapters 1 and 2 merged to main after the reach check passed. |

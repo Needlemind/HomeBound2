@@ -341,8 +341,8 @@ sheet and a new `LOG_URL`, and keep it anonymous by design: no names, no contact
   open), it tries every move from every spot, maps what reaches what, and says which goals each state
   reaches, where the traps are, and the way past a puzzle if there is one (moving ground, such as the
   Wreck's car, is given as `R.rides`: from a spot to a spot; a state's `traps` names a goal that is a one-way door
-  out of it, such as the Wreck's breach, so spots that reach only it aren't traps). Run it on every new layout
-  before it gets art: `node tests/reach.js <level>`.
+  out of it, such as the Wreck's breach, so spots that reach only it aren't traps). Run only for new one-way
+  ground, in the background; it is not a merge gate (tests/README.md): `node tests/reach.js <level>`.
 - `parity.js`: for a change that should alter nothing (a tidy-up of the engine), record before and
   after and compare; identical traces mean the game plays and looks the same, frame for frame. Add
   scenarios as areas and mechanics arrive.

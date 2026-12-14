@@ -109,6 +109,7 @@ function lsTick(L){
 }
 function lsUpdate(L){
   if(L.reachOn) return;
+  if(L.ch3){ updateAlienDoor(LS_DOORW); return; }                                               // (on in the warren)
   if(!lsOn(L)){ if(P.x + 5 > LC_WATER.x0 && lcFeet() > LC_WATER.end) lsChapterStart(L); else return; }
   // her, over his helmet while his head is under (before breath fails): up off his pack as he goes under, back down out of it
   const want = !L.breathLost && lsHeadUnder() ? 1 : 0;
@@ -127,9 +128,7 @@ function lsUpdate(L){
   { const on = LS_VENT.on(); if(on && !L.ventOn) SND.sfx('hum', 1.4, kitPan(LS_VENT.x), 0.5); L.ventOn = on; }   // (level 4's sounds: a hum as it wakes,
   if(LS_VENT.on() && L.pk < 1){ L.pk = Math.min(1, L.pk + 1 / LS_DOME_FILL);                                           //  a chime when it's full)
     if(L.pk >= 1) SND.sfx('chime', 1.3, kitPan(LS_VENT.x), 0.6); }
-  if(!L.reachOn) updateAlienDoor(LS_DOORW);
-  // the end: through their door, on
-  if(!L.fin && LS_DOORW.h <= 0 && P.x + 5 > LS_END) lcFinStart(L);
+  if(!L.reachOn) updateAlienDoor(LS_DOORW);                                                    // (through it: THE WARREN, game/city-warren.js)
 }
 // an eel through (her sting resting): the shove is the kit's; the air is ours
 function lsEelHit(){ const A = LEVEL.air; if(A && !A.off) A.o2 = Math.max(0.02, A.o2 - LS_EEL_COST); SND.sfx('gurgle', 0.8, kitPan(P.x), 0.6);

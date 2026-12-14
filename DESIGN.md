@@ -2283,12 +2283,58 @@ after this chapter (the owner to say). Chapter 4 (THE TERRACES) then opens on th
 | 13 | A player with no eggs: what is behind the nursery door then (it must not feel like a punishment, Pillar 6) | 5 |
 | 14 | How the sonar's ping matters in the final level | 5 |
 
+**Built (2026-12-14), chapter 3, THE WARREN (`game/city-warren.js`; its void's look `game/city-void.js`):** the
+level grows east to 12,000. Through their door on the far ledge: the card THE WARREN, a checkpoint (the threshold),
+dry, no bar. One floor (3930) under low roofs, west to east:
+- **The swarm hall (7060 to 8200):** ten waves out of twelve heaps (`LW_WAVES`: one, then twos and threes from both
+  sides, four at the last), each scuttler rushing him and met by her sting at 16px; stung, it jolts grey and flees.
+  Her sting never rests here (`LC.stingRest` 0). In a scripted walk: 18 stings, none reaching him, about 16 seconds.
+  Low rubble across the floor, hopped.
+- **The loss (the gallery, at 8440):** a wave pours in behind him and stops short; one leaps at his back; her lash goes
+  out half way, grey, no spark, no crackle (`lwDud`); it flinches a beat. She darkens to 3; her sting is gone
+  (`LC.sting` false). He looks back over his shoulder, then turns his back on them. The checkpoint THE LOSS (rule 3:
+  the loss never plays twice). About 3 seconds, held.
+- **The chase (8440 to their duct at 9480):** the swarm's front, gathering over 50 frames, then 1.4px a frame rising to
+  1.8 by the duct (more pour in as it goes: by the end it's faster than his run, 1.65, and closing). Rubble hopped at a
+  run and a pit (42 wide: a running jump clears it, a walking one doesn't). Caught: under them, black, back to the
+  loss's checkpoint with them 72px behind. Measured with an autopilot that recovers at once: a clean run reaches the
+  duct with about 97px to spare; 30 frames late, 44; one bump into rubble, 49; fallen in the pit, 19; at a walk, caught
+  by 8840. (A person reacts slower: one slip is survivable, the pit probably not, two slips never.)
+- **Their duct (20 high, 240 long):** he crawls in; they stop at its mouth, legs clawing in, eyes glinting.
+- **The long glide:** from the duct's mouth across the inner void (9790 to 11480), three columns of the city's warm
+  air rising through it (`LW_THERM`: gliding in one, he's carried up, `PLAY_LC.chuteVy`, a new hook in her chute). In
+  a scripted glide, holding right: 26 seconds under her, rising in each column, landing on the Terraces' second tier.
+  Lost in the void (let go of her, below 4440): black, back on the mouth's ledge.
+- **The Terraces' first tiers** (three, 50 apart): on the top one, the end: the fade, THE TERRACES (more to come).
+- **The look:** the warren lightening as it goes (the city's rule, dark to light: at their door the far ledge's dim
+  teal, the hall dim and cool, paler stone and light through the gallery and the run, near white by their duct, into
+  the void's white; their lamps still lit, two broken), scored walls, heaps of their broken
+  things with a burrow in each, the gallery's tall alcoves; the scuttlers dog-sized (about 15px long, 12
+  high): a three-plated shell, a blunt head, mandibles working, antennae feeling ahead, six jointed legs in a tripod
+  gait; their own light a pulsing green stripe along the belly and spots at the seams, amber eyes (blinking now and
+  then), her light catching their shells when they're near; stung, grey with legs curled. In the chase they pour along
+  the floor, ride over each other's backs and hang from the roof. The void (the Lost City's first real depth): four layers baked once and drawn at their own
+  depth's pace (`depthK`): the far side of the round hollow, tier on tier of their windows bowing toward the eye at
+  the middle, countless lights (warmer lower); great spires hanging from the dark above, bridges strung between,
+  a lamp at each tip, a thread of water falling the whole height, five of the watchers' kind drifting up; pillars
+  rising from the depths; near, dark chains passing in front of him. The warm air drawn amber (the only warm light in
+  the city), motes streaming up in it; a warm glow from the depths.
+- **The bake, in strips:** the band is now painted 2048px at a time and cut into tiles as it goes (no canvas the
+  level's whole width; empty tiles left out): at 12,000 wide, four full-width canvases would have been about 160MB on
+  a phone. The pixels match the old bake bar a few antialiased edge pixels (8 levels at most). It takes about 1.3s here.
+- **Not built, for the owner:** a door she opens on the move (the engine's door stops him while she opens it, which
+  a chase can't have); the lamp-crab bolting; the heartbeat dropping out of the music (the loss plays the city's theme
+  a step down, `SND.lostCity(3)`, and two heartbeats, but the theme's own layers are unchanged).
+
 ---
 
 ## 13. Change log
 
 | Date | Change |
 |---|---|
+| 2026-12-14 | The warren's light put right (the owner's: "I thought the plan was for this level to get lighter, and whiter as it went on?"): it lightens east from their door to the void, as the city's rule says; its lamps lit; the seam at their door gone. Light and art only. |
+| 2026-12-14 | Scuttler art pass (owner: "too basic"): bigger, segmented, legs with a gait, mandibles, antennae; their own green light and amber eyes so a swarm reads in the dark; riders and roof-hangers in the chase. Art only. |
+| 2026-12-14 | The Lost City's chapter 3 built: THE WARREN (see its Built note): the swarm (every scuttler stung, her sting never resting), the loss in the gallery (a dud lash; she darkens; he turns his back), the chase (outrun at a run, rising to faster than his run by the duct; caught, back to the loss), their duct, the long glide across the inner void on three columns of warm air (26 seconds), in four layers of depth, to the Terraces' first tiers. The level grows east to 12,000; its terrain bake works in strips. Three things not built, flagged. Chapters 1 and 2 merged to main after the reach check passed. |
 | 2026-12-14 | Chapter 3's reading confirmed (the owner's), and the chute's last good use moved to its end: the longest glide in the game (about 25 seconds) across the city's great inner void, in real depth and parallax (the Lost City's first). Docs only. |
 | 2026-12-14 | The Lost City's chapter 2 closed (the owner's; the flume not built). Chapter 3, THE WARREN, decided (the owner's answers: the sting only; swarmed, she stings plenty as they push on, then just short of getting through it goes, she darkens, and he runs for it; on east), with my detailed reading for the owner to confirm. Docs only. |
 | 2026-12-14 | The Lost City's chapter 2, step 1 built: the makers' current (a surge east, a draw west stronger than he swims, every 5.5s; its tell, light along their lips; the court its lee), the hall's race (the stone his anchor), the air tight: about a sixth of the bar left at best, the short line failing at the wrong moment. |

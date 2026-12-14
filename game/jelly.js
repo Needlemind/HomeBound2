@@ -191,7 +191,8 @@ const CHUTE = defineAbility({
       P.chute = false; P.fold = 12; P.foldX = P.x; P.foldY = P.y; P.apexY = P.y; SND.sfx('drop');
     }
   },
-  onGravity(){ if(!P.chute) return false; P.vy += (CHUTE_VY - P.vy) * 0.5; P.chuteT++; return true; },
+  onGravity(){ if(!P.chute) return false; const B = LEVEL.play, v = B && B.chuteVy ? B.chuteVy() : null;   // (a level's rising air: B.chuteVy, the fall it eases to)
+    P.vy += ((v ?? CHUTE_VY) - P.vy) * 0.5; P.chuteT++; return true; },
   onLand(){ P.leaveB = P.y + P.h; if(P.chute){ P.chute = false; P.fold = 14; P.foldX = P.x; P.foldY = P.y; SND.sfx('land'); } },
   onAir(inWater){
     if(!inWater && !P.chute && CHUTE.has() && P.vy > 0 && P.y + P.h - P.leaveB > CHUTE_FALL){

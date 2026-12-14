@@ -22,6 +22,7 @@
 //            ({x, y}: ground) begins that state somewhere else, e.g. past the first step of a puzzle; rides: true
 //            takes the level's rides; traps: '<goal name>' judges that state's traps too, against that goal (a
 //            level in parts joined one way, e.g. the Wreck's breach: the ship above, then the hull)
+//   simFrames: n               the longest a move may take, in frames (default 600; the Lost City's glide is longer)
 //   rides:   [{name, from: {x0, x1, y}, to: {x, y}}]   moving ground (the Wreck's car): any spot on it reaches to
 const path = require('path'), fs = require('fs');
 const { chromium } = require('playwright');
@@ -96,7 +97,7 @@ const LV = +(process.argv[2] || 0);
       place(n.x, n.y); if (n.crouch) setCrouch(true); if (pl.run) { P.runDir = pl.run === 'ArrowLeft' ? -1 : 1; P.runT = 999; }
       shoalsBest(); const wade = wet();
       let air = false, still = 0, lastX = P.x;
-      for (let t = 0; t < 600; t++) {
+      for (let t = 0; t < (R.simFrames || 600); t++) {   // (R.simFrames: a level with a long glide, the Lost City's void)
         go(pl.keys(t));
         if (gameover || (L.play.hold && L.play.hold())) return null;
         if (!P.grnd) air = true;

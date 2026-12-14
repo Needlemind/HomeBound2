@@ -71,6 +71,10 @@ function hold(el,code){
   // a touch can end in several ways on phones (lifted, slid off, cancelled by a second finger or a gesture): all of them release
   for(const ev of ['pointerup','pointerleave','pointercancel','lostpointercapture','touchend','touchcancel']) el.addEventListener(ev,()=>K[code]=false);
 }
+// the touch Jump button's word: JUMP, unless the level says otherwise (L.play.jumpLabel(), e.g. the Deep Run's FAST while he dives)
+let jumpLabelNow='JUMP';
+function syncJumpLabel(w){ w=w||'JUMP'; if(w===jumpLabelNow) return; jumpLabelNow=w; const b=document.getElementById('bJ'); if(!b) return;
+  const s=b.querySelector('span'); if(s) s.textContent=w; b.setAttribute('aria-label',w[0]+w.slice(1).toLowerCase()); }
 hold(document.getElementById('bL'),'ArrowLeft');
 hold(document.getElementById('bR'),'ArrowRight');
 hold(document.getElementById('bJ'),'Space');

@@ -76,6 +76,13 @@ let r;
   check('a plain fall loses: without the dive she closes and gulps him (held in the dark), then he is back at the last checkpoint, head down, her well above',
     r.caught < 900 && r.dark && r.back && r.above >= 120 && r.mode === 'chase' && r.free, r);
 
+  // 3b FAST: the touch Jump button says FAST while he dives; holding it, the speed's signs race (streaks quicker, longer)
+  r = await p.evaluate(() => { midChase(7000, 150); const L = LEVEL; draw(); const s = { label: document.querySelector('#bJ span').textContent };
+    go(30); const y0 = L.art.specks[5].y; go(1); s.slow = y0 - L.art.specks[5].y; go(40, ['Space']); const y1 = L.art.specks[5].y; go(1, ['Space']); s.fast = y1 - L.art.specks[5].y;
+    s.rush = +L.art.rush.toFixed(2); L.mode = 'floor'; draw(); s.floor = document.querySelector('#bJ span').textContent; return s; });
+  check('FAST: the touch Jump button says FAST in the chase (JUMP on the floor); held, the streaks race by much faster than the dive alone',
+    r.label === 'FAST' && r.floor === 'JUMP' && r.rush > 0.9 && r.fast > r.slow * 2.5, r);
+
   // 4 THE EGG: in its nook in the left wall (the walls stretch); steer into it and it's his
   r = await p.evaluate(() => { midChase(DR_NOOK.y0 - 140, 160); const E = LEVEL.eggs.list[0], s = { before: E.got };
     for (let t = 0; t < 120 && !E.got; t++) go(1, ['ArrowLeft']); s.got = E.got; s.kept = eggsTaken(); return s; });

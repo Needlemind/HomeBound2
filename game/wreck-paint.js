@@ -121,23 +121,82 @@ function wkPlates(g, x0, y0, x1, y1, inside, R = 13){
   const tmp = document.createElement('canvas'); tmp.width = W; tmp.height = H; tmp.getContext('2d').putImageData(img, 0, 0); g.drawImage(tmp, x0, y0);
 }
 // ── the makers' work: their pale cut stone (a beam, a block), their wall of panels ──
+// ── the makers' work in the Wreck (the owner's, 2026-12-14: "the Maker aesthetic appears to have become very simplified
+// throughout this level... look at the well... the piping there... the details in the doors, switches, vents, and even
+// the little stone holder pieces. Where have the teal runes and little mechanical doodats gone?"). Their one language
+// (game/makers-art.js): the pale cut stone of the spouts, the dark stone of her doors, panelled, seamed and riveted,
+// teal inlay and her runes cut into it, old: chipped, stained, cracked, a light dead here and there. And their small
+// machinery hung off it: clamps, boxes with a blinking light, valve wheels, cables in loops ──
+const WK_RUNES = [                                                // their runes, 3 by 5 (her glyph's kin), cut into their stone
+  [[1, 0], [0, 1], [2, 1], [1, 2], [1, 3], [0, 4], [2, 4]], [[0, 0], [1, 0], [2, 0], [1, 1], [1, 2], [0, 3], [2, 3], [1, 4]],
+  [[1, 0], [1, 1], [0, 2], [1, 2], [2, 2], [1, 3], [1, 4]], [[0, 0], [2, 0], [1, 1], [0, 2], [2, 2], [1, 3], [0, 4], [2, 4]],
+  [[1, 0], [0, 1], [2, 1], [0, 2], [2, 2], [1, 3], [1, 4]], [[0, 0], [1, 0], [2, 1], [1, 2], [0, 3], [1, 4], [2, 4]]];
+function wkRune(g, x, y, k, lit = true){                          // a rune cut into their stone: a recess, its strokes dim teal; lit, it glows (WK_EMIT 'rune')
+  g.fillStyle = MAKERS_DARK.seam; g.fillRect(x - 1, y - 1, 5, 7); g.fillStyle = MAKERS_DARK.edge; g.fillRect(x - 1, y + 5, 5, 1);
+  g.fillStyle = '#16403c'; for(const [dx, dy] of WK_RUNES[k % WK_RUNES.length]) g.fillRect(x + dx, y + dy, 1, 1);
+  if(lit) WK_EMIT.push([x, y, k % WK_RUNES.length, 0, 'rune']);
+}
+function wkBolt(g, x, y){ g.fillStyle = MAKERS_PALE.ink; g.fillRect(x, y, 2, 2); g.fillStyle = MAKERS_PALE.lit; g.fillRect(x, y, 1, 1); }
+// their machinery, hung under a beam (never on top: what he walks on stays clear): k picks which
+function wkGadget(g, x, y, k){
+  const S = MAKERS_PALE, D = MAKERS_DARK;
+  if(k === 0){ g.fillStyle = S.ink; g.fillRect(x - 4, y, 9, 7); g.fillStyle = D.band; g.fillRect(x - 3, y, 7, 6); g.fillStyle = D.edge; g.fillRect(x - 3, y, 7, 1);   // a box: two lights
+    g.fillStyle = S.face; g.fillRect(x - 3, y + 5, 7, 1); WK_EMIT.push([x - 1, y + 2, 0, 0, 'tip'], [x + 2, y + 2, 0, 0, 'tip']); }
+  else if(k === 1){ g.fillStyle = S.shade; g.fillRect(x, y, 1, 4); g.strokeStyle = S.ink; g.lineWidth = 2; g.beginPath(); g.arc(x + 0.5, y + 7, 3, 0, 6.3); g.stroke();   // a valve wheel
+    g.strokeStyle = S.lit; g.lineWidth = 1; g.beginPath(); g.arc(x + 0.5, y + 7, 3, 3.6, 5.6); g.stroke(); g.fillStyle = S.lit; g.fillRect(x, y + 6, 1, 2); }
+  else if(k === 2){ g.strokeStyle = S.ink; g.lineWidth = 1; g.beginPath(); g.moveTo(x - 8, y); g.quadraticCurveTo(x, y + 12, x + 9, y); g.stroke();   // a cable, sagging in a loop
+    g.strokeStyle = '#3a3640'; g.beginPath(); g.moveTo(x - 8, y + 1); g.quadraticCurveTo(x, y + 12, x + 9, y + 1); g.stroke(); wkBolt(g, x - 9, y - 1); wkBolt(g, x + 8, y - 1); }
+  else { g.fillStyle = S.ink; g.fillRect(x - 3, y, 7, 4); g.fillStyle = S.face; g.fillRect(x - 2, y, 5, 3); g.fillStyle = S.lit; g.fillRect(x - 2, y, 5, 1);   // a clamp and a lamp-eye
+    g.fillStyle = D.seam; g.fillRect(x, y + 4, 1, 2); WK_EMIT.push([x, y + 6, 0, 0, 'dot']); }
+}
 function wkMakersBeam(g, x, y, w, h, o = {}){
-  const S = MAKERS_PALE; g.fillStyle = S.ink; g.fillRect(x - 1, y - 1, w + 2, h + 2); g.fillStyle = S.face; g.fillRect(x, y, w, h);
-  g.fillStyle = S.lit; g.fillRect(x, y, w, 1); if(w < h) g.fillRect(x, y, 1, h); g.fillStyle = S.shade; g.fillRect(x, y + h - 1, w, 1); if(w < h) g.fillRect(x + w - 1, y, 1, h);
-  for(let k = 0; k < (w > h ? w : h); k++) if(hash2(x + k, y + 3) < 0.06){ g.fillStyle = S.chip; w > h ? g.fillRect(x + k, y + (k & 1 ? 0 : h - 1), 1, 1) : g.fillRect(x + (k & 1 ? 0 : w - 1), y + k, 1, 1); }
-  const every = o.collar || 0;
-  if(every) for(let k = every; k < (w > h ? w : h) - 3; k += every){ if(w > h){ g.fillStyle = S.lit; g.fillRect(x + k, y - 1, 3, h + 2); g.fillStyle = S.ink; g.fillRect(x + k + 2, y - 1, 1, h + 2); }
-    else { g.fillStyle = S.lit; g.fillRect(x - 1, y + k, w + 2, 2); g.fillStyle = S.ink; g.fillRect(x - 1, y + k + 2, w + 2, 1); } }
-  if(o.thread){ if(w > h) WK_EMIT.push([x + 2, y + (h >> 1), w - 4, 1, 'thread']); else WK_EMIT.push([x + (w >> 1), y + 2, 1, h - 4, 'vthread']); }
+  const S = MAKERS_PALE, D = MAKERS_DARK, hz = w >= h, L = hz ? w : h, T = hz ? h : w, R = (a, b, c, d, col) => { g.fillStyle = col; g.fillRect(a, b, c, d); };
+  const at = (k, j, c, d, col) => hz ? R(x + k, y + j, c, d, col) : R(x + j, y + k, d, c, col);   // (along k, across j: either way round)
+  R(x - 1, y - 1, w + 2, h + 2, S.ink);
+  if(T >= 6){                                                      // a girder: pale cut-stone lips, a dark panelled core
+    at(0, 0, L, T, D.band); at(0, 0, L, 1, S.lit); at(0, 1, L, 1, S.face); at(0, T - 2, L, 1, S.face); at(0, T - 1, L, 1, S.shade);
+    at(0, 2, L, 1, D.edge);
+    for(let k = 0; k < L; k++){ const n = hash2(x + k * (hz ? 1 : 0), y + k * (hz ? 0 : 1));
+      if(n < 0.05) at(k, 0, 1, 1, S.chip); else if(n > 0.97) at(k, T - 1, 1, 1, S.deep);           // chipped lips
+      if(n > 0.9 && n < 0.93) at(k, 2, 1, 2 + Math.floor(hash2(k, y) * (T - 3)), MAKERS_STAIN); }  // weeping stains
+    for(let k = 12; k < L - 4; k += 16){ at(k, 2, 1, T - 4, D.seam); if(T >= 8){ hz ? wkBolt(g, x + k + 1, y + 2) : wkBolt(g, x + 2, y + k + 1); } }   // its panels, seams riveted
+    if(!o.thread && T >= 7) for(let k = 3; k < L - 3; k++) if(hash2((x + k) >> 3, y + 917) > 0.35) at(k, T >> 1, 1, 1, hash2((x + k) >> 4, 918) < 0.25 ? D.dead : '#1c5a52');   // a dim inlay, dead in stretches
+    for(let k = 20; k < L - 10; k += 40 + Math.floor(hash2(x, y + k) * 24)) if(T >= 8 && hash2(x + k, y) < 0.55){   // its runes
+      const rx = hz ? x + k : x + ((T - 3) >> 1), ry = hz ? y + ((T - 5) >> 1) : y + k; wkRune(g, rx, ry, Math.floor(hash2(rx, ry) * 6), hash2(ry, rx) < 0.75); }
+    if(hz && !o.bare && L >= 40) for(let k = 18; k < L - 12; k += 50 + Math.floor(hash2(x + k, 919) * 40)) if(hash2(x + k, y + 920) < 0.5) wkGadget(g, x + k, y + h + 1, Math.floor(hash2(k, x) * 4));   // their machinery, hung under
+  } else {                                                         // a rail, a strut, a post: pale cut stone, seamed, a bolt
+    R(x, y, w, h, S.face); at(0, 0, L, 1, S.lit); if(T > 2) at(0, T - 1, L, 1, S.shade);
+    for(let k = 0; k < L; k++) if(hash2(x + k, y + 3) < 0.06) at(k, (k & 1) ? 0 : T - 1, 1, 1, S.chip);
+    for(let k = 10; k < L - 3; k += 12) at(k, 0, 1, T, S.shade);
+    if(T >= 4) for(let k = 5; k < L - 3; k += 24) at(k, 1, 1, 1, S.ink);
+    if(L >= 30 && hash2(x, y + 921) < 0.3) WK_EMIT.push(hz ? [x + (L >> 1), y + (T >> 1), 0, 0, 'tip'] : [x + (T >> 1), y + (L >> 1), 0, 0, 'tip']);   // now and then a light set in it
+  }
+  const every = o.collar || 0;                                     // collars: the spouts' cut stone, a teal band lit in each
+  if(every) for(let k = every; k < L - 3; k += every){ if(hz){ R(x + k, y - 1, 3, h + 2, S.lit); R(x + k + 2, y - 1, 1, h + 2, S.ink); R(x + k + 1, y - 1, 1, h + 2, S.shade); WK_EMIT.push([x + k + 1, y, 0, 0, 'dot']); }
+    else { R(x - 1, y + k, w + 2, 2, S.lit); R(x - 1, y + k + 2, w + 2, 1, S.ink); WK_EMIT.push([x, y + k + 1, 0, 0, 'dot']); } }
+  if(o.thread){ if(hz) WK_EMIT.push([x + 2, y + (h >> 1), w - 4, 1, 'thread']); else WK_EMIT.push([x + (w >> 1), y + 2, 1, h - 4, 'vthread']); }
 }
 function wkMakersWall(g, x0, y0, x1, y1, seed){
-  const S = MAKERS_PALE, D = MAKERS_DARK, pw = 34, ph = 58;
-  g.fillStyle = D.inner; g.fillRect(x0, y0, x1 - x0, y1 - y0);
-  for(let y = y0; y < y1; y += ph) for(let x = x0; x < x1; x += pw){ const w = Math.min(pw, x1 - x), h = Math.min(ph, y1 - y), k = hash2(x + seed, y);
-    g.fillStyle = k < 0.5 ? D.band : D.ring; g.fillRect(x + 4, y + 4, w - 8, h - 8);                                      // the panel, recessed
-    g.fillStyle = D.edge; g.fillRect(x + 4, y + 4, w - 8, 1); g.fillStyle = D.seam; g.fillRect(x + 4, y + h - 5, w - 8, 1);
-    if(k > 0.55 && w > 20) WK_EMIT.push([x + (w >> 1), y + 6, 1, h - 12, 'vthread']);                                    // their thread down it
-    if(k > 0.88 && w > 20 && h > 30){ const keep = ctx; ctx = g; drawMakersPlaque(x + (w >> 1), y + 18, 0.35, k > 0.95); ctx = keep; WK_EMIT.push([x + (w >> 1), y + 21, 0, 0, 'glyph']); } }
+  const S = MAKERS_PALE, D = MAKERS_DARK, pw = 34, ph = 58, R = (a, b, c, d, col) => { g.fillStyle = col; g.fillRect(a, b, c, d); };
+  R(x0, y0, x1 - x0, y1 - y0, D.inner);
+  for(let y = y0; y < y1; y += ph) for(let x = x0; x < x1; x += pw){ const w = Math.min(pw, x1 - x), h = Math.min(ph, y1 - y), k = hash2(x + seed, y), kind = hash2(y + seed, x);
+    if(w < 12 || h < 12) continue;
+    R(x + 4, y + 4, w - 8, h - 8, k < 0.5 ? D.band : D.ring);                                        // the panel, recessed, bevelled
+    R(x + 4, y + 4, w - 8, 1, D.edge); R(x + 4, y + 4, 1, h - 8, '#24404a'); R(x + 4, y + h - 5, w - 8, 1, D.seam); R(x + w - 5, y + 4, 1, h - 8, D.seam);
+    for(const [bx, by] of [[x + 6, y + 6], [x + w - 8, y + 6], [x + 6, y + h - 8], [x + w - 8, y + h - 8]]) if(w > 20 && h > 20) wkBolt(g, bx, by);
+    if(w < 22 || h < 30) continue;
+    const cx = x + (w >> 1);
+    if(kind < 0.2){ for(let j = y + 10; j < y + h - 10; j += 3){ R(x + 8, j, w - 16, 1, D.seam); R(x + 8, j + 1, w - 16, 1, S.deep); } R(x + 7, y + 9, w - 14, 1, S.lit); }   // a vent: slats
+    else if(kind < 0.42){ for(let j = y + 10; j < y + h - 14; j += 9) wkRune(g, cx - 1, j, Math.floor(hash2(cx, j) * 6), hash2(j, cx) < 0.8); }   // a column of runes
+    else if(kind < 0.58){ const py = y + (h >> 1); R(x - 1, py - 2, w + 2, 5, S.ink); R(x - 1, py - 1, w + 2, 3, S.face); R(x - 1, py - 1, w + 2, 1, S.lit);   // a pipe across it, clamped
+      R(cx - 2, py - 3, 4, 7, S.lit); R(cx + 1, py - 3, 1, 7, S.ink); WK_EMIT.push([cx - 1, py, 0, 0, 'dot']); }
+    else if(kind < 0.7){ R(cx - 6, y + 14, 12, 16, S.ink); R(cx - 5, y + 15, 10, 14, D.inner); R(cx - 5, y + 15, 10, 1, D.edge);   // a switch box: its lights, a lever
+      WK_EMIT.push([cx - 3, y + 18, 0, 0, 'tip'], [cx, y + 18, 0, 0, 'tip'], [cx + 3, y + 18, 0, 0, 'dot']); R(cx - 3, y + 22, 1, 5, S.lit); R(cx - 4, y + 21, 3, 1, S.face); }
+    else if(kind < 0.8){ let lx = x + 8 + Math.floor(hash2(x, 931) * (w - 16)); for(let j = y + 6; j < y + h - 6; j++){ g.fillStyle = '#03070a'; g.fillRect(lx, j, 1, 1); if(hash2(lx, j) < 0.35) lx += hash2(j, lx) < 0.5 ? -1 : 1; } }   // cracked
+    if(k > 0.55) WK_EMIT.push([cx, y + 6, 1, h - 12, 'vthread']);                                    // their thread down it
+    else if(hash2(x, y + 933) < 0.4) for(let j = y + 6; j < y + h - 6; j++) R(cx, j, 1, 1, hash2(j >> 3, x) < 0.3 ? D.dead : '#1c5a52');   // or its inlay, dead
+    if(hash2(x + 3, y) < 0.1) for(let i = 0; i < 4; i++) R(x + 6 + i * 3, y + 4, 1, 3 + Math.floor(hash2(i, x) * 10), MAKERS_STAIN);   // stained from above
+    if(k > 0.9 && h > 40){ const keep = ctx; ctx = g; drawMakersPlaque(cx, y + h - 22, 0.35, k > 0.96); ctx = keep; WK_EMIT.push([cx, y + h - 19, 0, 0, 'glyph']); } }
   for(let x = x0; x < x1; x += pw) wkMakersBeam(g, x, y0, 4, y1 - y0);                                                     // the frame: pale ribs
   for(let y = y0; y < y1; y += ph) wkMakersBeam(g, x0, y, x1 - x0, 4);
 }

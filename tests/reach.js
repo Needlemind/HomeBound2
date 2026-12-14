@@ -17,6 +17,7 @@
 //   prepare(L)                 called before every move tried: put the level as it is mid-play (Jelly awake…)
 //   goals:   [{name, x0, x1, y}]   ground to reach (y: its top)
 //   everyStateSpots: true      find the spots in every state, not just the first (game/reef2.js: its blocks)
+//   spotStates: [state]        or in these states too (the Wreck: the hold's block, pushed)
 //   states:  [{name, set(L), start, expect: {goal name: true/false}}]   e.g. the seal shut, then open; start
 //            ({x, y}: ground) begins that state somewhere else, e.g. past the first step of a puzzle; rides: true
 //            takes the level's rides; traps: '<goal name>' judges that state's traps too, against that goal (a
@@ -46,7 +47,7 @@ const LV = +(process.argv[2] || 0);
     // 1. every spot he can stand on, every 6px, on every surface: in the first state, or with everyStateSpots in
     //    every state (a block moved is new ground)
     const STEP = 6, nodes = [], rows = {}, had = new Set();
-    for (const st of R.everyStateSpots ? R.states : [R.states[0]]) { fresh(st);
+    for (const st of R.everyStateSpots ? R.states : [R.states[0], ...(R.spotStates || [])]) { fresh(st);
       for (let x = 0; x <= WW - P.w; x += STEP) {
         const tops = new Set(L.colliders.filter(c => c.x < x + P.w - 1 && c.x + c.w > x + 1).map(c => Math.round(c.y)));
         for (const y of tops) { if (had.has(x + ',' + y)) continue;

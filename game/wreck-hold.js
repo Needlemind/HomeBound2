@@ -27,8 +27,13 @@ LEVEL = WK;
 // they cut. Under the keel: their gantry, its gaps, the rings on chains; past the stern their tower and its arm; the
 // void; their wall and the ledge with the mural ──
 const WK_PANEL = {x0: 2298, x1: 2352};                                              // the panel, in her bottom at the hold's west end
-const WK_HOARD = [{x0: 2380, x1: 2620, y: 1096}, {x0: 2410, x1: 2590, y: 1070}, {x0: 2440, x1: 2562, y: 1046}, {x0: 2470, x1: 2534, y: 1022}];
-const WK_HPEARL = {x: 2502, y: 1013, s: 3};                                       // on the summit, in the crook of the captain's arm
+const WK_HOARD = [{x0: 2380, x1: 2562, y: 1096}, {x0: 2410, x1: 2562, y: 1070}, {x0: 2440, x1: 2562, y: 1044}, {x0: 2470, x1: 2534, y: 1022}];   // (its east face sheer, too high to jump: the block)
+// the block (the owner's, 2026-12-14: "we need some block pushing in the hold, to further utilise the skills gained in
+// the Coral level"): one of the makers' blocks (game/kit.js newBlock, drawn as theirs), part of the crew's loot, on the
+// floor by the door. Pushed west to the hoard's face, it's the step up; its scrape stirs the sleepers (their eyes open)
+const WK_HBLOCK = newBlock({x: 2630, y: 1100});
+const WK_HFACE = 2562;                                                             // the hoard's east face: the block's place, against it
+const WK_HPEARL = {x: 2502, y: 1016, s: 1.6};                                       // on the summit, in the crook of the captain's arm
 const WK_HIN = {x: 2664};                                                          // where the door sets him down, inside
 const WK_SC = {y: 1236, h: 8, spans: [[WK_HOLD.x0, 2640], [2750, 3000], [3200, 3430], [3560, 3790]]};   // the makers' gantry under her keel
 const WK_TOWER = {x0: WK_STERN, x1: WK_STERN + 32, y: WK_KEEL, arm: 1098};       // their tower aft of her stern (its arm out east over the void)
@@ -47,6 +52,7 @@ const WK_UPDOOR = {x: 4232, y: WK_LEDGE.y};                                     
   S(H.x1, H.top, WK_HULL.x0 - H.x1, K - H.top, 'bulk');                            // its east bulkhead (the door: a scene)
   S(H.x0, H.y, WK_PANEL.x0 - H.x0, K + 4 - H.y, 'hold'); S(WK_PANEL.x1, H.y, H.x1 - WK_PANEL.x1, K + 4 - H.y, 'hold');   // her bottom
   for(const T of WK_HOARD) S(T.x0, T.y, T.x1 - T.x0, H.y - T.y, 'hoard');
+  WK.solids.push(WK_HBLOCK);
   S(WK_PANEL.x0, H.y, WK_PANEL.x1 - WK_PANEL.x0, K + 4 - H.y, 'hold'); WK_HOLD.panel = WK.solids[WK.solids.length - 1];
   for(const [a, b] of WK_SC.spans) S(a, WK_SC.y, b - a, WK_SC.h, 'gantry');
   S(WK_TOWER.x0, 0, WK_TOWER.x1 - WK_TOWER.x0, WK_TOWER.y, 'tower');              // (it closes the ship off from the void: no gliding off the poop)
@@ -69,7 +75,7 @@ const WK_HHOLES = [[2296, 900, 1], [2296, 1004, 1], [2676, 886, -1], [2676, 986,
 const WK_ATT = WK_HHOLES.map(([x, y, f], i) => newOcto({x, y, face: f, look: {hat: i % 4 === 1, scar: i % 3 === 2, ring: i % 5 === 3}}));
 const WK_HG = [newOcto({x: WK_HPEARL.x - 20, y: WK_HPEARL.y + 2, face: 1, look: {hat: true}}), newOcto({x: WK_HPEARL.x + 22, y: WK_HPEARL.y + 3, face: -1, look: {scar: true, ring: true}})];
 const WK_CAPT = {x: 2466, y: 1006, rise: 40};                                      // asleep across the summit's west side; woken, it rears up behind the hoard
-const WK_DEF = {wake: 80, out: 6, reach: 16, back: 12, cutAt: 60, cut: 480, most: 4, far: 190};   // the waking (held); her defence; the cut
+const WK_DEF = {meet: 32, wake: 80, out: 6, reach: 16, back: 12, cutAt: 60, cut: 480, most: 4, far: 190};   // the waking (held); her defence; the cut
 const WK_DOOR_T = {open: 40, black: 70, end: 110};
 const WK_CHASE = {n: 8, v: 1.3, gap: 22, near: 44, reach: 14, cool: 56, back: 18, every: 16};   // (one more out of the hole every 16 frames)
 const WK_LASTR = {in: 10, hang: 46, swing: 70, to: {x: WK_LEDGE.x0 + 26, y: WK_LEDGE.y}};
@@ -82,7 +88,8 @@ const WK_UP = {pan: 170, rise: 300, fin: 100};                       // up their
 // ── the state, as he left it at a checkpoint (called from wkHullReset) ──
 function wkHoldReset(L){
   const out = L.cp >= WK_CP_KEEL;
-  L.hold = {st: out ? 'gone' : 'asleep', t: 0, pearl: out, cut: out ? 1 : 0, panel: null};
+  L.hold = {st: out ? 'gone' : 'asleep', t: 0, pearl: out, cut: out ? 1 : 0, panel: null, dk: 0, stir: 0};
+  blocksReset([WK_HBLOCK]); if(out){ WK_HBLOCK.x = WK_HFACE - WK_HBLOCK.w; WK_HBLOCK.home = {x: WK_HBLOCK.x, y: WK_HBLOCK.y}; }
   wkPanel(!out);
   L.door = null; L.blaze = out ? {t: 99} : null; L.chase = null; L.lastR = null; L.spent = null; L.mural = null; L.muralDone = false; L.up = null; L.ping = 0; L.voice = null;
   for(const O of WK_ATT) octoReset(O);
@@ -134,6 +141,8 @@ function wkHoldTick(L){
       if(Hd.cut >= 1){ Hd.st = 'open'; Hd.panel = {y: 0, vy: 0.5}; wkPanel(false); SND.sfx('grind', 0.7, kitPan(WK_PANEL.x0), 0.9); SND.sfx('stomp', 0.6, kitPan(WK_PANEL.x0), 0.8); TL('ev', 'the cut', {}); } }
     if(Hd.panel && Hd.panel.y < 400){ Hd.panel.vy = Math.min(8, Hd.panel.vy + 0.3); Hd.panel.y += Hd.panel.vy; }
     if(P.y > WK_KEEL){ Hd.st = 'gone'; for(const O of WK_ATT) if(O.tip) O.tip = null; } }
+  if(L.cp >= WK_CP_HOLD && !L.door && (Hd.st === 'asleep' || Hd.st === 'taken' || Hd.st === 'wake')) Hd.dk++;   // (in the dark: her light failing)
+  if(Hd.stir > 0) Hd.stir--;
   if(L.blaze){ L.blaze.t++; if(!L.lastR && !L.spent){ JELLY.bleach = 1; JELLY.sting = 0; } }
   if(L.chase) wkChaseTick(L);
   if(L.spent) wkSpentTick(L);
@@ -150,10 +159,10 @@ function wkDefendTick(L){
     if(O.mode === 'watch'){ if(--O.cool > 0) continue;
       const d = Math.hypot(P.x + 5 - O.x, P.y + 10 - O.y);
       if(d > WK_DEF.far || out >= WK_DEF.most){ O.cool = 10; continue; }
-      O.mode = 'reach'; O.t = 0; O.aim = {x: P.x + 5 + (Math.random() - 0.5) * 8, y: P.y + 5 + Math.random() * 12}; O.tip = {x: O.x + O.face * 6, y: O.y + 3};
+      O.mode = 'reach'; O.t = 0; O.off = (Math.random() - 0.5) * 10; O.aim = wkMeet(O.x + O.face * 6, O.y + 3, O.off); O.tip = {x: O.x + O.face * 6, y: O.y + 3};
       if(Math.random() < 0.4) SND.sfx('flick', 0.6 + Math.random() * 0.3, kitPan(O.x), 0.4); }
     else if(O.mode === 'reach'){ O.t++; const u = ease(O.t / WK_DEF.reach), bx = O.x + O.face * 6, by = O.y + 3;
-      O.aim.x += (P.x + 5 - O.aim.x) * 0.1; O.aim.y += (P.y + 10 - O.aim.y) * 0.1;               // (it follows him)
+      const m = wkMeet(bx, by, O.off); O.aim.x += (m.x - O.aim.x) * 0.2; O.aim.y += (m.y - O.aim.y) * 0.2;   // (it follows him; she meets it out there)
       O.tip = {x: bx + (O.aim.x - bx) * u, y: by + (O.aim.y - by) * u};
       if(O.t >= WK_DEF.reach){ wkLash(O.tip.x, O.tip.y); O.mode = 'stung'; O.t = 0; O.from = {...O.tip}; } }
     else if(O.mode === 'stung'){ O.t++; const u = ease(O.t / WK_DEF.back), bx = O.x + O.face * 6, by = O.y + 3;
@@ -161,14 +170,19 @@ function wkDefendTick(L){
       if(O.t >= WK_DEF.back){ O.tip = null; O.from = null; }
       if(O.t >= 34){ O.mode = 'watch'; O.cool = 10 + Math.floor(Math.random() * 50); } } }
   // the captain's two great arms, from behind the hoard, in turn
-  for(let i = 0; i < 2; i++){ const C = WK_CAPT, sx = C.x - 8 + (i ? 14 : -14), sy = C.y - C.rise - 18;
+  for(let i = 0; i < 2; i++){ const C = WK_CAPT, sx = C.x - 8 + (i ? 4 : -4), sy = C.y - C.rise + 2;
     if(!C.arms[i]){ if(L.hold.t > 20 + i * 70 && (L.hold.t + i * 50) % 120 === 0) C.arms[i] = {t: 0, x: sx, y: sy}; continue; }
     const A = C.arms[i]; A.t++;
-    if(A.t <= 24){ const u = ease(A.t / 24); A.x = sx + (P.x + 5 - sx) * u; A.y = sy + (P.y + 6 - sy) * u; if(A.t === 24){ wkLash(A.x, A.y, true); A.from = {x: A.x, y: A.y}; } }
+    if(A.t <= 24){ const u = ease(A.t / 24), m = wkMeet(sx, sy, 0); A.x = sx + (m.x - sx) * u; A.y = sy + (m.y - sy) * u; if(A.t === 24){ wkLash(A.x, A.y, true); A.from = {x: A.x, y: A.y}; } }
     else { const u = ease((A.t - 24) / 18); A.x = A.from.x + (sx - A.from.x) * u; A.y = A.from.y + (sy - A.from.y) * u; if(A.t >= 42) C.arms[i] = null; } }
 }
+// where she meets an arm (the owner's: "no visual clue that it's Jelly protecting him"): out in the air between it and
+// her, about thirty pixels off (nearer if it's closer), so her lash is seen leaving his back and crossing to it
+function wkMeet(fx, fy, off){ const F = stingFrom(), dx = fx - F.x, dy = fy - F.y, d = Math.hypot(dx, dy) || 1, r = Math.min(WK_DEF.meet, d * 0.6);
+  return {x: F.x + dx / d * r - dy / d * off, y: F.y + dy / d * r + dx / d * off}; }
 // her lash, at an arm's tip: no cost (she's blazing), no shove
 function wkLash(x, y, big){
+  JELLY.thrill = Math.max(JELLY.thrill || 0, big ? 22 : 14);            // her flinch: a shiver, bright, on his back (the owner's: "some visual to show she's trying")
   STING.lashes.push({x, y, t: 0, fx: 0, fy: 0, seed: (STING.n++) * 7 + 3});
   SND.sfx('sting', big ? 0.8 : 1 + Math.random() * 0.2, kitPan(x), big ? 1 : 0.7); SND.sfx('snap', 0.7, kitPan(x), 0.4);
   if(Math.random() < 0.5) SND.sfx('grumble', 1.1 + Math.random() * 0.4, kitPan(x), 0.4);
@@ -245,6 +259,8 @@ function wkHoldUpdate(L){
   if(Hd.st === 'asleep' && L.cp >= WK_CP_HOLD && wkFeetOn(WK_HOARD[3].y, WK_HPEARL.x - 12, WK_HPEARL.x + 12)){
     Hd.st = 'taken'; Hd.t = 0; Hd.pearl = true; P.vx = 0; P.runT = 0; for(const G of WK_HG) G.tip = null;
     SND.sfx('glint', 1, kitPan(WK_HPEARL.x), 0.8); SND.sfx('chime', 1.1, kitPan(WK_HPEARL.x), 0.6); TL('ev', 'the pearl', {}); }
+  if(L.cp === WK_CP_HOLD && !L.door && Hd.st !== 'gone')                     // the block: pushed (the kit's), lost against the door's wall: home again
+    updateBlocks([WK_HBLOCK], {lost: b => b.x + b.w > WK_HOLD.x1 - 6, onPush: b => { if(Hd.st === 'asleep' && frame % 50 === 0){ Hd.stir = 70; SND.sfx('gurgle', 0.6 + Math.random() * 0.2, kitPan(b.x), 0.35); } }});
   if(L.cp >= WK_CP_HOLD && !L.chase && P.y > WK_KEEL && P.x + 5 < WK_STERN){ L.chase = wkChaseNew(WK_PANEL.x0 + 26); SND.sfx('grumble', 1, kitPan(WK_PANEL.x0), 0.8); }
   if(!L.caught && wkInVoid() && !P.sling){ L.caught = {t: 14}; SND.sfx('drop'); }
   if(L.spent && !L.mural && !L.muralDone && wkAtMural()){ L.mural = {t: 0}; P.vx = 0; P.runT = 0; }
@@ -255,8 +271,9 @@ function wkHoldUpdate(L){
 // ── the reach checker: the Hold's ground (appended: wreck-hull.js). The door is a scene: its states start inside.
 // With the panel in, the hoard and the hold's floor, nothing under her; cut, out and east to the ledge, no way back ──
 { const R = WK.reach, prep = R.prepare;
-  R.prepare = L => { prep(L); L.door = null; L.mural = null; L.up = null; L.spent = null; L.chase = null; if(L.hold){ L.hold.st = 'asleep'; } wkPanel(true); };
-  const panel = on => L => { wkShSet(true, true)(L); L.reachJib = 'both'; wkJibPlace(L); L.reachLid = true; L.yoke = {k: 1}; wkYokePlace(L); wkPanel(on); };
+  R.prepare = L => { prep(L); L.door = null; L.mural = null; L.up = null; L.spent = null; L.chase = null; if(L.hold){ L.hold.st = 'asleep'; } wkPanel(true); blocksReset([WK_HBLOCK]); };
+  const panel = (on, face) => L => { wkShSet(true, true)(L); L.reachJib = 'both'; wkJibPlace(L); L.reachLid = true; L.yoke = {k: 1}; wkYokePlace(L); wkPanel(on);
+    if(face) WK_HBLOCK.x = WK_HFACE - WK_HBLOCK.w; };   // (the block: where it lies, or pushed against the hoard's face)
   R.goals.push({name: "the hold's floor", x0: 2620, x1: WK_HOLD.x1, y: WK_HOLD.y},
                {name: "the hoard's top", x0: WK_HOARD[3].x0, x1: WK_HOARD[3].x1, y: WK_HOARD[3].y},
                {name: 'by the panel', x0: WK_HOLD.x0, x1: WK_HOARD[0].x0, y: WK_HOLD.y},
@@ -268,12 +285,15 @@ function wkHoldUpdate(L){
   for(const st of R.states) for(const g of ["the hold's floor", "the hoard's top", 'under her keel', "the mural's ledge"]) if(!(g in (st.expect || {}))) (st.expect = st.expect || {})[g] = false;   // (the ship above and the Hull: none of it)
   R.states.find(s => s.name.startsWith('from the crew deck')).traps = "the hold's door";   // (the Hull, judged against its own end)
   R.states.push(
-    {name: 'the Hold: in by its door, the panel in', set: panel(true), start: H0,
+    {name: 'the Hold: in by its door, the block where it lies (the hoard too high)', set: panel(true), start: H0,
+     expect: {"the hold's floor": true, "the hoard's top": false, 'by the panel': false, 'under her keel': false, "the mural's ledge": false, "the hold's door": false}},
+    {name: "the block pushed against the hoard's face: up it, over it", set: panel(true, true), start: H0,
      expect: {"the hold's floor": true, "the hoard's top": true, 'by the panel': true, 'under her keel': false, "the mural's ledge": false, "the hold's door": false}},
-    {name: 'the panel cut: out under her keel, east to the ledge', set: panel(false), start: H0, traps: "the mural's ledge",
+    {name: 'the panel cut: out under her keel, east to the ledge', set: panel(false, true), start: H0, traps: "the mural's ledge",
      expect: {"the hoard's top": true, 'under her keel': true, "the makers' gantry": true, 'the last span': true, "the mural's ledge": true, "the hold's door": false}},
-    {name: 'from under her keel: no way back up', set: panel(false), start: {x: WK_HOLD.x0 + 20, y: WK_SC.y},
+    {name: 'from under her keel: no way back up', set: panel(false, true), start: {x: WK_HOLD.x0 + 20, y: WK_SC.y},
      expect: {"the hold's floor": false, "the hoard's top": false, "the makers' gantry": true, "the mural's ledge": true}});
+  R.spotStates = [R.states.find(s => s.name.startsWith('the block pushed'))];   // (its top, against the face: new ground)
 }
 
 // ═══ HOW IT LOOKS ═══
@@ -315,8 +335,8 @@ function wkPaintHold(g){
       else if(kind < 0.84){ g.fillStyle = WK_S.brassL; g.beginPath(); g.arc(x, y, 2.5, Math.PI, 0); g.fill(); } } };            // a bell's lip
   for(let i = 0; i < WK_HOARD.length; i++){ const T = WK_HOARD[i], bot = i ? WK_HOARD[i - 1].y : H.y; loot(T.x0, T.x1, T.y, H.y, 1210 + i * 7);
     for(let x = T.x0; x < T.x1; x += 2) if(hash2(x, 1220 + i) < 0.3) R(x, T.y - 1, 2, 1, WK_S.brassL); }                   // (coins on its lip)
-  // spilled at the hoard's feet: a sea chest burst open, a bell, a sword (their pirate kind: a hook)
-  { const y = H.y; R(2626, y - 10, 18, 10, WK_S.plateD); R(2626, y - 10, 18, 1, WK_S.plateL); R(2624, y - 14, 20, 4, WK_S.plate); R(2632, y - 7, 2, 3, WK_S.brassL);
+  // spilled at the hoard's feet: coins, a bell, a sword (their pirate kind: a hook)
+  { const y = H.y;
     for(let k = 0; k < 9; k++) R(2618 + hash2(k, 1231) * 34, y - 1 - (k & 1), 2, 1, WK_S.brassL);
     g.fillStyle = WK_S.brassD; g.beginPath(); g.arc(2364, y - 6, 6, Math.PI, 0); g.fill(); R(2358, y - 6, 12, 6, WK_S.brass); R(2363, y - 1, 2, 1, WK_S.ink);
     g.strokeStyle = '#a8b4e8'; g.lineWidth = 1; g.beginPath(); g.moveTo(2600, y - 14); g.lineTo(2614, y - 1); g.stroke(); g.beginPath(); g.arc(2598, y - 16, 3, 0.5, 3.6); g.stroke(); }
@@ -370,7 +390,10 @@ function drawWKHoldWorld(L){
   const inView = (x0, x1, y0, y1) => x1 > camX - 40 && x0 < camX + VW + 40 && y1 > camY - 40 && y0 < camY + VH + 40;
   if(inView(WK_HOLD.x0, WK_HOLD.x1, WK_HOLD.top, WK_KEEL)){
     drawWKCaptain(L);
-    for(const O of WK_ATT){ if(Hd.st === 'asleep' || Hd.st === 'taken'){ if((frame + O.x) % 260 > 10){ plot(O.x + O.face, O.y, '#7a2a5c'); plot(O.x + O.face * 3, O.y, '#7a2a5c'); } continue; }   // their eyes in their holes, shut, now and then opening
+    drawMakersBlock(WK_HBLOCK, wkBlockLit(L));
+    for(const O of WK_ATT){ if(Hd.st === 'asleep' || Hd.st === 'taken'){
+        if(Hd.stir > 0 && hash2(O.x, O.y) < 0.7){ const lx = Math.sign(P.x + 5 - O.x); for(const e of [1, 3]){ ctx.fillStyle = OCTO_COL.eye; ctx.fillRect(O.x + O.face * e - 1, O.y - 1, 2, 2); ctx.fillStyle = OCTO_COL.pup; ctx.fillRect(O.x + O.face * e - (lx < 0 ? 1 : 0), O.y, 1, 1); } continue; }   // stirred: eyes open, on him
+        if((frame + O.x) % 260 > 10){ plot(O.x + O.face, O.y, '#7a2a5c'); plot(O.x + O.face * 3, O.y, '#7a2a5c'); } continue; }   // their eyes in their holes, shut, now and then opening
       ctx.fillStyle = '#05030a'; ctx.beginPath(); ctx.ellipse(O.x - O.face * 2, O.y, 5, 7, 0, 0, 7); ctx.fill(); drawOcto(O); }
     WK_HG.forEach((G, i) => { if(Hd.st === 'asleep'){ const s = i ? -1 : 1, w = Math.sin(frame * 0.03 + i * 2); G.tip = {x: Math.round(WK_HPEARL.x - s * (4 - w)), y: Math.round(WK_HPEARL.y + 4 + w)}; }
       drawOcto(G); if(Hd.st === 'asleep') for(const s of [-1, 1]) line(G.x + G.face * 6 + s * 3 + G.face - 1, G.y, G.x + G.face * 6 + s * 3 + G.face + 1, G.y, OCTO_COL.ink); });   // (asleep: its eyes shut)
@@ -380,50 +403,40 @@ function drawWKHoldWorld(L){
   const C = L.chase; if(C){ const xs = wkChasers(C); xs.forEach((x, i) => drawWKHanger(x, i, i === 0 && C.arm));
     if(C.arm){ const O = {x: C.x, y: WK_KEEL + 6, face: 1, mode: 'reach', t: 99, tip: {x: Math.round(C.arm.x), y: Math.round(C.arm.y)}}; drawOctoArm(O, Math.round(C.x), WK_KEEL + 8); } }
 }
-// a crewman hanging from her keel, upside down by two arms, the rest dangling and grabbing at the air
+// a crewman hanging from her keel, upside down (the crew's own body, octopus.js drawOctoBody, turned over): its arms
+// up, holding on and crawling along her; its eyes on him; the front one's tell, a white band
 function drawWKHanger(x, i, reaching){
-  const Cc = OCTO_COL, bx = Math.round(x), by = WK_KEEL + 9 + Math.round(Math.sin(frame * 0.1 + i) * 1.5), crawl = Math.sin(frame * 0.3 + i * 1.7);
-  for(const s of [-1, 1]) line(bx + s * 2, by - 4, bx + s * (5 + crawl * s * 2), WK_KEEL + 4, Cc.body);                  // holding on
-  for(let k = 0; k < 5; k++){ const ax = bx - 4 + k * 2; let x0 = ax, y0 = by + 3;
-    for(let j = 1; j <= 6; j++){ const nx = ax + Math.sin(frame * 0.12 + k * 1.3 + j * 0.6 + i) * j * 0.7, ny = by + 3 + j * 1.4; line(x0, y0, nx, ny, j < 3 ? Cc.body : Cc.dark); x0 = nx; y0 = ny; } }
-  for(let dy = -4; dy <= 4; dy++){ const w = dy > 2 ? 3 : 5 - Math.max(0, -dy - 1); for(let dx = -w; dx <= w; dx++) plot(bx + dx, by + dy, Math.abs(dx) === w || dy === 4 ? Cc.ink : dy > 1 ? Cc.lit : (hash2(bx + dx, dy + 90) < 0.12 ? Cc.spot : Cc.body)); }
-  ctx.fillStyle = Cc.eye; ctx.fillRect(bx - 4, by - 1, 3, 3); ctx.fillRect(bx + 2, by - 1, 3, 3); ctx.fillStyle = Cc.pup; ctx.fillRect(bx - 4 + (P.x > x ? 1 : 0), by, 2, 1); ctx.fillRect(bx + 2 + (P.x > x ? 1 : 0), by, 2, 1);
-  if(i === 0 && reaching){ ctx.fillStyle = '#ffe4f2'; ctx.fillRect(bx - 4, by + 2, 9, 1); }
+  const bx = Math.round(x), by = WK_KEEL + 11 + Math.round(Math.sin(frame * 0.1 + i) * 1.5);
+  ctx.save(); ctx.translate(0, by * 2 + 1); ctx.scale(1, -1);                                    // (turned over about by)
+  drawOctoBody(bx, by, P.x + 5 > bx ? 1 : -1, WK_HANG_LOOK[i % WK_HANG_LOOK.length], {walk: frame * 0.3 + i * 1.7, ground: by + 7, lx: P.x + 5});
+  ctx.restore();
+  if(i === 0 && reaching){ ctx.fillStyle = '#ffe4f2'; ctx.fillRect(bx - 5, by + 3, 11, 1); ctx.fillRect(bx - 3, by - 2, 7, 1); }
 }
-// the captain: big, behind the hoard's summit, its hat; asleep, its arm curled under the pearl; woken, it rises and
-// its two great arms reach for him over the hoard
+const WK_HANG_LOOK = [{hat: true}, {}, {scar: true}, {ring: true}, {}, {hat: true, scar: true}, {}, {ring: true}];
+// the captain: the crew's own body (drawOctoBody), its hat, its scar and its pearl earring; asleep across the summit
+// behind the pearl, its eyes shut, a slow bubble; woken, it rises behind the hoard and its two arms reach for him
 function drawWKCaptain(L){
-  const C = WK_CAPT, Cc = OCTO_COL, wk = ease(C.wake || 0), bx = Math.round(C.x - 8 * wk), by = Math.round(C.y - C.rise * wk + (wk ? Math.sin(frame * 0.07) * 1.5 : 0));
-  for(let k = 0; k < 8; k++){ const ax = bx - 14 + k * 4; let x0 = ax, y0 = by + 10;                                       // its arms, spread over the summit
-    for(let j = 1; j <= 8; j++){ const nx = ax + (k - 3.5) * j * 0.9 + Math.sin(frame * 0.04 + k + j * 0.5) * (0.4 + wk), ny = Math.min(WK_HOARD[3].y + 2, by + 10 + j * 1.2);
-      line(x0, y0, nx, ny, j < 4 ? Cc.body : Cc.dark); line(x0, y0 + 1, nx, ny + 1, Cc.dark); x0 = nx; y0 = ny; } }
-  for(let dy = -16; dy <= 10; dy++){ const w = dy < -10 ? 8 + (dy + 16) : dy < 5 ? 14 : 14 - (dy - 4) * 2;                  // its mantle, twice a crewman's
-    for(let dx = -w; dx <= w; dx++){ const edge = Math.abs(dx) === w || dy === -16; plot(bx + dx, by + dy, edge ? Cc.ink : dy < -9 ? Cc.lit : (hash2(bx + dx * 3, dy + 140) < 0.1 ? Cc.spot : Cc.body)); } }
-  for(let i = -16; i <= 16; i++) plot(bx + i, by - 17, Cc.ink);                                                            // its hat: a great tricorn
-  for(let r = 0; r < 6; r++){ const w = 11 - r; for(let i = -w; i <= w; i++) plot(bx + i, by - 18 - r, i === -w || i === w || r === 5 ? Cc.ink : '#1a1430'); }
-  plot(bx - 17, by - 18, Cc.ink); plot(bx + 17, by - 18, Cc.ink); plot(bx - 18, by - 19, Cc.ink); plot(bx + 18, by - 19, Cc.ink);
-  ctx.fillStyle = '#b48aff'; ctx.fillRect(bx - 2, by - 21, 3, 2);                                                           // (its violet badge)
-  const ey = by - 4;
-  if(wk < 0.3){ for(const s of [-1, 1]) line(bx + s * 6 - 2, ey, bx + s * 6 + 2, ey, Cc.ink);                               // asleep: a slow bubble
-    const t = frame % 200; if(t < 80){ ctx.strokeStyle = `rgba(230,220,240,${(0.6 * (1 - t / 80)).toFixed(2)})`; ctx.lineWidth = 0.5; ctx.beginPath(); ctx.arc(bx + 18, by - 6 - t * 0.15, 1 + t / 40, 0, 6.3); ctx.stroke(); } }
-  else for(const s of [-1, 1]){ ctx.fillStyle = Cc.eye; ctx.fillRect(bx + s * 6 - 2, ey - 2, 5, 5); ctx.fillStyle = Cc.pup; ctx.fillRect(bx + s * 6 - 2 + (P.x + 5 > bx ? 2 : 0), ey, 3, 2); }
+  const C = WK_CAPT, wk = ease(C.wake || 0), bx = Math.round(C.x - 8 * wk), by = Math.round(C.y - C.rise * wk + (wk ? Math.sin(frame * 0.07) * 1.5 : 0));
+  const f = P.x + 5 > bx ? 1 : -1, bub = wk < 0.3 ? Math.max(0, (frame % 200) - 150) : 0;
+  drawOctoBody(bx, by, f, {hat: true, scar: true, ring: true}, {shut: wk < 0.3, lx: P.x + 5, bub, ground: wk < 0.3 ? WK_HOARD[3].y : undefined});
   for(let i = 0; i < 2; i++){ const A = C.arms && C.arms[i]; if(!A) continue;
-    const O = {x: bx + (i ? 10 : -10), y: by - 14, face: i ? 1 : -1, mode: 'reach', t: 99, tip: {x: Math.round(A.x), y: Math.round(A.y)}};
-    drawOctoArm(O, O.x, O.y); drawOctoArm({...O, tip: {x: O.tip.x, y: O.tip.y + 1}}, O.x, O.y + 1); }
+    const O = {x: bx + (i ? 4 : -4), y: by - 2, face: i ? 1 : -1, mode: 'reach', t: 99, tip: {x: Math.round(A.x), y: Math.round(A.y)}};
+    drawOctoArm(O, bx, by); }
 }
 // in front of him: the pearl in his pack (a violet glint at his back, under her)
 function drawWKHoldFront(L){
   const Hd = L.hold; if(!Hd || !Hd.pearl || L.cp < WK_CP_HOLD) return;
   if(Hd.st === 'taken'){ const u = ease(Hd.t / 30), x = WK_HPEARL.x + (P.x + 5 - WK_HPEARL.x) * u, y = WK_HPEARL.y + (P.y + 12 - WK_HPEARL.y) * u - Math.sin(u * Math.PI) * 14;
-    drawPearlIngr(x, y, WK_HPEARL.s - u * 2, 1); return; }
+    drawPearlIngr(x, y, WK_HPEARL.s * (1 - u * 0.5), 1); return; }
 }
 // what glows: the pearl on the hoard; its glint in his pack; her blaze; the cutter going round the panel; the field's
 // cerise pouring up through the hole; the crew's flash; the mural's lights
 function drawWKHoldGlow(L){
   const Hd = L.hold; if(!Hd) return;
   drawWKHoldPath(L);
+  if(L.cp === WK_CP_HOLD && Math.abs(WK_HBLOCK.x - camX - VW / 2) < VW) drawMakersBlockLit(WK_HBLOCK, wkBlockLit(L));   // (its glyph, through the dark)
   const [pc, ph] = MURAL_INGR[3], p = 0.78 + 0.22 * Math.sin(frame * 0.035);
-  if(Hd.st === 'asleep' && Math.abs(WK_HPEARL.x - camX - VW / 2) < VW){ visGlow(WK_HPEARL.x, WK_HPEARL.y, 46, 0.3 * p, pc); visGlow(WK_HPEARL.x, WK_HPEARL.y, 16, 0.3 * p, ph);
+  if(Hd.st === 'asleep' && Math.abs(WK_HPEARL.x - camX - VW / 2) < VW){ visGlow(WK_HPEARL.x, WK_HPEARL.y, 30, 0.3 * p, pc); visGlow(WK_HPEARL.x, WK_HPEARL.y, 10, 0.3 * p, ph);
     ctx.fillStyle = ph; for(let i = 0; i < 8; i++){ const k = ((frame * 0.4 + i * 37) % 120) / 120, x = WK_HPEARL.x - 20 + ((i * 53) % 40) + Math.sin(frame * 0.03 + i) * 3, y = WK_HPEARL.y - 6 - k * 80;
       ctx.globalAlpha = 0.5 * Math.sin(k * Math.PI) * p; ctx.fillRect(Math.round(x), Math.round(y), 1, 1); } ctx.globalAlpha = 1;
     drawPearlIngr(WK_HPEARL.x, WK_HPEARL.y + Math.round(Math.sin(frame * 0.03)), WK_HPEARL.s, 1);
@@ -431,7 +444,8 @@ function drawWKHoldGlow(L){
   if(Hd.pearl && Hd.st !== 'taken'){ const x = P.x + (P.dir > 0 ? 2 : 8), y = P.y + 13; visGlow(x, y, 8, 0.25 * p, pc); ctx.fillStyle = pc; ctx.fillRect(Math.round(x) - 1, Math.round(y) - 1, 3, 3); ctx.fillStyle = ph; ctx.fillRect(Math.round(x) - 1, Math.round(y) - 1, 1, 1); }
   for(const O of WK_ATT) drawOctoGlow(O);
   if(L.blaze && !L.spent){ const b = L.blaze.t, f = Math.min(1, b / 12) * (0.85 + 0.15 * Math.sin(frame * 0.3)), x = P.x + 3 + (P.dir > 0 ? 0 : 4), y = P.y + 9;   // her blaze
-    visGlow(x, y, 40, 0.22 * f, '#ffffff'); visGlow(x, y, 12, 0.22 * f, '#ffffff');                       // (not so bright he's lost in it)
+    visGlow(x, y, 40, 0.1 * f, '#ffffff');                                                                 // (not so bright she's lost in it: she must be seen trying)
+    const th = JELLY.thrill || 0; if(th > 0){ const F = stingFrom(); visGlow(F.x, F.y, 5 + th * 0.25, 0.22 * th / 22, '#ffffff'); }   // each lash: she flares
     for(let k = 0; k < 2; k++){ const r = 16 + ((frame * 0.6 + k * 20) % 40); ctx.strokeStyle = `rgba(255,255,255,${(0.35 * (1 - (r - 16) / 40) * f).toFixed(2)})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(Math.round(x), Math.round(y), r, 0, 7); ctx.stroke(); }   // her light, beating out
     if(b < 20){ visGlow(x, y, 120 * (b / 20), 0.4 * (1 - b / 20), '#e8fffa'); } }
   if(Hd.st === 'defend' && Hd.t >= WK_DEF.cutAt && Hd.cut < 1){ const e = wkCutEdge(Hd.cut), fl = 0.6 + 0.4 * ((frame >> 1) & 1);   // the cutter's point, going round
@@ -444,7 +458,12 @@ function drawWKHoldGlow(L){
     ctx.fillStyle = WK_TEAL(0.4 + 0.2 * Math.sin(frame * 0.07)); ctx.fillRect(WK_PANEL.x0, WK_HOLD.y, 1, WK_KEEL + 4 - WK_HOLD.y); ctx.fillRect(WK_PANEL.x1 - 1, WK_HOLD.y, 1, WK_KEEL + 4 - WK_HOLD.y); }
   const C = L.chase; if(C){ const xs = wkChasers(C); if(xs.length) visGlow(xs[0], WK_KEEL + 10, 10, 0.25, '#ff5ab0');
     if(C.arm && C.arm.t < 8){ const bx = Math.round(C.x), by = WK_KEEL + 9; ctx.fillStyle = '#ffe4f2'; for(const [dy, w] of [[-2, 4], [2, 3]]) ctx.fillRect(bx - w, by + dy, w * 2 + 1, 1); visGlow(bx, by, 10, 0.4, '#ff5ab0'); } }
-  // the mural: its panel, the pearl lighting in it; her reach to it
+}
+// the mural (drawn before him, in the glow pass: he stands in front of it, as at every mural; the owner saw it
+// over him, only his legs showing): its panel, the pearl lighting in it; her reach to it
+function drawWKHoldMural(L){
+  if(!L.hold) return;
+  const [pc] = MURAL_INGR[3];
   { const M = WK_HMURAL; if(Math.abs(M.x - camX - VW / 2) < VW){ const t = L.mural ? L.mural.t : L.muralDone ? 9999 : 0;
       drawMuralPanel(M, L.muralDone || (L.mural && t >= WK_ME.reach[1]), muralEndCol(t, WK_MURAL_END), L.mural && t >= WK_ME.reach[1] && t < WK_ME.drain[1] ? 0.5 : 0);
       if(L.mural){ const g = muralHintGlow(t, WK_MURAL_END); if(g > 0){ const [dx, dy] = MURAL_SPOTS[4]; visGlow(M.x + M.w / 2 + dx, M.y + M.h / 2 + dy, 9, 0.5 * g, MURAL_INGR[4][0]); }   // the flower, where next
@@ -462,8 +481,8 @@ function drawWKHoldGlow(L){
 // hoard's east steps to the pearl; once she blazes, down its west steps to their panel; cut, a chevron beating over
 // the hole. Gone once he's through (the gantry has its own threads)
 const WK_PATH = {
-  pearl: [[2684, 1120], [2619, 1120], [2619, 1096], [2589, 1096], [2589, 1070], [2561, 1070], [2561, 1046], [2533, 1046], [2533, 1022], [2514, 1022]],
-  panel: [[2490, 1022], [2470, 1022], [2470, 1046], [2440, 1046], [2440, 1070], [2410, 1070], [2410, 1096], [2380, 1096], [2380, 1120], [2354, 1120]],
+  pearl: [[2684, 1120], [WK_HFACE - 1, 1120], [WK_HFACE - 1, 1044], [2533, 1044], [2533, 1022], [2514, 1022]],   // (up the face: where the block goes)
+  panel: [[2490, 1022], [2470, 1022], [2470, 1044], [2440, 1044], [2440, 1070], [2410, 1070], [2410, 1096], [2380, 1096], [2380, 1120], [2354, 1120]],
   gap: 5, every: 80, run: 1.3, head: 20, base: 0.3};
 for(const k of ['pearl', 'panel']){ const out = []; let d = 0; const pts = WK_PATH[k];   // studs along it: x, y, along, upright
   for(let i = 1; i < pts.length; i++){ const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], n = Math.max(1, Math.round(Math.hypot(x1 - x0, y1 - y0) / WK_PATH.gap));
@@ -484,12 +503,14 @@ function drawWKHoldPath(L){
     ctx.fillStyle = WK_TEAL(a); for(let i = 0; i < 5; i++){ ctx.fillRect(m - 5 + i, y + i, 2, 1); ctx.fillRect(m + 4 - i, y + i, 2, 1); }
     if(open) visGlow(m, y + 3, 10, 0.4 * a, JELLY_COL[1]); }
 }
+const wkBlockLit = L => L.hold && L.hold.st === 'asleep' ? 0.55 + 0.25 * Math.sin(frame * 0.05) : 0.3;   // (a beacon in the dark till the pearl's taken)
 const wkCutEdge = u => { const x0 = WK_PANEL.x0, x1 = WK_PANEL.x1, y0 = WK_HOLD.y, y1 = WK_KEEL + 3, w = x1 - x0, h = y1 - y0, d = u * 2 * (w + h);   // round the panel's edge
   return d < w ? [x0 + d, y0] : d < w + h ? [x1, y0 + d - w] : d < 2 * w + h ? [x1 - (d - w - h), y1] : [x0, y1 - (d - 2 * w - h)]; };
 // the light map's own (drawWKLight): the hold dark but the pearl's violet; the cerise through the hole; the gantry's lamps
 function wkHoldLight(L, spot, box){
   box(WK_FC.x0, WK_KEEL + 4, WK_STERN + 40, WK_H, 'rgba(12,12,34,0.7)');                                          // under her: her shadow
   const Hd = L.hold; if(!Hd) return;
+  box(WK_HOLD.x0 - 8, WK_HOLD.top - 8, WK_HOLD.x1 + 10, WK_KEEL + 4, '#000');                                     // the hold: black (the owner's: only what her dull glow shows)
   if(Hd.st === 'asleep') spot(WK_HPEARL.x, WK_HPEARL.y, 14, [180, 138, 255], 0.75);
   if(Hd.cut >= 1) spot((WK_PANEL.x0 + WK_PANEL.x1) / 2, WK_HOLD.y, 10, [255, 96, 184], 0.6);
   if(L.mural || L.muralDone) spot(WK_HMURAL.x + 37, WK_HMURAL.y + 23, 12, [170, 255, 236], 0.4);

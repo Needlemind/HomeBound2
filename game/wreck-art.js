@@ -269,7 +269,9 @@ function drawWKShGlow(L, cx, cy){
 const WK_LM = document.createElement('canvas'); WK_LM.width = 80; WK_LM.height = 50; const WK_LG = WK_LM.getContext('2d');
 const wkInk = y => { const u = Math.max(0, Math.min(1, (y - 250) / 750)); return [Math.round(112 - 64 * u), Math.round(132 - 72 * u), Math.round(206 - 92 * u)]; };   // inky blue by height
 const wkRGB = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
-function wkHer(){ const ash = Math.max(0, Math.min(1, JELLY.bleach - 1)); if(jellySags()) return {r: 48, c: [150, 154, 158]};   // (sagging: small, flat grey)
+function wkHer(){ const ash = Math.max(0, Math.min(1, JELLY.bleach - 1));
+  if(jellySags()){ const Hd = LEVEL.hold, f = Hd && LEVEL.cp >= WK_CP_HOLD && Hd.dk ? Math.min(1, Hd.dk / WK_FADE) : 0;   // (sagging: small, flat grey; in the hold's black,
+    return {r: 48 - (48 - WK_FADE_R) * f, c: [150 - 40 * f, 154 - 40 * f, 158 - 38 * f]}; }                                    //  failing the longer he's there)
   if(LEVEL.blaze && !LEVEL.spent) return {r: 104, c: [255, 255, 255]};                                                            // (blazing: the Hold)
   return {r: 62 - 12 * ash, c: [255 - 30 * ash, 255 - 26 * ash, 252 - 18 * ash]}; }   // her light: cooling and a little smaller as she greys
 function drawWKLight(L, cx, cy){
@@ -298,6 +300,7 @@ function drawWKLight(L, cx, cy){
   if(P.sling) spot(P.sling.a.x, P.sling.a.y, 5, H.c, 0.7);                                                    // what she holds, in her light
   ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.imageSmoothingEnabled = true; ctx.drawImage(WK_LM, 0, 0, VW, VH); ctx.restore();
 }
+const WK_FADE = 2700, WK_FADE_R = 30;                                                  // her light in the hold's black: from 48 to 30 over 45 seconds
 const WK_LAMPS = [[250, WK_CW.y], [420, WK_CW.y], [770, WK_CW.y], [1000, WK_CW.y]];
 
 // ── what has its own light ──
@@ -327,6 +330,7 @@ function wkArtTick(L){
 }
 function drawWKGlow(L, cx, cy){
   drawWKBackGlow(L, cx, cy);
+  ctx.save(); ctx.translate(-cx, -cy); drawWKHoldMural(LEVEL); ctx.restore();                                 // (the Hold's mural: under him)
   if(WK_RIM){ const vh = Math.min(VH, WK_H - cy);   // the field's cerise on the edges of things (softened with the world when the focus is pulled: the survey)
     depthLayer(0, () => ctx.drawImage(WK_RIM, cx, cy, VW, vh, 0, 0, VW, vh));
     ctx.save(); ctx.translate(-cx, -cy); abilities('drawBack'); drawPlayer(); abilities('drawFront'); ctx.restore(); }   // (and him over it: it lights what's behind him)
@@ -338,6 +342,7 @@ function drawWKGlow(L, cx, cy){
     else if(kind === 'dot'){ ctx.fillStyle = WK_TEAL(0.35 + 0.25 * Math.sin(frame * 0.04 + x)); ctx.fillRect(x, y, 1, 1); }
     else if(kind === 'vthread'){ for(let i = 0; i < h; i += 2){ const a = makersPulse(x * 0.3 + i, 1) * 0.7; ctx.fillStyle = WK_TEAL(a); ctx.fillRect(x, y + i, 1, 2); } }
     else if(kind === 'glyph') drawMakersGlyph(x, y, 0.45 + 0.15 * Math.sin(frame * 0.05));
+    else if(kind === 'rune'){ const a = 0.3 + 0.25 * Math.sin(frame * 0.03 + x * 0.7 + y * 0.3); ctx.fillStyle = WK_TEAL(a); for(const [dx, dy] of WK_RUNES[w]) ctx.fillRect(x + dx, y + dy, 1, 1); }   // their runes, breathing
     else if(kind === 'cut'){ const f = 0.5 + 0.25 * Math.sin(frame * 0.06 + x * 0.3 + y * 0.2); ctx.fillStyle = WK_TEAL(f); ctx.fillRect(x, y, Math.max(1, w), Math.max(1, h));   // where they've cut her: aglow
       if(((frame >> 2) + x + y) % 23 === 0){ ctx.fillStyle = '#e8fffa'; ctx.fillRect(x + (w > 1 ? (frame * 7) % w : 0), y + (h > 1 ? (frame * 7) % h : 0), 1, 1); }
       if(w * h > 20 || (frame + x) % 3 === 0) visGlow(x + w / 2, y + h / 2, 6, 0.12, JELLY_COL[1]); }
@@ -524,21 +529,13 @@ function drawWKHullWorld(L){
   // the bosun: squat on its curling arms, its hat, a lantern held out on an arm ahead of it
   if(L.cp >= WK_CP_CREW || Math.abs(P.x - L.bosun.x) < 400) drawWKBosun(L.bosun);
 }
-function drawWKBosun(B){
+function drawWKBosun(B){                                         // (the crew's own body, octopus.js drawOctoBody: its hat, its scar)
   const C = OCTO_COL, f = B.dir, x = Math.round(B.x), base = WK_CREW.y, walk = B.st === 'walk', ph = B.x * 0.35;
-  const by = base - 12 + (walk ? Math.round(Math.abs(Math.sin(ph)) * -1) : 0) + (B.st === 'tell' ? ((B.t >> 1) & 1) : 0);
-  for(let k = 0; k < 6; k++){ const ax = x - 5 + k * 2; let x0 = ax, y0 = by + 6;                                       // its arms: walking, curling under it
-    for(let j = 1; j <= 6; j++){ const sw = walk ? Math.sin(ph + k * 1.1 + j * 0.4) * 1.6 : Math.sin(frame * 0.08 + k + j) * 0.6; const nx = ax + sw + (k - 2.5) * j * 0.25, ny = Math.min(base - 1, by + 6 + j);
-      line(x0, y0, nx, ny, j < 3 ? C.body : C.dark); x0 = nx; y0 = ny; } }
-  for(let dy = -9; dy <= 6; dy++){ const w = dy < -6 ? 4 + (dy + 9) : dy < 3 ? 7 : 7 - (dy - 2);                       // its mantle, bigger than the crew's
-    for(let dx = -w; dx <= w; dx++){ const edge = Math.abs(dx) === w || dy === -9; plot(x + dx, by + dy, edge ? C.ink : dy < -5 ? C.lit : (hash2(x + dx * 3, dy + 70) < 0.12 ? C.spot : C.body)); } }
-  for(let i = -6; i <= 6; i++) plot(x + i, by - 10, C.ink); for(let i = -4; i <= 4; i++){ plot(x + i, by - 11, '#1a1430'); plot(x + i, by - 12, i === -4 || i === 4 ? C.ink : '#1a1430'); }   // its hat
-  plot(x - 7, by - 11, C.ink); plot(x + 7, by - 11, C.ink); plot(x + f * 2, by - 12, '#b48aff');                         // (a violet pin in it)
-  const ey = by - 2; ctx.fillStyle = C.eye; ctx.fillRect(x + f * 3 - 1, ey - 1, 3, 3); ctx.fillStyle = C.pup; ctx.fillRect(x + f * 3 + (f > 0 ? 0 : -1), ey, 2, 1);
-  line(x - f * 4, ey - 2, x - f * 2, ey + 2, C.ink); line(x - f * 2, ey - 2, x - f * 4, ey + 2, C.ink);                // the other eye: an old cross of a scar
+  const by = base - 10 + (walk ? Math.round(Math.abs(Math.sin(ph)) * -1) : 0) + (B.st === 'tell' ? ((B.t >> 1) & 1) : 0);
+  drawOctoBody(x, by, f, {hat: true, scar: true}, {walk: walk ? ph : frame * 0.04, ground: base, lx: P.x + 5});
   // its lantern arm, held out ahead; the lantern a brass cage round a gland (its light: drawWKHullGlow)
   const lx = x + f * 9, ly = base - 16 + (walk ? Math.round(Math.sin(ph * 0.5)) : 0);
-  let x0 = x + f * 5, y0 = by + 2; for(let j = 1; j <= 6; j++){ const u = j / 6, nx = x + f * 5 + (lx - x - f * 5) * u, ny = by + 2 + (ly + 3 - by - 2) * u - Math.sin(u * Math.PI) * 3; line(x0, y0, nx, ny, C.body); x0 = nx; y0 = ny; }
+  let x0 = x + f * 4, y0 = by + 3; for(let j = 1; j <= 6; j++){ const u = j / 6, nx = x + f * 4 + (lx - x - f * 4) * u, ny = by + 3 + (ly + 3 - by - 3) * u - Math.sin(u * Math.PI) * 3; line(x0, y0, nx, ny, C.body); x0 = nx; y0 = ny; }
   ctx.fillStyle = WK_S.brassD; ctx.fillRect(lx - 2, ly - 3, 5, 7); ctx.fillStyle = '#ff9ad0'; ctx.fillRect(lx - 1, ly - 2, 3, 5); ctx.fillStyle = '#fff0f8'; ctx.fillRect(lx, ly - 1, 1, 2);
   ctx.fillStyle = WK_S.brass; ctx.fillRect(lx - 2, ly - 4, 5, 1); ctx.fillRect(lx - 2, ly + 4, 5, 1);
 }

@@ -89,27 +89,37 @@ function octoOut(O){
   return 1;
 }
 function drawOcto(O){
-  const out = octoOut(O), f = O.face, C = OCTO_COL;
+  const out = octoOut(O), f = O.face;
   // its eye in the dark of the hole, even hidden
   if(out <= 0){ if((frame + O.x) % 200 > 8){ plot(O.x + f, O.y, '#c04a8c'); plot(O.x + f * 3, O.y, '#c04a8c'); } return; }
   const bx = Math.round(O.x + f * 6 * out), by = Math.round(O.y + 1 + (O.mode === 'stung' && O.t < 10 ? (O.t & 2) - 1 : 0) + (O.mode === 'laugh' ? Math.round(Math.sin(O.t * 0.8)) : 0));
-  // arms, curling below it
+  drawOctoBody(bx, by, f, O.look, {lx: O.tip ? O.tip.x : null, bub: O.mode === 'rest' ? O.bub : 0});
+  if(O.tip) drawOctoArm(O, bx, by);
+}
+// one of them, its body: the same for every octopus in the Wreck (the owner's, 2026-12-14: the bosun, the captain and
+// the crew on her keel had been drawn their own ways). bx, by its middle; f which way it faces; look {hat, scar, ring};
+// o: lx where its eyes look (an x; else ahead), shut (its eyes shut: asleep), walk (a phase: its arms walking, their
+// tips on the ground at o.ground), bub (a bubble rising, 0 to 50)
+function drawOctoBody(bx, by, f, look, o = {}){
+  const C = OCTO_COL;
+  // arms, curling below it (walking: stepping, their tips on the ground)
   for(let k = 0; k < 5; k++){ const ax = bx - 4 + k * 2; let x0 = ax, y0 = by + 4;
-    for(let j = 1; j <= 5; j++){ const x = ax + Math.sin(frame * 0.08 + k * 1.3 + j * 0.7) * j * 0.6, y = by + 4 + j; line(x0, y0, x, y, j < 3 ? C.body : C.dark); x0 = x; y0 = y; } }
+    for(let j = 1; j <= 5; j++){ const sw = o.walk !== undefined ? Math.sin(o.walk + k * 1.1 + j * 0.4) * 1.4 + (k - 2) * j * 0.3 : Math.sin(frame * 0.08 + k * 1.3 + j * 0.7) * j * 0.6;
+      const x = ax + sw, y = o.ground !== undefined ? Math.min(o.ground - 1, by + 4 + j) : by + 4 + j; line(x0, y0, x, y, j < 3 ? C.body : C.dark); x0 = x; y0 = y; } }
   // its mantle: a squat dome, the tip bent like a tricorn if it wears one; spots
   for(let dy = -7; dy <= 4; dy++){ const w = dy < -4 ? 3 + (dy + 7) : dy < 2 ? 6 : 6 - (dy - 1);
     for(let dx = -w; dx <= w; dx++){ const edge = Math.abs(dx) === w || dy === -7; plot(bx + dx, by + dy, edge ? C.ink : dy < -3 ? C.lit : (hash2(bx + dx * 3, dy + 40) < 0.12 ? C.spot : C.body)); } }
-  if(O.look.hat){ plot(bx - f * 4, by - 8, C.ink); plot(bx - f * 5, by - 8, C.body); plot(bx - f * 6, by - 9, C.ink); plot(bx - f * 5, by - 9, C.ink); }
+  if(look.hat){ plot(bx - f * 4, by - 8, C.ink); plot(bx - f * 5, by - 8, C.body); plot(bx - f * 6, by - 9, C.ink); plot(bx - f * 5, by - 9, C.ink); }
   // its eyes: big, a bar for a pupil; one shut by an old scar
   const ey = by - 1;
-  for(const s of [-1, 1]){ const ex = bx + s * 3 + f; const shut = O.look.scar && s === -f;
-    if(shut){ line(ex - 1, ey, ex + 1, ey, C.ink); plot(ex, ey - 1, C.ink); plot(ex + 1, ey + 1, C.ink); continue; }
+  for(const s of [-1, 1]){ const ex = bx + s * 3 + f; const scarred = look.scar && s === -f;
+    if(scarred){ line(ex - 1, ey, ex + 1, ey, C.ink); plot(ex, ey - 1, C.ink); plot(ex + 1, ey + 1, C.ink); continue; }
+    if(o.shut){ line(ex - 1, ey, ex + 1, ey, C.ink); continue; }
     ctx.fillStyle = C.eye; ctx.fillRect(ex - 1, ey - 1, 3, 3);
-    ctx.fillStyle = C.pup; const lx = O.tip ? Math.sign(O.tip.x - ex) : f; ctx.fillRect(ex - 1 + (lx > 0 ? 1 : 0), ey, 2, 1); }
-  if(O.look.ring){ plot(bx - f * 7, by + 1, '#f4eeff'); plot(bx - f * 7, by + 2, '#b48aff'); }   // a pearl earring
-  if(O.mode === 'rest' && O.bub > 0){ const u = O.bub / 50; ctx.strokeStyle = 'rgba(230,220,200,0.8)'; ctx.lineWidth = 0.5;
+    ctx.fillStyle = C.pup; const lx = o.lx !== null && o.lx !== undefined ? Math.sign(o.lx - ex) : f; ctx.fillRect(ex - 1 + (lx > 0 ? 1 : 0), ey, 2, 1); }
+  if(look.ring){ plot(bx - f * 7, by + 1, '#f4eeff'); plot(bx - f * 7, by + 2, '#b48aff'); }   // a pearl earring
+  if(o.bub > 0){ const u = o.bub / 50; ctx.strokeStyle = 'rgba(230,220,200,0.8)'; ctx.lineWidth = 0.5;
     ctx.beginPath(); ctx.arc(bx + f * 7, by - 3 - u * 6, 1 + u * 2.5, 0, 6.3); ctx.stroke(); }
-  if(O.tip) drawOctoArm(O, bx, by);
 }
 // its reaching arm: a rubbery chain from its body to the tip, sagging, thick at the root, suckers along its underside
 function drawOctoArm(O, bx, by){

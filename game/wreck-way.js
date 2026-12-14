@@ -28,7 +28,7 @@ const WK_SURVEY = [
    line: "THERE, DEEP INSIDE HER. THAT'S WHAT JELLY WANTS.", voice: 'YOU ARE A WRECK!'},
 ];
 const WK_SV = {start: 70, out: 36, back: 40};                   // it starts as the black lifts; the fade out, and back in on him
-const WK_PEARL = {x: (WK_POOP.hole[0] + WK_POOP.hole[1]) / 2, y: WK_POOP.y + 84, s: 3};   // the pearl (the mural's, drawPearlIngr), deep in the breach
+const WK_PEARL = {x: (WK_POOP.hole[0] + WK_POOP.hole[1]) / 2, y: WK_POOP.y + 84, s: 1.6};   // the pearl (the mural's, drawPearlIngr), deep in the breach
 
 function wkSurveyStart(L){
   L.survey = {t: 0, i: -1, from: null, out: -1, back: -1, line: null, lineT: 0};
@@ -149,6 +149,7 @@ const WK_ROUTE = [
   {x: 3500, y: WK_CREW.y, cp: WK_CP_CREW},
   {x: WK_DOOR.to + 10, y: WK_CREW.y},                               // the hold's door
   {x: WK_HIN.x, y: WK_HOLD.y, cp: WK_CP_HOLD},                      // the Hold (wreck-hold.js): in by its door
+  {x: WK_HFACE - 10, y: WK_HOLD.y - 20, near: 10, skip: L => !!L.hold && L.hold.st !== 'asleep'},   // on the block, pushed to the hoard's face
   {x: WK_HPEARL.x, y: WK_HOARD[3].y, near: 12, skip: L => !!L.hold && L.hold.st !== 'asleep'},   // the pearl, on the hoard
   {x: (WK_PANEL.x0 + WK_PANEL.x1) / 2, y: WK_HOLD.y, near: 20},         // the panel they're cutting
   {x: WK_HOLD.x0 + 20, y: WK_SC.y, cp: WK_CP_KEEL},                 // under her keel

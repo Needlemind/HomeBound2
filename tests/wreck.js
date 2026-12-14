@@ -275,6 +275,23 @@ let r;
     const door = !!LEVEL.door; go(WK_DOOR_T.end + 2); return {door, fin: !!LEVEL.fin, cp: LEVEL.cp, saved: wkSaved().cp, feet: feet(), inHold: wkInHold(), card: LEVEL.card && LEVEL.card.b, sag: jellySags()}; });
   check("the hold's door: it opens, and through it (a fade) into the hold: a checkpoint, saved, THE HOLD; she still sags", r.door && !r.fin && r.cp === WK_CP_HOLD && r.saved === WK_CP_HOLD && r.feet === WK_HOLD.y && r.inHold && r.card === 'THE HOLD' && r.sag, r);
   await shot('hold');
+  // the block (the owner's: "block pushing in the hold, to further utilise the skills gained in the Coral level"): the hoard's
+  // east face is sheer, too tall to jump; their block, pushed to its foot, is the step up. Lost by the door, it comes home
+  r = await p.evaluate(() => { const top = () => feet() <= WK_HOARD[1].y; const jumpAt = x => { stand(x, WK_HOLD.y); P.dir = -1; let best = 1e9; go(1, ['Space', 'ArrowLeft']);
+      for (let i = 0; i < 80; i++) go(1, ['ArrowLeft']); go(20); return feet(); };
+    blocksReset([WK_HBLOCK]); const bare = jumpAt(WK_HFACE + 30); blocksReset([WK_HBLOCK]); const home = WK_HBLOCK.x;
+    stand(WK_HBLOCK.x + WK_HBLOCK.w + 2, WK_HOLD.y); P.dir = -1; let stir = 0; for (let i = 0; i < 200; i++) { go(1, ['ArrowLeft']); stir = Math.max(stir, LEVEL.hold.stir); } const at = WK_HBLOCK.x;
+    go(14, ['ArrowLeft', 'Space']); go(20, ['ArrowLeft']); go(20, ['ArrowLeft', 'Space']); go(30, ['ArrowLeft']); go(10); const up = feet();
+    WK_HBLOCK.x = WK_HOLD.x1 - 8; stand(2600, WK_HOLD.y); go(BLOCK_SINK * 2 + 4); const back = WK_HBLOCK.x === home;
+    blocksReset([WK_HBLOCK]); wkHoldReset(LEVEL); return {bare, top: WK_HOARD[1].y, at, face: WK_HFACE, stir, up, back, floor: WK_HOLD.y, mid: WK_HOARD[2].y}; });
+  check("their block: the hoard's east face can't be jumped; pushed to its foot it's the step up to the summit (the hold stirs at the scrape); lost by the door, it comes home",
+    r.bare === r.floor && Math.abs(r.at - r.face) < 1 && r.stir > 0 && r.up <= r.mid && r.back, r);
+  // the dark (the owner's: "fully black, and only show what's viewable in the dull glow from Jelly ... especially if
+  // that glow fades"): the hold black in the light; her glow shrinks with the time spent asleep in it
+  r = await p.evaluate(() => { stand(2640, WK_HOLD.y); LEVEL.hold.dk = 0; const r0 = wkHer().r; go(WK_FADE + 10); const r1 = wkHer().r;
+    const boxes = []; wkHoldLight(LEVEL, () => {}, (...a) => boxes.push(a)); const black = boxes.some(b => b[4] === '#000' && b[0] <= WK_HOLD.x0 && b[2] >= WK_HOLD.x1);
+    LEVEL.hold.dk = 0; return {r0, r1, black}; });
+  check("the hold is black but for her glow, and her glow fades the longer he's in it (48 to 30)", r.black && r.r0 === 48 && r.r1 === 30, r);
   // the way, lit (the owner's, after play: "a Maker style lit path that pulses and shows the way"): asleep, along the
   // floor and up the hoard's east steps to the pearl; it pulses (studs bright and dim, moving); then (below) to the panel
   r = await p.evaluate(() => { const leg = wkPathLeg(LEVEL), S = WK_PATH.pearlS, end = S[S.length - 1]; const hot = () => S.map(q => { const d = ((frame * WK_PATH.run - q.s) % WK_PATH.every + WK_PATH.every) % WK_PATH.every; return d < WK_PATH.head; });
@@ -290,6 +307,11 @@ let r;
   check('the pearl: up the hoard, it goes into his pack; the hold wakes (held a beat); she blazes white, no longer sagging, and stings every arm (wave after wave); he is never moved, shoved or dragged',
     r.taken && r.held >= 60 && r.st === 'defend' && r.blaze && !r.sag && !r.grey && r.bleach === 1 && r.her > 90 && r.lashes >= 10 && r.moved === 0 && r.pushed === 0 && r.dragged === 0 && r.out >= 2, r);
   await shot('defend');
+  // her, defending him (the owner's: "some visual to show she's trying, even if it's just a little wiggle"): each lash
+  // a shiver; her lash meets the arm away from him (seen), not at him
+  r = await p.evaluate(() => { let th = 0, n0 = STING.n; for (let i = 0; i < 120; i++) { go(1); th = Math.max(th, JELLY.thrill); }
+    const m = wkMeet(P.x + 100, P.y, 0); const d = Math.hypot(m.x - (P.x + P.w / 2), m.y - (P.y + P.h / 2)); return {th, lashes: STING.n - n0, d: Math.round(d)}; });
+  check('her lashes: she shivers with each; they meet the arms out from him', r.th >= 14 && r.lashes > 0 && r.d > 20, r);
   r = await p.evaluate(() => { const S = WK_PATH.panelS, end = S[S.length - 1]; return {leg: wkPathLeg(LEVEL), end: end.x >= WK_PANEL.x1 && end.x < WK_PANEL.x1 + 6 && end.y === WK_HOLD.y}; });
   check('the way, lit: once she blazes, down the hoard\'s west steps to their panel', r.leg === 'panel' && r.end, r);
   // he can walk while she defends him (and still nothing touches him); the makers' cutter, woken by her, cuts the

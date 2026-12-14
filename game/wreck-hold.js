@@ -37,7 +37,7 @@ const WK_HPEARL = {x: 2502, y: 1016, s: 1.6};                                   
 const WK_HIN = {x: 2664};                                                          // where the door sets him down, inside
 const WK_SC = {y: 1236, h: 8, spans: [[WK_HOLD.x0, 2640], [2750, 3000], [3200, 3430], [3560, 3790]]};   // the makers' gantry under her keel
 const WK_TOWER = {x0: WK_STERN, x1: WK_STERN + 32, y: WK_KEEL, arm: 1098};       // their tower aft of her stern (its arm out east over the void)
-const WK_LEDGE = {x0: 4100, x1: 4250, y: 1196};                                   // their wall's ledge: the mural
+const WK_LEDGE = {x0: 4100, x1: 4330, y: 1196};                                   // their wall's ledge: the mural
 const WK_MWALL = {x0: WK_LEDGE.x1};                                               // their wall (solid east of here)
 const WK_VOID = WK_SC.y + 56;                                                      // fallen this far: lost (back to the checkpoint)
 const WK_KRINGS = [{x: 2695, y: 1168, from: 'keel'}, {x: 3048, y: 1168, from: 'keel'}, {x: 3152, y: 1168, from: 'keel'}, {x: 3495, y: 1168, from: 'keel'},
@@ -45,7 +45,6 @@ const WK_KRINGS = [{x: 2695, y: 1168, from: 'keel'}, {x: 3048, y: 1168, from: 'k
 const WK_LAST = {x: 4050, y: 1150, from: 'arm', last: true};                       // the last: she holds him longest
 WK.anchors.push(...WK_KRINGS, WK_LAST);
 const WK_HMURAL = {x: 4150, y: WK_LEDGE.y - 62, w: 74, h: 46};
-const WK_UPDOOR = {x: 4232, y: WK_LEDGE.y};                                        // the way up: their door at the ledge's end
 
 { const S = kitSolid, K = WK_KEEL, H = WK_HOLD;
   S(H.x0, WK_TW.y, WK_HULL.x0 - H.x0, H.top - WK_TW.y, 'wood');                    // the hold's deckhead (the tween deck's floor)
@@ -83,7 +82,6 @@ const WK_SPENT = 150;
 const WK_ME = {reach: [16, 50], lit: 56, ping: 100, voice: [120, 330], hint: 180, drain: [40, 150], end: 345};   // the mural (the Deep Run's timings)
 const WK_MURAL_END = {light: 3, before: 3, at: WK_ME.lit, hint: [4], hintAt: WK_ME.hint};
 const WK_VOICE = null;                                                            // the old voice at the mural: the owner's words, to come
-const WK_UP = {pan: 170, rise: 300, fin: 100};                       // up their wall: the camera's climb; the fade (WK_FIN) begins
 
 // ── the state, as he left it at a checkpoint (called from wkHullReset) ──
 function wkHoldReset(L){
@@ -91,7 +89,7 @@ function wkHoldReset(L){
   L.hold = {st: out ? 'gone' : 'asleep', t: 0, pearl: out, cut: out ? 1 : 0, panel: null, dk: 0, stir: 0};
   blocksReset([WK_HBLOCK]); if(out){ WK_HBLOCK.x = WK_HFACE; WK_HBLOCK.home = {x: WK_HBLOCK.x, y: WK_HBLOCK.y}; }
   wkPanel(!out);
-  L.door = null; L.blaze = out ? {t: 99} : null; L.chase = null; L.lastR = null; L.spent = null; L.mural = null; L.muralDone = false; L.up = null; L.ping = 0; L.voice = null;
+  L.door = null; L.blaze = out ? {t: 99} : null; L.chase = null; L.lastR = null; L.spent = null; L.mural = null; L.muralDone = false; wkGateReset(L); L.ping = 0; L.voice = null;
   for(const O of WK_ATT) octoReset(O);
   for(const O of WK_HG){ octoReset(O); O.mode = 'guard'; }
   WK_CAPT.wake = 0; WK_CAPT.arms = [null, null]; WK_CAPT.k = [0, 0];
@@ -100,7 +98,7 @@ function wkHoldReset(L){
 const wkFeetOn = (y, x0, x1) => P.grnd && Math.abs(P.y + P.h - y) < 1.5 && P.x + 5 > x0 && P.x + 5 < x1;
 const wkInHold = () => P.x + 5 > WK_HOLD.x0 && P.x + 5 < WK_HOLD.x1 && P.y + P.h <= WK_HOLD.y + 2 && P.y > WK_HOLD.top - 4;
 const wkInVoid = () => P.x > WK_HOLD.x0 && P.y + P.h > WK_VOID;
-const wkHoldHolds = L => !!L.door || (!!L.hold && (L.hold.st === 'taken' || L.hold.st === 'wake')) || !!L.mural || !!L.up || (!!L.reachOn && wkInVoid());
+const wkHoldHolds = L => !!L.door || (!!L.hold && (L.hold.st === 'taken' || L.hold.st === 'wake')) || !!L.mural || !!L.gate || (!!L.reachOn && wkInVoid());
 const wkLastHeld = () => !!P.sling && P.sling.a === WK_LAST;
 
 // ── THE DOOR: the iris dilates; through it, into the dark; the hold ──
@@ -147,7 +145,7 @@ function wkHoldTick(L){
   if(L.chase) wkChaseTick(L);
   if(L.spent) wkSpentTick(L);
   if(L.mural) wkMuralTick(L);
-  if(L.up) wkUpTick(L);
+  if(L.gate) wkGateTick(L);
   if(L.ping > 0) L.ping++;
   if(L.voice) L.voice.t++;
 }
@@ -243,14 +241,7 @@ function wkMuralTick(L){
   if(t === T.lit){ muralFind(3); L.hold.pearl = false; }                                  // the pearl: found (kept); out of his pack, into the mural
   if(t === T.ping){ L.ping = 1; SND.sfx('ping'); }
   if(t === T.voice[0] && WK_VOICE) L.voice = {t: 0};
-  if(t >= T.end){ L.mural = null; L.muralDone = true; L.ping = 0; L.up = {t: 0, cy: camY}; }
-}
-// UP THE WALL: their door at the ledge's end opens; the camera goes up their wall, towards the city; the end
-function wkUpTick(L){
-  const Q = L.up, t = ++Q.t; P.vx = 0;
-  if(t === 1){ SND.sfx('grind', 0.8, kitPan(WK_UPDOOR.x), 0.6); SND.sfx('chime', 0.9, kitPan(WK_UPDOOR.x), 0.4, 0.8); }
-  camY = Math.max(0, Q.cy - WK_UP.rise * ease(t / WK_UP.pan));
-  if(t === WK_UP.fin && !L.fin) L.fin = {t: 0};
+  if(t >= T.end){ L.mural = null; L.muralDone = true; L.ping = 0; L.gate = wkGateNew(); }   // then their gate (wreck-end.js)
 }
 
 // ── each frame (from PLAY_WK.update): the door, the pearl, the drop through the hole, the void, the mural ──
@@ -271,7 +262,7 @@ function wkHoldUpdate(L){
 // ── the reach checker: the Hold's ground (appended: wreck-hull.js). The door is a scene: its states start inside.
 // With the panel in, the hoard and the hold's floor, nothing under her; cut, out and east to the ledge, no way back ──
 { const R = WK.reach, prep = R.prepare;
-  R.prepare = L => { prep(L); L.door = null; L.mural = null; L.up = null; L.spent = null; L.chase = null; if(L.hold){ L.hold.st = 'asleep'; } wkPanel(true); blocksReset([WK_HBLOCK]); };
+  R.prepare = L => { prep(L); L.door = null; L.mural = null; wkGateReset(L); L.spent = null; L.chase = null; if(L.hold){ L.hold.st = 'asleep'; } wkPanel(true); blocksReset([WK_HBLOCK]); };
   const panel = (on, face) => L => { wkShSet(true, true)(L); L.reachJib = 'both'; wkJibPlace(L); L.reachLid = true; L.yoke = {k: 1}; wkYokePlace(L); wkPanel(on);
     if(face) WK_HBLOCK.x = WK_HFACE; };   // (the block: where it lies, or pushed against the hoard's face)
   R.goals.push({name: "the hold's floor", x0: 2620, x1: WK_HOLD.x1, y: WK_HOLD.y},
@@ -378,8 +369,7 @@ function wkPaintHold(g){
     for(let i = n - 1; i >= 0; i--){ const [x, y, w, h] = WK_EMIT[i]; if(x + w >= M.x - 10 && x <= M.x + M.w + 10 && y + h >= M.y - 10 && y <= M.y + M.h + 10) WK_EMIT.splice(i, 1); }
     wkMakersBeam(g, M.x - 8, M.y - 8, M.w + 16, 6); wkMakersBeam(g, M.x - 8, M.y + M.h + 2, M.w + 16, 6); wkMakersBeam(g, M.x - 8, M.y - 2, 6, M.h + 4); wkMakersBeam(g, M.x + M.w + 2, M.y - 2, 6, M.h + 4);
     R(M.x - 2, M.y - 2, M.w + 4, M.h + 4, '#3a3634'); const keep = ctx; ctx = g; drawMakersPlaque(M.x + M.w / 2, M.y - 18, 0.4, true); ctx = keep; WK_EMIT.push([M.x + M.w / 2, M.y - 15, 0, 0, 'glyph']); }
-  { const x = WK_UPDOOR.x, y = WK_UPDOOR.y; R(x - 9, y - 30, 18, 30, D.inner); g.fillStyle = D.inner; g.beginPath(); g.arc(x, y - 30, 9, Math.PI, 0); g.fill();
-    wkMakersBeam(g, x - 12, y - 30, 3, 30); wkMakersBeam(g, x + 9, y - 30, 3, 30); WK_EMIT.push([x, y - 38, 0, 0, 'glyph']); }
+  wkPaintGate(g, R);                                                                                                         // their gate into the city (wreck-end.js)
 }
 
 // ── what moves ──
@@ -441,7 +431,7 @@ function drawWKHoldGlow(L){
       ctx.globalAlpha = 0.5 * Math.sin(k * Math.PI) * p; ctx.fillRect(Math.round(x), Math.round(y), 1, 1); } ctx.globalAlpha = 1;
     drawPearlIngr(WK_HPEARL.x, WK_HPEARL.y + Math.round(Math.sin(frame * 0.03)), WK_HPEARL.s, 1);
     for(const G of WK_HG) drawOctoGlow(G); }
-  if(Hd.pearl && Hd.st !== 'taken'){ const x = P.x + (P.dir > 0 ? 2 : 8), y = P.y + 13; visGlow(x, y, 8, 0.25 * p, pc); ctx.fillStyle = pc; ctx.fillRect(Math.round(x) - 1, Math.round(y) - 1, 3, 3); ctx.fillStyle = ph; ctx.fillRect(Math.round(x) - 1, Math.round(y) - 1, 1, 1); }
+  if(Hd.pearl && Hd.st !== 'taken' && !wkGateHid(L)){ const x = P.x + (P.dir > 0 ? 2 : 8), y = P.y + 13; visGlow(x, y, 8, 0.25 * p, pc); ctx.fillStyle = pc; ctx.fillRect(Math.round(x) - 1, Math.round(y) - 1, 3, 3); ctx.fillStyle = ph; ctx.fillRect(Math.round(x) - 1, Math.round(y) - 1, 1, 1); }
   for(const O of WK_ATT) drawOctoGlow(O);
   if(L.blaze && !L.spent){ const b = L.blaze.t, f = Math.min(1, b / 12) * (0.85 + 0.15 * Math.sin(frame * 0.3)), x = P.x + 3 + (P.dir > 0 ? 0 : 4), y = P.y + 9;   // her blaze
     visGlow(x, y, 40, 0.1 * f, '#ffffff');                                                                 // (not so bright she's lost in it: she must be seen trying)
@@ -473,7 +463,7 @@ function drawWKHoldMural(L){
           let x0 = s.x, y0 = s.y; for(let i = 1; i <= n; i++){ const u = i / n * r, x = s.x + (e.x - s.x) * u + Math.sin(u * 7 - frame * 0.2) * 2 * (1 - u), y = s.y + (e.y - s.y) * u - Math.sin(u * Math.PI) * 8;
             line(x0, y0, x, y, i > n - 3 ? JELLY_GREY[0] : JELLY_GREY[1]); x0 = x; y0 = y; }
           if(t < WK_ME.lit) drawPearlIngr(x0, y0, 1, 1); } }
-      if(L.up){ const u = Math.min(1, L.up.t / 40); visGlow(WK_UPDOOR.x, WK_UPDOOR.y - 20, 22, 0.4 * u, JELLY_COL[1]); ctx.fillStyle = WK_TEAL(0.5 * u); ctx.fillRect(WK_UPDOOR.x - 8, WK_UPDOOR.y - 30, 16, 30); } } }
+    } }
 }
 // the way, lit (the owner's, 2026-12-14, after play: "a Maker style lit path that pulses and shows the way to go... I
 // don't want people to be stuck in the hold"): the makers' thread, run in through her seams to what they want, studs
@@ -514,6 +504,7 @@ function wkHoldLight(L, spot, box){
   if(Hd.st === 'asleep') spot(WK_HPEARL.x, WK_HPEARL.y, 14, [180, 138, 255], 0.75);
   if(Hd.cut >= 1) spot((WK_PANEL.x0 + WK_PANEL.x1) / 2, WK_HOLD.y, 10, [255, 96, 184], 0.6);
   if(L.mural || L.muralDone) spot(WK_HMURAL.x + 37, WK_HMURAL.y + 23, 12, [170, 255, 236], 0.4);
+  wkGateLight(L, spot);
 }
 // the old voice and the hold's card (drawCaption: wreck-art.js)
 function drawWKHoldCaption(L){

@@ -120,6 +120,7 @@ function drawWKBack(L, cx, cy){
   const main = ctx; ctx = WK_BGC.getContext('2d'); ctx.setTransform(1, 0, 0, 1, 0, 0);
   try { wkBackLayers(L, cx, cy); } finally { ctx = main; }
   main.save(); main.imageSmoothingEnabled = false; main.drawImage(WK_BGC, 0, 0, VW, VH); main.restore();
+  drawWKDeepBack(L, cx, cy);                                                                // the deep one's head, rising out of the void (wreck-end.js)
 }
 function wkBackLayers(L, cx, cy){
   const B = wkBgPaint(), Z = WK_Z;
@@ -184,7 +185,7 @@ function drawWKTerrain(L, cx, cy, vh){ const T = CUR.terrain; if(!T || T.width <
 
 // ── the world: the octopuses; the Shrouds' moving parts (the makers': square, straight, black, pale and teal, at odds
 // with the ship's curls) ──
-function drawWKWorld(L){ drawWKTopsBack(L); drawOcto(WK_OCTO0); for(const O of WK_OCTOS) drawOcto(O); drawWKShWorld(L); drawWKTopsWorld(L); drawWKHullWorld(L); drawWKGuards(L); drawWKHoldWorld(L); }
+function drawWKWorld(L){ drawWKTopsBack(L); drawOcto(WK_OCTO0); for(const O of WK_OCTOS) drawOcto(O); drawWKShWorld(L); drawWKTopsWorld(L); drawWKHullWorld(L); drawWKGuards(L); drawWKHoldWorld(L); drawWKGate(L); drawWKDeepWorld(L); }
 function drawWKFront(L){ if(P.carry) drawCarryStone(P.carry, WK_CARRY); drawWKPostReach(L); drawWKHullFront(L); drawWKHoldFront(L); }
 const WK_MK = {black: '#06090c', panel: '#0e161c', edge: '#2e5a66', teal: '#78ffe6', white: '#e8fffa'};
 function drawWKShWorld(L){
@@ -269,7 +270,8 @@ function drawWKShGlow(L, cx, cy){
 const WK_LM = document.createElement('canvas'); WK_LM.width = 80; WK_LM.height = 50; const WK_LG = WK_LM.getContext('2d');
 const wkInk = y => { const u = Math.max(0, Math.min(1, (y - 250) / 750)); return [Math.round(112 - 64 * u), Math.round(132 - 72 * u), Math.round(206 - 92 * u)]; };   // inky blue by height
 const wkRGB = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
-function wkHer(){ const ash = Math.max(0, Math.min(1, JELLY.bleach - 1));
+function wkHer(){ const H = wkHer0(); if(LEVEL.gate) H.r *= Math.max(0.05, 1 - wkGateIn(LEVEL)); return H; }   // (into their gate: her light goes in with him)
+function wkHer0(){ const ash = Math.max(0, Math.min(1, JELLY.bleach - 1));
   if(jellySags()){ const Hd = LEVEL.hold, f = Hd && LEVEL.cp >= WK_CP_HOLD && Hd.dk ? Math.min(1, Hd.dk / WK_FADE) : 0;   // (sagging: small, flat grey; in the hold's black,
     return {r: 48 - (48 - WK_FADE_R) * f, c: [150 - 40 * f, 154 - 40 * f, 158 - 38 * f]}; }                                    //  failing the longer he's there)
   if(LEVEL.blaze && !LEVEL.spent) return {r: 104, c: [255, 255, 255]};                                                            // (blazing: the Hold)
@@ -333,9 +335,9 @@ function drawWKGlow(L, cx, cy){
   ctx.save(); ctx.translate(-cx, -cy); drawWKHoldMural(LEVEL); ctx.restore();                                 // (the Hold's mural: under him)
   if(WK_RIM){ const vh = Math.min(VH, WK_H - cy);   // the field's cerise on the edges of things (softened with the world when the focus is pulled: the survey)
     depthLayer(0, () => ctx.drawImage(WK_RIM, cx, cy, VW, vh, 0, 0, VW, vh));
-    ctx.save(); ctx.translate(-cx, -cy); abilities('drawBack'); drawPlayer(); abilities('drawFront'); ctx.restore(); }   // (and him over it: it lights what's behind him)
+    if(!wkGateHid(L)){ ctx.save(); ctx.translate(-cx, -cy); abilities('drawBack'); drawPlayer(); abilities('drawFront'); ctx.restore(); } }   // (and him over it: it lights what's behind him)
   ctx.save(); ctx.translate(-cx, -cy);
-  drawWKGuardsGlow(LEVEL); drawWKPearlGlow(cx, cy); drawWKHoldGlow(LEVEL);                                       // the pearl's light out of the breach (wreck-way.js)
+  drawWKGuardsGlow(LEVEL); drawWKPearlGlow(cx, cy); drawWKHoldGlow(LEVEL); drawWKDeepGlow(LEVEL);                                       // the pearl's light out of the breach (wreck-way.js)
   // the makers' teal: their thread (pulses running east), their lamps, the arch's glyph, the clamp's studs
   for(const [x, y, w, h, kind] of WK_EMIT){ if(x + w < cx - 4 || x > cx + VW + 4 || y < cy - 8 || y > cy + VH + 8) continue;
     if(kind === 'thread'){ for(let i = 0; i < w; i += 2){ const a = makersPulse(x + i, 1) * 0.8; ctx.fillStyle = WK_TEAL(a); ctx.fillRect(x + i, y, 2, 1); } }
@@ -365,9 +367,9 @@ function drawWKGlow(L, cx, cy){
   for(const f of L.feathers){ ctx.fillStyle = (f.life >> 3) & 1 ? JELLY_COL[1] : JELLY_COL[2]; ctx.fillRect(Math.round(f.x), Math.round(f.y), 1 + (f.r > 3 ? 1 : 0), 1); }
   for(const b of L.birds) drawWKWatcher(b);
   // her: the purest light in the place, white, a little bloom, motes rising off her
-  if(!P.chute){ const H = wkHer(), c = `rgb(${H.c.join(',')})`; visGlow(P.x + 3 + (P.dir > 0 ? 0 : 4), P.y + 9, 9, 0.22, c);
+  if(!P.chute && !wkGateHid(L)){ const H = wkHer(), c = `rgb(${H.c.join(',')})`; visGlow(P.x + 3 + (P.dir > 0 ? 0 : 4), P.y + 9, 9, 0.22, c);
     for(const m of L.art.her){ ctx.fillStyle = `rgba(${H.c.join(',')},${(m.life / 60 * 0.8).toFixed(2)})`; ctx.fillRect(Math.round(m.x), Math.round(m.y), 1, 1); } }
-  else visGlow(P.x + 5, P.y - 18, 16, 0.22, '#ffffff');
+  else if(P.chute) visGlow(P.x + 5, P.y - 18, 16, 0.22, '#ffffff');
   ctx.restore();
   for(const f of L.art.flakes) wkDrawFlake(((f.x - cx * 0.15 * f.z) % VW + VW) % VW, f.y, f, 0.3 * f.z);   // the flakes, rising
   for(const f of L.art.shed) wkDrawFlake(f.x - cx, f.y - cy, f, 0.5 * Math.min(1, f.life / 60));
@@ -413,7 +415,7 @@ function drawWKCaption(L){                                       // a chapter's 
 function drawWKOverlay(L){
   let a = 0; if(L.t < WK_IN.fade) a = 1 - L.t / WK_IN.fade;
   if(L.fin){ const [f0, f1] = WK_FIN.fade; a = Math.max(a, Math.min(1, Math.max(0, (L.fin.t - f0) / (f1 - f0)))); }
-  a = Math.max(a, wkDropDark(L), wkSurveyDark(L), wkDoorDark(L));                                 // down the breach; caught by the crew
+  a = Math.max(a, wkDropDark(L), wkSurveyDark(L), wkDoorDark(L), wkGateDark(L));                                 // down the breach; caught by the crew
   if(L.ping > 0) drawMuralPing(L.ping);
   if(gameover && win) a = 1;
   if(a > 0){ ctx.fillStyle = `rgba(2,4,12,${a.toFixed(2)})`; ctx.fillRect(0, 0, VW, VH); }

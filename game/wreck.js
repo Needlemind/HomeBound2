@@ -94,7 +94,7 @@ const WK_OCTOS = [WK_OCTO1];
 // the scenes, in frames
 const WK_IN = {fade: 70, card: [50, 250]};                    // from black; the chapter's name
 const WK_SNATCH = {peek: 20, flash: 46, reach: 58, flee: 60, back: 90};
-const WK_FIN = {fade: [30, 90]};                               // the Wreck's end: up their wall (wreck-hold.js, wkUpTick)
+const WK_FIN = {fade: [30, 90]};                               // (the Wreck's end is their gate now: wreck-end.js, wkGateTick; this fade unused by it)
 const WK_CARD = 200;                                           // a chapter's name, held
 
 WK.hints = [];
@@ -123,6 +123,7 @@ const PLAY_WK = {
     L.wp = null; L.survey = null; if(L.cp === 0){ wkSurveyStart(L); L.octoOff = true; }   // (the opening survey: a fresh Wreck only, wreck-way.js)
   },
   hideHUD: () => true,
+  hidePlayer(){ return wkGateHid(LEVEL); },                     // (into their gate: wreck-end.js)
   hold(){ return wkSurveyOn(LEVEL) || WK_OCTOS.some(octoHolds) || stingHolds() || wkHullHolds(LEVEL) || wkHoldHolds(LEVEL); },   // (the drop down the breach, and caught: held in the dark)
   speed: () => wkShSpeed(),
   camY: () => P.y - VH * (0.55 + 0.17 * wkShLook()) + VIS.cy,   // up the masts, framed lower: the next tier and its ring in view

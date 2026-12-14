@@ -346,13 +346,28 @@ let r;
   check('the last rings, over the void: the last holds him longest (about two seconds) and swings him onto their ledge; she lets go, slowly, grey again',
     r.caught && r.last && r.held > 100 && r.feet === WK_LEDGE.y && r.spent && r.grey && r.sag, r);
   await shot('ledge');
-  // the mural: the pearl lights in it (kept), the sonar, the flower next; then up their wall: the end
+  // the mural: the pearl lights in it (kept), the sonar, the flower next; then their gate (the owner's: "Barnes and
+  // Jelly entering the Lost City through a big sci-fi equivalent of a portcullis ... the Maker architecture and perhaps
+  // some Octopus ship structures collapse behind them ... a big octopus creature could pull the structures down ...
+  // fade to black and let the Grey Theme play for a beat or two")
   await p.evaluate(() => { for (let i = 0; i < 200 && !LEVEL.mural; i++) go(1, ['ArrowRight']); const mural = !!LEVEL.mural; go(WK_ME.lit + 2); const found = muralFound(3);
-    go(WK_ME.ping - WK_ME.lit); const ping = LEVEL.ping > 0; go(WK_ME.end); const up = !!LEVEL.up, cy = camY; go(60); window._wkUp = {mural, found, ping, up, rose: Math.round(cy - camY)}; });
-  await shot('up');
-  r = await p.evaluate(() => { for (let i = 0; i < 400 && !gameover; i++) go(1); return {..._wkUp, over: gameover, win, saved: loadProgress().extra.wreck.cp}; });
-  check('the mural: the pearl lights in it (kept in the save), the sonar; then up their wall towards the city: the Wreck won, the checkpoint cleared',
-    r.mural && r.found && r.ping && r.up && r.rose > 40 && r.over && r.win && r.saved === 0, r);
+    go(WK_ME.ping - WK_ME.lit); const ping = LEVEL.ping > 0; go(WK_ME.end); window._wkUp = {mural, found, ping, gate: !!LEVEL.gate}; });
+  r = await p.evaluate(() => { const T = WK_GT, G = LEVEL.gate, out = {..._wkUp}; const to = n => { while (G.t < n && !gameover) go(1); };
+    to(T.lift[1] + 1); out.lift = G.lift; out.held = PLAY_WK.hold();
+    to(T.hide - 1); out.atGate = Math.abs(P.x + 5 - WK_GATE.x) < 3; out.herIn = wkHer().r; to(T.hide + 1); out.hid = PLAY_WK.hidePlayer();
+    to(T.pan[1] + 1); out.west = camX < WK_GCAM.gate.x - 200; out.cut = !!WK_TORN && [WK_KRINGS[4], WK_KRINGS[5], WK_LAST].every(a => a.off);
+    to(T.eye[1] + 1); out.eye = G.eye; out.arms = G.arms.every(a => a.g === 1); const at = wkPiecePt(G, 'beam', 0, 0);
+    to(T.pull + 90); const at2 = wkPiecePt(G, 'beam', 0, 0); out.fell = Math.round(at2.y - at.y); out.towerFell = Math.round(G.fall.tower.dy);
+    to(T.back[1] + 1); out.back = Math.abs(camX - WK_GCAM.gate.x) < 6;
+    to(T.slam + 12); out.shut = G.lift === 0; to(T.dark[1] + 1); out.dark = wkGateDark(LEVEL); out.grey = !!SND.greyOn; out.saved = loadProgress().extra.wreck.cp; out.overEarly = gameover;
+    to(T.end + 2); out.over = gameover; out.win = win; return out; });
+  await shot('gate');
+  check("the mural: the pearl lights in it (kept in the save), the sonar; then their gate: it heaves open, he walks in, into the dark (her light going in with him); the deep one rises, its arms round their tower, its arm and her stern, its eyes open, and pulls them down; back to the gate, slammed shut; black, the grey theme alone a beat; the Wreck won, the checkpoint cleared",
+    r.mural && r.found && r.ping && r.gate && r.lift === 1 && r.held && r.atGate && r.herIn < 10 && r.hid && r.west && r.cut && r.eye === 1 && r.arms && r.fell > 60 && r.towerFell > 60 && r.back && r.shut && r.dark === 1 && r.grey && r.saved === 0 && !r.overEarly && r.over && r.win, r);
+  // played again: the pieces put back, the gate shut, the rings there
+  r = await p.evaluate(() => { fresh(); wkSaved().cp = WK_CP_GANTRY; saveProgress(); beginLevel(LEVELS.findIndex(l => l.L === WK)); go(5);
+    const d = CUR.terrain.getContext('2d').getImageData(3808, 600, 1, 1).data[3]; return {torn: !!WK_TORN, gate: !!LEVEL.gate, rings: [WK_KRINGS[4], WK_KRINGS[5], WK_LAST].every(a => !a.off), tower: d}; });
+  check('played again: what fell is back (their tower painted, the rings there), the gate shut', !r.torn && !r.gate && r.rings && r.tower > 200, r);
   // resumed under her keel: there; the panel gone, the pearl in his pack; she is white (blazing still), not sagging
   r = await p.evaluate(() => { fresh(); wkSaved().cp = WK_CP_KEEL; saveProgress(); beginLevel(LEVELS.findIndex(l => l.L === WK)); go(30);
     return {cp: LEVEL.cp, feet: feet(), panel: WK.colliders.includes(WK_HOLD.panel), pearl: LEVEL.hold.pearl, sag: jellySags(), white: JELLY.bleach === 1 && !JELLY.grey, card: LEVEL.card && LEVEL.card.b, chase: !!LEVEL.chase, grey: !!SND.greyOn,

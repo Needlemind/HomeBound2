@@ -1641,10 +1641,9 @@ the void by three rings on the tower's arm. The last holds him longest (drawn in
 onto the ledge of their wall; Down can't let go of it). She lets go, slowly, and her white drains to grey (spent). A
 fall off the gantry into the void: back to its checkpoint, never a life. On the ledge **the mural**: her grey tentacle
 carries the pearl into it and it lights violet (found, kept in the save), the sonar, the flower flares next (the Lost
-City). Then their door at the ledge's end opens, the camera goes up their wall past lit windows, the fade, and the end
+City). Then their gate (*The end*, below: it replaced the door at the ledge's end and the camera's climb up their wall), and the end
 card: THE WRECK, ON TO THE LOST CITY. The level is wider and deeper for it (4400 by 1360; the ship ends at `WK_STERN`,
-3800). *Open, the owner's:* the old voice's words at this mural (none yet: the slot is ready, `WK_VOICE`); whether the
-camera's climb up their wall is the right way to hand over to the Lost City.
+3800). *Open, the owner's:* the old voice's words at this mural (none yet: the slot is ready, `WK_VOICE`).
 
 **After play (2026-12-14, the owner's):** *"a Maker style lit path that pulses and shows the way to go... I don't
 want people to be stuck in the hold":* the makers' thread, studs set in what he walks on, pulses running along it to
@@ -1677,6 +1676,22 @@ hangers upside down; the captain crew-sized with hat, scar and ring, its eyes sh
 drawn behind him (it was drawn in the glow pass, over him). *9. The music:* the shanty and the jig replaced by a
 dark habanera (the Wreck's *The music.* note above). *10. The grey theme:* from the pearl taken to the end: the white theme in
 D minor, slow (52), the tune thinning and ending on an E that never comes home.
+
+**The end (2026-12-14, the owner's):** *"animate Barnes and Jelly entering the Lost City through a big sci-fi equivalent
+of a portcullis... the Maker architecture and perhaps some Octopus ship structures collapse behind them... a big octopus
+creature could pull the structures down... Then we fade to black and let the Grey Theme play for a beat or two."* It
+replaces the camera's climb up their wall (`game/wreck-end.js`). After the mural their gate at the ledge's east end
+wakes: its runes light up both pillars, and its portcullis (heavy pale bars, two crossbars, teeth) heaves up in three
+lifts. He walks in and the dark of the passage takes him, her dull light going in with him. The camera stays out and
+goes west over the void. **The deep one** (*mine:* the crew's own kind, ship-sized, in the ship's own plates and
+cerise, not a sea monster of another design) puts four arms up out of the void, coils them round their tower, the
+tower's arm with the last rings, her stern's end and the last span of the gantry, lifts its head with its glands lit,
+and opens two amber eyes with the crew's barred pupils. Then it pulls. The tower topples across its face, the arm and
+its rings go, the stern tears away, the span drops, and it sinks with them. The camera goes back to the gate. One last
+arm lunges at it and the portcullis slams shut on it. Fade to black, four seconds of the grey theme alone, then the
+end card. About 21 seconds in all. The pieces that fall are cut out of the painted level and put back on a replay.
+The ledge is 80px longer for the gate (to 4330). *Open, the owner's:* its name (if it has one), and whether we see it
+again; whether the end card should change now that the scene says "into the Lost City" itself.
 
 **Built (2026-12-13), chapter 4, THE HULL (`game/wreck-hull.js`; drawn in `wreck-art.js` and `wreck-paint.js`):** the
 breach is no longer the end. Dropping in, the fade, and he is at its foot inside the ship: the card THE HULL and a
@@ -1726,6 +1741,7 @@ sling knocks it in); the heavy ring and yoke up in the tier's rafters are dim, r
 | Date | Change |
 |---|---|
 | 2026-12-14 | The Wreck's music replaced (the owner's: "I was wrong about the shanty and the jig... more spacious atmosphere, keep the basic caribbean vibes but add a dark twist"): a dark habanera in D minor at 70 (Phrygian E flat, A7 flat 9), a steel pan's call and a far answer, the Caribbean rhythm section coming in across the Tops (`SND.pirate`, as before), muffled in the Hull (`SND.shanty`, as before). The grey theme (the owner's: "a minor key version of the white theme. It's sad, it's slow. It's Jelly drawing her last breath"): song `grey`, from the pearl to the Wreck's end (`SND.grey`). In the jukebox THE CREW'S JIG is gone (the Wreck's row plays it whole); THE GREY THEME after it. See the Wreck, the music |
+| 2026-12-14 | The Wreck's end (the owner's): their gate into the Lost City; he walks in; the deep one pulls their tower, the tower's arm, her stern and the last span down into the void; the gate slams; black, the grey theme alone; the end card. The climb up their wall removed. |
 | 2026-12-14 | After play, round 2 (the owner's): the makers' detail back (runes, rivets, vents, switches, gadgets); their block in the hold (the hoard's east face sheer); the pearl half the size; her lashes seen (a shiver, met out from him); the hold black, her glow fading; the bosun, the keel crew and the captain drawn as the crew; the mural behind him; the grey theme from the pearl. |
 | 2026-12-14 | After play (the owner's): the Hold's way lit (the makers' thread, pulsing: to the pearl, then to their panel, a chevron down the hole); the pearl pearlescent (the mural's silhouette, shaded); the missing ring up to the mizzen's first yard painted (a test for every fixed ring); the survey's depth of field and the nest's view removed. |
 | 2026-12-14 | The Wreck's chapter 5, THE HOLD, built (the owner's brief and my plan; see its Built note): the door, the hoard and the pearl, the waking, her blaze and her defence (never moved), the makers' cut in her bottom, the gantry under her keel and the crew chasing along it, the last rings over the void (the last holds him longest, then she is spent), the mural (the pearl found, the flower next), up their wall: the Wreck's end. Checkpoints 9 to 11; the level 4400 by 1360. |

@@ -17,10 +17,10 @@
 //                 their lock, opened by her: the end of the chapter (THE DROWNED STREETS next)
 // Failure costs ground, never life. No air yet (dry). Chute, sting, keys; the swing taken in the first gap.
 
-const LC_W = 3200, LC_H = 4400;
+const LC_W = 6900, LC_H = 4480;
 const LC = newLevel(LC_W, LC_H, {x: 0, y: 0});
 LEVEL = LC;
-LC.noExit = true;                                                // it ends its own way (into their lock)
+LC.noExit = true;                                                // it ends its own way (through their door, for now)
 LC.seed = 83;
 LC.sting = true; LC.stingRest = 0.5;                             // (her sting still works here: nothing strikes yet)
 LC.pace = {walk: 1.0};
@@ -63,7 +63,37 @@ const LC_BELL2 = {x: 2822, w: 30, y0: 3700, top: 3962, y1: 4000}; // a second, h
 const LC_SUMP = {x0: 2640, x1: 2880, y: 4140};                   // under the glide: fallen short, steps back up
 const LC_LOW = {x0: 2880, x1: 3040, y: 4000};                    // the lower pier, the lock at its east end
 const LC_LOCK = {x: 3000, roof: 3940};                            // their lock: its door
-const LC_WATER = {x0: 3040, y: 4030, end: 4040};                 // in it, their stair down into deep water (the drowned streets); feet past `end`: the chapter's end
+const LC_WATER = {x0: 3040, y: 4030, end: 4040};
+// ── chapter 2, THE DROWNED STREETS (DESIGN.md, decided 2026-12-14): east through the lock, one waterline (the sea's,
+// inside the city, 4030) with the makers' rooms of air above it. Under the water he walks at half pace, water-jumps
+// about 70px (45 carrying) and sinks slowly. West to east: the stair on down; the sunken avenue (fallen columns); the
+// court (a long slow sink; an eel); the crossing (breath fails here, the first room of air in sight); ROOM 1; the race
+// (the short line along a shelf past two eels; the long line along the street's floor; the egg under room 1); ROOM 2
+// (the vent's stone); the sealed hall (too long for one breath; the dome over its vent, half way); ROOM 3; dry stairs
+// up; the light-well (a glide); their door; the way on (THE WARREN, to come)
+const LS_AVE = {x0: 3490, x1: 3980, floor: 4260};                 // the sunken avenue (its roof: the flood to the ceiling)
+const LS_COLS = [[3600, 4205, 30], [3760, 4200, 36]];             // fallen columns across it: water-jumps
+const LS_COURT = {x0: 3980, x1: 4200, floor: 4400};              // the sunken court
+const LS_CROSS = {x0: 4280, x1: 4440, floor: 4250, fail: 4330};  // the flooded crossing (breath fails past `fail`)
+const LS_R1 = {x0: 4560, x1: 4700, floor: 4010, roof: 3940};     // room of air 1 (a checkpoint, after the loss)
+const LS_LOW = {x0: 4560, x1: 4950, floor: 4340};                // the street's floor: the long line; the egg at its west end, under room 1
+const LS_SHELF = {x0: 4800, x1: 4970, y: 4160};                  // the shelf along it: the short line, past the eels (its west end a slab, LS_LEDGES)
+const LS_EGG = {x: 4596, y: 4340};
+const LS_EEL = {x0: 4940, x1: 5000, y: 4128};
+const LS_LEDGES = [[4690, 4280], [4730, 4220], [4770, LS_SHELF.y], [4744, 4100], [4704, 4050]];   // the egg's room: slabs of the pale stone, one-way (jumped up through)                   // the eels' conduit over the shelf's east end (they hang at its mouth)
+const LS_R2 = {x0: 5120, x1: 5260, floor: 3990, roof: 3920};     // room of air 2 (a checkpoint): the vent's stone on its floor
+const LS_HALL = {x0: 5300, x1: 5990, floor: 4260, roof: 4120};   // the sealed hall: no air under its roof
+const LS_DOME = {x0: 5520, x1: 5600, top: 4040, rim: 4120, mound: 4115, full: 4118};   // the dome over its vent (air you plant), on its mound; its air's surface, full
+const LS_R3 = {x0: 6110, x1: 6260, floor: 3990, roof: 3860};     // room of air 3, the last
+const LS_LIP = {x0: 6380, x1: 6440, y: 3800};                    // the light-well's near lip, up dry stairs
+const LS_FAR = {x0: 6680, x1: 6892, y: 3930};                    // its far ledge (a glide only), their door, the way on
+const LS_DOOR = {x: 6790};
+const LS_END = 6850;
+// the water (chapter 2's): the engine's (engine/water.js), its surface drawn only where it's open to air
+LC.water = LC_WATER.y; LC.waterX = [LC_WATER.x0, LS_FAR.x0];
+LC.surfX = [[LC_WATER.x0, 3400], [LS_CROSS.x1, 4780], [5030, LS_R2.x0], [LS_R2.x1, LS_HALL.x0], [LS_HALL.x1, LS_R3.x0], [LS_LIP.x1, LS_FAR.x0]];
+LC.waterLook = {deep: '#02070b', tint: 'rgba(4,22,30,0.42)', surf: ['#7adcd0', '#2a7a78', '#123c40'], front: (cx, cy, x0, x1, wy) => lsWaterFront(cx, cy, x0, x1, wy), over: (cx, cy) => { lsDomeOver(cx, cy); if(lsOn(LEVEL)){ ctx.save(); ctx.translate(-cx, -cy); lsCurrentGlow(LEVEL); ctx.restore(); } }};   // (over the water: the current's tell)
+                 // in it, their stair down into deep water (the drowned streets); feet past `end`: the chapter's end
 
 const LC_DOOR = newAlienDoor({x: 440, y: LC_PASS.roof, h: LC_PASS.floor - LC_PASS.roof});
 const LC_LOCKDOOR = newAlienDoor({x: LC_LOCK.x, y: LC_LOCK.roof, h: LC_LOW.y - LC_LOCK.roof});
@@ -101,9 +131,44 @@ const LC_STACK = LC_SHELF.x0 - 20;                                // where the d
   S(LC_SUMP.x1 - 80, 4085, 80, LC_SUMP.y - 4085, 'step'); S(LC_SUMP.x1 - 40, 4042, 40, 4085 - 4042, 'step');   // its steps up to the pier
   S(LC_LOW.x0, LC_LOW.y, LC_LOW.x1 - LC_LOW.x0, LC_H - LC_LOW.y, 'quay');             // the lower pier
   for(const [x, y] of [[3040, LC_LOW.y + 20], [3070, LC_LOW.y + 40], [3100, LC_LOW.y + 60], [3130, LC_LOW.y + 80]]) S(x, y, 30, LC_H - y, 'step');   // the stair down into the water
-  S(3160, LC_LOW.y + 100, LC_W - 8 - 3160, LC_H - LC_LOW.y - 100, 'floor');                                // the drowned floor, deep under it
-  S(LC_LOCK.x - 10, 3760, LC_W - LC_LOCK.x + 10, LC_LOCK.roof - 3760, 'wall');          // the lock's roof
-  S(LC_W - 8, LC_LOCK.roof, 8, LC_H - LC_LOCK.roof, 'wall'); }                          // its far end
+  S(3160, LC_LOW.y + 100, 3400 - 3160, LC_H - LC_LOW.y - 100, 'floor');                                  // the stair's foot, deep under the lock's water
+  S(LC_LOCK.x - 10, 3760, 3400 - LC_LOCK.x + 10, LC_LOCK.roof - 3760, 'wall');          // the lock's roof
+  // ── chapter 2 ──
+  for(const [x, y] of [[3400, 4140], [3430, 4180], [3460, 4220]]) S(x, y, 30, LC_H - y, 'step');   // the stair on down
+  S(3400, 3760, LS_AVE.x1 - 3400, 4044 - 3760, 'wall');                                // the avenue's roof (flooded to it)
+  S(LS_AVE.x0, LS_AVE.floor, LS_AVE.x1 - LS_AVE.x0, LC_H - LS_AVE.floor, 'floor');
+  for(const [x, y, w] of LS_COLS) S(x, y, w, LS_AVE.floor - y, 'fallen');
+  S(LS_COURT.x0, LS_COURT.floor, LS_COURT.x1 - LS_COURT.x0, LC_H - LS_COURT.floor, 'floor');
+  S(LS_AVE.x1, 3760, LS_CROSS.x1 - LS_AVE.x1, 4044 - 3760, 'wall');                       // the court's and the crossing's roof
+  S(4200, 4350, 40, LC_H - 4350, 'step'); S(4240, 4300, 40, LC_H - 4300, 'step');       // up out of the court
+  S(LS_CROSS.x0, LS_CROSS.floor, LS_CROSS.x1 - LS_CROSS.x0, LC_H - LS_CROSS.floor, 'floor');
+  for(const [x, y] of [[4440, 4200], [4470, 4150], [4500, 4100], [4530, 4050]]) S(x, y, 30, LC_H - y, 'step');   // up into room 1
+  S(LS_CROSS.x1, 3760, 4780 - LS_CROSS.x1, LS_R1.roof - 3760, 'wall');                   // room 1's roof
+  S(LS_R1.x0, LS_R1.floor, LS_R1.x1 - LS_R1.x0, 4100 - LS_R1.floor, 'quay');             // its floor (the egg's room under it)
+  S(LS_LOW.x0, LS_LOW.floor, LS_LOW.x1 - LS_LOW.x0, LC_H - LS_LOW.floor, 'floor');        // the street's floor
+  S(LS_SHELF.x0, LS_SHELF.y, LS_SHELF.x1 - LS_SHELF.x0, 12, 'deck');                     // the shelf along it
+  for(const [x, y] of LS_LEDGES) plat(x, y, 30);                                         // ledges (jumped up through) from the floor to the shelf, and from
+                                                                                         //  the shelf back up into room 1 (the egg's way back)
+  S(LS_EEL.x0, 4044, LS_EEL.x1 - LS_EEL.x0, LS_EEL.y - 4044, 'wall');                    // the eels' conduit, hung from the street's roof
+  S(4780, 3760, 5030 - 4780, 4044 - 3760, 'wall');                                       // the street's roof
+  for(const [x, y, w] of [[4950, 4285, 25], [4975, 4228, 25], [5000, 4170, 30], [5030, 4110, 30], [5060, 4060, 30], [5090, 4020, 30]]) S(x, y, w, LC_H - y, 'step');   // up to room 2
+  S(LS_R2.x0, LS_R2.floor, LS_R2.x1 - LS_R2.x0, LC_H - LS_R2.floor, 'quay');             // room 2's floor
+  S(5030, 3760, LS_HALL.x0 - 5030, LS_R2.roof - 3760, 'wall');                           // its roof
+  S(LS_R2.x1, LS_HALL.floor, LC_W - 8 - LS_R2.x1, LC_H - LS_HALL.floor, 'floor');   // the hall's floor (on under room 3 and the well)
+  S(LS_HALL.x0, 3760, LS_DOME.x0 - LS_HALL.x0, LS_HALL.roof - 3760, 'wall');             // the hall's roof, the dome in it
+  S(LS_DOME.x0, 3760, LS_DOME.x1 - LS_DOME.x0, LS_DOME.top - 3760, 'wall');
+  S(LS_DOME.x1, 3760, LS_HALL.x1 - LS_DOME.x1, LS_HALL.roof - 3760, 'wall');
+  for(const [x, y, w] of [[LS_DOME.x0 - 30, 4225, 15], [LS_DOME.x0 - 15, 4190, 15], [LS_DOME.x0, 4152, 12], [LS_DOME.x0 + 12, LS_DOME.mound, LS_DOME.x1 - LS_DOME.x0 - 24], [LS_DOME.x1 - 12, 4152, 12], [LS_DOME.x1, 4190, 15], [LS_DOME.x1 + 15, 4225, 15]])
+    S(x, y, w, LS_HALL.floor - y, 'step');                                               // the dome's mound (steps low enough to carry up; its top up in the dome)
+  for(const [x, y] of [[5960, 4210], [5990, 4160], [6020, 4110], [6050, 4060], [6080, 4020]]) S(x, y, 30, LS_HALL.floor - y, 'step');   // up into room 3
+  S(LS_R3.x0, LS_R3.floor, LS_R3.x1 - LS_R3.x0, 4070 - LS_R3.floor, 'quay');             // room 3's floor (the hall goes on under it)
+  S(LS_HALL.x1, 3640, LS_R3.x1 - LS_HALL.x1, LS_R3.roof - 3640, 'wall');                 // its roof
+  for(const [x, y] of [[6260, 3950], [6290, 3910], [6320, 3870], [6350, 3830]]) S(x, y, 30, 4070 - y, 'step');   // dry stairs up
+  S(LS_LIP.x0, LS_LIP.y, LS_LIP.x1 - LS_LIP.x0, 4070 - LS_LIP.y, 'quay');               // the well's near lip
+  S(LS_R3.x1, 3640, LS_LIP.x1 - LS_R3.x1, 3740 - 3640, 'wall');                          // the roof over the stairs
+  S(LS_FAR.x0, LS_FAR.y, LC_W - 8 - LS_FAR.x0, LS_HALL.floor - LS_FAR.y, 'quay');      // the far ledge, solid to the bottom (no dry pocket under it: the water stops at its face)
+  S(LS_FAR.x0 + 60, 3640, LC_W - LS_FAR.x0 - 60, 3870 - 3640, 'wall');                   // over their door and the way on
+  S(LC_W - 8, 3640, 8, LC_H - 3640, 'wall'); }                                          // the level's east end
 LC.solids.push(LC_DOOR, LC_LOCKDOOR, ...LC_BLOCKS);
 // their vent (the kit's, as the Shallows' spouts: a stone carried to its socket, the seam of light lit, and it blows):
 // dry here, a column of her light and the air it stirs, up to the quay
@@ -127,9 +192,13 @@ LC.spawn = {x: 54, y: LC_PASS.floor - 22};
 const LC_CP = [
   {x: 54, y: LC_PASS.floor, name: 'the gate', lost: 0},
   {x: 1440, y: LC_DOCK.floor, name: 'the dock', lost: 1},
+  {x: 3050, y: LC_LOW.y + 20, name: 'the drowned stair', lost: 1},                     // chapter 2 (game/city-streets.js)
+  {x: LS_R1.x0 + 40, y: LS_R1.floor, name: 'the first room', lost: 2},
+  {x: LS_R2.x0 + 30, y: LS_R2.floor, name: 'the second room', lost: 2},
+  {x: LS_R3.x0 + 30, y: LS_R3.floor, name: 'the last room', lost: 2},
 ];
-const LC_CP_DOCK = 1;
-LC.testStarts = LC_CP.map(c => 'SEA GATE: ' + c.name.toUpperCase());
+const LC_CP_DOCK = 1, LC_CP_STAIR = 2, LC_CP_R1 = 3, LC_CP_R2 = 4, LC_CP_R3 = 5;
+LC.testStarts = LC_CP.map((c, i) => (i >= LC_CP_STAIR ? 'DROWNED STREETS: ' : 'SEA GATE: ') + c.name.toUpperCase());
 
 // the scenes, in frames
 const LC_IN = {fade: 90, boom: 24, card: [60, 260]};
@@ -162,14 +231,16 @@ const PLAY_LC = {
     SND.setSong(L.cp > 0 ? 'city' : 'grey');                                                    // (in the black behind their gate: still the grey theme)
     lcCrabReset(L); lcArtReset(L);
     SPAWN = {x: LC_CP[L.cp].x, y: LC_CP[L.cp].y - STAND_H}; P.x = SPAWN.x; P.y = SPAWN.y;
+    lsStart(L);                                                                               // chapter 2's (game/city-streets.js)
     lcLifeReset(L);                                                                           // (after he's placed: the watchers wait where he is)
   },
   hideHUD: () => true,
-  hold(){ const L = LEVEL; return !!L.view || (!!L.loss && L.loss.ph !== 'down') || !!L.fin || stingHolds(); },
+  hold(){ const L = LEVEL; return !!L.view || (!!L.loss && L.loss.ph !== 'down') || !!L.fin || stingHolds() || lsHolds(L); },
   camY(){ return P.y - VH * 0.58; },
   restart(){ lcToCheckpoint(LEVEL); return true; },
   downTaken: () => carryTakesDown(LC_CARRY),
-  speed: () => spoutSlows([LC_VENT_S, LC_V2_S]),
+  speed: () => spoutSlows([LC_VENT_S, LC_V2_S]) * lsSpeed(LEVEL),
+  wind: () => lsWind(LEVEL),
   camera(){ const L = LEVEL; if(L.shake > 0){ L.shake--; camY += Math.round((Math.random() * 2 - 1) * 2 * L.shake / 16); } },   // (the gate's boom)
   tick(){
     const L = LEVEL; L.t++;
@@ -178,6 +249,7 @@ const PLAY_LC = {
     if(L.loss) lcLossTick(L);
     if(L.loss && L.loss.ph === 'stun'){ const want = Math.max(0, Math.min(CAM_MAXY, P.y - VH * 0.58)); camY += (want - camY) * 0.08; }   // (held, crouched: the view settles on him)
     if(L.fin) lcFinTick(L);
+    lsTick(L);
     if(L.glow) L.glow.t++;
     lcCrabTick(L); lcLifeTick(L);
     stingBeatTick();
@@ -206,8 +278,8 @@ const PLAY_LC = {
     if(!L.loss && L.cp < LC_CP_DOCK && !P.grnd && P.x + 5 > LC_QUAY.x1 - 6 && P.x < LC_SLAB.x0 && lcFeet() < LC_QUAY.y + 30) lcLossStart(L);
     // the gloams, dropping from their roofs (city-life.js)
     lcGloamsUpdate(L);
-    // the end: down their stair into the deep water
-    if(!L.fin && P.x + 5 > LC_WATER.x0 && lcFeet() > LC_WATER.end) lcFinStart(L);
+    // chapter 2: down their stair into the deep water (game/city-streets.js)
+    lsUpdate(L);
   },
   guideNext: () => lcGuide(LEVEL),
   guideProgress: () => lcProgress(LEVEL),
@@ -227,8 +299,9 @@ LC.play = PLAY_LC;
 function lcToCheckpoint(L){
   const C = LC_CP[L.cp]; P.x = C.x; P.y = C.y - STAND_H; P.vx = 0; P.vy = 0; P.grnd = true; P.dir = 1; P.sling = null; P.shot = null;
   P.chute = false; P.fold = 0; P.leaveB = C.y; P.apexY = P.y; if(P.crouch) setCrouch(false);
-  L.loss = null; L.noChute = false; L.view = null;
-  { const two = !!LC_SOCK2.stone && !P.carry; carryReset(LC_CARRY); if(L.cp > 0) lcSeat(); if(two) lcSeat2(); }   // (the vents' stones: home, or seated past them)
+  L.loss = null; L.noChute = false; L.view = null; L.fin = null;
+  { const two = (!!LC_SOCK2.stone && P.carry !== LC_CARRY.stones[1]) || L.cp >= LC_CP_STAIR; carryReset(LC_CARRY); if(L.cp > 0) lcSeat(); if(two) lcSeat2(); }   // (the vents' stones: home, or seated past them)
+  lsReset(L);
   lcLifeReset(L, true);                                                                    // (stung gloams stay gone; the watchers wait where he is)
   camX = Math.max(0, Math.min(WW - VW, P.x - VW / 2)); camY = Math.max(0, Math.min(CAM_MAXY, P.y - VH * 0.58));
 }
@@ -323,9 +396,9 @@ function lcBlockLost(b){
 }
 
 // ── the chapter's end: into their lock; the fade; the next chapter's name; the end card ──
-function lcFinStart(L){ L.fin = {t: 0}; P.vx = 0; SND.sfx('hum', 0.6, 0.6, 0.5); SND.sfx('splash', 0.6, 0.6, 0.5); }   // (down into the water)
+function lcFinStart(L){ L.fin = {t: 0}; P.vx = 0; P.dir = 1; SND.sfx('hum', 0.6, 0.6, 0.5); }   // (through their door, on)
 function lcFinTick(L){
-  const Q = L.fin, t = ++Q.t; P.vx *= 0.9; P.x += 0.3; P.y += 0.25;                        // (on down, under)
+  const Q = L.fin, t = ++Q.t; P.vx = 0.45; P.dir = 1; if(P.x < LC_W - 20) P.x += 0.45; P.anim = (t >> 3) & 7;   // (walking on, into the dark)
   if(t === 1){ lcSaved().cp = 0; saveProgress(); }                                           // (a replay starts at the gate, for now)
   if(t === 30) SND.sfx('grind', 0.8, 0.6, 0.6);
   if(t >= LC_FIN.end && !gameover){ gameover = true; win = true; overAt = frame; }
@@ -362,6 +435,7 @@ function lcTier(){ const f = lcFeet(), x = P.x + 5, on = (y) => Math.abs(f - y) 
   if(on(LC_TERR.y) && x >= LC_TERR.x0) return 1;
   return 0; }
 function lcGuide(L){
+  if(lsOn(L)) return lsGuide(L);                                                                // chapter 2's own (game/city-streets.js)
   if(L.cp === 0 && !LC_SOCK.stone && P.y > LC_QUAY.y){ const st = LC_CARRY.stones[0];          // the vent: its stone, then its socket
     return P.carry ? {x: LC_SOCK.x, y: LC_SOCK.y - 20} : {x: st.x + 4, y: st.y - 12}; }
   if(L.cp >= LC_CP_DOCK && lcInDock()){ const s = lcPitStep(); return s === 0 ? {x: LC_B2.x - 4, y: LC_DOCK.floor - 24} : LC_STEP[s]; }
@@ -375,7 +449,8 @@ function lcGuide(L){
   return LC_WAY.find(g => lcProgress(L) < g.x - 12) || null;
 }
 // how far along: the way east, then each tier of the climb (it doubles back) as new ground of its own
-const lcProgress = L => { if(L.cp >= LC_CP_DOCK && lcInDock()) return 1380 + lcPitStep() * 40 + (P.y < LC_SHELF.y - 30 ? 20 : 0);
+const lcProgress = L => { if(lsOn(L)) return 10000 + lsProgress(L);
+  if(L.cp >= LC_CP_DOCK && lcInDock()) return 1380 + lcPitStep() * 40 + (P.y < LC_SHELF.y - 30 ? 20 : 0);
   const T = lcTier(); if(!T) return P.x + 5;
   return 3000 + T * 400 + (T === 1 ? (LC_SOCK2.stone ? 60 : P.carry ? 20 : 0) : T === 2 ? (LC_SOCK2.stone ? 60 : P.carry ? 30 : 0) : T === 3 ? (P.x - LC_T3.x0) / 2 : T === 4 ? (P.x - LC_HIGH.x0) / 2 : P.x / 4); };
 
@@ -389,13 +464,14 @@ const lcSet = (b2, b1, b3, lock, vent = true, v2 = false) => L => { blocksReset(
   if(b2){ LC_B2.x = LC_STACK; }
   if(b1){ LC_B1.x = LC_STACK; LC_B1.y = LC_B2.y - 20; }
   if(b3){ LC_B3.x = LC_SLOT.x0 + 1; LC_B3.y = LC_SLOT.y - 20; }
-  LC_LOCKDOOR.h = lock ? 0 : LC_LOCKDOOR.h0; };
+  LC_LOCKDOOR.h = lock ? 0 : LC_LOCKDOOR.h0; LS_DOORW.h = lock ? 0 : LS_DOORW.h0; };   // (chapter 2's door with the lock's: the whole level open)
 const LC_DOCKSTART = {x: 1440, y: LC_DOCK.floor};
 LC.reach = {
   start: {x: 54, y: LC_PASS.floor},
   everyStateSpots: true,                                          // (the blocks, moved, are new ground)
   prepare(L){ L.reachOn = true; L.view = null; L.viewed = true; L.loss = null; L.fin = null; L.cp = 0; L.noChute = false;
-    LC_DOOR.h = 0; LC_DOOR.reach = 1; carryReset(LC_CARRY); lcSeat(); LC_VENT_S.k = 1; lcGloamsReset(L); for(const G of L.gloams) G.mode = 'gone'; },
+    LC_DOOR.h = 0; LC_DOOR.reach = 1; carryReset(LC_CARRY); lcSeat(); LC_VENT_S.k = 1; lcGloamsReset(L); for(const G of L.gloams) G.mode = 'gone';
+    L.air = null; L.breath = null; L.helmK = 0; JELLY.helm = false; for(const F of LS_EELS) F.mode = 'gone'; },   // (chapter 2: no air to run out, no eels)
   goals: [{name: 'the hall', x0: LC_HALL.x0, x1: LC_QUAY.x0, y: LC_HALL.floor},
           {name: 'the quay', x0: LC_QUAY.x0, x1: LC_QUAY.x1, y: LC_QUAY.y},
           {name: 'the dock', x0: LC_DOCK.x0, x1: LC_SHELF.x0, y: LC_DOCK.floor},
@@ -409,7 +485,26 @@ LC.reach = {
           {name: 'the high ledge', x0: LC_HIGH.x0, x1: LC_HIGH.x1, y: LC_HIGH.y},
           {name: 'the sump', x0: LC_SUMP.x0, x1: LC_SUMP.x1 - 80, y: LC_SUMP.y},
           {name: 'the lower pier', x0: LC_LOW.x0, x1: LC_LOCK.x, y: LC_LOW.y},
-          {name: 'the water', x0: 3100, x1: 3130, y: LC_LOW.y + 60}],   // (last: the way on, for the trap check)
+          {name: 'the water', x0: 3100, x1: 3130, y: LC_LOW.y + 60},
+          // chapter 2 (air isn't checked here: tests/lostcity.js times the dashes)
+          {name: "the stair's foot", x0: 3160, x1: 3400, y: 4100},
+          {name: 'the avenue', x0: LS_AVE.x0, x1: LS_COLS[0][0], y: LS_AVE.floor},
+          {name: 'past the columns', x0: LS_COLS[1][0] + LS_COLS[1][2], x1: LS_AVE.x1, y: LS_AVE.floor},
+          {name: 'the court', x0: LS_COURT.x0, x1: LS_COURT.x1, y: LS_COURT.floor},
+          {name: 'the crossing', x0: LS_CROSS.x0, x1: LS_CROSS.x1, y: LS_CROSS.floor},
+          {name: 'room 1', x0: LS_R1.x0, x1: LS_R1.x1, y: LS_R1.floor},
+          {name: "the egg's floor", x0: LS_LOW.x0, x1: 4700, y: LS_LOW.floor},
+          {name: "the eels' shelf", x0: LS_SHELF.x0, x1: LS_EEL.x0, y: LS_SHELF.y},
+          {name: 'room 2', x0: LS_R2.x0, x1: LS_R2.x1, y: LS_R2.floor},
+          {name: 'the drowned hall', x0: LS_HALL.x0, x1: LS_DOME.x0 - 45, y: LS_HALL.floor},
+          {name: "the dome's top", x0: LS_DOME.x0 + 12, x1: LS_DOME.x1 - 12, y: LS_DOME.mound},
+          {name: 'room 3', x0: LS_R3.x0, x1: LS_R3.x1, y: LS_R3.floor},
+          {name: "the well's lip", x0: LS_LIP.x0, x1: LS_LIP.x1, y: LS_LIP.y},
+          {name: 'the far ledge', x0: LS_FAR.x0, x1: LS_DOOR.x - 10, y: LS_FAR.y},
+          {name: 'the way on', x0: LS_DOOR.x + 14, x1: LC_W - 12, y: LS_FAR.y}],   // (last: the way on, for the trap check)
+  // blacked out in the light-well's water (it's too deep to breathe in, and its walls too high): he wakes in room 3,
+  // the last air (the kit's air: chapter 2's rule, failure costs ground)
+  rides: [{name: 'blacked out in the well', from: {x0: LS_R3.x0, x1: LC_W - 8, y: LS_HALL.floor}, to: {x: LS_R3.x0 + 30, y: LS_R3.floor}}],
   states: [
     {name: "the opening, the vent's stone where it lies: the quay out of reach", set: lcSet(false, false, false, false, false),
      expect: {'the hall': true, 'the quay': false}},
@@ -424,13 +519,20 @@ LC.reach = {
     {name: "the duct's block in its slot (a step up to the terrace): up onto the second tier, its vent asleep (no further)", set: lcSet(true, true, true, true), start: LC_DOCKSTART,
      expect: {'past the duct': true, 'the terrace': true, 'the second tier': true, 'the third tier': false, 'the high ledge': false, 'the sump': false, 'the lower pier': false, 'the water': false}},
     {name: "the second tier's vent blowing, the lock open (everything: the third tier, the running jump to the high ledge, the glide)", set: lcSet(true, true, true, true, true, true), start: LC_DOCKSTART,
-     expect: {'the far quay': true, 'the terrace': true, 'the second tier': true, 'the third tier': true, 'the high ledge': true, 'the sump': true, 'the lower pier': true, 'the water': true, 'the quay': false}},
+     expect: {'the far quay': true, 'the terrace': true, 'the second tier': true, 'the third tier': true, 'the high ledge': true, 'the sump': true, 'the lower pier': true, 'the water': true, 'the quay': false},
+     rides: true, traps: 'the way on'},
+    {name: "chapter 2, from their stair (their door on the far ledge shut): every street, room and line; the way on shut", set: L => { lcSet(true, true, true, true, true, true)(L); LS_DOORW.h = LS_DOORW.h0; },
+     start: {x: 3050, y: LC_LOW.y + 20}, rides: true,
+     expect: {"the stair's foot": true, 'the avenue': true, 'past the columns': true, 'the court': true, 'the crossing': true, 'room 1': true, "the egg's floor": true,
+       "the eels' shelf": true, 'room 2': true, 'the drowned hall': true, "the dome's top": true, 'room 3': true, "the well's lip": true, 'the far ledge': true, 'the way on': false}},
+    {name: 'chapter 2, their door open: the way on', set: lcSet(true, true, true, true, true, true), start: {x: 3050, y: LC_LOW.y + 20}, rides: true,
+     expect: {'room 1': true, 'room 3': true, 'the far ledge': true, 'the way on': true}},
   ],
 };
 
 function drawLostCityEnd(t){
   ctx.fillStyle = 'rgba(2,6,14,0.85)'; ctx.fillRect(50, 140, VW - 100, 46);
   pxc('THE LOST CITY', 146, '#b4e8e0');
-  pxc('THE SEA GATE: MORE TO COME', 158, '#e8e4ec');
+  pxc('THE DROWNED STREETS: MORE TO COME', 158, '#e8e4ec');
   if(t > 60 && (blink >> 4) & 1) pxc(TOUCH ? 'TAP TO GO ON' : 'FIRE TO GO ON', 172, '#7a9a98');
 }

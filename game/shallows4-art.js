@@ -192,20 +192,7 @@ function drawShaft(){
 function drawVent(L, v){                                       // (the owner's, 2026-12-10: it drinks the water down, not blows air in)
   const on = v.on(), dm = sh4Pocket(v.i), top = Math.max(v.top, sh4Vault(v.x + 12), sh4SurfY(L, dm));
   drawSpoutMouth(v, on ? 0.8 : 0.1 + 0.2 * (0.5 + 0.5 * Math.sin(frame * 0.05)), false);
-  const cx = v.x + v.w / 2, mouth = v.base - 5, n = on ? 44 : 2, H = mouth - top - 2;
-  for(let i = 0; i < n; i++){                                   // specks in the water, drawn in and down, spiralling, faster as they near it
-    const u = ((frame * (on ? 0.7 : 0.25) + i * 29) % 60) / 60, e = u * u, r = (1 - e) * (on ? 24 : 3) * (0.5 + hash2(i, 3) * 0.7);
-    const a = frame * 0.06 + i * 2.3 + e * 6, x = cx + Math.cos(a) * r, y = mouth - 1 - (1 - e) * H * (0.25 + hash2(i, 5) * 0.75);
-    const al = Math.min(1, u * 3) * (1 - Math.max(0, u - 0.9) * 10);   // fading in out in the water, gone into the mouth
-    ctx.fillStyle = i % 3 ? `rgba(200,236,240,${(0.85 * al).toFixed(2)})` : `rgba(150,210,190,${(0.75 * al).toFixed(2)})`;
-    const big = i % 5 === 0; ctx.fillRect(Math.round(x), Math.round(y), big ? 2 : 1, big || (u > 0.65 && i % 2) ? 2 : 1);   // (streaked as they rush in)
-    if(u > 0.55){ const pa = a - 0.35, pr = r * 1.25, px = cx + Math.cos(pa) * pr, py = y - 2 - (1 - u) * 3; ctx.fillStyle = `rgba(200,236,240,${(0.3 * al).toFixed(2)})`; ctx.fillRect(Math.round(px), Math.round(py), 1, 1); } }   // a trail behind it
-  if(on){ const g = ctx.createRadialGradient(cx, mouth, 0, cx, mouth, 10); g.addColorStop(0, 'rgba(0,6,10,0.7)'); g.addColorStop(1, 'rgba(0,6,10,0)');   // the mouth dark: drinking
-    ctx.fillStyle = g; ctx.fillRect(cx - 10, mouth - 10, 20, 12); }
-  if(on){ const sy = top;                                        // the water's surface drawn down over it: a dip, ripples running in to it
-    for(let k = 0; k < 4; k++){ const ph = ((frame * 0.6 + k * 9) % 36) / 36, half = Math.round(4 + (1 - ph) * 14);
-      ctx.fillStyle = `rgba(230,250,255,${(0.45 * ph).toFixed(2)})`; ctx.fillRect(Math.round(cx - half), sy + 1, 2, 1); ctx.fillRect(Math.round(cx + half - 2), sy + 1, 2, 1); }
-    ctx.fillStyle = 'rgba(10,30,40,0.5)'; ctx.fillRect(Math.round(cx - 3), sy, 6, 1); ctx.fillRect(Math.round(cx - 1), sy + 1, 2, 1); }
+  drawDrinkingVent(v, top, on);                                 // (game/kit.js: the Lost City's dome uses it too)
 }
 
 // ── the light ──

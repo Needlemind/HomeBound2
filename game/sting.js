@@ -32,7 +32,8 @@ function stingAt(x, y){
   STING.n++; TL('ev', 'sting', {x: Math.round(x)});
   return true;
 }
-function stingFrom(){ return {x: Math.round(P.x) + (P.dir > 0 ? -4 : 14), y: Math.round(P.y + P.h - STAND_H) + 7}; }   // her, on his pack
+function stingFrom(){ const f = LEVEL.play && LEVEL.play.stingFrom && LEVEL.play.stingFrom(); if(f) return f;   // (a level can say where she is: the Lost City, her bell on his helmet)
+  return {x: Math.round(P.x) + (P.dir > 0 ? -4 : 14), y: Math.round(P.y + P.h - STAND_H) + 7}; }   // her, on his pack
 
 // the lash: three tentacles whipping out to the creature, white-hot at the tips, sparks crackling round them; they
 // stay out a moment, then draw back, grey (it is her colour they cost)

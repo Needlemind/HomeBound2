@@ -2081,6 +2081,187 @@ chapter 1, let's leave it at that. Breathe should be for chapter 2. So chapter 1
   its surface lit, glints).
 - **Not done yet:** the gloams' name; their colours read more rose than violet in the dark (to tune after play).
 
+**Decided (the owner's answers, 2026-12-14): chapter 2, THE DROWNED STREETS, in detail.** My proposal, with the owner's
+four answers: a bar of 20 seconds; the centrepiece is air you plant; the watchers stay above water; east, through
+the lock. The agreed outline
+above, with chapter 1's lesson applied from the start (tricky, close-packed, tall, every power she has left used before
+it goes).
+- **Where:** east through their lock. The level grows east (3,200 to about 5,600 wide) and a little deeper (the
+  streets sunk to about 300px under the waterline). One waterline for the chapter, chapter 1's stair water at 4030
+  (the engine's `LEVEL.water`, limited to the chapter by `waterX`): the city's buildings rise out of it, and their
+  floors above the line are the rooms of air. Under water he walks at half pace, water-jumps about 70px and sinks
+  slowly (the Conch's water), so the flooded streets are vertical too: up over fallen columns, down into sunken courts.
+- **1. The free swim (breath's last good use, about 30 seconds).** Down the stair, she rises over his helmet (the
+  Deep Run), no bar. A deep sunken avenue, the makers' lamps in the murk; the watchers stay above water (the owner's),
+  waiting in the dry rooms and on the buildings' tops above the waterline as in chapter 1. Up over fallen columns, a long slow sink into a sunken court; an eel lunges
+  from its conduit and she stings it.
+- **2. Breath fails (slow).** In a flooded crossing, a room of air in sight up a stair ahead: she slides off his glass
+  onto his pack in a string of bubbles; he reaches back and holds her a moment. The AIR bar fades in, full. He walks
+  up into the room of air: a saved checkpoint.
+- **3. The race, rising.** A tall flooded block with rooms of air stacked up its side at different heights: from each,
+  down into the flood, across, and up into the next. Two lines each time: a short one past an eel's conduit (she
+  stings the first, but her sting rests, so two close together means one gets through and knocks him back: air and
+  ground lost) and a longer, safer one. Her doors under water take her time, and his air.
+- **4. The centrepiece: air you plant (the Conch's vent and stone, pushed further).** A sealed hall too long for one
+  breath. A vent halfway along it, dead; its stone in a room of air behind him. He carries the stone down through the
+  flood (slow, his air going), seats it, and the vent fills a dome over itself: the stepping-stone of air that makes
+  the hall crossable. Out too soon and it's half full, and the watchers turn away (the Conch's tell).
+- **5. The egg:** in a flooded side room off the race, reachable on one bar by the best line there and back.
+- **6. Out of the flood:** dry stairs up out of the water; a glide across a light-well (the chute, still hers); a door
+  she opens; the card THE WARREN. Checkpoints: the card, the first room after the loss, the last room.
+- **Numbers (to set in play):** a bar of 20 seconds; the longest dash about 12 by the best line, about 15 on a first
+  try; never two long dashes without a room between. Running out: blacks out, wakes in the last room he breathed in.
+
+**Built (2026-12-14), chapter 2, THE DROWNED STREETS (`game/city-streets.js`; its shapes in `game/city.js`, its look in
+`game/city-art.js`):** to the plan above; where it differs, marked *(mine)*. The level is now 6900 by 4480.
+- **The free swim:** down their stair the card and a checkpoint (the stair); as his head goes under she rises off his
+  pack over his helmet (the Deep Run's bell) and breathes for him; no bar. The sunken avenue (two fallen columns, water
+  jumps), the long slow sink into the court; its eel lunges from its conduit and she stings it from his helmet. About
+  40 seconds, not 30.
+- *(mine)* **She is over his helmet only while his head is under.** Back up their stair out of the water she settles on
+  his pack again (her chute works there), and rises again as he goes back in.
+- **Breath fails** in the crossing, room 1's light up the stair ahead: a held scene. A string of bubbles; she slides
+  down off his glass onto his pack; a step darker (`JELLY.dark` 2). The AIR bar fades in, full. The checkpoint is room
+  1, saved as the scene ends (rule 3: she never fails twice).
+- *(mine, for the owner)* **He turns and looks back at her; he doesn't reach back and hold her.** There's no
+  reaching-back pose for him yet. Adding one means a change to his sprites (engine/hero.js). Say if you want it.
+- **The bar:** 20 seconds under water; any air fills it (a room, the dome, his head out at an open surface). Running
+  out he blacks out and wakes where he last breathed standing; a stone he was carrying goes home.
+- **The race:** room 1 to room 2 two ways. The short line drops onto a shelf past the eels' conduit: two eels hang
+  at its mouth together, both lunge, she stings the first, her sting resting, and the second gets through (a shove and
+  18% of his air). Jumping as they coil dodges both; following one back to its conduit as it swims home slips past. About
+  12 seconds. The long line runs along the street's floor under the shelf (no eels): about 17 seconds.
+- **The egg,** under room 1, on the street's floor: down a stair of slabs, to it, back up them into room 1, about 15
+  seconds there and back.
+- *(mine)* **The egg's room has one-way slabs** (he jumps up through them, Down drops through), and the shelf's west
+  end is one. Thick ledges in the water had him bumping his head on every jump.
+- **The sealed hall (air you plant):** too long for one breath (he blacks out, wakes in room 2). The vent's stone on
+  the bottom just below room 2's east edge *(the owner's, after the first play: on room 2's floor it could be lost:
+  step off before taking it and room 2 can't be climbed back into from the water)*, so he lands beside it; carried
+  along the hall and up the vent's mound (steps low enough to climb carrying) into the dome over it; seated, the vent
+  drinks the dome's water down in about 3 seconds and he breathes there. *(The owner's, after the first play: exactly
+  level 4's vent and dome but for the colours: the makers' carved mouth beside the socket, the specks spiralling in,
+  the dip and ripples, the air clear of the water, its surface and bright skin; its hum and chime.)* A blackout sends an unseated stone, held or dropped, back to the
+  bottom. Each half of the hall then takes about 15 seconds. Room 3: a checkpoint.
+- **Out of the flood:** dry stairs up from room 3; the light-well, open to the shaft, a glide (her chute) to the far
+  ledge; their door, she opens it; through it, the fade, the card THE WARREN, the end (for now a replay starts at the
+  gate). Fallen into the well's water (too deep to breathe, its walls too high) he blacks out and wakes in room 3. The far ledge is rock to the bottom (the water stops at its face), and no arrow
+  shows in the well.
+- **The arrow** in chapter 2 is chapter 2's own: on east room to room, in room 2 to the stone below, carrying it to
+  the dome, then room 3, the lip, their door.
+- **The watchers** stay above the water (the owner's): in the lock's air over the stair, then room to room ahead of him.
+- **Checkpoints:** the stair, room 1, room 2, room 3 (test play lists them as DROWNED STREETS).
+- **Not built, for the owner:** (1) the watchers turning away when the stone comes out of the vent too early (they
+  can't see under the water); (2) her doors under the water costing time and air; (3) the race rises only a little
+  (room 1 at 4010, rooms 2 and 3 at 3990). The verticality in this chapter is down into the court and the egg's room
+  and back up, not rooms stacked up a tall block. Say if you want the rooms stacked higher.
+- **Art:** their drowned streets painted (facades of round-topped rune windows, the court's great medallion, standing
+  lamps and lamps hung from the roofs still burning, the eels' round conduit mouths, the dome's rim and runes, tide-lines
+  in the rooms of air, their door's arch). The water is the engine's now, with soft shafts of light down from the open
+  surfaces (the well's brightest) and drifting motes. The eels are drawn as eels: long, dark, a pale belly, teal spots
+  that burn orange as they coil.
+
+**Decided (the owner's, 2026-12-14, after the second play): chapter 2 made a step up from level 4.** The owner:
+the puzzles are very straightforward; it plays as a grander level 4, the same notes, with very little tension. Not to
+be too difficult, but a step up. Two causes (mine, agreed): the air bar never bites (the race arrives at room 2 with
+half the bar left, the dome's stone is seated with about half), and stone-to-socket is the centrepiece a third time
+(level 4, chapter 1 twice). What's decided:
+
+- **The makers' current (the Reef's, re-introduced in the makers' look).** The city's pumps still breathe: a surge
+  east, a draw back west, about every five seconds (the Reef's tide, its rhythm). It's readable before it comes: a
+  second before each surge, light runs along their conduits. Not water to fight blindly: a rhythm to read.
+- **The streets (the free swim):** the current is there, and costs nothing (her bell is over his helmet). Where he
+  learns to read it.
+- **Room to room (the race):** the current matters. Leave on the surge and he's carried; against it he's held. The
+  gaps tightened so a well-timed leave arrives with about a fifth of the bar and a badly timed one doesn't arrive. The
+  tension is at the room's edge: watching the runes, choosing the moment.
+- **The sealed hall:** a steady current against him. The Reef's rule: a stone in his arms anchors him. Without it he's
+  swept back; with it he walks, slow and heavy. The stone is the anchor as well as the key (stone-to-socket made new).
+  Seated, the dome is drunk down as now (level 4's).
+- **The pipe, the chapter's climax (in place of the dry stairs out of room 3):** the makers' flume. He steps into a
+  conduit's mouth and the water takes them both, fast, through the city's insides, the bar running. Grilles along it
+  with pockets of air above them: Up as he passes snatches a breath. Miss too many and he blacks out, wakes in room
+  3. It throws them out into the light-well (the glide, their door). About 15 seconds. Something he does, not
+  something he watches (a ride with no input is dead time on every retry).
+- **Not too difficult:** every room still a checkpoint; the current always telegraphed; a blackout costs one leg.
+- **Order of building:** first the current and the tighter air (most of the step up, mostly the Reef's code), a play
+  test; then the pipe (a new way of moving: the expensive part).
+
+**Built (2026-12-14), step 1: the makers' current and the tighter air** (`game/city-streets.js`, `LS_TIDE`, `LS_ZONES`).
+- **The tide:** every 5.5 seconds a surge east (1.3px a frame at its height) and a long draw west as strong, stronger
+  than he swims: against it he goes back. Measured: room 1 to room 2 by the short line, left at the best moment, he
+  arrives with about a sixth of the bar; left at the wrong one (4 of 11 moments tried) he doesn't arrive. A draw of
+  1.25 or less never failed him; 1.3 is where it starts to.
+- **The tell:** a second before each surge, light runs east along the threads of their lips under the water (a bright
+  head, a long tail), with a low rush (the Reef's surge sound). The motes in the water drift with it, streaked when it
+  runs hard.
+- **The lee:** the sunken court, below the street, is out of the current (its eel's ground, where she stings from his
+  helmet; somewhere to wait). *(Mine: the surge swept him past the eel before it could lunge.)*
+- **The hall's race:** its west half runs west always (0.8, more than he swims), dashes of light streaming along its
+  floor. Without the stone he never gets past its first stretch; with it he's anchored, at six tenths of his pace,
+  and reaches the dome with about a sixth of the bar. A stone set down in it rolls back west to its home.
+- **For the owner's play:** the long line, along the street floor under the shelf, is now the safer one: swept back,
+  he can breathe at the egg room's open water and go again. That's reading the rhythm, but it makes the short line
+  past the eels the brave choice rather than the quick one. Say if the long line should be harder.
+- Reach doesn't run the current (it ignores air and carried stones as before).
+
+**Chapter 2 done (the owner's, 2026-12-14: "This is it, this chapter done").** The flume (step 2 above) is not built:
+the owner closed the chapter on step 1.
+
+**Decided (the owner's answers, 2026-12-14): chapter 3, THE WARREN.** The owner's four answers:
+- **One power: the sting** (as planned; the chute and the keys stay with chapters 4 and 5).
+- **The shape (the owner's words):** "this one is all about losing the sting, so she needs to start by stinging plenty
+  of enemies; they're swarmed by them but still moving forward; and then, just when it looks as though they're going to
+  get through this, she loses that power, the sting goes, she gets darker, and Barnes has to absolutely book it." This
+  replaces the plan's single scuttler before the loss and its hiding after it.
+- **On east,** beyond the far ledge (the level grows wider again).
+- **Merge chapters 1 and 2 to main** once the reach check passes.
+
+My reading in detail (*mine, for the owner to confirm before building*):
+- **Where:** through their door on the far ledge, the card THE WARREN: the city's service ways, dry, close and dim, its
+  machines still turning (rings of light turning slowly in round housings, braided columns of their light running up
+  through the floors), heaps of the makers' shiny fittings in the alcoves. About 2,400px on east, at about the far
+  ledge's height, a few steps up and down but no climb (the climbing is the terraces').
+- **The swarm (the sting at its best, about a minute):** scuttlers come out of their heaps as her light passes, in ones,
+  then twos and threes from both sides, more as he goes. She stings each as it reaches him and it flees (the plan's
+  "it flees, as ever"), and he keeps walking east: she wins every fight. Her sting doesn't tire in the swarm (no rest:
+  it's her last good use, and a rest would make it a fight she loses before she loses it). The pressure is the
+  numbers and the noise, not damage. The lamp-crab bolts from the first.
+- **The loss (protective, as planned):** a long gallery, the far end lit, the swarm thinning: through. Then the last
+  ones come out of the heaps ahead and behind; her tentacles come out short, a dull spark, no crackle; the nearest
+  flinches, one beat. She goes a step darker (3: glossy charcoal, the first highlight) and slumps a row; he turns his
+  back to them to shield her. The heartbeat drops out of the music. A saved checkpoint there (rule 3).
+- **The run (his answer):** he books it east, the swarm pouring after him: a chase. They run a little slower than his
+  full run and faster than his walk, so he has to build his run and keep it: low obstacles to clear with a running
+  jump without breaking stride, a gap or two, a door she opens on the move (her keys still work). Caught: dragged back
+  to the checkpoint at the loss (ground, never life; the loss itself never plays twice).
+- **The way out (crawling, the plan's other answer, kept):** the chase ends at a duct's mouth low in a wall, 20px: he
+  dives in on hands and knees, and they can't follow; their legs claw at the mouth behind him, eye-stalks glowing in
+  the dark, then go. Quiet. The duct runs on to its end over a hall, and her chute (still hers) carries them out across
+  it: the end of the chapter, THE TERRACES (for now, more to come).
+- **Hiding:** dropped from this chapter (the owner's shape has no place to stop). The Hull has it; the final level has
+  hiding in the true dark.
+- **Scuttlers:** as planned (armoured, many-legged, the size of a big dog, hoarding fittings; drawn to light; their
+  tell, eye-stalks turning and glowing before they come; one comic beat, one making off with a lamp). Can't crawl.
+- **Watchers:** perched over the door at the card and over the hall at the end; never in the swarm or the chase.
+- **Checkpoints:** the card; the loss. **Time:** about two minutes. **Reach:** a state for the warren, no swing or
+  breath (the sting changes no ground); the chase is checked by the level's own test (he outruns them running; they
+  catch him walking).
+
+**Decided (the owner's, 2026-12-14): my reading confirmed, and the chute's last good use moved here.** "The chute to
+the Terraces has to be the longest chute ride ever, to see the power at its maximum before it goes in the next chapter.
+The ride should be graceful, beautiful even. Taking in the scenery (we need real depth and parallaxing at this point:
+something that has been missing throughout the Lost City level so far)." So the chapter ends on **the long glide**:
+out of the duct's mouth high in the wall of the city's great inner void, about 25 seconds across it under her (the
+longest in the game: about 1,800px across, 700 down at her pace), down to the first terrace: THE TERRACES. Nothing to
+dodge: a ride to look at. The void in real depth (`engine/depth.js`, as the Reef and the Wreck): the far city in
+layers (terraces, domes ringed with light, spires lit at their tips, arched bridges, at depths 1 to 6, softer and
+hazier the further), slow motes and their light falling, and near silhouettes passing between him and the camera. So
+the glide can fall that far, the warren climbs as it goes east (a few lifts and stairs in the swarm, none in the chase).
+*Mine, flagged:* the earlier chapters have no depth layers either; worth giving chapters 1 and 2 the same treatment
+after this chapter (the owner to say). Chapter 4 (THE TERRACES) then opens on the chute's failure, not its last use.
+
+
 ---
 
 ## 12. Open questions
@@ -2108,6 +2289,15 @@ chapter 1, let's leave it at that. Breathe should be for chapter 2. So chapter 1
 
 | Date | Change |
 |---|---|
+| 2026-12-14 | Chapter 3's reading confirmed (the owner's), and the chute's last good use moved to its end: the longest glide in the game (about 25 seconds) across the city's great inner void, in real depth and parallax (the Lost City's first). Docs only. |
+| 2026-12-14 | The Lost City's chapter 2 closed (the owner's; the flume not built). Chapter 3, THE WARREN, decided (the owner's answers: the sting only; swarmed, she stings plenty as they push on, then just short of getting through it goes, she darkens, and he runs for it; on east), with my detailed reading for the owner to confirm. Docs only. |
+| 2026-12-14 | The Lost City's chapter 2, step 1 built: the makers' current (a surge east, a draw west stronger than he swims, every 5.5s; its tell, light along their lips; the court its lee), the hall's race (the stone his anchor), the air tight: about a sixth of the bar left at best, the short line failing at the wrong moment. |
+| 2026-12-14 | The Lost City's chapter 2 to be made a step up from level 4 (the owner's, decided; see its Decided note after the Built note): the makers' current (the Reef's tide, telegraphed by light along the conduits) in the streets, the race and the sealed hall (the stone his anchor); the air tightened to about a fifth left; the makers' flume as the climax, breaths snatched at grilles. Current and air first, then the pipe. Docs only. |
+| 2026-12-14 | The Lost City's dome made level 4's (the owner's): the vent drinks the water down (the makers' carved mouth beside the socket, `drawDrinkingVent` now shared in the kit), the planted air clear of the water's tint (the engine's `waterHoles`), level 4's surface and sounds, in the city's colours. |
+| 2026-12-14 | The Lost City's chapter 2 after the owner's second play: the far ledge made rock to the bottom (a dry pocket under it let him walk out of the water at land speed); chapter 2's arrow wired in (chapter 1's had been pointing back west all chapter). |
+| 2026-12-14 | The Lost City's chapter 2 after the owner's first play (the owner's): the vent's stone moved from room 2's floor to the bottom just below its east edge (stepping off first lost it); a blackout sends it home there, held or dropped. |
+| 2026-12-14 | The Lost City's chapter 2 built: THE DROWNED STREETS (see its Built note): her bell over his helmet in the free swim, the court's eel stung, breath failing in the crossing (the AIR bar, 20 seconds), the race past the conduit's two eels or along the floor, the egg under room 1, the sealed hall and the dome's planted air, the light-well's glide, their door, THE WARREN. The level grows east to 6900. Three things flagged as not built, for the owner. |
+| 2026-12-14 | The Lost City's chapter 2, THE DROWNED STREETS, planned in detail and agreed (the owner's four answers): east through the lock (the level grows east), one waterline with rooms of air above it, the free swim, breath failing, the race rising past eels, air you plant as the centrepiece, the egg, out by stairs, a glide and a door; a bar of 20 seconds; the watchers stay above water. Docs only. |
 | 2026-12-14 | The Lost City's chapter 1 made tall and tricky (the owner's fourth look; see its Built note): a switchback climb up the sea wall (a stone sent up a jet, a second vent, a running jump, a glide past two hanging bells), two gloams dropping from roofs (stung, gone; never a life), the watchers as teal jellyfish flying on ahead, and the chapter's end in deep water down their stair (breath waits for chapter 2). The lower pier and lock raised 170px; the band's pictures drawn in tiles (a frame back to about 1.5ms). |
 | 2026-12-14 | The Lost City's view (the owner's): a vista's spot (the pool of light, the motes, the eye) so players know to stop; up the shaft five times as far, the city going on up and away (a tall picture painted as he comes and dropped after); his line HOW IS THIS EVEN POSSIBLE?; the password VISTA (was RUINS). |
 | 2026-12-14 | The Lost City after the owner's second play (the owner's): the lift replaced by the kit's stone, socket and vent (dry, recoloured); the duct's block made heavy, dropping into a slot as the step to a terrace, lighting the back of the city teal; the lock's disc glowing; light and air drawn smooth at screen resolution, things kept in pixels; the Lost City's own theme after the black opening, thinning with each loss, in the jukebox. |

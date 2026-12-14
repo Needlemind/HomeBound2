@@ -3,7 +3,10 @@
 // the vent's stone carried to its socket and the vent up to the quay; the view from its spot (stood still on) up the great shaft, five times as far (its line, the old voice; a key cuts it short); off the quay's
 // end she takes the ring on her own and her grip fails (no chute while he drops), into the dock: crouched, he looks at
 // her, a step darker (a saved checkpoint); the pit: one block a block short, two enough, the shelf's pushed too far
-// sinks and comes home; out, under the fallen piece on hands and knees, the duct's heavy block pushed through, into its slot, the back of the city waking teal, the step up to the terrace; the climb (the gloams, the jet, the second vent, the running jump), the watchers; the glide past the bells to the lower pier; their lock; down into the deep water; the end.
+// sinks and comes home; out, under the fallen piece on hands and knees, the duct's heavy block pushed through, into its slot, the back of the city waking teal, the step up to the terrace; the climb (the gloams, the jet, the second vent, the running jump), the watchers; the glide past the bells to the lower pier; their lock; down into the deep water.
+// Chapter 2, THE DROWNED STREETS: her bell over his helmet (the free swim, no bar), the court's eel stung; breath failing in the crossing (the bar,
+// 20 seconds); the race (the shelf's two eels, the long line), the egg there and back on one bar; the sealed hall (the stone, the dome's planted air);
+// blackouts (waking in the last room; the stone home to the bottom); the light-well's glide, their door, THE WARREN, the end; the watchers above the water.
 // Resumed at the dock; Restart back to it.
 //   node tests/lostcity.js     Every line PASS; last line []. Screenshots tests/out/lostcity_*.png
 const path = require('path'), fs = require('fs');
@@ -221,11 +224,147 @@ let r;
   r = await p.evaluate(() => { stand(2900, 4000); const t = until(() => LC_LOCKDOOR.h <= 0, 600, ['ArrowRight']); return {t}; });
   check('their lock: she opens it', r.t >= 0, r);
   await shot('lock');
-  r = await p.evaluate(() => { const t = until(() => !!LEVEL.fin, 400, ['ArrowRight']); go(LC_FIN.card[0] + 40); window.__fin = 1; return {t}; });
-  check('down their stair into the deep water: the fade, THE DROWNED STREETS', r.t >= 0, r);
+  r = await p.evaluate(() => { const t = until(() => LEVEL.cp === LC_CP_STAIR, 400, ['ArrowRight']); const card = LEVEL.card && LEVEL.card.b, saved = lcSaved().cp;
+    until(() => LEVEL.helmK >= 1, 200, ['ArrowRight']); return {t, card, saved, helm: LEVEL.helmK, jh: JELLY.helm, air: !!LEVEL.air, fin: !!LEVEL.fin}; });
+  check('down their stair into the deep water: THE DROWNED STREETS (a saved checkpoint, the stair); she rises off his pack over his helmet; no bar',
+    r.t >= 0 && r.card === 'THE DROWNED STREETS' && r.saved === 2 && r.helm === 1 && r.jh && !r.air && !r.fin, r);
+  await shot('ch2_helm');
+
+  // ── CHAPTER 2, THE DROWNED STREETS (game/city-streets.js) ──
+  // a route: legs of [direction, where his middle should get to, jump there], each waiting till he's down again
+  await p.evaluate(() => { window.route = (legs, max = 3000) => { let t = 0; const log = [];
+    for (const [dir, x, jump] of legs){ const key = dir > 0 ? 'ArrowRight' : 'ArrowLeft';
+      while (t < max && (dir > 0 ? P.x + 5 < x : P.x + 5 > x)){ go(1, [key]); t++; }
+      if (jump){ go(1, [key, 'Space']); t++; while (t < max && !P.grnd){ go(1, [key]); t++; } } else { while (t < max && !P.grnd){ go(1, []); t++; } }
+      log.push([Math.round(P.x + 5), feet()]); }
+    return {t, log}; };
+    window.auto = (n, stop, jumpAt) => { let lx = P.x; for (let i = 0; i < n; i++){ if (stop && stop()) return i; const k = ['ArrowRight'];
+      if (P.grnd && (Math.abs(P.x - lx) < 0.01 || (jumpAt && jumpAt()))) k.push('Space'); lx = P.x; go(1, k); } return -1; }; });
+
+  // 11 THE FREE SWIM: no bar, the avenue (water-jumps over the fallen columns), the court; its eel coils, darts, and she
+  // stings it from his helmet (gone)
+  r = await p.evaluate(() => { fresh(2); go(60); const t = auto(3000, () => P.x + 5 > LS_COURT.x0 + 70);
+    const e = LS_EELS[0], t2 = until(() => e.mode === 'stung' || e.mode === 'gone', 300, ['ArrowRight']); const lash = STING.lashes.length > 0 || STING.n > 0;
+    go(200, ['ArrowRight']); return {t, t2, mode: e.mode, lash, air: !!LEVEL.air, helm: JELLY.helm, x: Math.round(P.x)}; });
+  check('the free swim: no bar; over the columns, down into the court; its eel lunges and she stings it from his helmet (gone)', r.t >= 0 && r.t2 >= 0 && r.mode === 'gone' && r.lash && !r.air && r.helm, r);
+  await shot('ch2_court');
+
+  // 12 BREATH FAILS (slow), in the crossing, room 1 up the stair ahead: she slides off his glass onto his pack; he looks
+  // back at her; a step darker; the AIR bar fades in, full; a checkpoint (room 1)
+  r = await p.evaluate(() => { fresh(2); stand(LS_CROSS.x0 + 10, LS_CROSS.floor); go(1); const t = until(() => !!LEVEL.breath, 300, ['ArrowRight']); const x0 = P.x;
+    let looked = false, moved = 0; for (let i = 0; i < LS_LOSS.end + 5; i++){ const held = !!LEVEL.breath; go(1, ['ArrowRight']); if (LEVEL.breath && P.dir !== LEVEL.breath.dir) looked = true; if (held && LEVEL.breath) moved = Math.max(moved, Math.abs(P.x - x0)); }
+    return {t, looked, moved, held: moved < 0.01, dark: JELLY.dark, helm: JELLY.helm, air: LEVEL.air && LEVEL.air.o2, cp: LEVEL.cp, saved: lcSaved().cp, lost: LEVEL.breathLost}; });
+  check('breath fails in the crossing: held; she slides onto his pack; he looks back at her; a step darker (2); the bar, full; a checkpoint (room 1)',
+    r.t >= 0 && r.looked && r.held && r.dark === 2 && !r.helm && r.air > 0.99 && r.cp === 3 && r.saved === 3 && r.lost, r);
+  await shot('ch2_bar');
+  r = await p.evaluate(() => { fresh(3); stand(4300, LS_CROSS.floor); go(600); const o = LEVEL.air.o2; stand(LS_R1.x0 + 40, LS_R1.floor); go(120); return {o, full: LEVEL.air.o2}; });
+  check('his own air: 20 seconds under water (half gone in 10); room 1 fills it', Math.abs(r.o - 0.5) < 0.01 && r.full === 1, r);
+
+  // 13 THE RACE: the short line along the shelf past the eels' conduit; two together, her sting resting, one stung and
+  // the other through: a shove and air lost
+  r = await p.evaluate(() => { fresh(3); stand(4820, LS_SHELF.y); go(1); JELLY.sting = 0; const hits = []; const was = LEVEL.play.lancerHit;
+    LEVEL.play.lancerHit = F => { hits.push(LEVEL.air.o2); was(F); }; let o = 0;
+    for (let i = 0; i < 400 && !(LS_EELS[1].mode !== 'hang' && LS_EELS[1].mode !== 'coil' && hits.length); i++){ o = LEVEL.air.o2; go(1, ['ArrowRight']); }
+    LEVEL.play.lancerHit = was; return {m1: LS_EELS[1].mode, m2: LS_EELS[2].mode, hits: hits.length, cost: hits.length ? +(o - LEVEL.air.o2).toFixed(2) : 0}; });
+  check("the race's short line: the conduit's two eels lunge together; she stings one (it flees), her sting resting, the other gets through: a shove, air lost",
+    (r.m1 === 'stung' || r.m1 === 'gone') && r.hits === 1 && r.cost >= 0.15, r);
+  // THE MAKERS' CURRENT (the owner's, after the second play): room 1 to room 2 left at each moment of the tide (every
+  // 30 frames through its 330): on the surge he arrives with a little of the bar; against it, the short line doesn't
+  // arrive. The long line, under the shelf: swept back, he can breathe at the egg room's open water and go again
+  r = await p.evaluate(() => { const runs = {short: [], long: []};
+    for (const line of ['short', 'long']) for (let w = 0; w < LS_TIDE.period; w += 30){ fresh(3); for (const F of LS_EELS) F.mode = 'gone'; stand(LS_R1.x1 - 12, LS_R1.floor); go(1 + w);
+      let mo = 1; const t = auto(2400, () => { mo = Math.min(mo, LEVEL.air.o2); return LEVEL.cp === LC_CP_R2 || LEVEL.air.out > 0; }, line === 'long' ? () => P.x + 5 > 4940 && feet() > LS_R2.floor : null);
+      runs[line].push(LEVEL.air.out ? -1 : +mo.toFixed(2)); }
+    const best = a => Math.max(...a), outs = a => a.filter(v => v < 0).length; return {short: runs.short.join(' '), long: runs.long.join(' '), sb: best(runs.short), so: outs(runs.short), lb: best(runs.long), lo: outs(runs.long)}; });
+  check("the race against the makers' current, the short line: left at the right moment he arrives in room 2 with about a sixth of the bar; at the wrong one he doesn't arrive",
+    r.sb >= 0.1 && r.sb <= 0.3 && r.so >= 2, r);
+  check("the long line, under the shelf: on one bar at any moment (swept back, a breath at the egg room's open water)", r.lb >= 0.2 && r.lo === 0, r);
+  r = await p.evaluate(() => { fresh(2); stand(LS_COURT.x0 + 60, LS_COURT.floor); go(1); let still = 0; for (let i = 0; i < LS_TIDE.period; i++){ const x = P.x; go(1); if (Math.abs(P.x - x) < 0.01) still++; }
+    const lee = still; stand(LS_AVE.x0 + 200, LS_AVE.floor); go(1); let lo = 1e9, hi = -1e9; for (let i = 0; i < LS_TIDE.period; i++){ go(1); lo = Math.min(lo, P.x); hi = Math.max(hi, P.x); }
+    let tells = 0; for (let i = 0; i < LS_TIDE.period; i++) if (lsTell(i) === 0) tells++;
+    return {lee, swept: Math.round(hi - lo), tells}; });
+  check("the current: on the avenue it sweeps him to and fro (a surge east, a draw back west); down in the sunken court he's in its lee; one tell a cycle", r.lee >= 300 && r.swept > 60 && r.tells === 1, r);
+
+  // 14 THE EGG, under room 1: down the slabs, to it, back up them into room 1, on one bar
+  r = await p.evaluate(() => { fresh(3); stand(4660, LS_R1.floor); go(5); let worst = 1;
+    const a = route([[1, 4703, false], [1, 4745, false], [-1, 4740, false], [-1, 4720, false], [-1, 4690, false], [-1, LS_EGG.x, false]]); const got = LC.eggs.list[0].got;
+    const b = route([[1, 4690, true], [1, 4722, true], [1, 4762, true], [-1, 4782, true], [-1, 4752, true], [-1, 4716, true]]);
+    return {got, t: a.t + b.t, feet: feet(), r1: LS_R1.floor, out: LEVEL.air.out, kept: eggsKept().length}; });
+  check("the egg, under room 1: there and back up into room 1 on one bar (in his pack, kept)", r.got && r.t < 1200 && r.feet === r.r1 && !r.out && r.kept >= 1, r);
+  await shot('ch2_egg');
+
+  // 15 THE SEALED HALL: too long for one breath (he blacks out, wakes in room 2); the vent's stone (on the bottom below room 2) carried to its
+  // mound, seated: the dome fills with air; breathed there, the rest of the hall on one bar; room 3 (a checkpoint)
+  r = await p.evaluate(() => { fresh(4); stand(LS_R2.x1 - 12, LS_R2.floor); go(1); const t = auto(2400, () => LEVEL.air.out > 0, () => P.x + 5 > 5950 && feet() > 4000);
+    until(() => !LEVEL.air.out, 200, []); return {t, x: Math.round(P.x), feet: feet()}; });
+  check('the sealed hall, no stone: too long for one breath; he blacks out and wakes in room 2', r.t > 0 && r.feet === 3990 && r.x > 5120, r);   // (room 2's floor)
+  r = await p.evaluate(() => { fresh(4); go(1); until(() => P.x > LS_R2.x1 + 1, 300, ['ArrowRight']); go(2); until(() => P.grnd, 400, []); let mx = 0;
+    for (let i = 0; i < 600; i++){ go(1, ['ArrowRight']); mx = Math.max(mx, P.x + 5); } return {mx: Math.round(mx)}; });
+  check("the hall's race, without the stone: swept back, he never gets past its first stretch", r.mx < 5330, r);
+  // the stone is on the bottom below room 2's east edge: stepped off (stone or not), he lands beside it
+  r = await p.evaluate(() => { fresh(4); go(1); const st = {x: Math.round(LS_STONE.x + 4), feet: Math.round(LS_STONE.y + 9)};
+    until(() => P.x > LS_R2.x1 + 1, 300, ['ArrowRight']); go(2); const tl = until(() => P.grnd, 400, []); const land = {x: Math.round(P.x + 5), feet: feet()};
+    until(() => P.x + 5 >= LS_STONE.x + 4, 100, [LS_STONE.x + 4 > P.x + 5 ? 'ArrowRight' : 'ArrowLeft']); go(1, ['ArrowDown']); go(2);
+    return {st, tl, land, took: P.carry === LS_STONE, o: +LEVEL.air.o2.toFixed(2)}; });
+  check("the vent's stone on the bottom below room 2: stepped off room 2's edge he sinks and lands beside it, and takes it, the bar barely spent",
+    r.st.feet === 4260 && r.land.feet === 4260 && Math.abs(r.land.x - r.st.x) < 24 && r.took && r.o > 0.85, r);
+  await p.evaluate(() => { fresh(4); go(1); until(() => P.x > LS_R2.x1 + 1, 300, ['ArrowRight']); go(2); until(() => P.grnd, 400, []); go(20); });
+  await shot('ch2_stone');
+  r = await p.evaluate(() => { fresh(4); go(1); until(() => P.x > LS_R2.x1 + 1, 300, ['ArrowRight']); go(2); until(() => P.grnd, 400, []);
+    until(() => P.x + 5 >= LS_STONE.x + 4, 100, [LS_STONE.x + 4 > P.x + 5 ? 'ArrowRight' : 'ArrowLeft']); go(1, ['ArrowDown']); go(2); const took = P.carry === LS_STONE;
+    const t = auto(1200, () => P.grnd && feet() === LS_DOME.mound && P.x + 5 + 9 > LS_SOCK.x - 2); go(1, ['ArrowDown']); go(2); const seated = !!LS_SOCK.stone, o = +LEVEL.air.o2.toFixed(2);
+    const tf = until(() => LEVEL.pk >= 1, 400, []); const filled = LEVEL.air.o2; go(80); const breathed = LEVEL.air.o2;
+    const hole = (LC.waterHoles(0, 0)[0] || [])[3];   // (its air out of the water's tint, level 4's: the top down to its surface)
+    const t2 = auto(1500, () => LEVEL.cp === LC_CP_R3 || LEVEL.air.out > 0, () => P.x + 5 > 5950 && feet() > LS_R3.floor);
+    return {took, t, seated, o, tf, filled: +filled.toFixed(2), breathed, hole, t2, out: LEVEL.air.out, cp: LEVEL.cp}; });
+  check('the stone carried down the hall (anchored against its race, slow: about a sixth of the bar left) and up the mound, seated: the vent drinks the dome down (about 3s; its air clear of the water), he breathes in it; on to room 3 on one bar (a checkpoint)',
+    r.took && r.t > 0 && r.seated && r.o > 0.1 && r.tf > 120 && r.tf < 200 && r.breathed === 1 && r.hole === 79 && r.o < 0.3 && r.t2 > 0 && !r.out && r.cp === 5, r);
+  await shot('ch2_dome');
+  r = await p.evaluate(() => { fresh(4); stand(LS_STONE.x + 4 - 5, LS_HALL.floor); go(1); go(1, ['ArrowDown']); go(2); const took = P.carry === LS_STONE;
+    stand(5400, LS_HALL.floor); P.carry = LS_STONE; LEVEL.air.o2 = 0.01; go(100); until(() => !LEVEL.air.out, 200, []);
+    const a = {took, home: Math.round(LS_STONE.x + 4) === LS_STONE.home.x && !LS_STONE.held, carry: !!P.carry, feet: feet()};
+    fresh(4); LS_STONE.x = 5440; LS_STONE.y = LS_HALL.floor - 9; stand(5400, LS_HALL.floor); LEVEL.air.o2 = 0.01; go(100); until(() => !LEVEL.air.out, 200, []);
+    return {a, dropped: Math.round(LS_STONE.x + 4) === LS_STONE.home.x && Math.round(LS_STONE.y + 9) === LS_STONE.home.y}; });
+  check('blacked out carrying the stone, or having dropped it in the hall: it goes home to the bottom below room 2; he wakes in room 2',
+    r.a.took && r.a.home && !r.a.carry && r.a.feet === 3990 && r.dropped, r);
+
+  // 16 OUT OF THE FLOOD: dry stairs up from room 3; the light-well, a glide (her chute) to the far ledge; their door (she
+  // opens it); on through it: the fade, THE WARREN, the end. Fallen into the well: he blacks out, wakes in room 3
+  r = await p.evaluate(() => { fresh(5); stand(LS_LIP.x0 + 10, LS_LIP.y); go(1); let chute = false;
+    for (let i = 0; i < 900 && !(P.grnd && P.x > LS_LIP.x1); i++){ go(1, ['ArrowRight']); if (P.chute) chute = true; } return {chute, feet: feet(), x: Math.round(P.x)}; });
+  check('the light-well: off the lip she opens (her chute, still hers), across to the far ledge', r.chute && r.feet === 3930 && r.x >= 6680, r);   // (the far ledge)
+  r = await p.evaluate(() => { const t = until(() => LS_DOORW.h <= 0, 600, ['ArrowRight']); return {t}; });
+  check('their door on the far ledge: she opens it', r.t >= 0, r);
+  await shot('ch2_door');
+  r = await p.evaluate(() => { const t = until(() => !!LEVEL.fin, 600, ['ArrowRight']); go(LC_FIN.card[0] + 40); return {t, hud: !!LEVEL.air}; });
+  check('through their door: the fade, THE WARREN', r.t >= 0, r);
   await shot('fin');
   r = await p.evaluate(() => { until(() => gameover, 400, []); return {gameover, win, cp: lcSaved().cp}; });
   check('the end: the level won (the end card)', r.gameover && r.win, r);
+  r = await p.evaluate(() => { fresh(5); stand(LS_LIP.x1 + 30, LS_HALL.floor); go(1); let maxX = 0, dry = 0, fast = 0, arrow = 0;
+    const t = until(() => { if (!LEVEL.air.out){ maxX = Math.max(maxX, P.x + P.w); if (!inLevelWater()) dry++; if (Math.abs(P.vx) > 0.7) fast++; if (guideNext()) arrow++; }
+      return LEVEL.air.out > 0; }, 1400, ['ArrowRight']); until(() => !LEVEL.air.out, 200, []);
+    return {t, maxX: Math.round(maxX), dry, fast, arrow, x: Math.round(P.x), feet: feet()}; });
+  check("fallen into the light-well's water (too deep to breathe, its walls too high): walking east along its bottom he stays in the water (the far ledge's face stops him, no dry pocket under it, never land speed) and no arrow; he blacks out, wakes in room 3",
+    r.t > 0 && r.maxX <= 6681 && !r.dry && !r.fast && !r.arrow && r.feet === 3990 && r.x > 6110, r);
+  // the arrow in chapter 2 is chapter 2's (it pointed back west to chapter 1's lock): east to the next room, the stone, the dome, the door
+  r = await p.evaluate(() => { const at = (cp, x, y, carry) => { fresh(cp); if (x) stand(x, y); if (carry){ P.carry = LS_STONE; LS_STONE.held = true; } go(1); const g = guideNext(); return g ? {gx: g.x, gy: g.y, px: Math.round(P.x + 5)} : null; };
+    return {stair: at(2, 3300, 4100), r1: at(3), r2: at(4, LS_R2.x1 - 30, LS_R2.floor), carry: at(4, 5320, LS_HALL.floor, true), r3: at(5), far: at(5, LS_FAR.x0 + 20, LS_FAR.y), stone: {x: LS_STONE.home.x}}; });
+  check("chapter 2's arrow: from the stair, room 1 and room 3 it points on east; in room 2 at the stone on the bottom below; carrying it, at the dome; on the far ledge, at their door",
+    r.stair && r.stair.gx > r.stair.px && r.r1 && r.r1.gx > r.r1.px && r.r3 && r.r3.gx > r.r3.px && r.r2 && Math.abs(r.r2.gx - r.stone.x) < 2 && r.r2.gy > 4200 &&
+    r.carry && r.carry.gx === 5548 && r.far && r.far.gx >= 6778, r);   // (the dome's socket; their door)
+
+  // the watchers in chapter 2: only ever above the water, in the open air; on ahead room to room
+  r = await p.evaluate(() => { const rock = (x, y) => LEVEL.colliders.some(c => c.t === 'g' && x >= c.x - 6 && x < c.x + c.w + 6 && y >= c.y - 8 && y < c.y + c.h + 14);
+    const ch2 = LC_PERCH.slice(5).flat(), wet = ch2.filter(([x, y]) => y > LC.water - 12), inRock = ch2.filter(([x, y]) => rock(x, y));
+    fresh(3); stand(LS_R1.x0 + 40, LS_R1.floor); go(10); const s1 = LEVEL.flockSt; stand(LS_R2.x0 + 30, LS_R2.floor); go(10); return {wet, inRock, s1, s2: LEVEL.flockSt}; });
+  check('the watchers in chapter 2: perches only above the water, in the open; room 1, then on to room 2', r.wet.length === 0 && r.inRock.length === 0 && r.s1 === 6 && r.s2 === 7, r);
+
+  // checkpoints: resumed at room 2, the stone at home and the dome empty; at room 3, seated and full
+  r = await p.evaluate(() => { fresh(4); const a = {x: Math.round(P.x), feet: feet(), home: !LS_SOCK.stone, pk: LEVEL.pk, dark: JELLY.dark, air: !!LEVEL.air};
+    fresh(5); return {a, b: {feet: feet(), seated: !!LS_SOCK.stone, pk: LEVEL.pk}, starts: LC.testStarts}; });
+  check('resumed: room 2 (its stone at home, the dome empty, the bar, Jelly two steps dark); room 3 (seated, full)',
+    r.a.feet === 3990 && r.a.home && r.a.pk === 0 && r.a.dark === 2 && r.a.air && r.b.feet === 3990 && r.b.seated && r.b.pk === 1, r);
 
   // 11 RESTART back to the dock
   r = await p.evaluate(() => { fresh(1); stand(2000, 4100); LEVEL.play.restart(); return {x: Math.round(P.x), feet: feet()}; });

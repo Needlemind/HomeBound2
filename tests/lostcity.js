@@ -154,9 +154,12 @@ let r;
     stand(2190, 4100); go(1); let a = null; const t0 = LEVEL.t; const vs = []; let last = LC_B3.x;
     const t = until(() => lcB3Seated(), 3000, () => { vs.push(LC_B3.x - last); last = LC_B3.x; return ['ArrowRight']; });
     const moving = vs.filter(v => v > 0), avg = moving.length ? (LC_B3.x - 2226) / vs.length : 0;
+    const xs = []; { let x = 2226; for (const v of vs){ x += v; xs.push(x); } }
+    const pace = (a, b) => { const i = xs.findIndex(x => x >= a), j = xs.findIndex(x => x >= b); return +((b - a) / Math.max(1, j - i)).toFixed(3); };
+    const early = pace(2226, 2286), late = pace(LC_SLOT.x0 - 80, LC_SLOT.x0 - 20);
     go(10); const glow0 = !!LEVEL.glow; go(160); const k = lcGlowK(LEVEL), wake = LEVEL.wake;
-    return {jump, t, avg: +avg.toFixed(3), max: +Math.max(...vs).toFixed(2), glow0, k, wake, by: Math.round(LC_B3.y + 20)}; });
-  check("the duct: its block heavy, pushed in heaves (well under the pit's pace), out, and into its slot", r.jump <= 2216 && r.t > 900 && r.avg < 0.3 && r.by === 4108, r);
+    return {jump, t, avg: +avg.toFixed(3), early, late, max: +Math.max(...vs).toFixed(2), glow0, k, wake, by: Math.round(LC_B3.y + 20)}; });
+  check("the duct: its block heavy, pushed in heaves (well under the pit's pace at first), easier the further it goes; out, and into its slot", r.jump <= 2216 && r.early < 0.3 && r.late > 0.4 && r.late > r.early * 1.6 && r.by === 4108, r);
   check("seated: the back of the city wakes, her teal light out along it", r.glow0 && r.k === 1 && r.wake >= 3200, r);
   await shot('duct');
   r = await p.evaluate(() => { stand(2440, 4100); go(1); let terr = 0; for (let i = 0; i < 120 && !terr; i++){ go(1, ['ArrowRight', 'Space']); if (P.grnd && feet() === LC_TERR.y) terr = 1; }
@@ -496,12 +499,12 @@ let r;
     until(() => LEVEL.ltEnd.ph === 'walk', 400, () => { if (JELLY.away) away = true; if (LEVEL.ltHer && LEVEL.ltHer.down) down = true; if (P.crouch) knelt = true; if (P.dir < 0) turned = true; return ['ArrowRight']; });
     const carry = P.carry === LT_HER && !P.crouch; go(60, ['ArrowLeft']); go(30, ['ArrowLeft', 'ArrowUp']); const stay = P.x >= LT_CROWN.x0;
     const at = until(() => ltAtLift(), 400, ['ArrowRight']); go(2); go(1, ['ArrowUp']); const inn = LEVEL.ltEnd.ph === 'in', hid = PLAY_LC.hidePlayer();
-    let rose = 0; const w = until(() => !!LEVEL.fin, 400, () => { rose = Math.min(rose, LEVEL.ltEnd.oy); return []; }); const white = ltWhite(LEVEL);
+    let rose = 0, still = true; const w = until(() => !!LEVEL.fin, 600, () => { rose = Math.min(rose, LEVEL.ltEnd.oy); const q = LEVEL.ltEnd; if (q.t < LT_RIDE.voice[1] && q.oy !== 0) still = false; return []; }); const white = ltWhite(LEVEL);
     const fin = {still: LEVEL.fin.still, white: LEVEL.fin.white, b: LEVEL.fin.b}; until(() => gameover, 500, []);
-    return {song, t, away, down, knelt, turned, carry, stay, at, inn, hid, rose: Math.round(rose), w, white, fin, gameover, win, cp: lcSaved().cp, song2: SND.song, gone: rose < -VH}; });
-  check('the end: she slips off his pack to the stone; he kneels, stands with her in his arms (the crown his now); carries her to the glass lift in the back wall; Up, in; it shoots up out of sight; the white, THE GARDEN, under the Black Theme; the level won',
+    return {song, t, away, down, knelt, turned, carry, stay, at, inn, hid, rose: Math.round(rose), w, white, fin, gameover, win, cp: lcSaved().cp, song2: SND.song, gone: rose < -VH, still, voice: LT_VOICE}; });
+  check('the end: she slips off his pack to the stone; he kneels, stands with her in his arms (the crown his now); carries her to the glass lift in the back wall; Up, in; the car still while the old voice says YOU ARE ALONE...; it shoots up out of sight; the white, THE GARDEN, under the Black Theme; the level won',
     r.song === 'black' && r.t >= 0 && r.away && r.down && r.knelt && r.turned && r.carry && r.stay && r.at >= 0 && r.inn && r.hid && r.gone && r.w >= 0 && r.white > 0.8
-    && r.fin.still && r.fin.white && r.fin.b === 'THE GARDEN' && r.gameover && r.win && r.cp === 0 && r.song2 === 'black', r);
+    && r.still && r.voice === 'YOU ARE ALONE...' && r.fin.still && r.fin.white && r.fin.b === 'THE GARDEN' && r.gameover && r.win && r.cp === 0 && r.song2 === 'black', r);
   r = await p.evaluate(() => { fresh(10); stand(LT_SLIP - 4, LT_CROWN.y); go(2); until(() => LEVEL.ltEnd && LEVEL.ltEnd.ph === 'walk', 400, []);
     const lab = () => { draw(); return document.querySelector('#bJ span').textContent; }, away = lab();
     for (let i = 0; i < 4; i++){ go(1, ['ArrowDown']); go(3); } const kept = P.carry === LT_HER && LT_HER.held && !P.crouch;
@@ -512,6 +515,7 @@ let r;
     r.away === 'JUMP' && r.kept && r.at === 'UP' && r.kept2 && r.inn && r.after === 'JUMP', r);
   await p.evaluate(() => { fresh(10); stand(LT_SLIP - 4, LT_CROWN.y); go(2); go(LT_END.walk + 10); }); await shot('ch4_held');
   await p.evaluate(() => { fresh(10); stand(LT_SLIP - 4, LT_CROWN.y); go(2); until(() => LEVEL.ltEnd && LEVEL.ltEnd.ph === 'walk', 400, []); until(() => ltAtLift(), 400, ['ArrowRight']); until(() => (frame >> 4) & 1, 40, []); }); await shot('ch4_door');
+  await p.evaluate(() => { fresh(10); stand(LT_SLIP - 4, LT_CROWN.y); go(2); until(() => LEVEL.ltEnd && LEVEL.ltEnd.ph === 'walk', 400, []); until(() => ltAtLift(), 400, ['ArrowRight']); go(2); go(1, ['ArrowUp']); go(150); }); await shot('ch4_alone');
   await p.evaluate(() => { fresh(10); stand(LT_SLIP - 4, LT_CROWN.y); go(2); until(() => LEVEL.ltEnd && LEVEL.ltEnd.ph === 'walk', 400, []); until(() => ltAtLift(), 400, ['ArrowRight']); go(2); go(1, ['ArrowUp']); go(LT_RIDE.go + 8); }); await shot('ch4_lift');
   r = await p.evaluate(() => { fresh(9); stand(12500, LT_B1.y); go(2); LEVEL.ltW.x = P.x - 100; LEVEL.ltW.y = P.y - 58; let near = 9999, far = 0;
     for (let i = 0; i < 400; i++){ go(1, ['ArrowRight']); const d = Math.hypot(LEVEL.ltW.x - P.x - 5, LEVEL.ltW.y - P.y); near = Math.min(near, d); far = Math.max(far, d); }

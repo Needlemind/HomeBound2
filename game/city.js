@@ -389,7 +389,7 @@ const PLAY_LC = {
     updateCarry(LC_CARRY);
     updateSpout(LC_VENT_S); updateSpout(LC_V2_S); updateSpout(LC_JET_S);
     LC_B3.push = lcHeave(L);
-    updateBlocks(LC_BLOCKS, {lost: lcBlockLost, lean: b => b === LC_B3 ? 40 : BLOCK_LEAN, onLand: b => { if(b === LC_B1 && Math.abs(b.y + b.h - LC_DOCK.floor) < 1) b.sink = 1; }});
+    updateBlocks(LC_BLOCKS, {lost: lcBlockLost, lean: b => b === LC_B3 ? Math.round(40 - (40 - BLOCK_LEAN) * lcGive()) : BLOCK_LEAN, onLand: b => { if(b === LC_B1 && Math.abs(b.y + b.h - LC_DOCK.floor) < 1) b.sink = 1; }});
     if(!L.glow && !L.reachOn && !LC_B3.fall && lcB3Seated()){ LC_B3.y = LC_SLOT.y - LC_B3.h; lcGlowStart(L); }   // in its slot (settled to it: the kit's
                                                                                                                   //  fall can stop half a pixel short)
     // the view: its spot on the quay (the engine's marks); stood still on, the eye opens and the view begins. Its tall
@@ -416,7 +416,7 @@ const PLAY_LC = {
   drawWorldFront(){ drawLCFront(LEVEL); },
   drawLight(cx, cy){ drawLCLight(LEVEL, cx, cy); },
   drawGlow(cx, cy){ drawLCGlow(LEVEL, cx, cy); },
-  drawCaption(){ drawLCCaption(LEVEL); },
+  drawCaption(){ drawLCCaption(LEVEL); ltDrawVoice(LEVEL); },
   drawOverlay(){ drawLCOverlay(LEVEL); },
   endDelay: () => 20,
 };
@@ -511,7 +511,9 @@ function lcLossTentacle(L){
 // and out, it drops into their slot at the terrace's foot and stands in it a step high: and the back of the city wakes,
 // her light (teal, as she was) running out along it to their lock
 const lcB3Seated = () => LC_B3.x >= LC_SLOT.x0 - 0.5 && LC_B3.x + LC_B3.w <= LC_SLOT.x1 + 0.5 && Math.abs(LC_B3.y + LC_B3.h - LC_SLOT.y) < 1;
-function lcHeave(L){ return 0.12 + 0.3 * Math.max(0, Math.sin(L.t * 0.09)); }                         // (about 0.22 on average; the others 0.55)
+// It starts that heavy and gives as he works it (the owner's): the further he's pushed it, the easier, until it drops
+const lcGive = () => Math.max(0, Math.min(1, (LC_B3.x - LC_B3.start.x) / (LC_SLOT.x0 - LC_B3.start.x)));
+function lcHeave(L){ const k = lcGive(); return 0.12 + 0.33 * k + (0.3 - 0.2 * k) * Math.max(0, Math.sin(L.t * 0.09)); }   // (about 0.22 on average at first, near the others' 0.55 by the end)
 function lcGlowStart(L){ if(L.glow) return; L.glow = {t: 0}; L.wake = LC_W;
   SND.sfx('chime', 0.9, kitPan(LC_SLOT.x0), 0.8); SND.sfx('hum', 0.6, kitPan(LC_SLOT.x0), 0.7); SND.sfx('stomp', 0.5, kitPan(LC_SLOT.x0), 0.6); }
 const lcGlowK = L => L.glow ? Math.min(1, L.glow.t / 150) : 0;

@@ -16,7 +16,9 @@ const LT_LAND = {sink: 20, black: [24, 84], stir: 70, look: [96, 140], card: 120
 const LT_FELL = {crouch: 34, look: [34, 74], end: 80};             // the first fall: nothing; crouched a beat, a look back
 const LT_TRY = {reach: 90, k: 0.62, hold: 24, fall: 26};          // the dead door: her reach, slower than ever, short
 const LT_END = {slide: [50, 110], drop: 118, land: 126, turn: 136, kneel: [148, 210], call: 228, walk: 240};   // the slip and the catch (frames)
-const LT_RIDE = {step: 26, shut: [34, 52], hum: 54, go: 84, top: 15, white: [104, 170], fin: 164};   // in the lift: stepped in (the screen's depth), shut, gone up
+const LT_RIDE = {step: 26, shut: [34, 52], voice: [40, 290], hum: 270, go: 300, top: 15, white: [320, 386], fin: 380};   // in the lift: stepped in (the screen's depth), shut;
+// still, while the old voice speaks (the owner's: as he steps in); the chime; gone up
+const LT_VOICE = 'YOU ARE ALONE...';                                                            // (the owner's words)
 const LT_HER = {her: true, held: true, keep: true};                           // (P.carry while he holds her: his arms, the kit's c_ poses)
 const LT_BLACK = {rim: '#5a606c', tend: '#1a1c22', tip: '#8a90a0', line: '#1a1c22'};   // her, spent: shiny black (rim and tips: the sheen)
 
@@ -142,6 +144,10 @@ function ltEndTick(L){
   if(t === R.go) SND.sfx('rush', 0.7, 0, 0.5);
   if(t === R.fin && !L.fin){ L.fin = {t: 0, still: true, white: true, b: 'THE GARDEN'}; lcSaved().cp = 0; saveProgress(); }
 }
+// the old voice, as he steps into the lift with her (the owner's): over a dark band, the car still, its doors shut
+function ltDrawVoice(L){ const Q = L.ltEnd; if(!Q || Q.ph !== 'in') return; const [a, b] = LT_RIDE.voice; if(Q.t < a || Q.t > b) return;
+  const al = Math.min(1, (Q.t - a) / 30, (b - Q.t) / 30); ctx.fillStyle = `rgba(0,0,0,${(0.55 * al).toFixed(2)})`; ctx.fillRect(0, VH - 22, VW, 14);
+  drawOldVoice(LT_VOICE, VH - 18, al); }
 // her, drawn off his pack: sliding down it (stretching, as a drop does), hanging, falling; on the stone; in his arms
 function ltDrawHer(L){
   const draw = ltHerDraw, H = L.ltHer, back = H ? H.x : 0;

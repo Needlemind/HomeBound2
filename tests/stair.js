@@ -80,17 +80,19 @@ let r;
 
   // 8 THE YOUNG: one for each egg found, each its own colour, never teal; the tally's eggs go
   r = await p.evaluate(() => { until(() => !!ST.door, 1500, []); const cols = ST.kids.map(k => k.col[1]);
-    return {n: ST.kids.length, found: eggsTaken(), unique: new Set(cols).size === cols.length, teal: cols.includes(JELLY_COL[1])}; });
-  check('the young: the egg\'s own and one for each of the five eggs found, each its own colour, none teal', r.n === 6 && r.found === 5 && r.unique && !r.teal, r);
+    const H = stHerAt(ST), far = Math.max(...ST.kids.slice(1).map(k => Math.hypot(k.x - H.x, k.y - H.y)));
+    return {n: ST.kids.length, found: eggsTaken(), unique: new Set(cols).size === cols.length, teal: cols.includes(JELLY_COL[1]), far: Math.round(far)}; });
+  check('the young: the egg\'s own and one for each of the five eggs found, each its own colour, none teal; the rest round her', r.n === 6 && r.found === 5 && r.unique && !r.teal && r.far < 40, r);
 
   // 9 THE DOOR: the Landing's, in the water; her touch lights its signs; it opens; she goes in, he follows; the white
   r = await p.evaluate(() => { until(() => ST.door.open > 0, 800, []); const signs = ST_DOOR.needs.map((_, i) => bonusSign(ST_DOOR, i)).every(v => v === 1);
     until(() => !!ST.fin && ST.white >= 1, 2000, []); const H = stHerAt(ST);
     const a = {signs, white: ST.white, x: Math.round(P.x + 5), door: ST_DOOR.x, inDoor: H.x >= ST_DOOR.x && H.x <= ST_DOOR.x + ST_DOOR.w, kid: Math.round(ST.kids[0].x) === stPack().x};
+    const H2 = stHerAt(ST), near = Math.max(...ST.kids.slice(1).map(k => Math.hypot(k.x - H2.x, k.y - H2.y)));
     const t = until(() => LEVEL !== ST, 400, []);
-    return {...a, t, over: gameover, next: LEVEL === HC, hand: !!HC_HANDOFF, ph: HC.ph}; });
-  check('the door: the Landing\'s sealed door in the water; her touch lights every sign; it opens; she goes in, he follows with the youngling; the white; straight on to the homecoming, no card',
-    r.signs && r.t > 0 && r.white === 1 && r.x >= r.door && r.inDoor && r.kid && !r.over && r.next && r.hand && r.ph === 'door', r);
+    return {...a, near: Math.round(near), t, over: gameover, next: LEVEL === HC, hand: !!HC_HANDOFF, ph: HC.ph}; });
+  check('the door: the Landing\'s sealed door in the water; her touch lights every sign; it opens; she goes in, he follows with the youngling; the white; straight on to the homecoming, no card; the young closed in round her',
+    r.near < 12 && r.signs && r.t > 0 && r.white === 1 && r.x >= r.door && r.inDoor && r.kid && !r.over && r.next && r.hand && r.ph === 'door', r);
   await shot('end');
 
   // 10 THE COUNT: none found, the egg's own alone; all ten found, eleven

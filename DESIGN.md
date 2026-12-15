@@ -2402,8 +2402,8 @@ seconds. It plays itself: no key does anything.
   of the egg's light and circling where it lay. The tally comes, and its eggs go out one by one as they rise.
 - **The door:** the Landing's sealed door (the same door, signs and carving: `SH1_BONUS`), out of nothing in the water
   to the east, dark among the white. She floats to it and touches it: its signs light one by one and stay lit; it
-  opens, its halves parting on light. She goes in; he walks in after her, the youngling on his pack. The other young
-  stay. The white.
+  opens, its halves parting on light. She goes in, the young closing in round her; he walks in after her, the youngling
+  on his pack. The white.
 - **No card** (2026-12-15, with the homecoming built): out of the white straight into the homecoming, as the Garden goes
   into the Stair.
 - **Password:** ASCEND, a stand-in: the owner's to choose.
@@ -2411,8 +2411,8 @@ seconds. It plays itself: no key does anything.
 **Open (2026-12-15):**
 - **The name.** THE STAIR still fits (he walks down one), but the level is now about the water. The owner's to keep or
   change.
-- **The other young.** "The three of them go through" is built as written: the young he hatched stay behind, circling
-  the broken egg. Say if they should come through too.
+- ~~**The other young.**~~ *Settled (the owner's, 2026-12-15): "they float around Jelly, wherever she goes." Built: once
+  risen they circle her, not the egg, and go through the door with her.*
 
 ### The old voice, brought back
 **Decided (the owner's):** every one of the old voice's lines comes back on screen through the ending, each at its
@@ -2476,11 +2476,13 @@ our Jelly remains behind. Floating in the air." How to end it from there is the 
 
 **As built (2026-12-15)** (`game/homecoming.js`, `tests/homecoming.js`):
 - **Where:** the Landing itself, its ground, water, sky and sealed door, as he left it. In the list it is level 12, THE
-  HOMECOMING, after the Stair (so it can be chosen from the level select); in the story it is a scene: it plays
-  itself but for the one press. Password KESTREL, a stand-in: the owner's to choose. The test area is now level 13.
+  HOMECOMING (the name the owner's, 2026-12-15), after the Stair (so it can be chosen from the level select); in the
+  story it is a scene: it plays itself but for the one press. Password JELLY (the owner's). The test area is now level 13.
 - **The door:** out of the Stair's white. The door's signs light one by one; it opens on teal light. She floats out,
   up into the air above the water, her gold rim; he fades out of the light, his helmet gold, the youngling on his pack,
-  wades to beneath her and looks up. The door closes.
+  wades to beneath her and looks up. The young he hatched (one per egg found) come out after her one by one and float
+  round her from then on, wherever she goes: at the goodbye, and in the last shot under the title (the owner's,
+  2026-12-15). With no eggs found there are none; the orange alone rides his pack. The door closes.
 - **The wipe:** the door's last frame swept away to the right, a clean edge, the Kestrel behind it. He stands at her
   nose, facing the sea; Jelly floats to him, above and ahead, and her tentacle comes down onto his glass, a soft gold
   light where it touches. The youngling reaches over his shoulder for her.
@@ -2726,6 +2728,7 @@ heavy landings. As built (supersedes the dead door's long way, the shaft and the
 
 | Date | Change |
 |---|---|
+| 2026-12-15 | The owner's: the homecoming's password JELLY and its name kept; the young he hatched float round Jelly wherever she goes (section 9, "The other young" settled): in the Stair they circle her, not the egg, and go through the door with her; in the homecoming they come out after her and stay round her to the last shot. Whether two self-playing levels in a row work is left to play testing. |
 | 2026-12-15 | THE HOMECOMING built (level 12; section 9, the owner's: "I agree with all of those points. Please build it"): the homecoming's five points Decided. On the Landing itself: the sealed door opens from inside, Jelly floats out into the air, Barnes after her (gold helmet, the orange youngling), the door closes; a wipe to the Kestrel; her tentacle on his glass, the youngling reaching; the one action, Up, to board; the canopy, his gold helmet in the glass; the Kestrel lifts and goes; the camera stays with her; one ping; her tune home on D (the songs HOMECOMING and HOME); the title over her; THE END; FIRE to the title screen. The Stair now goes straight on with no card. Password KESTREL, a stand-in. The test area is now level 13. |
 | 2026-12-15 | The release report (`tools/stats.js`) grows (the owner's): the history (commits, merges, pull requests, conversations), the design (decisions recorded, words written), the game (levels, and the music: each track's length and the total), and who found each bug grouped however a session wrote it. Not run as a report until release. |
 | 2026-12-15 | The owner's: the Stair rebuilt as a water level (section 9). No climb, crawl or bath: he steps down into white and gold water by himself, the background kept; his air runs out, no blackout; two beats; he collapses, her in front of him within reach of the egg (a little bigger, its gold crack kept); her touch, the egg's glow, her colours flashing to teal and gold, his helmet gold with an anamorphic flare (smooth light); the Gold theme; the orange youngling onto his pack; one young per egg found (eleven at most: section 9 point 1 settled); the Landing's sealed door in the water, her touch, the three through it, the other young staying. It plays itself. A homecoming proposed (her touch on his glass, Up to board, the last shot on her with one ping). Open: the level's name; whether the other young come through. |

@@ -3,7 +3,8 @@
 // Played on the Landing itself (its ground, water, sky and sealed door: game/landing.js, game/shallows-art.js), as it
 // was when he left. From the Stair's white, straight on.
 //   THE DOOR       the sealed door, glowing as it always did; its signs light, and it opens, for the first time, from
-//                  inside. Jelly floats out into the air (she doesn't need the water now), gold. Barnes wades out after
+//                  inside. Jelly floats out into the air (she doesn't need the water now), gold, the young he hatched
+//                  coming out after her one by one, to float round her wherever she goes. Barnes wades out after
 //                  her, his helmet gold, the orange youngling on his pack, and looks up at her. The door closes. No
 //                  watcher birds: their work is done
 //   THE WIPE       a wipe across (the owner's "Star Wars style"), to the Kestrel on the beach where he set her down
@@ -12,7 +13,7 @@
 //   UP             the one thing the player does, and the last: Up, to board (the word over the cockpit; a touch
 //                  screen's Jump button says UP). He turns, the canopy slides back, he climbs in, it closes: his gold
 //                  helmet in the glass
-//   THE LAST SHOT  the Kestrel lifts and goes. The camera stays with her, floating in the air, alone, gold, watching it
+//   THE LAST SHOT  the Kestrel lifts and goes. The camera stays with her, floating in the air, gold, her young round her, watching it
 //                  go. The sonar's ping, once: her goodbye. Her tune resolves, home on D. The title over her. The end
 // Nothing in it can go wrong; the keys do nothing but Up, and only at the end.
 
@@ -55,6 +56,22 @@ function hcReset(L){
   L.t = 0; L.ph = 'door'; L.wipe = null; L.b = null; L.up = null; L.white = 1; L.her = {x: HC_DOOR.x + 10, y: HC_DOOR.y + 14}; L.ship = {x: 0, y: 0, k: 0};
   L.door = {open: 0, a: 1}; L.snap = null; L.ping = 0; L.title = 0; L.him = 0; L.dust = 0;
   HC_DOOR.t = 0; heavenClear();
+  L.kids = []; for(let i = 1; i < stKidCount(); i++) L.kids.push({i, col: ST_KID_COLS[i % ST_KID_COLS.length], ph: i * 1.7, x: HC_DOOR.x + 10, y: HC_DOOR.y + 14, t: 0});   // the young: one per egg found
+}
+// the young (all but the orange, on his pack): out of the door with her, then round her, wherever she goes (the owner's, 2026-12-15)
+function hcKids(L, snap){
+  const H = L.her;
+  for(const k of L.kids){ const ang = frame * 0.014 + k.ph, rx = 14 + (k.i % 3) * 7, ry = 6 + (k.i % 2) * 4, tx = H.x + Math.cos(ang) * rx, ty = H.y - 2 + Math.sin(ang * 1.3) * ry;
+    if(snap){ k.x = tx; k.y = ty; continue; }
+    if(L.ph === 'door' && L.t < HC_T.her[0] + k.i * 6){ k.x = HC_DOOR.x + 10; k.y = HC_DOOR.y + 14; continue; }   // (inside until she's out; then one by one)
+    k.t++; const sp = Math.min(0.05, 0.012 + k.t * 0.0005); k.x += (tx - k.x) * sp; k.y += (ty - k.y) * sp; }
+}
+function hcDrawKids(L){
+  const out = L.kids.filter(k => L.ph !== 'door' || L.t >= HC_T.her[0] + k.i * 6); if(!out.length) return;
+  const sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = true; ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for(const k of out) stSoft(k.x, k.y + 2, 7, 0.22, parseInt(k.col[1].slice(1, 3), 16) + ',' + parseInt(k.col[1].slice(3, 5), 16) + ',' + parseInt(k.col[1].slice(5, 7), 16));
+  ctx.restore(); ctx.imageSmoothingEnabled = sm;
+  for(const k of out) stDrawKid(k);
 }
 function hcPlace(){ P.dir = 1; P.anim = 0; P.at = 0; P.vx = 0; P.x = HC_DOOR.x + 5; P.y = SH1_BED - P.h; camX = HC_A.cam.x; camY = HC_A.cam.y; }   // (after the engine's reset has placed him)
 const hcEase = u => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); };
@@ -65,6 +82,7 @@ function hcTick(){
   const L = HC; L.t++; if(L.t === 1) hcPlace();
   if(L.ph === 'door') hcDoor(L);
   if(L.ph === 'beach') hcBeach(L);
+  hcKids(L);
 }
 // the door: it opens from inside; she, then he; it closes; the wipe
 function hcDoor(L){
@@ -90,7 +108,7 @@ function hcDoor(L){
 function hcToBeach(L){
   L.ph = 'beach'; L.b = {t: 0};
   P.x = HC_B.stand; P.y = 300 - P.h; P.dir = 1; P.anim = 0; P.vx = 0;
-  L.her = {...HC_B.her}; camX = HC_B.cam.x; camY = HC_B.cam.y;
+  L.her = {...HC_B.her}; camX = HC_B.cam.x; camY = HC_B.cam.y; hcKids(L, true);
 }
 function hcBeach(L){
   const W = L.wipe; if(W){ W.t++; if(W.t >= HC_T.wipe[1] - HC_T.wipe[0]) L.wipe = null; }
@@ -194,7 +212,7 @@ function drawHCWorld(L){
 function drawHCFront(L, cx, cy){
   ctx.save(); ctx.translate(-cx, -cy);
   drawWeed(SH1_WEED);
-  hcDrawHer(L); hcDrawTouch(L);
+  hcDrawKids(L); hcDrawHer(L); hcDrawTouch(L);
   ctx.restore();
 }
 function drawHCOverlay(L){

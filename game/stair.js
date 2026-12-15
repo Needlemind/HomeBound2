@@ -156,8 +156,9 @@ function stKidTick(L, k){
     if(k.t < Hh.pop){ k.x = ST_EGG.x + Math.sin(k.t * 0.3) * 0.5; k.y = ST_FB - 6 - k.t / Hh.pop * 10; return; }   // out of the shell, up
     if(k.t < Hh.pop + Hh.leap){ const u = (k.t - Hh.pop) / Hh.leap, e = u * u * (3 - 2 * u); k.x = from.x + (pack.x - from.x) * e; k.y = from.y + (pack.y - from.y) * e - Math.sin(u * Math.PI) * 16; return; }   // the leap
     const n = k.t - Hh.pop - Hh.leap; k.x = pack.x; k.y = pack.y - (n < Hh.nestle ? Math.sin(n / Hh.nestle * Math.PI) * 2 : 0); return; }   // on his pack, settling
-  const ang = frame * 0.014 + k.ph, rx = 14 + (k.i % 3) * 7, ry = 6 + (k.i % 2) * 4;                  // the rest: up from the egg's light, round where it was
-  const tx = ST_EGG.x + Math.cos(ang) * rx, ty = ST_FB - 30 + Math.sin(ang * 1.3) * ry, sp = Math.min(0.04, 0.01 + k.t * 0.0004);
+  // the rest: up from the egg's light, then round her, wherever she goes (the owner's, 2026-12-15); closing in on her at the door
+  const H = stHerAt(L), close = L.fin ? Math.max(0, 1 - L.fin.t / 40) : 1, ang = frame * 0.014 + k.ph, rx = (14 + (k.i % 3) * 7) * close, ry = (6 + (k.i % 2) * 4) * close;
+  const tx = H.x + Math.cos(ang) * rx, ty = H.y - 2 + Math.sin(ang * 1.3) * ry, sp = Math.min(0.04, 0.01 + k.t * 0.0004);
   if(k.t < 50){ k.y -= 0.5; k.x += Math.sin(k.t * 0.1 + k.ph) * 0.3; } else { k.x += (tx - k.x) * sp; k.y += (ty - k.y) * sp; }
 }
 function stPack(){ return {x: Math.round(P.x) + (P.dir > 0 ? -3 : 13), y: Math.round(P.y + P.h - STAND_H) + 3}; }   // where she rode all game, on his pack

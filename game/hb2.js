@@ -26,7 +26,7 @@ LEVELS.push(
    build(){ gdBake(); this.terrain = GD_ART.ground; }},
   {L:ST, num:11, name:'THE STAIR', password:'ASCEND', hint:'', song:'stair', also:[{song:'gold', name:'THE GOLD THEME'}],   // (the password a stand-in: the owner's to choose)
     build(){ stBake(); this.terrain = ST_ART.stair; }},
-  {L:HC, num:12, name:'THE HOMECOMING', password:'KESTREL', hint:'', song:'homecoming', also:[{song:'home', name:'HOME'}], drawEnd: t => drawHomecomingEnd(t),   // (the password a stand-in: the owner's to choose)
+  {L:HC, num:12, name:'THE HOMECOMING', password:'JELLY', hint:'', song:'homecoming', also:[{song:'home', name:'HOME'}], drawEnd: t => drawHomecomingEnd(t),   // (the password the owner's)
    build(){ hcBake(); const E = LEVELS.find(l => l.L === SH1); if(!E.terrain) E.build(); this.terrain = E.terrain; }},
   {L:TA, num:13, name:'TEST AREA', password:'BENCH', hint:'THE WORKBENCH: A PLACE TO TRY THINGS', song:'crags', noJukebox: true,
    build(){ this.terrain = buildTestTerrain(TA); }},

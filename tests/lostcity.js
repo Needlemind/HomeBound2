@@ -502,9 +502,9 @@ let r;
     let rose = 0, still = true; const w = until(() => !!LEVEL.fin, 600, () => { rose = Math.min(rose, LEVEL.ltEnd.oy); const q = LEVEL.ltEnd; if (q.t < LT_RIDE.voice[1] && q.oy !== 0) still = false; return []; }); const white = ltWhite(LEVEL);
     const fin = {still: LEVEL.fin.still, white: LEVEL.fin.white, b: LEVEL.fin.b}; until(() => gameover, 500, []);
     return {song, t, away, down, knelt, turned, carry, stay, at, inn, hid, rose: Math.round(rose), w, white, fin, gameover, win, cp: lcSaved().cp, song2: SND.song, gone: rose < -VH, still, voice: LT_VOICE}; });
-  check('the end: she slips off his pack to the stone; he kneels, stands with her in his arms (the crown his now); carries her to the glass lift in the back wall; Up, in; the car still while the old voice says YOU ARE ALONE...; it shoots up out of sight; the white, THE GARDEN, under the Black Theme; the level won',
+  check('the end: she slips off his pack to the stone; he kneels, stands with her in his arms (the crown his now); carries her to the glass lift in the back wall; Up, in; the car still while the old voice says YOU ARE ALONE; it shoots up out of sight; the white, THE GARDEN, under the Black Theme; the level won',
     r.song === 'black' && r.t >= 0 && r.away && r.down && r.knelt && r.turned && r.carry && r.stay && r.at >= 0 && r.inn && r.hid && r.gone && r.w >= 0 && r.white > 0.8
-    && r.still && r.voice === 'YOU ARE ALONE...' && r.fin.still && r.fin.white && r.fin.b === 'THE GARDEN' && r.gameover && r.win && r.cp === 0 && r.song2 === 'black', r);
+    && r.still && r.voice === 'YOU ARE ALONE' && r.fin.still && r.fin.white && r.fin.b === 'THE GARDEN' && r.gameover && r.win && r.cp === 0 && r.song2 === 'black', r);
   r = await p.evaluate(() => { fresh(10); stand(LT_SLIP - 4, LT_CROWN.y); go(2); until(() => LEVEL.ltEnd && LEVEL.ltEnd.ph === 'walk', 400, []);
     const lab = () => { draw(); return document.querySelector('#bJ span').textContent; }, away = lab();
     for (let i = 0; i < 4; i++){ go(1, ['ArrowDown']); go(3); } const kept = P.carry === LT_HER && LT_HER.held && !P.crouch;

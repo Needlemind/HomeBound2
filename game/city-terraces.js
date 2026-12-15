@@ -18,7 +18,7 @@ const LT_TRY = {reach: 90, k: 0.62, hold: 24, fall: 26};          // the dead do
 const LT_END = {slide: [50, 110], drop: 118, land: 126, turn: 136, kneel: [148, 210], call: 228, walk: 240};   // the slip and the catch (frames)
 const LT_RIDE = {step: 26, shut: [34, 52], voice: [40, 290], hum: 270, go: 300, top: 15, white: [320, 386], fin: 380};   // in the lift: stepped in (the screen's depth), shut;
 // still, while the old voice speaks (the owner's: as he steps in); the chime; gone up
-const LT_VOICE = 'YOU ARE ALONE...';                                                            // (the owner's words)
+const LT_VOICE = 'YOU ARE ALONE';                                                              // (the owner's words)
 const LT_HER = {her: true, held: true, keep: true};                           // (P.carry while he holds her: his arms, the kit's c_ poses)
 const LT_BLACK = {rim: '#5a606c', tend: '#1a1c22', tip: '#8a90a0', line: '#1a1c22'};   // her, spent: shiny black (rim and tips: the sheen)
 

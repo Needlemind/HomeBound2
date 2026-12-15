@@ -2370,26 +2370,28 @@ His helmet has a gold sheen too. They're strong.
 ### The old voice, brought back
 **Decided (the owner's):** every one of the old voice's lines comes back on screen through the ending, each at its
 point, with its action happening on screen as it shows. **Built (the owner's, 2026-12-15): all eight come back in the
-Garden,** on the walk to the flower, in reverse order (the Garden, above). The Stair's placings in the table were
-proposed before that: **Open,** whether the lines come again on the Stair as well, or the Stair has none of its own. **Decided (the owner's, 2026-12-15): from the Lost City's lift
+Garden,** on the walk to the flower, in reverse order (the Garden, above). The Stair is silent but for one line at its
+end (below). **Decided (the owner's, 2026-12-15): from the Lost City's lift
 on, every old voice line is heavenly** ("All of the ancient voice from here on in should be heavenly. This is the pay
 off"): no judder, no flicker, no dark band; gold letters lit one by one, each with a soft glow, breathing
 (`engine/vistas.js`, `heavenSay`). It can stay on screen across a level's end (YOU ARE ALONE does, lift to Garden). **Proposed,** the eight lines in order (where each first spoke; the Wreck's mural line, still to be written, would make nine):
 
-| Line | First heard | In the ending | What is happening |
-|---|---|---|---|
-| YOU ARE ALONE | The Lost City's end, as he enters the lift | Held from the lift through the white into the Garden; it fades as the flower comes into view (built) | He walks into the white carrying her, head hung |
-| ARE YOU QUICK ENOUGH? | The Deep Run | **Open** (the owner's, 2026-12-15: the Garden's line is YOU ARE ALONE only) | (was: the Garden's mural, as the flower goes in) |
-| THE END IS NEAR | The Lost City's view | The foot of the Stair | The camera looks up the stairway to the light at its top |
-| CAN YOU CARRY THE BURDEN? | The Spouts | His first steps up | Carrying her, the climb begun |
-| HAVE YOU GOT THE STRENGTH? | The Coral (the push) | Part way up | His pace starts to drop |
-| YOU ARE A WRECK! | The Wreck | Near the top | He stumbles and goes down on one knee, holding her |
-| YOU WILL CRAWL IN THE END | The landing | The last stairs | He goes onto hands and knees and crawls, carrying her, to the top |
-| MIND YOU DON'T FALL! | The Crags' view | The bath | He lowers her into the water and lets her go |
+| Line | First heard | In the ending (built: the Garden's walk to the flower) |
+|---|---|---|
+| YOU ARE ALONE | The Lost City's end, as he enters the lift | Held from the lift through the white into the Garden, until the first of the others |
+| THE END IS NEAR | The Lost City's view | The walk, first |
+| YOU ARE A WRECK! | The Wreck | Second |
+| ARE YOU QUICK ENOUGH? | The Deep Run | Third |
+| HAVE YOU GOT THE STRENGTH? | The Coral (the push) | Fourth |
+| MIND YOU DON'T FALL! | The Crags' view | Fifth |
+| CAN YOU CARRY THE BURDEN? | The Spouts | Sixth |
+| YOU WILL CRAWL IN THE END | The landing | Last, as the flower comes into view; it fades as he kneels |
 
-That gives the Stair its rhythm: four lines spaced up it, each one a step further gone. The last line comes as he lets
-her go into the water: a warning about falling, said as he gives her up. None after that: his getting in, the
-stillness and the rising have no words.
+**Decided (the owner's, 2026-12-15): the Stair is silent, apart from one line at the end.** The climb, the crawl and
+the bath carry no words: the lines have had their moment in the Garden. *(Before: four lines spaced up the Stair, each a
+step further gone, CRAWL as he went onto hands and knees and MIND YOU DON'T FALL! as he let her go into the water;
+retired.)* **Open:** which line comes at the end, and exactly where (a new line, the owner's words, or one of the
+eight again).
 
 ### The eggs
 - **Every player ends with a new jelly** (the owner's), whatever its colour, never teal. That is what the bath's egg
@@ -2636,6 +2638,7 @@ heavy landings. As built (supersedes the dead door's long way, the shaft and the
 
 | Date | Change |
 |---|---|
+| 2026-12-15 | The owner's: the Stair is silent, apart from one line at the end (which line, and where: Open). The old plan of four lines spaced up the Stair retired; section 9's table now shows where each line comes back on the Garden's walk. Walking back on that walk replays nothing (the owner's: keep it as it is). Docs only. |
 | 2026-12-15 | The owner's: on the Garden's walk to the flower, after YOU ARE ALONE, the old voice's seven other lines, heavenly, in reverse order of first hearing, each at its place on the way, dissolving between them; the last fades as he kneels (it no longer fades as the flower comes into view). Long lines tracked in a little to keep a margin. Whether the lines come again on the Stair: Open. |
 | 2026-12-15 | The Garden's art pass (the owner's: "too pixelated... honey light... a mystery"): depth of field (only his plane in pixels; the rows behind him and the ground's face soft), honey light (a warm grade, a bloom, slow shafts; never on her), two blurred rows in front, bokeh behind and in front. The Garden's own exception to pixels for things. |
 | 2026-12-15 | The owner's: the flower's theme in the jukebox, as THE FLOWER THEME after the Garden's song (its own cut, `flowerjb`: the theme and one held phrase, about 23 seconds, looping; in the level it holds on E over D to the mural). |

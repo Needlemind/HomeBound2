@@ -2327,7 +2327,7 @@ dry, no bar. One floor (3930) under low roofs, west to east:
   gait. **Scavengers of the makers' city (the owner's):** each carries a shard of their pale stone on its back, as a
   hermit crab does (a piece of a lamp ring, a carved slab with a dead rune that flickers now and then, a spike, a
   piece of a bell's dome; a few go bare), picked from the heaps they nest in: they wear the city's own palette, read
-  in the dark by its stone catching her light (warmed to cream where it's near her, cooling to grey away from her), and say without words that they are picking it apart. Amber eyes
+  in the dark by its stone catching her light (warmed to cream where it's near her, cooling to grey away from her; the warm reach shrinks a step with each loss, as her light does), and say without words that they are picking it apart. Amber eyes
   (warm is danger in this level: the gloams are gold), blinking now and then; stung, grey with legs curled. In the chase they pour along
   the floor, ride over each other's backs and hang from the roof. The void (the Lost City's first real depth): four layers baked once and drawn at their own
   depth's pace (`depthK`): the far side of the round hollow, tier on tier of their windows bowing toward the eye at
@@ -2350,6 +2350,7 @@ dry, no bar. One floor (3930) under low roofs, west to east:
 |---|---|
 | 2026-12-15 | The Lost City's chapter 2, the owner's decision: a quick swimmer can skip the dome and reach room 3 on one bar. Leave it: well done them. |
 | 2026-12-15 | The Lost City's chapter 2 (the owner's bug): a blackout after taking the vent's stone leaves it at his feet where he wakes, not home on the bottom, out of sight below room 2. |
+| 2026-12-15 | The shards' warm reach shrinks with her light, a step a loss (the owner's). Their bodies still catch her light out to the same range, so a swarm still reads. |
 | 2026-12-15 | The scuttlers' shards warmed where her light hits them (the owner's). |
 | 2026-12-15 | The scuttlers as scavengers (the owner's): each carries a shard of the makers' pale stone; their green light dropped, amber eyes kept. |
 | 2026-12-15 | Scuttler glimpses through chapters 1 and 2 (the owner's): visual only, bolting into cracks as he nears. |

@@ -247,10 +247,11 @@ function lwScutGlow(S, a, i){
   if(a <= 0 || (S.mode === 'out' && S.t < 0)) return;
   const grey = S.mode === 'stung' || (S.mode === 'flee' && S.t < 30); if(grey) return;
   const M = lwScutMap(S); if(M.sink >= 11) return;
-  const near = Math.max(0, 1 - Math.hypot(S.x - (P.x + 5), S.y - (P.y + 12)) / 110);           // her light, catching them
+  const d = Math.hypot(S.x - (P.x + 5), S.y - (P.y + 12)), near = Math.max(0, 1 - d / 110);   // her light, catching them
+  const wr = 110 * lcHer().r / LC_HER_R[0], warm = wr > 0 ? Math.max(0, 1 - d / wr) : 0;          // (its warmth: shrinking with her light, a step a loss)
   lwDrawScut(S, a * (0.28 + 0.5 * near));
   const {px} = M, kind = lwShardKind(S), lit = a * (0.5 + 0.5 * near);                         // the shard: pale stone, catching her light
-  if(kind < 4){ ctx.globalAlpha = lit; lwShard(M, kind, false); const w = near * near;             // and warmed where her light hits it
+  if(kind < 4){ ctx.globalAlpha = lit; lwShard(M, kind, false); const w = warm * warm;             // and warmed where her light hits it
     if(w > 0.02){ ctx.globalAlpha = a * Math.min(1, w * 1.3); lwShard(M, kind, false, true); } ctx.globalAlpha = 1; }
   if(kind === 1 && ((frame + i * 53) % 220) < 40) px(-1, -13, 2, 1, `rgba(90,220,200,${(0.35 * a * Math.sin(((frame + i * 53) % 220) / 40 * Math.PI)).toFixed(2)})`);   // (its rune: a flicker, nearly gone)
   const blink = ((frame + i * 37) % 160) < 6; if(blink) return;                                  // (now and then one blinks)

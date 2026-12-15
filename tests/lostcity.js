@@ -9,7 +9,7 @@
 // blackouts (waking in the last room; the stone home to the bottom); the light-well's glide, their door; the watchers above the water.
 // Chapter 3, THE WARREN: the swarm (every one stung, none resting her); the loss (a dud; she darkens); the chase (outrun at a
 // run, caught at a walk: back to the loss, never replayed); their duct; the long glide on the void's warm air; lost in the
-// void (back to its mouth); the Terraces: chapter 4 (spent on landing, the pit, the egg's hollow, the dead door, the ledges and the grate, the shaft's columns and girder, the stair, the slip and the catch, the white, the end).
+// void (back to its mouth); the Terraces: chapter 4 (spent on landing, the pit, the egg's hollow, the dead door, the ledges and the grate, the undercroft's loop and its wall of dead doors, the cellar, the shaft's columns, rim ledges, balcony and girder, the court, the hanging terraces, the slip and the catch, the glass lift, the white, the Black Theme, the city beyond in depth).
 // Resumed at the dock; Restart back to it.
 //   node tests/lostcity.js     Every line PASS; last line []. Screenshots tests/out/lostcity_*.png
 const path = require('path'), fs = require('fs');
@@ -29,6 +29,14 @@ let r;
       camX = Math.max(0, Math.min(WW - VW, P.x - VW / 2)); camY = Math.max(0, Math.min(CAM_MAXY, P.y - VH * 0.55)); };
     window.feet = () => Math.round(P.y + P.h);
     window.until = (f, max, keys) => { for (let i = 0; i < max; i++){ if (f()) return i; go(1, typeof keys === 'function' ? keys() : keys); } return f() ? max : -1; };
+    // a jump from where he stands onto a ledge T ({x0, x1, y}), as a player might: some run-up toward it, then Up (held
+    // long or short) with the direction from the start or a little late; the first way that lands there (null: none)
+    window.hop = (sx, sy, T, dirs = ['ArrowRight', 'ArrowLeft'], runs = [0, 4, 8, 12, 16, 20, 26, 34, 44, 55]) => {
+      for (const dk of dirs) for (const run of runs) for (const late of run ? [0] : [0, 4, 8, 12, 16, 20, 26]) for (const hold of [40, 12]) {
+        stand(sx, sy); go(2); let off = false; for (let r = 0; r < run; r++){ go(1, [dk]); if (!P.grnd){ off = true; break; } } if (off) continue;
+        let i = 0; const keys = () => { const k = []; if (i < hold) k.push('ArrowUp'); if (i >= late) k.push(dk); i++; return k; };
+        for (let f = 0; f < 160; f++){ go(1, keys()); if (f > 3 && P.grnd){ if (Math.abs(feet() - T.y) < 1 && P.x + 5 >= T.x0 && P.x + 5 <= T.x1) return {dk, run, late, hold}; break; } } }
+      return null; };
   });
   const shot = async n => { await p.evaluate(() => { ctx.setTransform(3, 0, 0, 3, 0, 0); ctx.globalAlpha = 1; draw(); }); await p.screenshot({ path: path.join(OUT, `lostcity_${n}.png`) }); };
   const check = (name, ok, detail) => console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${ok ? '' : '  ' + JSON.stringify(detail)}`);
@@ -388,8 +396,9 @@ let r;
     until(() => !LEVEL.lwFall, 200, []); return {t, x: Math.round(P.x), feet: feet()}; });
   check('lost in the void (let go of her): black, and back on its mouth\'s ledge', r.t >= 0 && r.x === 9730 && r.feet === 3930, r);
   // chapter 4, THE TERRACES (game/city-terraces.js): spent on landing; the first edge (no chute), the pit's block, the
-  // egg's hollow; the dead door, the ledges over its wall, the grate under it; the shaft: the columns, the floor's steps,
-  // the girder; the far terrace; the stair, slow; the slip, the catch, the white; the one watcher
+  // egg's hollow; the dead door, the ledges over its wall, the grate under it; the undercroft (its loop, its wall of dead
+  // doors, the cellar under it); the shaft (the columns, the rim's ledges, the balcony, the girder); the court; the
+  // hanging terraces; the slip, the catch, the glass lift, the white; the one watcher; the city beyond in depth
   r = await p.evaluate(() => { fresh(7); LEVEL.chase = null; stand(LW_TERR[0][0] + 20, LW_TERR[0][1]); go(2); const land = !!LEVEL.ltLand, vx = []; let looked = false;
     for (let i = 0; i < 160; i++){ go(1, ['ArrowRight']); vx.push(Math.abs(P.vx)); if (P.dir < 0) looked = true; }
     return {land, held: vx.slice(0, 100).every(v => v < 0.01), looked, dark: JELLY.dark, noChute: !!LEVEL.noChute, chute: CHUTE.has(), cp: LEVEL.cp, saved: lcSaved().cp, card: LEVEL.card && LEVEL.card.b, flock: LEVEL.flock.length}; });
@@ -421,44 +430,94 @@ let r;
   r = await p.evaluate(() => { fresh(9); const L = LT_LEDGES; stand(L[0][0] - 24, LT_F1.y); go(2);
     for (const [lx] of L){ until(() => P.grnd && P.x + 5 > lx - 6, 200, ['ArrowRight']); go(1, ['ArrowUp']); until(() => P.grnd && P.vy === 0, 120, ['ArrowRight']); }
     until(() => P.x > LT_WALL.x0 + 20, 200, ['ArrowRight', 'ArrowUp']); until(() => P.grnd, 100); const over = {x: Math.round(P.x), feet: feet()};
-    const t = until(() => P.grnd && feet() === LT_B1.y, 400, ['ArrowRight']); return {over, t, x: Math.round(P.x)}; });
-  check('the long way: up the ledges over the door\'s wall to the terrace above; through its break down to the lower one',
-    r.over.feet === 4196 && r.over.x > 12320 && r.t >= 0 && r.x >= 12930 && r.x < 13000, r);
+    const t = until(() => P.grnd && feet() !== LT_U1.y, 400, ['ArrowRight']); const throat = feet();
+    for (let i = 0; i < 3 && feet() !== LT_B1.y; i++){ go(3, ['ArrowDown']); until(() => P.grnd, 200, []); } return {over, t, throat, low: feet(), x: Math.round(P.x), K: {u1: LT_U1.y, l2: LT_LOOP[2][1], b1: LT_B1.y}}; });
+  check('the long way: up the ledges over the door\'s wall to the terrace above; walked into its break, a ledge in its throat; Down (and down), the lower terrace',
+    r.over.feet === r.K.u1 && r.over.x > 12320 && r.t >= 0 && r.throat === r.K.l2 && r.low === r.K.b1, r);
   r = await p.evaluate(() => { fresh(9); stand(LT_GRATE.x0 + 6, LT_F1.y); go(2); go(3, ['ArrowDown']); go(10); const under = feet();
     const t = until(() => P.x > LT_EXIT.x0 + 4, 500, ['ArrowDown', 'ArrowRight']); const u = until(() => feet() === LT_B1.y && P.grnd && P.x > LT_EXIT.x1, 200, ['ArrowRight', 'ArrowUp']);
     return {under, t, u, x: Math.round(P.x)}; });
   check('the hidden way: Down through the broken grate; a crawl under the door; up beyond it', r.under === 4402 && r.t >= 0 && r.u >= 0, r);
   await shot('ch4_grate');
-  r = await p.evaluate(() => { fresh(9); stand(LT_B1.x1 - 120, LT_B1.y); go(2);
-    const t = until(() => P.x > LT_F2.x0 + 6 && P.grnd && feet() === LT_F2.y, 900, () => P.grnd && feet() === LT_B1.y && [LT_B1.x1, ...LT_COLS.map(x => x + LT_COL_W)].some(e => P.x + 10 > e - 3 && P.x + 10 < e + 1) ? ['ArrowRight', 'ArrowUp'] : ['ArrowRight']);
-    stand(LT_COLS[1] - 30, LT_SHAFT.floor); go(2); const out = until(() => P.grnd && feet() === LT_B1.y, 600, () => P.grnd ? ['ArrowRight', 'ArrowUp'] : ['ArrowRight']);
-    return {t, out}; });
-  check('the shaft, the way across: the broken columns\' tops by running jumps; missed, a fallen block at each one\'s foot the step back up', r.t >= 0 && r.out >= 0, r);
-  r = await p.evaluate(() => { fresh(9); stand(LT_U1GAP.x0 - 60, LT_U1.y); go(2); until(() => P.x + 10 > LT_U1GAP.x0 - 2, 200, ['ArrowRight']); go(1, ['ArrowRight', 'ArrowUp']); until(() => P.grnd, 100, ['ArrowRight']);
-    until(() => P.x + 10 > LT_HB.x0 - 8, 300, ['ArrowRight']); go(1, ['ArrowRight', 'ArrowUp']); until(() => P.grnd, 100, ['ArrowRight']); const hb = feet();
-    until(() => !P.grnd, 300, ['ArrowRight']); until(() => P.grnd, 200, ['ArrowRight']); const g = feet();
-    const t = until(() => P.x > 13440 && P.grnd && feet() === LT_FT.y, 900, () => { const sp = LT_GIRDER.spans.find(([a, b]) => P.x + 5 >= a - 2 && P.x + 5 <= b + 2) || [0, 0];
-      return P.grnd && P.x + 10 > sp[1] - 4 && sp[1] < 13440 ? ['ArrowRight', 'ArrowUp'] : ['ArrowRight']; });
-    go(2); return {hb, g, t, cp: LEVEL.cp}; });
-  check('the hidden way over: the break in the terrace jumped, the balcony, off its lip onto the old girder; across the open shaft onto the far terrace (a checkpoint)',
-    r.hb === 4156 && r.g === 4226 && r.t >= 0 && r.cp === 10, r);
+  r = await p.evaluate(() => { fresh(9); const out = {}, LP = LT_LOOP, T = ([x, y, w]) => ({x0: x, x1: x + w, y});   // the loop: from the lower terrace up again
+    out.l0 = hop(LP[0][0] - 18, LT_B1.y, T(LP[0])); out.l1 = hop(LP[0][0] + 12, LP[0][1], T(LP[1]), ['ArrowLeft']);
+    out.l2 = hop(LP[1][0] + 8, LP[1][1], T(LP[2])); out.up = hop(LP[2][0] + 10, LP[2][1], {x0: LT_U1GAP.x1, x1: LT_DWALL.x0, y: LT_U1.y}, ['ArrowRight']);
+    return out; });
+  check('the undercroft loops: from the lower terrace, ledges under the break back up to the upper (east of it)', r.l0 && r.l1 && r.l2 && r.up, r);
+  r = await p.evaluate(() => { const at = y => { fresh(9); stand(LT_DWALL.x0 - 60, y); go(2); go(160, ['ArrowRight']); return {x: Math.round(P.x + P.w), feet: feet()}; };
+    return {low: at(LT_B1.y), high: at(LT_U1.y), shut: [LT_D2D.h, LT_D3D.h], tries: !!LEVEL.ltTry, K: {w: LT_DWALL.x0}}; });
+  check('the wall of dead doors: one on each storey, both shut (no reach from her now); neither storey goes on',
+    r.low.x <= r.K.w + 1 && r.high.x <= r.K.w + 1 && r.shut.every(h => h === 60) && !r.tries, r);
+  r = await p.evaluate(() => { fresh(9); stand(LT_GRATE2.x0 + 8, LT_B1.y); go(2); go(3, ['ArrowDown']); until(() => P.grnd, 200, []); const cellar = feet();
+    const t = until(() => P.x > LT_SHAFT.x0 + 10, 700, ['ArrowRight']); return {cellar, t, feet: feet(), ok: cellar === LT_CELLAR.floor && feet() === LT_SHAFT.floor}; });
+  check('the hidden way on: Down through the second grate, before the doors; the cellar under them, out onto the shaft\'s floor',
+    r.ok && r.t >= 0, r);
+  await p.evaluate(() => { fresh(9); stand(LT_CELLAR.x0 + 40, LT_CELLAR.floor); go(30); }); await shot('ch4_cellar');
+  r = await p.evaluate(() => { fresh(9); const C = LT_COLS, W = LT_COL_W, out = {}, top = LT_RIM.y, fy = LT_SHAFT.floor - 40;
+    out.step = hop(C[0] - 30, LT_SHAFT.floor, {x0: C[0] - 14, x1: C[0], y: fy}, ['ArrowRight']);
+    out.c0 = hop(C[0] - 12, fy, {x0: C[0], x1: C[0] + W, y: top}, ['ArrowRight']);
+    out.c1 = hop(C[0], top, {x0: C[1], x1: C[1] + W, y: top}, ['ArrowRight']); out.c2 = hop(C[1], top, {x0: C[2], x1: C[2] + W, y: top}, ['ArrowRight']);
+    out.f2 = hop(C[2], top, {x0: LT_F2.x0, x1: LT_F2.x1, y: LT_F2.y}, ['ArrowRight']);
+    out.back = hop(C[0] + 14, top, {x0: LT_RIM.x0, x1: LT_RIM.x1, y: LT_RIM.y}, ['ArrowLeft']);
+    stand(LT_F2.x1 - 20, LT_F2.y); go(2); out.ft = until(() => P.grnd && feet() === LT_FT.y, 300, () => P.grnd && feet() !== LT_FT.y ? ['ArrowRight', 'ArrowUp'] : ['ArrowRight']); go(2); out.cp = LEVEL.cp;
+    return out; });
+  check('the shaft: up its floor\'s fallen block onto the broken columns, across them by running jumps to the far foot, and up to the far terrace (a checkpoint); from the first, back to the rim',
+    r.step && r.c0 && r.c1 && r.c2 && r.f2 && r.back && r.ft >= 0 && r.cp === 10, r);
+  r = await p.evaluate(() => { fresh(9); const R = LT_RIMUP, T = ([x, y, w]) => ({x0: x, x1: x + w, y}), out = {};
+    out.r0 = hop(R[0][0] - 10, LT_RIM.y, T(R[0]), ['ArrowRight']); out.r1 = hop(R[0][0] + 18, R[0][1], T(R[1]), ['ArrowLeft']);
+    out.r2 = hop(R[1][0] + 10, R[1][1], T(R[2]), ['ArrowLeft']); out.hb = hop(R[2][0] + 6, R[2][1], {x0: LT_HB.x0, x1: LT_HB.x1, y: LT_HB.y}, ['ArrowRight']);
+    stand(LT_HB.x1 - 20, LT_HB.y); go(2); until(() => !P.grnd, 100, ['ArrowRight']); until(() => P.grnd, 200, []); out.g = feet();
+    out.t = until(() => P.x > LT_FT.x0 && P.grnd && feet() === LT_FT.y, 900, () => { const sp = LT_GIRDER.spans.find(([a, b]) => P.x + 5 >= a - 2 && P.x + 5 <= b + 2) || [0, 0];
+      return P.grnd && P.x + 10 > sp[1] - 4 && sp[1] < LT_GIRDER.spans[2][1] ? ['ArrowRight', 'ArrowUp'] : ['ArrowRight']; });
+    go(2); out.cp = LEVEL.cp; out.gy = out.g === LT_GIRDER.y; return out; });
+  check('the hidden way over: up the rim\'s ledges to the balcony; off its lip onto the old girder, across the open shaft, down onto the far terrace (a checkpoint)',
+    r.r0 && r.r1 && r.r2 && r.hb && r.gy && r.t >= 0 && r.cp === 10, r);
   await p.evaluate(() => { fresh(10); stand(13200, LT_GIRDER.y); go(20); }); await shot('ch4_girder');
-  r = await p.evaluate(() => { fresh(10); stand(LT_STAIR.x0 - 200, LT_FT.y); go(2); go(40, ['ArrowRight']); const flat = Math.abs(P.vx);
-    until(() => P.x > LT_STAIR.x0 + 100, 400, ['ArrowRight']); go(20, ['ArrowRight']); const stair = Math.abs(P.vx);
-    const t = until(() => !!LEVEL.ltEnd, 1500, ['ArrowRight']); let away = false, down = false, knelt = false, turned = false;
-    for (let i = 0; i < LT_END.kneel[1] + 10; i++){ go(1, ['ArrowRight']); if (JELLY.away) away = true; if (LEVEL.ltHer && LEVEL.ltHer.down) down = true; if (P.crouch) knelt = true; if (P.dir < 0) turned = true; }
-    const held = P.carry === LT_HER && !P.crouch; go(LT_END.fin - LT_END.kneel[1] + 10); const fin = LEVEL.fin && {still: LEVEL.fin.still, white: LEVEL.fin.white, b: LEVEL.fin.b};
-    until(() => gameover, 500, []); return {flat: +flat.toFixed(2), stair: +stair.toFixed(2), t, away, down, knelt, turned, held, fin, gameover, win, cp: lcSaved().cp}; });
-  check('the stair into the light, slow; at the top she slips off his pack to the stone; he turns, kneels, stands with her in his arms; into the white, THE GARDEN; the level won',
-    r.stair < r.flat * 0.85 && r.t >= 0 && r.away && r.down && r.knelt && r.turned && r.held && r.fin && r.fin.still && r.fin.white && r.fin.b === 'THE GARDEN' && r.gameover && r.win && r.cp === 0, r);
-  await p.evaluate(() => { fresh(10); stand(LT_SLIP - 4, LT_CROWN.y); go(2); go(LT_END.kneel[1] + 30); }); await shot('ch4_held');
+  r = await p.evaluate(() => { fresh(10); stand(LT_FT.x1 - 20, LT_FT.y); go(2); until(() => !P.grnd, 100, ['ArrowRight']); until(() => P.grnd, 200, []);
+    const t = until(() => feet() === LT_COURT.floor && P.grnd, 300, ['ArrowRight']); go(500, ['ArrowRight']); const end = Math.round(P.x + P.w);
+    const back = hop(LT_COURT.x0 + 40, LT_COURT.floor, {x0: LT_COURT.x0, x1: LT_COURT.x0 + 16, y: LT_COURT.floor - 44}, ['ArrowLeft']);
+    const up = hop(LT_COURT.x0 + 8, LT_COURT.floor - 44, {x0: LT_FT.x0, x1: LT_FT.x1, y: LT_FT.y}, ['ArrowLeft']);
+    return {t, end, back, up, door: LT_CDOORD.h, shut: end <= LT_CDOOR.x + 1}; });
+  check('the sunken court under the hanging terraces: down into it, along it to the crown\'s door, dead; its fallen block the way back up',
+    r.t >= 0 && r.shut && r.back && r.up && r.door === 60, r);
+  r = await p.evaluate(() => { fresh(10); const D = LT_DECKS, T = i => ({x0: D[i][0], x1: D[i][1], y: D[i][2]}), out = {};
+    out.d0 = hop(LT_FT.x0 + 4, LT_FT.y, T(0), ['ArrowRight']);
+    for (const i of [1, 2, 3]) out['d' + i] = hop(D[i - 1][0] + 2, D[i - 1][2], T(i), ['ArrowRight'], [0, 20, 40, 55, 70, 85]);
+    stand(D[3][1] - 20, D[3][2]); go(2); until(() => !P.grnd, 100, ['ArrowRight']); until(() => P.grnd, 200, []); out.off = feet();
+    for (const i of [5, 6]) out['d' + i] = hop(D[i - 1][0] + 2, D[i - 1][2], T(i), ['ArrowRight'], [0, 20, 40, 50, 55, 60, 70, 85]);
+    out.crown = hop(D[6][0] + 2, D[6][2], {x0: LT_CROWN.x0, x1: LT_SLIP - 2, y: LT_CROWN.y}, ['ArrowRight'], [40, 50, 55, 60, 65, 70, 80]);
+    out.skip = hop(D[2][0] + 2, D[2][2], T(4), ['ArrowRight'], [0, 20, 40, 60, 80, 100]);
+    out.offOk = out.off === LT_DECKS[4][2]; return out; });
+  check('the hanging terraces: up them to the overlook (a dead end over the light); off its end, down to the next and up again to the crown; the leap past the overlook out of reach',
+    r.d0 && r.d1 && r.d2 && r.d3 && r.offOk && r.d5 && r.d6 && r.crown && !r.skip, r);
+  await p.evaluate(() => { fresh(10); stand(13900, LT_DECKS[4][2]); go(40); }); await shot('ch4_decks');
+  r = await p.evaluate(() => { fresh(10); stand(LT_SLIP - 30, LT_CROWN.y); go(2); const song = SND.song;
+    const t = until(() => !!LEVEL.ltEnd, 300, ['ArrowRight']); let away = false, down = false, knelt = false, turned = false, held = 0;
+    until(() => LEVEL.ltEnd.ph === 'walk', 400, () => { if (JELLY.away) away = true; if (LEVEL.ltHer && LEVEL.ltHer.down) down = true; if (P.crouch) knelt = true; if (P.dir < 0) turned = true; return ['ArrowRight']; });
+    const carry = P.carry === LT_HER && !P.crouch; go(60, ['ArrowLeft']); go(30, ['ArrowLeft', 'ArrowUp']); const stay = P.x >= LT_CROWN.x0;
+    const at = until(() => ltAtLift(), 400, ['ArrowRight']); go(2); go(1, ['ArrowUp']); const inn = LEVEL.ltEnd.ph === 'in', hid = PLAY_LC.hidePlayer();
+    let rose = 0; const w = until(() => !!LEVEL.fin, 400, () => { rose = Math.min(rose, LEVEL.ltEnd.oy); return []; }); const white = ltWhite(LEVEL);
+    const fin = {still: LEVEL.fin.still, white: LEVEL.fin.white, b: LEVEL.fin.b}; until(() => gameover, 500, []);
+    return {song, t, away, down, knelt, turned, carry, stay, at, inn, hid, rose: Math.round(rose), w, white, fin, gameover, win, cp: lcSaved().cp, song2: SND.song, gone: rose < -VH}; });
+  check('the end: she slips off his pack to the stone; he kneels, stands with her in his arms (the crown his now); carries her to the glass lift in the back wall; Up, in; it shoots up out of sight; the white, THE GARDEN, under the Black Theme; the level won',
+    r.song === 'black' && r.t >= 0 && r.away && r.down && r.knelt && r.turned && r.carry && r.stay && r.at >= 0 && r.inn && r.hid && r.gone && r.w >= 0 && r.white > 0.8
+    && r.fin.still && r.fin.white && r.fin.b === 'THE GARDEN' && r.gameover && r.win && r.cp === 0 && r.song2 === 'black', r);
+  await p.evaluate(() => { fresh(10); stand(LT_SLIP - 4, LT_CROWN.y); go(2); go(LT_END.walk + 10); }); await shot('ch4_held');
+  await p.evaluate(() => { fresh(10); stand(LT_SLIP - 4, LT_CROWN.y); go(2); until(() => LEVEL.ltEnd && LEVEL.ltEnd.ph === 'walk', 400, []); until(() => ltAtLift(), 400, ['ArrowRight']); go(2); go(1, ['ArrowUp']); go(LT_RIDE.go + 8); }); await shot('ch4_lift');
   r = await p.evaluate(() => { fresh(9); stand(12500, LT_B1.y); go(2); LEVEL.ltW.x = P.x - 100; LEVEL.ltW.y = P.y - 58; let near = 9999, far = 0;
     for (let i = 0; i < 400; i++){ go(1, ['ArrowRight']); const d = Math.hypot(LEVEL.ltW.x - P.x - 5, LEVEL.ltW.y - P.y); near = Math.min(near, d); far = Math.max(far, d); }
     return {n: LEVEL.flock.length, near: Math.round(near), far: Math.round(far)}; });
   check('the one watcher: keeps its distance, but keeps up', r.n === 1 && r.near > 60 && r.far < 260, r);
-  r = await p.evaluate(() => [8, 9, 10].map(cp => { fresh(cp); go(2); return {cp, dark: JELLY.dark, chute: CHUTE.has(), chase: !!LEVEL.chase, flock: LEVEL.flock.length, card: LEVEL.card && LEVEL.card.b, x: Math.round(P.x)}; }));
-  check('resumed in chapter 4 (each checkpoint): black, no chute, no chase, the one watcher, THE TERRACES',
-    r.every(c => c.dark === 5 && !c.chute && !c.chase && c.flock === 1 && c.card === 'THE TERRACES'), r);
+  r = await p.evaluate(() => [8, 9, 10].map(cp => { fresh(cp); go(2); return {cp, dark: JELLY.dark, chute: CHUTE.has(), chase: !!LEVEL.chase, flock: LEVEL.flock.length, card: LEVEL.card && LEVEL.card.b, x: Math.round(P.x), song: SND.song, gw: LEVEL.guideWait}; }));
+  check('resumed in chapter 4 (each checkpoint): black, no chute, no chase, the one watcher, THE TERRACES, the Black Theme; the arrow only after forty seconds lost',
+    r.every(c => c.dark === 5 && !c.chute && !c.chase && c.flock === 1 && c.card === 'THE TERRACES' && c.song === 'black' && c.gw === 2400), r);
+  r = await p.evaluate(() => { fresh(7); go(2); const before = {song: SND.song, gw: LEVEL.guideWait}; LEVEL.chase = null; stand(LW_TERR[0][0] + 20, LW_TERR[0][1]); go(160, ['ArrowRight']); return {before, song: SND.song, gw: LEVEL.guideWait}; });
+  check('the Black Theme comes as she goes black on landing (before it, the city\'s); the arrow\'s wait with it', r.before.song === 'city' && r.before.gw === 420 && r.song === 'black' && r.gw === 2400, r);
+  r = await p.evaluate(() => { fresh(10); const Ls = LT_ART.layers, o = (cx, cy) => Ls.map(Lr => ltOrigin(Lr, cx, cy).x);
+    const a = o(13000, 4100), b = o(13100, 4100), moved = a.map((x, i) => +(x - b[i]).toFixed(1));
+    return {n: Ls.length, moved, shows: [ltShows(12000), ltShows(13500), ltShows(11000)]}; });
+  check('the city beyond, in depth: three layers, each moving slower than the world the further it is (100 of his: under 100, falling)',
+    r.n === 3 && r.moved.every(m => m > 0 && m < 100) && r.moved[0] < r.moved[1] && r.moved[1] < r.moved[2] && r.shows[0] && r.shows[1] && !r.shows[2], r);
   r = await p.evaluate(() => { fresh(5); stand(LS_LIP.x1 + 30, LS_HALL.floor); go(1); let maxX = 0, dry = 0, fast = 0, arrow = 0;
     const t = until(() => { if (!LEVEL.air.out){ maxX = Math.max(maxX, P.x + P.w); if (!inLevelWater()) dry++; if (Math.abs(P.vx) > 0.7) fast++; if (guideNext()) arrow++; }
       return LEVEL.air.out > 0; }, 1400, ['ArrowRight']); until(() => !LEVEL.air.out, 200, []);

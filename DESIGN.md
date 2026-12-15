@@ -2414,12 +2414,51 @@ My reading, as built (for the owner's play):
 - **The egg:** after an egg her bright shiver is suppressed here (she has nothing left to shiver with).
 - **No enemies, no gloams.**
 
+**Reworked (the owner's play, 2026-12-15):** "the shiny almost glass like nature at the start ... but it does mean the
+level is missing depth. There's no parallaxing ... use the Landing level as inspiration"; "the platforms ... very low
+quality graphically"; "the puzzles ... a little too one-dimensional. There's no chance of anyone ... getting lost or
+confused (which is the sensation we want here). It's too easy"; "the stairs at the end, please remove them (we'll keep
+that concept back for the end of the final level). Instead ... an elevator (built into the back wall ...) so he has to
+step into it ... The glass elevator fires off northward at quite a pace ... Screen goes white"; "Beneath this whole
+chapter we need the Black Theme, the darkest variation on the White / Grey theme so far ... something that should make
+me cry. It plays for a few seconds behind the pure white screen before we move on to The Garden." Kept: no chute, his
+heavy landings. As built (supersedes the dead door's long way, the shaft and the stair above):
+- **The undercroft (a maze):** past the dead door, two storeys, upper and lower, both ending at one wall with a dead
+  door on each. The ledges over the first door's wall reach the upper; walked on, a break in it with a ledge in its
+  throat: Down (and down) to the lower. From the lower, ledges under the break climb back to the upper's far side: a
+  loop. The grate under the first door comes up on the lower. *The way on (hidden):* a second broken grate in the lower
+  storey's floor, just before its dead door: Down into the cellar under the wall, out onto the shaft's floor.
+- **The shaft:** from the floor, up a fallen block onto broken columns (gaps of 40: running jumps), to the far foot
+  and up to the far terrace. From the first column, a hop back west onto the shaft's rim; from the rim, ledges up its
+  wall to the balcony (the obvious glide across, dead); off the balcony's lip, the old girder across the open shaft to
+  the far terrace (the view).
+- **The hanging terraces:** over a sunken court (down into it, its floor runs to the crown's foot and a dead door; a
+  fallen block the way back up), decks on chains zigzag up to an overlook, a dead end over the light; walked off its
+  end, down onto the next and up again, two decks, to the crown. The leap past the overlook is out of reach.
+- **The arrow:** only after forty seconds lost (`LT_GUIDE_WAIT` 2400 frames; 7 seconds elsewhere in the level).
+- **The end:** the slip and the catch as before. Then he carries her (the crown is his now: he can't step back off
+  it) to the makers' glass lift in the crown's back wall. Up (or Jump) at it: he steps into it, into the screen,
+  smaller and dimmer behind its glass; its doors slide shut; it hums; it shoots up its shaft out of sight. The white,
+  pure (no caption over it), about four seconds of it with the Black Theme playing on; then the end card.
+- **Depth:** the back wall cut open (windows over the pit and the dead door's quay; arches over and between the
+  undercroft's storeys; the shaft and the hanging terraces wide open). Through them the city beyond, three layers at
+  their own depths (like the Landing's three): far tiers under a pale sky, towers and spires hanging from the dark
+  above, near piers and their bridges; dark in the west to near white by the hanging terraces. In front of him, now
+  and then, a chain hanging out of the dark, passing faster than he does.
+- **Platforms:** carved slabs of their stone (the Landing's slabs' shape, the city's stone): a lit lip, rounded ends,
+  a glassy dark body with a thread of light inlaid, a keel under it tapering to a drop of light; the decks on chains.
+- **The Black Theme** (the owner's): the grey theme's D minor at 44. A piano alone over a lament bass falling D, C,
+  B flat, A; the first game's tune on it, slower than ever. Then strings; then a choir, and the tune's last E left
+  hanging over D major (the white theme's key: the light, once); then the piano alone again and one faint heartbeat.
+  It comes as she goes black on landing and stays to the end and on under the white. In the jukebox: THE BLACK THEME.
+
 ---
 
 ## 13. Change log
 
 | Date | Change |
 |---|---|
+| 2026-12-15 | THE TERRACES reworked from the owner's play (see its plan, "Reworked"): the undercroft a maze (two storeys, a loop, a wall of dead doors, a second grate to the cellar); the shaft's rim ledges and columns; a sunken court and hanging terraces with a dead-end overlook; the arrow after 40 seconds; the stair gone, the glass lift in its place (Up, in, up and away, the white); the city beyond in three parallax layers through the cut-open back wall; carved platforms; the Black Theme under the chapter and the white. |
 | 2026-12-15 | The Lost City's chapter 4, THE TERRACES, built for the owner's play (see its plan, "as built"): spent on landing (black, no chute, no keys); the first edge into the pit, the block, the egg's hollow; the dead door, the ledges and the break, the grate; the shaft's columns and girder; the stair; the slip and the catch, into the white; THE GARDEN next. One watcher, mournful. The level 14,400 wide. |
 | 2026-12-15 | The Lost City's chapter 2, the owner's decision: a quick swimmer can skip the dome and reach room 3 on one bar. Leave it: well done them. |
 | 2026-12-15 | The Lost City's chapter 2 (the owner's bug): a blackout after taking the vent's stone leaves it at his feet where he wakes, not home on the bottom, out of sight below room 2. |

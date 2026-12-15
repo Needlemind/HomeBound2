@@ -1,0 +1,247 @@
+// ═══ THE HOMECOMING (level 12, the last; DESIGN.md section 9, "The homecoming", the owner's, 2026-12-15: "I agree with
+// all of those points. Please build it") ═══
+// Played on the Landing itself (its ground, water, sky and sealed door: game/landing.js, game/shallows-art.js), as it
+// was when he left. From the Stair's white, straight on.
+//   THE DOOR       the sealed door, glowing as it always did; its signs light, and it opens, for the first time, from
+//                  inside. Jelly floats out into the air (she doesn't need the water now), gold. Barnes wades out after
+//                  her, his helmet gold, the orange youngling on his pack, and looks up at her. The door closes. No
+//                  watcher birds: their work is done
+//   THE WIPE       a wipe across (the owner's "Star Wars style"), to the Kestrel on the beach where he set her down
+//   THE GOODBYE    she floats to him and lays one tentacle on his helmet's glass: the reach that gave him air all game,
+//                  the last time. The youngling reaches for her too. Wordless
+//   UP             the one thing the player does, and the last: Up, to board (the word over the cockpit; a touch
+//                  screen's Jump button says UP). He turns, the canopy slides back, he climbs in, it closes: his gold
+//                  helmet in the glass
+//   THE LAST SHOT  the Kestrel lifts and goes. The camera stays with her, floating in the air, alone, gold, watching it
+//                  go. The sonar's ping, once: her goodbye. Her tune resolves, home on D. The title over her. The end
+// Nothing in it can go wrong; the keys do nothing but Up, and only at the end.
+
+const HC = newLevel(SH1.w, SH1.h, {x: -999, y: -999});
+LEVEL = HC;
+Object.assign(HC, {water: SH1.water, bed: SH1.bed, waterX: SH1.waterX, waterLook: SH1.waterLook, dust: SH1.dust, depth: SH1.depth});
+HC.solids = SH1.solids; HC.plats = SH1.plats; HC.colliders = SH1.colliders;
+HC.spawn = {x: 2363, y: SH1_BED - STAND_H};
+HC.noExit = true; HC.noCrouch = true; HC.noTally = true;
+
+let HC_HANDOFF = null;                                               // set by the Stair as it hands over (game/stair.js)
+const HC_DOOR = SH1_BONUS;                                           // the sealed door, where it stands
+const HC_SHIP = {x: 36, y: 300 - SHIP_H};                            // the Kestrel, as she landed (drawKestrel's place)
+const HC_PIT = {x: 112, y: 20};                                      // her cockpit's middle (ship's own pixels): the dome's centre
+const HC_A = {stand: 2396, cam: {x: 2218, y: 200}};                  // the door: where he stops; the camera
+const HC_B = {stand: 190, her: {x: 228, y: 262}, cam: {x: 35, y: 160}, after: {x: 300, y: 246}};   // the beach: him, her; after, her place
+const HC_T = {
+  white: [20, 150], signs: 120, open: [200, 240], her: [230, 330], him: [300, 330], walk: [330, 430], close: [470, 530], wipe: [570, 640],
+  b: {come: [60, 150], reach: [150, 200], kid: [230, 300], prompt: 300},
+  up: {let: 20, turn: 10, dome: [10, 40], jump: [40, 80], shut: [90, 120], fire: 150, rise: [180, 330], fly: [330, 480], ping: 560, title: [640, 760], fin: 940},
+};
+const HC_FLY = (u) => ({x: u * u * 420, y: -u * 140 - u * u * 60});  // the Kestrel's way off, east and up (u 0 to 1)
+
+// the Kestrel's canopy, cut from her picture once, and the cockpit under it
+const HC_ART = {dome: null, pit: null};
+function hcBake(){
+  if(!ST_GOLD) stBake();                                            // (his gold helmet: game/stair-art.js)
+  const src = KESTREL.getContext('2d').getImageData(0, 0, SHIP_W, SHIP_H).data;
+  const dome = document.createElement('canvas'); dome.width = SHIP_W; dome.height = SHIP_H; const g = dome.getContext('2d');
+  const pit = document.createElement('canvas'); pit.width = SHIP_W; pit.height = SHIP_H; const q = pit.getContext('2d');
+  for(let y = 0; y < 24; y++) for(let x = 88; x < 136; x++){ if(!DOME(x, y)) continue; const i = (y * SHIP_W + x) * 4;
+    g.fillStyle = `rgba(${src[i]},${src[i + 1]},${src[i + 2]},${src[i + 3] / 255})`; g.fillRect(x, y, 1, 1);
+    q.fillStyle = y > 15 ? '#1a2232' : '#0a0e18'; q.fillRect(x, y, 1, 1); }
+  for(let x = 104; x < 122; x++){ q.fillStyle = '#3a4458'; q.fillRect(x, 17, 1, 1); }   // the seat's back
+  HC_ART.dome = dome; HC_ART.pit = pit;
+}
+
+// ── the state ──
+function hcReset(L){
+  L.t = 0; L.ph = 'door'; L.wipe = null; L.b = null; L.up = null; L.white = 1; L.her = {x: HC_DOOR.x + 10, y: HC_DOOR.y + 14}; L.ship = {x: 0, y: 0, k: 0};
+  L.door = {open: 0, a: 1}; L.snap = null; L.ping = 0; L.title = 0; L.him = 0; L.dust = 0;
+  HC_DOOR.t = 0; heavenClear();
+}
+function hcPlace(){ P.dir = 1; P.anim = 0; P.at = 0; P.vx = 0; P.x = HC_DOOR.x + 5; P.y = SH1_BED - P.h; camX = HC_A.cam.x; camY = HC_A.cam.y; }   // (after the engine's reset has placed him)
+const hcEase = u => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); };
+const hcLerp = (a, b, u) => { const e = hcEase(u); return {x: a.x + (b.x - a.x) * e, y: a.y + (b.y - a.y) * e}; };
+const hcHelmet = () => ({x: P.x + 9, y: P.y + P.h - STAND_H - 3});   // the glass, facing right
+
+function hcTick(){
+  const L = HC; L.t++; if(L.t === 1) hcPlace();
+  if(L.ph === 'door') hcDoor(L);
+  if(L.ph === 'beach') hcBeach(L);
+}
+// the door: it opens from inside; she, then he; it closes; the wipe
+function hcDoor(L){
+  const t = L.t, T = HC_T;
+  L.white = 1 - hcEase((t - T.white[0]) / (T.white[1] - T.white[0]));
+  if(t >= T.signs && t < T.open[0]) HC_DOOR.t = Math.min(bonusFail(HC_DOOR) - 1, HC_DOOR.t + 1);   // her signs, lit from within, one by one
+  if(t === T.signs) SND.sfx('chime', 0.9, 0, 0.5);
+  if(t === T.open[0]) SND.sfx('hum', 0.7, 0, 0.5, 0.8);
+  L.door.open = t < T.close[0] ? hcEase((t - T.open[0]) / (T.open[1] - T.open[0])) : 1 - hcEase((t - T.close[0]) / (T.close[1] - T.close[0]));
+  if(t === T.close[1]) SND.sfx('land', 0.5, 0, 0.3);
+  const D = HC_DOOR, mouth = {x: D.x + D.w / 2, y: D.y + 12}, over = {x: HC_A.stand + 20, y: 300};
+  if(t >= T.her[0]) L.her = hcLerp(mouth, over, (t - T.her[0]) / (T.her[1] - T.her[0]));
+  if(t >= T.her[1]) L.her = {x: over.x + Math.sin(frame * 0.02) * 2, y: over.y + Math.sin(frame * 0.035) * 2};
+  if(t === T.her[0] + 20) SND.sfx('orb', 1.1, 0, 0.5);
+  L.him = Math.max(0, Math.min(1, (t - T.him[0]) / (T.him[1] - T.him[0])));
+  if(t === T.him[0]) SND.sfx('splash', 0.9, 0, 0.4);
+  if(t >= T.walk[0] && P.x < HC_A.stand){ P.vx += (0.35 - P.vx) * 0.08; P.x = Math.min(HC_A.stand, P.x + P.vx);
+    if(++P.at >= 9){ P.at = 0; P.anim = (P.anim + 1) % 8; if(P.anim % 4 === 0) SND.sfx('wade', 0.9 + Math.random() * 0.1, 0, 0.5); } }
+  else if(t >= T.walk[0]){ P.vx = 0; P.anim = 0; }
+  if(t === T.wipe[0]){ L.wipe = {t: 0, snap: L.snap || null}; hcToBeach(L); }   // (the door's last frame, kept as it was drawn: drawHCOverlay)
+}
+// the wipe's far side: the beach, the Kestrel; him at her nose, facing the sea; her by him
+function hcToBeach(L){
+  L.ph = 'beach'; L.b = {t: 0};
+  P.x = HC_B.stand; P.y = 300 - P.h; P.dir = 1; P.anim = 0; P.vx = 0;
+  L.her = {...HC_B.her}; camX = HC_B.cam.x; camY = HC_B.cam.y;
+}
+function hcBeach(L){
+  const W = L.wipe; if(W){ W.t++; if(W.t >= HC_T.wipe[1] - HC_T.wipe[0]) L.wipe = null; }
+  const B = L.b, t = ++B.t, T = HC_T.b, hm = hcHelmet(), near = {x: hm.x + 16, y: hm.y - 16};
+  if(!L.up){
+    if(t < T.come[0]) L.her = {x: HC_B.her.x + Math.sin(frame * 0.02) * 2, y: HC_B.her.y + Math.sin(frame * 0.035) * 2};
+    else L.her = hcLerp(HC_B.her, near, (t - T.come[0]) / (T.come[1] - T.come[0]));
+    if(t >= T.come[1]) L.her = {x: near.x + Math.sin(frame * 0.02) * 0.6, y: near.y + Math.sin(frame * 0.035) * 0.6};
+    if(t === T.reach[1]) SND.sfx('chime', 0.7, 0, 0.35);
+    const act = K['ArrowUp'] || K['KeyW'] || K['Space'];
+    if(t >= T.prompt && act && !L.actHeld){ L.up = {t: 0, from: {...L.her}}; SND.sfx('orb', 0.9, 0, 0.4); }
+    L.actHeld = !!act; return; }
+  const U = L.up, u = ++U.t, Tu = HC_T.up;
+  L.her = hcLerp(U.from, HC_B.after, u / 160);                                                // she lets go, drifts back over the shore
+  if(u >= 160) L.her = {x: HC_B.after.x + Math.sin(frame * 0.02) * 2, y: HC_B.after.y + Math.sin(frame * 0.035) * 2};
+  if(u === Tu.turn) P.dir = -1;
+  if(u === Tu.dome[0]) SND.sfx('lever', 1.2, 0, 0.4);
+  if(u >= Tu.jump[0] && u <= Tu.jump[1]){ const k = (u - Tu.jump[0]) / (Tu.jump[1] - Tu.jump[0]), pit = {x: HC_SHIP.x + HC_PIT.x - 4, y: HC_SHIP.y + HC_PIT.y - P.h};   // up onto her rim
+    if(u === Tu.jump[0]) SND.sfx('jump', 1, 0, 0.5);
+    P.x = HC_B.stand + (pit.x - HC_B.stand) * k; P.y = (300 - P.h) + (pit.y - (300 - P.h)) * k - Math.sin(k * Math.PI) * 18; }
+  if(u === Tu.jump[1]) SND.sfx('step', 0.8, 0, 0.4);
+  if(u === Tu.shut[1]) SND.sfx('lever', 0.8, 0, 0.4);
+  if(u === Tu.fire){ SND.sfx('rumble', 0.8, 0, 0.6); }
+  if(u >= Tu.fire && u < Tu.fly[0] + 40 && u % 3 === 0){ const fx = HC_SHIP.x + 60 + Math.random() * 80; parts.push({x: fx, y: 299, vx: (Math.random() - 0.5) * 2.4, vy: -0.6 - Math.random() * 1.2, life: 24 + Math.random() * 16 | 0, col: Math.random() < 0.5 ? '#e0c070' : '#f4e4b0'}); }
+  L.ship.k = Math.max(0, Math.min(1, (u - Tu.fire) / 30));
+  if(u >= Tu.rise[0]){ const r = hcEase((u - Tu.rise[0]) / (Tu.rise[1] - Tu.rise[0])); L.ship.y = -r * 36; L.ship.x = 0; }
+  if(u === Tu.fly[0]) SND.sfx('rush', 0.8, 0, 0.6);
+  if(u >= Tu.fly[0]){ const f = HC_FLY(Math.min(1.4, (u - Tu.fly[0]) / (Tu.fly[1] - Tu.fly[0]))); L.ship.x = f.x; L.ship.y = -36 + f.y; }
+  if(u >= Tu.fly[0]){ const tx = L.her.x - VW / 2, ty = L.her.y - VH * 0.55; camX += (tx - camX) * 0.02; camY += (Math.max(0, Math.min(CAM_MAXY, ty)) - camY) * 0.02; }   // (it stays with her)
+  if(u === Tu.ping){ L.ping = 1; SND.sfx('ping'); SND.setSong('home'); }
+  if(L.ping > 0) L.ping++;
+  L.title = Math.max(0, Math.min(1, (u - Tu.title[0]) / (Tu.title[1] - Tu.title[0])));
+  if(u === Tu.fin){ gameover = true; win = true; overAt = frame; }
+}
+function hcPose(L){
+  if(L.ph === 'door') return P.vx > 0 ? 'g_walk' + P.anim : L.t > HC_T.walk[1] ? 'g_look' : 'g_idle';
+  const U = L.up; if(!U) return L.b.t > HC_T.b.come[0] ? 'g_look' : 'g_idle';
+  const Tu = HC_T.up; return U.t < Tu.jump[0] ? 'g_idle' : 'jump';
+}
+// how much of him shows (fading in out of the door; dropping into the cockpit)
+function hcHimA(L){ if(L.ph === 'door') return L.him; return hcInside(L) ? 0 : 1; }
+const hcInside = L => !!(L.up && L.up.t > HC_T.up.jump[1]);          // in her cockpit (drawn with her: hcDrawShip)
+const hcDomeOpen = L => { const U = L.up; if(!U) return 0; const Tu = HC_T.up; return U.t < Tu.shut[0] ? hcEase((U.t - Tu.dome[0]) / (Tu.dome[1] - Tu.dome[0])) : 1 - hcEase((U.t - Tu.shut[0]) / (Tu.shut[1] - Tu.shut[0])); };
+
+// ── how it looks: the Landing's own sky, ground and water; the door; the Kestrel; him; her ──
+function hcDrawShip(L){
+  const s = L.ship, x = Math.round(HC_SHIP.x + s.x), y = Math.round(HC_SHIP.y + s.y), k = hcDomeOpen(L);
+  if(s.k > 0){ const sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = true; ctx.save(); ctx.globalCompositeOperation = 'lighter';   // her thruster: light
+    const fx = x + 31, fy = y + 36, fl = 0.85 + 0.15 * Math.sin(frame * 0.7);
+    stSoft(fx, fy, 14 * s.k * fl, 0.55 * s.k, '255,170,80'); stSoft(fx, fy, 5 * s.k, 0.9 * s.k, '255,240,200');
+    ctx.save(); ctx.translate(fx - 10 * s.k, fy); ctx.scale(1, 0.18); stSoft(0, 0, 30 * s.k * fl, 0.5 * s.k, '140,230,255'); ctx.restore();
+    ctx.restore(); ctx.imageSmoothingEnabled = sm; }
+  ctx.drawImage(KESTREL, x, y);
+  const inside = hcInside(L); if(k <= 0 && !inside) return;
+  ctx.drawImage(HC_ART.pit, x, y);                                                     // the cockpit, open
+  if(inside){ const s = Math.min(1, (L.up.t - HC_T.up.jump[1]) / 16), top = Math.round(-10 + 17 * hcEase(s));   // he drops into his seat, facing her nose
+    ctx.drawImage(ST_GOLD.idleR, x + HC_PIT.x - 12, y + top);
+    stJelly(x + HC_PIT.x - 8, y + top + 11, 7, 4, ST_KID_COLS[0], ST_KID_COLS[0][0], frame, 4);   // the youngling, still on his pack, peeping over the sill
+    ctx.drawImage(KESTREL, 0, 21, SHIP_W, SHIP_H - 21, x, y + 21, SHIP_W, SHIP_H - 21); }   // (her hull, in front of all but his head)
+  ctx.globalAlpha = inside && k < 1 ? 0.45 : 1;                                         // her canopy: glass, his gold helmet through it
+  ctx.drawImage(HC_ART.dome, x - Math.round(14 * k), y - Math.round(2 * k)); ctx.globalAlpha = 1;
+}
+function hcDrawDoor(L){
+  const D = HC_DOOR, o = L.door.open;
+  if(o <= 0){ drawBonusDoor(D); return; }
+  const hw = Math.round(D.w / 2 * (1 - o));
+  ctx.fillStyle = '#2a2830'; ctx.fillRect(D.x - 1, D.y - 1, D.w + 2, D.h + 1);
+  for(let y = 0; y < D.h; y++){ ctx.fillStyle = mixHex('#7ae8d4', '#f4fffc', Math.min(1, 0.35 + y / D.h)); ctx.fillRect(D.x, D.y + y, D.w, 1); }   // the light inside: her teal, whiter at its foot
+  ctx.fillStyle = '#4a4652'; ctx.fillRect(D.x, D.y, hw, D.h); ctx.fillRect(D.x + D.w - hw, D.y, hw, D.h);
+}
+function hcDrawHer(L){
+  if(L.ph === 'door' && L.t < HC_T.her[0]) return;                    // (inside, until the door opens)
+  const H = L.her, sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = true;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; stSoft(H.x, H.y + 2, 18, 0.32, '122,240,220'); stSoft(H.x, H.y, 10, 0.2, '255,206,110'); ctx.restore(); ctx.imageSmoothingEnabled = sm;
+  stJelly(H.x, H.y - 2, 11, 5, JELLY_COL, '#f2c24a', frame, 9);
+  plot(Math.round(H.x) - 5, Math.round(H.y) + 3, '#f2c24a'); plot(Math.round(H.x) + 5, Math.round(H.y) + 3, '#f2c24a');
+}
+function hcDrawHim(L){
+  const a = hcHimA(L); if(a <= 0) return; const pose = hcPose(L), S = ST_GOLD, im = S[pose + (P.dir > 0 ? 'R' : 'L')] || S['idle' + (P.dir > 0 ? 'R' : 'L')];
+  ctx.globalAlpha = a; ctx.drawImage(im, Math.round(P.x) - (P.dir > 0 ? 7 : 8), Math.round(P.y + P.h - STAND_H) - 8);
+  const pk = stPack(); stJelly(pk.x, pk.y, 7, 4, ST_KID_COLS[0], ST_KID_COLS[0][0], frame, 4); ctx.globalAlpha = 1;   // the orange youngling, on his pack
+}
+// the touch: her tentacle laid on his glass; the youngling's, reaching for her
+function hcDrawTouch(L){
+  const B = L.b; if(!B || L.up) return; const T = HC_T.b, hm = hcHelmet(), H = L.her;
+  const k = Math.max(0, Math.min(1, (B.t - T.reach[0]) / (T.reach[1] - T.reach[0]))); if(k <= 0) return;
+  const x0 = Math.round(H.x) - 2, y0 = Math.round(H.y) + 4, x1 = hm.x, y1 = hm.y, n = 14;
+  for(let i = 0; i <= Math.round(n * k); i++){ const u = i / n; plot(Math.round(x0 + (x1 - x0) * u - Math.sin(u * Math.PI) * 3), Math.round(y0 + (y1 - y0) * u), i === Math.round(n * k) ? '#f2c24a' : JELLY_COL[1]); }
+  if(k >= 1){ const sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = true; ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    stSoft(x1, y1, 7, 0.35 + 0.1 * Math.sin(frame * 0.06), '255,214,120'); ctx.restore(); ctx.imageSmoothingEnabled = sm; }
+  const j = Math.max(0, Math.min(1, (B.t - T.kid[0]) / (T.kid[1] - T.kid[0]))), pk = stPack(), c = ST_KID_COLS[0];
+  for(let i = 1; i <= Math.round(5 * j); i++) plot(pk.x + 1 + i, pk.y - 1 - i, i === Math.round(5 * j) ? c[0] : c[1]);
+}
+function drawHCWorld(L){
+  hcDrawShip(L);
+  drawFissure(); hcDrawDoor(L);
+  if(L.door.open > 0){ const sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = true; ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    stSoft(HC_DOOR.x + HC_DOOR.w / 2, HC_DOOR.y + HC_DOOR.h / 2, 16 + 16 * L.door.open, 0.4 * L.door.open, '160,255,230'); ctx.restore(); ctx.imageSmoothingEnabled = sm; }
+  hcDrawHim(L);
+}
+function drawHCFront(L, cx, cy){
+  ctx.save(); ctx.translate(-cx, -cy);
+  drawWeed(SH1_WEED);
+  hcDrawHer(L); hcDrawTouch(L);
+  ctx.restore();
+}
+function drawHCOverlay(L){
+  const cx = camX, cy = camY;
+  if(L.b && L.b.t >= HC_T.b.prompt && !L.up){ ctx.globalAlpha = Math.min(1, (L.b.t - HC_T.b.prompt) / 40) * (0.7 + 0.3 * Math.sin(frame * 0.08));                                   // UP: over the cockpit
+    const x = Math.round(HC_SHIP.x + HC_PIT.x - cx), y = Math.round(HC_SHIP.y - 6 - cy);
+    ctx.fillStyle = '#8affe8'; ctx.fillRect(x - 2, y + 2, 5, 1); ctx.fillRect(x - 1, y + 1, 3, 1); ctx.fillRect(x, y, 1, 1);
+    if(!TOUCH){ for(const [a, b] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) px('UP', x - 3 + a, y - 8 + b, '#0a1a1e'); px('UP', x - 3, y - 8, '#8affe8'); } ctx.globalAlpha = 1; }
+  if(L.ping > 0){ const sx = L.her.x - cx, sy = L.her.y - cy;                                         // the sonar's ping, once: from her
+    for(const off of [0, 25, 50]){ const r = (L.ping - off) * 2.2; if(r <= 0 || r > 260) continue;
+      ctx.strokeStyle = `rgba(${off === 25 ? '242,194,74' : '120,255,200'},${Math.max(0, 1 - r / 260).toFixed(2)})`; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(Math.round(sx), Math.round(sy), r, 0, 7); ctx.stroke(); } }
+  if(L.title > 0) hcDrawTitle(L.title);
+  if(L.ph === 'door' && L.t >= HC_T.wipe[0] - 12){                                                 // the door's last frames, kept for the wipe
+    const c = L.snap || (L.snap = document.createElement('canvas')); c.width = ctx.canvas.width; c.height = ctx.canvas.height; c.getContext('2d').drawImage(ctx.canvas, 0, 0); }
+  const W = L.wipe; if(W && W.snap){                                                               // the wipe: the door's last frame, swept away to the right
+    { const k = hcEase(W.t / (HC_T.wipe[1] - HC_T.wipe[0])), s = ctx.canvas.width / VW, ex = Math.round(VW * k * s);
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(W.snap, ex, 0, W.snap.width - ex, W.snap.height, ex, 0, W.snap.width - ex, W.snap.height); ctx.restore(); } }
+  if(L.white > 0){ ctx.globalAlpha = L.white; ctx.fillStyle = 'rgb(252,251,248)'; ctx.fillRect(0, 0, VW, VH); ctx.globalAlpha = 1; }
+}
+// the title, over her: the word and its 2, as on the title screen
+function hcDrawTitle(a){
+  const W = TITLE_LOGO.word, T2 = TITLE_LOGO.two, gap = 4, wide = W.width + gap + T2.width, lx = (VW - wide) >> 1, ly = 26, tx = lx + W.width + gap, ty = ly + ((W.height - T2.height) >> 1) - 3;
+  ctx.globalAlpha = a; ctx.drawImage(W, lx, ly); ctx.drawImage(T2, tx, ty); ctx.globalAlpha = 1;
+}
+
+HC.play = {
+  start: L => hcReset(L),
+  tick: () => hcTick(),
+  hold: () => true,                                                 // (it plays itself; Up, at the end, is read in hcBeach)
+  hidePlayer: () => true,
+  hideHUD: () => true,
+  hideToast: () => true,
+  final: true,                                                      // (no replaying the very last scene: engine/input.js)
+  jumpLabel: () => { const L = HC; return L.b && L.b.t >= HC_T.b.prompt && !L.up ? 'UP' : null; },
+  endDelay: () => 30,
+  drawBackground: (cx, cy) => drawShallowsBackground(cx, cy),
+  drawWorld: () => drawHCWorld(HC),
+  drawFG: (cx, cy) => drawHCFront(HC, cx, cy),
+  drawOverlay: () => drawHCOverlay(HC),
+};
+
+// the end: the title stays over her; then the title screen (game/hb2.js: the last level's FIRE goes to the title)
+function drawHomecomingEnd(t){
+  pxc('THE END', 70, '#ffffff');
+  if(t > 90 && (blink >> 4) & 1) pxc(TOUCH ? 'TAP TO GO ON' : 'FIRE TO GO ON', 184, '#e8f4ff');
+}
+
+// after the last scene, FIRE goes to the title (not on to the test area, which sits after it in LEVELS)
+{ const on = advance; advance = function(){ if(LEVEL === HC && gameover && win){ mode = 'title'; titleT = 0; SND.setSong(GAME.titleSong); return; } on(); }; }

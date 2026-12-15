@@ -5,7 +5,7 @@
 // within reach of the egg. Her touch; the egg glows; she flashes black, grey, white, to teal and gold; his helmet gold;
 // the Gold theme; she floats. He gets up; the egg bursts: the orange youngling leaps onto his pack; one more for each
 // egg found; the tally's eggs go. The Landing's sealed door in the water: her touch lights its signs, it opens; she
-// goes in, he follows; the white; the card THE HOMECOMING: MORE TO COME.
+// goes in, he follows; the white; straight on into the homecoming (no card: tests/homecoming.js).
 //   node tests/stair.js     Every line PASS; last line []. Screenshots tests/out/stair_*.png
 const path = require('path'), fs = require('fs');
 const { chromium } = require('playwright');
@@ -28,9 +28,9 @@ let r;
 
   // 1 THE LIST: level 11, straight after the Garden; its song; the Gold theme in the jukebox; the test area after it
   r = await p.evaluate(() => { const i = LEVELS.findIndex(l => l.L === ST), gd = LEVELS.findIndex(l => l.L === GD), E = LEVELS[i];
-    return {i, gd, num: E.num, name: E.name, song: E.song, also: (E.also || []).map(a => a.song), end: typeof E.drawEnd, next: LEVELS[i + 1] && LEVELS[i + 1].num}; });
-  check('the list: THE STAIR is level 11, straight after the Garden; its own song; the Gold theme in the jukebox; the test area 12',
-    r.i === r.gd + 1 && r.num === 11 && r.name === 'THE STAIR' && r.song === 'stair' && r.also.includes('gold') && r.end === 'function' && r.next === 12, r);
+    return {i, gd, num: E.num, name: E.name, song: E.song, also: (E.also || []).map(a => a.song), end: typeof E.drawEnd, next: LEVELS[i + 1] && LEVELS[i + 1].name}; });
+  check('the list: THE STAIR is level 11, straight after the Garden; its own song; the Gold theme in the jukebox; no card; the homecoming next',
+    r.i === r.gd + 1 && r.num === 11 && r.name === 'THE STAIR' && r.song === 'stair' && r.also.includes('gold') && r.end === 'undefined' && r.next === 'THE HOMECOMING', r);
 
   // 2 THE OPENING: from the white; no HUD; the keys do nothing; then he walks on his own
   r = await p.evaluate(FIVE => { fresh(FIVE); const a = {ph: ST.ph, song: SND.song, hud: ST.play.hideHUD()}; const x0 = P.x;
@@ -85,11 +85,13 @@ let r;
 
   // 9 THE DOOR: the Landing's, in the water; her touch lights its signs; it opens; she goes in, he follows; the white
   r = await p.evaluate(() => { until(() => ST.door.open > 0, 800, []); const signs = ST_DOOR.needs.map((_, i) => bonusSign(ST_DOOR, i)).every(v => v === 1);
-    const t = until(() => gameover, 2000, []); const H = stHerAt(ST);
-    return {signs, t, win, white: ST.white, x: Math.round(P.x + 5), door: ST_DOOR.x, inDoor: H.x >= ST_DOOR.x && H.x <= ST_DOOR.x + ST_DOOR.w, kid: Math.round(ST.kids[0].x) === stPack().x}; });
-  check('the door: the Landing\'s sealed door in the water; her touch lights every sign; it opens; she goes in, he follows with the youngling; the white; won',
-    r.signs && r.t > 0 && r.win && r.white === 1 && r.x >= r.door && r.inDoor && r.kid, r);
-  await p.evaluate(() => go(100)); await shot('end');
+    until(() => !!ST.fin && ST.white >= 1, 2000, []); const H = stHerAt(ST);
+    const a = {signs, white: ST.white, x: Math.round(P.x + 5), door: ST_DOOR.x, inDoor: H.x >= ST_DOOR.x && H.x <= ST_DOOR.x + ST_DOOR.w, kid: Math.round(ST.kids[0].x) === stPack().x};
+    const t = until(() => LEVEL !== ST, 400, []);
+    return {...a, t, over: gameover, next: LEVEL === HC, hand: !!HC_HANDOFF, ph: HC.ph}; });
+  check('the door: the Landing\'s sealed door in the water; her touch lights every sign; it opens; she goes in, he follows with the youngling; the white; straight on to the homecoming, no card',
+    r.signs && r.t > 0 && r.white === 1 && r.x >= r.door && r.inDoor && r.kid && !r.over && r.next && r.hand && r.ph === 'door', r);
+  await shot('end');
 
   // 10 THE COUNT: none found, the egg's own alone; all ten found, eleven
   r = await p.evaluate(() => { fresh([]); const none = stKidCount(); const X = loadProgress().extra; X.eggs = Array.from({length: 10}, (_, i) => 'x' + i + ':0'); saveProgress();

@@ -340,7 +340,7 @@ const SND = (() => {
     // game/creature.js, so they're kept for when they do): across the water in the Shallows, and somewhere about
     // everywhere else (not in the dark room, only the drips; not in the Deep Run or on the Wreck)
     const shore = amb(want) === 'shallows' && !SPS.want;
-    if (now > nextCall && (shore || !(want === 'coral' && !CRL.on) && !['deeprun', 'white', 'shanty', 'grey', 'garden', 'flower', 'flowerjb', 'hush', 'stair', 'gold'].includes(want))) {
+    if (now > nextCall && (shore || !(want === 'coral' && !CRL.on) && !['deeprun', 'white', 'shanty', 'grey', 'garden', 'flower', 'flowerjb', 'hush', 'stair', 'gold', 'homecoming', 'home'].includes(want))) {
       nextCall = now + (shore ? 10 + Math.random() * 12 : 7 + Math.random() * 9);
       const s2 = ac.createBufferSource(), g = ac.createGain(), p = panner();
       s2.buffer = got('chirp'); s2.playbackRate.value = 0.7 + Math.random() * 0.5; g.gain.value = 0.04 + Math.random() * 0.025;

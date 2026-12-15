@@ -2404,7 +2404,8 @@ seconds. It plays itself: no key does anything.
   to the east, dark among the white. She floats to it and touches it: its signs light one by one and stay lit; it
   opens, its halves parting on light. She goes in; he walks in after her, the youngling on his pack. The other young
   stay. The white.
-- **The card:** THE STAIR / THE HOMECOMING: MORE TO COME.
+- **No card** (2026-12-15, with the homecoming built): out of the white straight into the homecoming, as the Garden goes
+  into the Stair.
 - **Password:** ASCEND, a stand-in: the owner's to choose.
 
 **Open (2026-12-15):**
@@ -2457,7 +2458,7 @@ Barnes has a young jelly on his backpack, not teal. The end.
 Now (the owner's, 2026-12-15): the three of them (Barnes, Jelly, the orange youngling) come back through the sealed
 door at the Landing, where it stands. "Getting Barnes back on the Kestrel with his new orange baby jellyfish, whilst
 our Jelly remains behind. Floating in the air." How to end it from there is the owner's to decide.
-**Proposed (for the owner):**
+**Decided (the owner's, 2026-12-15: "I agree with all of those points. Please build it"). Built:**
 1. **The door opens from inside.** The Landing as the player left it, its light; the sealed door glows its teal and,
    for the first time, opens. Jelly floats out first, into the air (gold-sheened, alive: she doesn't need the water
    now), then Barnes, the youngling on his pack. No watcher birds: their work is done.
@@ -2471,8 +2472,27 @@ our Jelly remains behind. Floating in the air." How to end it from there is the 
 5. **The last shot: her, alone.** The Kestrel lifts and goes; the camera stays with her, floating in the air, gold,
    watching it go. The sonar's ping, once (question 14: its one return, her goodbye). Her tune resolves at last, home on
    D (the flower's theme left it hanging on E over D). The title over her. The end.
-*Alternative for point 5: hold on him at the window, her shrinking below. Recommended: stay with her, since she is the
-one who stays.*
+*Alternative for point 5, not taken: hold on him at the window, her shrinking below.*
+
+**As built (2026-12-15)** (`game/homecoming.js`, `tests/homecoming.js`):
+- **Where:** the Landing itself, its ground, water, sky and sealed door, as he left it. In the list it is level 12, THE
+  HOMECOMING, after the Stair (so it can be chosen from the level select); in the story it is a scene: it plays
+  itself but for the one press. Password KESTREL, a stand-in: the owner's to choose. The test area is now level 13.
+- **The door:** out of the Stair's white. The door's signs light one by one; it opens on teal light. She floats out,
+  up into the air above the water, her gold rim; he fades out of the light, his helmet gold, the youngling on his pack,
+  wades to beneath her and looks up. The door closes.
+- **The wipe:** the door's last frame swept away to the right, a clean edge, the Kestrel behind it. He stands at her
+  nose, facing the sea; Jelly floats to him, above and ahead, and her tentacle comes down onto his glass, a soft gold
+  light where it touches. The youngling reaches over his shoulder for her.
+- **Up:** "UP" breathes over the cockpit (on a touch screen the Jump button says UP). Only Up, W or Space, and only once
+  the touch is made; it waits for ever. He turns; the canopy slides back; he jumps up and drops into his seat; it
+  closes, his gold helmet and the orange youngling seen through the glass. She lets go and drifts out over the shore.
+- **The last shot:** her thruster lights (smooth light), dust off the beach, she lifts, then goes east and up, out of
+  the frame. The camera leaves the ship and stays with Jelly. One ping from her: teal and gold rings. Her tune,
+  home on D (the song HOME: TT_HOME on bell and choir, then a held D). The title (HOMEBOUND 2, as on the title screen)
+  over her. THE END. FIRE goes to the title screen; R does not replay it.
+- **Music:** HOMECOMING for the door and the goodbye (the gold theme's home chords at half pace, a harp, her tune on
+  glass, no beat); HOME for the last shot. Both in the jukebox (HOME under the homecoming's entry).
 
 ### What it answers
 - **The cost** (open question 8): his life. He goes into the water with her and his air runs out, and the game's rule
@@ -2507,10 +2527,10 @@ one who stays.*
 6. **The stillness.** *Now the owner's (2026-12-15): two beats, then he collapses; built.* Proposed: no key does anything while he lies still; about four seconds of silence, the bar gone
    from flashing to nothing, before the Gold theme.
 7. **The goodbye and the last shot.** *Now the owner's: Jelly stays, floating in the air; he leaves with the orange
-   youngling. The rest: the homecoming's proposal, above.* Proposed: Jelly and her children stay (this world is her home, section 3); he goes
+   youngling. The rest: the homecoming's proposal, above, Decided and built (2026-12-15).* Proposed: Jelly and her children stay (this world is her home, section 3); he goes
    on with the one on his pack. The last shot: the Kestrel lifting away, or the goodbye itself held: the owner's call.
 8. **The sonar's ping** (question 14). *Not built (2026-12-15): the Stair has no ping. Now proposed: once, as the
-   game's last sound, her goodbye (the homecoming, point 5).* Proposed before: once, at the sixth mural (point 2), or retired. *(The Garden has
+   game's last sound, her goodbye (the homecoming, point 5). Decided and built (2026-12-15).* Proposed before: once, at the sixth mural (point 2), or retired. *(The Garden has
    none, approved with its design, 2026-12-15.)*
 
 ## 12. Open questions
@@ -2706,6 +2726,7 @@ heavy landings. As built (supersedes the dead door's long way, the shaft and the
 
 | Date | Change |
 |---|---|
+| 2026-12-15 | THE HOMECOMING built (level 12; section 9, the owner's: "I agree with all of those points. Please build it"): the homecoming's five points Decided. On the Landing itself: the sealed door opens from inside, Jelly floats out into the air, Barnes after her (gold helmet, the orange youngling), the door closes; a wipe to the Kestrel; her tentacle on his glass, the youngling reaching; the one action, Up, to board; the canopy, his gold helmet in the glass; the Kestrel lifts and goes; the camera stays with her; one ping; her tune home on D (the songs HOMECOMING and HOME); the title over her; THE END; FIRE to the title screen. The Stair now goes straight on with no card. Password KESTREL, a stand-in. The test area is now level 13. |
 | 2026-12-15 | The owner's: the Stair rebuilt as a water level (section 9). No climb, crawl or bath: he steps down into white and gold water by himself, the background kept; his air runs out, no blackout; two beats; he collapses, her in front of him within reach of the egg (a little bigger, its gold crack kept); her touch, the egg's glow, her colours flashing to teal and gold, his helmet gold with an anamorphic flare (smooth light); the Gold theme; the orange youngling onto his pack; one young per egg found (eleven at most: section 9 point 1 settled); the Landing's sealed door in the water, her touch, the three through it, the other young staying. It plays itself. A homecoming proposed (her touch on his glass, Up to board, the last shot on her with one ping). Open: the level's name; whether the other young come through. |
 | 2026-12-15 | THE STAIR built (level 11; section 9, the owner's brief): straight from the Garden's white, her alone on it; a white stair with gold trim and a pulsing gold light; the Garden's pace, slower from halfway, to his knees and a crawl near the top; seven watchers, faded and gold-edged, one per seventh of the climb; one action at the bath (she goes in, he follows); the air runs out entirely, no blackout; the stillness; the Gold theme (section 9 point 5, built as proposed), her rising teal and gold-lined, lifting him, his helmet gold; the bath's egg (a gold crack) hatches orange, one small jelly per egg found, the tally's eggs go; the door east; the card THE HOMECOMING: MORE TO COME. The Garden now ends with no card. The line at the end: a place kept, still Open. Password ASCEND, a stand-in. The test area is now level 12. |
 | 2026-12-15 | The owner's: the Stair is silent, apart from one line at the end (which line, and where: Open). The old plan of four lines spaced up the Stair retired; section 9's table now shows where each line comes back on the Garden's walk. Walking back on that walk replays nothing (the owner's: keep it as it is). Docs only. |

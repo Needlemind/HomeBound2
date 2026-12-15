@@ -887,6 +887,34 @@
     },
   });
 
+  // ═══ THE HOMECOMING (DESIGN.md section 9, "The homecoming"). Two songs. 'homecoming': the door and the goodbye, gently:
+  // the gold theme's home chords at half its pace, a harp, her tune (TT_HOME) on glass, far off, over a low D; no beat.
+  // 'home': the last shot, after her ping: the tune once more, on bell and choir, resolving home on D; then held, a D
+  // and an A and a high glass note, for as long as the title stays over her ═══
+  const HOMEC = { sec: { A: { ch: ['Dmaj7', 'E/D', 'Gmaj7', 'Dmaj7'] }, B: { ch: ['Dmaj7', 'E/D', 'Gmaj7', 'Dmaj7'], lead: TT_HOME } } };
+  song('homecoming', {
+    bpm: 60, room: 'hall', fb: 0.45, trim: 0.4, ...HOMEC, order: ['A', 'B'],
+    row(t, S, bar, row) {
+      const R = 60 / 60 / 4, c = CH[S.ch[bar]];
+      if (row === 0) { note(t, c.pad, 16 * R, PR.warm, { v: 0.5, rev: 0.6 }); note(t, c.bass, 15.5 * R, PR.sub, { v: 0.5 }); }
+      if (row % 2 === 0) note(t, c.arp[SH_ARP[row / 2]] + 12, 1.8 * R, PR.pluck, { v: 0.32, pan: -0.5 + (row % 8) / 8, rev: 0.5 });
+      for (const [m, len] of at(S.lead || [[], [], [], []], bar, row)) note(t, m + 12, len * R * 0.95, PR.glass, { v: 0.4, pan: 0.2, rev: 0.7 });
+    },
+  });
+  song('home', {
+    bpm: 66, room: 'vast', fb: 0.5, trim: 0.45,
+    sec: { home: { ch: ['Dmaj7', 'E/D', 'Gmaj7', 'D'], lead: TT_HOME, tune: true }, rest: { ch: ['D', 'D', 'D', 'D'] } },
+    order: ['home', 'rest', 'rest', 'rest', 'rest', 'rest', 'rest', 'rest'],
+    row(t, S, bar, row) {
+      const R = 60 / 66 / 4, c = CH[S.ch[bar]];
+      if (row === 0 && S.tune) { note(t, c.pad, 16 * R, PR.pad, { v: 0.75 }); note(t, c.pad.map(m => m + 12), 16 * R, PR.choir, { v: 0.35 }); note(t, c.bass, 15.5 * R, PR.sub, { v: 0.8 }); }
+      if (S.tune && row % 2 === 0) note(t, c.arp[SH_ARP[row / 2]] + 12, 1.2 * R, PR.pluck, { v: 0.4, pan: -0.4 + (row % 8) / 10 });
+      for (const [m, len] of at(S.lead || [[], [], [], []], bar, row)) { const d = len * R * 0.95; note(t, m, d, PR.bell, { v: 0.85, pan: 0.1 }); note(t, m, d, PR.choir, { v: 0.3 }); }
+      if (!S.tune && row === 0 && bar % 2 === 0) note(t, [50, 57, 62], 31 * R, PR.warm, { v: 0.32, rev: 0.8 });   // home: held
+      if (!S.tune && row === 8 && bar === 1) note(t, [86], 10 * R, PR.glass, { v: 0.16, pan: -0.3, rev: 0.95 });
+    },
+  });
+
   // ═══ THE LOST CITY (the owner's, 2026-12-14: "haunting, lilting, ghost-like, creepy"). The city's own key, E (its
   // hum's E and B, against her D), in a lilting 6/8 at 66 (twelve rows a bar): an old music box turning a lullaby over a
   // pedal E, its notes a little out of true and wandering further as it goes; the Phrygian F over the E (their dark),

@@ -146,7 +146,7 @@ function stDoorWalk(L){
   if(P.x + 5 < ST_DOOR.x + ST_DOOR.w / 2){ P.vx += (ST_PACE.door - P.vx) * 0.07; P.x += P.vx; P.y = ST_FB - P.h;
     if(++P.at >= ST_ANIM.water){ P.at = 0; P.anim = (P.anim + 1) % 8; if(P.anim % 4 === 0) SND.sfx('step', 0.6, 0, 0.25, 0.35); } }
   if(P.x + 5 >= ST_DOOR.x + 2 && !L.fin){ L.fin = {t: 0}; SND.sfx('hum', 0.7, 0, 0.5, 0.8); }
-  if(L.fin){ L.white = Math.min(1, ++L.fin.t / ST_T.door.fade); if(L.fin.t === ST_T.door.fin){ gameover = true; win = true; overAt = frame; } }
+  if(L.fin){ L.white = Math.min(1, ++L.fin.t / ST_T.door.fade); if(L.fin.t === ST_T.door.fin){ HC_HANDOFF = {from: 'stair'}; advance(); } }   // straight on, through the white: the homecoming (game/homecoming.js)
 }
 function stKidCount(){ return Math.min(ST_KIDS_MAX, 1 + Math.min(EGGS_IN_GAME, eggsTaken())); }   // (the owner's: "one for every egg Barnes has collected", and the egg's own)
 function stKid(i){ return {i, x: ST_EGG.x, y: ST_FB - 6, t: 0, col: ST_KID_COLS[i % ST_KID_COLS.length], ph: i * 1.7}; }
@@ -215,9 +215,3 @@ ST.play = {
   drawFG: (cx, cy) => drawSTFront(ST, cx, cy),
   drawOverlay: () => drawSTOverlay(ST),
 };
-
-function drawStairEnd(t){
-  ctx.fillStyle = 'rgb(252,251,248)'; ctx.fillRect(0, 0, VW, VH);
-  pxc('THE STAIR', 150, '#b89a5a'); pxc('THE HOMECOMING: MORE TO COME', 162, '#8a8070');
-  if(t > 60 && (blink >> 4) & 1) pxc(TOUCH ? 'TAP TO GO ON' : 'FIRE TO GO ON', 178, '#c4bcae');
-}

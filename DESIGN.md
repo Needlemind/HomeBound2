@@ -1839,6 +1839,12 @@ ends at the city's lift out: there she goes still (he feels her last stir stop a
 old voice says YOU ARE ALONE... The flower, its mural and the walk through the garden move to the Garden level. Below
 is as it was agreed, for its halls.
 
+**Decided (the owner's, 2026-12-15, after the merge): there is no chapter 5.** THE TERRACES, as built and reworked, is
+the end of the Lost City: her keys already died there (the dead doors), and its end is the slip, the catch and the
+glass lift up out of the city, into the white. The Garden level comes next. The crown's halls below are not built.
+Nothing in the Terraces changes until the owner's play-through is done. (Open, for then: whether the old voice's YOU ARE
+ALONE... is first heard at the Terraces' lift, as section 9's table has it, or only as he comes out into the Garden.)
+
 **5. THE GARDEN.** *The keys fail (reaching):* the hall's door; she reaches, slower than ever, the tentacle stopping a
 hand short of the plate, and falls. He waits for her a moment; nothing. Then he sees what the makers left beside every
 door here: a socket in the floor and, nearby, a key stone, worn smooth by use. A saved checkpoint at the door. *His
@@ -2573,6 +2579,7 @@ heavy landings. As built (supersedes the dead door's long way, the shaft and the
 
 | Date | Change |
 |---|---|
+| 2026-12-15 | The owner's: no chapter 5 in the Lost City. THE TERRACES (its lift into the white) is its end; the Garden is the next level. The crown's halls aren't built; the Terraces unchanged until the owner's play-through. |
 | 2026-12-15 | THE TERRACES reworked from the owner's play (see its plan, "Reworked"): the undercroft a maze (two storeys, a loop, a wall of dead doors, a second grate to the cellar); the shaft's rim ledges and columns; a sunken court and hanging terraces with a dead-end overlook; the arrow after 40 seconds; the stair gone, the glass lift in its place (Up, in, up and away, the white); the city beyond in three parallax layers through the cut-open back wall; carved platforms; the Black Theme under the chapter and the white. |
 | 2026-12-15 | The ending, the owner's answers: the Garden a level of its own, the precursor to the Stair (the final level), not part of the Lost City, which ends at its lift where she goes still (YOU ARE ALONE...); he crawls the last of the Stair; every old voice line back on screen through the ending, each with its action (placing proposed); every player ends with a new jelly, never teal: the bath's egg, the mural's missing piece, shown before the rising, orange when it's the only one; at most ten jellies and Jelly, though eleven eggs can be found; the homecoming a wipe from the landing's door to the Kestrel where he left her, and his goodbye to Jelly. Eight points still to settle, each proposed (section 9). Docs only. |
 | 2026-12-15 | The ending (the owner's; section 9, nothing built): the Garden beyond the makers, white and gold, Jelly black in his arms, the flower alone, the mural, fade to white; the final level a long stairway to the watchers' heaven, vast jellies round a glass-sided bath of teal water with an egg in it; he puts her in, gets in after her, his air runs out and he goes still; on the Gold theme they rise together, she full teal with a gold sheen, his helmet gold; a jelly for each egg, the tally emptied, an orange one for the last egg; a door east; they step out of the landing's sealed door, no watcher birds, the Kestrel, a young jelly on his pack. Replaces the building, the device, and the eggs hatching behind the nursery door. Ten points to settle, each with a proposal (section 9). |

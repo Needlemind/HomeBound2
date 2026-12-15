@@ -29,7 +29,7 @@ const lwHolds = L => !!L.lwLoss || !!L.caught || !!L.lwFall;
 function lwReset(L){
   L.ch3 = L.cp >= LC_CP_WARREN; L.stingLost = L.cp >= LC_CP_LOSS;
   L.lwLoss = null; L.caught = null; L.lwFall = null; L.dud = null;
-  L.scut = []; L.wave = 0; L.threat = 0; if(SND.lostCityThreat) SND.lostCityThreat(0);
+  L.scut = []; L.wave = 0; L.threat = 0; lwGlimpsesReset(L); if(SND.lostCityThreat) SND.lostCityThreat(0);
   if(L.ch3){ L.air = null; LC.sting = !L.stingLost; LC.stingRest = 0; }                       // (dry: no bar; her sting never rests here)
   else { LC.sting = true; LC.stingRest = 0.5; }
   L.chase = L.stingLost ? {front: LC_CP[LC_CP_LOSS].x - LW_CHASE.lead, t: 0} : null;
@@ -67,7 +67,7 @@ function lwTick(L){
   if(L.caught) lwCaughtTick(L);
   if(L.lwFall) lwFallTick(L);
   if(L.dud && ++L.dud.t >= 30) L.dud = null;
-  lwThreat(L);
+  lwThreat(L); lwGlimpsesTick(L);
   for(const S of L.scut || []) if(S.mode === 'stung' || S.mode === 'flee') lwScutMove(S);   // (they go on fleeing through a held moment)
 }
 function lwUpdate(L){
@@ -265,7 +265,45 @@ function lwDrawSwarm(L){
 const lwFloorAt = x => x > LW_PIT.x0 && x < LW_PIT.x1 ? LW_FLOOR : LW_FLOOR - (LW_RUBBLE.find(([rx, h, w]) => x >= rx && x < rx + w) || [0, 0])[1];
 const lwRoofAt = x => { for(const R of [LW_PASS, LW_HALL, LW_GAL, LW_RUN, LW_DUCT]) if(x >= R.x0 && x < R.x1) return R.roof; return 3640; };
 
+// ── glimpses of them before the warren (the owner's): a few scuttlers through chapters 1 and 2, only to be seen. They
+// never touch him or her: idle, they pick about in stop-start shuffles, antennae working; when he comes near they
+// bolt (in bursts, freezing between) to a crack and are gone into it. Each: home x, its floor (or roof, hanging), the
+// crack it runs for. Reset with the checkpoints; drawn with the warren's own (lwDrawScut, lwScutGlow)
+const LW_GLIMPSES = [
+  {x: 300, y: LC_PASS.roof, roof: true, tx: 470},                      // the passage in: one on its roof, into the hall's dark
+  {x: 1250, y: LC_QUAY.y, tx: 1372},                                   // the quay's end, picking at it
+  {x: 2330, y: LC_T3.y, tx: 2190}, {x: 2352, y: LC_T3.y, tx: 2190},  // a pair on the third tier
+  {x: 2640, y: LC_HIGH.y, tx: 2694},                                   // the high ledge
+  {x: 4640, y: LS_R1.roof, roof: true, tx: 4696},                      // room of air 1: on its roof
+  {x: 6200, y: LS_R3.floor, tx: 6252},                                 // room of air 3
+  {x: 6780, y: LS_FAR.y, tx: 6884}, {x: 6800, y: LS_FAR.y, tx: 6884},  // two at their door: the way they go
+];
+function lwGlimpsesReset(L){ L.glimpse = LW_GLIMPSES.map((G, i) => ({...G, hx: G.x, dir: G.tx > G.x ? 1 : -1, mode: 'rush', t: 11, seed: 40 + i * 17, leg: 0, k: 1, act: 'idle', pause: 0, burst: 0, gone: false})); }
+function lwGlimpsesTick(L){
+  if(L.reachOn || lwOn(L)) return; if(!L.glimpse) lwGlimpsesReset(L);
+  const hx = P.x + 5, hy = P.y + P.h;
+  for(const S of L.glimpse){ if(S.gone) continue;
+    if(S.act === 'in'){ if(--S.t < 0) S.gone = true; continue; }                                       // (into its crack)
+    if(S.act === 'idle'){
+      if(Math.abs(hx - S.x) < 110 && Math.abs(hy - S.y) < 90){ S.act = 'bolt'; S.dir = S.tx > S.x ? 1 : -1; S.burst = 0; S.pause = 4;
+        SND.sfx('snap', 2.4 + Math.random() * 0.5, kitPan(S.x), 0.15); continue; }
+      if(S.pause > 0){ S.pause--; continue; }                                                         // frozen, antennae working
+      if(S.burst > 0){ S.burst--; S.x += S.dir * 0.9; S.leg++; continue; }
+      const back = S.x - S.hx; S.dir = Math.abs(back) > 8 ? -Math.sign(back) : (Math.random() < 0.5 ? 1 : -1);   // a shuffle, near home
+      S.burst = 4 + Math.floor(Math.random() * 8); S.pause = 20 + Math.floor(Math.random() * 60); continue; }
+    // bolting: in bursts, freezing between, for its crack
+    if(S.pause > 0){ S.pause--; continue; }
+    if(S.burst <= 0){ S.burst = 10 + Math.floor(Math.random() * 12); continue; }
+    S.burst--; S.x += S.dir * 2.4; S.leg += 2;
+    if(S.burst === 0) S.pause = 3 + Math.floor(Math.random() * 8);
+    if((S.tx - S.x) * S.dir <= 0){ S.x = S.tx; S.act = 'in'; S.mode = 'out'; S.t = 11; }
+  }
+}
+const lwGlimpsesSeen = L => (L.glimpse || []).filter(S => !S.gone && S.x > camX - 20 && S.x < camX + VW + 20);
+function lwDrawGlimpses(L){ if(lwOn(L)) return; for(const S of lwGlimpsesSeen(L)){ if(S.roof && S.act === 'in'){ lwDrawScut(S, Math.max(0, S.t / 11)); continue; } lwDrawScut(S); } }
+function lwGlimpsesGlow(L){ if(lwOn(L)) return; for(const [i, S] of lwGlimpsesSeen(L).entries()) lwScutGlow(S, S.roof && S.act === 'in' ? Math.max(0, S.t / 11) * 0.85 : 0.85, i + 3); }
 function drawLWWorld(L){
+  lwDrawGlimpses(L);
   if(!lwOn(L) && !(camX + VW > LW_X0)) return;
   for(const S of L.scut || []) lwDrawScut(S);
   if(L.lwLoss) for(const S of L.lossPack) lwDrawScut(S);
@@ -331,6 +369,7 @@ function lwAmb(x){ let i = 0; while(i < LW_AMB.length - 2 && x > LW_AMB[i + 1][0
   const A = LW_AMB[i], B = LW_AMB[i + 1], u = Math.max(0, Math.min(1, (x - A[0]) / (B[0] - A[0])));
   return [1, 2, 3, 4].map(j => j < 4 ? Math.round(A[j] + (B[j] - A[j]) * u) : A[j] + (B[j] - A[j]) * u); }
 function lwLight(L, box, spot){
+  for(const S of lwOn(L) ? [] : lwGlimpsesSeen(L)) spot(S.x, S.roof ? S.y + 7 : S.y - 7, 5, [150, 230, 130], 0.22);
   if(camX + VW < LW_X0) return;
   for(let x = Math.max(LW_X0, Math.floor((camX - 40) / 16) * 16); x < Math.min(LW_MOUTH.x0, camX + VW + 40); x += 16){ const [r, gg, b, a] = lwAmb(x + 8);
     box(x, 3640, x + 16, LC_H, `rgba(${r},${gg},${b},${a.toFixed(2)})`); }
@@ -343,6 +382,7 @@ function lwLight(L, box, spot){
 }
 // what shows through the dark (city-art.js's glow, after the light): their own light (lwScutGlow); her dud lash
 function lwGlow(L){
+  lwGlimpsesGlow(L);
   if(camX + VW < LW_X0) return;
   for(const [i, S] of (L.scut || []).entries()) if(S.mode === 'rush' || S.mode === 'out' || S.mode === 'flee') lwScutGlow(S, 0.85, i);
   if(L.lwLoss) L.lossPack.forEach((S, i) => lwScutGlow(S, S.fl ? 1 : 0.8, i));

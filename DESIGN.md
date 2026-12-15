@@ -2306,6 +2306,12 @@ dry, no bar. One floor (3930) under low roofs, west to east:
   a scripted glide, holding right: 26 seconds under her, rising in each column, landing on the Terraces' second tier.
   Lost in the void (let go of her, below 4440): black, back on the mouth's ledge.
 - **The Terraces' first tiers** (three, 50 apart): on the top one, the end: the fade, THE TERRACES (more to come).
+- **Glimpses before the warren (the owner's: "just visual, no interaction... to establish the visuals"):** nine
+  scuttlers through chapters 1 and 2, on dry stone only: one on the passage's roof, one at the quay's end, a pair on
+  the third tier, one on the high ledge, one on room 1's roof, one in room 3, two at their door on the far ledge.
+  They never touch him or her and don't raise the music: idle, they pick about in stop-start shuffles; when he comes
+  within about 110px they bolt (in bursts, freezing between) for a crack and are gone into it. Back with each
+  checkpoint.
 - **The music's tension (the owner's: "up the tension when the scuttlers are on screen"):** under the city theme,
   never replacing it: a low pulse grinding E against F that quickens with them, their legs ticking all round, a high
   cluster trembling, her heart racing; the lullaby pulls back under it. It rises as they come on screen (more of
@@ -2338,6 +2344,7 @@ dry, no bar. One floor (3930) under low roofs, west to east:
 
 | Date | Change |
 |---|---|
+| 2026-12-15 | Scuttler glimpses through chapters 1 and 2 (the owner's): visual only, bolting into cracks as he nears. |
 | 2026-12-15 | The music's tension with the scuttlers on screen (the owner's): a layer under the city theme, rising with them, dead at her dud lash, full in the chase (`SND.lostCityThreat`). |
 | 2026-12-14 | Working rule changed (the owner's): `tests/reach.js` is no longer a merge gate; it's run only when a level adds one-way ground (a drop, a one-way door, a fall that strands him), in the background. Play tests are the real check (tests/README.md). Chapter 3 merged to main without a final reach pass. |
 | 2026-12-14 | The warren's light put right (the owner's: "I thought the plan was for this level to get lighter, and whiter as it went on?"): it lightens east from their door to the void, as the city's rule says; its lamps lit; the seam at their door gone. Light and art only. |

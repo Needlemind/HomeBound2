@@ -2354,58 +2354,64 @@ THE GARDEN, about 75 seconds, flat, one road east (1,240 wide).
 - **Password:** PETAL, a stand-in: the owner's to choose.
 
 ### The Stair (the final level)
-A long stairway, leading up to heaven, carrying her. **He crawls in the end** (the owner's: "He definitely needs to
-crawl"): his pace drops as he climbs, until he crawls the last of the stairs, still carrying her. That pays off the old
-voice's first line and Pillar 7 without a puzzle; the weight is felt in the player's hands.
+**Decided (the owner's, 2026-12-15, second brief):** "I'd like to change the stair motif. Stairs are right for Jelly.
+This should be a water level. Keep the colouring as is, remove the bath tub entirely. Have Barnes step down
+automatically into white gold water, carrying Jelly just like he has been throughout the garden. Have the air bar
+kick in after a while, count to zero and not cause a blackout. Two beats of "what does this mean?" And then Barnes
+collapses, Jelly in front of him, within reach of an egg (a bigger egg than the others they've collected, but not by
+much). Keep the golden crack, I like that. Jelly touches the egg, it glows, then she rapidly flashes through her
+colours: from black to grey to white to teal but now with a golden sheen. Barnes's helmet glows with the same golden
+sheen - remember pixels for objects, smoothness for light. And this sheen is pure anamorphic lens flare light). Jelly's
+alive! She floats in the water. Another Jelly bursts from the egg. Our orange youngling, who warmly leaps onto Barnes's
+backpack. More babies appear - one for every egg Barnes has collected through the game. Each one a different colour.
+The doorway appears in the water, the one from the Landing level that glowed but wouldn't open. Jelly touches it, and
+the three of them go through - appearing back at that same location on the Landing level." And: "I love the
+background though. That's the best one in the whole game. Final form jelly-watchers."
+*(Retired the same day: the long climb, the slowing and the crawl, the glass bath, the one action at it, and the rising
+out of the water. The first brief, for the record: a white stair with gold trim, the Garden's pace slowing from
+halfway to a crawl, seven watchers coming as he climbed, the one action of putting her in the bath and following.)*
 
-At the top, the watchers in their final form: vast jellies floating round a white box. It looks like a bath with glass
-sides, teal water in it, and an egg. **The egg is the mural's missing piece,** the cracked sixth picture (the owner's),
-and that is shown before what follows, so the player sees what it is (staging: below). Barnes puts Jelly in, and waits.
-The watchers show him he should get in too, and he does.
-
-His air bar appears, runs down to zero, flashing as it always does. He doesn't black out. He goes still. Nothing
-happens, and the player is unsure for a moment. Then, with an absolutely triumphant score behind it (**the Gold
-theme**), Barnes and Jelly rise out of the water together. She is better than ever: full teal, with a gold sheen.
-His helmet has a gold sheen too. They're strong.
-
-**Decided (the owner's, 2026-12-15):** "Let's build the Stair from here, straight after the Star Wars fade to white
-with only Jelly on screen. Barnes fades back in, and there's nothing but a white stair with gold trim. No honey light.
-Not set dressing. Just a pulsing golden light inviting him to walk up carrying Jelly. His pace is the same as the
-garden. Until halfway up, and he slows, then he crawls and then he reaches the glass sides tin at the top. The higher
-he gets the more giant jelly watchers appear. Faded as though they're part of the background, but edged with gold.
-They watch. Seven of them in the end. There's only one action for the player here. To step into the bath. To plunge
-Jelly into it and follow in after her. Then we get the whole air bar running out. The player cannot stop it. It
-flashes red, it runs out entirely. He does not black out. We wait a handful of beats. Then jelly rises stronger than
-ever. Teal and gold lined." *(This replaces "Barnes puts Jelly in, and waits. The watchers show him he should get in
-too": one action does both.)*
-
-**Built as below (2026-12-15; `game/stair.js`, its look `game/stair-art.js`).** Level 11, THE STAIR, about a minute and
-three quarters (a minute and ten of climbing).
-- **Out of the white:** the Garden's white, her alone on it where she was; he fades back in holding her; then the
-  stair out of the white. Nothing moves until it has cleared. No HUD, no egg tally.
-- **The stair:** white treads, each edged in gold, ivory risers, a gold inlay beneath; nothing else. A gold light at
-  the top pulses over the bath (when it is off screen, it glows at the screen's edge, where it is).
-- **The climb:** held right, the Garden's walk and pace. From halfway up he slows, steadily, his steps heavier. Near
-  the top (nine tenths of the way) he goes to his knees, her held against his chest, and crawls the rest, her under
-  him. His breath in the helmet, heavier as he climbs. Left takes him back down.
-- **The watchers:** one comes for each seventh of the climb, faded into the white behind the stair, edged in gold,
-  their inner light turned to him. Seven by the top.
-- **The bath, the one action:** he stops at the glass. Down, Up or Jump (one action): he kneels up, lifts her over the
-  glass and lets her go into the water, then climbs in after her. The music stops. A chevron over the bath says DOWN.
-- **The air:** the bar comes and runs down, all of it (twelve seconds), flashing red at the end with its beeps, LOW
-  ON AIR!; nothing pressed changes it; his bubbles thin out; it reaches nothing. He does not black out.
-- **The stillness:** the bar gone; nothing, about four seconds.
-- **The rising:** the Gold theme. She turns from black to teal, lined in gold, alive; she rises to him, her tentacles
-  on his helmet, and lifts him out of the water. His helmet turns gold (his suit stays his own).
-- **The small jellies:** the bath's egg (the mural's cracked sixth: a gold crack on it) hatches first, orange; then one
-  for each egg he found, each its own colour, never teal, rising from the water to float round him. The tally's eggs go
-  out one by one as they rise.
-- **The door:** from nowhere, to the east on the top floor: a white doorway framed in gold, light spilling from it. He
-  comes down past the bath and walks into its light, the jellies round him. The white.
+**Built as below (2026-12-15; `game/stair.js`, its look `game/stair-art.js`).** Level 11, THE STAIR, about 57
+seconds. It plays itself: no key does anything.
+- **Out of the white:** the Garden's white, her alone on it where she was; he fades back in holding her; the place
+  comes out of the white. No HUD, no tally.
+- **The water:** a short white floor, gold on its edge, then eight white steps down, gold on every edge, into still
+  water level with the floor, white and gold: a warm tint, slow shafts from the surface, caustics on the bottom (light,
+  smooth), its surface a line of white and gold (pixels). The first Stair's colouring and its background kept: the
+  white, the pulsing gold light (over the egg now), and the final-form watchers, seven, coming as he goes, faded and
+  gold-edged, their lights turned to him. The ones below the surface are seen through the water.
+- **The walk:** he walks on by himself at the Garden's pace, carrying her as in the Garden, head up to the light; the
+  stair takes him down, step by step; under, he walks on along the bottom, slower, head hung, his bubbles rising. He
+  stops a step from the egg.
+- **The egg:** on the bottom, a little bigger than the ones he found (9 by 11 to their 7 by 9), its crack in gold,
+  something warm curled inside.
+- **The air:** four seconds after his helmet goes under, the bar comes and runs down (eleven seconds), flashing red,
+  its beeps, LOW ON AIR!; it reaches nothing; no blackout. The music stops.
+- **Two beats:** nothing, about two seconds (where the owner's line would go: Open, above).
+- **The fall:** to his knees, onto his hands, face down (his own sprite turned a quarter: pixels kept). She slips from
+  his arms and settles on the bottom in front of him, a few pixels from the egg.
+- **The touch:** her tentacle drifts along the bottom to the egg. It glows, gold. She flashes through her colours:
+  black, grey, black, grey, white, grey, white, then teal with a gold rim and a gold sheen. The Gold theme. His helmet
+  turns gold (the shell; the glass and his suit his own) and its light is an anamorphic flare, all smooth: a hot core,
+  a long thin horizontal streak in gold with a fainter one in her teal, faint ghosts across the frame; it bursts and
+  settles, and stays with him. She's alive: she rises off the bottom and floats.
+- **He gets up:** face down, onto his hands, his knees, standing.
+- **The hatch:** the egg bursts in two; the orange youngling rises out of it and leaps onto his backpack, where Jelly
+  rode all game, and settles there.
+- **The young:** one more for each egg he found, each its own colour (never teal, never orange), rising one by one out
+  of the egg's light and circling where it lay. The tally comes, and its eggs go out one by one as they rise.
+- **The door:** the Landing's sealed door (the same door, signs and carving: `SH1_BONUS`), out of nothing in the water
+  to the east, dark among the white. She floats to it and touches it: its signs light one by one and stay lit; it
+  opens, its halves parting on light. She goes in; he walks in after her, the youngling on his pack. The other young
+  stay. The white.
 - **The card:** THE STAIR / THE HOMECOMING: MORE TO COME.
-- **The line at the end** (Open, above): a place is kept for it in the stillness, before the Gold theme; empty until
-  the owner chooses it.
 - **Password:** ASCEND, a stand-in: the owner's to choose.
+
+**Open (2026-12-15):**
+- **The name.** THE STAIR still fits (he walks down one), but the level is now about the water. The owner's to keep or
+  change.
+- **The other young.** "The three of them go through" is built as written: the young he hatched stay behind, circling
+  the broken egg. Say if they should come through too.
 
 ### The old voice, brought back
 **Decided (the owner's):** every one of the old voice's lines comes back on screen through the ending, each at its
@@ -2434,45 +2440,62 @@ retired.)* **Open:** which line comes at the end, and exactly where (a new line,
 eight again).
 
 ### The eggs
-- **Every player ends with a new jelly** (the owner's), whatever its colour, never teal. That is what the bath's egg
-  is for: it is there for everyone, and it is obvious, not hidden.
-- For every egg gathered on the way, a small jelly rises out of the water too, each a different colour. The eggs on
-  the tally disappear.
-- **A player who found none:** only the bath's egg hatches: one jelly, a vibrant orange (the owner's "if only the last
-  egg is collected").
-- **The most:** ten small jellies and Jelly herself, though a thorough player can gather eleven eggs (ten on the way and
-  the bath's). How the eleven become ten: below.
-- Barnes and the jellies, all floating free round him, leave through a door that appears from nowhere, eastward.
+- **Every player ends with a new jelly** (the owner's), whatever its colour, never teal. That is what the egg in the
+  water is for: it is there for everyone, and it is obvious, not hidden. **Decided (the owner's, 2026-12-15):** it
+  hatches the orange youngling, who rides his backpack.
+- **Decided (the owner's, 2026-12-15):** "one for every egg Barnes has collected through the game. Each one a different
+  colour": the egg in the water's own (orange) and one per egg found, eleven at most. The eggs on the tally disappear.
+- **A player who found none:** only the egg in the water hatches: the orange youngling.
 
 ### The homecoming (a scene)
-A dissolve to the landing, to its sealed door, the one that didn't open but flashed teal (the nursery, section 5).
-They step out of it: Barnes and all the jellies. No watcher birds anywhere: their work is done. Then **a wipe** (the
-owner's: "a Star Wars style" transition, not a walk back across the landing) to the Kestrel, where he set her down at
-the start, and he says goodbye to Jelly. Wordless: she never speaks (section 3). Barnes has a young jelly on his
-backpack, not teal. The end.
+Before (2026-12-15, first plan): a dissolve to the landing, to its sealed door, the one that didn't open but flashed
+teal (the nursery, section 5). They step out of it: Barnes and all the jellies. No watcher birds anywhere: their work
+is done. Then **a wipe** (the owner's: "a Star Wars style" transition, not a walk back across the landing) to the
+Kestrel, where he set her down at the start, and he says goodbye to Jelly. Wordless: she never speaks (section 3).
+Barnes has a young jelly on his backpack, not teal. The end.
+
+Now (the owner's, 2026-12-15): the three of them (Barnes, Jelly, the orange youngling) come back through the sealed
+door at the Landing, where it stands. "Getting Barnes back on the Kestrel with his new orange baby jellyfish, whilst
+our Jelly remains behind. Floating in the air." How to end it from there is the owner's to decide.
+**Proposed (for the owner):**
+1. **The door opens from inside.** The Landing as the player left it, its light; the sealed door glows its teal and,
+   for the first time, opens. Jelly floats out first, into the air (gold-sheened, alive: she doesn't need the water
+   now), then Barnes, the youngling on his pack. No watcher birds: their work is done.
+2. **The wipe** to the Kestrel (kept, the owner's earlier decision), not a walk back.
+3. **The goodbye: her touch on his glass.** At the Kestrel's hatch he turns to her. She floats to his helmet and lays
+   one tentacle on the glass: the reach that gave him air all game (section 6), the last time. The youngling on his pack
+   reaches for her too. Wordless.
+4. **The player's last action: Up, to board.** The only thing the player does in the homecoming, and the last thing
+   they do in the game: they choose to leave her. (The Garden and the Stair play themselves; this one press puts the
+   goodbye in the player's hands.)
+5. **The last shot: her, alone.** The Kestrel lifts and goes; the camera stays with her, floating in the air, gold,
+   watching it go. The sonar's ping, once (question 14: its one return, her goodbye). Her tune resolves at last, home on
+   D (the flower's theme left it hanging on E over D). The title over her. The end.
+*Alternative for point 5: hold on him at the window, her shrinking below. Recommended: stay with her, since she is the
+one who stays.*
 
 ### What it answers
 - **The cost** (open question 8): his life. He goes into the water with her and his air runs out, and the game's rule
   (a blackout wakes him at the last air) is broken for the only time: he goes still. Given, and given back.
-- **The device** (section 5): the watchers' bath, not a machine of the makers'. The mural's cracked sixth is the egg.
-- **What blocks him** (question 7): nothing but the climb, and him: he crawls in the end.
+- **The device** (section 5): the watchers' water, not a machine of the makers'. The mural's cracked sixth is the egg.
+- **What blocks him** (question 7): nothing: his air.
 - **The homecoming's shape** (question 12): a dissolve and a wipe, not a level. The nursery door is the way home.
-- **A player with no eggs** (question 13): the bath's egg, an orange jelly; nobody leaves without one.
+- **A player with no eggs** (question 13): the egg in the water, the orange youngling; nobody leaves without one.
 - **The watchers** (question 5, in part): birds in the Shallows, jellyfish from the Wreck, vast jellies in their final
-  form at the top of the Stair; gone from the landing at the end, their work done.
+  form over the Stair's water; gone from the landing at the end, their work done.
 
 ### Still to settle (proposed, for the owner)
-1. **Eleven eggs, ten jellies.** *Built for now (2026-12-15): the bath's egg plus one for each egg found, at most ten,
-   so with all ten found one doesn't rise; the owner's call stands open.* With every egg found, one of the eleven doesn't rise. Proposed instead: nine eggs on the
+1. **Eleven eggs, ten jellies.** *Settled (the owner's, 2026-12-15): one per egg found and the egg in the water's own,
+   eleven at most; nothing proposed below is needed.* With every egg found, one of the eleven doesn't rise. Proposed instead: nine eggs on the
    way and the bath's, ten in all, so every egg found hatches, the tally of ten stays true and the most is ten jellies
    and Jelly. (One egg fewer on the way: the Lost City's second or the Wreck's second, whichever is still unbuilt.)
    *Note (2026-12-15):* all ten on the way are now built (the Shallows' three, the Reef's two, the Deep Run's, the
    Wreck's two, the Lost City's two), so "whichever is unbuilt" no longer applies: one would have to be taken out.
-2. **Showing the bath's egg is the missing piece.** *Built so far (2026-12-15): only a gold crack on the bath's egg; no
-   mural at the top. The owner's brief asked for nothing but the stair: say if the mural should come.* Proposed: at the top, before the bath, the sixth mural with its
+2. **Showing the egg is the missing piece.** *Built (the owner's, 2026-12-15: "Keep the golden crack"): the gold crack
+   on it, no mural in the Stair.* Proposed: at the top, before the bath, the sixth mural with its
    crack; as he comes level with it the crack lights in the shape of an egg, and the egg in the bath glows in answer.
    He doesn't pick it up: it is already where it belongs, and it hatches with the rest. (The ping, if any: one, here.)
-3. **Which jelly rides his pack.** Proposed: the bath's egg's, the one every player has (orange when it's the only one;
+3. **Which jelly rides his pack.** *Settled (the owner's, 2026-12-15): the orange youngling.* Proposed: the bath's egg's, the one every player has (orange when it's the only one;
    with others, its colour still its own, never teal).
 4. **Pillar 2's wording** ("he ends the game with none"). After the rising they're strong and golden. Proposed: the
    pillar holds for play, and the rising comes after the last thing the player does; the walk east, the landing and
@@ -2481,11 +2504,13 @@ backpack, not teal. The end.
    THEME).* Proposed: her tune in full colour at last, the source of the white theme (HOMEBOUND's title tune
    turned major) at full pace, the thirds back, brass and choir; the overture's home section its parent. The music's
    arc completes: white, grey, black, gold.
-6. **The stillness.** *Built as proposed (2026-12-15): no key does anything in the bath; about four seconds.* Proposed: no key does anything while he lies still; about four seconds of silence, the bar gone
+6. **The stillness.** *Now the owner's (2026-12-15): two beats, then he collapses; built.* Proposed: no key does anything while he lies still; about four seconds of silence, the bar gone
    from flashing to nothing, before the Gold theme.
-7. **The goodbye and the last shot.** Proposed: Jelly and her children stay (this world is her home, section 3); he goes
+7. **The goodbye and the last shot.** *Now the owner's: Jelly stays, floating in the air; he leaves with the orange
+   youngling. The rest: the homecoming's proposal, above.* Proposed: Jelly and her children stay (this world is her home, section 3); he goes
    on with the one on his pack. The last shot: the Kestrel lifting away, or the goodbye itself held: the owner's call.
-8. **The sonar's ping** (question 14). *Not built (2026-12-15): the Stair has no ping; still the owner's call.* Proposed: once, at the sixth mural (point 2), or retired. *(The Garden has
+8. **The sonar's ping** (question 14). *Not built (2026-12-15): the Stair has no ping. Now proposed: once, as the
+   game's last sound, her goodbye (the homecoming, point 5).* Proposed before: once, at the sixth mural (point 2), or retired. *(The Garden has
    none, approved with its design, 2026-12-15.)*
 
 ## 12. Open questions
@@ -2681,6 +2706,7 @@ heavy landings. As built (supersedes the dead door's long way, the shaft and the
 
 | Date | Change |
 |---|---|
+| 2026-12-15 | The owner's: the Stair rebuilt as a water level (section 9). No climb, crawl or bath: he steps down into white and gold water by himself, the background kept; his air runs out, no blackout; two beats; he collapses, her in front of him within reach of the egg (a little bigger, its gold crack kept); her touch, the egg's glow, her colours flashing to teal and gold, his helmet gold with an anamorphic flare (smooth light); the Gold theme; the orange youngling onto his pack; one young per egg found (eleven at most: section 9 point 1 settled); the Landing's sealed door in the water, her touch, the three through it, the other young staying. It plays itself. A homecoming proposed (her touch on his glass, Up to board, the last shot on her with one ping). Open: the level's name; whether the other young come through. |
 | 2026-12-15 | THE STAIR built (level 11; section 9, the owner's brief): straight from the Garden's white, her alone on it; a white stair with gold trim and a pulsing gold light; the Garden's pace, slower from halfway, to his knees and a crawl near the top; seven watchers, faded and gold-edged, one per seventh of the climb; one action at the bath (she goes in, he follows); the air runs out entirely, no blackout; the stillness; the Gold theme (section 9 point 5, built as proposed), her rising teal and gold-lined, lifting him, his helmet gold; the bath's egg (a gold crack) hatches orange, one small jelly per egg found, the tally's eggs go; the door east; the card THE HOMECOMING: MORE TO COME. The Garden now ends with no card. The line at the end: a place kept, still Open. Password ASCEND, a stand-in. The test area is now level 12. |
 | 2026-12-15 | The owner's: the Stair is silent, apart from one line at the end (which line, and where: Open). The old plan of four lines spaced up the Stair retired; section 9's table now shows where each line comes back on the Garden's walk. Walking back on that walk replays nothing (the owner's: keep it as it is). Docs only. |
 | 2026-12-15 | The owner's: on the Garden's walk to the flower, after YOU ARE ALONE, the old voice's seven other lines, heavenly, in reverse order of first hearing, each at its place on the way, dissolving between them; the last fades as he kneels (it no longer fades as the flower comes into view). Long lines tracked in a little to keep a margin. Whether the lines come again on the Stair: Open. |

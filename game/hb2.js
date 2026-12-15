@@ -22,7 +22,9 @@ LEVELS.push(
    build(){ this.terrain = wkTerrain(); for(let k = 0; k <= 5; k++) heroJellyAsh(1 + k / 5); }},   // (her greys, built now, not mid-play)
   {L:LC, num:9, name:'THE LOST CITY', password:'VISTA', hint:'', song:'city', also:[{song:'black', name:'THE BLACK THEME'}], drawEnd: t => drawLostCityEnd(t), vistas: LC_VISTAS,
    build(){ this.terrain = lcTerrain(); for(let k = 0; k <= 5; k++){ heroJellyDark(k, 0); heroJellyDark(k, 1); } }},   // (her darks, built now, not mid-play)
-  {L:TA, num:10, name:'TEST AREA', password:'BENCH', hint:'THE WORKBENCH: A PLACE TO TRY THINGS', song:'crags', noJukebox: true,
+  {L:GD, num:10, name:'THE GARDEN', password:'PETAL', hint:'', song:'garden', drawEnd: t => drawGardenEnd(t),   // (the password a stand-in: the owner's to choose)
+   build(){ gdBake(); this.terrain = GD_ART.ground; }},
+  {L:TA, num:11, name:'TEST AREA', password:'BENCH', hint:'THE WORKBENCH: A PLACE TO TRY THINGS', song:'crags', noJukebox: true,
    build(){ this.terrain = buildTestTerrain(TA); }},
 );
 
@@ -39,7 +41,7 @@ Object.assign(GAME, {
   titleSong: 'title',
   testPlay: true,                        // (the owner's, while it is being made) T on the title: any level, no password. Off for the finished game
   // picking up pearls, and reaching the way on
-  tick: () => jellyTick(),                // Jelly's own state, every frame (game/jelly.js)
+  tick: () => { jellyTick(); heavenTick(); },   // Jelly's own state, every frame (game/jelly.js); the old voice, heavenly (engine/vistas.js)
   goal(){
     orbs.forEach(o => {
       if(!o.got && ov(P.x, P.y, P.w, P.h, o.x - 1, o.y, 8, 11)){
@@ -68,7 +70,7 @@ Object.assign(GAME, {
     px(`PEARLS ${got}/${orbs.length}`, 6, 6, '#8affff');
     px(`SCORE ${score}`, 6, 14, '#c8d0ff');
   },
-  drawBanners(){ const B = levelPlay(); if(!gameover && !(B.hidePauseBtn && B.hidePauseBtn()) && !(B.hold && B.hold())) drawEggTally(); },   // Jelly's eggs, ten dark ones lit as he finds them (game/kit.js)
+  drawBanners(){ const B = levelPlay(); if(!LEVEL.noTally && !gameover && !(B.hidePauseBtn && B.hidePauseBtn()) && !(B.hold && B.hold())) drawEggTally(); },   // Jelly's eggs, ten dark ones lit as he finds them (game/kit.js)
   guide: () => guideTarget(),
   onReset(){ JELLY.bleach = 0; JELLY.dark = 0; JELLY.helm = false; if(SND.lostCity){ SND.lostCity(0, 0); SND.lostCityThreat(0); if(SND.lostCityGlide) SND.lostCityGlide(0); } guideReset(); watchReset(); if(LEVEL.eggs) eggsReset(LEVEL.eggs); },
   drawEnd(t){

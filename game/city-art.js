@@ -689,6 +689,7 @@ function drawLCOverlay(L){
   const white = L.fin && L.fin.white;                                                         // (chapter 4's end: into the white, not the dark)
   if(a > 0 && !white){ ctx.fillStyle = `rgba(1,2,5,${a.toFixed(2)})`; ctx.fillRect(0, 0, VW, VH); }
   { const w = Math.max(white ? a : 0, ltWhite(L)); if(w > 0){ ctx.fillStyle = `rgba(250,250,252,${w.toFixed(2)})`; ctx.fillRect(0, 0, VW, VH); } }
+  drawHeaven();                                                                                // (the old voice, heavenly: from the lift on, over the white)
   if(L.fin && !white) drawLCCaption(L);                                                        // (chapter 4's: the white, pure)                                                                 // (the next chapter's name, over the black)
 }
 

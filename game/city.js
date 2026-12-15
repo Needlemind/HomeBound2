@@ -416,7 +416,7 @@ const PLAY_LC = {
   drawWorldFront(){ drawLCFront(LEVEL); },
   drawLight(cx, cy){ drawLCLight(LEVEL, cx, cy); },
   drawGlow(cx, cy){ drawLCGlow(LEVEL, cx, cy); },
-  drawCaption(){ drawLCCaption(LEVEL); ltDrawVoice(LEVEL); },
+  drawCaption(){ drawLCCaption(LEVEL); },
   drawOverlay(){ drawLCOverlay(LEVEL); },
   endDelay: () => 20,
 };
@@ -702,8 +702,13 @@ LC.reach = {
 };
 
 function drawLostCityEnd(t){
+  if(LEVEL.fin && LEVEL.fin.white){                                                            // (the end in the white: the card on it, softly, under the voice)
+    ctx.fillStyle = 'rgb(250,250,252)'; ctx.fillRect(0, 0, VW, VH);
+    pxc('THE LOST CITY', 150, '#8a9ca0'); pxc('THE GARDEN', 162, '#6a767c');
+    if(t > 60 && (blink >> 4) & 1) pxc(TOUCH ? 'TAP TO GO ON' : 'FIRE TO GO ON', 178, '#b4bcc0');
+    drawHeaven(); return; }
   ctx.fillStyle = 'rgba(2,6,14,0.85)'; ctx.fillRect(50, 140, VW - 100, 46);
   pxc('THE LOST CITY', 146, '#b4e8e0');
-  pxc('THE GARDEN: MORE TO COME', 158, '#e8e4ec');
+  pxc('THE GARDEN', 158, '#e8e4ec');
   if(t > 60 && (blink >> 4) & 1) pxc(TOUCH ? 'TAP TO GO ON' : 'FIRE TO GO ON', 172, '#7a9a98');
 }

@@ -218,8 +218,10 @@ Jelly; he needs every one to finish the game. (Before: he chose an area on the s
   the kelp, the pearl and the flower together, three choices at once.)
 - **Decided (the owner's, 2026-12-11): the sonar's ping stays** at every mural, as the Shallows' levels have it
   (the ping rippling out from him as the new ingredient lights). There is no sonar *map* (below); the ping is
-  kept because it will matter in the final level (how: Open).
-- **Decided:** the final level holds no sixth ingredient. It holds the means to combine them: a vat or
+  kept because it will matter in the final level (how: Open). *Changed (the owner's approval of the Garden's design,
+  2026-12-15):* no ping at the Garden's mural, its silence the point; the ping is kept for once more, on the Stair, at
+  the sixth (section 9, point 2).
+- *Superseded (2026-12-15, section 9): the device is the watchers' bath on the Stair.* **Decided:** the final level holds no sixth ingredient. It holds the means to combine them: a vat or
   cauldron, or something more science-fiction. He puts the five in, and then Jelly. This is the mural's
   cracked sixth picture: the one thing the carving doesn't show.
 - **Open:** what the device is and looks like (who built it is open question 5); and what happens when she
@@ -290,8 +292,9 @@ Its carving (her five powers and a clutch of eggs) now says where they come back
   enter, the way back is physically closed, and nowhere else can be reached until the story is complete.
   **Open:** how it's sealed (for example a landslide of boulders into the water behind them, or a door
   Jelly can't reopen).
-- **Proposed:** the player is clearly warned before entering that there is no way back, so they can
-  finish anything they want to first (missed eggs above all, now that they hatch at the ending).
+- *Retired (the owner's approval of the Garden's design, 2026-12-15):* ~~the player is clearly warned before entering
+  that there is no way back~~. No warning: the game is one road, and the Lost City's lift is the seal (nothing behind
+  it can be reached again from the Garden; its eggs are the Lost City's to find before the lift).
 - **Decided:** the final level's place is the mural's cracked sixth picture, the one thing the carving doesn't
   show.
 
@@ -1845,7 +1848,10 @@ the end of the Lost City: her keys already died there (the dead doors), and its 
 glass lift up out of the city, into the white. The Garden level comes next. The crown's halls below are not built.
 Nothing in the Terraces changes until the owner's play-through is done. **The old voice's YOU ARE ALONE shows as he steps
 into the lift** (the owner's, 2026-12-15, replacing "at the Garden's start"): the doors shut, the car holds still
-while the line plays (about four seconds), then the chime and up.
+while the line plays (about four seconds), then the chime and up. **The line is heavenly** (the owner's, 2026-12-15: "It
+shouldn't judder. It should be heavenly... It is the key message of the game"): gold letters, each lit in turn with its
+own soft glow, breathing, never shaking; it stays on screen up through the white and the end card (now THE LOST CITY /
+THE GARDEN on white, no dark box) and into the Garden, where it fades as the flower comes into view.
 
 **5. THE GARDEN.** *The keys fail (reaching):* the hall's door; she reaches, slower than ever, the tentacle stopping a
 hand short of the plate, and falls. He waits for her a moment; nothing. Then he sees what the makers left beside every
@@ -2298,8 +2304,8 @@ after this chapter (the owner to say). Chapter 4 (THE TERRACES) then opens on th
 
 **Decided (the owner's, 2026-12-15),** from the lift out of the Lost City to the end: two levels, **the Garden** and **the
 Stair** (the final level), then the homecoming, a scene. It replaces what sections 1, 4, 5 and 7 said of the final
-building, the device and the nursery (each marked there). Nothing built yet. What is still open is at the end, each
-with a proposal.
+building, the device and the nursery (each marked there). The Garden is built (2026-12-15, below); the Stair and the
+homecoming are not. What is still open is at the end, each with a proposal.
 
 ### The Garden (a level of its own)
 Not part of the Lost City: its own level, the precursor to the Stair. The Lost City ends at its lift, where she goes
@@ -2308,6 +2314,29 @@ makers now. White and gold everywhere, intricately detailed. He carries Jelly: b
 head as he walks; his pace is slow; the scenery is beautiful. The path through the garden is straightforward. And there
 is the flower, alone and obvious: the only colour among the white and gold. He picks it, and there is the mural. He
 places it, and everything fades to white. The end of the level.
+
+**Decided (the owner's approval, 2026-12-15: "All brilliant. Let's do this. I'll adjust as required after seeing the
+level"); built as below (`game/garden.js`, its look `game/garden-art.js`, her in his arms `game/her.js`).** Level 10,
+THE GARDEN, about 75 seconds, flat, one road east (1,240 wide).
+- **The white clears:** out of the lift's white, her black first, then him, then the garden. The old voice's YOU ARE
+  ALONE is still on screen from the lift. Nothing moves until the first press.
+- **The walk:** held right, he walks: slow (a little under half his walking pace), heavy, no run, no jump, no crouch.
+  Let go, and he finishes the step he's on, feet together, stands; after a breath he bows his head over her. Jump is
+  the hitch: he holds her closer, his feet never leave the ground. Left walks him back to the white's edge, no further.
+  His breath in the helmet, slower when he stands. Her tentacles swing with his walk (a pendulum on his step), never
+  of themselves. She is still: black, glossy, no pulse.
+- **The flower:** pink, the only colour. As it comes into view his head lifts and the old voice fades. He stops before
+  it. Down: he kneels (holding her in one arm: she is never put down), picks it and lays it on her bell. The flower's
+  theme plays (about 10 seconds; her tune, the landing's, bright, unresolved on E over D). The haze over the mural parts.
+- **The mural:** ivory and gold here, its carved jelly stone. At it, Down: he lifts the flower from her and sets it
+  into the carving, then steps back to see it. The mural plays: four lit, the pink flashes in and stays, the cracked
+  sixth flashes, holds and drains. **No ping** (kept for the Stair). Silence.
+- **The end:** the white spreads out of the crack, her black last. The card: THE GARDEN / THE STAIR (MORE TO COME,
+  until it's built).
+- **Look:** white and gold, grown, not built: shapes from her own body (bells, threads, tentacle stems), light shafts,
+  drifting motes, a blurred foreground. Barnes washed pale by the light; she is never washed. No watchers. The egg
+  tally hidden. The arrow (after a long wait, 20 seconds) points to the flower, then the mural.
+- **Password:** PETAL, a stand-in: the owner's to choose.
 
 ### The Stair (the final level)
 A long stairway, leading up to heaven, carrying her. **He crawls in the end** (the owner's: "He definitely needs to
@@ -2326,12 +2355,15 @@ His helmet has a gold sheen too. They're strong.
 
 ### The old voice, brought back
 **Decided (the owner's):** every one of the old voice's lines comes back on screen through the ending, each at its
-point, with its action happening on screen as it shows. **Proposed,** the eight lines in order (where each first spoke; the Wreck's mural line, still to be written, would make nine):
+point, with its action happening on screen as it shows. **Decided (the owner's, 2026-12-15): from the Lost City's lift
+on, every old voice line is heavenly** ("All of the ancient voice from here on in should be heavenly. This is the pay
+off"): no judder, no flicker, no dark band; gold letters lit one by one, each with a soft glow, breathing
+(`engine/vistas.js`, `heavenSay`). It can stay on screen across a level's end (YOU ARE ALONE does, lift to Garden). **Proposed,** the eight lines in order (where each first spoke; the Wreck's mural line, still to be written, would make nine):
 
 | Line | First heard | In the ending | What is happening |
 |---|---|---|---|
-| YOU ARE ALONE | The Lost City's end, as he enters the lift | The Garden, as he comes out of the lift | He walks into the white carrying her, head hung |
-| ARE YOU QUICK ENOUGH? | The Deep Run | The Garden's mural, as the flower goes in | All five found, and she's black in his arms: too slow. The answer is no |
+| YOU ARE ALONE | The Lost City's end, as he enters the lift | Held from the lift through the white into the Garden; it fades as the flower comes into view (built) | He walks into the white carrying her, head hung |
+| ARE YOU QUICK ENOUGH? | The Deep Run | **Open** (the owner's, 2026-12-15: the Garden's line is YOU ARE ALONE only) | (was: the Garden's mural, as the flower goes in) |
 | THE END IS NEAR | The Lost City's view | The foot of the Stair | The camera looks up the stairway to the light at its top |
 | CAN YOU CARRY THE BURDEN? | The Spouts | His first steps up | Carrying her, the climb begun |
 | HAVE YOU GOT THE STRENGTH? | The Coral (the push) | Part way up | His pace starts to drop |
@@ -2375,6 +2407,8 @@ backpack, not teal. The end.
 1. **Eleven eggs, ten jellies.** With every egg found, one of the eleven doesn't rise. Proposed instead: nine eggs on the
    way and the bath's, ten in all, so every egg found hatches, the tally of ten stays true and the most is ten jellies
    and Jelly. (One egg fewer on the way: the Lost City's second or the Wreck's second, whichever is still unbuilt.)
+   *Note (2026-12-15):* all ten on the way are now built (the Shallows' three, the Reef's two, the Deep Run's, the
+   Wreck's two, the Lost City's two), so "whichever is unbuilt" no longer applies: one would have to be taken out.
 2. **Showing the bath's egg is the missing piece.** Proposed: at the top, before the bath, the sixth mural with its
    crack; as he comes level with it the crack lights in the shape of an egg, and the egg in the bath glows in answer.
    He doesn't pick it up: it is already where it belongs, and it hatches with the rest. (The ping, if any: one, here.)
@@ -2390,7 +2424,8 @@ backpack, not teal. The end.
    from flashing to nothing, before the Gold theme.
 7. **The goodbye and the last shot.** Proposed: Jelly and her children stay (this world is her home, section 3); he goes
    on with the one on his pack. The last shot: the Kestrel lifting away, or the goodbye itself held: the owner's call.
-8. **The sonar's ping** (question 14). Proposed: once, at the sixth mural (point 2), or retired.
+8. **The sonar's ping** (question 14). Proposed: once, at the sixth mural (point 2), or retired. *(The Garden has
+   none, approved with its design, 2026-12-15.)*
 
 ## 12. Open questions
 
@@ -2585,6 +2620,7 @@ heavy landings. As built (supersedes the dead door's long way, the shaft and the
 
 | Date | Change |
 |---|---|
+| 2026-12-15 | THE GARDEN built (level 10; section 9, as approved by the owner: "All brilliant. Let's do this"): out of the white, her black first; the slow walk carrying her (no run, jump or crouch; the hitch; he finishes his step and bows), the flower in view lifts his head, the pick (kneeling, she never put down) and the flower's theme, the mural ivory and gold with no ping, the white from the crack, her last. The old voice heavenly from the Lost City's lift on (the owner's): YOU ARE ALONE held from the lift, over the white and the end card (now THE LOST CITY / THE GARDEN, on white), fading as the flower comes into view. ARE YOU QUICK ENOUGH? no longer the Garden's: its place in the ending Open. No warning before the end (section 5's proposal retired); the ping kept only for the Stair (section 5 changed). Password PETAL, a stand-in. The test area is now level 11. |
 | 2026-12-15 | The owner's go-ahead: in chapter 4, lost in the void (walked back off the Terraces) puts him back on the Terraces' top tier, not the duct's mouth, where he was stranded without her chute. |
 | 2026-12-15 | The owner's: the duct's block starts as heavy and gets easier the further it's pushed, near the other blocks' pace by the time it drops. The old voice's YOU ARE ALONE shows as he steps into the lift at the Terraces' end (the car holds still, doors shut, while it plays), not at the Garden's start. |
 | 2026-12-15 | The Terraces' end, from the owner's play: Down no longer sets Jelly down (she vanished); at the lift's door, and only there, the touch Jump button reads UP, and on a keyboard the word UP shows over the door above the blinking chevron. |

@@ -107,3 +107,34 @@ function drawOldVoice(text,y,al){
   if(slip){ ctx.globalAlpha=al*0.35; px(text,x-1,y,'#4a8a88'); }
   ctx.globalAlpha=al; px(text,x+slip,y,'#d4f0ea'); ctx.globalAlpha=1;
 }
+// the old voice, from the Lost City's lift on: heavenly (HOMEBOUND 2, DESIGN.md section 9, the owner's: "It shouldn't
+// judder. It should be heavenly ... It is the key message of the game"). It never flickers or slips: its letters
+// light one after another, gold, each in a soft halo of light that breathes slowly, and it holds as long as it's
+// wanted, across a level's end into the next (HEAVEN is the game's, not a level's: it survives a level loading).
+//   heavenSay(text)   it comes (if it isn't already saying this)      heavenFade(n)   it goes, over n frames
+//   heavenTick()      each frame (the game's tick: held moments, the end screen, a level loading)
+//   drawHeaven()      over everything, wherever the game draws it     heavenA()       how much of it shows (0 to 1)
+const HEAVEN={text:'',t:0,out:-1,n:120,y:34};
+function heavenSay(text,y){ if(HEAVEN.text===text&&HEAVEN.out<0) return; HEAVEN.text=text; HEAVEN.t=0; HEAVEN.out=-1; if(y!=null) HEAVEN.y=y; }
+function heavenFade(n){ if(!HEAVEN.text||HEAVEN.out>=0) return; HEAVEN.out=HEAVEN.t; HEAVEN.n=n||120; }
+function heavenClear(){ HEAVEN.text=''; HEAVEN.out=-1; }
+function heavenTick(){ if(!HEAVEN.text) return; HEAVEN.t++; if(HEAVEN.out>=0&&HEAVEN.t-HEAVEN.out>=HEAVEN.n) heavenClear(); }
+const heavenA=()=>!HEAVEN.text?0:HEAVEN.out<0?1:Math.max(0,1-(HEAVEN.t-HEAVEN.out)/HEAVEN.n);
+const HEAVEN_S=2, HEAVEN_GAP=2, HEAVEN_STEP=7, HEAVEN_IN=40;   // its size; its letters' spacing (tracked out); each a little after the last, each lighting over this
+const heavenW=t=>textW(t)*HEAVEN_S+(HEAVEN_S+HEAVEN_GAP)*(t.length-1)-(HEAVEN_S-1)*(t.length-1);
+let HEAVEN_HALO=null;
+function heavenHalo(){ if(HEAVEN_HALO) return HEAVEN_HALO; const cv=document.createElement('canvas'); cv.width=cv.height=64; const g=cv.getContext('2d'), q=g.createRadialGradient(32,32,0,32,32,32);
+  for(const [t,a] of [[0,0.55],[0.25,0.34],[0.5,0.14],[0.75,0.04],[1,0]]) q.addColorStop(t,`rgba(255,212,130,${a})`); g.fillStyle=q; g.fillRect(0,0,64,64); return HEAVEN_HALO=cv; }
+const HEAVEN_GOLD=['#f2cc6a','#e8b850','#d8a23e','#c68e30','#b07a24'];
+function drawHeavenVoice(text,y,al,t){
+  const S=HEAVEN_S, n=text.length, W=heavenW(text), x0=Math.round((VW-W)/2), breathe=0.8+0.2*Math.sin(t*0.035);
+  const sm=ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled=true;
+  let x=x0;
+  for(let i=0;i<n;i++){ const ch=text[i], cw=(F[ch.toUpperCase()]||F[' ']).split(',')[0].length*S;
+    const u=Math.max(0,Math.min(1,(t-i*HEAVEN_STEP)/HEAVEN_IN)), e=u*u*(3-2*u);
+    if(e>0&&ch!==' '){ ctx.globalAlpha=al*e*0.75*breathe; ctx.drawImage(heavenHalo(),x+cw/2-14,y+2.5*S-12,28,24);   // each letter's own glow
+      ctx.globalAlpha=al*e; pxs(ch,x,y,S,HEAVEN_GOLD); }                                                     // (gold, lit from above)
+    x+=cw+S+HEAVEN_GAP; }
+  ctx.globalAlpha=1; ctx.imageSmoothingEnabled=sm;
+}
+function drawHeaven(){ const a=heavenA(); if(a>0) drawHeavenVoice(HEAVEN.text,HEAVEN.y,a,HEAVEN.t); }

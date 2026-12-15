@@ -87,9 +87,12 @@ function drawArm(L,sx,sy,arm,elbow,C){
 // pack: something worn over the backpack, as rows laid over BODY from row pack.r0 ('.' = see-through), so a
 // game can dress him (HOMEBOUND 2: Jelly wrapped over his pack). crawl: on all fours, his torso (BODY rows 8 on)
 // turned to lie along the ground, backpack up, with the helmet kept upright in front, looking ahead.
-function drawBody(L,ox,oy,pack,crawl){
+function drawBody(L,ox,oy,pack,crawl,head){
   const rows=BODY.map(r=>r.split(''));
   if(pack) pack.rows.forEach((row,i)=>{ for(let x=0;x<row.length;x++) if(row[x]!=='.'){ (rows[pack.r0+i]=rows[pack.r0+i]||[])[x]=row[x]; } });
+  if(!crawl&&head){ const [hx,hy]=head;                                                     // his head hung: the helmet (rows 0-7)
+    rows.forEach((row,y)=>{ if(y>=8) row.forEach((ch,x)=>{ if(ch&&ch!=='.') put(L,x+ox,y+oy,ch); }); });   // moved forward and down,
+    rows.forEach((row,y)=>{ if(y<8) row.forEach((ch,x)=>{ if(ch&&ch!=='.') put(L,x+ox+hx,y+oy+hy,ch); }); }); return; }   // over his collar
   if(!crawl){ rows.forEach((row,y)=>row.forEach((ch,x)=>{ if(ch&&ch!=='.') put(L,x+ox,y+oy,ch); })); return; }
   rows.forEach((row,y)=>row.forEach((ch,x)=>{ if(y>=8&&ch&&ch!=='.') put(L,ox+16-y,oy+x,ch); }));   // the torso, neck to the front
   const hx=ox+HELM_BACK;                                                                    // the helmet, upright, over the neck,
@@ -130,7 +133,7 @@ function renderPose(p, fixedYOff, pack){
   const fA=mkLayer(), fL=mkLayer(), body=mkLayer(), nL=mkLayer(), nA=mkLayer();
   drawArm(fA,BODY_X+7+lean,BODY_Y+10+yOff,p.fArm[0],p.fArm[1],LIMB.farArm);
   drawLeg(fL,hipF[0],hipF[1]+yOff,p.f[0],p.f[1],LIMB.farLeg);
-  drawBody(body,BODY_X+lean,BODY_Y+yOff,pack);
+  drawBody(body,BODY_X+lean,BODY_Y+yOff,pack,false,p.head);
   drawLeg(nL,hipN[0],hipN[1]+yOff,p.n[0],p.n[1],LIMB.nearLeg);
   drawArm(nA,BODY_X+8+lean,BODY_Y+10+yOff,p.nArm[0],p.nArm[1],LIMB.nearArm);
   return {grid:composite([fA,fL,body,nL,nA]), yOff};
@@ -161,6 +164,23 @@ HERO_POSES.crouch1={lean:1, n:[55,135], f:[85,150], nArm:[35,50], fArm:[45,45]};
 // carrying something in both hands at his chest (c_ + the pose it's carried in): the legs as ever, the arms
 // forward and bent, hands together in front (a game draws the thing between them: CARRY_HANDS)
 for(const k of Object.keys(HERO_POSES)) if(/^(idle|jump|fall|run\d)$/.test(k)) HERO_POSES['c_'+k]={...HERO_POSES[k], nArm:[30,70], fArm:[24,76]};
+
+// carrying her, still, in his arms (HOMEBOUND 2: the Garden; DESIGN.md section 9): g_ + the pose. His head hung (the
+// helmet a pixel forward and down), his arms low and cradling, the stride short and heavy (the run's swing, halved:
+// the body's bob comes with it). g_idle stood with her; g_bow his head lower over her; g_hitch her shifted up; g_kneel
+// down on one knee with her; g_pick his near hand down to the ground before him (she in his far arm); g_place it
+// reaching out at his chest's height; g_look his head up (the flower in sight)
+{ const HOLD={nArm:[22,84], fArm:[16,88]}, HUNG=[1,1];
+  for(let i=0;i<8;i++){ const j=(i+4)%8; HERO_POSES['g_walk'+i]={n:[RUN_THIGH[i]*0.45,RUN_KNEE[i]*0.4+4], f:[RUN_THIGH[j]*0.45,RUN_KNEE[j]*0.4+4], ...HOLD, head:HUNG};
+    HERO_POSES['g_up'+i]={...HERO_POSES['g_walk'+i], head:[1,0]}; }
+  Object.assign(HERO_POSES, {
+    g_idle:{n:[3,4], f:[-3,4], ...HOLD, head:HUNG}, g_look:{n:[3,4], f:[-3,4], ...HOLD, head:[1,0]},
+    g_bow:{n:[3,5], f:[-3,5], nArm:[26,80], fArm:[20,84], head:[1,2]},
+    g_hitch:{n:[5,8], f:[-2,8], nArm:[34,74], fArm:[28,78], head:[1,1]},
+    g_kneel:{lean:1, n:[85,150], f:[55,135], nArm:[30,78], fArm:[24,82], head:[1,1]},
+    g_pick:{lean:1, n:[85,150], f:[55,135], nArm:[38,4], fArm:[20,90], head:[1,2]},
+    g_place:{n:[3,4], f:[-3,4], nArm:[92,8], fArm:[18,88], head:[1,0]},
+  }); }
 
 // crawling on hands and knees (i = 0..3, the step): body lying forward, arms down to the hands, knees on the
 // ground with the shins trailing behind. About CRAWL_TOP px from the ground to the top of the back.

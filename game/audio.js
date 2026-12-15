@@ -40,6 +40,8 @@ const SND = (() => {
     B.jump = buf(0.2, (d, n) => { let ph = 0; for (let i = 0; i < n; i++) { const t = i / SR; ph += (160 + 420 * t) / SR; d[i] = ((ph % 1) < 0.5 ? 0.4 : -0.4) * Math.exp(-t * 16) + noise() * 0.25 * Math.exp(-t * 25); } lp(d, 0.25); });
     B.land = buf(0.16, (d, n) => { for (let i = 0; i < n; i++) d[i] = noise() * Math.exp(-i / SR * 32); lp(d, 0.07); lp(d, 0.1); });
     B.step = buf(0.07, (d, n) => { for (let i = 0; i < n; i++) d[i] = noise() * Math.exp(-i / SR * 70); lp(d, 0.2); });
+    B.breath = buf(2.6, (d, n) => { for (let i = 0; i < n; i++) { const t = i / SR;   // his breath in the helmet: in (0 to 0.9s), a held beat, out (1.1 to 2.6s)
+      const e = t < 0.9 ? Math.sin(t / 0.9 * Math.PI) * 0.55 : t > 1.1 ? Math.sin((t - 1.1) / 1.5 * Math.PI) * Math.exp(-(t - 1.1) * 0.6) : 0; d[i] = noise() * e; } lp(d, 0.06); lp(d, 0.09); });
     B.drop = buf(0.32, (d, n) => { for (let i = 0; i < n; i++) d[i] = noise() * Math.sin(Math.PI * (i / n)); lp(d, 0.12); });
     B.orb  = buf(1.2, d => bell(d, [[1760, 0], [2637, 0.07]]));
     B.splash = buf(0.6, (d, n) => { // plunge: low thump + bubbly hiss
@@ -338,7 +340,7 @@ const SND = (() => {
     // game/creature.js, so they're kept for when they do): across the water in the Shallows, and somewhere about
     // everywhere else (not in the dark room, only the drips; not in the Deep Run or on the Wreck)
     const shore = amb(want) === 'shallows' && !SPS.want;
-    if (now > nextCall && (shore || !(want === 'coral' && !CRL.on) && !['deeprun', 'white', 'shanty', 'grey'].includes(want))) {
+    if (now > nextCall && (shore || !(want === 'coral' && !CRL.on) && !['deeprun', 'white', 'shanty', 'grey', 'garden', 'flower', 'hush'].includes(want))) {
       nextCall = now + (shore ? 10 + Math.random() * 12 : 7 + Math.random() * 9);
       const s2 = ac.createBufferSource(), g = ac.createGain(), p = panner();
       s2.buffer = got('chirp'); s2.playbackRate.value = 0.7 + Math.random() * 0.5; g.gain.value = 0.04 + Math.random() * 0.025;
@@ -403,7 +405,7 @@ const SND = (() => {
     setInterval(tick, 25);
   }
 
-  const VOL = { sand: 0.2, stone: 0.08, wade: 0.13, call: 0.15, call2: 0.15, chirp: 0.13, grind: 0.3, hum: 0.28, glint: 0.06, chime: 0.2, egg: 0.24, ping: 0.26, jump: 0.25, land: 0.35, step: 0.12, drop: 0.25, orb: 0.22, scrap: 0.2, splash: 0.35, win: 0.35, chute: 0.3, pinch: 0.3, stomp: 0.35, alarm: 0.22, crash: 0.4, lever: 0.35, rumble: 0.6, swim: 0.18, flick: 0.3, o2: 0.22, heart: 0.55, sting: 0.32, surge: 0.3, drip: 0.2, give: 0.4, rush: 0.32, plunge: 0.45, gurgle: 0.25, grumble: 0.28, snap: 0.2, creak: 0.22 };
+  const VOL = { breath: 0.16, sand: 0.2, stone: 0.08, wade: 0.13, call: 0.15, call2: 0.15, chirp: 0.13, grind: 0.3, hum: 0.28, glint: 0.06, chime: 0.2, egg: 0.24, ping: 0.26, jump: 0.25, land: 0.35, step: 0.12, drop: 0.25, orb: 0.22, scrap: 0.2, splash: 0.35, win: 0.35, chute: 0.3, pinch: 0.3, stomp: 0.35, alarm: 0.22, crash: 0.4, lever: 0.35, rumble: 0.6, swim: 0.18, flick: 0.3, o2: 0.22, heart: 0.55, sting: 0.32, surge: 0.3, drip: 0.2, give: 0.4, rush: 0.32, plunge: 0.45, gurgle: 0.25, grumble: 0.28, snap: 0.2, creak: 0.22 };
   const VARY = { step: 0.3, sand: 0.35, stone: 0.3, wade: 0.25, scrap: 0.2, orb: 0.06, glint: 0 };
   // pan -1 left to 1 right; v scales its usual volume; wet (0-1) sends more of it into the reverb, so it
   // sounds further off, echoing back across the water

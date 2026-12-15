@@ -17,10 +17,11 @@ const LT_FELL = {crouch: 34, look: [34, 74], end: 80};             // the first 
 const LT_TRY = {reach: 90, k: 0.62, hold: 24, fall: 26};          // the dead door: her reach, slower than ever, short
 const LT_END = {slide: [50, 110], drop: 118, land: 126, turn: 136, kneel: [148, 210], call: 228, walk: 240};   // the slip and the catch (frames)
 const LT_RIDE = {step: 26, shut: [34, 52], voice: [40, 290], hum: 270, go: 300, top: 15, white: [320, 386], fin: 380};   // in the lift: stepped in (the screen's depth), shut;
-// still, while the old voice speaks (the owner's: as he steps in); the chime; gone up
+// still, while the old voice speaks (the owner's: as he steps in); the chime; gone up. The voice is heavenly from here
+// on and doesn't go when the car does: it holds over the white, the end card and into the Garden (engine/vistas.js, HEAVEN)
 const LT_VOICE = 'YOU ARE ALONE';                                                              // (the owner's words)
 const LT_HER = {her: true, held: true, keep: true};                           // (P.carry while he holds her: his arms, the kit's c_ poses)
-const LT_BLACK = {rim: '#5a606c', tend: '#1a1c22', tip: '#8a90a0', line: '#1a1c22'};   // her, spent: shiny black (rim and tips: the sheen)
+const LT_BLACK = HER_BLACK;                                                     // her, spent: shiny black (rim and tips: the sheen; game/her.js)
 
 const ltOn = L => L.cp >= LC_CP_TERR || !!L.ch4;
 const ltHolds = L => !!L.ltLand || !!L.ltFell && L.ltFell.ph === 'down' || !!L.ltTry && L.ltTry.t < LT_TRY.reach + LT_TRY.hold + LT_TRY.fall || !!L.ltEnd && L.ltEnd.ph !== 'walk';
@@ -37,6 +38,7 @@ function ltReset(L){
   L.ltW = {i: 0, x: P.x - 100, y: P.y - 70, ph: 11, fly: false, vx: 0, q: []};
   if(L.ch4) L.flock = [L.ltW];
   LT_HER.held = true; if(P.carry === LT_HER) P.carry = null; JELLY.away = false;
+  heavenClear();                                                    // (the voice: only from the lift on)
 }
 function ltStart(L){ if(L.cp >= LC_CP_TERR){ L.card = {t0: 40, b: 'THE TERRACES'}; SND.setSong('black'); } ltReset(L); }
 
@@ -139,15 +141,15 @@ function ltEndTick(L){
   const R = LT_RIDE; P.vx = 0;                                                                  // in: stepped back into it; the glass; up
   P.x = Q.x + (LT_LIFT.x + LT_LIFT.w / 2 - 5 - Q.x) * Math.min(1, t / R.step);
   if(t === R.shut[0]) SND.sfx('hum', 0.5, 0, 0.3);
+  if(t === R.voice[0]) heavenSay(LT_VOICE, LT_HEAVEN_Y);                                       // (the old voice, heavenly: it stays)
   if(t === R.hum) SND.sfx('chime', 0.5, 0, 0.6);
   if(t >= R.go){ Q.v = Math.min(R.top, Q.v + 0.35 + Q.v * 0.06); Q.oy -= Q.v; }
   if(t === R.go) SND.sfx('rush', 0.7, 0, 0.5);
   if(t === R.fin && !L.fin){ L.fin = {t: 0, still: true, white: true, b: 'THE GARDEN'}; lcSaved().cp = 0; saveProgress(); }
 }
-// the old voice, as he steps into the lift with her (the owner's): over a dark band, the car still, its doors shut
-function ltDrawVoice(L){ const Q = L.ltEnd; if(!Q || Q.ph !== 'in') return; const [a, b] = LT_RIDE.voice; if(Q.t < a || Q.t > b) return;
-  const al = Math.min(1, (Q.t - a) / 30, (b - Q.t) / 30); ctx.fillStyle = `rgba(0,0,0,${(0.55 * al).toFixed(2)})`; ctx.fillRect(0, VH - 22, VW, 14);
-  drawOldVoice(LT_VOICE, VH - 18, al); }
+// the old voice, as he steps into the lift with her (the owner's): heavenly, high over the car (drawn over the white by
+// drawLCOverlay, and on over the end card and into the Garden)
+const LT_HEAVEN_Y = 34;
 // her, drawn off his pack: sliding down it (stretching, as a drop does), hanging, falling; on the stone; in his arms
 function ltDrawHer(L){
   const draw = ltHerDraw, H = L.ltHer, back = H ? H.x : 0;

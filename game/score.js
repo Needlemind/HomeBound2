@@ -801,6 +801,41 @@
     },
   });
 
+  // ═══ THE GARDEN (DESIGN.md section 9; music by subtraction). `garden`: the white itself, barely there: a high open
+  // fifth (A and E, no third: the white theme's colourlessness) breathing slowly, and now and then one glass note, D, A
+  // or E, as a mote rises past. His steps and his breath are the level's. `flower`: the flower's theme, about ten
+  // seconds from the pick to the mural: the Landing's tune, high and light, on bell, glass and harp; no beat, no bass,
+  // no brass, no choir (those are the Gold theme's). Its major thirds are the first since the kelp: its colour. It ends
+  // unresolved on E over D (the Landing's own second chord, the E the Black Theme left hanging), and holds there, a
+  // pad, if he dawdles, until the flower is in the mural. `hush`: nothing at all ═══
+  const GD_GLASS = [74, 81, 76, 86, 88, 81];
+  song('garden', {
+    bpm: 40, room: 'vast', fb: 0.5, trim: 0.32,
+    sec: { A: { ch: ['Dmaj7', 'Dmaj7', 'Dmaj7', 'Dmaj7'] } }, order: ['A'],
+    row(t, S, bar, row) {
+      const R = 60 / 40 / 4;
+      if (row === 0 && bar % 2 === 0) note(t, [69, 76], 31 * R, PR.thin, { v: 0.32, pan: bar ? 0.2 : -0.2, rev: 0.8 });   // the white: A and E, open
+      if (row === 8 && bar % 2 === 1) note(t, [81], 14 * R, PR.thin, { v: 0.12, pan: 0.4, rev: 0.9 });
+      if ((row === 5 || row === 13) && Math.random() < 0.28) note(t, GD_GLASS[(Math.random() * GD_GLASS.length) | 0], 6 * R, PR.glass, { v: 0.22, pan: Math.random() * 1.4 - 0.7, rev: 0.9 });
+    },
+  });
+  song('flower', {
+    bpm: 84, room: 'hall', fb: 0.45, trim: 0.5,
+    sec: { A: { ch: ['Dmaj7', 'E/D', 'Bm7', 'E/D'], lead: SHM_A }, hold: { ch: ['E/D', 'E/D', 'E/D', 'E/D'] } },
+    order: ['A', 'hold', 'hold', 'hold', 'hold', 'hold', 'hold', 'hold', 'hold'],
+    row(t, S, bar, row) {
+      const R = 60 / 84 / 4, c = CH[S.ch[bar]];
+      if (S.lead) {
+        if (row === 0) note(t, c.pad.map(m => m + 12), 16 * R, PR.str, { v: 0.2, bright: 0.6 });                    // light strings, high
+        if (row % 2 === 0) note(t, c.arp[SH_ARP[(row / 2) % 8]] + 12, 1.6 * R, PR.pluck, { v: row % 8 === 0 ? 0.55 : 0.38, pan: -0.45 + (row % 8) / 9 });   // the harp
+        for (const [m, len] of at(S.lead, bar, row)) { note(t, m + 12, len * R * 0.95, PR.bell, { v: 0.85, pan: 0.15 });   // the tune: bell,
+          note(t, m + 12, len * R * 0.95, PR.glass, { v: 0.32, pan: -0.25 }); }                                     //  and glass under it
+        if (bar === 3 && row === 0) note(t, c.pad.map(m => m + 12), 16 * R, PR.warm, { v: 0.3 });                   // (and it hangs)
+      } else if (row === 0 && bar === 0) note(t, c.pad.map(m => m + 12), 64 * R, PR.warm, { v: 0.22 });           // held: E over D, unresolved
+    },
+  });
+  song('hush', { bpm: 60, sec: { A: { ch: ['Dmaj7', 'Dmaj7', 'Dmaj7', 'Dmaj7'] } }, order: ['A'], row() {} });
+
   // ═══ THE LOST CITY (the owner's, 2026-12-14: "haunting, lilting, ghost-like, creepy"). The city's own key, E (its
   // hum's E and B, against her D), in a lilting 6/8 at 66 (twelve rows a bar): an old music box turning a lullaby over a
   // pedal E, its notes a little out of true and wandering further as it goes; the Phrygian F over the E (their dark),

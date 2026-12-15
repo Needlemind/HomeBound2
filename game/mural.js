@@ -35,11 +35,14 @@ const MURAL_INGR = [
 // drawMuralPanel(M, her, col, wash): the mural itself, as at the landing, one drawing for every area's: its frame,
 // the jellyfish (her colours once she has touched it, else stone), the six round her (col(i, hi): each one's colour,
 // or 0 for the sixth), and her light washing over it (wash 0..1). Whatever surrounds it is the level's own
+// pal (optional): the stone it's carved in, {frame, face, stone, crack, chip}; the Garden's is ivory and gold (game/garden.js)
 const MURAL_STONE = '#6a625a', MURAL_EMPTY = '#958e84';
-function drawMuralPanel(M, her, col, wash){
-  ctx.fillStyle = '#3a3634'; ctx.fillRect(M.x - 2, M.y - 2, M.w + 4, M.h + 4);
-  ctx.fillStyle = '#4e4844'; ctx.fillRect(M.x, M.y, M.w, M.h);
-  const jc = c => her ? c : MURAL_STONE, cx = M.x + M.w / 2, cy = M.y + M.h / 2;
+let MURAL_PAL = null;
+function drawMuralPanel(M, her, col, wash, pal){
+  MURAL_PAL = pal || null; const stone = pal ? pal.stone : MURAL_STONE;
+  ctx.fillStyle = pal ? pal.frame : '#3a3634'; ctx.fillRect(M.x - 2, M.y - 2, M.w + 4, M.h + 4);
+  ctx.fillStyle = pal ? pal.face : '#4e4844'; ctx.fillRect(M.x, M.y, M.w, M.h);
+  const jc = c => her ? c : stone, cx = M.x + M.w / 2, cy = M.y + M.h / 2;
   ctx.fillStyle = jc(JELLY_COL[1]); for(let dx = -5; dx <= 5; dx++){ const hh = Math.round(4 * Math.sqrt(1 - (dx / 5.5) ** 2)); ctx.fillRect(cx + dx, cy - hh, 1, hh); }
   for(const dx of [-3, -1, 1, 3]) for(let k = 0; k < 6; k++) plot(cx + dx + Math.round(Math.sin(k + dx) * 0.6), cy + 1 + k, jc(JELLY_COL[0]));
   MURAL_SPOTS.forEach(([dx, dy], i) => drawMuralIcon(i, Math.round(cx + dx), Math.round(cy + dy), col(i, 0), col(i, 1)));
@@ -118,7 +121,7 @@ function drawMuralIcon(i, x, y, c, h){                 // i: 0 the conch .. 4 th
     (x, y, c, h) => {                                                                   // a pearl: big and round, with a shine
       for(const [dx, dy, k] of MURAL_PEARL) px1(x + dx, y + dy, k ? h : c); },                // (MURAL_PEARL)
     (x, y, c, h) => { ctx.fillStyle = c; ctx.fillRect(x - 2, y - 1, 5, 3); ctx.fillRect(x - 1, y - 2, 3, 5); px1(x, y, h); },      // a flower
-    (x, y) => { ctx.fillStyle = '#3a3634'; ctx.fillRect(x - 3, y - 3, 7, 7); ctx.fillStyle = '#5a524c'; ctx.fillRect(x - 2, y - 1, 2, 1); ctx.fillRect(x + 1, y + 1, 2, 1); },   // cracked away: what combines them
+    (x, y) => { ctx.fillStyle = MURAL_PAL ? MURAL_PAL.crack : '#3a3634'; ctx.fillRect(x - 3, y - 3, 7, 7); ctx.fillStyle = MURAL_PAL ? MURAL_PAL.chip : '#5a524c'; ctx.fillRect(x - 2, y - 1, 2, 1); ctx.fillRect(x + 1, y + 1, 2, 1); },   // cracked away: what combines them
   ];
   icons[i](x, y, c, h);
 }

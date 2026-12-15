@@ -204,8 +204,9 @@ function lwScutMap(S){
 // the shard on its back, by its seed: 0 a lamp ring's arc, 1 a carved slab (a dead rune cut in it), 2 a spike leaning
 // back, 3 a piece of a bell's dome, 4 none
 const lwShardKind = S => S.shard ?? ((S.seed || 0) * 7 + 3) % 5;
-function lwShard(M, kind, grey){
-  const {px} = M, K = MAKERS_PALE, L = grey ? K.face : K.lit, F = grey ? K.shade : K.face, D = grey ? K.chip : K.shade;
+const LW_SHARD_WARM = {lit: '#f2dcb4', face: '#cfb08a', shade: '#8e7458', chip: '#6a5444', ink: '#3a2e28'};   // (where her light hits it)
+function lwShard(M, kind, grey, warm){
+  const {px} = M, K = warm ? LW_SHARD_WARM : MAKERS_PALE, L = grey ? K.face : K.lit, F = grey ? K.shade : K.face, D = grey ? K.chip : K.shade;
   if(kind === 0){ px(-6, -12, 2, 1, D); px(3, -12, 2, 1, D); px(-5, -13, 2, 1, F); px(2, -13, 2, 1, F); px(-4, -14, 7, 1, F); px(-3, -15, 5, 1, L); px(-4, -14, 1, 1, L); }
   else if(kind === 1){ px(-6, -12, 9, 1, D); px(-5, -13, 9, 1, F); px(-4, -14, 8, 1, L); px(-1, -13, 2, 1, K.chip); }
   else if(kind === 2){ px(-4, -12, 6, 1, D); px(-5, -13, 5, 1, F); px(-6, -14, 3, 1, F); px(-7, -15, 2, 1, L); px(-8, -16, 1, 1, L); px(-5, -13, 1, 1, L); px(-4, -12, 1, 1, F); }
@@ -249,7 +250,8 @@ function lwScutGlow(S, a, i){
   const near = Math.max(0, 1 - Math.hypot(S.x - (P.x + 5), S.y - (P.y + 12)) / 110);           // her light, catching them
   lwDrawScut(S, a * (0.28 + 0.5 * near));
   const {px} = M, kind = lwShardKind(S), lit = a * (0.5 + 0.5 * near);                         // the shard: pale stone, catching her light
-  if(kind < 4){ ctx.globalAlpha = lit; lwShard(M, kind, false); ctx.globalAlpha = 1; }
+  if(kind < 4){ ctx.globalAlpha = lit; lwShard(M, kind, false); const w = near * near;             // and warmed where her light hits it
+    if(w > 0.02){ ctx.globalAlpha = a * Math.min(1, w * 1.3); lwShard(M, kind, false, true); } ctx.globalAlpha = 1; }
   if(kind === 1 && ((frame + i * 53) % 220) < 40) px(-1, -13, 2, 1, `rgba(90,220,200,${(0.35 * a * Math.sin(((frame + i * 53) % 220) / 40 * Math.PI)).toFixed(2)})`);   // (its rune: a flicker, nearly gone)
   const blink = ((frame + i * 37) % 160) < 6; if(blink) return;                                  // (now and then one blinks)
   const e = S.fl ? '255,255,255' : '255,176,64';

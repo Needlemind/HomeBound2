@@ -130,7 +130,7 @@ If the answer to the third is "nothing", it needs rethinking.
 | **First turn** | Three ingredients found, too slowly. From the kelp on the white theme plays (her tune drained, section 7), to the Wreck and beyond: the turning point (the owner's: it supersedes the title theme here). | White, for good | Decided (changed, 2026-12-12: it was after the Reef) |
 | **The Wreck** | The bottom: swinging through its masts and rigging; one big exploration of height and danger. One level. The pearl. | White, turning grey by its end | Decided (changed, 2026-12-12) |
 | **The Lost City** | Up: climbing the makers' city out of the sea; every challenge before it put together, the most taxing level. One level. The flower, in a dry place. Her powers fail one by one in play, in the reverse of the order she gave them (the swing, breath, the sting, the chute, her tentacle's reach); each loss answered by one of his own skills. At the mural he places the flower himself. | Grey, darkening to a shiny black by its end; slumping further as each power goes | Decided (changed, the owner's, 2026-12-14: her powers worked fully to its end; bruised purple) |
-| **Second turn** | She goes still at the Lost City's lift out (YOU ARE ALONE...). **The Garden** (the owner's, 2026-12-15; section 9), a level of its own: out of the Lost City by its lift, beyond the makers, white and gold; he carries her, black, essentially dead, head hung, slow; the flower alone and obvious; he picks it, the mural, he places it, fade to white. | Still | Decided (changed, 2026-12-12: she was grey, her powers flickering; 2026-12-15: she goes still at the lift; the Garden its own level, the fifth found there) |
+| **Second turn** | She goes still at the Lost City's lift out (YOU'RE ALL ALONE, as he enters it). **The Garden** (the owner's, 2026-12-15; section 9), a level of its own: out of the Lost City by its lift, beyond the makers, white and gold; he carries her, black, essentially dead, head hung, slow; the flower alone and obvious; he picks it, the mural, he places it, fade to white. | Still | Decided (changed, 2026-12-12: she was grey, her powers flickering; 2026-12-15: she goes still at the lift; the Garden its own level, the fifth found there) |
 | **The final level** | A long stairway leading up to heaven, Barnes alone, carrying her lifeless: to the watchers in their final form, vast jellies floating round a white bath with glass sides, teal water and an egg in it. No powers at all. | Still, carried | Decided (changed, the owner's, 2026-12-15: it was up from the sea into a building, built on crawl, carry and push; section 9) |
 | **The ending** | He puts her in the bath and waits; the watchers show him to get in too, and he does. His air runs out, flashing; he doesn't black out; he goes still. Nothing happens. Then, on the Gold theme, they rise out of the water together: she full teal with a gold sheen, his helmet gold too, strong. A small jelly rises for each egg gathered, each its own colour. Through a door from nowhere, east. | Restored, better than ever | Decided (the owner's, 2026-12-15; the cost: his life, given and given back; section 9) |
 | **The homecoming** | A dissolve to the landing: they step out of its sealed door (the one that only flashed teal), Barnes and all the jellies. No watcher birds: their work is done. The Kestrel. A young jelly, not teal, on his backpack. The end. | Restored, full colour | Decided (changed, the owner's, 2026-12-15: it was the last level, the eggs hatching behind that door; section 9) |
@@ -1836,7 +1836,8 @@ keys still open the terraces' doors. Ends at the crown's first hall: the card.
 *Changed (the owner's, 2026-12-15; section 9):* **the Garden is no longer part of the Lost City.** It is a level of its
 own, the precursor to the final level (the Stair). The keys still fail in the crown's halls (below), and the chapter
 ends at the city's lift out: there she goes still (he feels her last stir stop and takes her into his arms) and the
-old voice says YOU ARE ALONE... The flower, its mural and the walk through the garden move to the Garden level. Below
+old voice says YOU'RE ALL ALONE as he enters the lift (the owner's words, 2026-12-15; it was YOU ARE ALONE..., at the
+mural). The flower, its mural and the walk through the garden move to the Garden level. Below
 is as it was agreed, for its halls.
 
 **5. THE GARDEN.** *The keys fail (reaching):* the hall's door; she reaches, slower than ever, the tentacle stopping a
@@ -1904,7 +1905,8 @@ figures), seen closer than before, still veiled. The full answer stays with the 
   sea's light, waiting.
 
 *The old voice (the owner's words).* Two, as the Wreck has two, each meaning more in retrospect (as its lines always
-have): **at the view** in chapter 1, THE END IS NEAR; **at the mural,** after she goes still, YOU ARE ALONE... None at
+have): **at the view** in chapter 1, THE END IS NEAR; **at the lift** at the end, as he enters it, YOU'RE ALL ALONE (changed, the owner's, 2026-12-15: it was
+**at the mural,** after she goes still, YOU ARE ALONE...). None at
 the losses: they are hers and his. Barnes's own lines (drafted by me when built, the owner's to rewrite): at the view, and once in each chapter
 after the loss, a few words at most (e.g. "HANG ON, JELLY." / "I'VE GOT YOU."). Password: the owner's.
 
@@ -2320,7 +2322,7 @@ point, with its action happening on screen as it shows. **Proposed,** the eight 
 
 | Line | First heard | In the ending | What is happening |
 |---|---|---|---|
-| YOU ARE ALONE... | The Lost City's lift (new there) | The Garden, as he comes out of the lift | He walks into the white carrying her, head hung |
+| YOU'RE ALL ALONE | The Lost City's end, as he enters the lift | The Garden, as he comes out of the lift | He walks into the white carrying her, head hung |
 | ARE YOU QUICK ENOUGH? | The Deep Run | The Garden's mural, as the flower goes in | All five found, and she's black in his arms: too slow. The answer is no |
 | THE END IS NEAR | The Lost City's view | The foot of the Stair | The camera looks up the stairway to the light at its top |
 | CAN YOU CARRY THE BURDEN? | The Spouts | His first steps up | Carrying her, the climb begun |
@@ -2465,6 +2467,7 @@ dry, no bar. One floor (3930) under low roofs, west to east:
 
 | Date | Change |
 |---|---|
+| 2026-12-15 | The Lost City's last old voice line (the owner's): YOU'RE ALL ALONE, as Barnes enters the lift at the end (it was YOU ARE ALONE..., at the mural, before the Garden became its own level); section 9's table to match. Docs only. |
 | 2026-12-15 | The ending's old voice: MIND YOU DON'T FALL! (the Crags' view) added, eighth, as he lowers her into the bath and lets her go (proposed); the Wreck's mural line, when written, makes nine. Docs only. |
 | 2026-12-15 | The ending, the owner's answers: the Garden a level of its own, the precursor to the Stair (the final level), not part of the Lost City, which ends at its lift where she goes still (YOU ARE ALONE...); he crawls the last of the Stair; every old voice line back on screen through the ending, each with its action (placing proposed); every player ends with a new jelly, never teal: the bath's egg, the mural's missing piece, shown before the rising, orange when it's the only one; at most ten jellies and Jelly, though eleven eggs can be found; the homecoming a wipe from the landing's door to the Kestrel where he left her, and his goodbye to Jelly. Eight points still to settle, each proposed (section 9). Docs only. |
 | 2026-12-15 | The ending (the owner's; section 9, nothing built): the Garden beyond the makers, white and gold, Jelly black in his arms, the flower alone, the mural, fade to white; the final level a long stairway to the watchers' heaven, vast jellies round a glass-sided bath of teal water with an egg in it; he puts her in, gets in after her, his air runs out and he goes still; on the Gold theme they rise together, she full teal with a gold sheen, his helmet gold; a jelly for each egg, the tally emptied, an orange one for the last egg; a door east; they step out of the landing's sealed door, no watcher birds, the Kestrel, a young jelly on his pack. Replaces the building, the device, and the eggs hatching behind the nursery door. Ten points to settle, each with a proposal (section 9). |

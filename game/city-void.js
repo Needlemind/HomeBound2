@@ -10,7 +10,7 @@
 // the far jellies, and the twinkling are drawn live.
 
 const LV_A = {x: (LW_VOID.x0 + LW_VOID.x1) / 2, y: 4040};           // the void's middle: each layer's picture is centred on it
-const LV_CAM = {x0: LW_DUCT.x0 - VW, x1: LC_W - VW, y0: 3740, y1: LC_H - VH};   // where the camera can be while any of it shows
+const LV_CAM = {x0: 9480 - VW, x1: LC_W - VW, y0: 3740, y1: LC_H - VH};   // where the camera can be while any of it shows
 const LV_FOG = [12, 30, 34];                                       // the air between: what the far things fade into
 const LV_LAYERS = [                                                 // z: how far beyond his plane; blur, haze: baked in
   {z: 6.5, blur: 0.8, haze: 0.42, paint: lvPaintFar, after: lvFarLights},

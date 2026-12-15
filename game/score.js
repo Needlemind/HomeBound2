@@ -791,16 +791,17 @@
         note(t, c.pad, 12 * R, PR.warm, { v: (S.intro || S.wind ? 0.28 : 0.38) * (1 - 0.12 * lost), bright: 0.4 }); }
       if (row === 0 && bar % 2 === 0) note(t, [40, 47], 24 * R, PR.drone, { v: 0.32 });                     // the city's hum: E and B
       if (row === 0 && bar % 2 === 1 && ST.LCM.hum > 0) note(t, [41, 47, 52], 24 * R, PR.drone, { v: 0.2 * ST.LCM.hum, pan: -0.3 });   // and its F, rubbing
-      if (row % 2 === 0 && keep(4) && !(S.wind && bar === 3 && row > 4)) {                                   // the music box: an eighth a note,
+      const box = !ST.LCM.glide;                                                                            // (the glide: no box, the owner's: the dark sound alone)
+      if (row % 2 === 0 && keep(4) && box && !(S.wind && bar === 3 && row > 4)) {                                   // the music box: an eighth a note,
         const k = LC_BOX[(row / 2) % 6], wd = S.wind ? 1 + bar * 0.35 : 1;                                     //  winding down at the end
         if (!(S.wind && row % (2 * Math.ceil(wd)) !== 0)) note(t + (S.wind ? bar * 0.02 * (row / 2) : 0), c.arp[k % c.arp.length] + 12, 4 * R, PR.box,
           { v: (row === 0 ? 0.62 : 0.42) * (S.lead && keep(2) ? 0.75 : 1) * (1 - 0.4 * ST.LCM.threat), pan: -0.45 + (row / 12) * 0.9, cents: cents() }); }
       if (S.lead && keep(3)) for (const [m, len] of at(S.lead, bar, row)) { const d = len * R * 0.97;            // the tune: the box, an octave up, sweet and
-        note(t, m + 12, d, PR.box, { v: S.ghost ? 0.5 : 0.75, pan: 0.15, cents: cents() * 0.6 });               //  wrong; doubled by a thread of a voice
+        if (box) note(t, m + 12, d, PR.box, { v: S.ghost ? 0.5 : 0.75, pan: 0.15, cents: cents() * 0.6 });               //  wrong; doubled by a thread of a voice
         note(t, m, d, PR.thin, { v: S.ghost ? 0.5 : 0.62, pan: -0.1 });
         if (S.ghost && keep(2)) note(t, m - 12, d, PR.ghost, { v: 0.55, pan: 0.5 * Math.sin(bar + row), bright: 1.1 }); }
       if (S.ghost && row === 0 && bar === 0) hit(t, 'swell', 0.08, { rate: 0.7, rev: 0.9 });                  // air, rising
-      if (S.ghost && row === 6 && bar % 2 === 1 && keep(3)) note(t, 70, 9 * R, PR.glass, { v: 0.3, pan: 0.7, cents: -30 });   // the tritone, cold
+      if (S.ghost && row === 6 && bar % 2 === 1 && keep(3) && box) note(t, 70, 9 * R, PR.glass, { v: 0.3, pan: 0.7, cents: -30 });   // the tritone, cold
       if (!S.intro && row === 0 && bar === 2 && keep(1)) note(t, [88, 95], 10 * R, PR.ghost, { v: 0.22, pan: -0.7 });   // high, far off: a ghost's sigh
       if (row === 0 || row === 6) hit(t, 'heart', (row ? 0.09 : 0.15) * (1 - 0.18 * lost), { rev: 0.5 });     // her heart, faint
       if (S.wind && bar === 3 && row === 0) hit(t, 'breath', 0.06, { rate: 0.45, rev: 0.95 });

@@ -2291,18 +2291,28 @@ dry, no bar. One floor (3930) under low roofs, west to east:
   sides, four at the last), each scuttler rushing him and met by her sting at 16px; stung, it jolts grey and flees.
   Her sting never rests here (`LC.stingRest` 0). In a scripted walk: 18 stings, none reaching him, about 16 seconds.
   Low rubble across the floor, hopped.
-- **The loss (the gallery, at 8440):** a wave pours in behind him and stops short; one leaps at his back; her lash goes
-  out half way, grey, no spark, no crackle (`lwDud`); it flinches a beat. She darkens to 3; her sting is gone
-  (`LC.sting` false). He looks back over his shoulder, then turns his back on them. The checkpoint THE LOSS (rule 3:
-  the loss never plays twice). About 3 seconds, held.
-- **The chase (8440 to their duct at 9480):** the swarm's front, gathering over 50 frames, then 1.4px a frame rising to
-  1.8 by the duct (more pour in as it goes: by the end it's faster than his run, 1.65, and closing). Rubble hopped at a
-  run and a pit (42 wide: a running jump clears it, a walking one doesn't). Caught: under them, black, back to the
-  loss's checkpoint with them 72px behind. Measured with an autopilot that recovers at once: a clean run reaches the
-  duct with about 97px to spare; 30 frames late, 44; one bump into rubble, 49; fallen in the pit, 19; at a walk, caught
-  by 8840. (A person reacts slower: one slip is survivable, the pit probably not, two slips never.)
-- **Their duct (20 high, 240 long):** he crawls in; they stop at its mouth, legs clawing in, eyes glinting.
-- **The long glide:** from the duct's mouth across the inner void (9790 to 11480), three columns of the city's warm
+- **The loss (the gallery, at 8440; rebuilt 2026-12-15, the owner's: "make it obvious that it doesn't work. Have Barnes
+  be swamped for a beat, then break free, up his pace, and dash for all he's worth into the beautiful glide"):** the
+  last wave pours in behind him, three more along the roof. One leaps at his back. Her lash whips out in her own teal,
+  as a sting always does, reaches it, and nothing: one dull spark, the tentacles go grey and hang limp (`lwDrawDud`).
+  It flinches a beat and comes on. Twice more, each lash shorter (half way; barely out of her), each sound lower, and
+  nothing; she gutters with each. He looks back at her. They pile onto him, over each other and dropping from the
+  roof, thirteen, until only a boot shows (`LW_PILE`); she darkens to 3, her sting gone (`LC.sting` false). The music
+  drops out from her first dud: only their scrabbling and her heart. The pile heaves twice; he bursts out of it,
+  throwing them off back and up, tumbling (a shake, the checkpoint THE LOSS: rule 3, it never plays twice), and he's
+  away with his run already built; the drums come in at full at once. About 2 seconds of duds, 2 under them.
+- **The chase (8440 flat out to the void's edge at 9790; their duct gone, the owner's):** he sprints (`LW_SPRINT`:
+  1.25 times his pace in the chase, 2.06px a frame at full run; walking 1.38). The thrown ones right themselves and
+  join the swarm's front: gathering over 50 frames, then 1.95px a frame rising to 2.3 at the edge (faster than his
+  sprint by the end, closing). Rubble hopped and the pit cleared at a run. Measured with an autopilot: a clean sprint
+  leads by about 100px through the middle, 57 at the edge; stalled against rubble a quarter second anywhere, he still
+  makes it; half a second, caught at the lip; any full stop (his run lost, rebuilt over a second), caught. Caught:
+  under them, black, back to the loss's checkpoint with them 72px behind.
+- **Over the edge:** he runs off it into her glide (his sprint easing off over its first 60px, his run in the air
+  easing to her glide's pace). They can't stop: six of them pour over after him, one after another, as lemmings go,
+  tumbling away into the void, legs going; the front few that stop teeter at the lip, leaning out, rocking. Then the
+  swarm goes back into the dark. Lost in the void after that: back on the mouth, the swarm gone.
+- **The long glide:** from the run's end across the inner void (9790 to 11480), three columns of the city's warm
   air rising through it (`LW_THERM`: gliding in one, he's carried up, `PLAY_LC.chuteVy`, a new hook in her chute). In
   a scripted glide, holding right: 26 seconds under her, rising in each column, landing on the Terraces' second tier.
   Lost in the void (let go of her, below 4440): black, back on the mouth's ledge.
@@ -2317,10 +2327,13 @@ dry, no bar. One floor (3930) under low roofs, west to east:
   never replacing it: a low pulse grinding E against F that quickens with them, their legs ticking all round, a high
   cluster trembling, her heart racing; the lullaby pulls back under it. It rises as they come on screen (more of
   them, more of it), drops dead at her dud lash (the held breath), comes back full as he turns to run, with drums for
-  the chase, and eases away over three seconds when they're gone. In the swarm about 1.4 times as loud as the theme
+  the chase, and eases away over three seconds when they're gone (and once he's off the edge).
+- **The glide's music (the owner's: "a dissonant plinky-plonk over the top of what is otherwise a good, dark sound"):**
+  from the void's edge on, the city theme loses its music box (the box's figure and the tune's box line, out of tune on
+  purpose, sourer with each loss) and its cold glass tritone; the rest plays on (`SND.lostCityGlide`). In the swarm about 1.4 times as loud as the theme
   alone; the chase about 2.6 times.
 - **The look:** the warren lightening as it goes (the city's rule, dark to light: at their door the far ledge's dim
-  teal, the hall dim and cool, paler stone and light through the gallery and the run, near white by their duct, into
+  teal, the hall dim and cool, paler stone and light through the gallery and the run, near white at the run's end, into
   the void's white; their lamps still lit, two broken), scored walls, heaps of their broken
   things with a burrow in each, the gallery's tall alcoves; the scuttlers dog-sized (about 15px long, 12
   high): a three-plated shell, a blunt head, mandibles working, antennae feeling ahead, six jointed legs in a tripod
@@ -2350,6 +2363,8 @@ dry, no bar. One floor (3930) under low roofs, west to east:
 |---|---|
 | 2026-12-15 | The Lost City's chapter 2, the owner's decision: a quick swimmer can skip the dome and reach room 3 on one bar. Leave it: well done them. |
 | 2026-12-15 | The Lost City's chapter 2 (the owner's bug): a blackout after taking the vent's stone leaves it at his feet where he wakes, not home on the bottom, out of sight below room 2. |
+| 2026-12-15 | The loss rebuilt and the duct gone (the owner's): three dud lashes, each shorter, that plainly fail; swamped under a pile of thirteen; he breaks free, throwing them off, and sprints (1.25 his pace) flat out to the void's edge; six topple over it after him, lemming style, the rest teeter. The chase retuned to his sprint. |
+| 2026-12-15 | The glide's music (the owner's): the music box and glass silent over the void; the dark sound alone. |
 | 2026-12-15 | The shards' warm reach shrinks with her light, a step a loss (the owner's). Their bodies still catch her light out to the same range, so a swarm still reads. |
 | 2026-12-15 | The scuttlers' shards warmed where her light hits them (the owner's). |
 | 2026-12-15 | The scuttlers as scavengers (the owner's): each carries a shard of the makers' pale stone; their green light dropped, amber eyes kept. |

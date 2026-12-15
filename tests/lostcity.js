@@ -325,11 +325,13 @@ let r;
   await shot('ch2_dome');
   r = await p.evaluate(() => { fresh(4); stand(LS_STONE.x + 4 - 5, LS_HALL.floor); go(1); go(1, ['ArrowDown']); go(2); const took = P.carry === LS_STONE;
     stand(5400, LS_HALL.floor); P.carry = LS_STONE; LEVEL.air.o2 = 0.01; go(100); until(() => !LEVEL.air.out, 200, []);
-    const a = {took, home: Math.round(LS_STONE.x + 4) === LS_STONE.home.x && !LS_STONE.held, carry: !!P.carry, feet: feet()};
+    const atFeet = () => Math.abs(LS_STONE.x + 4 - (P.x + 5)) < 14 && Math.round(LS_STONE.y + 9) === feet() && !LS_STONE.held;
+    const a = {took, atFeet: atFeet(), carry: !!P.carry, feet: feet()};
     fresh(4); LS_STONE.x = 5440; LS_STONE.y = LS_HALL.floor - 9; stand(5400, LS_HALL.floor); LEVEL.air.o2 = 0.01; go(100); until(() => !LEVEL.air.out, 200, []);
-    return {a, dropped: Math.round(LS_STONE.x + 4) === LS_STONE.home.x && Math.round(LS_STONE.y + 9) === LS_STONE.home.y}; });
-  check('blacked out carrying the stone, or having dropped it in the hall: it goes home to the bottom below room 2; he wakes in room 2',
-    r.a.took && r.a.home && !r.a.carry && r.a.feet === 3990 && r.dropped, r);
+    const dropped = atFeet(); fresh(4); stand(5400, LS_HALL.floor); LEVEL.air.o2 = 0.01; go(100); until(() => !LEVEL.air.out, 200, []);
+    return {a, dropped, untouched: Math.round(LS_STONE.x + 4) === LS_STONE.home.x && Math.round(LS_STONE.y + 9) === LS_STONE.home.y}; });
+  check('blacked out carrying the stone, or having dropped it in the hall: he wakes in room 2, the stone on the floor at his feet (home, below, is out of his sight: the owner\'s bug); never touched, it stays home',
+    r.a.took && r.a.atFeet && !r.a.carry && r.a.feet === 3990 && r.dropped && r.untouched, r);
 
   // 16 OUT OF THE FLOOD: dry stairs up from room 3; the light-well, a glide (her chute) to the far ledge; their door (she
   // opens it); on through it: THE WARREN (chapter 3). Fallen into the well: he blacks out, wakes in room 3
@@ -343,34 +345,38 @@ let r;
   check('through their door: chapter 3, THE WARREN (its card, a checkpoint); dry, no bar; her sting never rests here', r.t >= 0 && r.card === 'THE WARREN' && r.cp === 6 && !r.air && !r.rest, r);
 
   // 17 THE WARREN (chapter 3): the swarm out of their heaps, each met by her sting, none resting her; the loss in the
-  // gallery (a dud; she darkens; the checkpoint after it); the chase (outrun at a run, caught at a walk, caught: back
-  // to the loss, never replayed); their duct (they stop at its mouth); the long glide on the void's warm air; lost in the
-  // void: back to its mouth; the Terraces' top tier: the end
-  await p.evaluate(() => { window.runEast = (max, stopAt) => { let i = 0;     // east at a run: hop rubble and the pit; crouch into the duct
-    for (; i < max; i++){ const x = P.x + 5; if (stopAt && stopAt()) break; const near = x > LW_DUCT.x0 - 14 && x < LW_DUCT.x1;
-      const jump = P.grnd && !near && (LW_RUBBLE.some(([rx]) => rx - x > 6 && rx - x < 22) || (LW_PIT.x0 - x > 2 && LW_PIT.x0 - x < 14));
-      go(1, near ? ['ArrowRight', 'ArrowDown'] : jump ? ['ArrowRight', 'Space'] : ['ArrowRight']); } return i; }; });
+  // gallery (three dud lashes; swamped; she darkens; he breaks free, the checkpoint); the chase at his sprint (outrun at
+  // a run, caught at a walk, caught: back to the loss, never replayed), flat out off the void's edge, a handful of them
+  // toppling after him; the long glide on the void's warm air; lost in the void: back to its mouth; the Terraces' top tier: the end
+  await p.evaluate(() => { window.runEast = (max, stopAt) => { let i = 0;     // east at a run: hop rubble and the pit
+    for (; i < max; i++){ const x = P.x + 5; if (stopAt && stopAt()) break;
+      const jump = P.grnd && x < LW_VOID.x0 && (LW_RUBBLE.some(([rx]) => rx - x > 6 && rx - x < 22) || (LW_PIT.x0 - x > 2 && LW_PIT.x0 - x < 14));
+      go(1, jump ? ['ArrowRight', 'Space'] : ['ArrowRight']); } return i; }; });
   r = await p.evaluate(() => { fresh(6); const n0 = STING.n; let caught = false;
     const t = runEast(2400, () => { if (LEVEL.caught) caught = true; return !!LEVEL.lwLoss; });
     return {t, stings: STING.n - n0, caught, rest: LC.stingRest, x: Math.round(P.x)}; });
   check('the swarm: out of their heaps as he comes, every one met by her sting (15 or more), none rests her, none reaches him; on to the gallery',
     r.t > 0 && r.stings >= 15 && !r.caught && !r.rest && r.x > 8400, r);
   await shot('ch3_swarm');
-  r = await p.evaluate(() => { const looked = []; for (let i = 0; i < 170 && LEVEL.lwLoss; i++){ go(1); looked.push(P.dir); }
-    return {dud: !!LEVEL.dud || LEVEL.stingLost, dark: JELLY.dark, sting: LC.sting, cp: lcSaved().cp, lookedBack: looked.includes(-1), faces: P.dir, over: !LEVEL.lwLoss, chase: !!LEVEL.chase}; });
-  check('the loss: her lash goes out dull and short; she darkens (3); her sting gone; he looks back, then turns his back on them; the checkpoint after it; they come',
-    r.dud && r.dark === 3 && r.sting === false && r.cp === 7 && r.lookedBack && r.faces === 1 && r.over && r.chase, r);
-  r = await p.evaluate(() => { let lead = 999; const t = runEast(1500, () => { if (LEVEL.chase) lead = Math.min(lead, P.x - LEVEL.chase.front); return LEVEL.caught || (P.crouch && P.x > LW_DUCT.x0 + 4); });
-    return {caught: !!LEVEL.caught, inDuct: P.x > LW_DUCT.x0 + 4, lead: Math.round(lead)}; });
-  check('the chase: run (the rubble hopped, the pit cleared), he reaches their duct ahead of them', !r.caught && r.inDuct && r.lead > 0, r);
-  await shot('ch3_duct');
-  r = await p.evaluate(() => { go(240, ['ArrowRight', 'ArrowDown']); return {front: Math.round(LEVEL.chase.front), caught: !!LEVEL.caught, x: Math.round(P.x)}; });
-  check('their duct: they stop at its mouth, clawing; he crawls on', !r.caught && r.front <= 9476 && r.x > 9500, r);
+  r = await p.evaluate(() => { const looked = [], duds = []; let pile = 0, thrown = 0;
+    for (let i = 0; i < 170 && LEVEL.lwLoss; i++){ go(1); looked.push(P.dir); if (LEVEL.dud && LEVEL.dud.t === 1) duds.push(LEVEL.dud.k);
+      pile = Math.max(pile, (LEVEL.lossPack || []).filter(S => S.ph === 'pile').length); thrown = Math.max(thrown, (LEVEL.thrown || []).length); }
+    return {duds, pile, thrown, dark: JELLY.dark, sting: LC.sting, cp: lcSaved().cp, lookedBack: looked.includes(-1), faces: P.dir, over: !LEVEL.lwLoss, chase: !!LEVEL.chase, runT: P.runT}; });
+  check('the loss: three dud lashes, each shorter; swamped (12 or more on him); she darkens (3), her sting gone; he looks back; breaks free, throwing them off (the checkpoint); away at a sprint',
+    r.duds.length === 3 && r.duds[0] > r.duds[1] && r.duds[1] > r.duds[2] && r.pile >= 12 && r.thrown >= 12 && r.dark === 3 && r.sting === false && r.cp === 7 && r.lookedBack && r.faces === 1 && r.over && r.chase, r);
+  r = await p.evaluate(() => { let lead = 999, top = 0; const t = runEast(1500, () => { if (LEVEL.chase && P.x + 5 < LW_VOID.x0) lead = Math.min(lead, P.x - LEVEL.chase.front);
+      top = Math.max(top, P.grnd ? Math.abs(P.vx) : 0); return LEVEL.caught || P.x + 5 > LW_VOID.x0 + 6; });
+    return {t, caught: !!LEVEL.caught, off: P.x + 5 > LW_VOID.x0, lead: Math.round(lead), top: +top.toFixed(2)}; });
+  check('the chase: at his sprint (faster than his run), the rubble hopped, the pit cleared, off the void\'s edge ahead of them', !r.caught && r.off && r.lead > 0 && r.top > 1.9, r);
+  r = await p.evaluate(() => { const fallen = new Set(); let tot = 0, teeter = 0; for (let i = 0; i < 160; i++){ go(1, ['ArrowRight']); tot = Math.max(tot, (LEVEL.fallers || []).length);
+      for (const S of LEVEL.fallers || []) if (S.ph === 'fall') fallen.add(S.seed); const fell = fallen.size; if (LEVEL.chase && lwSwarmMembers(LEVEL).some(S => S.rot)) teeter++; }
+    return {fell: fallen.size, tot, teeter, caught: !!LEVEL.caught, front: LEVEL.chase ? Math.round(LEVEL.chase.front) : null, chute: P.chute}; });
+  check('over the edge after him: a handful of them topple into the void, the rest teeter at the lip; he glides on', r.fell >= 5 && r.teeter > 0 && !r.caught && r.chute, r);
   r = await p.evaluate(() => { fresh(7); let t = 0; for (; t < 900 && !LEVEL.caught; t++){ go(1, ['ArrowRight']); if (P.runT > 2) P.runT = 2; }
     const caughtAt = Math.round(P.x); until(() => !LEVEL.caught, 200, []);
     return {t, caughtAt, cp: LEVEL.cp, x: Math.round(P.x), replay: !!LEVEL.lwLoss, lost: LEVEL.stingLost, behind: Math.round(P.x - LEVEL.chase.front)}; });
   check('at a walk they catch him: dragged under, black, back to the loss (not replayed: the chase again, them behind)',
-    r.t < 900 && r.caughtAt < 9300 && r.cp === 7 && r.x === 8446 && !r.replay && r.lost && r.behind > 50, r);
+    r.t < 900 && r.caughtAt < 9100 && r.cp === 7 && r.x === 8446 && !r.replay && r.lost && r.behind > 50, r);
   await p.evaluate(() => { fresh(7); go(40); runEast(260); }); await shot('ch3_chase');
   // the glide
   r = await p.evaluate(() => { fresh(7); LEVEL.chase = null; stand(LW_MOUTH.x0 + 10, LW_FLOOR); go(1); let chute = 0, up = 0, t = 0;

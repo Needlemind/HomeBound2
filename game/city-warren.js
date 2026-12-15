@@ -9,10 +9,13 @@
 // Their crawl duct (too small for them): their legs claw at its mouth. Its mouth over the inner void: the longest glide
 // of all, the city's warm air rising in three columns to carry him, to the Terraces' first tiers (THE TERRACES next).
 
-const LW_CHASE = {v: 1.4, v1: 1.8, gather: 50, lead: 72, claw: 8};   // the swarm's pace (his walk 1.1, his run 1.65), at the loss and at the duct (more
-                                                                  //  pour in as it goes: by the end it's faster than his run, and closing); frames it gathers; how far behind it starts; how far into the duct's mouth its legs reach
+const LW_CHASE = {v: 1.95, v1: 2.3, gather: 50, lead: 72};        // the swarm's pace (his walk 1.1, his run 1.65, his sprint here 2.06), at the loss and at the
+                                                                  //  void's edge (more pour in as it goes: by the end it's faster than his sprint, and closing); frames it gathers; how far behind it starts
+const LW_SPRINT = 1.25;                                           // his pace in the chase, broken free: a sprint, all he's worth (the owner's)
 const LW_SC = {rush: 2.1, reach: 16, stung: 12, flee: 2.6};       // a scuttler: rushing pace; her lash's reach; frames jolted; fleeing pace
-const LW_LOSS_T = {wave: 20, leap: 54, dud: 62, flinch: [64, 96], dark: 70, look: [104, 150], turn: 150, end: 168};   // the loss, in frames
+const LW_LOSS_T = {leap: 36, duds: [42, 64, 86], dark: 100, look: [38, 84], brk: 124, end: 128};   // the loss, in frames: the leap; her three dud
+                                                                  //  lashes; dark; he looks back at her; he breaks free; runs
+const LW_TOPPLE = {n: 6, every: 7};                               // at the void's edge: how many go over, how far apart
 const LW_CAUGHT = {black: 50, end: 90};
 const LW_FALL = {black: 30, end: 60};                             // lost in the void: back to its mouth
 // the heaps (x, side: their holes in the back wall at the floor; 'roof': dropping from it), and the waves out of them:
@@ -22,14 +25,15 @@ const LW_WAVES = [[7120, 1, 1], [7300, 1, 1], [7430, 1, -1], [7560, 2, 1], [7700
 const LW_THERM_LIFT = -0.32;                                      // how fast the warm air carries him up, gliding (her fall: CHUTE_VY)
 
 const lwOn = L => L.cp >= LC_CP_WARREN || !!L.ch3;              // in chapter 3
-const lwInDuct = () => P.x + P.w > LW_DUCT.x0 + 2 && P.x < LW_DUCT.x1;
 const lwInVoid = () => P.x + 5 > LW_VOID.x0 && P.x + 5 < LW_VOID.x1;
 const lwHolds = L => !!L.lwLoss || !!L.caught || !!L.lwFall;
+const lwSpeed = L => {                                            // (PLAY_LC.speed: his sprint in the chase, easing off over the void's edge)
+  if(!L.chase || !L.stingLost || L.reachOn) return 1; const x = P.x + 5; return 1 + (LW_SPRINT - 1) * Math.max(0, Math.min(1, 1 - (x - LW_VOID.x0) / 60)); };
 
 function lwReset(L){
   L.ch3 = L.cp >= LC_CP_WARREN; L.stingLost = L.cp >= LC_CP_LOSS;
   L.lwLoss = null; L.caught = null; L.lwFall = null; L.dud = null;
-  L.scut = []; L.wave = 0; L.threat = 0; lwGlimpsesReset(L); if(SND.lostCityThreat) SND.lostCityThreat(0);
+  L.scut = []; L.wave = 0; L.threat = 0; L.thrown = []; L.fallers = []; lwGlimpsesReset(L); if(SND.lostCityThreat) SND.lostCityThreat(0);
   if(L.ch3){ L.air = null; LC.sting = !L.stingLost; LC.stingRest = 0; }                       // (dry: no bar; her sting never rests here)
   else { LC.sting = true; LC.stingRest = 0.5; }
   L.chase = L.stingLost ? {front: LC_CP[LC_CP_LOSS].x - LW_CHASE.lead, t: 0} : null;
@@ -50,14 +54,16 @@ function lwChapterStart(L){
 function lwThreatWant(L){
   if(L.reachOn || !lwOn(L)) return 0;
   if(L.caught) return 1;
-  if(L.lwLoss){ const t = L.lwLoss.t, T = LW_LOSS_T; return t < T.dud ? 0.8 : t < T.turn ? 0 : 1; }
-  if(L.chase) return 1;
+  if(L.lwLoss){ const t = L.lwLoss.t, T = LW_LOSS_T; return t < T.duds[0] ? 0.8 : t < T.brk ? 0 : 1; }
+  if(L.chase) return P.x + 5 > LW_VOID.x0 ? 0 : 1;                                             // (off the edge: free; the drums go)
   const n = (L.scut || []).filter(S => (S.mode === 'rush' || S.mode === 'out') && S.x > camX - 20 && S.x < camX + VW + 20).length;
   return n ? Math.min(0.85, 0.45 + 0.1 * n) : 0;
 }
 function lwThreat(L){
-  const w = lwThreatWant(L), k = L.threat || 0, dud = L.lwLoss && L.lwLoss.t >= LW_LOSS_T.dud && L.lwLoss.t < LW_LOSS_T.turn;
-  L.threat = dud ? 0 : w > k ? Math.min(w, k + 1 / 50) : Math.max(w, k - 1 / 200);             // (in over a second, out over three; cut dead at the dud)
+  const w = lwThreatWant(L), k = L.threat || 0, Q = L.lwLoss, T = LW_LOSS_T;
+  const dud = Q && Q.t >= T.duds[0] && Q.t < T.brk, brk = Q && Q.t >= T.brk;
+  L.threat = dud ? 0 : brk ? 1 : w > k ? Math.min(w, k + 1 / 50) : Math.max(w, k - 1 / 200);   // (in over a second, out over three; cut dead at her first dud,
+                                                                                                //  under them; all in at once as he breaks free)
   if(SND.lostCityThreat) SND.lostCityThreat(L.threat);
 }
 function lwTick(L){
@@ -66,9 +72,11 @@ function lwTick(L){
   if(L.lwLoss) lwLossTick(L);
   if(L.caught) lwCaughtTick(L);
   if(L.lwFall) lwFallTick(L);
-  if(L.dud && ++L.dud.t >= 30) L.dud = null;
+  if(L.dud && ++L.dud.t >= 22) L.dud = null;
   lwThreat(L); lwGlimpsesTick(L);
+  if(SND.lostCityGlide) SND.lostCityGlide(lwOn(L) && !L.reachOn && P.x + 5 > LW_VOID.x0);       // (from the mouth's edge on: the glide's music, no box)
   for(const S of L.scut || []) if(S.mode === 'stung' || S.mode === 'flee') lwScutMove(S);   // (they go on fleeing through a held moment)
+  lwThrownTick(L); lwFallersTick(L);
 }
 function lwUpdate(L){
   if(L.reachOn){ if(lwInVoid() && lcFeet() > LW_VOID.dark) lwToMouth(); return; }             // (reach: lost in the void, at once back on its mouth)
@@ -84,6 +92,7 @@ function lwUpdate(L){
   // THE CHASE
   if(L.chase) lwChaseTick(L);
   // the void: its warm air (PLAY_LC.chuteVy); lost in it, back to its mouth
+  if(lwInVoid() && !P.grnd && P.runT > 0) P.runT--;                                             // (off the edge at a sprint: easing to her glide's pace)
   if(!L.lwFall && lwInVoid() && lcFeet() > LW_VOID.dark) lwFallStart(L);
   // the end: up on the Terraces' top tier, on
   if(!L.fin && P.grnd && x > LW_END) lcFinStart(L);
@@ -114,45 +123,102 @@ function lwScutMove(S){
 }
 const lwHop = S => (S.leg >> 2) & 1;                              // (a scurry: up a pixel every other step)
 
-// ── THE LOSS: a great wave out of the gallery's walls; one leaps at his back; her lash goes out short and dull; it
-// flinches a beat. She darkens. He looks back at her, at them; turns his back and runs ──
+// ── THE LOSS (rebuilt, the owner's, 2026-12-15: make it obvious her sting's gone, swamp him for a beat, then a break
+// for freedom): the last wave pours in behind him, three more along the roof; one leaps at his back; her lash goes out
+// short and dull, no spark; it flinches and comes on. Twice more, each shorter: nothing. They pile on him, over each
+// other and dropping from the roof, until he's under them; she darkens. The pile heaves; he bursts out of it, throwing
+// them off, and runs ──
+const LW_PILE = [[-6, -14], [5, -19], [-11, -3], [9, -5], [-1, -26], [-15, -12], [13, -15], [1, -7], [-8, -23], [7, -31], [-4, -36], [11, -27], [-13, -30]];
 function lwLossStart(L){
   L.lwLoss = {t: 0, dir: P.dir}; P.vx = 0; P.runT = 0;
   for(const S of L.scut) if(S.mode === 'rush' || S.mode === 'out'){ S.mode = 'flee'; S.t = 0; }
-  L.lossPack = [];                                                                             // the wave, behind him (west): they gather
-  for(let i = 0; i < 9; i++) L.lossPack.push({x: P.x + 5 - 150 - i * 14 - (i & 1) * 5, y: LW_FLOOR, dir: 1, t: 0, seed: 100 + i * 13, leg: i * 3, mode: 'rush'});
+  const px = P.x + 5; L.lossPack = [];
+  for(let i = 0; i < 13; i++){ const roof = i >= 10;
+    L.lossPack.push({x: roof ? px - 60 - (i - 10) * 26 : px - 60 - i * 13 - (i & 1) * 5, y: roof ? LW_GAL.roof : LW_FLOOR, roof, dir: 1, t: 0,
+      seed: 100 + i * 13, leg: i * 3, mode: 'rush', ph: 'in', jt: i === 0 ? LW_LOSS_T.leap : roof ? 56 + (i - 10) * 14 : 48 + (i - 1) * 7, slot: LW_PILE[i], rot: 0}); }
   SND.sfx('rush', 0.8, -0.4, 0.6);
 }
 function lwLossTick(L){
   const Q = L.lwLoss, t = ++Q.t, T = LW_LOSS_T, px = P.x + 5; P.vx = 0;
-  // the wave pours in behind him and stops short; the first leaps
-  L.lossPack.forEach((S, i) => { S.leg++;
-    const stop = px - (i === 0 ? 12 : 36 + i * 9);
-    if(i === 0 && t >= T.leap && t < T.dud){ S.x += (px - 8 - S.x) * 0.35; S.y = LW_FLOOR - Math.sin(Math.PI * (t - T.leap) / (T.dud - T.leap)) * 10; }
-    else if(i === 0 && t >= T.flinch[0] && t < T.flinch[1]){ S.x = Math.max(S.x - 0.8, px - 30); S.y = LW_FLOOR; S.fl = 1; }
-    else if(S.x < stop){ S.x = Math.min(stop, S.x + 2.4); S.y = LW_FLOOR - lwHop(S); }
-    else { S.y = LW_FLOOR; S.fl = 0; } });
-  if(t === T.dud){ lwDud(L); }
-  if(t > T.dud && t < T.dark + 10) JELLY.dark = (t >> 1) & 1 ? 3 : 2;
-  if(t === T.dark + 10){ JELLY.dark = 3; L.stingLost = true; LC.sting = false; SND.lostCity(3, 0.5); SND.sfx('heart', 0.7, 0, 0.6); }
-  P.dir = t >= T.look[0] && t < T.look[1] ? -Q.dir : 1;                                        // he looks back over his shoulder; then away
+  L.lossPack.forEach((S, i) => { S.leg++; S.t++;
+    if(S.ph === 'in'){                                                                         // pouring in, along the floor or the roof, to just behind him
+      const stop = px - 18 - i * 6; if(S.x < stop) S.x = Math.min(stop, S.x + 3); S.y = S.roof ? LW_GAL.roof : LW_FLOOR - lwHop(S);
+      if(t >= S.jt){ S.ph = 'jump'; S.j = {x: S.x, y: S.y, t: 0, n: 8 + Math.round(Math.abs(px + S.slot[0] - S.x) / 10)}; S.roof = false; S.dir = S.slot[0] < 0 ? 1 : -1; } }
+    else if(S.ph === 'jump'){ const J = S.j, u = ++J.t / J.n, tx = px + S.slot[0], ty = LW_FLOOR + S.slot[1];   // a leap (from the roof, a drop) onto him
+      S.x = J.x + (tx - J.x) * u; S.y = J.y + (ty - J.y) * u - (J.y < ty - 20 ? 0 : Math.sin(Math.PI * u) * 12);
+      if(J.t >= J.n){ S.ph = 'pile'; L.shake = Math.max(L.shake || 0, 4); SND.sfx('stomp', 1.6 + Math.random() * 0.4, kitPan(S.x), 0.25); } }
+    else if(S.ph === 'pile'){ const heave = t > 98 ? Math.max(0, Math.sin((t - 98) * 0.45)) * 2 : 0;           // on him, writhing; then it heaves
+      S.x = px + S.slot[0] + Math.sin(t * 0.3 + i) * 1.2; S.y = LW_FLOOR + S.slot[1] + Math.sin(t * 0.25 + i * 2) - heave; S.rot = Math.sin(t * 0.2 + i) * 0.25; }
+    if(S.fl && t > T.duds[0] + 14) S.fl = 0; });
+  T.duds.forEach((d, k) => { if(t === d) lwDud(L, k); });
+  if(t > T.duds[0] && t < T.dark){ const near = T.duds.some(d => t >= d && t < d + 8); JELLY.dark = near ? ((t >> 1) & 1 ? 3 : 2) : 2; }   // (each dud: she gutters)
+  if(t === T.dark){ JELLY.dark = 3; L.stingLost = true; LC.sting = false; SND.lostCity(3, 0.5); SND.sfx('heart', 0.7, 0, 0.6); }
+  P.dir = t >= T.look[0] && t < T.look[1] ? -Q.dir : 1;                                        // he looks back at her, at them; then they're on him
   if(t === T.look[0] + 6) SND.sfx('heart', 0.7, 0, 0.45);
-  if(t === T.turn){ lsCheckpoint(L, LC_CP_LOSS); SND.sfx('rush', 1.1, -0.3, 0.7); }
-  if(t >= T.end){ L.lwLoss = null; L.chase = {front: L.lossPack[0].x - 20, t: 0}; }
+  if(t === 104 || t === 114) SND.sfx('stomp', 0.9, 0, 0.35);                                  // (he heaves)
+  if(t === T.brk) lwBreakFree(L);
+  if(t >= T.end){ L.lwLoss = null; L.chase = {front: px - 40, t: 0};                          // and he's away, at a sprint (his run already built)
+    P.dir = 1; P.runDir = 1; P.runT = RUN_DELAY + RUN_RAMP; }
 }
-// her dud: three tentacles out half way, dull, no spark, no crackle
-function lwDud(L){ const S = L.lossPack[0]; L.dud = {x: S.x, y: S.y - 3, t: 0}; SND.sfx('flick', 0.45, kitPan(S.x), 0.35); }
+// he bursts out of them: thrown off back and up, tumbling; they land on their backs, right themselves, and come on as
+// the swarm's front
+function lwBreakFree(L){
+  const px = P.x + 5; L.thrown = [];
+  for(const S of L.lossPack){ const out = S.slot[0] / 15;
+    L.thrown.push(Object.assign(S, {ph: 'thrown', vx: -1.2 - Math.random() * 3 + out * 1.2, vy: -2.5 - Math.random() * 3 + S.slot[1] * 0.04,
+      spin: (Math.random() < 0.5 ? -1 : 1) * (0.15 + Math.random() * 0.2), t: 0, fl: 0})); }
+  L.lossPack = []; L.shake = 12; lsCheckpoint(L, LC_CP_LOSS);
+  SND.sfx('rush', 1.1, -0.3, 0.7); SND.sfx('stomp', 0.5, 0, 0.6); SND.sfx('snap', 1.2, -0.2, 0.5);
+  burst(px, LW_FLOOR - 12, '#6a6670', 10); burst(px, LW_FLOOR - 4, '#3a3640', 8);
+}
+function lwThrownTick(L){
+  if(!L.thrown || !L.thrown.length) return;
+  const f = L.chase ? L.chase.front : null;
+  for(const S of L.thrown){ S.t++; S.leg++;
+    if(S.ph === 'thrown'){ S.vy += 0.32; S.x += S.vx; S.y += S.vy; S.rot = (S.rot || 0) + S.spin;
+      if(S.y >= LW_FLOOR && S.vy > 0){ S.y = LW_FLOOR; S.ph = 'down'; S.t = 0; S.rot = 0; S.mode = 'stung'; } }      // (down, legs curled)
+    else if(S.ph === 'down'){ if(S.t > 8 + (S.seed % 9)){ S.ph = 'on'; S.mode = 'rush'; S.dir = 1; S.t = 0; } }      // righted
+    else if(S.ph === 'on'){ const cap = f != null ? f - 2 - (S.seed % 23) : S.x + 3; S.x = Math.min(cap, S.x + 3); S.y = lwFloorAt(S.x) - lwHop(S); S.dir = 1; } }   // into the swarm
+  L.thrown = L.thrown.filter(S => !(S.ph === 'on' && S.t > 90));
+}
+// her dud: three tentacles out, dull, no spark, no crackle; each shorter than the last (k: 0, 1, 2), a grey puff where
+// they give out
+function lwDud(L, k = 0){
+  const S = L.lossPack.filter(S => S.ph === 'jump' || S.ph === 'in').sort((a, b) => Math.abs(a.x - P.x) - Math.abs(b.x - P.x))[0] || L.lossPack[0];
+  L.dud = {x: S.x, y: S.y - 3, t: 0, k: [1, 0.55, 0.25][k] || 0.25}; if(k === 0) S.fl = 1;    // (the first: it flinches, a beat; then nothing)
+  SND.sfx('sting', 0.62 - k * 0.1, kitPan(S.x), 0.42 - k * 0.1); SND.sfx('flick', 0.45 - k * 0.08, kitPan(S.x), 0.35 - k * 0.1);   // (her sting's sound, low and weak)
+  const from = stingFrom(); burst(from.x + (S.x - from.x) * L.dud.k, S.y - 3, '#5a6068', 3);
+}
 
-// ── THE CHASE: the swarm's front, coming on at its pace (ramped up as it gathers), over everything; at the duct's
-// mouth it stops, clawing in. Caught: under them, black, back to the loss's checkpoint ──
+// ── THE CHASE: the swarm's front, coming on at its pace (ramped up as it gathers), over everything, flat out to the
+// void's edge. Caught: under them, black, back to the loss's checkpoint. Off the edge he's free: they can't stop, and the
+// first of them pour over it after him, tumbling into the void; the rest teeter at the lip, then go ──
 function lwChaseTick(L){
   const C = L.chase; C.t++;
-  const k = Math.min(1, C.t / LW_CHASE.gather), stop = LW_DUCT.x0 - 4;
-  const u = Math.max(0, Math.min(1, (C.front - LW_LOSS) / (LW_DUCT.x0 - LW_LOSS)));
-  C.front = Math.min(stop, C.front + (LW_CHASE.v + (LW_CHASE.v1 - LW_CHASE.v) * u) * k);
+  const edge = LW_VOID.x0 - 3, gone = P.x + 5 > LW_VOID.x0;
+  if(C.back){ C.front -= 1.6; if(C.front < camX - 80 || C.front < LW_LOSS) L.chase = null; return; }   // (they've given up: back into the dark)
+  const k = Math.min(1, C.t / LW_CHASE.gather);
+  const u = Math.max(0, Math.min(1, (C.front - LW_LOSS) / (LW_VOID.x0 - LW_LOSS)));
+  C.front = Math.min(edge, C.front + (LW_CHASE.v + (LW_CHASE.v1 - LW_CHASE.v) * u) * k);
   if((C.t & 15) === 0) SND.sfx('scrap', 1.3 + Math.random() * 0.4, kitPan(C.front), 0.35);
-  if(lwInDuct() && P.crouch){ if(!C.safe){ C.safe = true; SND.sfx('snap', 1.4, kitPan(C.front), 0.4); } return; }
-  if(!L.caught && C.front >= P.x + 2) lwCaughtStart(L);
+  if(C.front >= edge && !C.edge){ C.edge = C.t; if(gone) lwTopple(L); }
+  if(C.edge && C.t - C.edge > 150 && gone) C.back = true;
+  if(!L.caught && !gone && C.front >= P.x + 2) lwCaughtStart(L);
+}
+// over the edge, as lemmings go: the front ones can't stop, the ones behind pushing; they tumble away into the void
+function lwTopple(L){
+  L.fallers = [];
+  for(let i = 0; i < LW_TOPPLE.n; i++) L.fallers.push({x: LW_VOID.x0 - 6 - i * 5, y: LW_FLOOR, dir: 1, mode: 'rush', seed: 200 + i * 17, leg: i * 5,
+    t: -i * LW_TOPPLE.every - (i > 3 ? 10 : 0), vx: 1.1 + Math.random() * 0.9, vy: 0, rot: 0, spin: 0.08 + Math.random() * 0.14, ph: 'edge'});
+  SND.sfx('scrap', 1.7, 0.4, 0.5);
+}
+function lwFallersTick(L){
+  if(!L.fallers || !L.fallers.length) return;
+  for(const S of L.fallers){ S.t++; S.leg += 2; if(S.t < 0) continue;
+    if(S.ph === 'edge'){ S.x += S.vx; S.y = LW_FLOOR - lwHop(S);
+      if(S.x > LW_VOID.x0 + 2){ S.ph = 'fall'; S.vy = -0.6 - Math.random() * 0.8; if(S.seed % 3 === 0) SND.sfx('pinch', 1.6 + Math.random() * 0.6, kitPan(S.x), 0.22); } }
+    else { S.vy = Math.min(5, S.vy + 0.22); S.x += S.vx * 0.6; S.y += S.vy; S.rot += S.spin; } }
+  L.fallers = L.fallers.filter(S => S.y < Math.max(camY + VH + 60, LW_FLOOR + 40));
 }
 function lwCaughtStart(L){ L.caught = {t: 0}; P.vx = 0; SND.sfx('rush', 0.7, 0, 0.8); SND.sfx('stomp', 0.6, 0, 0.4); }
 function lwCaughtTick(L){
@@ -161,7 +227,8 @@ function lwCaughtTick(L){
   if(t >= LW_CAUGHT.end) L.caught = null;
 }
 // lost in the void (fallen below its warm air): black, and back on its mouth's ledge
-function lwToMouth(){ P.x = LW_MOUTH.x0 + 10; P.y = LW_FLOOR - STAND_H; P.vx = 0; P.vy = 0; P.grnd = true; P.chute = false; P.fold = 0; P.leaveB = LW_FLOOR; P.apexY = P.y; P.dir = 1; }
+function lwToMouth(){ const L = LEVEL; if(L && L.chase){ L.chase = null; L.fallers = []; L.thrown = []; }
+  P.x = LW_MOUTH.x0 + 10; P.y = LW_FLOOR - STAND_H; P.vx = 0; P.vy = 0; P.grnd = true; P.chute = false; P.fold = 0; P.leaveB = LW_FLOOR; P.apexY = P.y; P.dir = 1; }
 function lwFallStart(L){ L.lwFall = {t: 0}; SND.sfx('drop', 0.6, 0, 0.4); }
 function lwFallTick(L){
   const Q = L.lwFall, t = ++Q.t;
@@ -175,7 +242,7 @@ PLAY_LC.chuteVy = () => { const L = LEVEL; if(!lwOn(L) && !L.reachOn) return nul
   const k = lwThermK(P.x + 5); return k > 0 ? CHUTE_VY + (LW_THERM_LIFT - CHUTE_VY) * k : null; };
 
 // ── the way ──
-const LW_WAY = [{x: LW_HALL.x1, y: LW_FLOOR - 24}, {x: LW_LOSS + 20, y: LW_FLOOR - 24}, {x: LW_DUCT.x0 - 6, y: LW_FLOOR - 12}, {x: LW_MOUTH.x1 - 10, y: LW_FLOOR - 24}];
+const LW_WAY = [{x: LW_HALL.x1, y: LW_FLOOR - 24}, {x: LW_LOSS + 20, y: LW_FLOOR - 24}, {x: LW_MOUTH.x1 - 10, y: LW_FLOOR - 24}];
 const lwProgress = L => 20000 + P.x + 5;
 function lwGuide(L){
   const x = P.x + 5;
@@ -268,18 +335,17 @@ function lwSwarmMembers(L){
     if(x < camX - 16 || x > camX + VW + 16) continue;
     const roof = i % 5 === 3, rider = !roof && i % 4 === 1;
     const y = roof ? lwRoofAt(x) : lwFloorAt(x) - (rider ? 7 + Math.round(Math.abs(Math.sin(frame * 0.2 + i)) * 2) : 0);
-    out.push({x, y, dir: 1, roof, mode: 'rush', leg: frame + i * 3, t: 99, seed: i * 7, k: 0.75 + 0.25 * (1 - i / n), i});
+    const tt = lwTeeter(L, x, i), rot = tt ? 0.25 + 0.2 * Math.sin(frame * 0.35 + i * 2) : 0;      // (at the lip: leaning out over it, rocking)
+    out.push({x, y, dir: C.back ? -1 : 1, roof, mode: 'rush', leg: frame * (tt ? 2 : 1) + i * 3, t: 99, seed: i * 7, k: 0.75 + 0.25 * (1 - i / n), i, rot});
   }
   return out;
 }
 function lwDrawSwarm(L){
   const C = L.chase; if(!C || !(C.front > camX - 40)) return;
-  for(const S of lwSwarmMembers(L)) lwDrawScut(S, S.k);
-  if(C.front >= LW_DUCT.x0 - 6) for(let j = 0; j < 4; j++){ const reach = LW_CHASE.claw * (0.5 + 0.5 * Math.sin(frame * 0.4 + j * 1.7));   // their legs, clawing into the mouth
-    ctx.fillStyle = '#2a2026'; const yy = LW_FLOOR - 3 - j * 4; for(let i = 0; i < reach; i++) ctx.fillRect(Math.round(LW_DUCT.x0 - 4 + i), yy + ((i + j) & 1), 1, 1); }
+  for(const S of lwSwarmMembers(L)) lwRot(S, () => lwDrawScut(S, S.k));
 }
 const lwFloorAt = x => x > LW_PIT.x0 && x < LW_PIT.x1 ? LW_FLOOR : LW_FLOOR - (LW_RUBBLE.find(([rx, h, w]) => x >= rx && x < rx + w) || [0, 0])[1];
-const lwRoofAt = x => { for(const R of [LW_PASS, LW_HALL, LW_GAL, LW_RUN, LW_DUCT]) if(x >= R.x0 && x < R.x1) return R.roof; return 3640; };
+const lwRoofAt = x => { for(const R of [LW_PASS, LW_HALL, LW_GAL, LW_RUN]) if(x >= R.x0 && x < R.x1) return R.roof; return 3640; };
 
 // ── glimpses of them before the warren (the owner's): a few scuttlers through chapters 1 and 2, only to be seen. They
 // never touch him or her: idle, they pick about in stop-start shuffles, antennae working; when he comes near they
@@ -322,10 +388,16 @@ function drawLWWorld(L){
   lwDrawGlimpses(L);
   if(!lwOn(L) && !(camX + VW > LW_X0)) return;
   for(const S of L.scut || []) lwDrawScut(S);
-  if(L.lwLoss) for(const S of L.lossPack) lwDrawScut(S);
+  if(L.lwLoss) for(const S of L.lossPack) if(S.ph === 'in') lwDrawScut(S);
   if(L.chase && !L.lwLoss) lwDrawSwarm(L);
+  for(const S of L.thrown || []) lwRot(S, () => lwDrawScut(S));
+  for(const S of L.fallers || []) if(S.t >= 0) lwRot(S, () => lwDrawScut(S));
 }
+// (a tumbling one: turned about its middle)
+function lwRot(S, fn){ if(!S.rot){ fn(); return; } const cx = Math.round(S.x), cy = Math.round(S.y) - 6;
+  ctx.save(); ctx.translate(cx, cy); ctx.rotate(S.rot); ctx.translate(-cx, -cy); fn(); ctx.restore(); }
 function drawLWFront(L){
+  if(L.lwLoss) for(const S of L.lossPack) if(S.ph !== 'in') lwRot(S, () => lwDrawScut(S));     // on him: over him
   if(L.caught && L.caught.t < LW_CAUGHT.black){ const t = L.caught.t;                       // under them
     for(let i = 0; i < 14; i++){ const r = 12 * (1 - Math.min(1, t / 40)) + 2; lwDrawScut({x: P.x + 5 + Math.cos(i * 1.9 + t * 0.2) * r, y: P.y + 22 - (i % 4) * 5 + Math.sin(i + t * 0.3), dir: i & 1 ? 1 : -1, mode: 'rush', leg: frame + i, t: 99}); } }
 }
@@ -339,7 +411,7 @@ function lwBlack(L){
 // ── what the warren is painted with (city-art.js's bake calls these) ──
 // Their service ways, taken over: the back walls darker and rougher than the streets', scored, burrows chewed through
 // them at the floor; heaps of the makers' broken things (lamp rings, shards of their pale stone) where the scuttlers
-// nest; their lamps dead. The gallery: tall alcoves, a run of pilasters. The duct: ribbed, as their crawl spaces are
+// nest; their lamps dead. The gallery: tall alcoves, a run of pilasters. The run: flat out to the void's edge
 const LW_WALL = [[LW_X0, '#0d161d'], [7200, '#141c22'], [8200, '#232b31'], [8760, '#30383e'], [9480, '#40464b'], [LW_MOUTH.x0, '#4a4f54']];
 function lwPaintBack(g){
   const room = (x0, y0, x1, y1) => { const q = g.createLinearGradient(x0, 0, x1, 0);              // (paler east: the streets' blue-black to their pale stone)
@@ -348,7 +420,7 @@ function lwPaintBack(g){
     for(let x = lcBakeFrom(x0, 3); x < Math.min(x1, LC_BAKE.x1); x += 3) for(let y = y0; y < y1; y += 3){ const n = lcNoise(x, y, 26); if(n > 0.64){ g.fillStyle = `rgba(30,34,40,${((n - 0.64) * 0.8).toFixed(2)})`; g.fillRect(x, y, 3, 3); } } };
   room(LW_X0, 3640, LW_MOUTH.x0, LC_H);
   // scored: claw-marks in threes, down the walls
-  for(let x = lcBakeFrom(LW_X0 + 40, 37); x < Math.min(LW_DUCT.x0, LC_BAKE.x1); x += 37){ if(hash2(x, 5) > 0.45) continue;
+  for(let x = lcBakeFrom(LW_X0 + 40, 37); x < Math.min(LW_MOUTH.x0 - 30, LC_BAKE.x1); x += 37){ if(hash2(x, 5) > 0.45) continue;
     const y = lwRoofAt(x) + 12 + hash2(x, 6) * 40, h = 10 + hash2(x, 7) * 14; g.fillStyle = 'rgba(4,6,8,0.7)';
     for(let k = 0; k < 3; k++) for(let j = 0; j < h; j++) g.fillRect(x + k * 3 + Math.round(j * 0.25), y + j, 1, 1); }
   // the gallery's tall alcoves and pilasters
@@ -362,15 +434,13 @@ function lwPaintBack(g){
     for(let k = 0; k < 7; k++){ const sx = Math.round(cx - w / 2 + 4 + hash2(x, k + 10) * (w - 8)), sy = Math.round(LW_FLOOR - 2 - hash2(x, k + 20) * (h - 3)); R(sx, sy, 2, 1, hash2(x, k + 30) < 0.5 ? MAKERS_PALE.lit : MAKERS_PALE.worn); }
     if(hash2(x, 4) < 0.5){ g.strokeStyle = MAKERS_PALE.shade; g.lineWidth = 1; g.beginPath(); g.arc(cx + 9, LW_FLOOR - h + 2, 4, Math.PI * 0.9, Math.PI * 2.1); g.stroke(); }   // a lamp ring of theirs, broken
     g.fillStyle = '#020304'; g.beginPath(); g.ellipse(cx, LW_FLOOR - 3, 6, 5, 0, Math.PI, 0); g.fill(); g.fillRect(cx - 6, LW_FLOOR - 3, 12, 3); }   // its burrow
-  // the duct: ribbed, dark
-  for(let x = LW_DUCT.x0; x < LW_DUCT.x1; x++){ const r = (x - LW_DUCT.x0) % 22; g.fillStyle = r === 0 ? MAKERS_DARK.seam : r === 1 ? MAKERS_DARK.ring : MAKERS_DARK.inner; g.fillRect(x, LW_DUCT.roof, 1, LW_FLOOR - LW_DUCT.roof); }
 }
 function lwPaintThings(g){
   const S = MAKERS_PALE, R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
   // their lamps, still lit along the hall and the run (their machines still turning); two broken
-  for(const x of [7020, 7350, 7840, 8150, 8700, 9120, 9330]) lcPylon(g, x, LW_FLOOR, 22 + Math.round(hash2(x, 9) * 16), x === 7840 || x === 9120);
-  // the duct's mouths: a pale lip round each, her glyph over the far one (their way on)
-  for(const x of [LW_DUCT.x0, LW_DUCT.x1]){ R(x - 2, LW_DUCT.roof - 3, 4, 3, S.lit); R(x - 1, LW_DUCT.roof, 2, LW_FLOOR - LW_DUCT.roof, S.face); }
+  for(const x of [7020, 7350, 7840, 8150, 8700, 9120, 9330, 9560]) lcPylon(g, x, LW_FLOOR, 22 + Math.round(hash2(x, 9) * 16), x === 7840 || x === 9120);
+  // the run's end: a pale lip round its opening onto the void
+  R(LW_RUN.x1 - 2, LW_RUN.roof - 3, 4, 3, S.lit); R(LW_RUN.x1 - 1, LW_RUN.roof, 2, 8, S.face);
   // the mouth over the void: a broken balustrade of theirs, a standing stone
   R(LW_MOUTH.x1 - 6, LW_FLOOR - 10, 5, 10, S.face); R(LW_MOUTH.x1 - 6, LW_FLOOR - 10, 5, 1, S.lit); R(LW_MOUTH.x1 - 5, LW_FLOOR - 13, 3, 3, S.worn);
   lcPylon(g, LW_MOUTH.x0 + 18, LW_FLOOR, 34, false);
@@ -389,7 +459,6 @@ function lwLight(L, box, spot){
   if(camX + VW < LW_X0) return;
   for(let x = Math.max(LW_X0, Math.floor((camX - 40) / 16) * 16); x < Math.min(LW_MOUTH.x0, camX + VW + 40); x += 16){ const [r, gg, b, a] = lwAmb(x + 8);
     box(x, 3640, x + 16, LC_H, `rgba(${r},${gg},${b},${a.toFixed(2)})`); }
-  box(LW_DUCT.x0, LW_DUCT.roof, LW_DUCT.x1, LW_FLOOR, 'rgba(40,44,52,0.35)');                       // (the duct: closer)
   box(LW_MOUTH.x0, 3640, LC_W, LC_H, 'rgb(228,228,236)');
   for(const T of LW_THERM) box(T.x - 10, 3640, T.x + T.w + 10, LC_H, 'rgb(255,244,232)');
   for(const S of L.scut || []) if(S.mode === 'rush') spot(S.x, S.y - 9, 6, [200, 200, 210], 0.22);
@@ -401,10 +470,26 @@ function lwGlow(L){
   lwGlimpsesGlow(L);
   if(camX + VW < LW_X0) return;
   for(const [i, S] of (L.scut || []).entries()) if(S.mode === 'rush' || S.mode === 'out' || S.mode === 'flee') lwScutGlow(S, 0.85, i);
-  if(L.lwLoss) L.lossPack.forEach((S, i) => lwScutGlow(S, S.fl ? 1 : 0.8, i));
-  for(const S of lwSwarmMembers(L)) lwScutGlow(S, 0.95 - 0.5 * S.i / 34, S.i);
-  const D = L.dud; if(D){ const from = stingFrom(), u = D.t < 10 ? D.t / 10 : 1 - (D.t - 10) / 20;
-    for(let j = 0; j < 3; j++){ const ex = from.x + (D.x - from.x) * 0.5 * u, ey = from.y + (D.y + (j - 1) * 4 - from.y) * 0.5 * u;
-      line(from.x, from.y, ex, ey + Math.sin(j + D.t * 0.2), j === 1 ? '#8a9096' : '#5a6068'); }
-    if(D.t < 8) lcBloom(from.x + (D.x - from.x) * 0.5, D.y, 6, 0.12, [160, 170, 175]); }                  // (a dull spark: no more)
+  if(L.lwLoss) L.lossPack.forEach((S, i) => lwRot(S, () => lwScutGlow(S, S.fl ? 1 : 0.8, i)));
+  (L.thrown || []).forEach((S, i) => lwRot(S, () => lwScutGlow(S, 0.8, i)));
+  (L.fallers || []).forEach((S, i) => { if(S.t >= 0) lwRot(S, () => lwScutGlow(S, 0.85, i + 20)); });
+  for(const S of lwSwarmMembers(L)) lwRot(S, () => lwScutGlow(S, 0.95 - 0.5 * S.i / 34, S.i));
+  const D = L.dud; if(D) lwDrawDud(D);
 }
+// her dud (the owner's: make it obvious): her tentacles whip out in her own colour, as a sting does, so it reads as one
+// coming; and at their tips, nothing: no white heat, no crackle, one dull spark; they go grey and droop, sagging, and draw
+// back. The first reaches it (and it flinches, then comes on); the second gets half way; the third barely leaves her
+function lwDrawDud(D){
+  const from = stingFrom(), k = D.k || 1, t = D.t, out = t < 6 ? ease(t / 6) : t < 12 ? 1 : Math.max(0, 1 - (t - 12) / 10);
+  const sag = t < 6 ? 0 : Math.min(1, (t - 6) / 8), grey = sag > 0.3;
+  for(let j = 0; j < 3; j++){
+    const ex = from.x + (D.x - from.x) * k * out, ey = from.y + (D.y + (j - 1) * 5 - from.y) * k * out; let x0 = from.x, y0 = from.y; const n = 12;
+    for(let i = 1; i <= n; i++){ const v = i / n, wave = Math.sin(v * 8 - t * 0.7 + j * 2) * 2.5 * (1 - v) * (1 - sag);
+      const x = from.x + (ex - from.x) * v, y = from.y + (ey - from.y) * v + wave - Math.sin(v * Math.PI) * (3 + j * 2) * out * (1 - sag) + v * v * sag * (8 + j * 3);   // (limp: hanging)
+      line(x0, y0, x, y, grey ? (i > n - 3 ? '#9aa0a6' : JELLY_GREY[1]) : (i > n - 3 ? JELLY_COL[0] : JELLY_COL[1])); x0 = x; y0 = y; } }
+  if(t >= 5 && t < 9){ const tx = from.x + (D.x - from.x) * k, ty = from.y + (D.y - from.y) * k; plot(Math.round(tx), Math.round(ty), '#c4c8cc');   // one dull spark
+    lcBloom(tx, ty, 5, 0.1 * k, [150, 160, 165]); }
+}
+
+// at the lip, the ones that stopped: the front few teetering, leaning out over it
+const lwTeeter = (L, x, i) => !!(L.chase && L.chase.edge && !L.chase.back && x > LW_VOID.x0 - 16 && i < 4);

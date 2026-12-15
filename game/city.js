@@ -102,10 +102,9 @@ const LW_PASS = {x0: LW_X0, x1: 7060, roof: 3870};                // the thresho
 const LW_HALL = {x0: 7060, x1: 8200, roof: 3770};                 // the swarm hall: their heaps along it
 const LW_GAL = {x0: 8200, x1: 8760, roof: 3800};                  // the gallery: the loss
 const LW_LOSS = 8440;                                             // where her sting fails (and the chase starts: a checkpoint)
-const LW_RUN = {x0: 8760, x1: 9480, roof: 3830};                  // the run
+const LW_RUN = {x0: 8760, x1: 9720, roof: 3830};                  // the run, flat out to the void's edge (their duct gone: the owner's, 2026-12-15)
 const LW_RUBBLE = [[7420, 12, 26], [7760, 10, 30], [8060, 12, 24], [8640, 12, 22], [8880, 14, 26], [9200, 12, 22], [9390, 10, 20]];   // (x, h, w): hopped
 const LW_PIT = {x0: 9040, x1: 9082, y: 3964};                     // a gap in the run's floor: cleared at a run (fallen in: a jump out, and they gain)
-const LW_DUCT = {x0: 9480, x1: 9720, roof: 3910};                 // their crawl duct (20 high: he crawls, they can't follow)
 const LW_MOUTH = {x0: 9720, x1: 9790};                            // its mouth, over the void
 const LW_VOID = {x0: 9790, x1: 11480, dark: 4440};                // the inner void (below `dark`: lost in it, back to the mouth)
 const LW_THERM = [{x: 10060, w: 160}, {x: 10560, w: 160}, {x: 11040, w: 160}];   // the city's warm air, rising: the glide's lift
@@ -190,11 +189,11 @@ const LC_STACK = LC_SHELF.x0 - 20;                                // where the d
   S(LS_R3.x1, 3640, LS_LIP.x1 - LS_R3.x1, 3740 - 3640, 'wall');                          // the roof over the stairs
   S(LS_FAR.x0, LS_FAR.y, LS_FAR.x1 - LS_FAR.x0, LC_H - LS_FAR.y, 'quay');               // the far ledge, solid to the bottom (no dry pocket under it: the water stops at its face)
   S(LS_FAR.x0 + 60, 3640, LS_FAR.x1 - LS_FAR.x0 - 60, 3870 - 3640, 'wall');               // over their door and the way on
-  // chapter 3, THE WARREN: its floor (the pit in it), its roofs, low rubble, the duct, the void, the Terraces' tiers
+  // chapter 3, THE WARREN: its floor (the pit in it), its roofs, low rubble, the void, the Terraces' tiers
   S(LW_X0, LW_FLOOR, LW_PIT.x0 - LW_X0, LC_H - LW_FLOOR, 'floor');
   S(LW_PIT.x0, LW_PIT.y, LW_PIT.x1 - LW_PIT.x0, LC_H - LW_PIT.y, 'floor');
   S(LW_PIT.x1, LW_FLOOR, LW_MOUTH.x1 - LW_PIT.x1, LC_H - LW_FLOOR, 'floor');
-  for(const R of [LW_PASS, LW_HALL, LW_GAL, LW_RUN, LW_DUCT]) S(R.x0, 3640, R.x1 - R.x0, R.roof - 3640, 'wall');
+  for(const R of [LW_PASS, LW_HALL, LW_GAL, LW_RUN]) S(R.x0, 3640, R.x1 - R.x0, R.roof - 3640, 'wall');
   for(const [x, h, w] of LW_RUBBLE) S(x, LW_FLOOR - h, w, h, 'fallen');
   for(const [x, y] of LW_TERR) S(x, y, LC_W - 8 - x, LC_H - y, 'quay');
   S(LC_W - 8, 3640, 8, LC_H - 3640, 'wall'); }                                          // the level's east end
@@ -271,7 +270,7 @@ const PLAY_LC = {
   camY(){ return P.y - VH * 0.58; },
   restart(){ lcToCheckpoint(LEVEL); return true; },
   downTaken: () => carryTakesDown(LC_CARRY),
-  speed: () => spoutSlows([LC_VENT_S, LC_V2_S]) * lsSpeed(LEVEL),
+  speed: () => spoutSlows([LC_VENT_S, LC_V2_S]) * lsSpeed(LEVEL) * lwSpeed(LEVEL),
   wind: () => lsWind(LEVEL),
   camera(){ const L = LEVEL; if(L.shake > 0){ L.shake--; camY += Math.round((Math.random() * 2 - 1) * 2 * L.shake / 16); } },   // (the gate's boom)
   tick(){

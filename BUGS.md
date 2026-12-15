@@ -41,6 +41,7 @@ A bug found and not yet fixed: put `open` in Date, and the day when it's fixed.
 | 2026-12-14 | owner | game | The Lost City, chapter 3: the warren was lit darker than the streets, against DESIGN.md's rule for the city (wet to dry, dark to light: the world lightens round her as she darkens) |
 | 2026-12-14 | reach | test | The Lost City, chapter 3: the reach checker never sent him back from the void (its rule in the warren's update was skipped in reach mode), so he glided on below it, fell out of the level and reset to its start: a false route from the Terraces back to chapter 1's quay |
 | 2026-12-15 | owner | game | The Lost City, chapter 2: after blacking out while carrying the vent's stone he woke in room 2 and the stone had gone home to the hall's bottom, out of sight below room 2: nothing showed where it was, so he was stuck |
+| 2026-12-15 | Claude | test | tests/lostcity.js: the chapter 2 stone-blackout check still expected the stone to go home after the fix that leaves it at his feet; it failed, unseen (only the output's tail was read), and went to main so. The check now asserts the new rule |
 
 ## Recovered from history
 

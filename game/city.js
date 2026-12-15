@@ -17,7 +17,7 @@
 //                 their lock, opened by her: the end of the chapter (THE DROWNED STREETS next)
 // Failure costs ground, never life. No air yet (dry). Chute, sting, keys; the swing taken in the first gap.
 
-const LC_W = 12000, LC_H = 4480;
+const LC_W = 14400, LC_H = 4480;
 const LC = newLevel(LC_W, LC_H, {x: 0, y: 0});
 LEVEL = LC;
 LC.noExit = true;                                                // it ends its own way (through their door, for now)
@@ -109,7 +109,36 @@ const LW_MOUTH = {x0: 9720, x1: 9790};                            // its mouth, 
 const LW_VOID = {x0: 9790, x1: 11480, dark: 4440};                // the inner void (below `dark`: lost in it, back to the mouth)
 const LW_THERM = [{x: 10060, w: 160}, {x: 10560, w: 160}, {x: 11040, w: 160}];   // the city's warm air, rising: the glide's lift
 const LW_TERR = [[11480, 4400], [11560, 4350], [11640, 4300]];    // the Terraces' first tiers (x0, top), stepping up east: a short glide's caught
-const LW_END = 11820;                                             // on the top tier: the chapter's end (THE TERRACES, to come)
+// chapter 4, THE TERRACES (game/city-terraces.js; DESIGN.md: decided 2026-12-15): her chute and keys spent on landing;
+// on east, under the tiers above (dark) and up to the crown's threshold (light). Obvious glides she can't give; dead
+// doors; the long ways round, and hidden ones
+const LT_TOP = {x0: LW_TERR[2][0], x1: 11900, y: LW_TERR[2][1]};  // the landing's top tier, to the first edge
+const LT_OVER = {x0: 11720, x1: 12040, y: 4226};                  // the tiers above, roofing it (dark under them)
+const LT_PIT = {x0: 11900, x1: 12040, floor: 4448};               // under the first edge (the obvious glide, over it to the far quay)
+const LT_CAVE = {x0: 11870, x1: 11900, roof: 4428};               // a low hole in its west wall (crawled)...
+const LT_HOLLOW = {x0: 11834, x1: 11870, roof: 4416};             // ...to a hollow under the tier: the egg
+const LT_EGG = {x: 11850, y: LT_PIT.floor};
+const LT_F1 = {x0: 12040, x1: 12320, y: 4368};                    // the far quay (too high from the pit: 80; the block makes a step)
+const LT_DOOR = {x: 12320, y: 4308};                              // their door, dead: her keys gone
+const LT_WALL = {x0: 12320, x1: 12392, top: 4196};                // the door's wall (its top: the long way over)
+const LT_LEDGES = [12190, 12216, 12242, 12268, 12294].map((x, i) => [x, 4334 - i * 30]);   // up its face: thin, jumped up through
+const LT_GRATE = {x0: 12268, x1: 12294};                          // a broken grate in the quay, before the door: Down drops through
+const LT_DUCT = {x0: 12294, x1: 12420, roof: 4382, floor: 4402};  // ...a crawl under the door...
+const LT_EXIT = {x0: 12420, x1: 12446};                           // ...and up through a hole beyond it
+const LT_B1 = {x0: LT_WALL.x1, x1: 13100, y: 4368};               // beyond the door: on to the shaft
+const LT_U1 = {x0: LT_WALL.x1, x1: 13040, y: LT_WALL.top, h: 30};  // the terrace above it (the long way's), roofing it
+const LT_U1GAP = {x0: 12930, x1: 12962};                        // a break in it: the way down to the lower one (jumped: on to the balcony)
+const LT_HB = {x0: 13040, x1: 13124, y: 4156, h: 30};             // the balcony over the shaft (the obvious glide, across to the far terrace)
+const LT_SHAFT = {x0: 13100, x1: 13364, floor: 4448};             // the shaft's floor
+const LT_COLS = [13148, 13220, 13292];                            // broken columns across it, B1's height: running jumps (48 gaps)
+const LT_COL_W = 24;
+const LT_GIRDER = {y: 4226, spans: [[13130, 13230], [13258, 13330], [13358, 13440]]};   // an old bridge's girder under the balcony's lip (hidden): across
+const LT_F2 = {x0: 13364, x1: 13420, y: 4368};                    // the far side's foot
+const LT_FT = {x0: 13446, x1: 13760, y: 4316};                    // the far terrace (a step up from the foot)
+const LT_STAIR = {x0: LT_FT.x1, x1: 14160, y1: 4060};             // the stair into the light (walked up, slow)
+const LT_CROWN = {x0: LT_STAIR.x1, x1: LC_W - 8, y: LT_STAIR.y1}; // the crown's threshold
+const LT_CDOOR = {x: 14360, y: LT_CROWN.y - 60};                  // the crown's door (shut; she doesn't stir)
+const LT_SLIP = 14250;                                            // where she slips off
 // the water (chapter 2's): the engine's (engine/water.js), its surface drawn only where it's open to air
 LC.water = LC_WATER.y; LC.waterX = [LC_WATER.x0, LS_FAR.x0];
 LC.surfX = [[LC_WATER.x0, 3400], [LS_CROSS.x1, 4780], [5030, LS_R2.x0], [LS_R2.x1, LS_HALL.x0], [LS_HALL.x1, LS_R3.x0], [LS_LIP.x1, LS_FAR.x0]];
@@ -122,7 +151,8 @@ const LC_MK = ['#2a2630', '#3a3640', '#4a4652', '#625e6c', '#7e7a88', '#a29eac']
 const LC_B2 = newBlock({x: 1404, y: LC_DOCK.floor - 20, pal: LC_MK});              // the dock floor's block
 const LC_B1 = newBlock({x: 1600, y: LC_SHELF.y - 20, pal: LC_MK});                 // the shelf's
 const LC_B3 = newBlock({x: 2226, y: LC_DUCT.y - 20, pal: LC_MK});                  // the duct's, barring it: heavy (its pace, lcHeave)
-const LC_BLOCKS = [LC_B2, LC_B1, LC_B3];
+const LT_BLK = newBlock({x: LT_PIT.x0 + 34, y: LT_PIT.floor - 20, pal: LC_MK});       // chapter 4: the pit's block (pushed under the far quay: a step)
+const LC_BLOCKS = [LC_B2, LC_B1, LC_B3, LT_BLK];
 const LC_STACK = LC_SHELF.x0 - 20;                                // where the dock's block stands under the gap, against the shelf
 
 { const S = kitSolid;
@@ -195,9 +225,42 @@ const LC_STACK = LC_SHELF.x0 - 20;                                // where the d
   S(LW_PIT.x1, LW_FLOOR, LW_MOUTH.x1 - LW_PIT.x1, LC_H - LW_FLOOR, 'floor');
   for(const R of [LW_PASS, LW_HALL, LW_GAL, LW_RUN]) S(R.x0, 3640, R.x1 - R.x0, R.roof - 3640, 'wall');
   for(const [x, h, w] of LW_RUBBLE) S(x, LW_FLOOR - h, w, h, 'fallen');
-  for(const [x, y] of LW_TERR) S(x, y, LC_W - 8 - x, LC_H - y, 'quay');
+  LW_TERR.forEach(([x, y], i) => S(x, y, (i < 2 ? LW_TERR[i + 1][0] : LT_TOP.x1) - x, LC_H - y, 'quay'));   // (each to the next's foot: the top tier's own, cut, below)
+  // chapter 4, THE TERRACES
+  S(LT_OVER.x0, 3640, LT_OVER.x1 - LT_OVER.x0, LT_OVER.y - 3640, 'wall');                 // the tiers above
+  S(LT_PIT.x0, LT_PIT.floor, LT_PIT.x1 - LT_PIT.x0, LC_H - LT_PIT.floor, 'floor');        // the pit
+  LC.solids = LC.solids.filter(c => !(c.y === LW_TERR[2][1] && c.x === LW_TERR[2][0]));   // (the top tier: cut for the hollow)
+  S(LT_TOP.x0, LT_TOP.y, LT_TOP.x1 - LT_TOP.x0, LT_HOLLOW.roof - LT_TOP.y, 'quay');
+  S(LT_TOP.x0, LT_HOLLOW.roof, LT_HOLLOW.x0 - LT_TOP.x0, LC_H - LT_HOLLOW.roof, 'quay');
+  S(LT_HOLLOW.x1, LT_HOLLOW.roof, LT_TOP.x1 - LT_HOLLOW.x1, LT_CAVE.roof - LT_HOLLOW.roof, 'quay');
+  S(LT_HOLLOW.x0, LT_PIT.floor, LT_TOP.x1 - LT_HOLLOW.x0, LC_H - LT_PIT.floor, 'floor');
+  S(LT_F1.x0, LT_F1.y, LT_GRATE.x0 - LT_F1.x0, LC_H - LT_F1.y, 'quay');                  // the far quay, to the grate
+  S(LT_GRATE.x0, LT_DUCT.floor, LT_EXIT.x1 - LT_GRATE.x0, LC_H - LT_DUCT.floor, 'floor'); // under the grate and the duct
+  S(LT_GRATE.x1, LT_F1.y, LT_EXIT.x0 - LT_GRATE.x1, LT_DUCT.roof - LT_F1.y, 'quay');      // over the duct (the door stands on it)
+  S(LT_WALL.x0, LT_WALL.top, LT_WALL.x1 - LT_WALL.x0, LT_DOOR.y - LT_WALL.top, 'wall');   // the door's wall, over the door
+  S(LT_WALL.x0 + 12, LT_DOOR.y, LT_WALL.x1 - LT_WALL.x0 - 12, LT_F1.y - LT_DOOR.y, 'wall');
+  S(LT_EXIT.x1, LT_B1.y, LT_B1.x1 - LT_EXIT.x1, LC_H - LT_B1.y, 'quay');                 // beyond it, to the shaft
+  S(LT_U1.x0, LT_U1.y, LT_U1GAP.x0 - LT_U1.x0, LT_U1.h, 'deck');                         // the terrace above (broken: LT_U1GAP)
+  S(LT_U1GAP.x1, LT_U1.y, LT_U1.x1 - LT_U1GAP.x1, LT_U1.h, 'deck');
+  S(LT_U1.x0, 3640, LT_U1.x1 - LT_U1.x0, 3900 - 3640, 'wall');                           // (the tiers above that)
+  S(LT_HB.x0, LT_HB.y, LT_HB.x1 - LT_HB.x0, LT_HB.h, 'deck');                            // the balcony
+  S(LT_SHAFT.x0, LT_SHAFT.floor, LT_SHAFT.x1 - LT_SHAFT.x0, LC_H - LT_SHAFT.floor, 'floor');
+  for(const x of LT_COLS) S(x, LT_B1.y, LT_COL_W, LT_SHAFT.floor - LT_B1.y, 'pier');
+  for(const x of [...LT_COLS, LT_F2.x0]) S(x - 14, LT_SHAFT.floor - 40, 14, 40, 'fallen');   // (a miss: a fallen block at each one's foot, the step back up)
+  for(const [x0, x1] of LT_GIRDER.spans) S(x0, LT_GIRDER.y, x1 - x0, 6, 'girder');
+  S(LT_F2.x0, LT_F2.y, LT_F2.x1 - LT_F2.x0, LC_H - LT_F2.y, 'quay');
+  S(LT_F2.x1, LT_F2.y - 26, LT_FT.x0 - LT_F2.x1, LC_H - LT_F2.y + 26, 'quay');
+  S(LT_FT.x0, LT_FT.y, LT_FT.x1 - LT_FT.x0, LC_H - LT_FT.y, 'quay');
+  { const n = LT_FT.y - LT_STAIR.y1, run = LT_STAIR.x1 - LT_STAIR.x0;                     // the stair: a slope of 1px rises
+    for(let i = 0; i < n; i++){ const x0 = LT_STAIR.x0 + Math.round(i * run / n), x1 = LT_STAIR.x0 + Math.round((i + 1) * run / n);
+      S(x0, LT_FT.y - i - 1, x1 - x0, i + 1 + LC_H - LT_FT.y, 'step'); const c = LC.solids[LC.solids.length - 1]; c.slope = true; } }
+  S(LT_CROWN.x0, LT_CROWN.y, LT_CROWN.x1 - LT_CROWN.x0, LC_H - LT_CROWN.y, 'quay');
   S(LC_W - 8, 3640, 8, LC_H - 3640, 'wall'); }                                          // the level's east end
-LC.solids.push(LC_DOOR, LC_LOCKDOOR, ...LC_BLOCKS);
+const LT_DOORD = newAlienDoor({x: LT_DOOR.x, y: LT_DOOR.y, h: LT_F1.y - LT_DOOR.y, near: 26});   // chapter 4's dead doors (her keys gone:
+const LT_CDOORD = newAlienDoor({x: LT_CDOOR.x, y: LT_CDOOR.y, h: LT_CROWN.y - LT_CDOOR.y, near: 26}); //  city-terraces.js, never updateAlienDoor)
+LC.solids.push(LC_DOOR, LC_LOCKDOOR, LT_DOORD, LT_CDOORD, ...LC_BLOCKS);
+for(const [x, y] of LT_LEDGES) plat(x, y, 22);                                               // chapter 4: the ledges up the door's wall
+plat(LT_GRATE.x0, LT_F1.y, LT_GRATE.x1 - LT_GRATE.x0);                                        //  and the broken grate (Down: through)
 // their vent (the kit's, as the Shallows' spouts: a stone carried to its socket, the seam of light lit, and it blows):
 // dry here, a column of her light and the air it stirs, up to the quay
 const LC_SOCK = newSocket({x: LC_VENT.sock, y: LC_HALL.floor});
@@ -226,9 +289,12 @@ const LC_CP = [
   {x: LS_R3.x0 + 30, y: LS_R3.floor, name: 'the last room', lost: 2},
   {x: LW_X0 + 30, y: LW_FLOOR, name: 'the warren', lost: 2},                           // chapter 3 (game/city-warren.js)
   {x: LW_LOSS + 6, y: LW_FLOOR, name: 'the loss', lost: 3},
+  {x: LT_TOP.x0 + 60, y: LT_TOP.y, name: 'the terraces', lost: 5},                       // chapter 4 (game/city-terraces.js)
+  {x: LT_F1.x0 + 150, y: LT_F1.y, name: 'the dead door', lost: 5},
+  {x: LT_FT.x0 + 40, y: LT_FT.y, name: 'the far terrace', lost: 5},
 ];
-const LC_CP_DOCK = 1, LC_CP_STAIR = 2, LC_CP_R1 = 3, LC_CP_R2 = 4, LC_CP_R3 = 5, LC_CP_WARREN = 6, LC_CP_LOSS = 7;
-LC.testStarts = LC_CP.map((c, i) => (i >= LC_CP_WARREN ? 'THE WARREN: ' : i >= LC_CP_STAIR ? 'DROWNED STREETS: ' : 'SEA GATE: ') + c.name.toUpperCase());
+const LC_CP_DOCK = 1, LC_CP_STAIR = 2, LC_CP_R1 = 3, LC_CP_R2 = 4, LC_CP_R3 = 5, LC_CP_WARREN = 6, LC_CP_LOSS = 7, LC_CP_TERR = 8, LC_CP_DEAD = 9, LC_CP_FAR = 10;
+LC.testStarts = LC_CP.map((c, i) => (i >= LC_CP_TERR ? 'THE TERRACES: ' : i >= LC_CP_WARREN ? 'THE WARREN: ' : i >= LC_CP_STAIR ? 'DROWNED STREETS: ' : 'SEA GATE: ') + c.name.toUpperCase());
 
 // the scenes, in frames
 const LC_IN = {fade: 90, boom: 24, card: [60, 260]};
@@ -263,14 +329,15 @@ const PLAY_LC = {
     SPAWN = {x: LC_CP[L.cp].x, y: LC_CP[L.cp].y - STAND_H}; P.x = SPAWN.x; P.y = SPAWN.y;
     lsStart(L);                                                                               // chapter 2's (game/city-streets.js)
     lwStart(L);                                                                               // chapter 3's (game/city-warren.js)
+    ltStart(L);                                                                               // chapter 4's (game/city-terraces.js)
     lcLifeReset(L);                                                                           // (after he's placed: the watchers wait where he is)
   },
   hideHUD: () => true,
-  hold(){ const L = LEVEL; return !!L.view || (!!L.loss && L.loss.ph !== 'down') || !!L.fin || stingHolds() || lsHolds(L) || lwHolds(L); },
+  hold(){ const L = LEVEL; return !!L.view || (!!L.loss && L.loss.ph !== 'down') || !!L.fin || stingHolds() || lsHolds(L) || lwHolds(L) || ltHolds(L); },
   camY(){ return P.y - VH * 0.58; },
   restart(){ lcToCheckpoint(LEVEL); return true; },
   downTaken: () => carryTakesDown(LC_CARRY),
-  speed: () => spoutSlows([LC_VENT_S, LC_V2_S]) * lsSpeed(LEVEL) * lwSpeed(LEVEL),
+  speed: () => spoutSlows([LC_VENT_S, LC_V2_S]) * lsSpeed(LEVEL) * lwSpeed(LEVEL) * PLAY_LC.ltSpeed(),
   wind: () => lsWind(LEVEL),
   camera(){ const L = LEVEL; if(L.shake > 0){ L.shake--; camY += Math.round((Math.random() * 2 - 1) * 2 * L.shake / 16); } },   // (the gate's boom)
   tick(){
@@ -280,7 +347,7 @@ const PLAY_LC = {
     if(L.loss) lcLossTick(L);
     if(L.loss && L.loss.ph === 'stun'){ const want = Math.max(0, Math.min(CAM_MAXY, P.y - VH * 0.58)); camY += (want - camY) * 0.08; }   // (held, crouched: the view settles on him)
     if(L.fin) lcFinTick(L);
-    lsTick(L); lwTick(L);
+    lsTick(L); lwTick(L); ltTick(L);
     if(L.glow) L.glow.t++;
     lcCrabTick(L); lcLifeTick(L);
     stingBeatTick();
@@ -431,9 +498,11 @@ function lcBlockLost(b){
 // ── the chapter's end: into their lock; the fade; the next chapter's name; the end card ──
 function lcFinStart(L){ L.fin = {t: 0}; P.vx = 0; P.dir = 1; SND.sfx('hum', 0.6, 0.6, 0.5); }   // (through their door, on)
 function lcFinTick(L){
-  const Q = L.fin, t = ++Q.t; P.vx = 0.45; P.dir = 1; if(P.x < LC_W - 20) P.x += 0.45; P.anim = (t >> 3) & 7;   // (walking on, into the dark)
+  const Q = L.fin, t = ++Q.t;
+  if(Q.still) P.vx = 0;                                                                         // (chapter 4's end: he stands, holding her)
+  else { P.vx = 0.45; P.dir = 1; if(P.x < LC_W - 20) P.x += 0.45; P.anim = (t >> 3) & 7; }   // (walking on, into the dark)
   if(t === 1){ lcSaved().cp = 0; saveProgress(); }                                           // (a replay starts at the gate, for now)
-  if(t === 30) SND.sfx('grind', 0.8, 0.6, 0.6);
+  if(t === 30 && !Q.still) SND.sfx('grind', 0.8, 0.6, 0.6);
   if(t >= LC_FIN.end && !gameover){ gameover = true; win = true; overAt = frame; }
 }
 
@@ -498,6 +567,8 @@ const lcSet = (b2, b1, b3, lock, vent = true, v2 = false) => L => { blocksReset(
   if(b2){ LC_B2.x = LC_STACK; }
   if(b1){ LC_B1.x = LC_STACK; LC_B1.y = LC_B2.y - 20; }
   if(b3){ LC_B3.x = LC_SLOT.x0 + 1; LC_B3.y = LC_SLOT.y - 20; }
+  LT_BLK.x = LT_F1.x0 - 20;                                       // (chapter 4's pit block: always pushed to the quay's face, its step;
+                                                                  //  tests/lostcity.js plays the push, and the pit without it)
   LC_LOCKDOOR.h = lock ? 0 : LC_LOCKDOOR.h0; LS_DOORW.h = lock ? 0 : LS_DOORW.h0; };   // (chapter 2's door with the lock's: the whole level open)
 const LC_DOCKSTART = {x: 1440, y: LC_DOCK.floor};
 LC.reach = {
@@ -545,7 +616,18 @@ LC.reach = {
           {name: 'the pit', x0: LW_PIT.x0, x1: LW_PIT.x1, y: LW_PIT.y},
           {name: "their duct's mouth", x0: LW_MOUTH.x0, x1: LW_MOUTH.x1, y: LW_FLOOR},
           {name: "the Terraces' first tier", x0: LW_TERR[0][0], x1: LW_TERR[1][0], y: LW_TERR[0][1]},
-          {name: "the Terraces' top tier", x0: LW_TERR[2][0], x1: LC_W - 12, y: LW_TERR[2][1]}],   // (last: the way on, for the trap check)
+          {name: "the Terraces' top tier", x0: LW_TERR[2][0], x1: LT_TOP.x1 - 4, y: LW_TERR[2][1]},
+          // chapter 4 (no chute from its landing: its own state below)
+          {name: "the Terraces' pit", x0: LT_PIT.x0 + 4, x1: LT_PIT.x0 + 30, y: LT_PIT.floor},
+          {name: "the egg's hollow", x0: LT_HOLLOW.x0 + 2, x1: LT_HOLLOW.x1 - 12, y: LT_PIT.floor},
+          {name: "the dead door's quay", x0: LT_F1.x0 + 2, x1: LT_GRATE.x0 - 12, y: LT_F1.y},
+          {name: "over the door's wall", x0: LT_U1.x0 + 10, x1: LT_U1GAP.x0 - 12, y: LT_U1.y},
+          {name: 'the lower terrace', x0: LT_EXIT.x1 + 2, x1: LT_B1.x1 - 12, y: LT_B1.y},
+          {name: 'the balcony', x0: LT_HB.x0 + 2, x1: LT_HB.x1 - 12, y: LT_HB.y},
+          {name: 'the girder', x0: LT_GIRDER.spans[0][0] + 10, x1: LT_GIRDER.spans[0][1] - 12, y: LT_GIRDER.y},
+          {name: "the shaft's floor", x0: LT_COLS[0] + LT_COL_W + 2, x1: LT_COLS[1] - 26, y: LT_SHAFT.floor},
+          {name: 'the far terrace', x0: LT_FT.x0 + 2, x1: LT_FT.x1 - 12, y: LT_FT.y},
+          {name: 'the crown', x0: LT_CROWN.x0 + 10, x1: LT_CDOOR.x - 12, y: LT_CROWN.y}],   // (last: the way on, for the trap check)
   // blacked out in the light-well's water (it's too deep to breathe in, and its walls too high): he wakes in room 3,
   // the last air (the kit's air: chapter 2's rule, failure costs ground)
   rides: [{name: 'blacked out in the well', from: {x0: LS_R3.x0, x1: LS_FAR.x0, y: LS_HALL.floor}, to: {x: LS_R3.x0 + 30, y: LS_R3.floor}}],
@@ -564,7 +646,7 @@ LC.reach = {
      expect: {'past the duct': true, 'the terrace': true, 'the second tier': true, 'the third tier': false, 'the high ledge': false, 'the sump': false, 'the lower pier': false, 'the water': false}},
     {name: "the second tier's vent blowing, the lock open (everything: the third tier, the running jump to the high ledge, the glide)", set: lcSet(true, true, true, true, true, true), start: LC_DOCKSTART,
      expect: {'the far quay': true, 'the terrace': true, 'the second tier': true, 'the third tier': true, 'the high ledge': true, 'the sump': true, 'the lower pier': true, 'the water': true, 'the quay': false},
-     rides: true, traps: "the Terraces' top tier"},
+     rides: true, traps: 'the crown'},
     {name: "chapter 2, from their stair (their door on the far ledge shut): every street, room and line; the way on shut", set: L => { lcSet(true, true, true, true, true, true)(L); LS_DOORW.h = LS_DOORW.h0; },
      start: {x: 3050, y: LC_LOW.y + 20}, rides: true,
      expect: {"the stair's foot": true, 'the avenue': true, 'past the columns': true, 'the court': true, 'the crossing': true, 'room 1': true, "the egg's floor": true,
@@ -572,15 +654,19 @@ LC.reach = {
     {name: 'chapter 2, their door open: the way on', set: lcSet(true, true, true, true, true, true), start: {x: 3050, y: LC_LOW.y + 20}, rides: true,
      expect: {'room 1': true, 'room 3': true, 'the far ledge': true, 'the way on': true}},
     {name: "chapter 3, from the warren: the swarm hall, the gallery, the run (its pit), their duct, the glide across the void on its warm air, the Terraces",
-     set: lcSet(true, true, true, true, true, true), start: {x: LW_X0 + 30, y: LW_FLOOR}, rides: true, traps: "the Terraces' top tier",
+     set: lcSet(true, true, true, true, true, true), start: {x: LW_X0 + 30, y: LW_FLOOR}, rides: true, traps: 'the crown',
      expect: {'the warren': true, 'the swarm hall': true, 'the gallery': true, 'the run': true, 'the pit': true, "their duct's mouth": true,
        "the Terraces' first tier": true, "the Terraces' top tier": true, 'the way on': true}},
+    {name: 'chapter 4, from its landing, no chute: the pit (its block at the quay), the hollow, the dead door, over its wall or under it, the shaft, the girder, the crown',
+     set: L => { lcSet(true, true, true, true, true, true)(L); L.noChute = true; }, start: {x: LC_CP[LC_CP_TERR].x, y: LC_CP[LC_CP_TERR].y}, rides: true, traps: 'the crown',
+     expect: {"the Terraces' top tier": true, "the Terraces' pit": true, "the egg's hollow": true, "the dead door's quay": true, "over the door's wall": true, 'the lower terrace': true,
+       'the balcony': true, 'the girder': true, "the shaft's floor": true, 'the far terrace': true, 'the crown': true}},
   ],
 };
 
 function drawLostCityEnd(t){
   ctx.fillStyle = 'rgba(2,6,14,0.85)'; ctx.fillRect(50, 140, VW - 100, 46);
   pxc('THE LOST CITY', 146, '#b4e8e0');
-  pxc('THE TERRACES: MORE TO COME', 158, '#e8e4ec');
+  pxc('THE GARDEN: MORE TO COME', 158, '#e8e4ec');
   if(t > 60 && (blink >> 4) & 1) pxc(TOUCH ? 'TAP TO GO ON' : 'FIRE TO GO ON', 172, '#7a9a98');
 }

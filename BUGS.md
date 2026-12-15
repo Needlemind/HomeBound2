@@ -42,6 +42,7 @@ A bug found and not yet fixed: put `open` in Date, and the day when it's fixed.
 | 2026-12-14 | reach | test | The Lost City, chapter 3: the reach checker never sent him back from the void (its rule in the warren's update was skipped in reach mode), so he glided on below it, fell out of the level and reset to its start: a false route from the Terraces back to chapter 1's quay |
 | 2026-12-15 | owner | game | The Lost City, chapter 2: after blacking out while carrying the vent's stone he woke in room 2 and the stone had gone home to the hall's bottom, out of sight below room 2: nothing showed where it was, so he was stuck |
 | 2026-12-15 | Claude | test | tests/lostcity.js: the chapter 2 stone-blackout check still expected the stone to go home after the fix that leaves it at his feet; it failed, unseen (only the output's tail was read), and went to main so. The check now asserts the new rule |
+| 2026-12-15 | Claude | game | The Lost City's void: its near layer (chains) was drawn every frame from the void's mouth to the level's east end, about 14ms a frame for nothing on screen past the void (chapter 3's last stretch, and all of chapter 4 once the level grew); now only over the void, and not once its last chain is by |
 
 ## Recovered from history
 

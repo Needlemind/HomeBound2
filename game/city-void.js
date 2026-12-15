@@ -10,7 +10,7 @@
 // the far jellies, and the twinkling are drawn live.
 
 const LV_A = {x: (LW_VOID.x0 + LW_VOID.x1) / 2, y: 4040};           // the void's middle: each layer's picture is centred on it
-const LV_CAM = {x0: 9480 - VW, x1: LC_W - VW, y0: 3740, y1: LC_H - VH};   // where the camera can be while any of it shows
+const LV_CAM = {x0: 9480 - VW, x1: 12000 - VW, y0: 3740, y1: LC_H - VH};   // where the camera can be while any of it shows
 const LV_FOG = [12, 30, 34];                                       // the air between: what the far things fade into
 const LV_LAYERS = [                                                 // z: how far beyond his plane; blur, haze: baked in
   {z: 6.5, blur: 0.8, haze: 0.42, paint: lvPaintFar, after: lvFarLights},
@@ -87,17 +87,18 @@ function lvPaintPillars(g, W, H, k){
   { const q = g.createLinearGradient(0, H * 0.55, 0, H); q.addColorStop(0, 'rgba(2,4,6,0)'); q.addColorStop(1, 'rgba(2,4,6,0.9)'); g.fillStyle = q; g.fillRect(0, H * 0.55, W, H * 0.45); }   // (down into the dark)
 }
 // ── near: dark chains hanging, and a broken rib of their stone, passing in front ──
+let LV_NEAR_X1 = Infinity;                                        // (its last thing's right edge: past it on screen, the layer's not drawn)
 function lvPaintNear(g, W, H, k){
-  const R = rng(1201);
+  const R = rng(1201); LV_NEAR_X1 = W * 0.62 + 250;
   for(let x = 200 + R() * 200; x < W - 100; x += 700 + R() * 500){ const len = H * (0.25 + R() * 0.3), sw = Math.sin(R() * 6) * 10;
     for(let y = 0; y < len; y += 7){ const px = x + sw * (y / len) * (y / len);
       g.strokeStyle = '#030507'; g.lineWidth = 3; g.beginPath(); g.ellipse(px, y + 3, (y / 7) & 1 ? 2 : 4, 4, 0, 0, 7); g.stroke(); }
-    g.fillStyle = '#030507'; g.beginPath(); g.arc(x + sw, len + 8, 9, 0, 7); g.fill(); }                                   // a weight at its foot
+    g.fillStyle = '#030507'; g.beginPath(); g.arc(x + sw, len + 8, 9, 0, 7); g.fill(); LV_NEAR_X1 = Math.max(LV_NEAR_X1, x + Math.abs(sw) + 12); }                                   // a weight at its foot
   { const x = W * 0.62, y = H * 1.02; g.strokeStyle = '#020305'; g.lineWidth = 26; g.beginPath(); g.arc(x, y, 230, Math.PI * 1.08, Math.PI * 1.42); g.stroke(); }   // the broken rib
 }
 
 // ── drawn: the sky, the far layers, the warm air (his plane), the near one in front of him ──
-function lvShows(cx){ return cx + VW > LW_MOUTH.x0 - 10; }
+function lvShows(cx){ return cx + VW > LW_MOUTH.x0 - 10 && cx < LV_CAM.x1 + 24; }   // (and not past it: the Terraces draw none of it)
 // a layer, only the part of it on screen (drawn whole, the near one cost ~13ms a frame at the duct's mouth)
 function lvDraw(c, x, y){ const sx = Math.max(0, -x), sy = Math.max(0, -y), w = Math.min(c.width - sx, VW - Math.max(0, x)), h = Math.min(c.height - sy, VH - Math.max(0, y));
   if(w > 0 && h > 0) ctx.drawImage(c, sx, sy, w, h, x + sx, y + sy, w, h); }
@@ -154,5 +155,6 @@ function drawLVAir(L){
 function drawLVNear(L){
   if(!LV_ART.layers || !lvShows(camX)) return;
   const Lr = LV_ART.layers.find(l => l.near), o = lvOrigin(Lr, ...camPixels());
+  if(o.x + LV_NEAR_X1 < 0) return;                                                           // (all of it gone by, west: nothing to draw)
   const [cx, cy] = camPixels(); ctx.save(); ctx.translate(cx, cy); ctx.globalAlpha = 0.92; lvDraw(Lr.c, Math.round(o.x), Math.round(o.y)); ctx.restore();
 }

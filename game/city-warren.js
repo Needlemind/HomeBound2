@@ -36,11 +36,11 @@ function lwReset(L){
   L.scut = []; L.wave = 0; L.threat = 0; L.thrown = []; L.fallers = []; lwGlimpsesReset(L); if(SND.lostCityThreat) SND.lostCityThreat(0);
   if(L.ch3){ L.air = null; LC.sting = !L.stingLost; LC.stingRest = 0; }                       // (dry: no bar; her sting never rests here)
   else { LC.sting = true; LC.stingRest = 0.5; }
-  L.chase = L.stingLost ? {front: LC_CP[LC_CP_LOSS].x - LW_CHASE.lead, t: 0} : null;
+  L.chase = L.cp === LC_CP_LOSS ? {front: LC_CP[LC_CP_LOSS].x - LW_CHASE.lead, t: 0} : null;
   if(L.stingLost) L.wave = LW_WAVES.length;                                                     // (past the swarm)
 }
 function lwStart(L){
-  if(L.cp >= LC_CP_WARREN){ L.card = {t0: 40, b: 'THE WARREN'}; LS_DOORW.h = 0; }
+  if(L.cp >= LC_CP_WARREN){ LS_DOORW.h = 0; if(L.cp < LC_CP_TERR) L.card = {t0: 40, b: 'THE WARREN'}; }
   lwReset(L);
 }
 // through their door: the chapter's card; a checkpoint (the threshold)
@@ -94,8 +94,8 @@ function lwUpdate(L){
   // the void: its warm air (PLAY_LC.chuteVy); lost in it, back to its mouth
   if(lwInVoid() && !P.grnd && P.runT > 0) P.runT--;                                             // (off the edge at a sprint: easing to her glide's pace)
   if(!L.lwFall && lwInVoid() && lcFeet() > LW_VOID.dark) lwFallStart(L);
-  // the end: up on the Terraces' top tier, on
-  if(!L.fin && P.grnd && x > LW_END) lcFinStart(L);
+  // down on the Terraces' first tier: chapter 4 (game/city-terraces.js)
+  ltUpdate(L);
 }
 
 // ── a scuttler: out of the nearest heap on its side, a rush at him; met by her lash, it jolts, greys and flees ──
@@ -243,11 +243,11 @@ PLAY_LC.chuteVy = () => { const L = LEVEL; if(!lwOn(L) && !L.reachOn) return nul
 
 // ── the way ──
 const LW_WAY = [{x: LW_HALL.x1, y: LW_FLOOR - 24}, {x: LW_LOSS + 20, y: LW_FLOOR - 24}, {x: LW_MOUTH.x1 - 10, y: LW_FLOOR - 24}];
-const lwProgress = L => 20000 + P.x + 5;
+const lwProgress = L => ltOn(L) ? ltProgress(L) : 20000 + P.x + 5;
 function lwGuide(L){
+  if(ltOn(L)) return ltGuide(L);                                                               // chapter 4's (game/city-terraces.js)
   const x = P.x + 5;
   if(lwInVoid() && !P.grnd) return null;                                                       // (gliding: the view's his)
-  if(x >= LW_VOID.x1 - 10) return {x: LW_END + 10, y: LW_TERR[2][1] - 24};
   return LW_WAY.find(g => x < g.x - 12) || {x: LW_TERR[0][0] + 30, y: LW_TERR[0][1] - 24};
 }
 
@@ -459,7 +459,7 @@ function lwLight(L, box, spot){
   if(camX + VW < LW_X0) return;
   for(let x = Math.max(LW_X0, Math.floor((camX - 40) / 16) * 16); x < Math.min(LW_MOUTH.x0, camX + VW + 40); x += 16){ const [r, gg, b, a] = lwAmb(x + 8);
     box(x, 3640, x + 16, LC_H, `rgba(${r},${gg},${b},${a.toFixed(2)})`); }
-  box(LW_MOUTH.x0, 3640, LC_W, LC_H, 'rgb(228,228,236)');
+  box(LW_MOUTH.x0, 3640, 11400, LC_H, 'rgb(228,228,236)');                                    // (on, the Terraces' own: game/city-terraces.js)
   for(const T of LW_THERM) box(T.x - 10, 3640, T.x + T.w + 10, LC_H, 'rgb(255,244,232)');
   for(const S of L.scut || []) if(S.mode === 'rush') spot(S.x, S.y - 9, 6, [200, 200, 210], 0.22);
   if(L.chase && !L.lwLoss) spot(L.chase.front - 20, LW_FLOOR - 10, 12, [120, 130, 110], 0.25);

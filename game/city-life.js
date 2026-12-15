@@ -103,11 +103,13 @@ function lcWatchStage(L){
 }
 function lcLifeReset(L, keep){
   lcGloamsReset(L, keep);
+  if(ltOn(L)){ L.flock = [L.ltW]; L.flockSt = 99; return; }                          // chapter 4: the one (game/city-terraces.js)
   const st = lcWatchStage(L);
   L.flock = LC_PERCH[st].map(([x, y], i) => ({i, x, y, fx: x, fy: y, tx: x, ty: y, t: 999, dur: 1, lag: 0, ph: i * 37, jolt: 0, callT: 300 + i * 170}));
   L.flockSt = st;
 }
 function lcLifeTick(L){
+  if(ltOn(L)){ if(!L.reachOn) watchersHerald(L.flock); return; }                      // chapter 4: the one, keeping its distance (ltWatchTick)
   const st = lcWatchStage(L);
   if(st > L.flockSt){ L.flockSt = st;                                                   // on ahead to the next place, one after another
     L.flock.forEach((W, i) => { const [x, y] = LC_PERCH[st][i]; W.fx = W.x; W.fy = W.y; W.tx = x; W.ty = y; W.t = 0; W.lag = i * 16 + Math.floor(Math.random() * 10);

@@ -2355,12 +2355,72 @@ dry, no bar. One floor (3930) under low roofs, west to east:
   a chase can't have); the lamp-crab bolting; the heartbeat dropping out of the music (the loss plays the city's theme
   a step down, `SND.lostCity(3)`, and two heartbeats, but the theme's own layers are unchanged).
 
+**Decided (the owner's, 2026-12-15): chapter 4, THE TERRACES.** The owner's brief: "remove the chute power, let's get
+Jelly into that horrible shiny black and limp state, this should be a shorter level than the last few - not quite the
+awful, slow march Barnes is about to take in the final level (in my mind that's the stairway to heaven) but not far
+off. The whole environment needs to blend from dark at the start to light at the end. There have to be some obvious
+paths that would work easily if Barnes could chute with Jelly, and some harder to find, but more rewarding for the
+player, paths that don't use Chute (or really any of Jelly's remaining energy), doors that can no longer be opened, so
+alternative routes are required. No enemies on this level, the scuttlers were the last ones. Jelly stays on Barnes's
+back for this level, but she slips off at the end, like a raindrop off a leaf. There's a single jellyfish-watcher this
+time, following them at a safe distance, mournful (the call is a sad one, when it happens)." And four answers:
+- **THE GARDEN stays its own chapter** after this one (chapter 5). This one ends at the garden's threshold.
+- **The slip:** she slides off his pack; he turns, kneels, catches her, and stands with her lifeless in his arms.
+  The chapter ends on that pose.
+- **Spent on landing:** the long glide was her last. She lands on the terraces black and limp (5: both her chute and
+  her keys gone at once, her light out); the player finds out in play: stepping off an edge, she doesn't open; at the
+  first door, her tentacle stops short of the plate.
+- **The hidden routes reward** with the area's second egg, the best views, and shortcuts round a dead door.
+
+This changes the plan above (section 11's chapter table and chapter 4 and 5 notes): her keys go here, not in the
+garden; no scuttlers in chapter 5; she's in his arms from chapter 5's start. **Chapter 5 needs replanning** with the
+owner before it's built (how he carries the flower with her in his arms; what the garden's door asks now the keys are
+gone).
+
+My reading, as built (for the owner's play):
+- **Where:** on east from the Terraces' first tiers (the level grows east to 14,400), climbing from 4300 to the
+  crown's threshold at about 4040. About 2,600px, about two minutes at his pace with the long ways; under one with
+  the hidden ones.
+- **Dark to light:** the landing is in the void's light; at once the tiers above roof the way (the overhang) and
+  it's dark (the warren's darkest, but no light of hers now: the city's own lamps light the way). From the dead door
+  on it pales, step by step, to the crown's white. The back walls go with it, blue-black to their pale stone.
+- **The landing (spent):** down on the tier, she sinks on his pack: a last stir, her colour runs to black, her light
+  goes out, her tentacles hang. He looks over his shoulder at her. The card: THE TERRACES. A checkpoint. The theme
+  thins to almost nothing (`SND.lostCity(5)`: no box, no tune).
+- **The first edge (no chute):** the tier ends over a pit; across it, lower, the far quay: the obvious glide. Stepped
+  off, nothing: her bell stirs and sinks; he drops into the pit, lands crouched a beat, looks back at her (once in the
+  chapter, the first fall). *His answer:* a block in the pit, pushed under the far quay's face, a step up (pushing).
+  *Hidden:* a low hole in the pit's west wall, under the tier: crawled into, a hollow with the egg.
+- **The dead door:** the far quay ends at their door. He stops, as always; she reaches, slower than ever, the
+  tentacle stopping short of the plate; it falls. Nothing. *The long way (obvious):* up five ledges on the door's wall
+  (lit faintly, to be seen), over it onto the terrace above; along it to a break in it, dropped through to the lower
+  one. *Hidden (the shortcut):* a broken grate in the quay's floor before the door: Down drops through it; a crawl
+  under the door; up through a hole beyond, straight onto the lower terrace.
+- **The shaft:** beyond the door the terraces open on the great shaft, lighter. A high balcony looks across it to the
+  far terrace, well below: the obvious glide, a long one. *The way (obvious, long):* down off the balcony a ledge at a
+  time to the shaft's floor, across the tops of broken columns by running jumps (gaps of about 50; a miss drops him to
+  the floor between them: a fallen block at each column's foot, the step back up), up the far side. *Hidden (the best
+  view):* the break in the upper terrace jumped instead, on to the balcony; just below its lip an old bridge's girder
+  runs out across the shaft: stepped off onto, a walk across the open shaft with the lit city all round him, down onto
+  the far terrace. (Built without a view's spot on it, for now: the shaft's backdrop is the view.)
+- **The stair into the light:** the far terrace to the crown: a long stair, slow, nothing in the way (a taste of the
+  final level's march). At the top, the crown's door (shut: she doesn't stir). There, in the white light: she slides
+  off his pack, slowly, then all at once, like a drop off a leaf; he turns, drops to a knee, catches her; stands with
+  her in his arms. The fade; the end card. THE GARDEN next.
+- **The watcher:** one, never near: it keeps about a hundred pixels behind and above them, drifting after, pausing
+  when they pause. Its call is the look call, slowed and falling, at four moments: as she goes black, at the dead door,
+  over the shaft, at the slip.
+- **Checkpoints:** the landing; the dead door; the shaft's far side. Falling costs a climb back, never life.
+- **The egg:** after an egg her bright shiver is suppressed here (she has nothing left to shiver with).
+- **No enemies, no gloams.**
+
 ---
 
 ## 13. Change log
 
 | Date | Change |
 |---|---|
+| 2026-12-15 | The Lost City's chapter 4, THE TERRACES, built for the owner's play (see its plan, "as built"): spent on landing (black, no chute, no keys); the first edge into the pit, the block, the egg's hollow; the dead door, the ledges and the break, the grate; the shaft's columns and girder; the stair; the slip and the catch, into the white; THE GARDEN next. One watcher, mournful. The level 14,400 wide. |
 | 2026-12-15 | The Lost City's chapter 2, the owner's decision: a quick swimmer can skip the dome and reach room 3 on one bar. Leave it: well done them. |
 | 2026-12-15 | The Lost City's chapter 2 (the owner's bug): a blackout after taking the vent's stone leaves it at his feet where he wakes, not home on the bottom, out of sight below room 2. |
 | 2026-12-15 | The loss rebuilt and the duct gone (the owner's): three dud lashes, each shorter, that plainly fail; swamped under a pile of thirteen; he breaks free, throwing them off, and sprints (1.25 his pace) flat out to the void's edge; six topple over it after him, lemming style, the rest teeter. The chase retuned to his sprint. |

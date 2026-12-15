@@ -29,7 +29,7 @@ const LS_DRINK = {speck: [190, 240, 232], speck2: [120, 220, 200], ripple: [200,
 LC_CARRY.stones.push(LS_STONE); LC_CARRY.sockets.push(LS_SOCK);
 const LS_STONE_I = LC_CARRY.stones.length - 1;
 // the egg, under room 1 (reachable on one bar from it and back, by the ledges up to room 1's lip)
-LC.eggs = newEggs('lc1', [{x: LS_EGG.x, y: LS_EGG.y}]);
+LC.eggs = newEggs('lc1', [{x: LS_EGG.x, y: LS_EGG.y}, {x: LT_EGG.x, y: LT_EGG.y}]);   // (the second: the Terraces' hollow, chapter 4)
 // their door, on the far ledge over the light-well
 const LS_DOORW = newAlienDoor({x: LS_DOOR.x, y: 3870, h: LS_FAR.y - 3870});
 LC.solids.push(LS_DOORW); LC.colliders.push(LS_DOORW);

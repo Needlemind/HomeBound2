@@ -18,7 +18,7 @@ const LC_ART = {front: null, back: null, rim: null, rimSoft: null, shaft: null, 
 const LC_HER_R = [30, 26, 22, 17, 12, 0];                          // her light, a step smaller with each loss (DESIGN.md)
 const LC_STONE = [[6, 9, 13], [11, 17, 23], [17, 26, 33], [24, 36, 46], [32, 48, 60], [44, 64, 78]];   // her doors' dark stone, deep to lit
 const LC_WALK = {quay: 1, floor: 1, deck: 1, shelf: 1, step: 1};
-const LC_PAINTS = {gate: 1, wall: 1, floor: 1, well: 1, quay: 1, deck: 1, pier: 1, shelf: 1, step: 1, fallen: 1};
+const LC_PAINTS = {gate: 1, wall: 1, floor: 1, well: 1, quay: 1, deck: 1, pier: 1, shelf: 1, step: 1, fallen: 1, girder: 1};
 const LC_TEAL_DIM = '#17413c';                                     // their light, asleep, as cut into the stone
 const LC_DISC = {x: 3100, y: 3970};                                  // the lock's carved disc of rune rings
 
@@ -112,9 +112,9 @@ function lcTerrain(){
   for(let sx = 0; sx < LC_W; sx += LC_STRIP){
     const ox = Math.max(0, sx - LC_MARGIN), W = Math.min(LC_W, sx + LC_STRIP + LC_MARGIN) - ox, mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
     const back = mk(), front = mk(); LC_BAKE.x0 = ox; LC_BAKE.x1 = ox + W;
-    { const g = back.getContext('2d'); g.translate(-ox, -LC_TY); lcPaintBack(g); lsPaintBack(g); lwPaintBack(g); }
+    { const g = back.getContext('2d'); g.translate(-ox, -LC_TY); lcPaintBack(g); lsPaintBack(g); lwPaintBack(g); ltPaintBack(g); }
     lcPaintMass(front, m, ox);
-    { const g = front.getContext('2d'); g.translate(-ox, -LC_TY); lcPaintEdges(g, m); lcPaintThings(g); lsPaintThings(g); lwPaintThings(g); }
+    { const g = front.getContext('2d'); g.translate(-ox, -LC_TY); lcPaintEdges(g, m); lcPaintThings(g); lsPaintThings(g); lwPaintThings(g); ltPaintThings(g); }
     if(emitN < 0) emitN = LC_EMIT.length; else LC_EMIT.length = emitN;
     { const g = back.getContext('2d'); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(2,5,10,0.35)'; g.fillRect(0, 0, W, H); }   // the backs of rooms: further, darker
     const rim = wkRimMask(front, 0.8, 0.3); rim.getContext('2d').clearRect(0, 0, W, LC_FADE + 6);   // (no edge where the masses fade out at the top)
@@ -527,7 +527,7 @@ function drawLCWorld(L){
   for(const b of LC_BLOCKS) drawMakersBlock(b, b === LC_B3 && L.glow ? 0.55 + 0.45 * lcGlowK(L) : 0.55);
   lcDrawRing(L);
   lcDrawCrab(L.crab);
-  drawLSDome(L); drawLSWorld(L); drawLVAir(L); drawLWWorld(L);
+  drawLSDome(L); drawLSWorld(L); drawLVAir(L); drawLWWorld(L); drawLTWorld(L);
 }
 // the slot: empty, the block's outline hangs over it in her light, motes rising (as a socket waits for its stone);
 // filled, a seam of her light runs from it along the terrace's foot and on to their lock (LC_SEAM), the way she'd go
@@ -550,8 +550,8 @@ function drawLCFront(L){
   drawAlienDoorReach(LC_DOOR); drawAlienDoorReach(LC_LOCKDOOR);
   const T = lcLossTentacle(L);
   if(T){ const j = T.tremble ? (((frame >> 1) & 1) ? 0.6 : -0.6) * T.tremble : 0; drawTentacle(T.x, T.y + j, 1, T.limp ? -8 : 4); }
-  if(P.carry) drawCarryStone(P.carry, LC_CARRY);
-  drawLSFront(L); drawLWFront(L); drawLVNear(L);
+  if(P.carry && !P.carry.her) drawCarryStone(P.carry, LC_CARRY);                                  // (chapter 4's end: her, in his arms, is the Terraces' to draw)
+  drawLSFront(L); drawLWFront(L); drawLVNear(L); drawLTFront(L);
 }
 // the ring: their ring on its strand of light from the bough's tip. Before she's lost the swing, it breathes the Wreck's white
 // glint, near and far (she'd take it); after, it hangs dead
@@ -605,7 +605,7 @@ function drawLCLight(L, cx, cy){
       g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = q; g.fillRect(x0, 0, 80 - x0 + 200, 50); g.restore();
       for(const [x, y] of lcSeamPts(u).filter((_, i) => i % 8 === 0)) spot(x, y, 5, [150, 255, 230], 0.5); } }
   spot(LC_DISC.x, LC_DISC.y, 16, [150, 255, 230], lcDiscA(L) * 0.6);                                       // the lock's carved disc, when awake
-  lsLight(L, box, spot); lwLight(L, box, spot);                                                        // chapter 2's, 3's
+  lsLight(L, box, spot); lwLight(L, box, spot); ltLight(L, box, spot);                               // chapter 2's, 3's, 4's
   const H = lcHer(), hid = 0; if(H.r > 0) spot(P.x + 5, P.y + 9, H.r / k, H.c, 1 - 0.5 * hid);
   ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.imageSmoothingEnabled = true; ctx.drawImage(LC_LM, 0, 0, VW, VH); ctx.restore();
 }
@@ -657,7 +657,7 @@ function drawLCGlow(L, cx, cy){
   for(const G of L.gloams || []) lcDrawGloam(G, true);                                        // the gloams' sick light; the watchers, bright
   for(const W of L.flock || []) if(W.x > cx - 30 && W.x < cx + VW + 30 && W.y > cy - 40 && W.y < cy + VH + 40){ lcDrawWatcher(W, true); lcDrawWatcher(W, false); }
   for(const Ls of STING.lashes) if(Ls.t < STING_LASH * 0.6) lcBloom(Ls.x, Ls.y, 14, 0.5 * (1 - Ls.t / STING_LASH), [230, 255, 250]);   // her sting's flash
-  lsGlow(L); lwGlow(L);
+  lsGlow(L); lwGlow(L); ltGlow(L);
   ctx.restore();
   lcDrawDust(L, cx, cy);
   if(!L.viewed && !L.view){ const p = 0.5 + 0.5 * Math.sin(frame * 0.06), X = LC_VISTA.x - cx, Y = LC_VISTA.y - cy;
@@ -674,7 +674,7 @@ function drawLCCaption(L){
     const ln = lcViewLine(L); if(ln){ if(ln.old) drawOldVoice(ln.text, VH - 15, ln.a); else { ctx.globalAlpha = ln.a; pxc(ln.text, VH - 15, '#ffd8a8'); ctx.globalAlpha = 1; } }
     if(V.t > 40 && V.out < 0){ ctx.globalAlpha = 0.5; pxc(TOUCH ? 'TAP TO SKIP' : 'ANY KEY TO SKIP', 4, '#8a90a8'); ctx.globalAlpha = 1; } }
   const F = L.fin; let C = L.card, t = C ? L.t - C.t0 : -1;
-  if(F && F.t >= LC_FIN.card[0]){ C = {b: 'THE TERRACES'}; t = F.t - LC_FIN.card[0]; if(t > LC_FIN.card[1] - LC_FIN.card[0]) return; }
+  if(F && F.t >= LC_FIN.card[0]){ C = {b: F.b || 'THE TERRACES'}; t = F.t - LC_FIN.card[0]; if(t > LC_FIN.card[1] - LC_FIN.card[0]) return; }
   else if(!C || t < 0 || t > LC_CARD){ if(C && t > LC_CARD) L.card = null; return; }
   const a = Math.min(1, t / 30, (LC_CARD - t) / 30); ctx.globalAlpha = Math.max(0, a);
   ctx.fillStyle = 'rgba(2,6,14,0.55)'; ctx.fillRect(0, VH - 30, VW, 22);
@@ -685,7 +685,9 @@ function drawLCOverlay(L){
   if(L.fin){ const [f0, f1] = LC_FIN.fade; a = Math.max(a, Math.min(1, Math.max(0, (L.fin.t - f0) / (f1 - f0)))); }
   if(gameover && win) a = 1;
   a = Math.max(a, lwBlack(L));                                                                // (chapter 3: caught; lost in the void)
-  if(a > 0){ ctx.fillStyle = `rgba(1,2,5,${a.toFixed(2)})`; ctx.fillRect(0, 0, VW, VH); }
+  const white = L.fin && L.fin.white;                                                         // (chapter 4's end: into the white, not the dark)
+  if(a > 0 && !white){ ctx.fillStyle = `rgba(1,2,5,${a.toFixed(2)})`; ctx.fillRect(0, 0, VW, VH); }
+  { const w = Math.max(white ? a : 0, ltWhite(L)); if(w > 0){ ctx.fillStyle = `rgba(250,250,252,${w.toFixed(2)})`; ctx.fillRect(0, 0, VW, VH); } }
   if(L.fin) drawLCCaption(L);                                                                 // (the next chapter's name, over the black)
 }
 

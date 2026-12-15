@@ -13,9 +13,11 @@
 //   THE MURAL      Down: he lifts the flower off her and sets it in. Four lit; the pink flashes in and stays; the
 //                  carved jellyfish stays stone (she can't touch it: the first time); the cracked sixth flashes,
 //                  holds and drains. No ping (DESIGN.md: saved for the Stair). Silence
-//   THE WHITE      out of the sixth's crack the white spreads over everything, her black last. THE GARDEN / THE STAIR
+//   THE WHITE      out of the sixth's crack the white spreads over everything but her black; straight on to the Stair,
+//                  no card (the owner's): only her, on the white
 // The look: game/garden-art.js.
 
+let ST_HANDOFF = null;                                                // (where she is on the white as the Garden ends: the Stair starts her there)
 const GD_W = 1240, GD_H = 200, GD_FLOOR = 158;                       // dead flat: the Stair has all the height
 const GD = newLevel(GD_W, GD_H, {x: GD_W - 10, y: GD_FLOOR});
 LEVEL = GD;
@@ -129,7 +131,8 @@ function gdMuralTick(L){
   muralEndSound(t, GD_MURAL_END, 0);
   if(t === T.white[0]) SND.sfx('hum', 0.35, 0, 0.25, 0.8);
   L.white = Math.max(0, Math.min(1, (t - T.white[0]) / (T.white[1] - T.white[0])));
-  if(t === T.fin && !L.fin){ L.fin = {t: 0}; gameover = true; win = true; overAt = frame; }
+  if(t === T.fin && !L.fin){ L.fin = {t: 0}; const H = gdHerAt(L);                              // straight on to the Stair: her on the white,
+    ST_HANDOFF = {sx: Math.round(H.x - camX), fy: GD_FLOOR}; advance(); }                       //  where she is now (game/stair.js)
 }
 
 // the pose he's drawn in, from where the play is (engine/hero.js: the g_ poses)
@@ -161,8 +164,3 @@ GD.play = {
   drawOverlay: () => drawGDOverlay(GD),
 };
 
-function drawGardenEnd(t){
-  ctx.fillStyle = 'rgb(250,249,246)'; ctx.fillRect(0, 0, VW, VH);
-  pxc('THE GARDEN', 150, '#a8946a'); pxc('THE STAIR: MORE TO COME', 162, '#8a8070');
-  if(t > 60 && (blink >> 4) & 1) pxc(TOUCH ? 'TAP TO GO ON' : 'FIRE TO GO ON', 178, '#c4bcae');
-}

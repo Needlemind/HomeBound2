@@ -839,6 +839,54 @@
 
   song('hush', { bpm: 60, sec: { A: { ch: ['Dmaj7', 'Dmaj7', 'Dmaj7', 'Dmaj7'] } }, order: ['A'], row() {} });
 
+  // ═══ THE STAIR (the owner's: nothing but the stair, the white and the light). Almost nothing: the light's pulse, a
+  // low D and A held so softly it is more felt than heard, swelling as the light breathes; now and then one high
+  // glass note, as far off as the light. The old voice silent. Under the water, 'hush' ═══
+  song('stair', {
+    bpm: 40, room: 'vast', fb: 0.5, trim: 0.3,
+    sec: { A: { ch: ['Dmaj7', 'Dmaj7', 'Dmaj7', 'Dmaj7'] } }, order: ['A'],
+    row(t, S, bar, row) {
+      const R = 60 / 40 / 4;
+      if (row === 0 && bar % 2 === 0) note(t, [50, 57], 31 * R, PR.warm, { v: 0.26, rev: 0.7 });                   // the light's breath: D and A, low
+      if (row === 0 && bar % 2 === 1) note(t, [62, 69], 15 * R, PR.choir, { v: 0.1, rev: 0.9 });
+      if (row === 8 && bar === 3) note(t, [86], 8 * R, PR.glass, { v: 0.18, pan: 0.4, rev: 0.95 });            // one note, far off
+    },
+  });
+
+  // ═══ THE GOLD THEME (DESIGN.md section 9, point 5: her tune in full colour at last). The white theme's source,
+  // HOMEBOUND's tune turned major (TT_A), its thirds back, at full pace: first the rising (the chords the white theme
+  // drained, D, B minor, G, A, whole again, a choir swelling, no tune yet); then the tune on brass and strings in
+  // octaves with the choir over a half-time beat; its answer climbing to the high B and home on D; and the Shallows'
+  // tune, home, quietly. The music's arc completes: white, grey, black, gold ═══
+  song('gold', {
+    bpm: 92, room: 'hall', fb: 0.4, trim: 0.5,
+    sec: { rise: { ch: ['D', 'Bm7', 'Gmaj7', 'A'], swell: true }, tune: { ch: ['D', 'Bm7', 'Gmaj7', 'A'], lead: TT_A, full: true },
+      answer: { ch: ['Gmaj7', 'A', 'Bm7', 'D'], lead: TT_B, full: true, sparkle: true }, home: { ch: ['Dmaj7', 'E/D', 'Gmaj7', 'Dmaj7'], lead: TT_HOME, home: true } },
+    order: ['rise', 'tune', 'answer', 'home'],
+    row(t, S, bar, row) {
+      const R = 60 / 92 / 4, c = CH[S.ch[bar]];
+      if (row === 0) {                                                                                       // the harmony: the thirds back
+        note(t, c.pad, 16 * R, S.full ? PR.pad : PR.warm, { v: S.swell ? 0.6 + bar * 0.12 : S.full ? 1 : 0.7, pump: S.full });
+        note(t, c.pad.map(m => m + 12), 16 * R, PR.choir, { v: S.swell ? 0.25 + bar * 0.12 : S.home ? 0.25 : 0.55 });
+        if (S.full) note(t, c.pad.map(m => m + 12), 16 * R, PR.str, { v: 0.5 });
+        note(t, c.bass, 15.5 * R, PR.sub, { v: S.swell ? 0.5 + bar * 0.1 : 0.9 });
+      }
+      if (S.swell && bar === 3 && row === 0) riser(t, 16 * R, 0.14);
+      if ((S.swell || S.home) && row % 2 === 0) note(t, c.arp[SH_ARP[row / 2]] + 12, 0.9 * R, PR.pluck, { v: S.swell ? 0.3 + bar * 0.1 : 0.55, pan: -0.4 + (row % 8) / 10 });
+      if (S.full) { note(t, c.arp[(row * 3 + bar) % c.arp.length] + 12, 0.8 * R, PR.pluck, { v: row % 4 === 0 ? 0.7 : 0.4, pan: Math.sin(row * 0.8) * 0.6, pump: true });
+        if (row % 4 === 2) note(t, c.bass + 12, 1.5 * R, PR.bass, { v: 0.45, pump: true });
+        if (bar === 0 && row === 0) { hit(t, 'boom', 0.5, { rev: 0.5 }); hit(t, 'ohat', 0.16, { rev: 0.5 }); }
+        if (row === 0 || row === 10) { hit(t, 'kick', 0.5); pump(t, 0.45, 0.3); }
+        if (row === 8) hit(t, 'snare', 0.28, { rev: 0.4 });
+        if (row % 4 === 2) hit(t, 'hat', 0.05, { pan: 0.3 });
+        if (bar === 3 && row >= 12) hit(t, 'tom', 0.2 + (row - 12) * 0.06, { rate: 1.3 - (row - 12) * 0.12, rev: 0.3 }); }
+      if (S.sparkle && row % 2 === 1) note(t, c.arp[(bar * 8 + row) % c.arp.length] + 24, 2 * R, PR.glass, { v: 0.32, pan: -0.6 + (row % 8) / 6 });
+      for (const [m, len] of at(S.lead || [[], [], [], []], bar, row)) { const d = len * R * 0.95;            // the tune: brass, strings an octave up, the choir
+        if (S.home) { note(t, m, d, PR.bell, { v: 0.8, pan: 0.15 }); continue; }
+        note(t, m, d, PR.brass, { v: 0.95, bright: 0.8, pan: -0.15 }); note(t, m + 12, d, PR.str, { v: 0.45, pan: 0.3 }); note(t, m, d, PR.choir, { v: 0.3 }); }
+    },
+  });
+
   // ═══ THE LOST CITY (the owner's, 2026-12-14: "haunting, lilting, ghost-like, creepy"). The city's own key, E (its
   // hum's E and B, against her D), in a lilting 6/8 at 66 (twelve rows a bar): an old music box turning a lullaby over a
   // pedal E, its notes a little out of true and wandering further as it goes; the Phrygian F over the E (their dark),

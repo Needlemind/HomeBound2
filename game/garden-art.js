@@ -290,8 +290,8 @@ function drawGDOverlay(L){
   if(L.white > 0){ const M = GD_MURAL.M, [dx, dy] = MURAL_SPOTS[5], x = M.x + M.w / 2 + dx - cx, y = M.y + M.h / 2 + dy, r = 4 + L.white * L.white * 460, sm = ctx.imageSmoothingEnabled;   // out of the crack
     ctx.imageSmoothingEnabled = true; const q = ctx.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, W); q.addColorStop(0.7, W); q.addColorStop(1, 'rgba(251,250,247,0)');
     ctx.fillStyle = q; ctx.fillRect(0, 0, VW, VH); ctx.imageSmoothingEnabled = sm;
-    const ha = Math.max(0, 1 - L.white * 1.6);                                                     // her black, last of all
-    ctx.save(); ctx.translate(-cx, 0); gdDrawHim(L, ha); gdDrawHer(L, Math.max(0, Math.min(1, (1 - L.white) / 0.28))); ctx.restore(); }
+    const ha = Math.max(0, 1 - L.white * 1.6);                                                     // her black stays: only her, on the white
+    ctx.save(); ctx.translate(-cx, 0); gdDrawHim(L, ha); gdDrawHer(L, 1); ctx.restore(); }
   if(L.fin){ ctx.fillStyle = W; ctx.fillRect(0, 0, VW, VH); }
   if(L.atStop > GD_T.chevron && (frame >> 4) & 1){ const x = (L.ph === 'walk' ? GD_FLOWER.x : GD_MURAL.cx) - cx, y = L.ph === 'walk' ? GD_FLOOR - 32 : GD_MURAL.M.y - 30;   // Down, here (the Terraces' UP, turned)
     ctx.fillStyle = '#c9973a'; ctx.fillRect(x - 2, y, 5, 1); ctx.fillRect(x - 1, y + 1, 3, 1); ctx.fillRect(x, y + 2, 1, 1);

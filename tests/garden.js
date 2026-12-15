@@ -5,7 +5,7 @@
 // (his feet never leave the ground). Left: back to the white's edge, no further. The flower in sight: his head up, the
 // voice fades. He stops before it; Down: he kneels (she is never put down), picks it, lays it on her bell, the
 // flower's theme. The haze over the mural parts. At the mural, Down: he places it and steps back; the mural: the
-// pink flashes in and stays, the sixth flashes and drains; silence; the white from the crack, her last; the end card.
+// pink flashes in and stays, the sixth flashes and drains; silence; the white from the crack, her last; then the Stair (no card).
 //   node tests/garden.js     Every line PASS; last line []. Screenshots tests/out/garden_*.png
 const path = require('path'), fs = require('fs');
 const { chromium } = require('playwright');
@@ -28,7 +28,7 @@ let r;
   // 1 THE LIST: level 10, between the Lost City and the test area; its own song
   r = await p.evaluate(() => { const i = LEVELS.findIndex(l => l.L === GD), lc = LEVELS.findIndex(l => l.L === LC);
     return {i, lc, num: LEVELS[i].num, name: LEVELS[i].name, song: LEVELS[i].song, next: LEVELS[i + 1] && LEVELS[i + 1].num}; });
-  check('the list: THE GARDEN is level 10, straight after the Lost City; the test area after it', r.i === r.lc + 1 && r.num === 10 && r.name === 'THE GARDEN' && r.song === 'garden' && r.next === 11, r);
+  check('the list: THE GARDEN is level 10, straight after the Lost City; the Stair after it', r.i === r.lc + 1 && r.num === 10 && r.name === 'THE GARDEN' && r.song === 'garden' && r.next === 11, r);
 
   // 2 THE OPENING: the white clears; the voice already there, heavenly; held until the first press
   r = await p.evaluate(() => { fresh(); const a = {ph: GD.ph, voice: HEAVEN.text, song: SND.song, x: Math.round(P.x), tally: !!GD.noTally}; go(20); const x0 = P.x;
@@ -80,14 +80,14 @@ let r;
   check('the place: Down at the mural; the flower into the carving; silence; he steps back clear of the panel',
     r.at === r.stop && r.ph === 'place' && r.song === 'hush' && r.flower === 'in' && r.back >= 45 && r.clear, r);
 
-  // 8 THE MURAL, THE WHITE, THE CARD
+  // 8 THE MURAL, THE WHITE, THE STAIR: no card; the white holds her alone, and hands her to the Stair where she was on screen
   r = await p.evaluate(() => { until(() => GD.mt >= GD_T.mural.hintAt + 20, 400, []); const pink = muralEndCol(GD.mt, GD_MURAL_END)(4, false) === MURAL_INGR[4][0], sixth = muralHintGlow(GD.mt, GD_MURAL_END) > 0, found = muralFound(4);
-    const t = until(() => gameover, 800, []); return {t, white: GD.white, win, pink, sixth, found, drained: muralHintGlow(GD.mt, GD_MURAL_END) === 0}; });
-  await shot('mural');
-  check('the mural plays (the pink in, the sixth flashes and drains); the white spreads; the level ends, won', r.pink && r.sixth && r.found && r.drained && r.t > 0 && r.white === 1 && r.win, r);
-  await p.evaluate(() => go(80)); await shot('end');
-  r = await p.evaluate(() => { const end = LEVELS[LEVELS.findIndex(l => l.L === GD)].drawEnd; return {end: typeof end}; });
-  check('the end card: THE GARDEN, then the Stair', r.end === 'function', r);
+    const drained = () => muralHintGlow(GD.mt, GD_MURAL_END) === 0; let dr = false;
+    const t = until(() => { if(GD.fin) dr = dr || drained(); return LEVEL === ST; }, 900, []);
+    return {t, pink, sixth, found, drained: dr, over: gameover, at: ST_HANDOFF, lvl: LEVEL === ST, card: typeof LEVELS[LEVELS.findIndex(l => l.L === GD)].drawEnd, ph: ST.ph}; });
+  check('the mural plays (the pink in, the sixth flashes and drains); the white spreads; no card: straight on to the Stair, her place on screen handed over',
+    r.pink && r.sixth && r.found && r.drained && r.t > 0 && r.lvl && !r.over && r.card === 'undefined' && r.at && r.at.sx > 0 && r.at.sx < 320 && r.ph === 'in', r);
+  await shot('handoff');
 
   // 9 THE ARROW: to the flower; carrying, to the mural
   r = await p.evaluate(() => { fresh(); go(GD_T.free + 5); const a = GD.play.guideNext(); GD.ph = 'carry'; const b = GD.play.guideNext(); return {a: a && a.x, b: b && b.x}; });

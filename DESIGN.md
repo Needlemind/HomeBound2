@@ -2343,8 +2343,8 @@ THE GARDEN, about 75 seconds, flat, one road east (1,240 wide).
   shafts. Two rows of things nearer than he is, far out of focus and honey-dark against the light (bells on stems
   from below, gold threads and bells hanging from above), never low where he stands still. Bokeh drifting behind him
   and in front: discs of honey, pale gold and warm white with bright rims. *This is the Garden's own exception to
-  "pixels for things, smooth for light" (section 2's look), by the owner's request: heaven is out of focus.* No watchers. The egg
-  tally hidden. The arrow (after a long wait, 20 seconds) points to the flower, then the mural.
+  "pixels for things, smooth for light" (the owner's rule for the look), by the owner's request: heaven is out of focus.*
+  No watchers. The egg tally hidden. The arrow (after a long wait, 20 seconds) points to the flower, then the mural.
 - **Password:** PETAL, a stand-in: the owner's to choose.
 
 ### The Stair (the final level)

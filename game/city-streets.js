@@ -40,8 +40,18 @@ const lsInDome = () => P.x + 2 >= LS_DOME.x0 && P.x + 8 <= LS_DOME.x1 && P.y < L
 const lsDomeSurf = L => LS_DOME.top + (L.pk || 0) * (LS_DOME.full - LS_DOME.top);   // the dome's air, down to here
 const lsAirFill = L => (P.y + 7 < LC.water || (lsInDome() && P.y + 7 < lsDomeSurf(L))) ? 0.02 : 0;
 const lsNewAir = () => newAir({check: {x: LC_CP[LC_CP_R1].x, y: LC_CP[LC_CP_R1].y}, secs: LS_AIR_SECS, fill: lsAirFill, headOut: L => lsAirFill(L) > 0,
-  onOut(){ if(P.carry){ const s = P.carry; s.held = false; P.carry = null; lsStoneHome(s); }
-    if(!LS_STONE.socket && !LS_STONE.held) lsStoneHome(LS_STONE); }});        // (dropped anywhere, unseated: home to the bottom)
+  onOut(L){ const s = LS_STONE, moved = P.carry === s || Math.abs(s.x - (s.home.x - 4)) > 2 || Math.abs(s.y - (s.home.y - 9)) > 2;
+    if(P.carry){ P.carry.held = false; P.carry = null; }
+    if(s.socket) return;                                                     // (seated: it stays)
+    if(moved && !lsStoneAtWake(s, L.air.check)) lsStoneHome(s); else if(!moved) lsStoneHome(s); }});
+// once he's taken the stone, a blackout leaves it at his feet where he wakes (room 2 or on): home, on the bottom below
+// room 2, is out of sight from there, and he'd think it gone (the owner's, 2026-12-15). Before he's touched it it stays home
+function lsStoneAtWake(s, C){
+  if(!C || C.x < LS_R2.x0) return false;
+  const x = C.x - 10, cx = x + 4;
+  if(!LC.colliders.some(c => c.t === 'g' && cx >= c.x && cx < c.x + c.w && Math.abs(C.y - c.y) < 2)) return false;   // (dry floor under it, or home)
+  s.x = x; s.y = C.y - 9; s.vx = 0; s.vy = 0; s.socket = null; s.wash = 0; return true;
+}
 function lsStoneHome(s){ s.x = s.home.x - 4; s.y = s.home.y - 9; s.vx = 0; s.vy = 0; s.socket = null; s.wash = 0; }
 
 // THE MAKERS' CURRENT (the owner's, after the second play: the Reef's tide, in the makers' look). The city's pumps

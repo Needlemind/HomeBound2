@@ -2126,7 +2126,8 @@ it goes).
 - *(mine, for the owner)* **He turns and looks back at her; he doesn't reach back and hold her.** There's no
   reaching-back pose for him yet. Adding one means a change to his sprites (engine/hero.js). Say if you want it.
 - **The bar:** 20 seconds under water; any air fills it (a room, the dome, his head out at an open surface). Running
-  out he blacks out and wakes where he last breathed standing; a stone he was carrying goes home.
+  out he blacks out and wakes where he last breathed standing. Once he has taken the stone, a blackout leaves it on the floor at his feet
+  where he wakes (room 2 or on); before that, or with no dry floor there, it goes home. A seated stone stays.
 - **The race:** room 1 to room 2 two ways. The short line drops onto a shelf past the eels' conduit: two eels hang
   at its mouth together, both lunge, she stings the first, her sting resting, and the second gets through (a shove and
   18% of his air). Jumping as they coil dodges both; following one back to its conduit as it swims home slips past. About
@@ -2347,6 +2348,7 @@ dry, no bar. One floor (3930) under low roofs, west to east:
 
 | Date | Change |
 |---|---|
+| 2026-12-15 | The Lost City's chapter 2 (the owner's bug): a blackout after taking the vent's stone leaves it at his feet where he wakes, not home on the bottom, out of sight below room 2. |
 | 2026-12-15 | The scuttlers' shards warmed where her light hits them (the owner's). |
 | 2026-12-15 | The scuttlers as scavengers (the owner's): each carries a shard of the makers' pale stone; their green light dropped, amber eyes kept. |
 | 2026-12-15 | Scuttler glimpses through chapters 1 and 2 (the owner's): visual only, bolting into cracks as he nears. |

@@ -2320,13 +2320,18 @@ level"); built as below (`game/garden.js`, its look `game/garden-art.js`, her in
 THE GARDEN, about 75 seconds, flat, one road east (1,240 wide).
 - **The white clears:** out of the lift's white, her black first, then him, then the garden. The old voice's YOU ARE
   ALONE is still on screen from the lift. Nothing moves until the first press.
+- **The voices on the walk (the owner's, 2026-12-15):** "something to observe while walking slowly". After YOU ARE
+  ALONE, every other line the old voice has said, in reverse order of their first hearing, each coming as he reaches
+  its place on the way to the flower, dissolving from the one before (it rises a little as it fades; the next lights
+  after it, letter by letter): THE END IS NEAR, YOU ARE A WRECK!, ARE YOU QUICK ENOUGH?, HAVE YOU GOT THE STRENGTH?,
+  MIND YOU DON'T FALL!, CAN YOU CARRY THE BURDEN?, YOU WILL CRAWL IN THE END. About every three or four seconds of
+  walking; walked back, the next waits. The last holds until he kneels to the flower, and fades as he does.
 - **The walk:** held right, he walks: slow (a little under half his walking pace), heavy, no run, no jump, no crouch.
   Let go, and he finishes the step he's on, feet together, stands; after a breath he bows his head over her. Jump is
   the hitch: he holds her closer, his feet never leave the ground. Left walks him back to the white's edge, no further.
   His breath in the helmet, slower when he stands. Her tentacles swing with his walk (a pendulum on his step), never
   of themselves. She is still: black, glossy, no pulse.
-- **The flower:** pink, the only colour. As it comes into view his head lifts and the old voice fades. He stops before
-  it. Down: he kneels (holding her in one arm: she is never put down), picks it and lays it on her bell. The flower's
+- **The flower:** pink, the only colour. As it comes into view his head lifts. He stops before it. Down: he kneels (holding her in one arm: she is never put down), picks it and lays it on her bell. The flower's
   theme plays (about 10 seconds; her tune, the landing's, bright, unresolved on E over D). The haze over the mural parts.
 - **The mural:** ivory and gold here, its carved jelly stone. At it, Down: he lifts the flower from her and sets it
   into the carving, then steps back to see it. The mural plays: four lit, the pink flashes in and stays, the cracked
@@ -2364,7 +2369,9 @@ His helmet has a gold sheen too. They're strong.
 
 ### The old voice, brought back
 **Decided (the owner's):** every one of the old voice's lines comes back on screen through the ending, each at its
-point, with its action happening on screen as it shows. **Decided (the owner's, 2026-12-15): from the Lost City's lift
+point, with its action happening on screen as it shows. **Built (the owner's, 2026-12-15): all eight come back in the
+Garden,** on the walk to the flower, in reverse order (the Garden, above). The Stair's placings in the table were
+proposed before that: **Open,** whether the lines come again on the Stair as well, or the Stair has none of its own. **Decided (the owner's, 2026-12-15): from the Lost City's lift
 on, every old voice line is heavenly** ("All of the ancient voice from here on in should be heavenly. This is the pay
 off"): no judder, no flicker, no dark band; gold letters lit one by one, each with a soft glow, breathing
 (`engine/vistas.js`, `heavenSay`). It can stay on screen across a level's end (YOU ARE ALONE does, lift to Garden). **Proposed,** the eight lines in order (where each first spoke; the Wreck's mural line, still to be written, would make nine):
@@ -2629,6 +2636,7 @@ heavy landings. As built (supersedes the dead door's long way, the shaft and the
 
 | Date | Change |
 |---|---|
+| 2026-12-15 | The owner's: on the Garden's walk to the flower, after YOU ARE ALONE, the old voice's seven other lines, heavenly, in reverse order of first hearing, each at its place on the way, dissolving between them; the last fades as he kneels (it no longer fades as the flower comes into view). Long lines tracked in a little to keep a margin. Whether the lines come again on the Stair: Open. |
 | 2026-12-15 | The Garden's art pass (the owner's: "too pixelated... honey light... a mystery"): depth of field (only his plane in pixels; the rows behind him and the ground's face soft), honey light (a warm grade, a bloom, slow shafts; never on her), two blurred rows in front, bokeh behind and in front. The Garden's own exception to pixels for things. |
 | 2026-12-15 | The owner's: the flower's theme in the jukebox, as THE FLOWER THEME after the Garden's song (its own cut, `flowerjb`: the theme and one held phrase, about 23 seconds, looping; in the level it holds on E over D to the mural). |
 | 2026-12-15 | THE GARDEN built (level 10; section 9, as approved by the owner: "All brilliant. Let's do this"): out of the white, her black first; the slow walk carrying her (no run, jump or crouch; the hitch; he finishes his step and bows), the flower in view lifts his head, the pick (kneeling, she never put down) and the flower's theme, the mural ivory and gold with no ping, the white from the crack, her last. The old voice heavenly from the Lost City's lift on (the owner's): YOU ARE ALONE held from the lift, over the white and the end card (now THE LOST CITY / THE GARDEN, on white), fading as the flower comes into view. ARE YOU QUICK ENOUGH? no longer the Garden's: its place in the ending Open. No warning before the end (section 5's proposal retired); the ping kept only for the Stair (section 5 changed). Password PETAL, a stand-in. The test area is now level 11. |

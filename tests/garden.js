@@ -52,21 +52,25 @@ let r;
   r = await p.evaluate(() => { go(900, ['ArrowLeft']); return {x: P.x, x0: GD_X0, dir: P.dir}; });
   check('left: he turns back, but not into the white', r.x === r.x0 && r.dir === -1, r);
 
-  // 5 THE FLOWER IN SIGHT: his head up, the voice fades; he stops before it
-  r = await p.evaluate(() => { const t = until(() => GD.seen, 4000, ['ArrowRight']); go(2, ['ArrowRight']); const pose = gdPose(GD);
-    go(GD_T.voiceOut + 10, ['ArrowRight']); const gone = !HEAVEN.text || heavenA() === 0;
-    until(() => P.x >= GD_PICK_X - 1, 3000, ['ArrowRight']); go(60, ['ArrowRight']);
-    return {t, pose, gone, x: P.x, stop: GD_PICK_X, ph: GD.ph, flower: GD.flower}; });
-  check('the flower in sight: his head lifts, the voice fades out; he stops before the flower (still on its stem)',
-    r.t > 0 && /^g_up/.test(r.pose) && r.gone && r.x === r.stop && r.ph === 'walk' && r.flower === 'stem', r);
+  // 5 THE WALK'S VOICES: after YOU ARE ALONE, the seven other lines in reverse order, each at its place on the way,
+  // dissolving from the last; walked back, they wait. The flower in sight: his head up. He stops before it
+  r = await p.evaluate(() => { fresh(); go(GD_T.free + 5); const heard = [], at = []; let dissolved = 0, still = true, back = null;
+    const t = until(() => { if (HEAVEN.text !== heard[heard.length - 1]){ heard.push(HEAVEN.text); at.push(Math.round(P.x)); if (HEAVEN.prev) dissolved++; }
+      if (GD.vi === 3 && back === null){ const n = GD.vi; go(200, ['ArrowLeft']); go(200, ['ArrowRight']); back = GD.vi === n || GD.vi === n + 1; }
+      return P.x >= GD_PICK_X - 1; }, 5000, ['ArrowRight']);
+    go(2, ['ArrowRight']); const pose = gdPose(GD); go(60, ['ArrowRight']);
+    return {heard, at, dissolved, back, seen: GD.seen, pose, last: HEAVEN.text, a: heavenA(), x: P.x, stop: GD_PICK_X, ph: GD.ph, flower: GD.flower, want: GD_VOICES}; });
+  check('the walk: YOU ARE ALONE, then THE END IS NEAR ... YOU WILL CRAWL IN THE END (reverse order), each at its place, each dissolving from the last; walked back, the next waits; his head up at the flower, where he stops',
+    JSON.stringify(r.heard) === JSON.stringify(['YOU ARE ALONE', ...r.want]) && r.dissolved === 7 && r.at.slice(1).every((x, i) => i === 0 || x > r.at[i]) && r.back &&
+    r.seen && /^g_(up|look)/.test(r.pose) && r.last === 'YOU WILL CRAWL IN THE END' && r.a === 1 && r.x === r.stop && r.ph === 'walk' && r.flower === 'stem', r);
   await shot('flower');
 
   // 6 THE PICK: Down; he kneels, picks it, lays it on her bell; the flower's theme; then he can walk on
   r = await p.evaluate(() => { go(1, ['ArrowDown']); const ph = GD.ph; let knelt = false, song = null;
     const t = until(() => { if (gdPose(GD) === 'g_kneel') knelt = true; if (GD.flower === 'hand' && !song) song = SND.song; return GD.ph === 'carry'; }, 400, []);
-    const held = GD.flower; const h0 = GD.haze; go(80, []); return {ph, knelt, song, t, held, hazeDown: GD.haze < h0}; });
-  check("the pick: Down before it; he kneels (she's never put down), picks it, lays it on her; the flower's theme; the haze parts",
-    r.ph === 'pick' && r.knelt && r.song === 'flower' && r.t > 100 && r.held === 'held' && r.hazeDown, r);
+    const held = GD.flower; const h0 = GD.haze; go(80, []); return {ph, knelt, song, t, held, hazeDown: GD.haze < h0, voice: HEAVEN.text}; });
+  check("the pick: Down before it; he kneels (she's never put down), picks it, lays it on her; the flower's theme; the haze parts; the last line has faded",
+    r.ph === 'pick' && r.knelt && r.song === 'flower' && r.t > 100 && r.held === 'held' && r.hazeDown && !r.voice, r);
   await shot('carry');
 
   // 7 THE PLACE: on to the mural; Down; into the carving; the theme ends; he steps back and the whole mural shows

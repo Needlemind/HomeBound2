@@ -34,19 +34,24 @@ const GD_ANIM = 7;                                                    // frames 
 const GD_T = {
   in: 300, free: 150, herIn: [0, 70], himIn: [50, 170],              // the white clearing: her first, then him; he can go from `free`
   bow: 90, breathWalk: 190, breathStill: 270,                         // stood still this long, he bows over her; his breath, walking and still
-  voiceOut: 150, chevron: 180,                                        // the voice fading as the flower comes into view; Down's chevron after
+  voiceOut: 150, chevron: 180,                                        // the voice fading as he kneels to the flower; Down's chevron after
   pick: {kneel: 24, reach: 44, take: 62, lay: [80, 104], stand: 128, end: 140},
   haze: 150,                                                          // the haze ahead parting on the mural, after the pick
   place: {reach: 16, take: 26, in: 44, back: 58, step: [62, 160]},    // the flower off her, into the panel; two steps back from it, to see it
   mural: {at: 168, hintAt: 264, quiet: 420, white: [456, 696], fin: 748},   // from the place: the pink (once he has stepped back to see it); the sixth; the silence; the white
 };
+// the old voice on the walk (the owner's, 2026-12-15): after YOU ARE ALONE, every line it has said, in reverse order
+// of their first hearing, each coming as he reaches its place on the way (forward only: walked back, it waits),
+// dissolving from the last. Heavenly, its letters quicker than the lift's (step). The last fades as he kneels
+const GD_VOICES = ['THE END IS NEAR', 'YOU ARE A WRECK!', 'ARE YOU QUICK ENOUGH?', 'HAVE YOU GOT THE STRENGTH?', "MIND YOU DON'T FALL!", 'CAN YOU CARRY THE BURDEN?', 'YOU WILL CRAWL IN THE END'];
+const GD_VOICE_X = [160, 250, 340, 430, 520, 610, 700], GD_VOICE_STEP = 4, GD_VOICE_DISSOLVE = 50;   // where each comes (his x); its letters' pace; the dissolve
 const GD_PAL = {frame: '#c9a75a', face: '#f1eadb', stone: '#d6ccb8', crack: '#b8ab92', chip: '#e2d8c4'};   // the mural, as carved here: ivory, its frame gold
 const GD_MURAL_END = {light: 4, before: 4, at: GD_T.mural.at, hint: [5], hintAt: GD_T.mural.hintAt};
 
 // ── the state ──
 function gdReset(L){
   L.t = 0; L.ph = 'in'; L.still = 0; L.seen = false; L.flower = 'stem'; L.hitch = 0; L.pick = null; L.place = null; L.mt = -1;
-  L.haze = 1; L.breathAt = 0; L.brake = false; L.atStop = 0; L.fin = null; L.white = 0; L.lastAnim = 0;
+  L.haze = 1; L.vi = 0; L.breathAt = 0; L.brake = false; L.atStop = 0; L.fin = null; L.white = 0; L.lastAnim = 0;
   P.dir = 1; P.anim = 0; P.at = 0; P.vx = 0; herSwingReset();
   heavenSay('YOU ARE ALONE', LT_HEAVEN_Y);                             // (carried from the lift; or, chosen from the list, it comes again)
   SND.setSong('garden');
@@ -86,7 +91,9 @@ function gdTick(){
   if(GD.play.hold()){ herSwing(0, false);                                                         // (held: she still settles; the camera still eases)
     camX += (Math.max(0, Math.min(WW - VW, GD.play.camX())) - camX) * 0.04; }
   if(L.ph === 'in'){ if(L.t >= GD_T.free) L.ph = 'walk'; }
-  if(!L.seen && GD_FLOWER.x - camX < VW - 14 && L.ph !== 'in'){ L.seen = true; heavenFade(GD_T.voiceOut); }   // the flower in sight: his head up; the voice goes
+  if(!L.seen && GD_FLOWER.x - camX < VW - 14 && L.ph !== 'in') L.seen = true;                          // the flower in sight: his head up
+  if(L.vi < GD_VOICES.length && L.ph === 'walk' && P.x >= GD_VOICE_X[L.vi]){                       // the next line, at its place
+    heavenSay(GD_VOICES[L.vi], LT_HEAVEN_Y, {step: GD_VOICE_STEP, dissolve: GD_VOICE_DISSOLVE}); L.vi++; }
   if(L.pick) gdPickTick(L);
   if(L.place) gdPlaceTick(L);
   if(L.flower === 'held' && !L.pick) L.haze = Math.max(0, L.haze - 1 / GD_T.haze);
@@ -99,7 +106,7 @@ function gdTick(){
 
 // ── the pick: Down before the flower. He kneels, holds her in his far arm, reaches with his near hand, picks it and lays
 // it on her bell, and stands. She is never put down (the slip on the stone was the last time) ──
-function gdPickStart(L){ L.ph = 'pick'; L.pick = {t: 0}; P.vx = 0; P.dir = 1; }
+function gdPickStart(L){ L.ph = 'pick'; L.pick = {t: 0}; P.vx = 0; P.dir = 1; heavenFade(GD_T.voiceOut); }   // (the voice goes as he kneels)
 function gdPickTick(L){
   const Q = L.pick, t = ++Q.t, T = GD_T.pick;
   if(t === T.kneel) SND.sfx('land', 0.6, 0, 0.25);

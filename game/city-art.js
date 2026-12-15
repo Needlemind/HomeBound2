@@ -614,7 +614,7 @@ function drawLCGlow(L, cx, cy){
     if(h > 0 && LC_ART.rimSoft){ const sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = true; ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.55;
       lcBlit(LC_ART.rimSoft, cx, sy, VW, h, 0, dy); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.imageSmoothingEnabled = sm; }
     if(h > 0) lcBlit(LC_ART.rim, cx, sy, VW, h, 0, dy);
-    ctx.save(); ctx.translate(-cx, -cy); abilities('drawBack'); drawPlayer(); abilities('drawFront'); drawLCFront(L); ctx.restore(); }   // (him over it)
+    ctx.save(); ctx.translate(-cx, -cy); if(!PLAY_LC.hidePlayer()){ abilities('drawBack'); drawPlayer(); abilities('drawFront'); } drawLCFront(L); ctx.restore(); }   // (him over it)
   drawCarryLit(LC_CARRY, cx, cy);
   for(const V of [LC_VENT_S, LC_V2_S, LC_JET_S]) if(V.k > 0 && Math.abs(V.x - cx - VW / 2) < VW){ ctx.save(); ctx.translate(-cx, -cy); ctx.globalAlpha = 0.75; drawSpout(V); ctx.globalAlpha = 1; ctx.restore(); }   // (the vents: their own light)
   ctx.save(); ctx.translate(-cx, -cy);
@@ -688,7 +688,7 @@ function drawLCOverlay(L){
   const white = L.fin && L.fin.white;                                                         // (chapter 4's end: into the white, not the dark)
   if(a > 0 && !white){ ctx.fillStyle = `rgba(1,2,5,${a.toFixed(2)})`; ctx.fillRect(0, 0, VW, VH); }
   { const w = Math.max(white ? a : 0, ltWhite(L)); if(w > 0){ ctx.fillStyle = `rgba(250,250,252,${w.toFixed(2)})`; ctx.fillRect(0, 0, VW, VH); } }
-  if(L.fin) drawLCCaption(L);                                                                 // (the next chapter's name, over the black)
+  if(L.fin && !white) drawLCCaption(L);                                                        // (chapter 4's: the white, pure)                                                                 // (the next chapter's name, over the black)
 }
 
 // ── chapter 2, THE DROWNED STREETS (play: game/city-streets.js): their lower city under the sea's water. The backs of

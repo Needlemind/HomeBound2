@@ -125,20 +125,34 @@ const LT_LEDGES = [12190, 12216, 12242, 12268, 12294].map((x, i) => [x, 4334 - i
 const LT_GRATE = {x0: 12268, x1: 12294};                          // a broken grate in the quay, before the door: Down drops through
 const LT_DUCT = {x0: 12294, x1: 12420, roof: 4382, floor: 4402};  // ...a crawl under the door...
 const LT_EXIT = {x0: 12420, x1: 12446};                           // ...and up through a hole beyond it
-const LT_B1 = {x0: LT_WALL.x1, x1: 13100, y: 4368};               // beyond the door: on to the shaft
-const LT_U1 = {x0: LT_WALL.x1, x1: 13040, y: LT_WALL.top, h: 30};  // the terrace above it (the long way's), roofing it
-const LT_U1GAP = {x0: 12930, x1: 12962};                        // a break in it: the way down to the lower one (jumped: on to the balcony)
+// THE UNDERCROFT, beyond the door: two storeys, a loop between them, and their way on shut at both by a wall of two
+// more dead doors (LT_DWALL); the way through is under it, by a second grate and the cellar, to the shaft's floor
+const LT_B1 = {x0: LT_EXIT.x1, x1: 12760, y: 4368, under: 4400};   // the lower storey (its floor a slab: the cellar under it)
+const LT_U1 = {x0: LT_WALL.x1, x1: 12760, y: LT_WALL.top, h: 30};  // the upper (the ledges' way, over the first door's wall)
+const LT_U1GAP = {x0: 12560, x1: 12592};                          // a break in it: down to the lower; up again by ledges under it
+const LT_LOOP = [[12618, 4322, 22], [12568, 4284, 24], [12560, 4244, 32]];   // (the ledges: x, y, w; the top one in the break's throat)
+const LT_DWALL = {x0: 12760, x1: 12832};                          // the wall: a dead door on each storey (LT_D2D, LT_D3D)
+const LT_GRATE2 = {x0: 12680, x1: 12706};                         // the second grate, in the lower floor before its door: the cellar
+const LT_CELLAR = {x0: 12660, x1: 13100, floor: 4448};            // under the wall, out onto the shaft's floor
+const LT_RIM = {x0: LT_DWALL.x1, x1: 13100, y: 4368};             // the shaft's west rim, past the wall (from the columns: a hop back)
+const LT_RIMUP = [[13060, 4316, 28], [13026, 4266, 26], [13008, 4212, 26]];   // ledges up its wall to the balcony
 const LT_HB = {x0: 13040, x1: 13124, y: 4156, h: 30};             // the balcony over the shaft (the obvious glide, across to the far terrace)
-const LT_SHAFT = {x0: 13100, x1: 13364, floor: 4448};             // the shaft's floor
-const LT_COLS = [13148, 13220, 13292];                            // broken columns across it, B1's height: running jumps (48 gaps)
+const LT_SHAFT = {x0: 13100, x1: 13332, floor: 4448};             // the shaft's floor
+const LT_COLS = [13140, 13204, 13268];                            // broken columns across it: running jumps (40 gaps)
 const LT_COL_W = 24;
-const LT_GIRDER = {y: 4226, spans: [[13130, 13230], [13258, 13330], [13358, 13440]]};   // an old bridge's girder under the balcony's lip (hidden): across
-const LT_F2 = {x0: 13364, x1: 13420, y: 4368};                    // the far side's foot
-const LT_FT = {x0: 13446, x1: 13760, y: 4316};                    // the far terrace (a step up from the foot)
-const LT_STAIR = {x0: LT_FT.x1, x1: 14160, y1: 4060};             // the stair into the light (walked up, slow)
-const LT_CROWN = {x0: LT_STAIR.x1, x1: LC_W - 8, y: LT_STAIR.y1}; // the crown's threshold
-const LT_CDOOR = {x: 14360, y: LT_CROWN.y - 60};                  // the crown's door (shut; she doesn't stir)
-const LT_SLIP = 14250;                                            // where she slips off
+const LT_GIRDER = {y: 4226, spans: [[13130, 13230], [13258, 13330], [13358, 13440]]};   // an old bridge's girder under the balcony's lip: the view, across
+const LT_F2 = {x0: 13332, x1: 13420, y: 4368};                    // the far side's foot
+const LT_FT = {x0: 13446, x1: 13660, y: 4316};                    // the far terrace
+// THE HANGING TERRACES: the climb to the crown. Below, a sunken court to the crown's foot and its door (dead); over
+// it, decks zigzagging up (LT_DECKS): the overlook a dead end over the light, the way on a leap down and up again
+const LT_COURT = {x0: LT_FT.x1, x1: 14160, floor: 4400};
+const LT_DECKS = [[13470, 13560, 4260], [13560, 13680, 4204], [13680, 13800, 4148], [13800, 13860, 4092],   // up; the overlook
+                  [13850, 13930, 4204], [13950, 14040, 4148], [14040, 14140, 4092]];                        // down a leap; up to the crown
+const LT_OVERLOOK = 3;                                            // (LT_DECKS' index)
+const LT_CROWN = {x0: 14160, x1: LC_W - 8, y: 4060};              // the crown's threshold
+const LT_CDOOR = {x: LT_COURT.x1 - 12, y: LT_COURT.floor - 60};   // the crown's door, at its foot (dead)
+const LT_SLIP = 14196;                                            // where she slips off
+const LT_LIFT = {x: 14318, w: 32, h: 46};                         // the makers' glass lift, set into the back wall (Up: in)
 // the water (chapter 2's): the engine's (engine/water.js), its surface drawn only where it's open to air
 LC.water = LC_WATER.y; LC.waterX = [LC_WATER.x0, LS_FAR.x0];
 LC.surfX = [[LC_WATER.x0, 3400], [LS_CROSS.x1, 4780], [5030, LS_R2.x0], [LS_R2.x1, LS_HALL.x0], [LS_HALL.x1, LS_R3.x0], [LS_LIP.x1, LS_FAR.x0]];
@@ -239,28 +253,41 @@ const LC_STACK = LC_SHELF.x0 - 20;                                // where the d
   S(LT_GRATE.x1, LT_F1.y, LT_EXIT.x0 - LT_GRATE.x1, LT_DUCT.roof - LT_F1.y, 'quay');      // over the duct (the door stands on it)
   S(LT_WALL.x0, LT_WALL.top, LT_WALL.x1 - LT_WALL.x0, LT_DOOR.y - LT_WALL.top, 'wall');   // the door's wall, over the door
   S(LT_WALL.x0 + 12, LT_DOOR.y, LT_WALL.x1 - LT_WALL.x0 - 12, LT_F1.y - LT_DOOR.y, 'wall');
-  S(LT_EXIT.x1, LT_B1.y, LT_B1.x1 - LT_EXIT.x1, LC_H - LT_B1.y, 'quay');                 // beyond it, to the shaft
-  S(LT_U1.x0, LT_U1.y, LT_U1GAP.x0 - LT_U1.x0, LT_U1.h, 'deck');                         // the terrace above (broken: LT_U1GAP)
+  S(LT_EXIT.x1, LT_B1.y, LT_GRATE2.x0 - LT_EXIT.x1, LT_B1.under - LT_B1.y, 'quay');     // the lower storey's floor, to the second grate
+  S(LT_GRATE2.x1, LT_B1.y, LT_B1.x1 - LT_GRATE2.x1, LT_B1.under - LT_B1.y, 'quay');
+  S(LT_EXIT.x1, LT_B1.under, LT_CELLAR.x0 - LT_EXIT.x1, LC_H - LT_B1.under, 'quay');       // (solid under it, west of the cellar)
+  S(LT_CELLAR.x0, LT_CELLAR.floor, LT_SHAFT.x0 - LT_CELLAR.x0, LC_H - LT_CELLAR.floor, 'floor');
+  S(LT_U1.x0, LT_U1.y, LT_U1GAP.x0 - LT_U1.x0, LT_U1.h, 'deck');                         // the upper storey (broken: LT_U1GAP)
   S(LT_U1GAP.x1, LT_U1.y, LT_U1.x1 - LT_U1GAP.x1, LT_U1.h, 'deck');
-  S(LT_U1.x0, 3640, LT_U1.x1 - LT_U1.x0, 3900 - 3640, 'wall');                           // (the tiers above that)
+  S(LT_U1.x0, 3640, LT_DWALL.x0 - LT_U1.x0, 4060 - 3640, 'wall');                        // (the tiers above that)
+  S(LT_DWALL.x0 + 12, 3640, LT_DWALL.x1 - LT_DWALL.x0 - 12, LT_B1.under - 3640, 'wall');  // the wall of dead doors (the cellar under it)
+  S(LT_DWALL.x0, 3640, 12, LT_U1.y - 60 - 3640, 'wall');
+  S(LT_DWALL.x0, LT_U1.y, 12, LT_B1.y - 60 - LT_U1.y, 'wall');
+  S(LT_DWALL.x0, LT_B1.y, 12, LT_B1.under - LT_B1.y, 'wall');
+  S(LT_RIM.x0, LT_RIM.y, LT_RIM.x1 - LT_RIM.x0, LT_B1.under - LT_RIM.y, 'quay');          // the shaft's rim (the cellar under it)
   S(LT_HB.x0, LT_HB.y, LT_HB.x1 - LT_HB.x0, LT_HB.h, 'deck');                            // the balcony
   S(LT_SHAFT.x0, LT_SHAFT.floor, LT_SHAFT.x1 - LT_SHAFT.x0, LC_H - LT_SHAFT.floor, 'floor');
-  for(const x of LT_COLS) S(x, LT_B1.y, LT_COL_W, LT_SHAFT.floor - LT_B1.y, 'pier');
+  for(const x of LT_COLS) S(x, LT_RIM.y, LT_COL_W, LT_SHAFT.floor - LT_RIM.y, 'pier');
   for(const x of [...LT_COLS, LT_F2.x0]) S(x - 14, LT_SHAFT.floor - 40, 14, 40, 'fallen');   // (a miss: a fallen block at each one's foot, the step back up)
   for(const [x0, x1] of LT_GIRDER.spans) S(x0, LT_GIRDER.y, x1 - x0, 6, 'girder');
   S(LT_F2.x0, LT_F2.y, LT_F2.x1 - LT_F2.x0, LC_H - LT_F2.y, 'quay');
   S(LT_F2.x1, LT_F2.y - 26, LT_FT.x0 - LT_F2.x1, LC_H - LT_F2.y + 26, 'quay');
   S(LT_FT.x0, LT_FT.y, LT_FT.x1 - LT_FT.x0, LC_H - LT_FT.y, 'quay');
-  { const n = LT_FT.y - LT_STAIR.y1, run = LT_STAIR.x1 - LT_STAIR.x0;                     // the stair: a slope of 1px rises
-    for(let i = 0; i < n; i++){ const x0 = LT_STAIR.x0 + Math.round(i * run / n), x1 = LT_STAIR.x0 + Math.round((i + 1) * run / n);
-      S(x0, LT_FT.y - i - 1, x1 - x0, i + 1 + LC_H - LT_FT.y, 'step'); const c = LC.solids[LC.solids.length - 1]; c.slope = true; } }
+  S(LT_COURT.x0, LT_COURT.floor, LT_COURT.x1 - LT_COURT.x0, LC_H - LT_COURT.floor, 'floor');   // the sunken court
+  S(LT_COURT.x0, LT_COURT.floor - 44, 16, 44, 'fallen');                                 // (its step back up)
+  for(const [x0, x1, y] of LT_DECKS) S(x0, y, x1 - x0, 12, 'deck');                       // the hanging terraces
   S(LT_CROWN.x0, LT_CROWN.y, LT_CROWN.x1 - LT_CROWN.x0, LC_H - LT_CROWN.y, 'quay');
   S(LC_W - 8, 3640, 8, LC_H - 3640, 'wall'); }                                          // the level's east end
 const LT_DOORD = newAlienDoor({x: LT_DOOR.x, y: LT_DOOR.y, h: LT_F1.y - LT_DOOR.y, near: 26});   // chapter 4's dead doors (her keys gone:
-const LT_CDOORD = newAlienDoor({x: LT_CDOOR.x, y: LT_CDOOR.y, h: LT_CROWN.y - LT_CDOOR.y, near: 26}); //  city-terraces.js, never updateAlienDoor)
-LC.solids.push(LC_DOOR, LC_LOCKDOOR, LT_DOORD, LT_CDOORD, ...LC_BLOCKS);
+const LT_D2D = newAlienDoor({x: LT_DWALL.x0, y: LT_B1.y - 60, h: 60, near: 26});              //  city-terraces.js, never updateAlienDoor)
+const LT_D3D = newAlienDoor({x: LT_DWALL.x0, y: LT_U1.y - 60, h: 60, near: 26});
+const LT_CDOORD = newAlienDoor({x: LT_CDOOR.x, y: LT_CDOOR.y, h: 60, near: 26});
+const LT_DEAD = [LT_DOORD, LT_D2D, LT_D3D, LT_CDOORD];
+LC.solids.push(LC_DOOR, LC_LOCKDOOR, ...LT_DEAD, ...LC_BLOCKS);
 for(const [x, y] of LT_LEDGES) plat(x, y, 22);                                               // chapter 4: the ledges up the door's wall
-plat(LT_GRATE.x0, LT_F1.y, LT_GRATE.x1 - LT_GRATE.x0);                                        //  and the broken grate (Down: through)
+plat(LT_GRATE.x0, LT_F1.y, LT_GRATE.x1 - LT_GRATE.x0);                                        //  and the broken grate (Down: through);
+plat(LT_GRATE2.x0, LT_B1.y, LT_GRATE2.x1 - LT_GRATE2.x0);                                    //  the second; the ledges under the break
+for(const [x, y, w] of [...LT_LOOP, ...LT_RIMUP]) plat(x, y, w);                             //  and up the rim's wall
 // their vent (the kit's, as the Shallows' spouts: a stone carried to its socket, the seam of light lit, and it blows):
 // dry here, a column of her light and the air it stirs, up to the quay
 const LC_SOCK = newSocket({x: LC_VENT.sock, y: LC_HALL.floor});
@@ -337,7 +364,7 @@ const PLAY_LC = {
   camY(){ return P.y - VH * 0.58; },
   restart(){ lcToCheckpoint(LEVEL); return true; },
   downTaken: () => carryTakesDown(LC_CARRY),
-  speed: () => spoutSlows([LC_VENT_S, LC_V2_S]) * lsSpeed(LEVEL) * lwSpeed(LEVEL) * PLAY_LC.ltSpeed(),
+  speed: () => spoutSlows([LC_VENT_S, LC_V2_S]) * lsSpeed(LEVEL) * lwSpeed(LEVEL),
   wind: () => lsWind(LEVEL),
   camera(){ const L = LEVEL; if(L.shake > 0){ L.shake--; camY += Math.round((Math.random() * 2 - 1) * 2 * L.shake / 16); } },   // (the gate's boom)
   tick(){
@@ -622,12 +649,19 @@ LC.reach = {
           {name: "the egg's hollow", x0: LT_HOLLOW.x0 + 2, x1: LT_HOLLOW.x1 - 12, y: LT_PIT.floor},
           {name: "the dead door's quay", x0: LT_F1.x0 + 2, x1: LT_GRATE.x0 - 12, y: LT_F1.y},
           {name: "over the door's wall", x0: LT_U1.x0 + 10, x1: LT_U1GAP.x0 - 12, y: LT_U1.y},
-          {name: 'the lower terrace', x0: LT_EXIT.x1 + 2, x1: LT_B1.x1 - 12, y: LT_B1.y},
+          {name: 'the lower terrace', x0: LT_EXIT.x1 + 2, x1: LT_GRATE2.x0 - 12, y: LT_B1.y},
+          {name: 'the upper terrace, past its break', x0: LT_U1GAP.x1 + 2, x1: LT_DWALL.x0 - 12, y: LT_U1.y},
+          {name: 'the lower terrace, past the grate', x0: LT_GRATE2.x1 + 2, x1: LT_DWALL.x0 - 12, y: LT_B1.y},
+          {name: 'the cellar', x0: LT_CELLAR.x0 + 2, x1: LT_SHAFT.x0 - 12, y: LT_CELLAR.floor},
+          {name: "the shaft's floor", x0: LT_COLS[0] + LT_COL_W + 2, x1: LT_COLS[1] - 26, y: LT_SHAFT.floor},
+          {name: "the shaft's rim", x0: LT_RIM.x0 + 2, x1: LT_RIMUP[0][0] - 12, y: LT_RIM.y},
           {name: 'the balcony', x0: LT_HB.x0 + 2, x1: LT_HB.x1 - 12, y: LT_HB.y},
           {name: 'the girder', x0: LT_GIRDER.spans[0][0] + 10, x1: LT_GIRDER.spans[0][1] - 12, y: LT_GIRDER.y},
-          {name: "the shaft's floor", x0: LT_COLS[0] + LT_COL_W + 2, x1: LT_COLS[1] - 26, y: LT_SHAFT.floor},
+          {name: 'the far foot', x0: LT_F2.x0 + 2, x1: LT_F2.x1 - 12, y: LT_F2.y},
           {name: 'the far terrace', x0: LT_FT.x0 + 2, x1: LT_FT.x1 - 12, y: LT_FT.y},
-          {name: 'the crown', x0: LT_CROWN.x0 + 10, x1: LT_CDOOR.x - 12, y: LT_CROWN.y}],   // (last: the way on, for the trap check)
+          {name: 'the sunken court', x0: LT_COURT.x0 + 20, x1: LT_CDOOR.x - 14, y: LT_COURT.floor},
+          {name: 'the overlook', x0: LT_DECKS[LT_OVERLOOK][0] + 2, x1: LT_DECKS[LT_OVERLOOK][1] - 12, y: LT_DECKS[LT_OVERLOOK][2]},
+          {name: 'the crown', x0: LT_CROWN.x0 + 10, x1: LT_SLIP - 12, y: LT_CROWN.y}],   // (last: the way on, for the trap check)
   // blacked out in the light-well's water (it's too deep to breathe in, and its walls too high): he wakes in room 3,
   // the last air (the kit's air: chapter 2's rule, failure costs ground)
   rides: [{name: 'blacked out in the well', from: {x0: LS_R3.x0, x1: LS_FAR.x0, y: LS_HALL.floor}, to: {x: LS_R3.x0 + 30, y: LS_R3.floor}}],
@@ -657,10 +691,11 @@ LC.reach = {
      set: lcSet(true, true, true, true, true, true), start: {x: LW_X0 + 30, y: LW_FLOOR}, rides: true, traps: 'the crown',
      expect: {'the warren': true, 'the swarm hall': true, 'the gallery': true, 'the run': true, 'the pit': true, "their duct's mouth": true,
        "the Terraces' first tier": true, "the Terraces' top tier": true, 'the way on': true}},
-    {name: 'chapter 4, from its landing, no chute: the pit (its block at the quay), the hollow, the dead door, over its wall or under it, the shaft, the girder, the crown',
+    {name: 'chapter 4, from its landing, no chute: the pit (its block at the quay), the hollow, the dead door, the undercroft above and below, the cellar, the shaft, the girder, the court, the decks, the crown',
      set: L => { lcSet(true, true, true, true, true, true)(L); L.noChute = true; }, start: {x: LC_CP[LC_CP_TERR].x, y: LC_CP[LC_CP_TERR].y}, rides: true, traps: 'the crown',
      expect: {"the Terraces' top tier": true, "the Terraces' pit": true, "the egg's hollow": true, "the dead door's quay": true, "over the door's wall": true, 'the lower terrace': true,
-       'the balcony': true, 'the girder': true, "the shaft's floor": true, 'the far terrace': true, 'the crown': true}},
+       'the upper terrace, past its break': true, 'the lower terrace, past the grate': true, 'the cellar': true, "the shaft's floor": true, "the shaft's rim": true,
+       'the balcony': true, 'the girder': true, 'the far foot': true, 'the far terrace': true, 'the sunken court': true, 'the overlook': true, 'the crown': true}},
   ],
 };
 

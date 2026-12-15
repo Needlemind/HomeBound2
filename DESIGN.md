@@ -2585,6 +2585,7 @@ heavy landings. As built (supersedes the dead door's long way, the shaft and the
 
 | Date | Change |
 |---|---|
+| 2026-12-15 | The release report (`tools/stats.js`) grows (the owner's): the history (commits, merges, pull requests, conversations), the design (decisions recorded, words written), the game (levels, and the music: each track's length and the total), and who found each bug grouped however a session wrote it. Not run as a report until release. |
 | 2026-12-15 | The owner's go-ahead: in chapter 4, lost in the void (walked back off the Terraces) puts him back on the Terraces' top tier, not the duct's mouth, where he was stranded without her chute. |
 | 2026-12-15 | The owner's: the duct's block starts as heavy and gets easier the further it's pushed, near the other blocks' pace by the time it drops. The old voice's YOU ARE ALONE shows as he steps into the lift at the Terraces' end (the car holds still, doors shut, while it plays), not at the Garden's start. |
 | 2026-12-15 | The Terraces' end, from the owner's play: Down no longer sets Jelly down (she vanished); at the lift's door, and only there, the touch Jump button reads UP, and on a keyboard the word UP shows over the door above the blinking chevron. |

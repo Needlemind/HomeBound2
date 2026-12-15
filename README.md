@@ -20,6 +20,6 @@ Down to crouch and crawl (or drop through a ledge), P or Escape to pause, M for 
   `testarea.js` (the test area), `audio.js` (sounds, ambience and the music's sequencer), `score.js` (the music)
 - `tests/`: Playwright scripts that drive the game (`tests/README.md`)
 - `BUGS.md`: every bug found and fixed, one row each, logged with its fix
-- `tools/stats.js`: the dev-test summary for a release: development time, lines of code (engine, game, tests), bugs
+- `tools/stats.js`: the dev-test summary for a release: development time, history (commits, merges, conversations), the design (decisions, words), levels and music, lines of code (engine, game, tests), bugs
 - `DESIGN.md`: **the game's design**: story, structure, Jelly's powers and decline, the final level. The authority for what gets built.
 - `ARCHITECTURE.md`: how it's built, the brief for the sequel, and where each part stands. Start here.

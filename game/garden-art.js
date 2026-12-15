@@ -7,10 +7,26 @@
 // the ground he walks (his plane) and a few soft blooms nearer than he is. Per frame: gold motes rising, the flower's
 // own light, him (washed pale by the light: `GD_HERO`, his colours mixed toward its white; never her), her, the haze
 // ahead of the mural, and the whites: out of the lift's at the start; out of the sixth's crack at the end.
+// The art pass (the owner's, 2026-12-15: "too pixelated... some honey light in here to set it apart... This is heaven.
+// It should be a mystery"): the rows behind him are baked at the screen's own resolution and blurred by depth (a lens's
+// depth of field: `gdSoft`), so only his plane is in the game's pixels; honey light graded over it all (`GD_GRADE`,
+// multiplied warm, a bloom from above, slow shafts: `drawGDHoney`), her black left out of it; two rows of things
+// nearer than he is, big and far out of focus (`GD_FORE`), kept clear of where he stops; and bokeh, discs of light
+// with bright rims, drifting behind him and in front (`GD_BOKEH`).
 
 const GD_LAYERS = [{k: 0.2}, {k: 0.46}, {k: 0.76}];                  // far, middle, near (their pace against the camera)
-const GD_FORE_K = 1.32;
-const GD_ART = {sky: null, layers: [], ground: null, fore: null};
+const GD_LAYER_SOFT = [{blur: 6, s: 1.5}, {blur: 3.4, s: 2}, {blur: 2.6, s: 3}];   // each row's blur (screen pixels) and the scale it's baked at
+const GD_FORE = [{k: 1.32, size: 2, blur: 6, s: 1.5, seed: 33, step: 70, a: 0.85}, {k: 1.78, size: 3, blur: 12, s: 1, seed: 61, step: 120, a: 0.7}];   // nearer than he is: two rows
+const GD_ART = {sky: null, layers: [], ground: null, fore: [], grade: null, shaft: null, bokeh: []};
+// a pixel canvas enlarged crisply to the screen's resolution (times s of the game's pixel), then blurred there: soft,
+// not blocky. Drawn back at the game's size with smoothing on
+function gdSoft(src, blur, s){
+  const cv = document.createElement('canvas'); cv.width = Math.ceil(src.width * s); cv.height = Math.ceil(src.height * s);
+  const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; if(blur > 0) g.filter = `blur(${blur * s / SCALE}px)`;
+  g.drawImage(src, 0, 0, cv.width, cv.height); g.filter = 'none'; return cv;
+}
+function gdDrawSoft(cv, x, y, w, h, a){ const sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = true; if(a != null) ctx.globalAlpha = a;
+  ctx.drawImage(cv, x, y, w, h); ctx.globalAlpha = 1; ctx.imageSmoothingEnabled = sm; }
 let GD_HERO = null;                                                  // his sprites, washed by the garden's light
 const GD_C = {                                                       // white and gold, three depths of each (far, middle, near)
   body: ['#f1ece2', '#f7f3eb', '#fdfbf6'], shade: ['#e9e3d6', '#e6e0d3', '#e3dccd'], line: ['#e2d8c4', '#d6cab2', '#c9b998'],
@@ -84,8 +100,10 @@ function gdBake(){
     // haze: the further, the more of the sky's white laid over it, most at its foot
     const hz = g.createLinearGradient(0, 0, 0, VH); const a = [0.5, 0.22, 0.05][d];
     hz.addColorStop(0, `rgba(250,248,242,${a * 0.6})`); hz.addColorStop(0.7, `rgba(250,248,242,${a})`); hz.addColorStop(1, `rgba(246,242,232,${Math.min(1, a * 1.6)})`);
-    g.globalCompositeOperation = 'source-atop'; g.fillStyle = hz; g.fillRect(0, 0, W, VH); g.globalCompositeOperation = 'source-over';
-    return {k: Lr.k, cv};
+    g.globalCompositeOperation = 'source-atop'; g.fillStyle = hz; g.fillRect(0, 0, W, VH);
+    if(d === 0){ g.fillStyle = 'rgba(255,214,140,0.16)'; g.fillRect(0, 0, W, VH); }   // (the far row in the honey's haze)
+    g.globalCompositeOperation = 'source-over';
+    const S = GD_LAYER_SOFT[d]; return {k: Lr.k, W, cv: gdSoft(cv, S.blur, S.s)};
   });
   // the ground he walks: a white path, a thread of gold along it, ivory under it with gold veins; small white bells
   // along its back edge, thickening as he goes, none in the flower's clearing
@@ -107,15 +125,49 @@ function gdBake(){
         gdSh(g, x, y0, '#c9a75a'); for(let y = y0 + 1; y < F; y++) gdSh(g, x, y, x < x0 + 2 ? '#ffffff' : x > x1 - 3 ? '#e6dfd0' : (BAYER[(y & 3) * 4 + (x & 3)] > 0.85 ? '#f1ebdf' : '#f8f4ec')); }
       for(let y = top + 14; y < F; y++){ gdSh(g, x0, y, '#c9a75a'); gdSh(g, x1, y, '#c9a75a'); }
       for(let x = x0 + 6; x < x1 - 5; x += 4) gdSh(g, x, top + 9 + Math.round(5 * Math.pow((x - (x0 + x1) / 2) / ((x1 - x0) / 2), 2)), '#dcb764'); }   // (a band of gold under its arch)
-    GD_ART.ground = cv; }
-  // nearer than he is: a few soft blooms passing low, out of focus
-  { const W = Math.ceil((GD_W - VW) * GD_FORE_K) + VW, cv = mk(W, VH), g = cv.getContext('2d'), R = rng(33);
-    g.filter = 'blur(1.6px)';
-    for(let x = 60; x < W; x += 150 + R() * 160){ if(Math.abs(x / GD_FORE_K - GD_FLOWER.x) < 120) continue; const w = 26 + R() * 22, top = VH - 14 - R() * 16;
-      g.fillStyle = 'rgba(255,253,248,0.92)'; g.beginPath(); g.ellipse(x, top + w * 0.3, w / 2, w * 0.3, 0, Math.PI, 0); g.fill();
-      g.fillStyle = 'rgba(214,180,100,0.5)'; g.fillRect(x - w / 2, top + w * 0.3, w, 1.5);
-      g.fillStyle = 'rgba(238,230,214,0.9)'; g.fillRect(x - 1, top + w * 0.3, 2, VH); }
-    g.filter = 'none'; GD_ART.fore = cv; }
+    GD_ART.ground = cv;
+    // its face, nearer the lens than he is: the same, out of focus (drawn over the pixels below his path)
+    const lo = mk(GD_W, VH - F - 5); lo.getContext('2d').drawImage(cv, 0, F + 5, GD_W, VH - F - 5, 0, 0, GD_W, VH - F - 5);
+    GD_ART.groundLo = gdSoft(lo, 3.2, 2); }
+  // nearer than he is: two rows, big and far out of focus. From below, bells on stems and long leaves; from above,
+  // threads of gold beads and bells hanging. Painted small with the same painters, enlarged (size) and blurred. None
+  // low where he stands still: the white at the start, before the flower, at the mural (the camera's places there)
+  GD_ART.fore = GD_FORE.map(Fr => {
+    const W = Math.ceil((GD_W - VW) * Fr.k) + VW, n = Fr.size, pw = Math.ceil(W / n), ph = Math.ceil(VH / n), cv = mk(pw, ph), g = cv.getContext('2d'), R = rng(Fr.seed);
+    const cams = [0, GD_PICK_X + 5 - VW * 0.36, (GD_FLOWER.x + GD_MURAL.cx) / 2 - VW / 2 + 8], low = X => cams.some(c => { const sx = X - c * Fr.k; return sx > 24 && sx < VW - 18; });
+    for(let X = 30 + R() * 60; X < W; X += Fr.step * (0.6 + R() * 0.9)){
+      const x = X / n;
+      if(R() < 0.55){ if(low(X)) continue;                                        // from below
+        const h = (VH * (0.25 + R() * 0.35)) / n, lean = (R() - 0.5) * 1.2, [tx, ty] = gdStem(g, x, ph + 2, h, lean, R() < 0.5 ? 1 : 0, 2, R);
+        if(R() < 0.7) gdBell(g, tx, ty - 3, 10 + R() * 8, 5 + R() * 3, 2, R, 6 + R() * 6);
+        if(R() < 0.8) gdLeaf(g, x, ph - h * (0.3 + R() * 0.3), 8 + R() * 6, -Math.PI / 2 + (R() < 0.5 ? -1 : 1) * (0.7 + R() * 0.4), 2); }
+      else {                                                                      // from above
+        g.save(); g.translate(x, 0); gdThread(g, 0, (12 + R() * 34) / (n * 0.6), 2, R); g.restore();
+        if(R() < 0.5){ g.save(); g.translate(x + 5 + R() * 6, 0); gdThread(g, 0, (8 + R() * 20) / (n * 0.6), 2, R); g.restore(); } } }
+    g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(226,178,96,0.34)'; g.fillRect(0, 0, pw, ph); g.globalCompositeOperation = 'source-over';   // (in shadow against the light: honey-dark)
+    return {k: Fr.k, W, a: Fr.a, cv: gdSoft(cv, Fr.blur / n, Fr.s * n)};
+  });
+  // the honey: a warm grade multiplied over everything but her (white to cream, the edges and the foot to amber), and
+  // a bloom from above, screened on. Baked once at the game's size, drawn smooth
+  { const cv = mk(VW, VH), g = cv.getContext('2d');
+    g.fillStyle = 'rgb(255,248,234)'; g.fillRect(0, 0, VW, VH);
+    let q = g.createRadialGradient(VW * 0.32, -30, 20, VW * 0.4, VH * 0.4, VW * 0.85); q.addColorStop(0, 'rgba(255,255,252,1)'); q.addColorStop(0.5, 'rgba(255,250,240,0.6)'); q.addColorStop(1, 'rgba(236,196,130,0.5)');
+    g.fillStyle = q; g.fillRect(0, 0, VW, VH);
+    q = g.createLinearGradient(0, VH * 0.7, 0, VH); q.addColorStop(0, 'rgba(240,206,150,0)'); q.addColorStop(1, 'rgba(240,208,152,0.35)'); g.fillStyle = q; g.fillRect(0, 0, VW, VH);
+    const b = mk(VW, VH), h = b.getContext('2d');
+    q = h.createRadialGradient(VW * 0.3, -40, 10, VW * 0.3, -40, 260); q.addColorStop(0, 'rgba(255,226,160,0.55)'); q.addColorStop(0.5, 'rgba(255,214,140,0.18)'); q.addColorStop(1, 'rgba(255,210,130,0)');
+    h.fillStyle = q; h.fillRect(0, 0, VW, VH);
+    GD_ART.grade = cv; GD_ART.bloom = b; }
+  // a shaft of light: long, soft-edged, brighter at its top (drawn slanted, breathing, a few at once)
+  { const cv = mk(48, 256), g = cv.getContext('2d'), q = g.createLinearGradient(0, 0, 48, 0);
+    q.addColorStop(0, 'rgba(255,220,150,0)'); q.addColorStop(0.5, 'rgba(255,224,160,1)'); q.addColorStop(1, 'rgba(255,220,150,0)'); g.fillStyle = q; g.fillRect(0, 0, 48, 256);
+    g.globalCompositeOperation = 'destination-in'; const v = g.createLinearGradient(0, 0, 0, 256); v.addColorStop(0, 'rgba(0,0,0,1)'); v.addColorStop(0.75, 'rgba(0,0,0,0.35)'); v.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = v; g.fillRect(0, 0, 48, 256); GD_ART.shaft = cv; }
+  // bokeh: discs of light, each a soft disc with a brighter rim (a lens's), in honey, pale gold and warm white
+  GD_ART.bokeh = [[255, 196, 104], [255, 222, 150], [255, 244, 222]].map(([r, gg, bb]) => {
+    const N = 96, cv = mk(N, N), g = cv.getContext('2d'), c = N / 2;
+    let q = g.createRadialGradient(c, c, 0, c, c, c - 3); q.addColorStop(0, `rgba(${r},${gg},${bb},0.5)`); q.addColorStop(0.78, `rgba(${r},${gg},${bb},0.62)`); q.addColorStop(0.92, `rgba(${r},${gg},${bb},0.95)`); q.addColorStop(1, `rgba(${r},${gg},${bb},0)`);
+    g.filter = 'blur(1.5px)'; g.fillStyle = q; g.beginPath(); g.arc(c, c, c - 3, 0, 7); g.fill(); g.filter = 'none'; return cv; });
   // him, washed by the light: his colours mixed toward its white (her black never washed: drawn apart, game/her.js)
   { const keep = {...HERO_PAL};
     for(const k in HERO_PAL) HERO_PAL[k] = mixHex(HERO_PAL[k], '#fbf6ea', k === 'k' ? 0.32 : 0.46);
@@ -126,19 +178,35 @@ function gdBake(){
 const gdLayerX = (k, cx, W) => -Math.round(Math.min(W - VW, cx * k));
 function drawGDBack(cx){
   ctx.drawImage(GD_ART.sky, 0, 0);
-  for(const Lr of GD_ART.layers) ctx.drawImage(Lr.cv, gdLayerX(Lr.k, cx, Lr.cv.width), 0);
+  GD_ART.layers.forEach((Lr, d) => { gdDrawSoft(Lr.cv, -Math.min(Lr.W - VW, cx * Lr.k), 0, Lr.W, VH);
+    if(d === 0) gdBokeh(cx, 0); if(d === 1) gdBokeh(cx, 1); });                      // (bokeh between the rows, at their depths)
 }
-function drawGDGround(cx){ ctx.drawImage(GD_ART.ground, -cx, 0); }
-// the gold motes: rising, slowly, everywhere (screen space, at their own depths)
-const GD_MOTES = (() => { const R = rng(5); return Array.from({length: 34}, () => ({x: R() * 1600, y: R() * VH, v: 0.06 + R() * 0.14, k: 0.5 + R() * 0.7, ph: R() * 7, s: R()})); })();
-function gdMotes(cx, front){
+function drawGDGround(cx){ ctx.drawImage(GD_ART.ground, -cx, 0);
+  gdDrawSoft(GD_ART.groundLo, -cx, GD_FLOOR + 5, GD_W, VH - GD_FLOOR - 5); }
+// bokeh: discs of light drifting at their own depths (k: their pace against the camera; band 0, 1 behind him, 2 in
+// front), rising slowly, swaying, breathing. Nearer is bigger and fainter, as a lens has them
+const GD_BOKEH = (() => { const R = rng(5), out = [];
+  const band = (n, b, k0, k1, r0, r1, a0, a1) => { for(let i = 0; i < n; i++) out.push({b, x: R() * 1800, y: R() * VH, k: k0 + R() * (k1 - k0), r: r0 + R() * (r1 - r0),
+    a: a0 + R() * (a1 - a0), v: 0.04 + R() * 0.1, ph: R() * 7, c: R() < 0.45 ? 0 : R() < 0.6 ? 1 : 2}); };
+  band(34, 0, 0.18, 0.35, 1.2, 3.4, 0.35, 0.7); band(34, 1, 0.45, 0.8, 2, 6, 0.32, 0.6); band(22, 2, 1.25, 1.9, 6, 19, 0.2, 0.42);
+  return out; })();
+function gdBokeh(cx, b){
+  const sm = ctx.imageSmoothingEnabled, W = VW + 120; ctx.imageSmoothingEnabled = true;
+  for(const m of GD_BOKEH){ if(m.b !== b) continue;
+    const y = ((m.y - frame * m.v) % (VH + 60) + VH + 60) % (VH + 60) - 30, x = ((m.x - cx * m.k + Math.sin(frame * 0.006 + m.ph) * 6) % W + W) % W - 60;
+    ctx.globalAlpha = m.a * (0.7 + 0.3 * Math.sin(frame * 0.017 + m.ph)); ctx.drawImage(GD_ART.bokeh[m.c], x - m.r, y - m.r, m.r * 2, m.r * 2); }
+  ctx.globalAlpha = 1; ctx.imageSmoothingEnabled = sm;
+}
+// the honey light over all but her: the grade multiplied, the bloom and the shafts screened on, slowly breathing
+const GD_SHAFTS = [[30, 46, -0.32, 0], [118, 30, -0.28, 2.1], [196, 60, -0.36, 4.2], [286, 36, -0.3, 1.3]];   // [x, width, slant, phase]
+function drawGDHoney(cx){
   const sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = true;
-  for(const m of GD_MOTES){ if((m.k > 1) !== front) continue;
-    const y = ((m.y - frame * m.v) % (VH + 20) + VH + 20) % (VH + 20) - 10, x = ((m.x - cx * m.k + Math.sin(frame * 0.01 + m.ph) * 4) % 420 + 420) % 420 - 50;
-    const a = 0.35 + 0.35 * Math.sin(frame * 0.03 + m.ph);
-    ctx.fillStyle = `rgba(224,180,84,${(a * 0.28).toFixed(3)})`; ctx.beginPath(); ctx.arc(x, y, 1.6 + m.s, 0, 7); ctx.fill();
-    ctx.fillStyle = `rgba(214,160,60,${a.toFixed(3)})`; ctx.fillRect(x - 0.5, y - 0.5, 1, 1); }
-  ctx.imageSmoothingEnabled = sm;
+  ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(GD_ART.grade, 0, 0);
+  ctx.globalCompositeOperation = 'screen'; ctx.drawImage(GD_ART.bloom, 0, 0);
+  for(const [x0, w, sl, ph] of GD_SHAFTS){ const x = ((x0 - cx * 0.1) % 420 + 420) % 420 - 50;
+    ctx.globalAlpha = 0.16 + 0.1 * Math.sin(frame * 0.008 + ph);
+    ctx.save(); ctx.translate(x, -10); ctx.transform(1, 0, sl, 1, 0, 0); ctx.drawImage(GD_ART.shaft, 0, 0, w, VH + 20); ctx.restore(); }
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.imageSmoothingEnabled = sm;
 }
 // the flower: the mural's picture drawn at two (as the coral and kelp are), on a white stem; its light pink and soft
 function gdDrawFlowerAt(x, y, s){                                   // (the mural's flower: a cross of petals round a gold heart; x, y its middle)
@@ -200,12 +268,14 @@ function gdDrawHer(L, a){
 }
 // nearer than he is: her (drawn here, over his arms: she lies across them), the soft blooms, the motes, the flower's light
 function drawGDFront(L, cx){
+  drawGDHoney(cx);                                                                   // (over him and the garden; never her)
   ctx.save(); ctx.translate(-cx, 0); gdDrawHer(L, 1); ctx.restore();
   if(L.flower === 'stem' || L.flower === 'hand' || L.flower === 'held'){ const her = gdHerAt(L), fp = L.flower === 'stem' ? {x: GD_FLOWER.x, y: GD_FLOOR - 14} : L.flower === 'held' ? {x: her.x, y: her.y - 2} : gdFlowerPos(L, her) || {x: her.x, y: her.y};
     gdFlowerGlow(fp.x - cx + 0.5, fp.y + 0.5, 0.75 + 0.25 * Math.sin(frame * 0.02)); }
-  gdMotes(cx, false);
-  ctx.drawImage(GD_ART.fore, gdLayerX(GD_FORE_K, cx, GD_ART.fore.width), 0);
-  gdMotes(cx, true);
+  const [A, B] = GD_ART.fore;
+  gdDrawSoft(A.cv, -Math.min(A.W - VW, cx * A.k), 0, A.W, VH, A.a);
+  gdBokeh(cx, 2);
+  gdDrawSoft(B.cv, -Math.min(B.W - VW, cx * B.k), 0, B.W, VH, B.a);
   if(L.haze > 0){ const M = GD_MURAL.M, x = M.x + M.w / 2 - cx, y = M.y + M.h / 2, sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = true;   // the haze ahead, until the flower is his
     const q = ctx.createRadialGradient(x, y, 4, x, y, 80); q.addColorStop(0, `rgba(251,249,243,${L.haze.toFixed(3)})`); q.addColorStop(0.55, `rgba(251,249,243,${(L.haze * 0.92).toFixed(3)})`); q.addColorStop(1, 'rgba(251,249,243,0)');
     ctx.fillStyle = q; ctx.fillRect(x - 80, 0, 160, VH); ctx.imageSmoothingEnabled = sm; }

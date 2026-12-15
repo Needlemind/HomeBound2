@@ -2316,7 +2316,7 @@ His helmet has a gold sheen too. They're strong.
 
 ### The old voice, brought back
 **Decided (the owner's):** every one of the old voice's lines comes back on screen through the ending, each at its
-point, with its action happening on screen as it shows. **Proposed,** the seven lines in order (where each first spoke):
+point, with its action happening on screen as it shows. **Proposed,** the eight lines in order (where each first spoke; the Wreck's mural line, still to be written, would make nine):
 
 | Line | First heard | In the ending | What is happening |
 |---|---|---|---|
@@ -2327,9 +2327,11 @@ point, with its action happening on screen as it shows. **Proposed,** the seven 
 | HAVE YOU GOT THE STRENGTH? | The Coral (the push) | Part way up | His pace starts to drop |
 | YOU ARE A WRECK! | The Wreck | Near the top | He stumbles and goes down on one knee, holding her |
 | YOU WILL CRAWL IN THE END | The landing | The last stairs | He goes onto hands and knees and crawls, carrying her, to the top |
+| MIND YOU DON'T FALL! | The Crags' view | The bath | He lowers her into the water and lets her go |
 
-That gives the Stair its rhythm: four lines spaced up it, each one a step further gone. None after the top: the bath,
-the stillness and the rising have no words.
+That gives the Stair its rhythm: four lines spaced up it, each one a step further gone. The last line comes as he lets
+her go into the water: a warning about falling, said as he gives her up. None after that: his getting in, the
+stillness and the rising have no words.
 
 ### The eggs
 - **Every player ends with a new jelly** (the owner's), whatever its colour, never teal. That is what the bath's egg
@@ -2463,6 +2465,7 @@ dry, no bar. One floor (3930) under low roofs, west to east:
 
 | Date | Change |
 |---|---|
+| 2026-12-15 | The ending's old voice: MIND YOU DON'T FALL! (the Crags' view) added, eighth, as he lowers her into the bath and lets her go (proposed); the Wreck's mural line, when written, makes nine. Docs only. |
 | 2026-12-15 | The ending, the owner's answers: the Garden a level of its own, the precursor to the Stair (the final level), not part of the Lost City, which ends at its lift where she goes still (YOU ARE ALONE...); he crawls the last of the Stair; every old voice line back on screen through the ending, each with its action (placing proposed); every player ends with a new jelly, never teal: the bath's egg, the mural's missing piece, shown before the rising, orange when it's the only one; at most ten jellies and Jelly, though eleven eggs can be found; the homecoming a wipe from the landing's door to the Kestrel where he left her, and his goodbye to Jelly. Eight points still to settle, each proposed (section 9). Docs only. |
 | 2026-12-15 | The ending (the owner's; section 9, nothing built): the Garden beyond the makers, white and gold, Jelly black in his arms, the flower alone, the mural, fade to white; the final level a long stairway to the watchers' heaven, vast jellies round a glass-sided bath of teal water with an egg in it; he puts her in, gets in after her, his air runs out and he goes still; on the Gold theme they rise together, she full teal with a gold sheen, his helmet gold; a jelly for each egg, the tally emptied, an orange one for the last egg; a door east; they step out of the landing's sealed door, no watcher birds, the Kestrel, a young jelly on his pack. Replaces the building, the device, and the eggs hatching behind the nursery door. Ten points to settle, each with a proposal (section 9). |
 | 2026-12-15 | The Lost City's chapter 2, the owner's decision: a quick swimmer can skip the dome and reach room 3 on one bar. Leave it: well done them. |

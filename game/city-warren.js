@@ -29,7 +29,7 @@ const lwHolds = L => !!L.lwLoss || !!L.caught || !!L.lwFall;
 function lwReset(L){
   L.ch3 = L.cp >= LC_CP_WARREN; L.stingLost = L.cp >= LC_CP_LOSS;
   L.lwLoss = null; L.caught = null; L.lwFall = null; L.dud = null;
-  L.scut = []; L.wave = 0;
+  L.scut = []; L.wave = 0; L.threat = 0; if(SND.lostCityThreat) SND.lostCityThreat(0);
   if(L.ch3){ L.air = null; LC.sting = !L.stingLost; LC.stingRest = 0; }                       // (dry: no bar; her sting never rests here)
   else { LC.sting = true; LC.stingRest = 0.5; }
   L.chase = L.stingLost ? {front: LC_CP[LC_CP_LOSS].x - LW_CHASE.lead, t: 0} : null;
@@ -45,6 +45,21 @@ function lwChapterStart(L){
   lsCheckpoint(L, LC_CP_WARREN); SND.sfx('grind', 0.7, 0, 0.5); SND.lostCity(2, 0.3);
 }
 
+// the music's tension (game/score.js's city theme): up as they come on screen, a run's pitch in the chase; it drops
+// out at her dud lash (the held breath before he runs), and eases back down when they're gone
+function lwThreatWant(L){
+  if(L.reachOn || !lwOn(L)) return 0;
+  if(L.caught) return 1;
+  if(L.lwLoss){ const t = L.lwLoss.t, T = LW_LOSS_T; return t < T.dud ? 0.8 : t < T.turn ? 0 : 1; }
+  if(L.chase) return 1;
+  const n = (L.scut || []).filter(S => (S.mode === 'rush' || S.mode === 'out') && S.x > camX - 20 && S.x < camX + VW + 20).length;
+  return n ? Math.min(0.85, 0.45 + 0.1 * n) : 0;
+}
+function lwThreat(L){
+  const w = lwThreatWant(L), k = L.threat || 0, dud = L.lwLoss && L.lwLoss.t >= LW_LOSS_T.dud && L.lwLoss.t < LW_LOSS_T.turn;
+  L.threat = dud ? 0 : w > k ? Math.min(w, k + 1 / 50) : Math.max(w, k - 1 / 200);             // (in over a second, out over three; cut dead at the dud)
+  if(SND.lostCityThreat) SND.lostCityThreat(L.threat);
+}
 function lwTick(L){
   if(lwHolds(L)){ for(const Ls of STING.lashes) Ls.t++; STING.lashes = STING.lashes.filter(Ls => Ls.t < STING_LASH);   // (her last lashes play out through a held
     if(JELLY.sting > 0) JELLY.sting = Math.max(0, JELLY.sting - 1 / STING_BACK); }                                       //  moment: sting.js's tick doesn't run in one)
@@ -52,6 +67,7 @@ function lwTick(L){
   if(L.caught) lwCaughtTick(L);
   if(L.lwFall) lwFallTick(L);
   if(L.dud && ++L.dud.t >= 30) L.dud = null;
+  lwThreat(L);
   for(const S of L.scut || []) if(S.mode === 'stung' || S.mode === 'flee') lwScutMove(S);   // (they go on fleeing through a held moment)
 }
 function lwUpdate(L){

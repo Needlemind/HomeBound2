@@ -70,7 +70,7 @@ Object.assign(GAME, {
   },
   drawBanners(){ const B = levelPlay(); if(!gameover && !(B.hidePauseBtn && B.hidePauseBtn()) && !(B.hold && B.hold())) drawEggTally(); },   // Jelly's eggs, ten dark ones lit as he finds them (game/kit.js)
   guide: () => guideTarget(),
-  onReset(){ JELLY.bleach = 0; JELLY.dark = 0; JELLY.helm = false; if(SND.lostCity) SND.lostCity(0, 0); guideReset(); watchReset(); if(LEVEL.eggs) eggsReset(LEVEL.eggs); },
+  onReset(){ JELLY.bleach = 0; JELLY.dark = 0; JELLY.helm = false; if(SND.lostCity){ SND.lostCity(0, 0); SND.lostCityThreat(0); } guideReset(); watchReset(); if(LEVEL.eggs) eggsReset(LEVEL.eggs); },
   drawEnd(t){
     if(CUR.drawEnd) return CUR.drawEnd(t);
     ctx.fillStyle = 'rgba(2,6,14,0.85)'; ctx.fillRect(60, 60, VW - 120, 70);

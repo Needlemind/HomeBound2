@@ -2306,6 +2306,12 @@ dry, no bar. One floor (3930) under low roofs, west to east:
   a scripted glide, holding right: 26 seconds under her, rising in each column, landing on the Terraces' second tier.
   Lost in the void (let go of her, below 4440): black, back on the mouth's ledge.
 - **The Terraces' first tiers** (three, 50 apart): on the top one, the end: the fade, THE TERRACES (more to come).
+- **The music's tension (the owner's: "up the tension when the scuttlers are on screen"):** under the city theme,
+  never replacing it: a low pulse grinding E against F that quickens with them, their legs ticking all round, a high
+  cluster trembling, her heart racing; the lullaby pulls back under it. It rises as they come on screen (more of
+  them, more of it), drops dead at her dud lash (the held breath), comes back full as he turns to run, with drums for
+  the chase, and eases away over three seconds when they're gone. In the swarm about 1.4 times as loud as the theme
+  alone; the chase about 2.6 times.
 - **The look:** the warren lightening as it goes (the city's rule, dark to light: at their door the far ledge's dim
   teal, the hall dim and cool, paler stone and light through the gallery and the run, near white by their duct, into
   the void's white; their lamps still lit, two broken), scored walls, heaps of their broken
@@ -2332,6 +2338,7 @@ dry, no bar. One floor (3930) under low roofs, west to east:
 
 | Date | Change |
 |---|---|
+| 2026-12-15 | The music's tension with the scuttlers on screen (the owner's): a layer under the city theme, rising with them, dead at her dud lash, full in the chase (`SND.lostCityThreat`). |
 | 2026-12-14 | Working rule changed (the owner's): `tests/reach.js` is no longer a merge gate; it's run only when a level adds one-way ground (a drop, a one-way door, a fall that strands him), in the background. Play tests are the real check (tests/README.md). Chapter 3 merged to main without a final reach pass. |
 | 2026-12-14 | The warren's light put right (the owner's: "I thought the plan was for this level to get lighter, and whiter as it went on?"): it lightens east from their door to the void, as the city's rule says; its lamps lit; the seam at their door gone. Light and art only. |
 | 2026-12-14 | Scuttler art pass (owner: "too basic"): bigger, segmented, legs with a gait, mandibles, antennae; their own green light and amber eyes so a swarm reads in the dark; riders and roof-hangers in the chase. Art only. |

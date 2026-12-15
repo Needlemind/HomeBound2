@@ -764,7 +764,8 @@
   // a tritone (B flat) where a lullaby would rest; a ghost of a voice, far off, wordless; long breaths of air rising;
   // and her heart, faint, under it. A: the box alone over the hum. B: its lullaby. C: the lullaby answered, sinking by
   // half steps. D: the ghost (the box out of tune, the voice, a swell). B again, and E: the box winding down. With each
-  // power she loses (SND.lostCity) a voice of it goes. Takes over from the grey theme as the passage's runes wake ═══
+  // power she loses (SND.lostCity) a voice of it goes. With the scuttlers on screen (SND.lostCityThreat), tension under it. Takes
+  // over from the grey theme as the passage's runes wake ═══
   const LCC = {
     Em9:    { pad: [52, 59, 62, 66], arp: [64, 67, 71, 74, 78], bass: 40 },
     'F/E':  { pad: [53, 57, 60, 64], arp: [65, 69, 72, 76, 77], bass: 40 },
@@ -793,7 +794,7 @@
       if (row % 2 === 0 && keep(4) && !(S.wind && bar === 3 && row > 4)) {                                   // the music box: an eighth a note,
         const k = LC_BOX[(row / 2) % 6], wd = S.wind ? 1 + bar * 0.35 : 1;                                     //  winding down at the end
         if (!(S.wind && row % (2 * Math.ceil(wd)) !== 0)) note(t + (S.wind ? bar * 0.02 * (row / 2) : 0), c.arp[k % c.arp.length] + 12, 4 * R, PR.box,
-          { v: (row === 0 ? 0.62 : 0.42) * (S.lead && keep(2) ? 0.75 : 1), pan: -0.45 + (row / 12) * 0.9, cents: cents() }); }
+          { v: (row === 0 ? 0.62 : 0.42) * (S.lead && keep(2) ? 0.75 : 1) * (1 - 0.4 * ST.LCM.threat), pan: -0.45 + (row / 12) * 0.9, cents: cents() }); }
       if (S.lead && keep(3)) for (const [m, len] of at(S.lead, bar, row)) { const d = len * R * 0.97;            // the tune: the box, an octave up, sweet and
         note(t, m + 12, d, PR.box, { v: S.ghost ? 0.5 : 0.75, pan: 0.15, cents: cents() * 0.6 });               //  wrong; doubled by a thread of a voice
         note(t, m, d, PR.thin, { v: S.ghost ? 0.5 : 0.62, pan: -0.1 });
@@ -803,6 +804,17 @@
       if (!S.intro && row === 0 && bar === 2 && keep(1)) note(t, [88, 95], 10 * R, PR.ghost, { v: 0.22, pan: -0.7 });   // high, far off: a ghost's sigh
       if (row === 0 || row === 6) hit(t, 'heart', (row ? 0.09 : 0.15) * (1 - 0.18 * lost), { rev: 0.5 });     // her heart, faint
       if (S.wind && bar === 3 && row === 0) hit(t, 'breath', 0.06, { rate: 0.45, rev: 0.95 });
+      // the scuttlers (ST.LCM.threat, from city-warren.js): under the lullaby, a low pulse grinding E against F, quickening
+      // with them; their legs, ticking all round; a high cluster trembling; her heart racing; in the chase, the drums
+      const th = ST.LCM.threat; if (th > 0.02) {
+        const half = row < 6 ? 0 : 1, root = (bar + half) % 2 ? 29 : 28, every = th > 0.7 ? 1 : th > 0.4 ? 2 : 3;
+        if (row % every === 0) note(t, root, every * R * 0.9, PR.reese, { v: (0.18 + 0.32 * th) * (row % 3 === 0 ? 1 : 0.7), pan: 0 });
+        if (row % 3 === 0) note(t, root + 12, 2.5 * R, PR.sub, { v: 0.3 * th });
+        if (row % 2 === 1 || (th > 0.6 && Math.random() < 0.5)) hit(t + Math.random() * 0.02, Math.random() < 0.5 ? 'hat' : 'shaker', 0.05 + 0.09 * th, { rate: 1.4 + Math.random() * 0.8, pan: Math.random() * 1.6 - 0.8 });
+        if (th > 0.35 && row % 2 === 0) note(t, [76, 77], 2 * R, PR.str, { v: 0.1 + 0.16 * th, bright: 1.2, pan: 0.4 * Math.sin(row) });
+        if (th > 0.6 && (row === 3 || row === 9)) hit(t, 'heart', 0.12 * th, { rev: 0.3 });
+        if (th > 0.85){ if (row === 0 || row === 6) hit(t, 'boom', 0.35 * th, { rev: 0.4 }); if (row === 9 || (bar % 2 === 1 && (row === 10 || row === 11))) hit(t, 'tom', 0.3 * th, { rate: 0.9 + 0.05 * (row % 3) }); }
+      }
     },
   });
 })();

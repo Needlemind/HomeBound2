@@ -17,7 +17,7 @@ const LT_FELL = {crouch: 34, look: [34, 74], end: 80};             // the first 
 const LT_TRY = {reach: 90, k: 0.62, hold: 24, fall: 26};          // the dead door: her reach, slower than ever, short
 const LT_END = {slide: [50, 110], drop: 118, land: 126, turn: 136, kneel: [148, 210], call: 228, walk: 240};   // the slip and the catch (frames)
 const LT_RIDE = {step: 26, shut: [34, 52], hum: 54, go: 84, top: 15, white: [104, 170], fin: 164};   // in the lift: stepped in (the screen's depth), shut, gone up
-const LT_HER = {her: true, held: true};                           // (P.carry while he holds her: his arms, the kit's c_ poses)
+const LT_HER = {her: true, held: true, keep: true};                           // (P.carry while he holds her: his arms, the kit's c_ poses)
 const LT_BLACK = {rim: '#5a606c', tend: '#1a1c22', tip: '#8a90a0', line: '#1a1c22'};   // her, spent: shiny black (rim and tips: the sheen)
 
 const ltOn = L => L.cp >= LC_CP_TERR || !!L.ch4;
@@ -114,6 +114,8 @@ function ltWatchTick(L){
 // Jump: into the screen, not along it); its glass shuts, it hums, and it goes up its shaft fast, out of sight. White ──
 function ltEndStart(L){ L.ltEnd = {t: 0, ph: 'slip'}; P.vx = 0; P.dir = 1; L.ltHer = null; }
 const ltAtLift = () => Math.abs(P.x + 5 - (LT_LIFT.x + LT_LIFT.w / 2)) < 9 && P.grnd && Math.abs(lcFeet() - LT_CROWN.y) < 1;
+const ltAtDoor = L => !!L.ltEnd && L.ltEnd.ph === 'walk' && ltAtLift();      // (at the lift's open door, her in his arms: Up takes them in)
+PLAY_LC.jumpLabel = () => ltAtDoor(LEVEL) ? 'UP' : null;                       // (the touch Jump button says UP there, and only there: the owner's)
 function ltEndTick(L){
   const Q = L.ltEnd, t = ++Q.t, T = LT_END;
   if(Q.ph === 'slip'){ P.vx = 0;
@@ -258,7 +260,9 @@ function ltDrawLift(L){
   for(let i = 0; i < 3; i++){ const sx = X + 4 + i * 8; ctx.fillStyle = 'rgba(255,255,255,0.28)'; ctx.fillRect(sx, y0 + 6 + i * 3, 1, 10); ctx.fillRect(sx + 1, y0 + 4 + i * 3, 1, 4); }   // (a gleam)
   R(X - 1, y0, W + 2, 3, '#c8d2d6'); R(X - 1, y0, W + 2, 1, '#eef4f6'); R(X + 2, y0 + 3, W - 4, 1, inn && t > LT_RIDE.hum ? '#c8fff0' : '#8affe8');   // (its cap, its light)
   R(X - 1, y0 + H - 2, W + 2, 2, '#aab4ba'); R(X - 1, y0, 1, H, '#aab4ba'); R(X + W, y0, 1, H, '#aab4ba');
-  if(!inn && Q && Q.ph === 'walk' && ltAtLift() && (frame >> 4) & 1){ const cx = X + W / 2; R(cx - 1, y0 - 14, 3, 1, '#8affe8'); R(cx - 2, y0 - 13, 1, 1, '#8affe8'); R(cx + 2, y0 - 13, 1, 1, '#8affe8'); }   // (in: up)
+  if(ltAtDoor(L)){ const cx = X + W / 2;
+    if((frame >> 4) & 1){ R(cx - 1, y0 - 14, 3, 1, '#8affe8'); R(cx - 2, y0 - 13, 1, 1, '#8affe8'); R(cx + 2, y0 - 13, 1, 1, '#8affe8'); }   // (in: up)
+    if(!TOUCH){ for(const [a, b] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) px('UP', cx - 3 + a, y0 - 22 + b, '#0a1a1e'); px('UP', cx - 3, y0 - 22, '#8affe8'); } }                                          // (a keyboard: the word over the door; a touch screen's Jump button says it)
 }
 // the light: dark under the tiers above (the void's white falling away behind him), paling to the crown's white
 const LT_AMB = [[11400, 228, 228, 236], [11690, 120, 128, 140], [11790, 58, 68, 82], [12300, 64, 74, 88], [12560, 104, 112, 124], [13100, 160, 166, 176], [13760, 208, 210, 218], [14160, 238, 238, 242], [LC_W, 246, 246, 248]];

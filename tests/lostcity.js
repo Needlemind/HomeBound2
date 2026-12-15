@@ -502,7 +502,16 @@ let r;
   check('the end: she slips off his pack to the stone; he kneels, stands with her in his arms (the crown his now); carries her to the glass lift in the back wall; Up, in; it shoots up out of sight; the white, THE GARDEN, under the Black Theme; the level won',
     r.song === 'black' && r.t >= 0 && r.away && r.down && r.knelt && r.turned && r.carry && r.stay && r.at >= 0 && r.inn && r.hid && r.gone && r.w >= 0 && r.white > 0.8
     && r.fin.still && r.fin.white && r.fin.b === 'THE GARDEN' && r.gameover && r.win && r.cp === 0 && r.song2 === 'black', r);
+  r = await p.evaluate(() => { fresh(10); stand(LT_SLIP - 4, LT_CROWN.y); go(2); until(() => LEVEL.ltEnd && LEVEL.ltEnd.ph === 'walk', 400, []);
+    const lab = () => { draw(); return document.querySelector('#bJ span').textContent; }, away = lab();
+    for (let i = 0; i < 4; i++){ go(1, ['ArrowDown']); go(3); } const kept = P.carry === LT_HER && LT_HER.held && !P.crouch;
+    until(() => ltAtLift(), 400, ['ArrowRight']); go(2); const at = lab();
+    for (let i = 0; i < 3; i++){ go(1, ['ArrowDown']); go(3); } const kept2 = P.carry === LT_HER; go(1, ['ArrowUp']); const inn = LEVEL.ltEnd.ph === 'in', after = lab();
+    return {away, kept, at, kept2, inn, after}; });
+  check('the end: Down never sets her down (she isn\'t a stone); the touch Jump button says UP at the lift\'s door, and only there',
+    r.away === 'JUMP' && r.kept && r.at === 'UP' && r.kept2 && r.inn && r.after === 'JUMP', r);
   await p.evaluate(() => { fresh(10); stand(LT_SLIP - 4, LT_CROWN.y); go(2); go(LT_END.walk + 10); }); await shot('ch4_held');
+  await p.evaluate(() => { fresh(10); stand(LT_SLIP - 4, LT_CROWN.y); go(2); until(() => LEVEL.ltEnd && LEVEL.ltEnd.ph === 'walk', 400, []); until(() => ltAtLift(), 400, ['ArrowRight']); until(() => (frame >> 4) & 1, 40, []); }); await shot('ch4_door');
   await p.evaluate(() => { fresh(10); stand(LT_SLIP - 4, LT_CROWN.y); go(2); until(() => LEVEL.ltEnd && LEVEL.ltEnd.ph === 'walk', 400, []); until(() => ltAtLift(), 400, ['ArrowRight']); go(2); go(1, ['ArrowUp']); go(LT_RIDE.go + 8); }); await shot('ch4_lift');
   r = await p.evaluate(() => { fresh(9); stand(12500, LT_B1.y); go(2); LEVEL.ltW.x = P.x - 100; LEVEL.ltW.y = P.y - 58; let near = 9999, far = 0;
     for (let i = 0; i < 400; i++){ go(1, ['ArrowRight']); const d = Math.hypot(LEVEL.ltW.x - P.x - 5, LEVEL.ltW.y - P.y); near = Math.min(near, d); far = Math.max(far, d); }

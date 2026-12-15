@@ -731,7 +731,7 @@ function carrySeat(C, s, k){ k.stone = s; s.socket = k; s.x = k.x - 4; s.y = k.y
   const ok = !socketSputters(C, k); SND.sfx(ok ? 'chime' : 'hum', ok ? 1.1 : 0.5, kitPan(k.x), 0.7);
   if(C.onSeat) C.onSeat(k, ok); }
 function carryPutDown(C){                            // set it down: into a socket in front of him, or on the ground
-  const s = P.carry; if(!s) return;                   // (a level can call it too: he puts it down to watch a scene)
+  const s = P.carry; if(!s || s.keep) return;                   // (a level can call it too: he puts it down to watch a scene)
   const fx = P.x + P.w / 2 + P.dir * 9, feet = P.y + P.h;
   const k = C.sockets.find(k => !k.stone && Math.abs(k.x - fx) < 11 && Math.abs(k.y - feet) < 3);
   s.held = false; P.carry = null; s.vx = 0; s.vy = 0;
@@ -743,7 +743,7 @@ function carryPutDown(C){                            // set it down: into a sock
 function updateCarry(C){
   const d = !!(K['ArrowDown'] || K['KeyS'] || touchCrouch), edge = d && !C.prev; C.prev = d;
   if(edge && P.grnd && carryTakesDown(C)){            // (only then: away from stones, Down crouches as ever)
-    if(P.carry) carryPutDown(C);
+    if(P.carry){ if(!P.carry.keep) carryPutDown(C); }   // (keep: not a stone, never set down, e.g. the Terraces' end: her, in his arms)
     else if(!stoneNear(C)){ const s = stoneNear(C, true); if(s && C.onPinned) C.onPinned(s); }   // he tries, and it won't come
     else { const s = stoneNear(C);
       if(s){ if(s.socket){ s.socket.stone = null; s.socket = null; } s.held = true; P.carry = s; P.vx = 0; SND.sfx('grind', 1.6, kitPan(s.x), 0.4); } }

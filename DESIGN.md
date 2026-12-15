@@ -2579,6 +2579,7 @@ heavy landings. As built (supersedes the dead door's long way, the shaft and the
 
 | Date | Change |
 |---|---|
+| 2026-12-15 | The Terraces' end, from the owner's play: Down no longer sets Jelly down (she vanished); at the lift's door, and only there, the touch Jump button reads UP, and on a keyboard the word UP shows over the door above the blinking chevron. |
 | 2026-12-15 | The owner's: the old voice's YOU ARE ALONE... plays out at the start of the Garden, not in the Lost City (section 9's table and the Lost City's notes updated). |
 | 2026-12-15 | The owner's: no chapter 5 in the Lost City. THE TERRACES (its lift into the white) is its end; the Garden is the next level. The crown's halls aren't built; the Terraces unchanged until the owner's play-through. |
 | 2026-12-15 | THE TERRACES reworked from the owner's play (see its plan, "Reworked"): the undercroft a maze (two storeys, a loop, a wall of dead doors, a second grate to the cellar); the shaft's rim ledges and columns; a sunken court and hanging terraces with a dead-end overlook; the arrow after 40 seconds; the stair gone, the glass lift in its place (Up, in, up and away, the white); the city beyond in three parallax layers through the cut-open back wall; carved platforms; the Black Theme under the chapter and the white. |

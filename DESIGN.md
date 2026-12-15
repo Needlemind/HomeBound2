@@ -2334,7 +2334,16 @@ THE GARDEN, about 75 seconds, flat, one road east (1,240 wide).
 - **The end:** the white spreads out of the crack, her black last. The card: THE GARDEN / THE STAIR (MORE TO COME,
   until it's built).
 - **Look:** white and gold, grown, not built: shapes from her own body (bells, threads, tentacle stems), light shafts,
-  drifting motes, a blurred foreground. Barnes washed pale by the light; she is never washed. No watchers. The egg
+  drifting motes, a blurred foreground. Barnes washed pale by the light; she is never washed.
+  **The art pass (the owner's, 2026-12-15: "too pixelated - we need some honey light in here to set it apart a little.
+  This is heaven. It should be a mystery. Add more blurred items in the foreground and some bokeh rich particles
+  floating around"):** a lens's depth of field. Only his plane is in the game's pixels (his path, him, her, the flower,
+  the mural); the rows behind him are soft, softer the further; the ground's face below his path is soft too. Honey
+  light over everything but her: white at the heart, honey toward the edges and the foot, a bloom from above, slow
+  shafts. Two rows of things nearer than he is, far out of focus and honey-dark against the light (bells on stems
+  from below, gold threads and bells hanging from above), never low where he stands still. Bokeh drifting behind him
+  and in front: discs of honey, pale gold and warm white with bright rims. *This is the Garden's own exception to
+  "pixels for things, smooth for light" (section 2's look), by the owner's request: heaven is out of focus.* No watchers. The egg
   tally hidden. The arrow (after a long wait, 20 seconds) points to the flower, then the mural.
 - **Password:** PETAL, a stand-in: the owner's to choose.
 
@@ -2620,6 +2629,7 @@ heavy landings. As built (supersedes the dead door's long way, the shaft and the
 
 | Date | Change |
 |---|---|
+| 2026-12-15 | The Garden's art pass (the owner's: "too pixelated... honey light... a mystery"): depth of field (only his plane in pixels; the rows behind him and the ground's face soft), honey light (a warm grade, a bloom, slow shafts; never on her), two blurred rows in front, bokeh behind and in front. The Garden's own exception to pixels for things. |
 | 2026-12-15 | The owner's: the flower's theme in the jukebox, as THE FLOWER THEME after the Garden's song (its own cut, `flowerjb`: the theme and one held phrase, about 23 seconds, looping; in the level it holds on E over D to the mural). |
 | 2026-12-15 | THE GARDEN built (level 10; section 9, as approved by the owner: "All brilliant. Let's do this"): out of the white, her black first; the slow walk carrying her (no run, jump or crouch; the hitch; he finishes his step and bows), the flower in view lifts his head, the pick (kneeling, she never put down) and the flower's theme, the mural ivory and gold with no ping, the white from the crack, her last. The old voice heavenly from the Lost City's lift on (the owner's): YOU ARE ALONE held from the lift, over the white and the end card (now THE LOST CITY / THE GARDEN, on white), fading as the flower comes into view. ARE YOU QUICK ENOUGH? no longer the Garden's: its place in the ending Open. No warning before the end (section 5's proposal retired); the ping kept only for the Stair (section 5 changed). Password PETAL, a stand-in. The test area is now level 11. |
 | 2026-12-15 | The owner's go-ahead: in chapter 4, lost in the void (walked back off the Terraces) puts him back on the Terraces' top tier, not the duct's mouth, where he was stranded without her chute. |

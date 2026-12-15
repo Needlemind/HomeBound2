@@ -44,6 +44,7 @@ A bug found and not yet fixed: put `open` in Date, and the day when it's fixed.
 | 2026-12-15 | Claude | test | tests/lostcity.js: the chapter 2 stone-blackout check still expected the stone to go home after the fix that leaves it at his feet; it failed, unseen (only the output's tail was read), and went to main so. The check now asserts the new rule |
 | 2026-12-15 | Claude | game | The Lost City's void: its near layer (chains) was drawn every frame from the void's mouth to the level's east end, about 14ms a frame for nothing on screen past the void (chapter 3's last stretch, and all of chapter 4 once the level grew); now only over the void, and not once its last chain is by |
 | 2026-12-15 | the owner | game | The Terraces' end: with Jelly in his arms, Down set her down like a stone and she vanished (the kit's carry put down whatever he held). A carried thing marked `keep` is never set down |
+| 2026-12-15 | Claude (reach) | game | The Lost City, chapter 4: walked back west off the Terraces into the void, he was put back on the duct's mouth (chapter 3's rule), across the void with her chute spent: stranded, only Restart out. Now, with no chute, he's put back on the Terraces' top tier |
 
 ## Recovered from history
 

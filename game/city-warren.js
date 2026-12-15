@@ -228,6 +228,8 @@ function lwCaughtTick(L){
 }
 // lost in the void (fallen below its warm air): black, and back on its mouth's ledge
 function lwToMouth(){ const L = LEVEL; if(L && L.chase){ L.chase = null; L.fallers = []; L.thrown = []; }
+  if(L && L.noChute){ const C = LC_CP[LC_CP_TERR];                 // chapter 4 (her chute spent): back on the Terraces' top tier, where
+    P.x = C.x; P.y = C.y - STAND_H; P.vx = 0; P.vy = 0; P.grnd = true; P.chute = false; P.fold = 0; P.leaveB = C.y; P.apexY = P.y; P.dir = 1; return; }   // he landed (the mouth: stranded)
   P.x = LW_MOUTH.x0 + 10; P.y = LW_FLOOR - STAND_H; P.vx = 0; P.vy = 0; P.grnd = true; P.chute = false; P.fold = 0; P.leaveB = LW_FLOOR; P.apexY = P.y; P.dir = 1; }
 function lwFallStart(L){ L.lwFall = {t: 0}; SND.sfx('drop', 0.6, 0, 0.4); }
 function lwFallTick(L){

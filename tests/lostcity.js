@@ -524,6 +524,9 @@ let r;
   r = await p.evaluate(() => [8, 9, 10].map(cp => { fresh(cp); go(2); return {cp, dark: JELLY.dark, chute: CHUTE.has(), chase: !!LEVEL.chase, flock: LEVEL.flock.length, card: LEVEL.card && LEVEL.card.b, x: Math.round(P.x), song: SND.song, gw: LEVEL.guideWait}; }));
   check('resumed in chapter 4 (each checkpoint): black, no chute, no chase, the one watcher, THE TERRACES, the Black Theme; the arrow only after forty seconds lost',
     r.every(c => c.dark === 5 && !c.chute && !c.chase && c.flock === 1 && c.card === 'THE TERRACES' && c.song === 'black' && c.gw === 2400), r);
+  r = await p.evaluate(() => { fresh(LC_CP_TERR); go(5); let fell = false; const t = until(() => { if (LEVEL.lwFall) fell = true; return fell && !LEVEL.lwFall; }, 2500, ['ArrowLeft']); go(5);
+    return {t, fell, x: Math.round(P.x), feet: feet(), want: [LC_CP[LC_CP_TERR].x, LT_TOP.y], noChute: LEVEL.noChute}; });
+  check('chapter 4: walked back off the Terraces into the void (no chute), black, and back on their top tier where he landed, not stranded on the mouth', r.fell && r.t >= 0 && Math.abs(r.x - r.want[0]) < 8 && r.feet === r.want[1] && r.noChute, r);
   r = await p.evaluate(() => { fresh(7); go(2); const before = {song: SND.song, gw: LEVEL.guideWait}; LEVEL.chase = null; stand(LW_TERR[0][0] + 20, LW_TERR[0][1]); go(160, ['ArrowRight']); return {before, song: SND.song, gw: LEVEL.guideWait}; });
   check('the Black Theme comes as she goes black on landing (before it, the city\'s); the arrow\'s wait with it', r.before.song === 'city' && r.before.gw === 420 && r.song === 'black' && r.gw === 2400, r);
   r = await p.evaluate(() => { fresh(10); const Ls = LT_ART.layers, o = (cx, cy) => Ls.map(Lr => ltOrigin(Lr, cx, cy).x);

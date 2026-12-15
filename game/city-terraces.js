@@ -196,26 +196,9 @@ function ltPaintBack(g){
   const q = g.createLinearGradient(x0, 0, x1, 0); for(const [x, c] of LT_WALL_C) q.addColorStop((x - x0) / (x1 - x0), c); g.fillStyle = q; g.fillRect(x0, y0, x1 - x0, y1 - y0);
   const v = g.createLinearGradient(0, y0, 0, y1); v.addColorStop(0, 'rgba(0,0,0,0.2)'); v.addColorStop(0.6, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,0.3)'); g.fillStyle = v; g.fillRect(x0, y0, x1 - x0, y1 - y0);
   for(let x = lcBakeFrom(x0, 3); x < Math.min(x1, LC_BAKE.x1); x += 3) for(let y = y0; y < y1; y += 3){ const n = lcNoise(x, y, 30); if(n > 0.66){ g.fillStyle = `rgba(20,26,32,${((n - 0.66) * 0.6).toFixed(2)})`; g.fillRect(x, y, 3, 3); } }
-  // the shaft, open: the city across it, tier on tier, three deep, paler and hazier the further; their windows lit
-  { const x0 = LT_SHAFT.x0 - 20, x1 = LT_FT.x0 + 30, top = 3900, sky = g.createLinearGradient(0, top, 0, LC_H);
-    sky.addColorStop(0, '#c4c8cc'); sky.addColorStop(0.55, '#8e959b'); sky.addColorStop(1, '#4a5258'); g.fillStyle = sky; g.fillRect(x0, top, x1 - x0, LC_H - top);
-    g.save(); g.beginPath(); g.rect(x0, top, x1 - x0, LC_H - top); g.clip();
-    for(const [d, base, col, win] of [[0, 4150, [150, 156, 162], 0.25], [1, 4260, [104, 112, 118], 0.45], [2, 4370, [62, 70, 78], 0.7]]){
-      let x = x0 - 10 - d * 17; while(x < x1){ const w = 34 + Math.round(hash2(x, 40 + d) * 40), h = 60 + Math.round(hash2(x, 50 + d) * 110), y = base - h;
-        g.fillStyle = `rgb(${col.join(',')})`; g.fillRect(x, y, w - 3, LC_H - y);
-        g.fillStyle = `rgb(${col.map(c => Math.min(255, c + 26)).join(',')})`; g.fillRect(x, y, w - 3, 1);                         // (each tier's lip, lit)
-        for(let wy = y + 8; wy < Math.min(LC_H, y + h + 120); wy += 14) for(let wx = x + 4; wx < x + w - 8; wx += 7){ const q = hash2(wx, wy);
-          if(q < 0.55){ g.fillStyle = q < 0.12 ? `rgba(150,255,230,${win})` : `rgba(${col.map(c => c - 18).join(',')},1)`; g.beginPath(); g.roundRect(wx, wy, 3, 5, [1.5, 1.5, 0, 0]); g.fill(); } }
-        x += w; }
-      const hz = g.createLinearGradient(0, base - 200, 0, base + 60); hz.addColorStop(0, 'rgba(200,204,208,0)'); hz.addColorStop(1, `rgba(200,204,208,${0.18 - d * 0.05})`);
-      g.fillStyle = hz; g.fillRect(x0, base - 200, x1 - x0, 260); }
-    g.restore();
-    for(const [x, dir] of [[x0, 1], [x1, -1]]){ const q = g.createLinearGradient(x, 0, x + dir * 14, 0); q.addColorStop(0, 'rgba(20,26,32,0.6)'); q.addColorStop(1, 'rgba(20,26,32,0)');   // (the opening's sides: in shadow, a lip lit)
-      g.fillStyle = q; g.fillRect(Math.min(x, x + dir * 14), top, 14, LC_H - top); g.fillStyle = 'rgba(220,224,228,0.7)'; g.fillRect(x - (dir > 0 ? 1 : 0), top, 1, LC_H - top); }
-    g.fillStyle = 'rgba(220,224,228,0.7)'; g.fillRect(x0, top, x1 - x0, 1); g.fillStyle = 'rgba(20,26,32,0.5)'; g.fillRect(x0, top + 1, x1 - x0, 6); }
-  for(let x = LT_B1.x0 + 70; x < LT_B1.x1 - 60; x += 180) lcAlcove(g, x, LT_U1.y + LT_U1.h + 20, 20, LT_B1.y - LT_U1.y - LT_U1.h - 20, x + 3);
-  for(let x = LT_FT.x0 + 60; x < LT_FT.x1 - 40; x += 150) lcAlcove(g, x, LT_FT.y - 96, 22, 96, x + 7);
-  for(let x = LT_CROWN.x0 + 40; x < LT_LIFT.x - 60; x += 70) lcAlcove(g, x, LT_CROWN.y - 110, 22, 110, x + 11);
+  ltCutOpenings(g);                                                                            // (the city beyond, through it: game/city-terraces-art.js)
+  for(const x of [LT_B1.x0 + 12, LT_B1.x1 - 50]) lcAlcove(g, x, LT_U1.y + LT_U1.h + 20, 20, LT_B1.y - LT_U1.y - LT_U1.h - 20, x + 3);
+    for(let x = LT_CROWN.x0 + 40; x < LT_LIFT.x - 60; x += 70) lcAlcove(g, x, LT_CROWN.y - 110, 22, 110, x + 11);
   ltPaintLift(g);
 }
 // the makers' glass lift, set into the crown's back wall: its alcove, framed in their pale stone, a glyph on the lintel;
@@ -238,6 +221,7 @@ function ltPaintThings(g){
     lcPylon(g, x, y, 24 + Math.round(hash2(x, 3) * 12), false);
   // the pit's hole, under the tier: a pale lip round its mouth
   R(LT_CAVE.x0 + 2, LT_CAVE.roof - 2, LT_CAVE.x1 - LT_CAVE.x0 - 2, 2, S.shade);
+  ltPaintPlatforms(g);                                                                         // (their platforms, carved: game/city-terraces-art.js)
   // the crown's threshold: tall standing stones, banded at their heads, either side
   for(const x of [LT_CROWN.x0 + 6, LT_LIFT.x - 40]){ R(x, LT_CROWN.y - 54, 6, 54, S.face); R(x, LT_CROWN.y - 54, 6, 1, S.lit); R(x + 1, LT_CROWN.y - 50, 4, 2, '#8affe8'); }
   // the dead doors' frames, pale
@@ -249,15 +233,15 @@ function drawLTWorld(L){
   if(camX + VW < LT_TOP.x0) return;
   if(camX + VW > LT_LIFT.x - 10) ltDrawLift(L);
   const S = MAKERS_PALE, R = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };
-  for(const [x, y] of LT_LEDGES){ R(x, y, 22, 6, '#1a2026'); R(x, y, 22, 1, S.lit); R(x + 1, y + 5, 20, 1, '#0c1014');        // thin slabs of their stone, an inlay
-    for(let i = 3; i < 20; i += 4) R(x + i, y + 3, 2, 1, LC_TEAL_DIM); }
   { const x0 = LT_GRATE.x0, w = LT_GRATE.x1 - x0, y = LT_F1.y; R(x0, y, w, 4, '#0a0d10');
     for(let x = x0 + 1; x < x0 + w; x += 3) R(x, y, 1, 4, x === x0 + 10 ? '#0a0d10' : S.shade); R(x0, y, w, 1, S.worn); }   // (one bar gone)
+  { const x0 = LT_GRATE2.x0, w = LT_GRATE2.x1 - x0, y = LT_B1.y; R(x0, y, w, 4, '#0a0d10');                   // the second: two gone
+    for(let x = x0 + 1; x < x0 + w; x += 3) R(x, y, 1, 4, x === x0 + 7 || x === x0 + 16 ? '#0a0d10' : S.shade); R(x0, y, w, 1, S.worn); }
   for(const D of LT_DEAD){ R(D.x, D.y, D.w, D.h, '#161c22'); R(D.x + 1, D.y, 2, D.h, '#26343c');
     for(let y = D.y + 6; y < D.y + D.h; y += 10) R(D.x + 3, y, 6, 2, '#243a40');
     R(D.x + 4, Math.max(D.y + 4, D.y + D.h - 34), 4, 4, '#1c2a30'); }
 }
-function drawLTFront(L){ ltDrawTry(L); ltDrawHer(L); }
+function drawLTFront(L){ ltDrawTry(L); ltDrawHer(L); drawLTNear(L); }
 // the lift's car, its glass and him in it: open, waiting; stepped into (him smaller, further, behind the glass); shut; gone up
 function ltDrawLift(L){
   const X = LT_LIFT.x + 3, W = LT_LIFT.w - 6, F = LT_CROWN.y, H = LT_LIFT.h - 2, Q = L.ltEnd, inn = !!Q && Q.ph === 'in';
@@ -284,6 +268,8 @@ function ltLight(L, box, spot){
   if(camX + VW < 11400) return;
   for(let x = Math.max(11400, Math.floor((camX - 40) / 16) * 16); x < Math.min(LC_W, camX + VW + 40); x += 16){ const [r, g, b] = ltAmb(x + 8);
     box(x, 3640, x + 16, LC_H, `rgb(${r},${g},${b})`); }
+  for(const [x0, x1, y0, y1, arch] of LT_OPEN){ if(x1 < camX - 20 || x0 > camX + VW + 20) continue;   // (the openings: the city's light, beyond)
+    const [r, g, b] = ltAmb((x0 + x1) / 2), k = arch ? 1.3 : 1.25; box(x0, y0, x1, y1, `rgb(${[r, g, b].map(c => Math.min(255, Math.round(c * k + 18))).join(',')})`); }
   box(LT_GRATE.x0 - 4, LT_F1.y, LT_EXIT.x1 + 4, LT_DUCT.floor, 'rgb(40,48,56)');                // (under the quay: darker still)
   spot((LT_GRATE.x0 + LT_GRATE.x1) / 2, LT_F1.y + 2, 9, [150, 220, 210], 0.35);               // (a draught of light up through the grate: the duct's far end lit)
   spot(LT_EXIT.x0 + 13, LT_DUCT.floor - 8, 12, [150, 220, 210], 0.4);

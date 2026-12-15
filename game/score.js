@@ -758,6 +758,49 @@
     },
   });
 
+  // ═══ THE BLACK THEME (the owner's, 2026-12-15: "the darkest variation on the White / Grey theme so far. Something
+  // slow, something sad, something that should make me cry"). The Terraces, chapter 4, with her spent and black on his
+  // pack; and on, under the white, at its end. The grey theme's D minor at 44, with nothing of the city's in it: no hum,
+  // no box, no heart. A piano alone, far off, over a lament bass falling by steps, D C B flat A, as it will every bar;
+  // the first game's tune on it, slower than it has ever been. A: the piano alone, the tune's first phrase. B: the whole
+  // tune, strings under it. C: a choir; the tune's last phrase, and its E, left hanging as ever, but over D major: the
+  // white theme's key, the light, once; then gone. End: the piano alone again, a few notes of it, and one heartbeat,
+  // faint, under its last E; and round again ═══
+  const BKC = {
+    Dm:      { pad: [50, 57, 62, 65], bass: 38 },
+    'Dm/C':  { pad: [48, 57, 62, 65], bass: 36 },
+    'Gm/Bb': { pad: [46, 55, 58, 62], bass: 34 },
+    Bbmaj7:  { pad: [46, 53, 57, 62], bass: 34 },
+    Gm:      { pad: [43, 50, 55, 58], bass: 31 },
+    A:       { pad: [45, 52, 57, 61], bass: 33 },
+    D:       { pad: [50, 57, 62, 66], bass: 38 },                                                // (the white's: once)
+    Dm9:     { pad: [50, 57, 64, 65], bass: 38 },
+  };
+  const BK_A = [[[69,8],[74,8]], [[77,12],[76,4]], [[74,8],[72,4],[70,4]], [[69,16]]];               // A, D; F, E; D, C, B flat; A
+  const BK_END = [[[69,8],[0,8]], [[72,8],[70,8]], [[69,12],[0,4]], [[64,16]]];                     // A; C, B flat; A; E, hanging
+  song('black', {
+    bpm: 44, room: 'vast', fb: 0.45, trim: 0.6,                                                // (about 1.5 dB under the grey theme's: hushed)
+    sec: { A: { ch: ['Dm', 'Dm/C', 'Bbmaj7', 'A'], lead: BK_A, alone: true }, B: { ch: ['Dm', 'Dm/C', 'Gm/Bb', 'A'], lead: GR_A, str: true },
+      C: { ch: ['Bbmaj7', 'Gm', 'Gm/Bb', 'D'], lead: GR_C, str: true, choir: true }, end: { ch: ['Dm', 'Dm/C', 'Bbmaj7', 'Dm9'], lead: BK_END, alone: true, last: true } },
+    order: ['A', 'B', 'C', 'end'],
+    row(t, S, bar, row) {
+      const R = 60 / 44 / 4, c = BKC[S.ch[bar]], hush = S.last && bar === 3;
+      if (row === 0) note(t, c.bass, 15.5 * R, PR.sub, { v: S.alone ? 0.42 : 0.55 });                            // the lament: falling
+      if (row === 0) note(t, c.bass + 12, 6 * R, PR.keys, { v: 0.55, pan: -0.2, rev: 0.7 });                     // (the piano's left hand)
+      if ((row === 4 || row === 8 || (row === 12 && !S.alone)) && !hush) {                                       //  and its chord, broken, slow
+        const k = row / 4 - 1; note(t, c.pad[1 + k % (c.pad.length - 1)], 8 * R, PR.keys, { v: 0.32, pan: -0.1 + k * 0.1, rev: 0.7 }); }
+      if (S.str && row === 0) { note(t, c.pad, 16 * R, PR.str, { v: S.choir ? 0.4 : 0.32, bright: 0.35 });      // strings, low and dark
+        note(t, c.bass + 12, 16 * R, PR.str, { v: 0.3, pan: -0.4, bright: 0.3 }); }                              //  (a cello on the bass)
+      if (S.choir && row === 0) note(t, c.pad.slice(1).map(m => m + 12), 16 * R, PR.choirO, { v: bar === 3 ? 0.5 : 0.34, pan: 0.3 });   // a choir
+      if (S.choir && bar === 3 && row === 0) hit(t, 'swell', 0.07, { rate: 0.6, rev: 0.95 });                    //  (the light: once)
+      if (S.lead) for (const [m, len] of at(S.lead, bar, row)) { const d = len * R * 0.98;                      // the tune, on the piano
+        note(t, m, Math.max(d, 4 * R), PR.keys, { v: S.alone ? 0.85 : 0.8, pan: 0.15, rev: 0.6 });
+        if (S.str) note(t, m - 12, d, PR.str, { v: 0.22, pan: 0.35, bright: 0.4 });                              //  (and under it, the strings)
+        if (S.choir && bar === 3) note(t, m + 12, d, PR.glass, { v: 0.16, pan: -0.5, rev: 0.9 }); }
+      if (S.last && bar === 2 && row === 8) hit(t, 'heart', 0.12, { rev: 0.7 });                               // one heartbeat, faint
+    },
+  });
+
   // ═══ THE LOST CITY (the owner's, 2026-12-14: "haunting, lilting, ghost-like, creepy"). The city's own key, E (its
   // hum's E and B, against her D), in a lilting 6/8 at 66 (twelve rows a bar): an old music box turning a lullaby over a
   // pedal E, its notes a little out of true and wandering further as it goes; the Phrygian F over the E (their dark),

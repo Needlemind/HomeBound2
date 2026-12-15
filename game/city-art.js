@@ -132,7 +132,7 @@ function lcTerrain(){
   }
   LC_BAKE.x0 = 0; LC_BAKE.x1 = Infinity;
   for(const k in A){ LC_ART[k] = {w: LC_W, h: H, tiles: A[k]}; A[k].length = n; }
-  LC_ART.shaft = lcPaintShaft(); lvBake();
+  LC_ART.shaft = lcPaintShaft(); lvBake(); ltBake();
   return LC_ART.front;
 }
 // the band's pictures cut into tiles, fresh canvases (none read back): drawn a view's width at a time, one picture the
@@ -491,6 +491,7 @@ function lcArtTick(L){
 
 function drawLCBack(L, cx, cy){
   if(lvShows(cx) && !L.view){ drawLVBack(L, cx, cy); return; }                                     // chapter 3: the inner void (game/city-void.js)
+  if(ltShows(cx) && !L.view){ drawLTBack(L, cx, cy); return; }                                     // chapter 4: the city beyond (game/city-terraces-art.js)
   ctx.fillStyle = '#020407'; ctx.fillRect(0, 0, VW, VH);
   const S = LC_ART.shaft; if(!S) return;
   const V = L.view, T = V && LC_ART.tall;

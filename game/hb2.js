@@ -22,7 +22,7 @@ LEVELS.push(
    build(){ this.terrain = wkTerrain(); for(let k = 0; k <= 5; k++) heroJellyAsh(1 + k / 5); }},   // (her greys, built now, not mid-play)
   {L:LC, num:9, name:'THE LOST CITY', password:'VISTA', hint:'', song:'city', also:[{song:'black', name:'THE BLACK THEME'}], drawEnd: t => drawLostCityEnd(t), vistas: LC_VISTAS,
    build(){ this.terrain = lcTerrain(); for(let k = 0; k <= 5; k++){ heroJellyDark(k, 0); heroJellyDark(k, 1); } }},   // (her darks, built now, not mid-play)
-  {L:GD, num:10, name:'THE GARDEN', password:'PETAL', hint:'', song:'garden', drawEnd: t => drawGardenEnd(t),   // (the password a stand-in: the owner's to choose)
+  {L:GD, num:10, name:'THE GARDEN', password:'PETAL', hint:'', song:'garden', also:[{song:'flowerjb', name:'THE FLOWER THEME'}], drawEnd: t => drawGardenEnd(t),   // (the password a stand-in: the owner's to choose)
    build(){ gdBake(); this.terrain = GD_ART.ground; }},
   {L:TA, num:11, name:'TEST AREA', password:'BENCH', hint:'THE WORKBENCH: A PLACE TO TRY THINGS', song:'crags', noJukebox: true,
    build(){ this.terrain = buildTestTerrain(TA); }},

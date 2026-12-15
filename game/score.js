@@ -819,10 +819,10 @@
       if ((row === 5 || row === 13) && Math.random() < 0.28) note(t, GD_GLASS[(Math.random() * GD_GLASS.length) | 0], 6 * R, PR.glass, { v: 0.22, pan: Math.random() * 1.4 - 0.7, rev: 0.9 });
     },
   });
-  song('flower', {
+  const FLOWER = {
     bpm: 84, room: 'hall', fb: 0.45, trim: 0.5,
     sec: { A: { ch: ['Dmaj7', 'E/D', 'Bm7', 'E/D'], lead: SHM_A }, hold: { ch: ['E/D', 'E/D', 'E/D', 'E/D'] } },
-    order: ['A', 'hold', 'hold', 'hold', 'hold', 'hold', 'hold', 'hold', 'hold'],
+    order: ['A', 'hold', 'hold', 'hold', 'hold', 'hold', 'hold', 'hold', 'hold'],   // (in the level: the theme once, then held to the mural)
     row(t, S, bar, row) {
       const R = 60 / 84 / 4, c = CH[S.ch[bar]];
       if (S.lead) {
@@ -833,7 +833,10 @@
         if (bar === 3 && row === 0) note(t, c.pad.map(m => m + 12), 16 * R, PR.warm, { v: 0.3 });                   // (and it hangs)
       } else if (row === 0 && bar === 0) note(t, c.pad.map(m => m + 12), 64 * R, PR.warm, { v: 0.22 });           // held: E over D, unresolved
     },
-  });
+  };
+  song('flower', FLOWER);
+  song('flowerjb', { ...FLOWER, order: ['A', 'hold'] });                        // the jukebox's: the theme and one held phrase, again
+
   song('hush', { bpm: 60, sec: { A: { ch: ['Dmaj7', 'Dmaj7', 'Dmaj7', 'Dmaj7'] } }, order: ['A'], row() {} });
 
   // ═══ THE LOST CITY (the owner's, 2026-12-14: "haunting, lilting, ghost-like, creepy"). The city's own key, E (its

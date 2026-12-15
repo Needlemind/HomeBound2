@@ -2323,8 +2323,11 @@ dry, no bar. One floor (3930) under low roofs, west to east:
   the void's white; their lamps still lit, two broken), scored walls, heaps of their broken
   things with a burrow in each, the gallery's tall alcoves; the scuttlers dog-sized (about 15px long, 12
   high): a three-plated shell, a blunt head, mandibles working, antennae feeling ahead, six jointed legs in a tripod
-  gait; their own light a pulsing green stripe along the belly and spots at the seams, amber eyes (blinking now and
-  then), her light catching their shells when they're near; stung, grey with legs curled. In the chase they pour along
+  gait. **Scavengers of the makers' city (the owner's):** each carries a shard of their pale stone on its back, as a
+  hermit crab does (a piece of a lamp ring, a carved slab with a dead rune that flickers now and then, a spike, a
+  piece of a bell's dome; a few go bare), picked from the heaps they nest in: they wear the city's own palette, read
+  in the dark by its stone catching her light, and say without words that they are picking it apart. Amber eyes
+  (warm is danger in this level: the gloams are gold), blinking now and then; stung, grey with legs curled. In the chase they pour along
   the floor, ride over each other's backs and hang from the roof. The void (the Lost City's first real depth): four layers baked once and drawn at their own
   depth's pace (`depthK`): the far side of the round hollow, tier on tier of their windows bowing toward the eye at
   the middle, countless lights (warmer lower); great spires hanging from the dark above, bridges strung between,
@@ -2344,6 +2347,7 @@ dry, no bar. One floor (3930) under low roofs, west to east:
 
 | Date | Change |
 |---|---|
+| 2026-12-15 | The scuttlers as scavengers (the owner's): each carries a shard of the makers' pale stone; their green light dropped, amber eyes kept. |
 | 2026-12-15 | Scuttler glimpses through chapters 1 and 2 (the owner's): visual only, bolting into cracks as he nears. |
 | 2026-12-15 | The music's tension with the scuttlers on screen (the owner's): a layer under the city theme, rising with them, dead at her dud lash, full in the chase (`SND.lostCityThreat`). |
 | 2026-12-14 | Working rule changed (the owner's): `tests/reach.js` is no longer a merge gate; it's run only when a level adds one-way ground (a drop, a one-way door, a fall that strands him), in the background. Play tests are the real check (tests/README.md). Chapter 3 merged to main without a final reach pass. |

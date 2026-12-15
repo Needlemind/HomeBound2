@@ -185,8 +185,11 @@ function lwGuide(L){
 }
 
 // ── how they look: dog-sized scuttlers, low and long. A segmented shell, a blunt head, mandibles working, antennae
-// feeling ahead; six jointed legs in a tripod gait. Their own light: a sickly green along the seams of the shell,
-// pulsing, and amber eyes (the glow pass), so a swarm reads in the dark as a mass of them. Stung: grey, legs curled.
+// feeling ahead; six jointed legs in a tripod gait. Scavengers of the makers' city (the owner's): each carries a shard
+// of their pale stone on its back, as a hermit crab does (a piece of a lamp ring, a carved slab with a dead rune, a
+// spike, a piece of a bell's dome; a few go bare), picked from the heaps they nest in. The shard catches her light,
+// so they read in the dark by the city's own stone; their eyes amber (warm is danger here: the gloams are gold).
+// Stung: grey, legs curled.
 // Body space: origin at the feet's centre, dx forward, dy up (negative); flipped for those hanging from the roof
 const LW_SHELL = ['#0e0b0e', '#241c22', '#3a2e36', '#5e4c56', '#8a7280'];
 const LW_GREY = ['#2a2c30', '#4a4e54', '#6a6e74', '#90949a', '#b4b8bc'];
@@ -197,6 +200,16 @@ function lwScutMap(S){
   const px = (dx, dy, w, h, c) => { let yy = Y(dy, h), hh = h; if(sink && yy + hh - 1 > y) hh = y - yy + 1; if(hh <= 0) return; ctx.fillStyle = c; ctx.fillRect(X(dx, w), yy, w, hh); };
   const ln = (ax, ay, bx, by, c) => { if(sink && Math.max(Y(ay), Y(by)) > y) return; line(X(ax), Y(ay), X(bx), Y(by), c); };
   return {x, y, d, roof, sink, X, Y, px, ln};
+}
+// the shard on its back, by its seed: 0 a lamp ring's arc, 1 a carved slab (a dead rune cut in it), 2 a spike leaning
+// back, 3 a piece of a bell's dome, 4 none
+const lwShardKind = S => S.shard ?? ((S.seed || 0) * 7 + 3) % 5;
+function lwShard(M, kind, grey){
+  const {px} = M, K = MAKERS_PALE, L = grey ? K.face : K.lit, F = grey ? K.shade : K.face, D = grey ? K.chip : K.shade;
+  if(kind === 0){ px(-6, -12, 2, 1, D); px(3, -12, 2, 1, D); px(-5, -13, 2, 1, F); px(2, -13, 2, 1, F); px(-4, -14, 7, 1, F); px(-3, -15, 5, 1, L); px(-4, -14, 1, 1, L); }
+  else if(kind === 1){ px(-6, -12, 9, 1, D); px(-5, -13, 9, 1, F); px(-4, -14, 8, 1, L); px(-1, -13, 2, 1, K.chip); }
+  else if(kind === 2){ px(-4, -12, 6, 1, D); px(-5, -13, 5, 1, F); px(-6, -14, 3, 1, F); px(-7, -15, 2, 1, L); px(-8, -16, 1, 1, L); px(-5, -13, 1, 1, L); px(-4, -12, 1, 1, F); }
+  else if(kind === 3){ px(-5, -12, 9, 1, D); px(-4, -13, 7, 1, F); px(-2, -14, 4, 1, L); px(-4, -13, 1, 1, L); px(3, -12, 1, 1, K.ink); }
 }
 function lwDrawScut(S, k = 1){
   if(S.mode === 'out' && S.t < 0) return;
@@ -215,6 +228,7 @@ function lwDrawScut(S, k = 1){
   px(-2, -10, 3, 1, C[4]); px(-5, -9, 2, 1, C[3]); px(-1, -9, 3, 1, C[3]); px(3, -9, 2, 1, C[3]);     // (her light on each plate)
   px(-3, -10, 1, 5, C[0]); px(1, -10, 1, 5, C[0]);                                              // the seams
   px(-8, -8, 1, 2, C[1]); px(-9, -7, 1, 1, C[0]); px(-10, -7, 1, 1, C[0]);                       // the tail
+  lwShard(M, lwShardKind(S), grey);                                                              // the makers' stone it carries
   // the head: blunt, low, mandibles working
   px(6, -9, 3, 4, C[1]); px(6, -9, 2, 1, C[2]); px(8, -6, 1, 1, C[0]);
   const open = !grey && ((g >> 1) & 1);
@@ -227,17 +241,16 @@ function lwDrawScut(S, k = 1){
   leg(5, 1, 1, C[2]); leg(1, 0, 0, C[2]); leg(-3, -1, 1, C[2]);                                 // (the near three)
   ctx.globalAlpha = 1;
 }
-// their own light, drawn after the light map: amber eyes, the seams pulsing green, a cold rim along the shell's top
+// what shows in the dark, drawn after the light map: the body and its shard as her light catches them; amber eyes
 function lwScutGlow(S, a, i){
   if(a <= 0 || (S.mode === 'out' && S.t < 0)) return;
   const grey = S.mode === 'stung' || (S.mode === 'flee' && S.t < 30); if(grey) return;
   const M = lwScutMap(S); if(M.sink >= 11) return;
   const near = Math.max(0, 1 - Math.hypot(S.x - (P.x + 5), S.y - (P.y + 12)) / 110);           // her light, catching them
   lwDrawScut(S, a * (0.28 + 0.5 * near));
-  const {px} = M, p = 0.55 + 0.45 * Math.sin(frame * 0.09 + i * 1.3 + (S.seed || 0)), G = (al) => `rgba(130,235,115,${(al * p * a).toFixed(2)})`;
-  px(-6, -5, 11, 1, G(0.4)); px(-4, -5, 7, 1, G(0.35));                                         // a stripe along the belly
-  px(-3, -7, 1, 1, G(0.75)); px(1, -8, 1, 1, G(0.75)); px(-6, -7, 1, 1, G(0.5));               // spots at the seams
-  px(-3, -11, 6, 1, `rgba(170,210,200,${(0.25 * a * (0.4 + near)).toFixed(2)})`);
+  const {px} = M, kind = lwShardKind(S), lit = a * (0.5 + 0.5 * near);                         // the shard: pale stone, catching her light
+  if(kind < 4){ ctx.globalAlpha = lit; lwShard(M, kind, false); ctx.globalAlpha = 1; }
+  if(kind === 1 && ((frame + i * 53) % 220) < 40) px(-1, -13, 2, 1, `rgba(90,220,200,${(0.35 * a * Math.sin(((frame + i * 53) % 220) / 40 * Math.PI)).toFixed(2)})`);   // (its rune: a flicker, nearly gone)
   const blink = ((frame + i * 37) % 160) < 6; if(blink) return;                                  // (now and then one blinks)
   const e = S.fl ? '255,255,255' : '255,176,64';
   px(7, -8, 1, 1, `rgba(${e},${(0.95 * a).toFixed(2)})`); px(8, -8, 1, 1, `rgba(${e},${(0.6 * a).toFixed(2)})`);
@@ -268,7 +281,7 @@ const lwRoofAt = x => { for(const R of [LW_PASS, LW_HALL, LW_GAL, LW_RUN, LW_DUC
 // ── glimpses of them before the warren (the owner's): a few scuttlers through chapters 1 and 2, only to be seen. They
 // never touch him or her: idle, they pick about in stop-start shuffles, antennae working; when he comes near they
 // bolt (in bursts, freezing between) to a crack and are gone into it. Each: home x, its floor (or roof, hanging), the
-// crack it runs for. Reset with the checkpoints; drawn with the warren's own (lwDrawScut, lwScutGlow)
+// crack it runs for. Every one carries a shard (the look, established). Reset with the checkpoints; drawn with the warren's own (lwDrawScut, lwScutGlow)
 const LW_GLIMPSES = [
   {x: 300, y: LC_PASS.roof, roof: true, tx: 470},                      // the passage in: one on its roof, into the hall's dark
   {x: 1250, y: LC_QUAY.y, tx: 1372},                                   // the quay's end, picking at it
@@ -278,7 +291,7 @@ const LW_GLIMPSES = [
   {x: 6200, y: LS_R3.floor, tx: 6252},                                 // room of air 3
   {x: 6780, y: LS_FAR.y, tx: 6884}, {x: 6800, y: LS_FAR.y, tx: 6884},  // two at their door: the way they go
 ];
-function lwGlimpsesReset(L){ L.glimpse = LW_GLIMPSES.map((G, i) => ({...G, hx: G.x, dir: G.tx > G.x ? 1 : -1, mode: 'rush', t: 11, seed: 40 + i * 17, leg: 0, k: 1, act: 'idle', pause: 0, burst: 0, gone: false})); }
+function lwGlimpsesReset(L){ L.glimpse = LW_GLIMPSES.map((G, i) => ({...G, shard: i % 4, hx: G.x, dir: G.tx > G.x ? 1 : -1, mode: 'rush', t: 11, seed: 40 + i * 17, leg: 0, k: 1, act: 'idle', pause: 0, burst: 0, gone: false})); }
 function lwGlimpsesTick(L){
   if(L.reachOn || lwOn(L)) return; if(!L.glimpse) lwGlimpsesReset(L);
   const hx = P.x + 5, hy = P.y + P.h;
@@ -369,14 +382,14 @@ function lwAmb(x){ let i = 0; while(i < LW_AMB.length - 2 && x > LW_AMB[i + 1][0
   const A = LW_AMB[i], B = LW_AMB[i + 1], u = Math.max(0, Math.min(1, (x - A[0]) / (B[0] - A[0])));
   return [1, 2, 3, 4].map(j => j < 4 ? Math.round(A[j] + (B[j] - A[j]) * u) : A[j] + (B[j] - A[j]) * u); }
 function lwLight(L, box, spot){
-  for(const S of lwOn(L) ? [] : lwGlimpsesSeen(L)) spot(S.x, S.roof ? S.y + 7 : S.y - 7, 5, [150, 230, 130], 0.22);
+  for(const S of lwOn(L) ? [] : lwGlimpsesSeen(L)) spot(S.x, S.roof ? S.y + 9 : S.y - 9, 5, [200, 200, 210], 0.16);
   if(camX + VW < LW_X0) return;
   for(let x = Math.max(LW_X0, Math.floor((camX - 40) / 16) * 16); x < Math.min(LW_MOUTH.x0, camX + VW + 40); x += 16){ const [r, gg, b, a] = lwAmb(x + 8);
     box(x, 3640, x + 16, LC_H, `rgba(${r},${gg},${b},${a.toFixed(2)})`); }
   box(LW_DUCT.x0, LW_DUCT.roof, LW_DUCT.x1, LW_FLOOR, 'rgba(40,44,52,0.35)');                       // (the duct: closer)
   box(LW_MOUTH.x0, 3640, LC_W, LC_H, 'rgb(228,228,236)');
   for(const T of LW_THERM) box(T.x - 10, 3640, T.x + T.w + 10, LC_H, 'rgb(255,244,232)');
-  for(const S of L.scut || []) if(S.mode === 'rush') spot(S.x, S.y - 7, 6, [150, 230, 130], 0.3);
+  for(const S of L.scut || []) if(S.mode === 'rush') spot(S.x, S.y - 9, 6, [200, 200, 210], 0.22);
   if(L.chase && !L.lwLoss) spot(L.chase.front - 20, LW_FLOOR - 10, 12, [120, 130, 110], 0.25);
   for(const [x, y] of LW_TERR) spot(x + 39, y - 30, 10, [150, 255, 230], 0.5);
 }

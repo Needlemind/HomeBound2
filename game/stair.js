@@ -1,4 +1,4 @@
-// ═══ THE STAIR (level 11, the final level; DESIGN.md section 9, "The Stair", the owner's, 2026-12-15, rewritten the
+// ═══ THE POOL (level 11, the Stair in the code; the final level; DESIGN.md section 9, "The Stair", the owner's, 2026-12-15, rewritten the
 // same day: "This should be a water level") ═══
 // Straight on from the Garden's white, nothing between: only her black on the white, then him fading back in. The
 // white and gold of before, the final-form watchers behind it all; a few white steps down into still water, white and
@@ -16,8 +16,8 @@
 //   THE HATCH      he gets up. The egg bursts: the orange youngling, who leaps onto his backpack (where she rode all
 //                  game). Then one more for each egg he found, each its own colour; the tally's eggs go out
 //   THE DOOR       in the water, the Landing's sealed door, the one that glowed and wouldn't open. She touches it, its
-//                  signs light, it opens; she goes in, he follows with the youngling. The rest stay. White.
-//                  THE STAIR / THE HOMECOMING: MORE TO COME
+//                  signs light, it opens; she goes in, the young round her; he follows with the youngling.
+//                  White, and straight on into the homecoming (game/homecoming.js)
 // The look: game/stair-art.js.
 
 const ST_W = 960, ST_H = 260, ST_F0 = 158;                           // the dry floor: level with the Garden's, for the hand-off

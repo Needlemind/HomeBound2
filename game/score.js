@@ -839,7 +839,7 @@
 
   song('hush', { bpm: 60, sec: { A: { ch: ['Dmaj7', 'Dmaj7', 'Dmaj7', 'Dmaj7'] } }, order: ['A'], row() {} });
 
-  // ═══ THE STAIR (the owner's: nothing but the stair, the white and the light). Almost nothing: the light's pulse, a
+  // ═══ THE POOL, the Stair in the code (the owner's: nothing but the stair, the white and the light). Almost nothing: the light's pulse, a
   // low D and A held so softly it is more felt than heard, swelling as the light breathes; now and then one high
   // glass note, as far off as the light. The old voice silent. Under the water, 'hush' ═══
   song('stair', {

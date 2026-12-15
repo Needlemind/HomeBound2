@@ -29,8 +29,8 @@ let r;
   // 1 THE LIST: level 11, straight after the Garden; its song; the Gold theme in the jukebox; the test area after it
   r = await p.evaluate(() => { const i = LEVELS.findIndex(l => l.L === ST), gd = LEVELS.findIndex(l => l.L === GD), E = LEVELS[i];
     return {i, gd, num: E.num, name: E.name, song: E.song, also: (E.also || []).map(a => a.song), end: typeof E.drawEnd, next: LEVELS[i + 1] && LEVELS[i + 1].name}; });
-  check('the list: THE STAIR is level 11, straight after the Garden; its own song; the Gold theme in the jukebox; no card; the homecoming next',
-    r.i === r.gd + 1 && r.num === 11 && r.name === 'THE STAIR' && r.song === 'stair' && r.also.includes('gold') && r.end === 'undefined' && r.next === 'THE HOMECOMING', r);
+  check('the list: THE POOL is level 11, straight after the Garden; its own song; the Gold theme in the jukebox; no card; the homecoming next',
+    r.i === r.gd + 1 && r.num === 11 && r.name === 'THE POOL' && r.song === 'stair' && r.also.includes('gold') && r.end === 'undefined' && r.next === 'THE HOMECOMING', r);
 
   // 2 THE OPENING: from the white; no HUD; the keys do nothing; then he walks on his own
   r = await p.evaluate(FIVE => { fresh(FIVE); const a = {ph: ST.ph, song: SND.song, hud: ST.play.hideHUD()}; const x0 = P.x;

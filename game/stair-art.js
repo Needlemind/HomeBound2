@@ -1,4 +1,4 @@
-// ═══ THE STAIR, how it looks (DESIGN.md section 9; play: game/stair.js) ═══
+// ═══ THE POOL (the Stair in the code), how it looks (DESIGN.md section 9; play: game/stair.js) ═══
 // The white and gold of the first Stair, kept (the owner's: "Keep the colouring as is"; the final-form watchers "the
 // best background in the whole game"), and no bath: a few white steps down, gold on every edge, into still water,
 // white and gold. Things in the game's pixels, crisp: the steps, him, her, the egg, the door, the young. Light smooth,

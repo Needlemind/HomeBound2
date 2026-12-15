@@ -2353,7 +2353,7 @@ THE GARDEN, about 75 seconds, flat, one road east (1,240 wide).
   No watchers. The egg tally hidden. The arrow (after a long wait, 20 seconds) points to the flower, then the mural.
 - **Password:** PETAL, a stand-in: the owner's to choose.
 
-### The Stair (the final level)
+### The Pool (the final level; called the Stair below, its name until 2026-12-15)
 **Decided (the owner's, 2026-12-15, second brief):** "I'd like to change the stair motif. Stairs are right for Jelly.
 This should be a water level. Keep the colouring as is, remove the bath tub entirely. Have Barnes step down
 automatically into white gold water, carrying Jelly just like he has been throughout the garden. Have the air bar
@@ -2371,7 +2371,7 @@ background though. That's the best one in the whole game. Final form jelly-watch
 out of the water. The first brief, for the record: a white stair with gold trim, the Garden's pace slowing from
 halfway to a crawl, seven watchers coming as he climbed, the one action of putting her in the bath and following.)*
 
-**Built as below (2026-12-15; `game/stair.js`, its look `game/stair-art.js`).** Level 11, THE STAIR, about 57
+**Built as below (2026-12-15; `game/stair.js`, its look `game/stair-art.js`).** Level 11, THE POOL (named THE STAIR until 2026-12-15), about 57
 seconds. It plays itself: no key does anything.
 - **Out of the white:** the Garden's white, her alone on it where she was; he fades back in holding her; the place
   comes out of the white. No HUD, no tally.
@@ -2408,9 +2408,8 @@ seconds. It plays itself: no key does anything.
   into the Stair.
 - **Password:** ASCEND, a stand-in: the owner's to choose.
 
-**Open (2026-12-15):**
-- **The name.** THE STAIR still fits (he walks down one), but the level is now about the water. The owner's to keep or
-  change.
+**Settled (2026-12-15):**
+- ~~**The name.**~~ *Settled (the owner's, 2026-12-15): THE POOL. (The code keeps "stair": `stair.js`, `ST`, its song.)*
 - ~~**The other young.**~~ *Settled (the owner's, 2026-12-15): "they float around Jelly, wherever she goes." Built: once
   risen they circle her, not the egg, and go through the door with her.*
 
@@ -2728,6 +2727,7 @@ heavy landings. As built (supersedes the dead door's long way, the shaft and the
 
 | Date | Change |
 |---|---|
+| 2026-12-15 | The owner's: level 11 renamed THE POOL (it was THE STAIR; section 9, "The name" settled). The code keeps the old name (`stair.js`, `ST`, the song `stair`). |
 | 2026-12-15 | The owner's: the homecoming's password JELLY and its name kept; the young he hatched float round Jelly wherever she goes (section 9, "The other young" settled): in the Stair they circle her, not the egg, and go through the door with her; in the homecoming they come out after her and stay round her to the last shot. Whether two self-playing levels in a row work is left to play testing. |
 | 2026-12-15 | THE HOMECOMING built (level 12; section 9, the owner's: "I agree with all of those points. Please build it"): the homecoming's five points Decided. On the Landing itself: the sealed door opens from inside, Jelly floats out into the air, Barnes after her (gold helmet, the orange youngling), the door closes; a wipe to the Kestrel; her tentacle on his glass, the youngling reaching; the one action, Up, to board; the canopy, his gold helmet in the glass; the Kestrel lifts and goes; the camera stays with her; one ping; her tune home on D (the songs HOMECOMING and HOME); the title over her; THE END; FIRE to the title screen. The Stair now goes straight on with no card. Password KESTREL, a stand-in. The test area is now level 13. |
 | 2026-12-15 | The release report (`tools/stats.js`) grows (the owner's): the history (commits, merges, pull requests, conversations), the design (decisions recorded, words written), the game (levels, and the music: each track's length and the total), and who found each bug grouped however a session wrote it. Not run as a report until release. |

@@ -24,7 +24,7 @@ LEVELS.push(
    build(){ this.terrain = lcTerrain(); for(let k = 0; k <= 5; k++){ heroJellyDark(k, 0); heroJellyDark(k, 1); } }},   // (her darks, built now, not mid-play)
   {L:GD, num:10, name:'THE GARDEN', password:'PETAL', hint:'', song:'garden', also:[{song:'flowerjb', name:'THE FLOWER THEME'}],   // (the password a stand-in: the owner's to choose)
    build(){ gdBake(); this.terrain = GD_ART.ground; }},
-  {L:ST, num:11, name:'THE STAIR', password:'ASCEND', hint:'', song:'stair', also:[{song:'gold', name:'THE GOLD THEME'}],   // (the password a stand-in: the owner's to choose)
+  {L:ST, num:11, name:'THE POOL', password:'ASCEND', hint:'', song:'stair', also:[{song:'gold', name:'THE GOLD THEME'}],   // (the password a stand-in: the owner's to choose)
     build(){ stBake(); this.terrain = ST_ART.stair; }},
   {L:HC, num:12, name:'THE HOMECOMING', password:'JELLY', hint:'', song:'homecoming', also:[{song:'home', name:'HOME'}], drawEnd: t => drawHomecomingEnd(t),   // (the password the owner's)
    build(){ hcBake(); const E = LEVELS.find(l => l.L === SH1); if(!E.terrain) E.build(); this.terrain = E.terrain; }},

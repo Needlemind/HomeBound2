@@ -24,7 +24,9 @@ sentient jellyfish who became his parachute in the first game, is sick. To heal 
 ingredients from across the ocean, each one guarded by a region he can only cross with a power she gives
 him. But every ingredient he gathers comes too slowly: she fades from full colour to white, to grey, to a
 shiny black, losing her powers one by one, and goes still. At the end he climbs out of the sea, alone, carrying her, into a building of glass and metal, to
-reach the place where they can be combined, and give her to it. It costs him dearly. He succeeds. Just.
+reach the place where they can be combined, and give her to it. It costs him dearly. He succeeds. Just. (Changed, the owner's, 2026-12-15; section 9: after the Garden a long
+stairway up to the watchers' heaven, not a building; he puts her in their bath, gets in after her and his air runs
+out; they rise together, golden.)
 
 **The heart of it:** in the first game she carried him. In this one, he carries her.
 
@@ -128,10 +130,10 @@ If the answer to the third is "nothing", it needs rethinking.
 | **First turn** | Three ingredients found, too slowly. From the kelp on the white theme plays (her tune drained, section 7), to the Wreck and beyond: the turning point (the owner's: it supersedes the title theme here). | White, for good | Decided (changed, 2026-12-12: it was after the Reef) |
 | **The Wreck** | The bottom: swinging through its masts and rigging; one big exploration of height and danger. One level. The pearl. | White, turning grey by its end | Decided (changed, 2026-12-12) |
 | **The Lost City** | Up: climbing the makers' city out of the sea; every challenge before it put together, the most taxing level. One level. The flower, in a dry place. Her powers fail one by one in play, in the reverse of the order she gave them (the swing, breath, the sting, the chute, her tentacle's reach); each loss answered by one of his own skills. At the mural he places the flower himself. | Grey, darkening to a shiny black by its end; slumping further as each power goes | Decided (changed, the owner's, 2026-12-14: her powers worked fully to its end; bruised purple) |
-| **Second turn** | All five found, at the end of the Lost City. She goes still. The cracked sixth, the final level, ahead. | Still | Decided (changed, 2026-12-12: she was grey, her powers flickering) |
-| **The final level** | Up from the sea into the building, Barnes alone. She is lifeless in his arms from its start: no powers at all, a burden (a necessary one), not a help. Only his own skills: crawl, carry, push. | Still, carried | Decided (changed, 2026-12-12: her powers had failed one by one there) |
-| **The ending** | He reaches the device, puts in the five ingredients, then her, at great cost. Jelly is healed. | Restored | Decided (the cost: Open) |
-| **The homecoming** | The very last level: back to the landing's beach and the Kestrel. The sealed door by the lagoon (the nursery) opens this time, and her eggs hatch: his new family, as many little jellies as eggs he gathered (up to ten). | Restored, full colour | Decided (its shape: Open) |
+| **Second turn** | All five found, at the end of the Lost City. She goes still. The cracked sixth, the final level, ahead. **The Garden** (the owner's, 2026-12-15; section 9): out of the Lost City by its lift, beyond the makers, white and gold; he carries her, black, essentially dead, head hung, slow; the flower alone and obvious; he picks it, the mural, he places it, fade to white. | Still | Decided (changed, 2026-12-12: she was grey, her powers flickering; 2026-12-15: the Garden. Where exactly she goes still: section 9, to settle) |
+| **The final level** | A long stairway leading up to heaven, Barnes alone, carrying her lifeless: to the watchers in their final form, vast jellies floating round a white bath with glass sides, teal water and an egg in it. No powers at all. | Still, carried | Decided (changed, the owner's, 2026-12-15: it was up from the sea into a building, built on crawl, carry and push; section 9) |
+| **The ending** | He puts her in the bath and waits; the watchers show him to get in too, and he does. His air runs out, flashing; he doesn't black out; he goes still. Nothing happens. Then, on the Gold theme, they rise out of the water together: she full teal with a gold sheen, his helmet gold too, strong. A small jelly rises for each egg gathered, each its own colour. Through a door from nowhere, east. | Restored, better than ever | Decided (the owner's, 2026-12-15; the cost: his life, given and given back; section 9) |
+| **The homecoming** | A dissolve to the landing: they step out of its sealed door (the one that only flashed teal), Barnes and all the jellies. No watcher birds: their work is done. The Kestrel. A young jelly, not teal, on his backpack. The end. | Restored, full colour | Decided (changed, the owner's, 2026-12-15: it was the last level, the eggs hatching behind that door; section 9) |
 
 **Decided (the owner's, 2026-12-11): one road.** The areas in a fixed order: the Shallows, the Reef, the Deep Run,
 the Wreck, the Lost City, the final level, the homecoming. The game goes *down* (the Shallows, under the Reef,
@@ -241,6 +243,9 @@ Jelly; he needs every one to finish the game. (Before: he chose an area on the s
   little jellies, and Jelly is their mother. This is where the eggs matter, and it pays off the player's trust.
   The story never needs them (zero eggs still finishes the game), but the ending is richer for each one. (Before:
   they hatched in a bonus area after the story, outside the main plot.)
+- **Decided (changed, the owner's, 2026-12-15): they hatch in the watchers' bath** (section 9), not behind the
+  nursery door: a small jelly rising out of the water with him and Jelly for each egg gathered, each a different
+  colour, and the eggs on the tally disappear. All of them come home with him through the landing's door.
 - **Look:** a small translucent egg, her colour curled inside it, pulsing like her bell, glowing faintly so
   a sharp eye spots it. Kept in the save as soon as it is picked up.
 - **The Shallows' three:** one in the landing (by the sealed door: the nursery it will hatch in), one in level
@@ -258,6 +263,10 @@ to come, and the only door in the game that waits. **At the homecoming it works:
 with every power at once, and this time it opens; behind it her eggs hatch (above). (Proposed: the five signs
 light as before and hold, then the clutch, and the stone parts.) It is the landing's egg's place too: the
 nursery it will hatch in.
+
+**Changed (the owner's, 2026-12-15; section 9):** the door is their way home, not where the eggs hatch. After the
+ending they step out of it onto the landing, Barnes and every jelly, the eggs already hatched in the watchers' bath.
+Its carving (her five powers and a clutch of eggs) now says where they come back from.
 
 ### The order: what's open when
 
@@ -281,7 +290,7 @@ nursery it will hatch in.
   **Open:** how it's sealed (for example a landslide of boulders into the water behind them, or a door
   Jelly can't reopen).
 - **Proposed:** the player is clearly warned before entering that there is no way back, so they can
-  finish anything they want to first (missed eggs above all, now that they hatch at the homecoming).
+  finish anything they want to first (missed eggs above all, now that they hatch at the ending).
 - **Decided:** the final level's place is the mural's cracked sixth picture, the one thing the carving doesn't
   show.
 
@@ -310,6 +319,9 @@ changed when the landing is next touched.)
   "CAN YOU CARRY THE BURDEN?"); every obstacle there is shaped like one her powers once solved, so doing without
   says how much she did (Pillar 7). (Superseded: her powers failing one by one there, and the proposal that they
   fail in the reverse of the order she gave them.)
+  **Changed (the owner's, 2026-12-15; section 9):** the final level is a long stairway up to the watchers' heaven,
+  not a building of obstacles. No powers at all still holds. Whether his three skills and Pillar 7 still shape it:
+  section 9, to settle.
 - **Decided:** her tentacles open doors in every area: secret passages, shortcuts, and areas otherwise
   out of reach.
 
@@ -357,7 +369,7 @@ no bonus sections (section 8). The landing's sealed door is the one exception, a
 | **Grey** | By the end of the Wreck, into the Lost City | Grey | All work fully to the Wreck's end (its last ring costs her: spent) | Decided (2026-12-12) |
 | **Black** | Through the Lost City | Grey darkening to a shiny black (wet, glossy, like oil, with highlights: not flat); slumping further with each loss | Failing one by one in play, in reverse order: the swing, breath, the sting, the chute, her tentacle's reach | Decided (changed, the owner's, 2026-12-14: it was Bruised, purple, all working) |
 | **Still** | The end of the Lost City (the second turn), and the whole of the final level | Lifeless, in his arms | None | Decided (changed, 2026-12-12: it was the end of the final level) |
-| **Restored** | After the ending, at the homecoming | Full colour | All, at once, for the first time: what opens the nursery | Decided |
+| **Restored** | Rising from the watchers' bath, and at the homecoming | Full teal with a gold sheen: better than ever (his helmet gold too) | All, and strong | Decided (changed, the owner's, 2026-12-15: it was full colour, her powers what opened the nursery) |
 
 - **Decided (changed, the owner's, 2026-12-14): in the Lost City her powers fail in play, one per chapter,** in the
   reverse of the order she gave them: the swing first (she throws for a ring over its first gap and her tentacle gives
@@ -1820,6 +1832,11 @@ run-up of 80px or more; and **descents in steps**: drops he takes a ledge at a t
 him to the court far below, and the stairs back up are the cost (15 to 30 seconds, never below the checkpoint). Her
 keys still open the terraces' doors. Ends at the crown's first hall: the card.
 
+*Changed in part (the owner's, 2026-12-15; section 9):* the Garden is now beyond the makers, reached by the city's
+lift out: white and gold, not this dry garden under glass, with Jelly already black and essentially dead as he carries
+her through it. The keys still fail in the crown's halls (below). Where she goes still, and whether the Garden is this
+chapter's end or a level of its own, are to settle (section 9). Below is as it was agreed.
+
 **5. THE GARDEN.** *The keys fail (reaching):* the hall's door; she reaches, slower than ever, the tentacle stopping a
 hand short of the plate, and falls. He waits for her a moment; nothing. Then he sees what the makers left beside every
 door here: a socket in the floor and, nearby, a key stone, worn smooth by use. A saved checkpoint at the door. *His
@@ -2265,6 +2282,81 @@ after this chapter (the owner to say). Chapter 4 (THE TERRACES) then opens on th
 
 ---
 
+## 9. The ending
+
+**Decided (the owner's, 2026-12-15),** from the Garden to the end. It replaces what sections 1, 4, 5 and 7 said of the
+final building, the device and the nursery (each marked there). Nothing built yet. Where this leaves a choice open,
+it's listed at the end with a proposal.
+
+### The Garden
+After the lift out of the Lost City (being built), Barnes comes out in the Garden. Bright, white, no real landscape to
+speak of: we're beyond the makers now. White and gold everywhere, intricately detailed. He carries Jelly: black,
+essentially dead. He hangs his head as he walks; his pace is slow; the scenery is beautiful. The path through the
+garden is straightforward. And there is the flower, alone and obvious: the only colour among the white and gold. He
+picks it, and there is the mural. He places it, and everything fades to white. The end of the level.
+
+### The final level: the stairway
+A long stairway, leading up to heaven: to the watchers in their final form, vast jellies floating round a white box.
+It looks like a bath with glass sides, teal water in it, and an egg. Barnes puts Jelly in, and waits. The watchers
+show him he should get in too, and he does.
+
+His air bar appears, runs down to zero, flashing as it always does. He doesn't black out. He goes still. Nothing
+happens, and the player is unsure for a moment. Then, with an absolutely triumphant score behind it (**the Gold
+theme**), Barnes and Jelly rise out of the water together. She is better than ever: full teal, with a gold sheen.
+His helmet has a gold sheen too. They're strong.
+
+### The eggs
+For every egg gathered, a small jelly rises out of the water too, each a different colour. The eggs on the tally
+disappear. If the last egg was collected, one more jelly appears, a vibrant orange (the owner's wording: "if only the
+last egg is collected"; its meaning is to settle, below). Barnes and the jellies, all floating free round him, leave
+through a door that appears from nowhere, eastward.
+
+### The homecoming
+A dissolve to the landing, to its sealed door, the one that didn't open but flashed teal (the nursery, section 5).
+They step out of it: Barnes and all the jellies. No watcher birds anywhere: their work is done. The Kestrel comes in
+to land, or hovers near by. Barnes has a young jelly on his backpack, not teal. The end.
+
+### What it answers
+- **The cost** (open question 8): his life. He goes into the water with her and his air runs out, and the game's rule
+  (a blackout wakes him at the last air) is broken for the only time: he goes still. Given, and given back.
+- **The device** (section 5): the watchers' bath, not a machine of the makers'.
+- **What blocks him** (question 7): nothing. The stairway is the weight of carrying her, not a puzzle.
+- **The homecoming's shape** (question 12): a dissolve and a scene, not a level. The nursery door is the way home.
+- **A player with no eggs** (question 13): Barnes and Jelly rise alone, and nothing on screen says anything is missing.
+  (Who rides his pack then: below.)
+- **The watchers** (question 5, in part): birds in the Shallows, jellyfish from the Wreck, vast jellies in their final
+  form at the top of the stairway; gone from the landing at the end, their work done.
+
+### To settle (proposed, for the owner)
+1. **The orange jelly.** "If only the last egg is collected" reads two ways: all ten gathered (the tenth, the last to
+   find, completing the set) earns an eleventh, orange; or the last egg in the game (the Lost City's, in the makers'
+   nursery) earns the orange one whatever else is found. Proposed: all ten, a reward for completing the set. Orange is
+   the coral's colour, the Reef's.
+2. **The egg in the bath.** Proposed: it's always there and always hatches, and it is the young jelly on his backpack
+   at the end, not teal. Then a player with no eggs still leaves with one (Pillar 6), and the bath's egg is the one
+   the watchers kept for him.
+3. **Where she goes still.** Agreed so far: at the mural after the flower, then he carries her through the garden. Now
+   she is black and essentially dead before the Garden, and he places the flower. Proposed: the keys fail in the
+   crown's halls as agreed; she goes still at the lift out of the city (he feels her last stir stop, takes her into
+   his arms; YOU ARE ALONE... there); the Garden is then a level of its own, the twelfth, between the Lost City and the
+   stairway. The Lost City's chapter 5 changes to match (its note says so).
+4. **Pillar 7 and the old voice.** The stairway is a walk, but the final level was to answer every power she gave,
+   and the old voice foretold YOU WILL CRAWL IN THE END. Proposed: his pace falls as he climbs, carrying her, until he
+   crawls the last of the stairs: the prophecy paid, no puzzle, the weight felt in the player's hands.
+5. **Pillar 2's wording** ("he ends the game with none"). After the rising they're strong and golden. Proposed: the
+   pillar holds for play, and the rising comes after the last thing the player does; the walk east through the door is
+   a scene, not played.
+6. **The Kestrel.** Section 3 has her on the landing's beach where he set her down, seen there at the start and the
+   end. "Comes to land" moves her. Proposed: she's where he left her: the first thing he put down is the last thing seen.
+7. **The Gold theme.** Proposed: her tune in full colour at last, the source of the white theme (HOMEBOUND's title tune
+   turned major) at full pace, the thirds back, brass and choir; the overture's home section its parent. The music's
+   arc completes: white, grey, black, gold.
+8. **The old voice's last line** (its rule: it closes the final level). Proposed: never in the stillness, which nothing
+   must break; at the top of the stairway, before the bath, or not at all.
+9. **The sonar's ping** (question 14) isn't in the ending. Proposed: retire the question.
+10. **The stillness.** Proposed: no key does anything while he lies still; about four seconds of silence, the bar gone
+    from flashing to nothing, before the Gold theme.
+
 ## 12. Open questions
 
 | # | Question | Section |
@@ -2275,14 +2367,14 @@ after this chapter (the owner to say). Chapter 4 (THE TERRACES) then opens on th
 | 4 | Each area's setting, creatures and ingredient | 8 |
 | 5 | Whose wreck; who built the Lost City (and why its surfaces answer her) and the final building | 8 |
 | 6 | ~~Which powers each bonus area needs~~ Settled: no bonus areas; the landing's door opens at the homecoming | 5 |
-| 7 | What blocks him in the final building | 9 |
-| 8 | What it costs him | 9 |
+| 7 | ~~What blocks him in the final building~~ Settled: nothing; a long stairway (the owner's, 2026-12-15) | 9 |
+| 8 | ~~What it costs him~~ Settled: his life, given and given back in the watchers' bath (the owner's, 2026-12-15) | 9 |
 | 9 | Which HOMEBOUND moment the final level echoes | 9 |
 | 10 | ~~What on his backpack shows she's there~~ Settled: she wraps over it | 3 |
 | 11 | ~~What harm means in later areas~~ Settled: failure costs ground, never life (a fall drops him lower; the climb back is the cost) | 4 |
-| 12 | The homecoming's shape: how he gets back to the landing after the ending, what he does there, and what the nursery looks like | 4, 5 |
-| 13 | A player with no eggs: what is behind the nursery door then (it must not feel like a punishment, Pillar 6) | 5 |
-| 14 | How the sonar's ping matters in the final level | 5 |
+| 12 | ~~The homecoming's shape~~ Settled: a dissolve; they step out of the landing's sealed door; the Kestrel; a young jelly on his pack (the owner's, 2026-12-15) | 4, 5, 9 |
+| 13 | A player with no eggs: Barnes and Jelly rise alone; who rides his pack then (proposed: the bath's own egg, section 9) | 5, 9 |
+| 14 | How the sonar's ping matters in the final level (proposed: retire it; section 9) | 5, 9 |
 
 **Built (2026-12-14), chapter 3, THE WARREN (`game/city-warren.js`; its void's look `game/city-void.js`):** the
 level grows east to 12,000. Through their door on the far ledge: the card THE WARREN, a checkpoint (the threshold),
@@ -2348,6 +2440,7 @@ dry, no bar. One floor (3930) under low roofs, west to east:
 
 | Date | Change |
 |---|---|
+| 2026-12-15 | The ending (the owner's; section 9, nothing built): the Garden beyond the makers, white and gold, Jelly black in his arms, the flower alone, the mural, fade to white; the final level a long stairway to the watchers' heaven, vast jellies round a glass-sided bath of teal water with an egg in it; he puts her in, gets in after her, his air runs out and he goes still; on the Gold theme they rise together, she full teal with a gold sheen, his helmet gold; a jelly for each egg, the tally emptied, an orange one for the last egg; a door east; they step out of the landing's sealed door, no watcher birds, the Kestrel, a young jelly on his pack. Replaces the building, the device, and the eggs hatching behind the nursery door. Ten points to settle, each with a proposal (section 9). |
 | 2026-12-15 | The Lost City's chapter 2, the owner's decision: a quick swimmer can skip the dome and reach room 3 on one bar. Leave it: well done them. |
 | 2026-12-15 | The Lost City's chapter 2 (the owner's bug): a blackout after taking the vent's stone leaves it at his feet where he wakes, not home on the bottom, out of sight below room 2. |
 | 2026-12-15 | The scuttlers' shards warmed where her light hits them (the owner's). |

@@ -28,7 +28,7 @@ LEVELS.push(
     build(){ stBake(); this.terrain = ST_ART.stair; }},
   {L:HC, num:12, name:'THE HOMECOMING', password:'JELLY', hint:'', song:'homecoming', also:[{song:'home', name:'HOME'}], drawEnd: t => drawHomecomingEnd(t),   // (the password the owner's)
    build(){ hcBake(); const E = LEVELS.find(l => l.L === SH1); if(!E.terrain) E.build(); this.terrain = E.terrain; }},
-  {L:TA, num:13, name:'TEST AREA', password:'BENCH', hint:'THE WORKBENCH: A PLACE TO TRY THINGS', song:'crags', noJukebox: true,
+  {L:TA, num:13, name:'TEST AREA', password:'BENCH', hint:'THE WORKBENCH: A PLACE TO TRY THINGS', song:'crags', noJukebox: true, workbench: true,   // (workbench: off the level select till reached; its own end card)
    build(){ this.terrain = buildTestTerrain(TA); }},
 );
 
@@ -79,6 +79,11 @@ Object.assign(GAME, {
   onReset(){ JELLY.bleach = 0; JELLY.dark = 0; JELLY.helm = false; if(SND.lostCity){ SND.lostCity(0, 0); SND.lostCityThreat(0); if(SND.lostCityGlide) SND.lostCityGlide(0); } guideReset(); watchReset(); if(LEVEL.eggs) eggsReset(LEVEL.eggs); },
   drawEnd(t){
     if(CUR.drawEnd) return CUR.drawEnd(t);
+    if(!CUR.workbench){                                      // a level with no card of its own: its name, as the Crags' and the Deep Run's
+      ctx.fillStyle = 'rgba(2,6,14,0.85)'; ctx.fillRect(60, 150, VW - 120, 34);   // (the Stacks and the Spouts showed TEST AREA CLEAR)
+      pxc(CUR.name, 156, '#8affff');
+      if(t > 60 && (blink >> 4) & 1) pxc(TOUCH ? 'TAP TO GO ON' : 'FIRE TO GO ON', 170, '#6a7498');
+      return; }
     ctx.fillStyle = 'rgba(2,6,14,0.85)'; ctx.fillRect(60, 60, VW - 120, 70);
     pxc('TEST AREA CLEAR', 72, '#8affff');
     pxc(`PEARLS ${orbs.filter(o => o.got).length}/${orbs.length}`, 88, '#ffc060');

@@ -47,7 +47,7 @@ function passKey(e){
   if(k==='Escape'){ mode='title'; return; }
   if(k==='ArrowLeft') passCur=(passCur+PASS_LEN)%(PASS_LEN+1);
   else if(k==='ArrowRight') passCur=(passCur+1)%(PASS_LEN+1);
-  else if(e.touch&&(k==='Space'||k==='ArrowDown')){ if(onEnter) tryPass(); else if(k==='Space') letterDown(); else letterUp(); }
+  else if(e.touch&&(k==='Space'||k==='ArrowDown')){ if(onEnter) tryPass(); else if(k==='Space') letterUp(); else letterDown(); }   // (Jump, its ▲: up the alphabet, as its hint says; Down, back)
   else if(k==='ArrowUp'){ if(!onEnter) letterUp(); }
   else if(k==='ArrowDown'){ if(!onEnter) letterDown(); }
   else if(k==='Backspace'){ passCur=Math.max(0,Math.min(PASS_LEN,passCur)-1); passSlots[passCur]=0; }
@@ -94,7 +94,10 @@ function drawPass(t){
 // ── Level select: any level you've reached, including going back (or, for test play, every level) ──
 let selCur=0, selAll=false;
 // (the rows close up as levels are added, so the list, its hints and BACK all fit: eight levels made it overflow)
-const selStep=()=>Math.min(18,Math.floor(104/LEVELS.length)), SEL_TOP=50;
+// a game's workbench (LEVELS' workbench: true; HOMEBOUND 2's test area) has no row until it's reached: a row that
+// play can never open read as a level still to come
+const selCount=()=>selAll?LEVELS.length:LEVELS.filter((L,i)=>!L.workbench||i<=bestLevel()).length;
+const selStep=()=>Math.min(18,Math.floor(104/selCount())), SEL_TOP=50;
 const SEL_ROW=i=>({x:60,y:SEL_TOP+i*selStep(),w:200,h:Math.min(14,selStep()-1)});
 const SEL_BACK={x:(VW-44)>>1,y:181,w:44,h:13};
 const selMax=()=>selAll?LEVELS.length-1:bestLevel();
@@ -126,7 +129,7 @@ function drawSelect(t){
   dimTitleBg(t);
   pxc(selAll?'TEST PLAY: ANY LEVEL':'SELECT LEVEL',36,selAll?'#ffc060':'#8affff');
   const best=selMax();
-  LEVELS.forEach((L,i)=>{ const b=SEL_ROW(i), open=i<=best, ty=b.y+((b.h-5)>>1);
+  LEVELS.forEach((L,i)=>{ if(i>=selCount()) return; const b=SEL_ROW(i), open=i<=best, ty=b.y+((b.h-5)>>1);
     drawBox(b,'',open&&i===selCur,t);
     px(`LEVEL ${L.num}`,b.x+6,ty,open?'#8affff':'#3a4268');
     const S=open&&i===selCur&&selStarts(i);
@@ -134,7 +137,7 @@ function drawSelect(t){
       ctx.fillStyle='#ffc060'; for(let k=0;k<3;k++){ ctx.fillRect(x-5+k,ty+2-k,1,1+k*2); ctx.fillRect(b.x+b.w-6-k,ty+2-k,1,1+k*2); } }
     else px(open?L.name:'LOCKED',b.x+52,ty,open?'#ffffff':'#3a4268');
   });
-  const below=SEL_ROW(LEVELS.length-1).y+SEL_ROW(0).h+4;
+  const below=SEL_ROW(selCount()-1).y+SEL_ROW(0).h+4;
   if(selStarts(selCur)) pxc(TOUCH?'TAP ITS RIGHT END: WHERE TO START':'LEFT RIGHT: WHERE TO START',below,'#ffc060');
   else { const locked=(GAME.plannedLevels||LEVELS.length)-LEVELS.length; if(locked>0) pxc(`${locked} MORE LEVELS TO COME`,below,'#3a4268'); }
   drawBox(SEL_BACK,'BACK',false,t);
@@ -186,11 +189,13 @@ function drawPause(t){
 function drawPasswords(){
   pxc('PASSWORDS',34,'#8affff');
   const rows=[], best=bestLevel();
-  LEVELS.forEach((L,i)=>{ if(i>best||!L.password) return; rows.push([`LEVEL ${L.num}  ${L.name}`,L.password]);
+  LEVELS.forEach((L,i)=>{ if(i>best||!L.password) return; rows.push([`LEVEL ${L.num}`,L.name,L.password]);
     if(GAME.morePasswords) GAME.morePasswords(i,rows); });
   if(!rows.length) pxc('NONE YET. FINISH LEVEL 1 TO EARN ONE',90,'#8a94c8');
-  const x0=34, x1=VW-34, y0=50;
-  rows.forEach(([a,b],i)=>{ const y=y0+i*12; px(a,x0,y,'#ffffff'); px(b,x1-textW(b),y,'#ffc060'); });
-  pxc(TOUCH?'TAP TO GO BACK':'ANY KEY TO GO BACK',y0+Math.max(rows.length,3)*12+12,'#8a94c8');
+  // the rows close up as they grow, so the list and its hint always fit (twelve ran off the foot of the screen)
+  const x0=34, x1=VW-34, y0=50, step=Math.min(12,Math.floor((VH-y0-22)/Math.max(rows.length,3)));
+  rows.forEach((r,i)=>{ const [a,n,b]=r.length===2?[r[0],null,r[1]]:r, y=y0+i*step;   // (a game's own rows (morePasswords): [label, password])
+    px(a,x0,y,'#ffffff'); if(n!=null) px(n,x0+50,y,'#ffffff'); px(b,x1-textW(b),y,'#ffc060'); });
+  pxc(TOUCH?'TAP TO GO BACK':'ANY KEY TO GO BACK',y0+Math.max(rows.length,3)*step+8,'#8a94c8');
 }
 

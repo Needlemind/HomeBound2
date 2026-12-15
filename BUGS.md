@@ -45,6 +45,11 @@ A bug found and not yet fixed: put `open` in Date, and the day when it's fixed.
 | 2026-12-15 | Claude | game | The Lost City's void: its near layer (chains) was drawn every frame from the void's mouth to the level's east end, about 14ms a frame for nothing on screen past the void (chapter 3's last stretch, and all of chapter 4 once the level grew); now only over the void, and not once its last chain is by |
 | 2026-12-15 | the owner | game | The Terraces' end: with Jelly in his arms, Down set her down like a stone and she vanished (the kit's carry put down whatever he held). A carried thing marked `keep` is never set down |
 | 2026-12-15 | Claude (reach) | game | The Lost City, chapter 4: walked back west off the Terraces into the void, he was put back on the duct's mouth (chapter 3's rule), across the void with her chute spent: stranded, only Restart out. Now, with no chute, he's put back on the Terraces' top tier |
+| 2026-12-15 | Claude | game | The Stacks and the Spouts ended on the workbench's card, TEST AREA CLEAR with PEARLS 0/0 and SCORE 0 (no card of their own, so the test area's showed) |
+| 2026-12-15 | Claude | engine | The passwords list ran off the foot of the screen once twelve levels were reached: the last rows at the edge and its hint, ANY KEY TO GO BACK, not shown |
+| 2026-12-15 | Claude | engine | On a phone the password screen's Jump button took the letter back through the alphabet (B to A) and Down took it forward, the opposite of its hint and the arrows over the letters |
+| open | Claude | game | The Pool's password, ASCEND, has six letters and the password screen takes five: it can never be entered (the word is the owner's to choose) |
+| 2026-12-15 | Claude | engine | The level select showed a LEVEL 13 LOCKED row (the test area) that play could never open: it read as a level still to come |
 
 ## Recovered from history
 

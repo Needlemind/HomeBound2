@@ -1,0 +1,68 @@
+// The play log (game/telemetry.js): off in the tests and with ?nolog, on with ?log; its rows, posted to a stand-in for
+// the sheet (the network is intercepted: nothing reaches the real one). A session; a level begun (chosen), its
+// restart, a blackout and a fall, a checkpoint, stings counted not sent; cleared with its seconds and active seconds;
+// the next level begun on from it; a pause; a quit to the title with its time; test play marked; and the game finished
+// (the Homecoming cleared).   node tests/log.js    Every line PASS; last line [].
+const path = require('path');
+const { chromium } = require('playwright');
+const FILE = 'file://' + path.resolve(__dirname, '..', 'index.html');
+(async () => {
+  const b = await chromium.launch(); const errs = [];
+  const check = (name, ok, detail) => console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${ok ? '' : '  ' + JSON.stringify(detail)}`);
+  async function page(q){
+    const p = await b.newPage(), posts = [];
+    p.on('pageerror', e => errs.push(e.message));
+    await p.route('https://script.google.com/**', (route, req) => { posts.push(JSON.parse(req.postData() || '{}')); route.fulfill({status: 200, body: 'ok'}); });
+    await p.addInitScript(() => { window.requestAnimationFrame = () => 0; localStorage.clear(); });
+    await p.goto(FILE + q); await p.waitForTimeout(300);
+    return {p, posts};
+  }
+  let {p} = await page('');
+  check('off in an automated browser (every test)', (await p.evaluate(() => TELE.on)) === false);
+  await p.close(); ({p} = await page('?log&nolog'));
+  check('off with ?nolog', (await p.evaluate(() => TELE.on)) === false);
+  await p.close();
+
+  let posts; ({p, posts} = await page('?log'));
+  check('on with ?log, version set', (await p.evaluate(() => [TELE.on, TELE.version])).join() === 'true,1.0-rc1');
+  await p.evaluate(() => {
+    const run = n => { for(let i = 0; i < n; i++) update(); };
+    run(2);                                                         // the title: the session row
+    beginLevel(0); run(200);                                        // the Landing, chosen
+    reset(); run(30);                                               // restarted (the pause menu's Restart)
+    TL('reset', 'blackout'); run(5); TL('reset', 'pit'); run(5);   // put back twice
+    TL('ev', 'checkpoint', {i: 1}); TL('ev', 'sting', {x: 10}); TL('ev', 'sting', {x: 12}); TL('ev', 'sling', {x: 1, y: 2});
+    run(60); gameover = true; win = true; overAt = frame; run(3);   // cleared
+    beginLevel(1); run(60);                                         // on into the Stacks, straight from it
+    paused = true; run(2); paused = false; run(2);                  // a pause
+    quitToTitle(); run(2);                                          // quit
+    testRun = true; beginLevel(2); run(10); quitToTitle(); run(2); testRun = false;   // test play
+    beginLevel(LEVELS.length - 1); run(10); gameover = true; win = true; run(3);      // the Homecoming cleared: the game finished
+    TELE.flush();
+  });
+  await p.waitForTimeout(300);
+  const rows = posts.flatMap(x => (x.ev || []).map(e => Object.assign({pid: x.pid, v: x.v}, e)));
+  const of = e => rows.filter(r => r.e === e), one = e => of(e)[0] || {};
+  check('posted: a random player code, the version, rows in order of time', rows.length > 0 && rows.every(r => /^[a-z0-9]{4,}$/.test(r.pid) && r.v === '1.0-rc1') && rows.every((r, i) => !i || r.t >= rows[i - 1].t), rows.slice(0, 3));
+  const S = one('session');
+  check('session: touch, screen size, best level reached', S.touch === false && S.w > 0 && S.h > 0 && S.best >= 1, S);
+  const lv = of('level');
+  check('level begun: the Landing chosen, the Stacks on from it, test play marked, the Homecoming', lv.length === 4 && lv[0].lv === 1 && lv[0].how === 'chosen' && lv[0].name === 'THE LANDING'
+    && lv[1].lv === 2 && lv[1].how === 'on' && lv[2].how === 'test' && lv[2].test === true && lv[3].name === 'THE HOMECOMING', lv);
+  check('restart: counted and sent', of('restart').length === 1 && of('restart')[0].lv === 1, of('restart'));
+  const rs = of('reset');
+  check('put back: the blackout and the fall, with why (no false "other" from them)', rs.length === 2 && rs[0].why === 'blackout' && rs[1].why === 'pit', rs);
+  check('checkpoint: sent', of('checkpoint').length === 1 && of('checkpoint')[0].i === 1, of('checkpoint'));
+  check('stings and slings: counted into the clear, no row each', !of('sting').length && !of('sling').length);
+  const C = of('clear')[0] || {};
+  check('clear: the Landing, its seconds and active seconds, restarts, resets, stings, slings, eggs', C.lv === 1 && C.secs >= 0 && C.active >= 4 && C.active <= 6
+    && C.restarts === 1 && C.resets === 2 && C.stings === 2 && C.slings === 1 && C.eggs === 0, C);
+  check('pause: sent', of('pause').length === 1 && of('pause')[0].lv === 2, of('pause'));
+  const Q = of('quit');
+  check('quit: the Stacks and the test play, with their time', Q.length === 2 && Q[0].lv === 2 && Q[0].active >= 1 && Q[1].lv === 3, Q);
+  check('complete: the game finished once (not in test play)', of('complete').length === 1, of('complete'));
+  check('nothing personal: only the game\'s own fields', rows.every(r => Object.keys(r).every(k => ['pid', 'v', 't', 'e', 'lv', 'st', 'touch', 'w', 'h', 'best', 'how', 'name', 'test', 'eggs',
+    'secs', 'active', 'resets', 'restarts', 'stings', 'slings', 'x', 'y', 'tox', 'toy', 'why', 'i', 'pts', 'by'].includes(k))), [...new Set(rows.flatMap(Object.keys))]);
+  await b.close();
+  console.log(JSON.stringify(errs));
+})();

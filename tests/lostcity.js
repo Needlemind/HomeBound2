@@ -6,7 +6,7 @@
 // sinks and comes home; out, under the fallen piece on hands and knees, the duct's heavy block pushed through, into its slot, the back of the city waking teal, the step up to the terrace; the climb (the gloams, the jet, the second vent, the running jump), the watchers; the glide past the bells to the lower pier; their lock; down into the deep water.
 // Chapter 2, THE DROWNED STREETS: her bell over his helmet (the free swim, no bar), the court's eel stung; breath failing in the crossing (the bar,
 // 20 seconds); the race (the shelf's two eels, the long line), the egg there and back on one bar; the sealed hall (the stone, the dome's planted air);
-// blackouts (waking in the last room; the stone home to the bottom); the light-well's glide, their door; the watchers above the water.
+// blackouts (waking in the last room; the stone always home to the bottom); the light-well's glide, their door; the watchers above the water.
 // Chapter 3, THE WARREN: the swarm (every one stung, none resting her); the loss (a dud; she darkens); the chase (outrun at a
 // run, caught at a walk: back to the loss, never replayed); their duct; the long glide on the void's warm air; lost in the
 // void (back to its mouth); the Terraces: chapter 4 (spent on landing, the pit, the egg's hollow, the dead door, the ledges and the grate, the undercroft's loop and its wall of dead doors, the cellar, the shaft's columns, rim ledges, balcony and girder, the court, the hanging terraces, the slip and the catch, the glass lift, the white, the Black Theme, the city beyond in depth).
@@ -334,28 +334,31 @@ let r;
   check('the stone carried down the hall (anchored against its race, slow: about a sixth of the bar left) and up the mound, seated: the vent drinks the dome down (about 3s; its air clear of the water), he breathes in it; on to room 3 on one bar (a checkpoint)',
     r.took && r.t > 0 && r.seated && r.o > 0.1 && r.tf > 120 && r.tf < 200 && r.breathed === 1 && r.hole === 79 && r.o < 0.3 && r.t2 > 0 && !r.out && r.cp === 5, r);
   await shot('ch2_dome');
-  r = await p.evaluate(() => { fresh(4); stand(LS_STONE.x + 4 - 5, LS_HALL.floor); go(1); go(1, ['ArrowDown']); go(2); const took = P.carry === LS_STONE;
-    stand(5400, LS_HALL.floor); P.carry = LS_STONE; LEVEL.air.o2 = 0.01; go(100); until(() => !LEVEL.air.out, 200, []);
-    const atFeet = () => Math.abs(LS_STONE.x + 4 - (P.x + 5)) < 14 && Math.round(LS_STONE.y + 9) === feet() && !LS_STONE.held;
-    const a = {took, atFeet: atFeet(), carry: !!P.carry, feet: feet()};
-    fresh(4); LS_STONE.x = 5440; LS_STONE.y = LS_HALL.floor - 9; stand(5400, LS_HALL.floor); LEVEL.air.o2 = 0.01; go(100); until(() => !LEVEL.air.out, 200, []);
-    const dropped = atFeet(); fresh(4); stand(5400, LS_HALL.floor); LEVEL.air.o2 = 0.01; go(100); until(() => !LEVEL.air.out, 200, []);
-    return {a, dropped, untouched: Math.round(LS_STONE.x + 4) === LS_STONE.home.x && Math.round(LS_STONE.y + 9) === LS_STONE.home.y}; });
-  check('blacked out carrying the stone, or having dropped it in the hall: he wakes in room 2, the stone on the floor at his feet (home, below, is out of his sight: the owner\'s bug); never touched, it stays home',
-    r.a.took && r.a.atFeet && !r.a.carry && r.a.feet === 3990 && r.dropped && r.untouched, r);
-  // the owner's game breaker (2026-12-16): having breathed on the dome's mound, anywhere on it (its west edge had no floor
-  // a step behind him, and the stone went home, out of sight), blacked out with the stone: it's beside him, in reach
-  r = await p.evaluate(() => { const out = [];
-    for (let x = LS_DOME.x0 + 2; x <= LS_DOME.x1 - 10; x += 4){ fresh(4); LEVEL.pk = 1; stand(x, LS_DOME.mound); go(3);
-      P.carry = LS_STONE; LS_STONE.held = true; stand(5800, LS_HALL.floor); LEVEL.air.o2 = 0.005; go(100); until(() => !LEVEL.air.out, 200, []);
-      const s = {x: LS_STONE.x + 4, f: Math.round(LS_STONE.y + 9)};
-      until(() => Math.abs(P.x + 5 - s.x) < 3, 60, [s.x > P.x + 5 ? 'ArrowRight' : 'ArrowLeft']); go(1, ['ArrowDown']); go(2);
-      if (P.carry !== LS_STONE) out.push({x, wake: Math.round(P.x + 5), feet: feet(), s}); }
+  // a blackout always puts the stone back where it began (the owner's, 2026-12-16): carried, dropped in the hall, or left
+  // anywhere on the dome's mound, from any wake (room 2, or anywhere on the mound): home, on the hall's floor, it stays
+  // there, nothing in front of it, and he can walk down to it and take it up
+  r = await p.evaluate(() => { const out = [], atHome = () => Math.round(LS_STONE.x + 4) === LS_STONE.home.x && Math.round(LS_STONE.y + 9) === LS_STONE.home.y && !LS_STONE.held && !LS_STONE.socket;
+    fresh(4); stand(LS_STONE.x + 4 - 5, LS_HALL.floor); go(1); go(1, ['ArrowDown']); go(2); const took = P.carry === LS_STONE;
+    const wakes = [[LS_R2.x1 - 12, LS_R2.floor]]; for (let x = LS_DOME.x0 + 2; x <= LS_DOME.x1 - 10; x += 4) wakes.push([x, LS_DOME.mound]);
+    for (const [wx, wy] of wakes) for (const how of ['carried', 'dropped', 'mound']){
+      fresh(4); LEVEL.pk = 1; stand(wx, wy); go(3);
+      if (how === 'carried'){ P.carry = LS_STONE; LS_STONE.held = true; }
+      else if (how === 'dropped'){ LS_STONE.x = 5440; LS_STONE.y = LS_HALL.floor - 9; }
+      else { LS_STONE.x = Math.min(LS_DOME.x1 - 12, wx + 10); LS_STONE.y = LS_DOME.mound - 9; }
+      stand(5800, LS_HALL.floor); LEVEL.air.o2 = 0.005; go(100); until(() => !LEVEL.air.out, 200, []);
+      const home = atHome(), carry = !!P.carry; go(1500); const stays = Math.abs(LS_STONE.x + 4 - LS_STONE.home.x) < 4 && Math.round(LS_STONE.y + 9) === LS_STONE.home.y && !LS_STONE.held;   // (the race nudges it a pixel or two, no more)
+      if (!home || carry || !stays) out.push({wx, wy, how, home, carry, stays, s: [LS_STONE.x, LS_STONE.y]}); }
+    // from the mound's wake, down to it and take it up
+    fresh(4); LEVEL.pk = 1; stand(LS_DOME.x0 + 6, LS_DOME.mound); go(3); P.carry = LS_STONE; LS_STONE.held = true; stand(5800, LS_HALL.floor); LEVEL.air.o2 = 0.005; go(100); until(() => !LEVEL.air.out, 200, []);
+    const woke = feet() === LS_DOME.mound, sx = LS_STONE.x + 4;
+    const t = until(() => P.grnd && feet() === LS_HALL.floor && Math.abs(P.x + 5 - sx) < 3, 900, () => [sx > P.x + 5 ? 'ArrowRight' : 'ArrowLeft']); go(1, ['ArrowDown']); go(2);
+    const takes = P.carry === LS_STONE;
+    const near = LS_NEAR.filter(([x, kind]) => kind === 'col' && Math.abs(x - LS_STONE.home.x) < 80).map(n => n[0]);   // (no near column standing over it)
     // past the hall (room 3 reached), a blackout with it anywhere: seated, as a Restart there leaves it
     fresh(4); P.carry = LS_STONE; LS_STONE.held = true; LEVEL.cp = LC_CP_R3; stand(5800, LS_HALL.floor); LEVEL.air.o2 = 0.005; go(100);
-    return {out, r3: LS_STONE.socket === LS_SOCK}; });
-  check("the owner's game breaker: blacked out with the stone having breathed anywhere on the dome's mound, he wakes with it beside him and takes it up; past room 3, it's seated",
-    !r.out.length && r.r3, r);
+    return {took, out, woke, t, takes, near, r3: LS_STONE.socket === LS_SOCK}; });
+  check("a blackout puts the stone back where it began (the owner's): carried, dropped, or left on the mound, waking in room 2 or anywhere on the mound, it's home on the hall's floor and stays there; he walks down to it and takes it up; past room 3, it's seated",
+    r.took && !r.out.length && r.woke && r.t >= 0 && r.takes && !r.near.length && r.r3, r);
 
   // 16 OUT OF THE FLOOD: dry stairs up from room 3; the light-well, a glide (her chute) to the far ledge; their door (she
   // opens it); on through it: THE WARREN (chapter 3). Fallen into the well: he blacks out, wakes in room 3

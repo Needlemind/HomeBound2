@@ -763,7 +763,7 @@ function drawLSFar(cx, cy){                                                     
 }
 // in front: [x, kind, y] (col: up from below, its broken top at y; chain: down from above to y)
 const LS_NEAR = [[3260, 'chain', 4120], [3560, 'col', 4190], [3840, 'chain', 4170], [4160, 'col', 4330], [4420, 'chain', 4150], [4700, 'col', 3960],
-  [4990, 'chain', 4120], [5280, 'col', 4200], [5560, 'chain', 4040], [5850, 'col', 4190], [6160, 'chain', 3900], [6380, 'col', 3790]];
+  [4990, 'chain', 4120], [5390, 'col', 4200], [5560, 'chain', 4040], [5850, 'col', 4190], [6160, 'chain', 3900], [6380, 'col', 3790]];
 function drawLSNear(L){                                                                             // (world space, after him: drawLCFront)
   const cx = camX, cy = camY; if(!lsDepthShows(cx, cy)) return;
   const k = LS_DEPTH.kn, X = x => cx + (x - cx - VW / 2) * k + VW / 2, Y = y => cy + (y - cy - VH / 2) * k + VH / 2;

@@ -11,7 +11,7 @@
 // Bump HB2_VERSION with each build given to players, so their rows can be told apart.
 // The game reports causes through TL() (engine/level.js): TL('reset','blackout'), TL('ev','checkpoint',{i}).
 const LOG_URL = 'https://script.google.com/macros/s/AKfycbweKH2qsJQk0V-mi8LpNylQuBfMRL_EixTQ5Sr8F-beU04zTLr-_Hx0IeK7lw8GXlMg3w/exec';
-const HB2_VERSION = '1.0-rc1';
+const HB2_VERSION = '1.0.0';
 
 const TELE = (() => {
   const q0 = location.search;

@@ -14,7 +14,7 @@ const WK_GATE = {x: 4278, y: 1196, w: 60, h: 76};                 // (WK_LEDGE.y
 const WK_GT = {wake: 40, lift: [50, 190], heave: [50, 100, 150], walk: 196, in: [292, 352], hide: 352,
   pan: [360, 470], rise: [400, 440, 470, 500], head: [450, 610], eye: [596, 630], grip: [620, 700], pull: 700, sink: 790,
   back: [870, 930], lunge: [896, 938], slam: 930, dark: [954, 1014], end: 1254};
-const WK_GCAM = {gate: {x: 4080, y: 1086}, deep: {x: 3700, y: 1066}};
+const WK_GCAM = {gate: {x: 4080, y: 1086}, deep: {x: 3700, y: 1066}, settle: 45};   // settle: frames to glide from where the camera was onto the gate (the owner's: it jumped there in one frame)
 // the deep one: its head's middle and its rise; its arms (from below the void, each to a piece: a point on the piece,
 // the wrap's size and turns, how thick, which side its suckers)
 const WK_DEEP = {x: 3940, y0: 1480, y1: 1272, sink: 1500,
@@ -32,7 +32,7 @@ const WK_FALL = {
   span: {poly: [[3556, 1222], [3796, 1222], [3796, 1360], [3556, 1360]], pivot: [3740, 1240], turn: 0.0012, delay: 40}};
 
 // ── its state ──
-function wkGateNew(){ return {t: 0, lift: 0, walk: false, inside: 0, shake: 0, cam: {...WK_GCAM.gate}, head: WK_DEEP.y0, eye: 0, look: 1,
+function wkGateNew(){ return {t: 0, lift: 0, walk: false, inside: 0, shake: 0, cam: {x: camX, y: camY}, from: {x: camX, y: camY}, head: WK_DEEP.y0, eye: 0, look: 1,
   arms: WK_DEEP.arms.map(() => ({g: 0})), lunge: {g: 0, back: 0}, bits: [], bubbles: [], cut: false}; }
 const wkGateHid = L => !!L.gate && L.gate.t >= WK_GT.hide;
 const wkGateIn = L => L.gate ? Math.max(0, Math.min(1, (L.gate.t - WK_GT.in[0]) / (WK_GT.in[1] - WK_GT.in[0]))) : 0;
@@ -92,6 +92,7 @@ function wkGateTick(L){
   if(t === T.in[0] + 20){ SND.sfx('rumble', 0.4, -0.3, 0.6, 0.6); G.shake = Math.max(G.shake, 0.8); }
   // the camera: out, west over the void; back to the gate
   const C0 = WK_GCAM.gate, C1 = WK_GCAM.deep;
+  if(t <= WK_GCAM.settle){ const u = ease(t / WK_GCAM.settle), F = G.from; G.cam = {x: F.x + (C0.x - F.x) * u, y: F.y + (C0.y - F.y) * u}; }   // (from where he left it, before the first heave)
   if(t >= T.pan[0] && t <= T.pan[1]){ const u = ease((t - T.pan[0]) / (T.pan[1] - T.pan[0])); G.cam = {x: C0.x + (C1.x - C0.x) * u, y: C0.y + (C1.y - C0.y) * u}; }
   if(t >= T.back[0] && t <= T.back[1]){ const u = ease((t - T.back[0]) / (T.back[1] - T.back[0])); G.cam = {x: C1.x + (C0.x - C1.x) * u, y: C1.y + (C0.y - C1.y) * u}; }
   // the deep one: the pieces cut out as the camera leaves him (nothing seen to change), its arms up, its head, its eyes

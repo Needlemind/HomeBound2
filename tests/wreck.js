@@ -361,7 +361,11 @@ let r;
   // some Octopus ship structures collapse behind them ... a big octopus creature could pull the structures down ...
   // fade to black and let the Grey Theme play for a beat or two")
   await p.evaluate(() => { for (let i = 0; i < 200 && !LEVEL.mural; i++) go(1, ['ArrowRight']); const mural = !!LEVEL.mural; go(WK_ME.lit + 2); const found = muralFound(3);
-    go(WK_ME.ping - WK_ME.lit); const ping = LEVEL.ping > 0; go(WK_ME.end); window._wkUp = {mural, found, ping, gate: !!LEVEL.gate}; });
+    go(WK_ME.ping - WK_ME.lit); const ping = LEVEL.ping > 0; let jump = 0;
+    for (let i = 0; i < WK_ME.end && !(LEVEL.gate && LEVEL.gate.t > WK_GCAM.settle + 10); i++){ const x = camX, y = camY; go(1); if (LEVEL.gate) jump = Math.max(jump, Math.hypot(camX - x, camY - y)); }
+    window._wkUp = {mural, found, ping, gate: !!LEVEL.gate, jump: Math.round(jump * 10) / 10, onGate: Math.abs(camX - WK_GCAM.gate.x) < 6 && Math.abs(camY - WK_GCAM.gate.y) < 6}; });
+  check("their gate: the camera glides from where it was onto the gate (no jump: the owner's), and is on it before the first heave",
+    (await p.evaluate(() => _wkUp.jump < 6 && _wkUp.onGate)), await p.evaluate(() => _wkUp));
   r = await p.evaluate(() => { const T = WK_GT, G = LEVEL.gate, out = {..._wkUp}; const to = n => { while (G.t < n && !gameover) go(1); };
     to(T.lift[1] + 1); out.lift = G.lift; out.held = PLAY_WK.hold();
     to(T.hide - 1); out.atGate = Math.abs(P.x + 5 - WK_GATE.x) < 3; out.herIn = wkHer().r; to(T.hide + 1); out.hid = PLAY_WK.hidePlayer();

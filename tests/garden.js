@@ -83,10 +83,11 @@ let r;
   // 8 THE MURAL, THE WHITE, THE STAIR: no card; the white holds her alone, and hands her to the Stair where she was on screen
   r = await p.evaluate(() => { until(() => GD.mt >= GD_T.mural.hintAt + 20, 400, []); const pink = muralEndCol(GD.mt, GD_MURAL_END)(4, false) === MURAL_INGR[4][0], sixth = muralHintGlow(GD.mt, GD_MURAL_END) > 0, found = muralFound(4);
     const drained = () => muralHintGlow(GD.mt, GD_MURAL_END) === 0; let dr = false;
-    const t = until(() => { if(GD.fin) dr = dr || drained(); return LEVEL === ST; }, 900, []);
-    return {t, pink, sixth, found, drained: dr, over: gameover, at: ST_HANDOFF, lvl: LEVEL === ST, card: typeof LEVELS[LEVELS.findIndex(l => l.L === GD)].drawEnd, ph: ST.ph}; });
-  check('the mural plays (the pink in, the sixth flashes and drains); the white spreads; no card: straight on to the Stair, her place on screen handed over',
-    r.pink && r.sixth && r.found && r.drained && r.t > 0 && r.lvl && !r.over && r.card === 'undefined' && r.at && r.at.sx > 0 && r.at.sx < 320 && r.ph === 'in', r);
+    let last = null; const t = until(() => { if(GD.fin) dr = dr || drained(); if (LEVEL === GD) { const H = gdHerAt(GD); last = [Math.round(H.x - camX), Math.round(H.y - camY)]; } return LEVEL === ST; }, 900, []);
+    const her = () => { const H = stHerAt(ST); return [Math.round(H.x - camX), Math.round(H.y - camY)]; }, first = her(); go(150, []); const held = her();
+    return {t, pink, sixth, found, drained: dr, over: gameover, at: ST_HANDOFF, lvl: LEVEL === ST, card: typeof LEVELS[LEVELS.findIndex(l => l.L === GD)].drawEnd, ph: ST.ph, last, first, held}; });
+  check('the mural plays (the pink in, the sixth flashes and drains); the white spreads; no card: straight on to the Pool, her on the very pixel she was on (from its first frame, and held while it fades in)',
+    r.pink && r.sixth && r.found && r.drained && r.t > 0 && r.lvl && !r.over && r.card === 'undefined' && r.ph === 'in' && r.last && r.first.join() === r.last.join() && r.held.join() === r.last.join(), r);
   await shot('handoff');
 
   // 9 THE ARROW: to the flower; carrying, to the mural

@@ -2402,8 +2402,9 @@ halfway to a crawl, seven watchers coming as he climbed, the one action of putti
 
 **Built as below (2026-12-15; `game/stair.js`, its look `game/stair-art.js`).** Level 11, THE POOL (named THE STAIR until 2026-12-15), about 57
 seconds. It plays itself: no key does anything.
-- **Out of the white:** the Garden's white, her alone on it where she was; he fades back in holding her; the place
-  comes out of the white. No HUD, no tally.
+- **Out of the white:** the Garden's white, her alone on it on the very pixel she was on (Decided, the owner's,
+  2026-12-16: she had jumped about 60 pixels across and 30 up); he fades back in holding her; the place comes out of the
+  white round them, the camera still; then, as he walks, it drifts to its own framing. No HUD, no tally.
 - **The water:** a short white floor, gold on its edge, then eight white steps down, gold on every edge, into still
   water level with the floor, white and gold: a warm tint, slow shafts from the surface, caustics on the bottom (light,
   smooth), its surface a line of white and gold (pixels). The first Stair's colouring and its background kept: the
@@ -2763,6 +2764,7 @@ heavy landings. As built (supersedes the dead door's long way, the shaft and the
 
 | Date | Change |
 |---|---|
+| 2026-12-16 | The owner's: from the Garden into the Pool she stays on the very pixel she was on (she jumped about 60 pixels across and 30 up; the hand-off had never taken); the camera holds while the Pool fades in round her, then drifts to its framing as he walks. Section 9 (the Pool). |
 | 2026-12-16 | The owner's: the title's two boxes, JUKEBOX and PASSWORD, on a computer too (with their keys, J and P), for consistency with the phone; the level select and the jukebox scroll with a mouse wheel or a trackpad. Section 8 (the menus and the cards). |
 | 2026-12-16 | The owner's: the jukebox offers every song to everyone from the start ("The music isn't a secret, it's to be enjoyed"); nothing locked by progress. Section 8 (the title theme and the jukebox). |
 | 2026-12-16 | The owner's: on a phone the password screen's Down button takes a letter on through the alphabet (A to B) and Jump back (A to Z), as it was before the quality pass swapped them; its hint now DOWN: A TO B TO C / JUMP: BACK, A TO Z. The taps on a letter match: under it (▼) on, as Down; over it (▲) back, as Jump. |

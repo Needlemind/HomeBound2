@@ -132,7 +132,7 @@ function gdMuralTick(L){
   if(t === T.white[0]) SND.sfx('hum', 0.35, 0, 0.25, 0.8);
   L.white = Math.max(0, Math.min(1, (t - T.white[0]) / (T.white[1] - T.white[0])));
   if(t === T.fin && !L.fin){ L.fin = {t: 0}; const H = gdHerAt(L);                              // straight on to the Stair: her on the white,
-    ST_HANDOFF = {sx: Math.round(H.x - camX), fy: GD_FLOOR}; advance(); }                       //  where she is now (game/stair.js)
+    ST_HANDOFF = {sx: Math.round(H.x - camX), sy: Math.round(H.y - camY), dir: P.dir}; advance(); }   //  where she is on screen now (game/stair.js)
 }
 
 // the pose he's drawn in, from where the play is (engine/hero.js: the g_ poses)

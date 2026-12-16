@@ -65,8 +65,7 @@ function stReset(L){
   L.t = 0; L.ph = 'in'; L.watch = ST_WATCH_AT.map(() => -1); L.under = -1; L.o2 = 1; L.air = -1; L.zero = -1;
   L.s = null; L.kids = []; L.shell = []; L.bubbles = []; L.white = 0; L.fin = null; L.splashed = false; L.breathAt = 0; L.door = null; L.still = 0;
   P.dir = 1; P.anim = 0; P.at = 0; P.vx = 0; herSwingReset(); ST_DOOR.t = 0;
-  P.x = h ? Math.max(60, Math.min(ST_X0 - 40, h.sx - 13)) : ST.spawn.x; P.y = ST_F0 - P.h;   // (her on the white where the Garden left her)
-  camX = 0; camY = 0;
+  L.hand = h; ST_HANDOFF = null;                                     // (her on the white where the Garden left her: placed on the first frame, stHand)
   heavenClear(); SND.setSong('stair');
 }
 const stUnder = () => P.y + P.h - 27 > ST_SURF;                      // his helmet under the water
@@ -75,6 +74,7 @@ const stGo = () => Math.max(0, Math.min(1, (P.x - 150) / (ST_STOP - 150)));   //
 // ── each frame: it plays itself ──
 function stTick(){
   const L = ST; L.t++;
+  if(L.hand) stHand(L);
   if(L.ph === 'in' && L.t >= ST_T.go) L.ph = 'walk';
   if(L.ph === 'walk') stWalk(L);
   if(L.ph === 'stand') stStand(L);
@@ -93,7 +93,17 @@ function stTick(){
   if(L.ph === 'walk' && L.under < 0 && L.t - L.breathAt > 170){ L.breathAt = L.t; SND.sfx('breath', 1, 0, 0.8); }
   // the camera: on him, down with him into the water; then on him and the door
   const tx = L.door ? (ST_STOP + ST_DOOR.x) / 2 - VW / 2 + 10 : P.x + 5 - VW * 0.42, ty = Math.max(0, P.y + P.h - ST_F0);
-  if(L.t > ST_T.himIn[1]){ camX += (Math.max(0, Math.min(WW - VW, tx)) - camX) * 0.04; camY += (Math.max(0, Math.min(CAM_MAXY, ty)) - camY) * 0.05; }
+  if(L.t > ST_T.go){ camX += (Math.max(0, Math.min(WW - VW, tx)) - camX) * 0.04; camY += (Math.max(0, Math.min(CAM_MAXY, ty)) - camY) * 0.05; }
+}
+// the hand-off from the Garden (the owner's, 2026-12-16): her on the very pixel she was on as the Garden went white.
+// He stands where the dry floor lets him (as near under her as it can); the camera, not she, takes up the difference,
+// and holds while the Pool fades in round her, then drifts to its own framing as he walks (stTick's camera). Done on
+// GAME.onPlayerReset (game/hb2.js): the engine's reset puts him at the spawn and frames him after the level's start;
+// stTick's call is a fallback
+function stHand(L){
+  const h = L.hand; L.hand = null; P.dir = h.dir || 1;
+  P.x = Math.max(60, Math.min(ST_X0 - 40, h.sx - 5 - P.dir * 8)); P.y = ST_F0 - P.h;
+  const H = stHerAt(L); camX = H.x - h.sx; camY = H.y - h.sy;
 }
 // the walk: his own feet, east; the stair takes him down
 function stWalk(L){

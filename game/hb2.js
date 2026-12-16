@@ -99,6 +99,7 @@ Object.assign(GAME, {
   drawTop(){ if(!paused && !gameover) drawOpenCard(); },   // the opening card: over the level's own fades and dark
   guide: () => guideTarget(),
   onBeginLevel(){ openCard = {t: 0, fresh: true}; },
+  onPlayerReset(){ if(LEVEL === ST && ST.hand) stHand(ST); },   // (the Pool's hand-off from the Garden: after the engine has put him at the spawn)
   onReset(){ if(openCard && openCard.fresh) openCard.fresh = false; else openCard = null; JELLY.bleach = 0; JELLY.dark = 0; JELLY.helm = false; if(SND.lostCity){ SND.lostCity(0, 0); SND.lostCityThreat(0); if(SND.lostCityGlide) SND.lostCityGlide(0); } guideReset(); watchReset(); if(LEVEL.eggs) eggsReset(LEVEL.eggs); },
   drawEnd(t){
     if(CUR.drawEnd) return CUR.drawEnd(t);

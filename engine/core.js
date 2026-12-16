@@ -131,8 +131,8 @@ function reset(){
   Object.assign(P,{x:SPAWN.x,y:SPAWN.y,vx:0,vy:0,grnd:false,dir:1,anim:0,at:0,inv:0,drop:0,on:'',
                    apexY:SPAWN.y,wet:false,push:0,pushV:0,h:STAND_H,crouch:false,runT:0,runDir:0});
   abilities('reset');
-  if(GAME.onPlayerReset) GAME.onPlayerReset();
   camX=Math.max(0,Math.min(WW-VW,SPAWN.x-VW/2)); camY=Math.max(0,Math.min(CAM_MAXY,SPAWN.y-VH*0.55));   // start framed on him
+  if(GAME.onPlayerReset) GAME.onPlayerReset();       // (after the framing: a game can place him and the camera its own way)
 }
 // reaching a level unlocks it (the level select offers every level up to the furthest one reached)
 // arrivedFresh: true while a level is being begun by playing on into it from the one before (advance), not by

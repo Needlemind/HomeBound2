@@ -22,7 +22,7 @@ LEVEL = HC;
 Object.assign(HC, {water: SH1.water, bed: SH1.bed, waterX: SH1.waterX, waterLook: SH1.waterLook, dust: SH1.dust, depth: SH1.depth});
 HC.solids = SH1.solids; HC.plats = SH1.plats; HC.colliders = SH1.colliders;
 HC.spawn = {x: 2363, y: SH1_BED - STAND_H};
-HC.noExit = true; HC.noCrouch = true; HC.noTally = true;
+HC.noExit = true; HC.noCrouch = true; HC.noTally = true; HC.scripted = true;   // (scripted: the play log counts no active time here)
 
 let HC_HANDOFF = null;                                               // set by the Stair as it hands over (game/stair.js)
 const HC_DOOR = SH1_BONUS;                                           // the sealed door, where it stands
@@ -122,7 +122,7 @@ function hcDoor(L){
 // the wipe's far side: the beach, the Kestrel; him at her nose, facing the sea; her by him
 function hcToBeach(L){
   L.ph = 'beach'; L.b = {t: 0};
-  P.x = HC_B.stand; P.y = 300 - P.h; P.dir = 1; P.anim = 0; P.vx = 0;
+  P.x = HC_B.stand; P.y = 300 - P.h; P.dir = 1; P.anim = 0; P.vx = 0; TL('moved');
   L.her = {...HC_B.her}; camX = HC_B.cam.x; camY = HC_B.cam.y; hcKids(L, true);
 }
 function hcBeach(L){

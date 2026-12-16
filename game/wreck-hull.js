@@ -152,7 +152,8 @@ function wkDropTick(L){
       SND.sfx('drop'); SND.sfx('grumble', 0.6, kitPan(P.x), 0.5); } }
   else if(Q.ph === 'down'){                                       // falling, nothing holding him
     if(P.grnd){ Q.ph = 'stun'; Q.k = 0; P.vx = 0;
-      L.cp = WK_CP_HULL; wkSaved().cp = L.cp; saveProgress(); TL('ev', 'checkpoint', {i: L.cp}); wkFlockReset(L);
+      if(L.cp < WK_CP_HULL) TL('ev', 'checkpoint', {i: WK_CP_HULL});   // (once: the checkpoints' own loop may have logged it as he landed)
+      L.cp = WK_CP_HULL; wkSaved().cp = L.cp; saveProgress(); wkFlockReset(L);
       SND.sfx('stomp', 0.55, kitPan(P.x), 1); SND.sfx('land', 0.6, kitPan(P.x), 0.9); SND.shanty(1, 1);
       if(!P.crouch) setCrouch(true); JELLY.grey = false; JELLY.sag = true;   // (sagging on his back now: game/jelly.js)
       camX = Math.max(0, Math.min(WW - VW, P.x - VW / 2 + P.w / 2)); camY = Math.max(0, Math.min(CAM_MAXY, PLAY_WK.camY()));

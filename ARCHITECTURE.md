@@ -360,7 +360,7 @@ testing and the game's real play time.
   and costs nothing. Players whose play is to be logged need the game hosted elsewhere (HOMEBOUND's is GitHub Pages).
 - **Rows** (sheet columns: received, player, session, version, t, event, level, stage, x, y, details): `session`
   (touch, screen size, best level), `level` (begun: `how` on, chosen, test or replay; its name; eggs so far), `clear`
-  (`secs` real seconds, `active` seconds with idle time taken off, `restarts`, `resets`, `stings`, `slings`, `eggs`),
+  (`secs` real seconds, `active` seconds with idle time taken off (none for the Homecoming), `restarts`, `resets`, `stings`, `slings`, `eggs`),
   `quit` (to the title mid-level, with the same counts), `restart`, `reset` (`why`: blackout, pit, or other: put back
   further than he can move), `checkpoint` (`i`), `pause`, `hidden`, `idle`/`back`, `trail` (where he is every 4
   seconds), `vista`, `scene` (a full-screen mode and how long it was open: a bridge, the jukebox, the teaser),
@@ -369,6 +369,11 @@ testing and the game's real play time.
   `stage` is a chaptered level's checkpoint (`LEVEL.cp`). Test play rows are marked `test`.
 - The game reports causes through `TL()` (`engine/level.js`): `TL('reset','blackout')`, `TL('ev','checkpoint',{i})`.
   `TL` does nothing if the log is off or missing.
+- **What it mustn't misread** (from the first log review, 2026-12-16): a scripted move that carries him far in a frame
+  calls `TL('moved')` (the Conch's blowhole, the Homecoming's wipe), or it's logged as a reset; a level that plays
+  itself sets `LEVEL.scripted` (the Homecoming: no `active` in its clear, no idling); a level that hands straight on to
+  the next with no end card (the Garden, the Pool: `advance()` without `gameover`) is logged cleared as the next begins,
+  and the next as `on`.
 
 ## Testing
 

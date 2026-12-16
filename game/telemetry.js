@@ -10,6 +10,9 @@
 // Off when: LOG_URL is empty; the page's address has ?nolog; or the browser is automated (the tests), unless ?log.
 // Bump HB2_VERSION with each build given to players, so their rows can be told apart.
 // The game reports causes through TL() (engine/level.js): TL('reset','blackout'), TL('ev','checkpoint',{i}).
+// A scripted move that carries him far in a frame says so (TL('moved')), so it isn't logged as a reset; a level that
+// plays itself is marked LEVEL.scripted (no active time or idling); a level that hands straight on to the next without
+// an end card (the Garden, the Pool) is logged cleared as the next begins.
 const LOG_URL = 'https://script.google.com/macros/s/AKfycbweKH2qsJQk0V-mi8LpNylQuBfMRL_EixTQ5Sr8F-beU04zTLr-_Hx0IeK7lw8GXlMg3w/exec';
 const HB2_VERSION = '1.0.0';
 
@@ -48,7 +51,9 @@ const TELE = (() => {
              px: 0, py: 0, supp: 0, resets: 0, restarts: 0, stings: 0, slings: 0, trail: [], trailF: 0,
              lastIn: 0, idle: false, idleAt: 0, vis: null, scene: null, sceneF: 0, test: false, cleared: -2};
   const wall = () => r(performance.now() / 1000 - S.t0);
-  const tally = () => ({secs: wall(), active: r(S.act / 60), resets: S.resets, restarts: S.restarts, stings: S.stings,
+  // a level that plays itself (LEVEL.scripted: the Homecoming) has no active time and no idling: it's watched
+  const scripted = () => !!(LEVEL && LEVEL.scripted);
+  const tally = () => ({secs: wall(), active: scripted() ? undefined : r(S.act / 60), resets: S.resets, restarts: S.restarts, stings: S.stings,
                         slings: S.slings, eggs: typeof eggsTaken === 'function' ? eggsTaken() : undefined});
   function endTrail(){ if(S.trail.length){ log('trail', {lv: S.lvNo, pts: S.trail.join(';')}); S.trail = []; } }
   function begin(how){
@@ -68,6 +73,10 @@ const TELE = (() => {
     if(M){ if(!S.scene){ S.scene = M; S.sceneF = 0; } S.sceneF++; }
     // into a level: on from the one just cleared (through its scene, if any), or chosen (the title, the level select,
     // a password), or test play
+    // handed straight on to the next level with no end card (the Garden into the Pool, the Pool into the Homecoming):
+    // the one before was cleared, though it never set gameover
+    if(mode === 'play' && S.mode === 'play' && S.cur && CUR !== S.cur && !S.go && LEVELS.indexOf(CUR) === LEVELS.indexOf(S.cur) + 1){
+      S.go = true; S.cleared = LEVELS.indexOf(S.cur); log('clear', Object.assign({lv: S.lvNo, st: undefined}, tally())); }
     if(mode === 'play' && (S.mode !== 'play' || CUR !== S.cur)) begin(S.cleared === LEVELS.indexOf(CUR) - 1 ? 'on' : testRun ? 'test' : 'chosen');
     else if(S.mode === 'play' && mode !== 'play' && S.cur){
       if(!S.go) log('quit', Object.assign({lv: S.lvNo}, tally()));
@@ -100,7 +109,7 @@ const TELE = (() => {
     else if(Math.hypot(P.x - S.px, P.y - S.py) > 90){ S.resets++; log('reset', {why: 'other', x: r(S.px), y: r(S.py), tox: r(P.x), toy: r(P.y)}); }
     S.px = P.x; S.py = P.y;
     // idle: half a minute with nothing held, until a key is pressed again (a view being taken in isn't idle)
-    if(VIS.cur){ S.idle = false; S.lastIn = frame; }
+    if(VIS.cur || scripted()){ S.idle = false; S.lastIn = frame; }
     else if(Object.keys(K).some(k => K[k])){ if(S.idle){ log('back', {secs: r((frame - S.idleAt) / 60)}); S.idle = false; } S.lastIn = frame; }
     else if(!S.idle && frame - S.lastIn > 1800){ S.idle = true; S.idleAt = S.lastIn; S.act = Math.max(0, S.act - 1800); log('idle', {x: r(P.x), y: r(P.y)}); }
     // where he is, every 4 seconds: enough to draw where people go and where they linger
@@ -118,6 +127,8 @@ const TELE = (() => {
     if(e === 'checkpoint') S.supp = 150;               // (a checkpoint can move him: not a reset)
     log(e, d);
   };
+  // a scripted move (the Conch spitting him up the blowhole, the Homecoming's wipe to the beach): not a reset
+  const moved = () => { if(on) S.supp = 2; };
   const hit = by => { if(on && mode === 'play') log('hit', {by, x: r(P.x), y: r(P.y)}); };
-  return {tick: () => { try { tick(); } catch(e){} }, log, flush, reset, ev, hit, get on(){ return on; }, version: HB2_VERSION};
+  return {tick: () => { try { tick(); } catch(e){} }, log, flush, reset, ev, hit, moved, get on(){ return on; }, version: HB2_VERSION};
 })();

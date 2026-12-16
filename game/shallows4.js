@@ -325,7 +325,7 @@ function grabTick(L){
   if(t === SH4_GRAB.whoosh + 30) SND.sfx('wind', 1.1, 0, 0.7);
   if(t >= SH4_GRAB.spit){                                     // ptoo: up the blowhole, out into the sky
     L.grab = null; L.pit = null; L.fly = {t: 0};
-    P.x = SH4_BLOW.x + (SH4_BLOW.w - P.w) / 2; P.y = SH4_PT - P.h; P.vx = 0.7; P.vy = -13; P.grnd = false; P.dir = 1;
+    P.x = SH4_BLOW.x + (SH4_BLOW.w - P.w) / 2; P.y = SH4_PT - P.h; P.vx = 0.7; P.vy = -13; P.grnd = false; P.dir = 1; TL('moved');
     P.leaveB = SH4_PT - 70; P.chute = false; P.fold = 0; L.noChute = false;
     SND.sfx('splash', 1.4, 0, 0.9); SND.sfx('drop', 0.6);
     for(let k = 0; k < 16; k++) burst(SH4_BLOW.x + 10, SH4_PT, '#c8f4ff', 2);

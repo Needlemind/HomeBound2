@@ -2,7 +2,7 @@
 // the sheet (the network is intercepted: nothing reaches the real one). A session; a level begun (chosen), its
 // restart, a blackout and a fall, a checkpoint, stings counted not sent; cleared with its seconds and active seconds;
 // the next level begun on from it; a pause; a quit to the title with its time; test play marked; and the game finished
-// (the Homecoming cleared).   node tests/log.js    Every line PASS; last line [].
+// (the Homecoming cleared); levels handed straight on, a scripted move, a level that plays itself.   node tests/log.js    Every line PASS; last line [].
 const path = require('path');
 const { chromium } = require('playwright');
 const FILE = 'file://' + path.resolve(__dirname, '..', 'index.html');
@@ -64,6 +64,27 @@ const FILE = 'file://' + path.resolve(__dirname, '..', 'index.html');
   check('complete: the game finished once (not in test play)', of('complete').length === 1, of('complete'));
   check('nothing personal: only the game\'s own fields', rows.every(r => Object.keys(r).every(k => ['pid', 'v', 't', 'e', 'lv', 'st', 'touch', 'w', 'h', 'best', 'how', 'name', 'test', 'eggs',
     'secs', 'active', 'resets', 'restarts', 'stings', 'slings', 'x', 'y', 'tox', 'toy', 'why', 'i', 'pts', 'by'].includes(k))), [...new Set(rows.flatMap(Object.keys))]);
+  await p.close();
+
+  // straight on with no end card (the Garden into the Pool into the Homecoming): each logged cleared, the next "on";
+  // a scripted move (TL('moved')) not a reset; the Homecoming, which plays itself, with no active time and no idling
+  ({p, posts} = await page('?log'));
+  await p.evaluate(() => {
+    const run = n => { for(let i = 0; i < n; i++) update(); };
+    const gd = LEVELS.findIndex(l => l.L === GD), st = LEVELS.findIndex(l => l.L === ST);
+    run(2); beginLevel(gd); run(120);
+    beginLevel(st); run(120);                                       // (the Garden's hand-off: advance() with no gameover)
+    beginLevel(st + 1); run(5); TL('moved'); P.x += 400; run(5);   // the Homecoming; its wipe to the beach
+    for(const k in K) K[k] = false; run(2400);                      // forty seconds, nothing pressed: watched, not idle
+    gameover = true; win = true; overAt = frame; run(3); TELE.flush();
+  });
+  await p.waitForTimeout(300);
+  const rows2 = posts.flatMap(x => x.ev || []), of2 = e => rows2.filter(r => r.e === e);
+  const lv2 = of2('level'), cl2 = of2('clear');
+  check('handed straight on: the Garden and the Pool logged cleared (their time), the Pool and the Homecoming "on"',
+    lv2.length === 3 && lv2[1].how === 'on' && lv2[2].how === 'on' && cl2.length === 3 && cl2[0].lv === 10 && cl2[1].lv === 11 && cl2[2].lv === 12 && cl2[0].active >= 1, {lv2, cl2});
+  check('a scripted move (the Homecoming\'s wipe): no reset', !of2('reset').length, of2('reset'));
+  check('the Homecoming plays itself: no idle row, no active time in its clear', !of2('idle').length && cl2[2] && cl2[2].active === undefined && cl2[2].secs >= 0, {idle: of2('idle'), clear: cl2[2]});
   await b.close();
   console.log(JSON.stringify(errs));
 })();

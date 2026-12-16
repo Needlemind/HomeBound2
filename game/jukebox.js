@@ -1,9 +1,8 @@
 // ═══ The jukebox: every level's song, from the title, without playing the levels ═══
 // J on the title (a JUKEBOX box on a phone; game/title.js). The tracks are the title's song, then each level's own,
 // in the order the levels come (LEVELS, game/hb2.js: a level marked noJukebox is left out; a song
-// two levels share is listed once). A level's song opens once the level has been reached (the save's furthest
-// level), so the list never gives away what's ahead; while the game is being made (GAME.testPlay) every song is
-// open. Its own mode (MODES.jukebox: the engine's full-screen modes): Up and Down choose, Enter, Space or Right
+// two levels share is listed once). Every song is open to everyone from the start (the owner's, 2026-12-16: "The music
+// isn't a secret, it's to be enjoyed"; it had opened a level's song once the level was reached). Its own mode (MODES.jukebox: the engine's full-screen modes): Up and Down choose, Enter, Space or Right
 // play, Esc or Left back to the title; on a phone, tap a song, or BACK. Under the list, the music's own spectrum
 // (SND.spectrum, game/audio.js): bars in the copper's colours, their peaks falling slowly.
 // The songs a level scripts are set here: the coral room's lit (SND.coralMusic), his air full (SND.conchAir: the
@@ -21,10 +20,9 @@ function jukeTracks(){
       out.push({song: A.song, name: A.name, note: `LEVEL ${E.num}`, lvl: i}); }); });                                   // the white theme, the grey theme
   return out;
 }
-const jukeOpen = T => !!GAME.testPlay || T.lvl <= bestLevel();
 function openJukebox(){ mode = 'jukebox'; titleT = 0; JB.cur = JB.playing = 0; JB.scroll = JB.vel = 0; JB.drag = null; JB.peaks.fill(0); JB.loud = 0; SND.sfx('step'); }
 function jukePlay(i){
-  const T = jukeTracks()[i]; if(!T || !jukeOpen(T)) return;
+  const T = jukeTracks()[i]; if(!T) return;
   SND.conchAir(1, false); SND.coralMusic(T.song === 'coral' ? 1 : 0);
   if(SND.deepRunMusic) SND.deepRunMusic(T.song === 'deeprun' ? 1 : 0, 4);   // the Deep Run's: at its height (once it's in)
   if(SND.white) SND.white(T.song === 'white' ? 2 : 0);                      // the white theme: whole, as at the mural
@@ -90,16 +88,16 @@ MODES.jukebox = {
     ctx.save(); ctx.beginPath(); ctx.rect(0, L.top, VW, listH); ctx.clip();       // the rows scroll under the list's edges
     tracks.forEach((T, i) => {
       const y = Math.round(L.top + (i - JB.scroll) * L.pitch); if(y <= L.top - L.pitch || y >= L.top + listH) return;
-      const b = {x: JB_X, y, w: JB_W, h: L.h}, ty = y + ((L.h - 5) >> 1), open = jukeOpen(T), sel = i === JB.cur, on = i === JB.playing;
+      const b = {x: JB_X, y, w: JB_W, h: L.h}, ty = y + ((L.h - 5) >> 1), sel = i === JB.cur, on = i === JB.playing;
       if(sel){ ctx.fillStyle = 'rgba(26,42,80,0.9)'; ctx.fillRect(b.x, b.y, b.w, b.h);
         ctx.fillStyle = (t >> 4) & 1 ? '#ff6ae0' : '#3a4a80'; ctx.fillRect(b.x, b.y + b.h - 1, b.w, 1); }
       else if(TOUCH){ ctx.fillStyle = 'rgba(16,24,52,0.55)'; ctx.fillRect(b.x, b.y, b.w, b.h); }   // a phone's rows read as things to tap
-      px(String(i + 1).padStart(2, '0'), b.x + 4, ty, open ? '#ffc060' : '#3a4268');
-      px(open ? T.name : '? ? ?', b.x + 22, ty, open ? (on ? '#8affe8' : '#ffffff') : '#3a4268');
-      if(open){ const len = jbClock(SND.songLength(T.song));                      // the song's length, and the level it's from
+      px(String(i + 1).padStart(2, '0'), b.x + 4, ty, '#ffc060');
+      px(T.name, b.x + 22, ty, on ? '#8affe8' : '#ffffff');
+      { const len = jbClock(SND.songLength(T.song));                      // the song's length, and the level it's from
         px(len, b.x + b.w - 4 - textW(len), ty, on ? '#8affe8' : '#8a94c8');
         px(T.note, b.x + b.w - 34 - textW(T.note), ty, on ? '#4ae0c4' : '#5a6898'); }
-      if(on && open && SND.musicOn) for(let k = 0; k < 3; k++){                  // playing: three little bars, bouncing
+      if(on && SND.musicOn) for(let k = 0; k < 3; k++){                  // playing: three little bars, bouncing
         const h = 2 + Math.round(Math.abs(Math.sin(t * 0.18 + k * 1.7)) * 4);
         ctx.fillStyle = '#4ae0c4'; ctx.fillRect(b.x - 10 + k * 3, ty + 6 - h, 2, h); }
     });

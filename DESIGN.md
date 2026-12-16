@@ -1156,8 +1156,8 @@ to the start. HOMEBOUND's title song (`shore`) is retired.
 **The jukebox (Decided, the owner's, 2026-12-12).** From the title (J; a JUKEBOX box on a phone): the title theme,
 then each level's own song once, in the order the levels come (a level's other songs after its own: the Deep Run's,
 then THE WHITE THEME, played whole, as at the mural; the owner's, 2026-12-12; the Wreck's, whole, then THE GREY THEME), with the music's spectrum underneath in the
-copper's colours. A level's song is open once that level has been reached (the save's furthest level), so the list
-never gives away what's ahead; (while the game was being made every song was open; since 2026-12-16 only progress opens them, test play included). A song a level
+copper's colours. Every song is open to everyone from the start (Decided, the owner's, 2026-12-16: "The music isn't a secret, it's to
+be enjoyed"; it had opened a level's song only once that level was reached). A song a level
 scripts plays in its calm state (the coral room lit; his air full). Each song shows its length (one pass through it, before it loops), and the one playing its place in it. Choosing a song turns the music on if it was off. On a phone the list scrolls with a swipe; a tap plays.
 
 ### The Deep Run (area 3)
@@ -2760,6 +2760,7 @@ heavy landings. As built (supersedes the dead door's long way, the shaft and the
 
 | Date | Change |
 |---|---|
+| 2026-12-16 | The owner's: the jukebox offers every song to everyone from the start ("The music isn't a secret, it's to be enjoyed"); nothing locked by progress. Section 8 (the title theme and the jukebox). |
 | 2026-12-16 | The owner's: on a phone the password screen's Down button takes a letter on through the alphabet (A to B) and Jump back (A to Z), as it was before the quality pass swapped them; its hint now DOWN: A TO B TO C / JUMP: BACK, A TO Z. The taps on a letter match: under it (▼) on, as Down; over it (▲) back, as Jump. |
 | 2026-12-16 | The owner's: test play behind the password TESTP (it stays in the finished game, for playtesting after release): T on the title and the TEST PLAY box gone, TESTP on no passwords list; the jukebox opens songs by progress alone. The phone title's two boxes, JUKEBOX left and PASSWORD right. Section 8 (the Shallows: passwords; the jukebox). |
 | 2026-12-16 | The owner's: the Garden's password ARISE (PETAL was a stand-in); the credits open on BARNES / JELLY / AND THE YOUNGLING (the HOMEBOUND 2 card dropped: the title is on screen already) and carry DESIGN, STORY AND DIRECTION / SCOTT FISHER; the test area removed from the game (twelve levels, the Homecoming the last; its stations kept as a fixture for the stone kit's test); Esc alone pauses and resumes (P did too, and opens the password screen on the title). Sections 8 and 9. |

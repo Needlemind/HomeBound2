@@ -1,5 +1,5 @@
 // Title and jukebox test: the title draws its logo, J opens the jukebox, the jukebox lists the title's song and each
-// level's own once (any marked noJukebox left out), plays the one chosen, keeps unreached songs shut when test play is off,
+// level's own once (any marked noJukebox left out), plays the one chosen, opens every song to everyone,
 // shows each song's length and the playing one's place in it, keeps the choice in view as the keys move it, turns the music on when a song is chosen with it off, leaves the coral
 // room's music silent after the coral song, and puts the title's song back on the way out. Quitting to the title from
 // a Reef level still draws the title's sea. On an emulated phone: a swipe scrolls the list, a tap plays the song under
@@ -17,7 +17,6 @@ const line = (name, ok, r) => console.log(JSON.stringify({ [name]: ok ? 'PASS' :
   const p = await b.newPage({ viewport: { width: 960, height: 600 } });
   const errs = []; p.on('pageerror', e => errs.push(String(e.message)));
   await p.goto(GAME); await p.waitForTimeout(600);
-  await p.evaluate(() => { GAME.testPlay = true; });   // (every song open, as for the owner: the lock is tried below with it off)
   await p.evaluate(() => localStorage.clear());
   await p.keyboard.press('KeyX');                                   // a key on the title: the sound starts
   await p.waitForTimeout(300);
@@ -77,11 +76,13 @@ const line = (name, ok, r) => console.log(JSON.stringify({ [name]: ok ? 'PASS' :
     const b = await p.evaluate(() => { const song = SND.song; SND.setSong('shanty'); const again = SND.song; SND.grey(0); const off = SND.song;
       SND.grey(1); SND.setSong(GAME.titleSong); const other = [SND.song, SND.greyOn]; SND.shanty(0); return { song, again, off, other }; });
     line('greyTheme', a.song === 'shanty' && a.on === 1 && b.song === 'grey' && b.again === 'grey' && b.off === 'shanty' && b.other[1] === 0 && b.other[0] !== 'grey', { a, b }); }
-  // test play off and nothing reached: only the title's song and the first level's are open
-  { const r = await p.evaluate(() => { const tp = GAME.testPlay; GAME.testPlay = false; localStorage.clear();
-      const open = jukeTracks().map(T => jukeOpen(T)); openJukebox(); jukePlay(open.length - 1); const shut = SND.song !== jukeTracks()[open.length - 1].song;
-      jukeLeave(); GAME.testPlay = tp; return { open, shut }; });
-    line('jukeboxLocked', r.open[0] && r.open[1] && r.open.slice(2).every(o => !o) && r.shut, r); }
+  // nothing locked: a new player (nothing reached, test play off) sees every song's name and can play the last
+  { const r = await p.evaluate(() => { const tp = GAME.testPlay; GAME.testPlay = false; localStorage.clear(); openJukebox();
+      const T = jukeTracks(), words = []; const px0 = window.px; window.px = (t, ...a) => { words.push(String(t)); return px0(t, ...a); };
+      JB.cur = T.length - 1; JB.scroll = Math.max(0, T.length - 6); MODES.jukebox.draw(0); window.px = px0;
+      jukePlay(T.length - 1); const plays = SND.song === T[T.length - 1].song;
+      jukeLeave(); GAME.testPlay = tp; return { n: T.length, last: T[T.length - 1].name, shown: words.includes(T[T.length - 1].name), hidden: words.includes('? ? ?'), plays }; });
+    line('jukeboxOpen', r.shown && !r.hidden && r.plays, r); }
   // Esc leaves; the title's sea is still drawn after a Reef level
   await p.keyboard.press('KeyJ'); await p.keyboard.press('Escape');
   { const r = await p.evaluate(() => { const reef = LEVELS.findIndex(E => /crag/i.test(E.name)); beginLevel(Math.max(0, reef));
@@ -97,7 +98,6 @@ const line = (name, ok, r) => console.log(JSON.stringify({ [name]: ok ? 'PASS' :
     const pc = await b.newContext({ ...devices['iPhone 13 landscape'] }); const q = await pc.newPage();
     q.on('pageerror', e => errs.push(String(e.message)));
     await q.goto(GAME); await q.waitForTimeout(600);
-    await q.evaluate(() => { GAME.testPlay = true; });
     await q.evaluate(() => { localStorage.clear(); openJukebox(); });
     const at = async (gx, gy) => q.evaluate(([gx, gy]) => { const r = c.getBoundingClientRect();
       return [r.left + gx * r.width / VW, r.top + gy * r.height / VH]; }, [gx, gy]);

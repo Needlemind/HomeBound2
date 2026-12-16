@@ -1615,6 +1615,18 @@ mizzen top up to its first yard. A miss on those yards' rings costs a few second
 already did this for the deck). *A kinder sling:* her reach 64 to 80; the crane's jib dwells twice as long (300
 frames) with a longer tell (70).
 
+**Decided (the owner's, 2026-12-16): the main mast simplified.** The owner, after play: "This whole section is a
+complete hot mess, it's too hard, it's unclear what you really need to do. Can we please simplify it completely", and,
+to my plan: "simplify the gameplay, increase the beauty witnessed by the player". From the main top to the masthead is
+now a climb and nothing else: the sling east onto the first yard, west onto the long yard, east onto the crosstrees (as
+the foremast's yards alternate), and a hop onto the masthead. Gone: the pair's octopus, its plug stone and socket and
+the makers' arm that held it, the sealed plates, and the main top's backup lift (a miss drops him a yard, or he glides
+down to the ratlines and climbs back up through the hatch: seconds, never a trap). For the eye instead, fading in as he
+rises above the main top and out off the mast: shafts of light falling from the sea overhead, swaying slowly, and a
+shoal of small fish crossing behind the mast every forty seconds or so, glinting as they turn. *Honest note:* falling
+east off the first yard drops him into the Tops' crane lift, which carries him on to the crane's deck past the masthead
+(as before: a shortcut, not a trap; the masthead's card and checkpoint are missed that way).
+
 **The way (2026-12-13, the owner's, after play: "too convoluted... I struggle to establish where to go next... if
 they have no idea what they're aiming for, why, or where it is, then we've fundamentally missed a trick"; the guide
 arrow had never been wired into the Wreck):** *The survey (the owner's: "move the vista to the very start... show the
@@ -2781,6 +2793,7 @@ heavy landings. As built (supersedes the dead door's long way, the shaft and the
 
 | Date | Change |
 |---|---|
+| 2026-12-16 | The owner's: the Wreck's main mast simplified to a climb (three rings and a hop; its octopus, plug stone, sealed plates and lift removed), with light falling from the sea and a passing shoal to look at instead. Section 9 (the Wreck, the Shrouds). |
 | 2026-12-16 | The owner's: in the Lost City a blackout always puts the vent's stone back where it began, on the hall's floor (not beside him where he wakes). Section 9 (the drowned streets, the bar). |
 | 2026-12-16 | The owner's, from play: the drowned streets given depth (a far city behind, columns and chains in front) and their medallions repainted; the Lost City's flock calls once for all of them; the Wreck's cable tier puzzle removed (the hatch open) and the hold's door removed (he walks into the hold; an iris closes behind). Sections 9 (the Wreck, the Lost City) and the watchers. |
 | 2026-12-16 | The owner's game breaker in the Lost City: a blackout with the vent's stone always leaves it beside him where he wakes (the dome's mound included), and past room 3 it's seated. The murals light by the area, not by what the save has ever found (a replay lit all five). Sections 4 and 9 (the drowned streets). |

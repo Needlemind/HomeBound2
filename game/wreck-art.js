@@ -120,6 +120,7 @@ function drawWKBack(L, cx, cy){
   const main = ctx; ctx = WK_BGC.getContext('2d'); ctx.setTransform(1, 0, 0, 1, 0, 0);
   try { wkBackLayers(L, cx, cy); } finally { ctx = main; }
   main.save(); main.imageSmoothingEnabled = false; main.drawImage(WK_BGC, 0, 0, VW, VH); main.restore();
+  drawWKMastSky(cx, cy);                                                                    // up the main mast: light falling, a shoal passing
   drawWKDeepBack(L, cx, cy);                                                                // the deep one's head, rising out of the void (wreck-end.js)
 }
 function wkBackLayers(L, cx, cy){
@@ -144,6 +145,31 @@ function wkBackLayers(L, cx, cy){
     const u = v => Math.max(0, Math.min(1, v)), k = u((cx + VW / 2 - 1960) / 100) * u((600 - cy) / 140);   // up the masts they fade: their
     if(k >= 1) return; const ga = ctx.globalAlpha; ctx.globalAlpha = ga * (1 - k);                          // ledges read as ground he could take
     for(let x = x0; x < VW; x += 360) depthDraw(B.towers, x, y); ctx.globalAlpha = ga; }, {baked: true, wrapX: true});
+}
+// UP THE MAIN MAST (the owner's, 2026-12-16: "simplify the gameplay, increase the beauty witnessed by the player"): with
+// nothing to do there but climb, something to look at. As he rises above the main top, shafts of light fall from the
+// sea overhead, swaying slowly, and a shoal of small fish drifts across behind the mast, glinting as they turn. Both
+// fade in with his height and fade out off the mast (behind everything: the play never changes)
+const WK_SKY = {x0: 2380, x1: 2880, y0: 330, y1: 150, rays: 5, fish: 30};
+function drawWKMastSky(cx, cy){
+  const S = WK_SKY, u = v => Math.max(0, Math.min(1, v)), mx = cx + VW / 2;
+  const k = u((mx - S.x0) / 80) * u((S.x1 - mx) / 80) * u((S.y0 - cy) / (S.y0 - S.y1)); if(k <= 0) return;
+  const surf = Math.max(0, Math.round(30 - (cy - 470) * 0.22) - 40);                                   // (the sea's underside, as wkBackLayers puts it)
+  ctx.save();
+  for(let i = 0; i < S.rays; i++){                                                                       // the shafts: pale, tapering, swaying
+    const ph = frame * 0.004 + i * 1.9, x = ((i * 83 + 30 - cx * 0.3 + Math.sin(ph) * 14) % (VW + 140) + VW + 140) % (VW + 140) - 70;
+    const w0 = 5 + (i % 3) * 3, w1 = w0 * 4, len = VH - surf + 20, lean = 0.28 + 0.05 * Math.sin(ph * 0.7);
+    const a = k * (0.12 + 0.05 * Math.sin(frame * 0.011 + i * 2.3));
+    const g = ctx.createLinearGradient(0, surf, 0, surf + len); g.addColorStop(0, `rgba(252,246,250,${a.toFixed(3)})`); g.addColorStop(0.6, `rgba(240,232,244,${(a * 0.45).toFixed(3)})`); g.addColorStop(1, 'rgba(240,232,244,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x - w0 / 2, surf); ctx.lineTo(x + w0 / 2, surf); ctx.lineTo(x + w1 / 2 + len * lean, surf + len); ctx.lineTo(x - w1 / 2 + len * lean, surf + len); ctx.fill(); }
+  const wx = mx - 260 + (frame * 0.22) % 520, wy = 230 + Math.sin(frame * 0.006) * 30;               // the shoal: across his view, every 40 seconds or so
+  const sx0 = (wx - mx) * 0.7 + VW / 2, sy0 = (wy - (cy + VH / 2)) * 0.7 + VH / 2;
+  for(let i = 0; i < S.fish; i++){
+    const fx = Math.round(sx0 + Math.cos(i * 2.4) * (10 + i % 7 * 3) + Math.sin(frame * 0.02 + i) * 3), fy = Math.round(sy0 + Math.sin(i * 1.7) * (5 + i % 5 * 2) + Math.cos(frame * 0.027 + i * 0.6) * 2);
+    if(fx < -4 || fx > VW + 4 || fy < -4 || fy > VH + 4) continue;
+    const glint = Math.sin(frame * 0.05 + i * 1.3) > 0.86;
+    ctx.globalAlpha = k * 0.85; ctx.fillStyle = glint ? '#fbf6fc' : '#6a6478'; ctx.fillRect(fx, fy, 3, 1); ctx.fillRect(fx - 1, fy - (i & 1), 1, 1); }   // (a body, a flick of tail)
+  ctx.restore();
 }
 // nearer than he is: the chains (drawFG)
 function drawWKFG(L, cx, cy){
@@ -195,8 +221,6 @@ function drawWKShWorld(L){
   WK_POSTS.forEach(W => drawWKPost(W, wkPostLive(L, W)));
   drawWKBoom(L);
   WK_ARMS.forEach((A, i) => drawWKClaw(WK_CARRY.stones[i]));
-  // the plug: a stone in the pair's porthole, and that octopus stuck behind it
-  if(WK_K[1].stone && (frame >> 5) % 5 === 0){ ctx.fillStyle = 'rgba(255,190,220,0.6)'; ctx.fillRect(WK_OCTO4.x + 3, WK_OCTO4.y - 6 - ((frame >> 2) & 3), 1, 1); }
 }
 // a makers' claw round a stone's home: three black fingers shut round it while it's there, splayed open once taken
 const wkHome = s => !s.held && !s.socket && !s.wash && Math.abs(s.x + 4 - s.home.x) < 2 && Math.abs(s.y + 9 - s.home.y) < 2;

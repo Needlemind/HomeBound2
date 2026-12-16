@@ -9,7 +9,7 @@
 // Restart back to the checkpoint; resuming a saved Wreck there (the snatch plays again); the foremast's foot (no end: the
 // chapter card, a checkpoint). The Shrouds: the vent and its stone (carrying, no sling); up the vent through the fore top;
 // its hatch (a checkpoint); the let-go onto the makers' bracket; their post and the boom; the glide to the main mast; the
-// main top's hatch; the porthole plugged; the masthead (a checkpoint, THE TOPS); resumed at either top. The Tops: the
+// main top's hatch; the main mast's yards, a climb alone (ring, ring, ring, a hop); the masthead (a checkpoint, THE TOPS); resumed at either top. The Tops: the
 // crane's jib (its west ring, timed; taken late it swings away and she lets go; its east ring); their lift; the car
 // (stood on, it goes; the terminus a checkpoint; it goes back); a crew hauling its ring out of her reach; the ring
 // to the nest flickering once; the egg's leap; resumed at the terminus. The Hull: the breach, the drop to its foot
@@ -161,14 +161,21 @@ let r;
       stand(2160, WK_FT.y); P.dir = 1; go(1, ['Space', ...keys]); for (let i = 0; i < 200 && !(i > 4 && P.grnd); i++) go(1, keys); out.push(feet()); } return out; });
   check('or no let-go: facing east, the sling off the folded boom lands him on the bracket (standing, or holding Right)', r.every(f => f === WK_BRK.y), r);
 
-  // 7c THE MAIN MAST: its top's hatch (a checkpoint); the pair's porthole plugged with a stone; the masthead (no end now)
+  // 7c THE MAIN MAST: its top's hatch (a checkpoint); then a climb and nothing else (the owner's, 2026-12-16: no octopus,
+  // no plug stone, no lift): the sling east, west, east, a yard each, and a hop onto the masthead (a checkpoint, no end)
   r = await p.evaluate(() => { stand(2600, WK_MT.y); go(20); const cp = LEVEL.cp; LEVEL.octoOff = false;
-    stand(2548, WK_MY[1].y); P.dir = -1; go(1, ['ArrowDown']); go(4); for (let i = 0; i < 100 && P.x + 5 > WK_K[1].x + 1; i++) go(1, ['ArrowLeft']); go(2); go(1, ['ArrowDown']); go(30);
-    const plug = !!WK_K[1].stone && WK_OCTO4.plug && WK_OCTO4.mode === 'hide'; LEVEL.octoOff = true;
-    stand(WK_CAP.x0 + 2, WK_CAP.y); go(40);
-    return {cp, plug, fin: !!LEVEL.fin, over: gameover, cap: LEVEL.cp, card: LEVEL.card && LEVEL.card.b, saved: loadProgress().extra.wreck.cp}; });
+    const sl = (x, y, dir) => { stand(x, y); P.dir = dir; go(2); go(1, ['Space']); let ring = null;
+      for (let i = 0; i < 400 && !(i > 4 && P.grnd); i++){ go(1); if (P.sling) ring = P.sling.a; } return {ring: ring && ring.x, feet: feet(), over: gameover}; };
+    const legs = [sl(2600, WK_MT.y, 1), sl(2700, WK_MY[0].y, -1), sl(2500, WK_MY[1].y, 1)];
+    const onMast = o => o.x > 2340 && o.x < 2880 && o.y < WK_MT.y + 10;
+    const clear = {octos: WK_OCTOS.filter(onMast).length, stones: WK_CARRY.stones.filter(t => onMast(t.home)).length, lifts: WK_LIFTS.filter(f => f.x > 2340 && f.x < 2780).length};
+    stand(2600, WK_MY[2].y); for (let i = 0; i < 80; i++) go(1, i < 30 ? ['ArrowUp', 'ArrowRight'] : []); const hop = feet();
+    go(40);
+    return {cp, legs, clear, hop, fin: !!LEVEL.fin, over: gameover, cap: LEVEL.cp, card: LEVEL.card && LEVEL.card.b, saved: loadProgress().extra.wreck.cp}; });
   check('the main top: its hatch shuts under him, a checkpoint', r.cp === WK_CP_MT, r);
-  check('the pair\'s yard: a stone set in the porthole\'s socket plugs it; that octopus stays in', r.plug, r);
+  check('the main mast, a climb alone: the sling east onto its first yard, west onto the long yard, east onto the crosstrees, and a hop onto the masthead; no octopus, stone or lift on it',
+    r.legs[0].ring === 2574 && r.legs[0].feet === WK_MY[0].y && r.legs[1].ring === 2650 && r.legs[1].feet === WK_MY[1].y && r.legs[2].ring === 2500 && r.legs[2].feet === WK_MY[2].y
+    && r.hop === WK_CAP.y && !r.clear.octos && !r.clear.stones && !r.clear.lifts, r);
   check('the masthead: no end now; the card THE TOPS, a checkpoint saved', !r.fin && !r.over && r.cap === WK_CP_CAP && r.saved === WK_CP_CAP && r.card === 'THE TOPS', r);
   await p.evaluate(() => go(80)); await shot('masthead');
 
@@ -389,9 +396,9 @@ let r;
     return {cp: LEVEL.cp, feet: feet(), x: Math.round(P.x), car: LEVEL.car.st, card: LEVEL.card && LEVEL.card.b}; });
   check('resumed at the terminus: there, the car back at the station, the card THE TOPS', r.cp === WK_CP_TERM && r.feet === WK_TERM.y && r.car === 'wait' && r.card === 'THE TOPS', r);
   r = await p.evaluate(() => { const out = []; for (const carry of [false, true]) { fresh(); LEVEL.octoOff = false; LEVEL.snatched = true; JELLY.sting = 0;
-      stand(WK_OCTO4.x + 30, WK_MY[1].y); P.dir = -1; if (carry) { const s = WK_CARRY.stones[1]; s.held = true; P.carry = s; } const x0 = P.x;
-      let stung = false; for (let i = 0; i < 300 && !stung; i++) { go(1); stung = WK_OCTO4.mode === 'stung'; } for (let i = 0; i < 120 && !(P.grnd && P.push <= 0); i++) go(1);
-      out.push({stung, dx: Math.round(P.x - x0), carry: !!P.carry, held: WK_CARRY.stones[1].held, feet: feet()}); } return out; });
+      const O = WK_OCTO6; stand(O.x - 24, WK_MZY[0].y); P.dir = 1; if (carry) { const s = WK_CARRY.stones[0]; s.held = true; P.carry = s; } const x0 = P.x;
+      let stung = false; for (let i = 0; i < 300 && !stung; i++) { go(1); stung = O.mode === 'stung'; } for (let i = 0; i < 120 && !(P.grnd && P.push <= 0); i++) go(1);
+      out.push({stung, dx: Math.round(x0 - P.x), carry: !!P.carry, held: WK_CARRY.stones[0].held, feet: feet()}); } return out; });
   check('stung, an octopus swats back: he is shoved away from its hole (and a stone in his hands knocked out of them)',
     r[0].stung && r[1].stung && r[0].dx >= 30 && r[1].dx >= 30 && !r[1].carry && !r[1].held, r);
 

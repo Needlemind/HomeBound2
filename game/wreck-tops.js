@@ -191,9 +191,8 @@ WK_VENTS.push(WK_LIFT_S);   // (drawn and glowing with the vent: wreck-art.js; s
 // the backups (the owner's: too hard): the main top's lift up to the lone yard (wreck-shrouds.js), and one in the
 // mizzen top, up to the first yard: a miss on the mizzen's rings and he's back in seconds
 const WK_LIFT_MZ = {x: 3398, w: 22, base: WK_MZT.y, top: WK_MZY[0].y - 26};
-WK_VENTS.push(newSpout({x: WK_LIFT_MT.x, w: WK_LIFT_MT.w, base: WK_LIFT_MT.base, top: WK_LIFT_MT.top, out: 1, on: () => true}),
-              newSpout({x: WK_LIFT_MZ.x, w: WK_LIFT_MZ.w, base: WK_LIFT_MZ.base, top: WK_LIFT_MZ.top, out: 1, on: () => true}));
-const WK_LIFTS = [WK_LIFT_MT, WK_LIFT_MZ];
+WK_VENTS.push(newSpout({x: WK_LIFT_MZ.x, w: WK_LIFT_MZ.w, base: WK_LIFT_MZ.base, top: WK_LIFT_MZ.top, out: 1, on: () => true}));
+const WK_LIFTS = [WK_LIFT_MZ];
 
 // where the watchers keep up here: the crane's head, the station, the mizzen's head and the jaw
 const WK_PERCH_TOPS = [[2804, 70], [3010, 146], [3384, 46], [3470, 148], [3060, 120], [2660, 110], [3430, 134]];

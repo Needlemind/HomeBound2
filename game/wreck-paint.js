@@ -540,18 +540,13 @@ function wkPaintShrouds(g){
     for(const Rg of WK_RAT){ const pts = wkBez([Rg.x0, Rg.y + 2], [Rg.x0 + 20, Rg.y + 3], [Rg.x1 - 20, Rg.y + 3], [Rg.x1, Rg.y + 2]);
       wkTent(g, pts, 1.6, 1.6, {band: 5, col: {ink: WK_S.ink, d: WK_S.plateD, b: WK_S.plate, l: WK_S.plateH}}); }
     for(const x of [SH.l[1], SH.r[1]]) WK_EMIT.push([x, foot - 10, 0, 0, 'gland']);
-    // the yards: the first and the crosstrees off the trunk; the pair's long arm, its root rising to the trunk
+    // the yards: the first and the crosstrees off the trunk; the long yard, its root rising to the trunk
     wkArm(g, WK_MY[0].x0, WK_MY[0].x1, WK_MY[0].y, 1, 1.1);
     wkArm(g, WK_MY[1].x0, WK_MY[1].x1, WK_MY[1].y, -1, 1.2, [cx - 6, WK_MY[1].y - 26]);
     wkArm(g, WK_MY[2].x0, WK_MY[2].x1, WK_MY[2].y, 1, 1);
     // the main top (its bowl solid under it: the shroud meets it)
     wkCup(g, T, WK_SHR.top);
     wkTent(g, [...spine.filter(([, y]) => y <= T.y + 2), ...wkCurl(cx, top, -Math.PI / 2, 14, 1.1, 1).slice(1)], 11, 1.4, {band: 12, suck: 10, side: -1});
-    // the crews' holes: the lone grabber's in the trunk; the pair's, portholes in swellings on the long arm
-    wkSuckerPort(g, WK_SEALED[0].x, WK_SEALED[0].y, 6);
-    for(const O of [WK_SEALED[1], WK_OCTO4]){ g.fillStyle = WK_S.ink; g.beginPath(); g.ellipse(O.x, O.y + 4, 9, 6, 0, 0, 6.3); g.fill();
-      const gr = g.createRadialGradient(O.x - 3, O.y + 1, 1, O.x, O.y + 4, 9); gr.addColorStop(0, WK_S.plateL); gr.addColorStop(1, WK_S.plateD);
-      g.fillStyle = gr; g.beginPath(); g.ellipse(O.x, O.y + 4, 8, 5, 0, 0, 6.3); g.fill(); wkSuckerPort(g, O.x, O.y + 2, 4); }
     // the masthead: the makers' survey platform clamped on its tip, a teal lamp (the way)
     { const C = WK_CAP; R(cx - 7, C.y + 4, 14, 10, D.inner); R(cx - 7, C.y + 4, 14, 1, S.lit);
       wkMakersBeam(g, C.x0, C.y, C.x1 - C.x0, 4, {thread: true}); wkMakersBeam(g, C.x1 - 4, C.y - 16, 3, 16); wkMakersBeam(g, C.x1 - 8, C.y - 18, 11, 3);
@@ -656,7 +651,7 @@ function wkPaintTops(g){
     // the crew's holes: the first's porthole in the top's west lip, inside; the second's pod at the first yard's end
     wkSuckerPort(g, WK_SEALED_MZ.x, WK_SEALED_MZ.y, 5);
     // the sealed holes (the owner's: fewer octopuses): a makers' plate bolted over each, a teal thread across it
-    for(const [x, y, w] of [[WK_SEALED[0].x, WK_SEALED[0].y, 16], [WK_SEALED[1].x, WK_SEALED[1].y + 2, 14], [WK_SEALED_MZ.x, WK_SEALED_MZ.y, 14]]){
+    for(const [x, y, w] of [[WK_SEALED_MZ.x, WK_SEALED_MZ.y, 14]]){
       wkMakersBeam(g, x - w / 2, y - 4, w, 8, {collar: 3}); WK_EMIT.push([x - w / 2 + 2, y, w - 4, 1, 'thread']); }
     // the backup lifts (the owner's: too hard): an open-faced duct of theirs from the top's floor up through the yard
     for(const Lf of WK_LIFTS){ const x0 = Lf.x, x1 = x0 + Lf.w, top = Lf.top + 26 - 6;

@@ -2793,6 +2793,7 @@ heavy landings. As built (supersedes the dead door's long way, the shaft and the
 
 | Date | Change |
 |---|---|
+| 2026-12-16 | Publishing as HOMEBOUND (the owner's: "I want this to work exactly like Homebound did"): the live game on GitHub Pages from `main` (the repository made public), so the play log can reach the sheet; releases by hand, `HB2_VERSION` bumped first; the Workbench a copy for quick sharing. |
 | 2026-12-16 | The play log fitted to the release candidate (the owner's): `game/telemetry.js`, adapted from HOMEBOUND's, posting to the owner's sheet; each level begun and cleared with its time (real and active), restarts, blackouts and falls, checkpoints, pauses, quits, the game finished; anonymous by design, off in tests and with `?nolog`. It can't post from the Workbench (a claude.ai page may not reach other hosts): players to be logged need the game hosted elsewhere. Version 1.0-rc1. |
 | 2026-12-16 | The play log begun (the owner's, for user testing and the game's play time): a new Google Sheet, its receiving end `tools/sheet-logger.gs` (HOMEBOUND's); the game's half, `game/telemetry.js`, to come. Anonymous by design: a random player code, the game's own numbers, nothing typed. |
 | 2026-12-16 | The owner's: the Wreck's main mast simplified to a climb (three rings and a hop; its octopus, plug stone, sealed plates and lift removed), with light falling from the sea and a passing shoal to look at instead. Section 9 (the Wreck, the Shrouds). |

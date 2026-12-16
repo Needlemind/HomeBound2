@@ -9,7 +9,7 @@ title, HUD and music.
 
 ## Playing it
 
-Open `index.html` in a browser. No build step, no installs. Arrows or A/D to move, Up/W/Space to jump,
+Play it at **https://needlemind.github.io/HomeBound2/** (GitHub Pages, from `main`), or open `index.html` in a browser. No build step, no installs. Arrows or A/D to move, Up/W/Space to jump,
 Down to crouch and crawl (or drop through a ledge), P or Escape to pause, M for music. On a phone, the on-screen pads.
 
 ## Files

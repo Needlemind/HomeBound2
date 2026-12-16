@@ -348,6 +348,11 @@ as is would mix the sequel's data into HOMEBOUND's. When playtesting starts, bor
 sheet and a new `LOG_URL`, and keep it anonymous by design: no names, no contact details, nothing typed.
 `TL()` (in `engine/level.js`) does nothing until a log exists, so the game can report events now.
 
+**Begun (2026-12-16):** the owner's new sheet is made. Its receiving end is `tools/sheet-logger.gs` (HOMEBOUND's,
+renamed), pasted into the sheet's Apps Script and deployed as a web app. Still to come: `game/telemetry.js`, adapted
+from HOMEBOUND's (it knows that game's levels and stages), with the web app's address as `LOG_URL`, and each level's
+start, finish and time taken, for the game's play time. Add `?nolog` to the page's address to play without logging.
+
 ## Testing
 
 `tests/` holds Playwright scripts that drive the real game in a headless browser; see `tests/README.md`.

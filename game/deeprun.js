@@ -384,7 +384,6 @@ function drLockWater(L){
 // ── THE MURAL: the kelp in; the sonar; the old voice; the pearl next. She lights it with the last of her colour ──
 function drMuralTick(L){
   const E = L.mural, t = ++E.t, T = DR_END; P.vx = 0;
-  if(t === 1) DR_MURAL_END.had = muralFound(2);
   if(t === T.reach[1]) SND.sfx('hum', 1, kitPan(DR_MURAL.x), 0.7);
   muralEndSound(t, DR_MURAL_END, kitPan(DR_MURAL.x));
   if(t >= T.drain[0] && t <= T.drain[1]) JELLY.bleach = Math.max(JELLY.bleach, 0.9 + 0.1 * (t - T.drain[0]) / (T.drain[1] - T.drain[0]));   // white, for good

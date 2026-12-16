@@ -210,7 +210,7 @@ Jelly; he needs every one to finish the game. (Before: he chose an area on the s
 
 - **Decided (the owner's, 2026-12-10): the mural is central to the game.** Every area ends at one, and it is where
   the player sees what has been found and where to go next, always the same way (`game/mural.js`): what was found
-  before is lit; the new ingredient flashes in and stays; then where next flashes in, holds, and drains back to
+  before is lit (by the area, not the save: the areas before this one, the road being one; the owner's, 2026-12-16); the new ingredient flashes in and stays; then where next flashes in, holds, and drains back to
   stone. One next, always (the order is fixed, section 4): the Shallows' mural, the conch in, the coral flashes
   (the Reef next); the Reef's, the coral in, the kelp flashes; the Deep Run's, the kelp in, the pearl; the Wreck's,
   the pearl in, the flower; the Lost City's, the flower in, and then the cracked sixth (the final level), its hint
@@ -2190,8 +2190,9 @@ it goes).
 - *(mine, for the owner)* **He turns and looks back at her; he doesn't reach back and hold her.** There's no
   reaching-back pose for him yet. Adding one means a change to his sprites (engine/hero.js). Say if you want it.
 - **The bar:** 20 seconds under water; any air fills it (a room, the dome, his head out at an open surface). Running
-  out he blacks out and wakes where he last breathed standing. Once he has taken the stone, a blackout leaves it on the floor at his feet
-  where he wakes (room 2 or on); before that, or with no dry floor there, it goes home. A seated stone stays.
+  out he blacks out and wakes where he last breathed standing. Once he has taken the stone, a blackout always leaves it beside
+  him where he wakes (room 2 or on: a step behind, else a step ahead, else at his feet; the owner's, 2026-12-16: never a
+  trap); before that, or waking back in room 1, it goes home (on his way). A seated stone stays; past room 3, it's seated.
 - **The race:** room 1 to room 2 two ways. The short line drops onto a shelf past the eels' conduit: two eels hang
   at its mouth together, both lunge, she stings the first, her sting resting, and the second gets through (a shove and
   18% of his air). Jumping as they coil dodges both; following one back to its conduit as it swims home slips past. About
@@ -2206,8 +2207,8 @@ it goes).
   along the hall and up the vent's mound (steps low enough to climb carrying) into the dome over it; seated, the vent
   drinks the dome's water down in about 3 seconds and he breathes there. *(The owner's, after the first play: exactly
   level 4's vent and dome but for the colours: the makers' carved mouth beside the socket, the specks spiralling in,
-  the dip and ripples, the air clear of the water, its surface and bright skin; its hum and chime.)* A blackout sends an unseated stone, held or dropped, back to the
-  bottom. Each half of the hall then takes about 15 seconds. Room 3: a checkpoint.
+  the dip and ripples, the air clear of the water, its surface and bright skin; its hum and chime.)* A blackout leaves an unseated stone, held or dropped, beside him
+  where he wakes (the bar, above). Each half of the hall then takes about 15 seconds. Room 3: a checkpoint.
 - **Out of the flood:** dry stairs up from room 3; the light-well, open to the shaft, a glide (her chute) to the far
   ledge; their door, she opens it; through it, the fade, the card THE WARREN, the end (for now a replay starts at the
   gate). Fallen into the well's water (too deep to breathe, its walls too high) he blacks out and wakes in room 3. The far ledge is rock to the bottom (the water stops at its face), and no arrow
@@ -2764,6 +2765,7 @@ heavy landings. As built (supersedes the dead door's long way, the shaft and the
 
 | Date | Change |
 |---|---|
+| 2026-12-16 | The owner's game breaker in the Lost City: a blackout with the vent's stone always leaves it beside him where he wakes (the dome's mound included), and past room 3 it's seated. The murals light by the area, not by what the save has ever found (a replay lit all five). Sections 4 and 9 (the drowned streets). |
 | 2026-12-16 | The owner's: from the Garden into the Pool she stays on the very pixel she was on (she jumped about 60 pixels across and 30 up; the hand-off had never taken); the camera holds while the Pool fades in round her, then drifts to its framing as he walks. Section 9 (the Pool). |
 | 2026-12-16 | The owner's: the title's two boxes, JUKEBOX and PASSWORD, on a computer too (with their keys, J and P), for consistency with the phone; the level select and the jukebox scroll with a mouse wheel or a trackpad. Section 8 (the menus and the cards). |
 | 2026-12-16 | The owner's: the jukebox offers every song to everyone from the start ("The music isn't a secret, it's to be enjoyed"); nothing locked by progress. Section 8 (the title theme and the jukebox). |

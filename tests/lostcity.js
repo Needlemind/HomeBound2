@@ -343,6 +343,19 @@ let r;
     return {a, dropped, untouched: Math.round(LS_STONE.x + 4) === LS_STONE.home.x && Math.round(LS_STONE.y + 9) === LS_STONE.home.y}; });
   check('blacked out carrying the stone, or having dropped it in the hall: he wakes in room 2, the stone on the floor at his feet (home, below, is out of his sight: the owner\'s bug); never touched, it stays home',
     r.a.took && r.a.atFeet && !r.a.carry && r.a.feet === 3990 && r.dropped && r.untouched, r);
+  // the owner's game breaker (2026-12-16): having breathed on the dome's mound, anywhere on it (its west edge had no floor
+  // a step behind him, and the stone went home, out of sight), blacked out with the stone: it's beside him, in reach
+  r = await p.evaluate(() => { const out = [];
+    for (let x = LS_DOME.x0 + 2; x <= LS_DOME.x1 - 10; x += 4){ fresh(4); LEVEL.pk = 1; stand(x, LS_DOME.mound); go(3);
+      P.carry = LS_STONE; LS_STONE.held = true; stand(5800, LS_HALL.floor); LEVEL.air.o2 = 0.005; go(100); until(() => !LEVEL.air.out, 200, []);
+      const s = {x: LS_STONE.x + 4, f: Math.round(LS_STONE.y + 9)};
+      until(() => Math.abs(P.x + 5 - s.x) < 3, 60, [s.x > P.x + 5 ? 'ArrowRight' : 'ArrowLeft']); go(1, ['ArrowDown']); go(2);
+      if (P.carry !== LS_STONE) out.push({x, wake: Math.round(P.x + 5), feet: feet(), s}); }
+    // past the hall (room 3 reached), a blackout with it anywhere: seated, as a Restart there leaves it
+    fresh(4); P.carry = LS_STONE; LS_STONE.held = true; LEVEL.cp = LC_CP_R3; stand(5800, LS_HALL.floor); LEVEL.air.o2 = 0.005; go(100);
+    return {out, r3: LS_STONE.socket === LS_SOCK}; });
+  check("the owner's game breaker: blacked out with the stone having breathed anywhere on the dome's mound, he wakes with it beside him and takes it up; past room 3, it's seated",
+    !r.out.length && r.r3, r);
 
   // 16 OUT OF THE FLOOD: dry stairs up from room 3; the light-well, a glide (her chute) to the far ledge; their door (she
   // opens it); on through it: THE WARREN (chapter 3). Fallen into the well: he blacks out, wakes in room 3

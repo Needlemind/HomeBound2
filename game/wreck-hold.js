@@ -235,7 +235,6 @@ function wkSpentTick(L){
 const wkAtMural = () => wkFeetOn(WK_LEDGE.y, WK_HMURAL.x + 24, WK_HMURAL.x + WK_HMURAL.w);
 function wkMuralTick(L){
   const E = L.mural, t = ++E.t, T = WK_ME; P.vx = 0;
-  if(t === 1) WK_MURAL_END.had = muralFound(3);
   if(t === T.reach[1]) SND.sfx('hum', 1, kitPan(WK_HMURAL.x), 0.7);
   muralEndSound(t, WK_MURAL_END, kitPan(WK_HMURAL.x));
   if(t === T.lit){ muralFind(3); L.hold.pearl = false; }                                  // the pearl: found (kept); out of his pack, into the mural

@@ -9,7 +9,7 @@
 //   THE PEARL'S LIGHT  always there, out of the breach: the beacon the whole way across the tops; its guards
 //   THE ROUTE    the guide arrow's places, in order, all the way (the Wreck climbs, so "stuck" is measured by
 //                getting no nearer the next place, not by going right: game/guide.js, guideProgress). A step
-//                of a puzzle is skipped once it's done (the stone set, the boom out, the crate in)
+//                of a puzzle is skipped once it's done (the stone set, the boom out)
 // Loaded after wreck-hull.js (it uses every chapter's shapes).
 
 // ── the survey: where the camera goes (its middle), how long it takes to get there, how long it stays (the owner's:
@@ -134,7 +134,7 @@ const WK_ROUTE = [
   {x: WK_POSTS[0].x, y: WK_BRK.y, skip: L => L.boom.k >= 1, near: 14},                               // their post: the boom out
   {x: (WK_RAT[2].x0 + WK_RAT[2].x1) / 2, y: WK_RAT[2].y},                                         // over the rim, the glide to the ratlines
   {x: 2650, y: WK_MT.y, cp: WK_CP_MT},
-  {x: 2730, y: WK_MY[0].y},                                         // (their lift, or the ring)
+  {x: 2700, y: WK_MY[0].y},                                         // the main mast's yards: east, west, east
   {x: 2545, y: WK_MY[1].y}, {x: 2650, y: WK_MY[2].y},
   {x: WK_CAP.x0 + 14, y: WK_CAP.y, cp: WK_CP_CAP},
   {x: 2780, y: WK_CRD.y}, {x: 3014, y: WK_STA.y},
@@ -143,12 +143,10 @@ const WK_ROUTE = [
   {x: 3580, y: WK_POOP.y}, {x: WK_PEARL.x, y: WK_POOP.y, near: 30},   // the breach: down
   {x: WK_LAND.x, y: WK_GAL.y, cp: WK_CP_HULL},
   {x: WK_GAL.x0 + 60, y: WK_GAL.y},                                 // the gallery's west end (the frieze), then down
-  {x: 3060, y: WK_TIER.y},
-  {x: 2990, y: WK_TIER.y, skip: L => L.crate && L.crate.st === 'in', near: 14},                    // the ring by the crate: sling east into it
-  {x: WK_TIER.lid[0] - 14, y: WK_TIER.y, near: 14},                 // the lid's hatch, up now
+  {x: WK_TIER.lid[0] - 14, y: WK_TIER.y, near: 14},                 // the tier's hatch, open: down
   {x: 3500, y: WK_CREW.y, cp: WK_CP_CREW},
-  {x: WK_DOOR.to + 10, y: WK_CREW.y},                               // the hold's door
-  {x: WK_HIN.x, y: WK_HOLD.y, cp: WK_CP_HOLD},                      // the Hold (wreck-hold.js): in by its door
+  {x: WK_HULL.x0 + 10, y: WK_CREW.y},                               // the crew deck's west end: the way into the hold
+  {x: WK_HIN.x, y: WK_HOLD.y, cp: WK_CP_HOLD},                      // the Hold (wreck-hold.js): off it and down
   {x: WK_HFACE - 10, y: WK_HOLD.y - 20, near: 10, skip: L => !!L.hold && L.hold.st !== 'asleep'},   // on the block, pushed to the hoard's face
   {x: WK_HPEARL.x, y: WK_HOARD[3].y, near: 12, skip: L => !!L.hold && L.hold.st !== 'asleep'},   // the pearl, on the hoard
   {x: (WK_PANEL.x0 + WK_PANEL.x1) / 2, y: WK_HOLD.y, near: 20},         // the panel they're cutting

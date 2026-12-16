@@ -48,7 +48,11 @@ function watchHerald(o, x, y, rate = 1){
   if(x > camX - WATCH_M && x < camX + VW + WATCH_M && y > camY - WATCH_M && y < camY + VH + WATCH_M){
     WATCH_SEEN.add(o); watcherCall('look', x, rate, 0.9, true); }
 }
-function watchersHerald(list){ for(const W of list) if(!W.gone) watchHerald(W, W.x, W.y - 8); }
+// group: the list is one flock, and the first of them to call covers the rest (the owner's, 2026-12-16, for the Lost
+// City's four: "Once would cover it for all these watchers"; the rule above, broken in this one case)
+function watchersHerald(list, group = false){
+  for(const W of list) if(!W.gone){ watchHerald(W, W.x, W.y - 8);
+    if(group && WATCH_SEEN.has(W)){ for(const V of list) WATCH_SEEN.add(V); return; } } }
 
 function newCreature(cfg){ const B = {cfg}; creatureReset(B); return B; }
 function creatureReset(B){ B.mode = 'sit'; B.t = 0; B.callT = 240; }

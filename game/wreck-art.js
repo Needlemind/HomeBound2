@@ -120,6 +120,7 @@ function drawWKBack(L, cx, cy){
   const main = ctx; ctx = WK_BGC.getContext('2d'); ctx.setTransform(1, 0, 0, 1, 0, 0);
   try { wkBackLayers(L, cx, cy); } finally { ctx = main; }
   main.save(); main.imageSmoothingEnabled = false; main.drawImage(WK_BGC, 0, 0, VW, VH); main.restore();
+  drawWKMastSky(cx, cy);                                                                    // up the main mast: light falling, a shoal passing
   drawWKDeepBack(L, cx, cy);                                                                // the deep one's head, rising out of the void (wreck-end.js)
 }
 function wkBackLayers(L, cx, cy){
@@ -144,6 +145,31 @@ function wkBackLayers(L, cx, cy){
     const u = v => Math.max(0, Math.min(1, v)), k = u((cx + VW / 2 - 1960) / 100) * u((600 - cy) / 140);   // up the masts they fade: their
     if(k >= 1) return; const ga = ctx.globalAlpha; ctx.globalAlpha = ga * (1 - k);                          // ledges read as ground he could take
     for(let x = x0; x < VW; x += 360) depthDraw(B.towers, x, y); ctx.globalAlpha = ga; }, {baked: true, wrapX: true});
+}
+// UP THE MAIN MAST (the owner's, 2026-12-16: "simplify the gameplay, increase the beauty witnessed by the player"): with
+// nothing to do there but climb, something to look at. As he rises above the main top, shafts of light fall from the
+// sea overhead, swaying slowly, and a shoal of small fish drifts across behind the mast, glinting as they turn. Both
+// fade in with his height and fade out off the mast (behind everything: the play never changes)
+const WK_SKY = {x0: 2380, x1: 2880, y0: 330, y1: 150, rays: 5, fish: 30};
+function drawWKMastSky(cx, cy){
+  const S = WK_SKY, u = v => Math.max(0, Math.min(1, v)), mx = cx + VW / 2;
+  const k = u((mx - S.x0) / 80) * u((S.x1 - mx) / 80) * u((S.y0 - cy) / (S.y0 - S.y1)); if(k <= 0) return;
+  const surf = Math.max(0, Math.round(30 - (cy - 470) * 0.22) - 40);                                   // (the sea's underside, as wkBackLayers puts it)
+  ctx.save();
+  for(let i = 0; i < S.rays; i++){                                                                       // the shafts: pale, tapering, swaying
+    const ph = frame * 0.004 + i * 1.9, x = ((i * 83 + 30 - cx * 0.3 + Math.sin(ph) * 14) % (VW + 140) + VW + 140) % (VW + 140) - 70;
+    const w0 = 5 + (i % 3) * 3, w1 = w0 * 4, len = VH - surf + 20, lean = 0.28 + 0.05 * Math.sin(ph * 0.7);
+    const a = k * (0.12 + 0.05 * Math.sin(frame * 0.011 + i * 2.3));
+    const g = ctx.createLinearGradient(0, surf, 0, surf + len); g.addColorStop(0, `rgba(252,246,250,${a.toFixed(3)})`); g.addColorStop(0.6, `rgba(240,232,244,${(a * 0.45).toFixed(3)})`); g.addColorStop(1, 'rgba(240,232,244,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x - w0 / 2, surf); ctx.lineTo(x + w0 / 2, surf); ctx.lineTo(x + w1 / 2 + len * lean, surf + len); ctx.lineTo(x - w1 / 2 + len * lean, surf + len); ctx.fill(); }
+  const wx = mx - 260 + (frame * 0.22) % 520, wy = 230 + Math.sin(frame * 0.006) * 30;               // the shoal: across his view, every 40 seconds or so
+  const sx0 = (wx - mx) * 0.7 + VW / 2, sy0 = (wy - (cy + VH / 2)) * 0.7 + VH / 2;
+  for(let i = 0; i < S.fish; i++){
+    const fx = Math.round(sx0 + Math.cos(i * 2.4) * (10 + i % 7 * 3) + Math.sin(frame * 0.02 + i) * 3), fy = Math.round(sy0 + Math.sin(i * 1.7) * (5 + i % 5 * 2) + Math.cos(frame * 0.027 + i * 0.6) * 2);
+    if(fx < -4 || fx > VW + 4 || fy < -4 || fy > VH + 4) continue;
+    const glint = Math.sin(frame * 0.05 + i * 1.3) > 0.86;
+    ctx.globalAlpha = k * 0.85; ctx.fillStyle = glint ? '#fbf6fc' : '#6a6478'; ctx.fillRect(fx, fy, 3, 1); ctx.fillRect(fx - 1, fy - (i & 1), 1, 1); }   // (a body, a flick of tail)
+  ctx.restore();
 }
 // nearer than he is: the chains (drawFG)
 function drawWKFG(L, cx, cy){
@@ -195,8 +221,6 @@ function drawWKShWorld(L){
   WK_POSTS.forEach(W => drawWKPost(W, wkPostLive(L, W)));
   drawWKBoom(L);
   WK_ARMS.forEach((A, i) => drawWKClaw(WK_CARRY.stones[i]));
-  // the plug: a stone in the pair's porthole, and that octopus stuck behind it
-  if(WK_K[1].stone && (frame >> 5) % 5 === 0){ ctx.fillStyle = 'rgba(255,190,220,0.6)'; ctx.fillRect(WK_OCTO4.x + 3, WK_OCTO4.y - 6 - ((frame >> 2) & 3), 1, 1); }
 }
 // a makers' claw round a stone's home: three black fingers shut round it while it's there, splayed open once taken
 const wkHome = s => !s.held && !s.socket && !s.wash && Math.abs(s.x + 4 - s.home.x) < 2 && Math.abs(s.y + 9 - s.home.y) < 2;
@@ -292,7 +316,7 @@ function drawWKLight(L, cx, cy){
   box(WK_HULL.x0 - 10, WK_DECK.y + WK_DECK.h, WK_HULL.x1, WK_KEEL, 'rgba(8,9,26,0.9)');                          // the Hull: dark inside
   box(WK_HOLD.x0, WK_HOLD.top, WK_HOLD.x1, WK_KEEL, 'rgba(8,9,26,0.9)');                                         // and the Hold
   if(L.inside > 0.01){ g.fillStyle = `rgba(5,6,16,${(0.84 * L.inside).toFixed(3)})`; g.fillRect(0, 0, 80, 50); }   // inside her: all dark but what has its own light   // inside her: all dark but what has its own light
-  if(L.yoke){ spot((WK_POOP.hole[0] + WK_POOP.hole[1]) / 2, WK_DECK.y + 14, 7, [255, 96, 184], 0.55);                 // the breach: the field's light falling in
+  if(L.hull){ spot((WK_POOP.hole[0] + WK_POOP.hole[1]) / 2, WK_DECK.y + 14, 7, [255, 96, 184], 0.55);                 // the breach: the field's light falling in
     WK_FRIEZE.xs.forEach((X, i) => { if(i < 5 && L.frieze[i]) spot(X, WK_FRIEZE.y + 20, 7, [170, 255, 236], 0.3 * L.frieze[i]); });
     if(L.erase.t >= 0 && !L.erase.done) spot(WK_FRIEZE.xs[5], WK_FRIEZE.y + 20, 6, [170, 255, 236], 0.5);
     { const B = L.bosun, lx = B.x + B.dir * 9, ly = WK_CREW.y - 16; spot(lx, ly, 5, [255, 170, 210], 0.9); for(const [d, r, a] of [[24, 6, 0.6], [48, 7, 0.45], [72, 7, 0.3]]) spot(lx + B.dir * d, ly + 2, r, [255, 150, 200], a); }
@@ -413,7 +437,7 @@ function drawWKCaption(L){                                       // a chapter's 
 function drawWKOverlay(L){
   let a = 0; if(L.t < WK_IN.fade) a = 1 - L.t / WK_IN.fade;
   if(L.fin){ const [f0, f1] = WK_FIN.fade; a = Math.max(a, Math.min(1, Math.max(0, (L.fin.t - f0) / (f1 - f0)))); }
-  a = Math.max(a, wkDropDark(L), wkSurveyDark(L), wkDoorDark(L), wkGateDark(L));                                 // down the breach; caught by the crew
+  a = Math.max(a, wkDropDark(L), wkSurveyDark(L), wkGateDark(L));                                 // down the breach; caught by the crew
   if(L.ping > 0) drawMuralPing(L.ping);
   if(gameover && win) a = 1;
   if(a > 0){ ctx.fillStyle = `rgba(2,4,12,${a.toFixed(2)})`; ctx.fillRect(0, 0, VW, VH); }
@@ -488,11 +512,9 @@ function drawWKTopsGlow(L){
 }
 
 // ═══ THE HULL: what moves (the shapes and play: game/wreck-hull.js; the rest painted in wreck-paint.js, wkPaintHull) ═══
-function wkCrateArt(x, y, w, h){ wkPod(ctx, Math.round(x), Math.round(y), w, h); }
 function drawWKHullWorld(L){
-  if(!L.yoke) return;
-  const R = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), w, h); }, S = MAKERS_PALE, D = MAKERS_DARK, Y = WK_YOKE;
-  const rope = (x0, y0, x1, y1, c = WK_S.pipeD) => { ctx.strokeStyle = c; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x0 + 0.5, y0); ctx.lineTo(x1 + 0.5, y1); ctx.stroke(); };
+  if(!L.hull) return;
+  const R = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), w, h); }, S = MAKERS_PALE, D = MAKERS_DARK;
   // the sixth panel of the frieze, till they've taken it: a slab, its carving too faint to read; pulled back into the
   // dark by their arm, shrinking, gone
   { const E = L.erase, F = WK_FRIEZE, X = F.xs[5], x0 = X - F.w / 2;
@@ -503,23 +525,7 @@ function drawWKHullWorld(L){
     if(!E.done || k < 1){ const rx = X + 34, ry = WK_GAL.top, ex = (rx + hx) / 2 + 6, ey = (ry + hy) / 2 - 2;   // their arm: in through the deckhead, a cutting head
       for(const [a, b, c, d] of [[rx, ry, ex, ey], [ex, ey, hx, hy]]){ ctx.strokeStyle = D.inner; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c, d); ctx.stroke(); ctx.strokeStyle = S.lit; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(a - 1, b - 1); ctx.lineTo(c - 1, d - 1); ctx.stroke(); }
       R(ex - 2, ey - 2, 4, 4, D.inner); R(hx - 3, hy - 3, 6, 6, WK_MK.black); R(hx - 3, hy - 3, 6, 1, S.lit); } }
-  // the yoke, the line up from it, the heavy ring under its east end, the basket under its west end, the crate
-  { const k = ease(L.yoke.k), yy = Math.round(Y.y + Y.sink * k);
-    rope(Y.line, WK_TIER.top + 10, Y.line, yy);
-    R(Y.x0, yy, Y.x1 - Y.x0, 3, WK_S.ink); R(Y.x0 + 1, yy, Y.x1 - Y.x0 - 2, 1, WK_S.brassL); R(Y.x0 + 1, yy + 1, Y.x1 - Y.x0 - 2, 1, WK_S.brass);
-    rope(WK_HR.x, yy + 3, WK_HR.x, WK_HR.y - 4); wkRing(ctx, WK_HR.x, WK_HR.y);
-    R(WK_HR.x - 3, WK_HR.y - 8, 6, 2, WK_S.brassD);                                                                        // its weight: a heavy collar over the ring
-    const bx = WK_BASKET.x, by = yy + 8; rope(bx - 7, yy + 3, bx - 7, by); rope(bx + 7, yy + 3, bx + 7, by);
-    const C = L.crate, sw = C.st === 'hung' ? Math.sin(frame * 0.3) * C.sway * 2 : 0;
-    if(C.st === 'hung') rope(WK_CRATE_H.x + 7, WK_TIER.top, WK_CRATE_H.x + 7 + sw, C.y);
-    wkCrateArt(C.x + sw, C.y, WK_CRATE_H.w, WK_CRATE_H.h);
-    ctx.fillStyle = WK_S.ink; ctx.beginPath(); ctx.moveTo(bx - 9, by); ctx.lineTo(bx + 9, by); ctx.lineTo(bx + 6, by + 6); ctx.lineTo(bx - 6, by + 6); ctx.fill();   // the basket, woven
-    ctx.fillStyle = WK_S.pipe; for(let i = -7; i < 8; i += 2) ctx.fillRect(bx + i, by + 1, 1, 4); R(bx - 8, by, 17, 1, WK_S.pipeL); }
-  // the lid: its chain down from the pulley; a plated iris-cover, lifting
-  { const p = WK_HULL.lid, cx = p.x + p.w / 2;
-    for(let y = WK_TIER.top + 10; y < p.y - 1; y += 3){ R(cx - 1, y, 2, 2, WK_S.brassD); R(cx - 1, y, 1, 1, WK_S.brass); }
-    R(p.x, p.y, p.w, 6, WK_S.plateD); R(p.x, p.y, p.w, 1, WK_S.plateH); R(p.x, p.y + 1, p.w, 1, WK_S.plateL); R(p.x, p.y + 5, p.w, 1, WK_S.ink);
-    for(let x = p.x + 4; x < p.x + p.w - 2; x += 7) R(x, p.y + 3, 2, 1, WK_S.suck); R(cx - 3, p.y - 2, 6, 2, WK_S.brass); }
+  drawWKIris(L);
   // the crew asleep in their pods: a bubble now and then; caught, they wake (eyes in the slits, arms out)
   const woke = L.caught && L.caught.t < 50;
   WK_PODS.forEach((x, i) => { const y = WK_CREW.top + 25;
@@ -528,6 +534,17 @@ function drawWKHullWorld(L){
     else { const t = (frame + i * 97) % 240; if(t < 60){ ctx.strokeStyle = `rgba(230,220,240,${(0.6 * (1 - t / 60)).toFixed(2)})`; ctx.lineWidth = 0.5; ctx.beginPath(); ctx.arc(x + 4, y - 2 - t * 0.12, 1 + t / 40, 0, 6.3); ctx.stroke(); } } });
   // the bosun: squat on its curling arms, its hat, a lantern held out on an arm ahead of it
   if(L.cp >= WK_CP_CREW || Math.abs(P.x - L.bosun.x) < 400) drawWKBosun(L.bosun);
+}
+// the iris in the way into the hold (the opening off the crew deck's west end): open, its petals curled back into the
+// rim; once he's down in the hold, they close from the rim to the middle behind him, plated, a seam of the pearl's
+// violet where they meet (wreck-hold.js, wkHoldIn)
+function drawWKIris(L){
+  const I = WK_IRIS, k = L.iris ? ease(Math.min(1, L.iris.t / WK_IRIS_T)) : 0, h = Math.round(I.h / 2 * k);
+  if(h <= 0) return;
+  for(const [y, d] of [[I.y, 1], [I.y + I.h, -1]]) for(let j = 0; j < h; j++){ const yy = d > 0 ? y + j : y - 1 - j, edge = j === h - 1;
+    ctx.fillStyle = edge ? WK_S.ink : (j & 2 ? WK_S.plate : WK_S.plateD); ctx.fillRect(I.x, yy, I.w, 1);
+    if(edge && k < 1) for(let i = 1; i < I.w; i += 3){ ctx.fillStyle = WK_S.suck; ctx.fillRect(I.x + i, yy, 1, 1); } }   // its ragged lip, closing
+  if(k >= 1){ ctx.fillStyle = '#b48aff'; ctx.fillRect(I.x + 2, I.y + Math.floor(I.h / 2), I.w - 4, 1); }   // shut: the seam
 }
 function drawWKBosun(B){                                         // (the crew's own body, octopus.js drawOctoBody: its hat, its scar)
   const C = OCTO_COL, f = B.dir, x = Math.round(B.x), base = WK_CREW.y, walk = B.st === 'walk', ph = B.x * 0.35;
@@ -541,7 +558,7 @@ function drawWKBosun(B){                                         // (the crew's 
 }
 // in front of him: the nooks' near barrels (he's behind them, half hidden)
 function drawWKHullFront(L){
-  if(!L.yoke || P.y < WK_CREW.top || P.y > WK_CREW.y) return;
+  if(!L.hull || P.y < WK_CREW.top || P.y > WK_CREW.y) return;
   for(const [a, b] of WK_NOOKS){ if(a < camX - 40 || a > camX + VW + 40) continue;
     for(const [x, w, h] of [[a + 2, 9, 11], [b - 9, 9, 13]]) for(let j = 0; j < h; j++){ const e = Math.abs(j - h / 2) / (h / 2), ww = Math.round(w / 2 - e * e);
       for(let i = -ww; i < ww; i++){ const u = (i + ww) / (2 * ww); ctx.fillStyle = i === -ww || i === ww - 1 ? WK_S.ink : u < 0.3 ? WK_S.plate : u < 0.7 ? WK_S.plateD : '#2a0a2a'; ctx.fillRect(x + w / 2 + i, WK_CREW.y - h + j, 1, 1); }
@@ -550,7 +567,7 @@ function drawWKHullFront(L){
 // what glows in the hull (world space): the frieze waking, their cutter at the sixth panel, the bosun's lantern and
 // what it shows, its tell, the hold door's seams
 function drawWKHullGlow(L){
-  if(!L.yoke) return;
+  if(!L.hull) return;
   const F = WK_FRIEZE, near = x => Math.max(0, 1 - Math.abs(P.x + 5 - x) / 90);
   WK_FRIEZE.xs.forEach((X, i) => { if(i === 5 || !L.frieze[i]) return; const a = L.frieze[i] * (0.45 + 0.5 * near(X)) * (0.9 + 0.1 * Math.sin(frame * 0.05 + i));
     ctx.globalAlpha = a; drawWKFriezePic(i, X - F.w / 2, F.y, '#d8fff6', '#c8a0ff'); ctx.globalAlpha = 1;

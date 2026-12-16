@@ -156,7 +156,7 @@ const LT_LIFT = {x: 14318, w: 32, h: 46};                         // the makers'
 // the water (chapter 2's): the engine's (engine/water.js), its surface drawn only where it's open to air
 LC.water = LC_WATER.y; LC.waterX = [LC_WATER.x0, LS_FAR.x0];
 LC.surfX = [[LC_WATER.x0, 3400], [LS_CROSS.x1, 4780], [5030, LS_R2.x0], [LS_R2.x1, LS_HALL.x0], [LS_HALL.x1, LS_R3.x0], [LS_LIP.x1, LS_FAR.x0]];
-LC.waterLook = {deep: '#02070b', tint: 'rgba(4,22,30,0.42)', surf: ['#7adcd0', '#2a7a78', '#123c40'], front: (cx, cy, x0, x1, wy) => lsWaterFront(cx, cy, x0, x1, wy), over: (cx, cy) => { lsDomeOver(cx, cy); if(lsOn(LEVEL)){ ctx.save(); ctx.translate(-cx, -cy); lsCurrentGlow(LEVEL); ctx.restore(); } }};   // (over the water: the current's tell)
+LC.waterLook = {deep: '#02070b', tint: 'rgba(4,22,30,0.42)', surf: ['#7adcd0', '#2a7a78', '#123c40'], back: (cx, cy) => drawLSFar(cx, cy), front: (cx, cy, x0, x1, wy) => lsWaterFront(cx, cy, x0, x1, wy), over: (cx, cy) => { lsDomeOver(cx, cy); if(lsOn(LEVEL)){ ctx.save(); ctx.translate(-cx, -cy); lsCurrentGlow(LEVEL); ctx.restore(); } }};   // (over the water: the current's tell)
                  // in it, their stair down into deep water (the drowned streets); feet past `end`: the chapter's end
 
 const LC_DOOR = newAlienDoor({x: 440, y: LC_PASS.roof, h: LC_PASS.floor - LC_PASS.roof});

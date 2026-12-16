@@ -7,7 +7,7 @@
 // Chapter 2, THE SHROUDS (up the foremast, across to the main mast, up to its head): game/wreck-shrouds.js.
 // Chapter 3, THE TOPS (across to the mizzen by the makers' crane and car, up past its crews to the crow's nest, down
 // through the breach): game/wreck-tops.js.
-// Chapter 4, THE HULL (from the breach's foot west and down, deck by deck: the frieze, the heavy ring, the crew deck
+// Chapter 4, THE HULL (from the breach's foot west and down, deck by deck: the frieze, the tier's open hatch, the crew deck
 // and its bosun, to the hold's door): game/wreck-hull.js.
 //   THE GANGWAY  out of her tunnel high in the cavern's west wall, the watchers flying out ahead and changing as they
 //                go into the cerise (one step from birds towards jellyfish: DESIGN.md); the glide down onto the
@@ -127,7 +127,7 @@ const PLAY_WK = {
   hold(){ return wkSurveyOn(LEVEL) || WK_OCTOS.some(octoHolds) || stingHolds() || wkHullHolds(LEVEL) || wkHoldHolds(LEVEL); },   // (the drop down the breach, and caught: held in the dark)
   speed: () => wkShSpeed(),
   camY: () => P.y - VH * (0.55 + 0.17 * wkShLook()) + VIS.cy,   // up the masts, framed lower: the next tier and its ring in view
-  downTaken: () => wkShDown() || wkOnLid() || wkLastHeld(),   // (and the last ring: she doesn't let go)          // (the hatch's lid is a moving plat: Down must not drop him through it)
+  downTaken: () => wkShDown() || wkLastHeld(),   // (and the last ring: she doesn't let go)
   restart(){ wkToCheckpoint(LEVEL); return true; },
   camera(){ const D = LEVEL.drop; if(D && D.ph === 'down') camY += (Math.max(0, Math.min(CAM_MAXY, P.y - VH * 0.5)) - camY) * 0.4; },   // (falling hard: kept with him)           // (Restart Level: back to the last checkpoint)
   tick(){

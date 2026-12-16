@@ -40,19 +40,16 @@ const lsInDome = () => P.x + 2 >= LS_DOME.x0 && P.x + 8 <= LS_DOME.x1 && P.y < L
 const lsDomeSurf = L => LS_DOME.top + (L.pk || 0) * (LS_DOME.full - LS_DOME.top);   // the dome's air, down to here
 const lsAirFill = L => (P.y + 7 < LC.water || (lsInDome() && P.y + 7 < lsDomeSurf(L))) ? 0.02 : 0;
 const lsNewAir = () => newAir({check: {x: LC_CP[LC_CP_R1].x, y: LC_CP[LC_CP_R1].y}, secs: LS_AIR_SECS, fill: lsAirFill, headOut: L => lsAirFill(L) > 0,
-  onOut(L){ const s = LS_STONE, moved = P.carry === s || Math.abs(s.x - (s.home.x - 4)) > 2 || Math.abs(s.y - (s.home.y - 9)) > 2;
+  onOut(L){ const s = LS_STONE;
     if(P.carry){ P.carry.held = false; P.carry = null; }
     if(s.socket) return;                                                     // (seated: it stays)
-    if(moved && !lsStoneAtWake(s, L.air.check)) lsStoneHome(s); else if(!moved) lsStoneHome(s); }});
-// once he's taken the stone, a blackout leaves it at his feet where he wakes (room 2 or on): home, on the bottom below
-// room 2, is out of sight from there, and he'd think it gone (the owner's, 2026-12-15). Before he's touched it it stays home
-function lsStoneAtWake(s, C){
-  if(!C || C.x < LS_R2.x0) return false;
-  const x = C.x - 10, cx = x + 4;
-  if(!LC.colliders.some(c => c.t === 'g' && cx >= c.x && cx < c.x + c.w && Math.abs(C.y - c.y) < 2)) return false;   // (dry floor under it, or home)
-  s.x = x; s.y = C.y - 9; s.vx = 0; s.vy = 0; s.socket = null; s.wash = 0; return true;
-}
-function lsStoneHome(s){ s.x = s.home.x - 4; s.y = s.home.y - 9; s.vx = 0; s.vy = 0; s.socket = null; s.wash = 0; }
+    if(L.cp >= LC_CP_R3){ lcSeatIn(LS_STONE_I, LS_SOCK); return; }          // (past the hall: done with, as on a Restart there)
+    lsStoneHome(s); }});
+// a blackout always puts the stone back where it began, on the hall's floor just below room 2's east edge (the owner's,
+// 2026-12-16: "I want the stone to be put back in its original location when you black out"; before, from 2026-12-15, it
+// was left beside him where he woke, and once on the dome's mound he couldn't find it). A seated stone stays; past
+// room 3 it's seated (as a Restart there leaves it)
+function lsStoneHome(s){ Object.assign(s, {x: s.home.x - 4, y: s.home.y - 9, vx: 0, vy: 0, held: false, socket: null, wash: 0, gulp: false, spatT: 0}); }
 
 // THE MAKERS' CURRENT (the owner's, after the second play: the Reef's tide, in the makers' look). The city's pumps
 // still breathe: a surge east (with him), then a long draw back west that pushes him back, every 5.5 seconds; a
@@ -219,6 +216,8 @@ function drawLSDome(L){
   const v = LS_VENT, on = v.on();
   drawSpoutMouth(v, on ? 0.8 : 0.1 + 0.2 * (0.5 + 0.5 * Math.sin(frame * 0.05)), false);
   drawDrinkingVent(v, Math.round(lsDomeSurf(L)), on, LS_DRINK);
+  const S = LS_STONE;                                                      // a loose stone left in its mouth: drawn again in front of it
+  if(!S.held && !S.gulp && !S.socket && S.x + S.w > v.x && S.x < v.x + v.w && S.y + S.h > v.top && S.y < v.base) drawCarryStone(S, LC_CARRY);   //  (it read as the vent's, the owner's lost stone)
 }
 LC.waterHoles = (cx, cy) => { const L = LEVEL, D = LS_DOME; if(!(L.pk > 0)) return [];
   return [[D.x0 - cx, D.top - cy, D.x1 - D.x0, Math.round(lsDomeSurf(L)) - D.top + 1]]; };

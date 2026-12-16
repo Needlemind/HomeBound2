@@ -9,14 +9,14 @@
 // Restart back to the checkpoint; resuming a saved Wreck there (the snatch plays again); the foremast's foot (no end: the
 // chapter card, a checkpoint). The Shrouds: the vent and its stone (carrying, no sling); up the vent through the fore top;
 // its hatch (a checkpoint); the let-go onto the makers' bracket; their post and the boom; the glide to the main mast; the
-// main top's hatch; the porthole plugged; the masthead (a checkpoint, THE TOPS); resumed at either top. The Tops: the
+// main top's hatch; the main mast's yards, a climb alone (ring, ring, ring, a hop); the masthead (a checkpoint, THE TOPS); resumed at either top. The Tops: the
 // crane's jib (its west ring, timed; taken late it swings away and she lets go; its east ring); their lift; the car
 // (stood on, it goes; the terminus a checkpoint; it goes back); a crew hauling its ring out of her reach; the ring
 // to the nest flickering once; the egg's leap; resumed at the terminus. The Hull: the breach, the drop to its foot
-// (a checkpoint, THE HULL); the frieze woken by her light, its last panel erased; the heavy ring (his weight lifts the
-// lid); the crate knocked into the basket; the crew deck (a checkpoint); the bosun's lantern (caught, dragged back);
-// hiding in a nook (she dims); the egg in his cabin; resumed on the crew deck. The Hold: the hold's door (a checkpoint,
-// THE HOLD); the pearl taken, the waking, her blaze and her defence (never moved); the cut, the panel falling; down
+// (a checkpoint, THE HULL); the frieze woken by her light, its last panel erased; the cable tier, its hatch open (no
+// heavy ring, lid or crate); the crew deck (a checkpoint); the bosun's lantern (caught, dragged back);
+// hiding in a nook (she dims); the egg in his cabin; resumed on the crew deck. The Hold: walked into off the crew deck (a checkpoint,
+// THE HOLD; the iris shut behind him); the pearl taken, the waking, her blaze and her defence (never moved); the cut, the panel falling; down
 // onto the gantry under her keel (a checkpoint), the crew after him on her keel (stung off); a ring; a fall into the
 // void (back to the checkpoint); the last rings, the last holding him longest onto their ledge, her white spent; the
 // mural (the pearl found), up their wall, the end; resumed under her keel.
@@ -161,14 +161,21 @@ let r;
       stand(2160, WK_FT.y); P.dir = 1; go(1, ['Space', ...keys]); for (let i = 0; i < 200 && !(i > 4 && P.grnd); i++) go(1, keys); out.push(feet()); } return out; });
   check('or no let-go: facing east, the sling off the folded boom lands him on the bracket (standing, or holding Right)', r.every(f => f === WK_BRK.y), r);
 
-  // 7c THE MAIN MAST: its top's hatch (a checkpoint); the pair's porthole plugged with a stone; the masthead (no end now)
+  // 7c THE MAIN MAST: its top's hatch (a checkpoint); then a climb and nothing else (the owner's, 2026-12-16: no octopus,
+  // no plug stone, no lift): the sling east, west, east, a yard each, and a hop onto the masthead (a checkpoint, no end)
   r = await p.evaluate(() => { stand(2600, WK_MT.y); go(20); const cp = LEVEL.cp; LEVEL.octoOff = false;
-    stand(2548, WK_MY[1].y); P.dir = -1; go(1, ['ArrowDown']); go(4); for (let i = 0; i < 100 && P.x + 5 > WK_K[1].x + 1; i++) go(1, ['ArrowLeft']); go(2); go(1, ['ArrowDown']); go(30);
-    const plug = !!WK_K[1].stone && WK_OCTO4.plug && WK_OCTO4.mode === 'hide'; LEVEL.octoOff = true;
-    stand(WK_CAP.x0 + 2, WK_CAP.y); go(40);
-    return {cp, plug, fin: !!LEVEL.fin, over: gameover, cap: LEVEL.cp, card: LEVEL.card && LEVEL.card.b, saved: loadProgress().extra.wreck.cp}; });
+    const sl = (x, y, dir) => { stand(x, y); P.dir = dir; go(2); go(1, ['Space']); let ring = null;
+      for (let i = 0; i < 400 && !(i > 4 && P.grnd); i++){ go(1); if (P.sling) ring = P.sling.a; } return {ring: ring && ring.x, feet: feet(), over: gameover}; };
+    const legs = [sl(2600, WK_MT.y, 1), sl(2700, WK_MY[0].y, -1), sl(2500, WK_MY[1].y, 1)];
+    const onMast = o => o.x > 2340 && o.x < 2880 && o.y < WK_MT.y + 10;
+    const clear = {octos: WK_OCTOS.filter(onMast).length, stones: WK_CARRY.stones.filter(t => onMast(t.home)).length, lifts: WK_LIFTS.filter(f => f.x > 2340 && f.x < 2780).length};
+    stand(2600, WK_MY[2].y); for (let i = 0; i < 80; i++) go(1, i < 30 ? ['ArrowUp', 'ArrowRight'] : []); const hop = feet();
+    go(40);
+    return {cp, legs, clear, hop, fin: !!LEVEL.fin, over: gameover, cap: LEVEL.cp, card: LEVEL.card && LEVEL.card.b, saved: loadProgress().extra.wreck.cp}; });
   check('the main top: its hatch shuts under him, a checkpoint', r.cp === WK_CP_MT, r);
-  check('the pair\'s yard: a stone set in the porthole\'s socket plugs it; that octopus stays in', r.plug, r);
+  check('the main mast, a climb alone: the sling east onto its first yard, west onto the long yard, east onto the crosstrees, and a hop onto the masthead; no octopus, stone or lift on it',
+    r.legs[0].ring === 2574 && r.legs[0].feet === WK_MY[0].y && r.legs[1].ring === 2650 && r.legs[1].feet === WK_MY[1].y && r.legs[2].ring === 2500 && r.legs[2].feet === WK_MY[2].y
+    && r.hop === WK_CAP.y && !r.clear.octos && !r.clear.stones && !r.clear.lifts, r);
   check('the masthead: no end now; the card THE TOPS, a checkpoint saved', !r.fin && !r.over && r.cap === WK_CP_CAP && r.saved === WK_CP_CAP && r.card === 'THE TOPS', r);
   await p.evaluate(() => go(80)); await shot('masthead');
 
@@ -243,16 +250,14 @@ let r;
     return {lit: LEVEL.frieze.slice(0, 5).every(v => v > 0.5), erase: LEVEL.erase.done, noChute: !!WK.noChute}; });
   check('the gallery: the frieze wakes panel by panel in her light; the makers\' cutter erases the last as he comes; no chute inside', r.lit && r.erase && r.noChute, r);
   await shot('gallery');
-  // the heavy ring: holding it, his weight sinks it and the lid rises; let go and it falls
-  r = await p.evaluate(() => { stand(WK_HR.x - 6, WK_TIER.y); go(2, ['Space']); go(70); const a = {held: !!(P.sling && P.sling.a === WK_HR), k: LEVEL.yoke.k, lid: WK_HULL.lid.y};
-    go(2, ['ArrowDown']); go(80); return {...a, k2: LEVEL.yoke.k, lid2: WK_HULL.lid.y}; });
-  check('the heavy ring: she holds it and his weight sinks it, lifting the hatch\'s lid; let go, the lid drops back', r.held && r.k > 0.95 && r.lid2 > r.lid + 20 && r.k2 < 0.05, r);
-  await shot('ring');
-  // the crate: slung off the ring by it, he knocks the hanging crate into the basket, and the lid stays up
-  r = await p.evaluate(() => { stand(3000, WK_TIER.y); P.dir = 1; go(4, ['ArrowRight']); go(2, ['ArrowRight', 'Space']); go(40, ['ArrowRight']); go(80);
-    return {crate: LEVEL.crate.st, k: LEVEL.yoke.k, open: WK_HULL.lid.y < WK_TIER.y - 20}; });
-  check('the crate: slung east off the ring by it, he knocks the hanging crate into the basket; its weight keeps the lid up', r.crate === 'in' && r.k > 0.95 && r.open, r);
-  // through the lid's hatch to the crew deck: a checkpoint
+  // the cable tier: its hatch at the east end open (the owner's, 2026-12-16: the heavy ring, its crate and the lid gone; the
+  // only sling-pulled platform): nothing over the hole, no ring to take, east along the tier and down
+  r = await p.evaluate(() => { const over = WK.colliders.some(c => c.x < WK_TIER.lid[1] && c.x + c.w > WK_TIER.lid[0] && Math.abs(c.y - WK_TIER.y) < 4);
+    const rings = WK.anchors.filter(a => a.x > WK_HULL.x0 && a.x < WK_HULL.x1 && a.y > WK_GAL.y && a.y < WK_CREW.y).length;
+    stand((WK_GAL.hatch[0] + WK_GAL.hatch[1]) / 2 - 5, WK_GAL.y); P.grnd = false; go(60); const onTier = feet() === WK_TIER.y;
+    for (let i = 0; i < 900 && feet() === WK_TIER.y; i++) go(1, ['ArrowRight']); go(120); return {over, rings, onTier, feet: feet()}; });
+  check("the cable tier: down the gallery's hatch, then east along it and down through its open hatch (no lid, no heavy ring, no crate)", !r.over && r.rings === 0 && r.onTier && r.feet === WK_CREW.y, r);
+  // through the tier's hatch to the crew deck: a checkpoint
   r = await p.evaluate(() => { stand(WK_TIER.lid[0] - 10, WK_TIER.y); go(30, ['ArrowRight']); go(200); return {cp: LEVEL.cp, saved: wkSaved().cp, feet: feet()}; });
   check('down through the open hatch onto the crew deck: a checkpoint, saved', r.cp === WK_CP_CREW && r.saved === WK_CP_CREW && r.feet === WK_CREW.y, r);
   // the bosun: in his lantern's light, the tell, and the crew drags him back to the checkpoint
@@ -270,10 +275,15 @@ let r;
   r = await p.evaluate(() => { LEVEL.bosun = {x: 2900, dir: -1, st: 'walk', t: 0}; const E = LEVEL.eggs.list.find(e => e.key === 'wk:1'); E.got = false;
     stand(WK_CREW.hatch[0] + 4, WK_CREW.y); P.grnd = false; go(60); for (let i = 0; i < 60 && !E.got; i++) go(1, ['ArrowLeft']); return {got: E.got, kept: eggsKept().includes('wk:1'), feet: feet()}; });
   check('the egg: down the hatch into the bosun\'s cabin', r.got && r.kept && r.feet === WK_CABIN.y, r);
-  // THE HOLD (game/wreck-hold.js). The hold's door: it dilates, through it (a fade) into the hold: a checkpoint, THE HOLD
-  r = await p.evaluate(() => { LEVEL.bosun = {x: 3300, dir: 1, st: 'walk', t: 0}; stand(WK_DOOR.to + 30, WK_CREW.y); for (let i = 0; i < 200 && !LEVEL.door; i++) go(1, ['ArrowLeft']);
-    const door = !!LEVEL.door; go(WK_DOOR_T.end + 2); return {door, fin: !!LEVEL.fin, cp: LEVEL.cp, saved: wkSaved().cp, feet: feet(), inHold: wkInHold(), card: LEVEL.card && LEVEL.card.b, sag: jellySags()}; });
-  check("the hold's door: it opens, and through it (a fade) into the hold: a checkpoint, saved, THE HOLD; she still sags", r.door && !r.fin && r.cp === WK_CP_HOLD && r.saved === WK_CP_HOLD && r.feet === WK_HOLD.y && r.inHold && r.card === 'THE HOLD' && r.sag, r);
+  // THE HOLD (game/wreck-hold.js). In (the owner's, 2026-12-16: walked, not a door that faded him through): off the crew
+  // deck's west end and down into the hold, no fade, never out of sight: a checkpoint, THE HOLD; the iris shuts behind him
+  r = await p.evaluate(() => { LEVEL.bosun = {x: 3300, dir: 1, st: 'walk', t: 0}; stand(WK_DOOR.to + 30, WK_CREW.y); let jump = 0, px = P.x, py = P.y;
+    for (let i = 0; i < 300 && LEVEL.cp < WK_CP_HOLD; i++){ go(1, ['ArrowLeft']); jump = Math.max(jump, Math.hypot(P.x - px, P.y - py)); px = P.x; py = P.y; }
+    go(40); const inHold = wkInHold(), x = Math.round(P.x + 5);
+    stand(WK_HIN.x, WK_HOLD.y); P.dir = 1; for (let i = 0; i < 60; i++) go(1, i < 20 ? ['Space', 'ArrowRight'] : ['ArrowRight']);
+    return {fin: !!LEVEL.fin, cp: LEVEL.cp, saved: wkSaved().cp, feet: feet(), inHold, x, card: LEVEL.card && LEVEL.card.b, sag: jellySags(), jump: +jump.toFixed(1), shut: WK.colliders.includes(WK_IRIS), back: feet() < WK_HOLD.y - 20}; });
+  check("into the hold: walked off the crew deck's west end and down (no fade, no jump in his place), a checkpoint, saved, THE HOLD; the iris shut behind him, no way back up; she still sags",
+    !r.fin && r.cp === WK_CP_HOLD && r.saved === WK_CP_HOLD && r.feet === WK_HOLD.y && r.inHold && r.x > 2600 && r.card === 'THE HOLD' && r.sag && r.jump < 12 && r.shut && !r.back, r);
   await shot('hold');
   // the block (the owner's: "block pushing in the hold, to further utilise the skills gained in the Coral level"): the hoard's
   // east face is sheer, too tall to jump; their block, pushed to its foot, is the step up. Lost by the door, it comes home
@@ -374,21 +384,21 @@ let r;
       starts: WK.testStarts.slice(WK_CP_HOLD)}; });
   check('resumed under her keel: there, the panel gone, the pearl in his pack, the crew after him; she is white, not sagging; the grey theme; THE HOLD; test play lists the Hold\'s checkpoints',
     r.cp === WK_CP_KEEL && r.feet === WK_SC.y && !r.panel && r.pearl && !r.sag && r.white && r.card === 'THE HOLD' && r.chase && r.grey && r.starts[0] === 'HOLD: THE HOLD', r);
-  // resumed on the crew deck: the crate in, the lid up
+  // resumed on the crew deck
   r = await p.evaluate(() => { fresh(); wkSaved().cp = WK_CP_CREW; saveProgress(); beginLevel(LEVELS.findIndex(l => l.L === WK)); go(30);
     const sag = jellySags(); wkSaved().cp = WK_CP_TERM; saveProgress(); beginLevel(LEVELS.findIndex(l => l.L === WK)); go(5); const before = jellySags();
     beginLevel(LEVELS.findIndex(l => l.L === R1)); go(5); const elsewhere = jellySags() || HERO_JELLY_SAG.includes(GAME.heroSprites());
     wkSaved().cp = WK_CP_CREW; saveProgress(); beginLevel(LEVELS.findIndex(l => l.L === WK)); go(30);
-    return {sag, before, elsewhere, cp: LEVEL.cp, feet: feet(), crate: LEVEL.crate.st, card: LEVEL.card && LEVEL.card.b, grey: !!SND.greyOn}; });
-  check('resumed on the crew deck: there, the crate in its basket, the card THE HULL; Jelly sagging (she failed in the breach), not before it, never in another level; no grey theme yet', r.cp === WK_CP_CREW && r.feet === WK_CREW.y && r.crate === 'in' && r.card === 'THE HULL' && r.sag && !r.before && !r.elsewhere && !r.grey, r);
+    return {sag, before, elsewhere, cp: LEVEL.cp, feet: feet(), card: LEVEL.card && LEVEL.card.b, grey: !!SND.greyOn}; });
+  check('resumed on the crew deck: there, the card THE HULL; Jelly sagging (she failed in the breach), not before it, never in another level; no grey theme yet', r.cp === WK_CP_CREW && r.feet === WK_CREW.y && r.card === 'THE HULL' && r.sag && !r.before && !r.elsewhere && !r.grey, r);
   // resumed at the terminus: there, the car back at the station
   r = await p.evaluate(() => { fresh(); wkSaved().cp = WK_CP_TERM; saveProgress(); beginLevel(LEVELS.findIndex(l => l.L === WK)); go(30);
     return {cp: LEVEL.cp, feet: feet(), x: Math.round(P.x), car: LEVEL.car.st, card: LEVEL.card && LEVEL.card.b}; });
   check('resumed at the terminus: there, the car back at the station, the card THE TOPS', r.cp === WK_CP_TERM && r.feet === WK_TERM.y && r.car === 'wait' && r.card === 'THE TOPS', r);
   r = await p.evaluate(() => { const out = []; for (const carry of [false, true]) { fresh(); LEVEL.octoOff = false; LEVEL.snatched = true; JELLY.sting = 0;
-      stand(WK_OCTO4.x + 30, WK_MY[1].y); P.dir = -1; if (carry) { const s = WK_CARRY.stones[1]; s.held = true; P.carry = s; } const x0 = P.x;
-      let stung = false; for (let i = 0; i < 300 && !stung; i++) { go(1); stung = WK_OCTO4.mode === 'stung'; } for (let i = 0; i < 120 && !(P.grnd && P.push <= 0); i++) go(1);
-      out.push({stung, dx: Math.round(P.x - x0), carry: !!P.carry, held: WK_CARRY.stones[1].held, feet: feet()}); } return out; });
+      const O = WK_OCTO6; stand(O.x - 24, WK_MZY[0].y); P.dir = 1; if (carry) { const s = WK_CARRY.stones[0]; s.held = true; P.carry = s; } const x0 = P.x;
+      let stung = false; for (let i = 0; i < 300 && !stung; i++) { go(1); stung = O.mode === 'stung'; } for (let i = 0; i < 120 && !(P.grnd && P.push <= 0); i++) go(1);
+      out.push({stung, dx: Math.round(x0 - P.x), carry: !!P.carry, held: WK_CARRY.stones[0].held, feet: feet()}); } return out; });
   check('stung, an octopus swats back: he is shoved away from its hole (and a stone in his hands knocked out of them)',
     r[0].stung && r[1].stung && r[0].dx >= 30 && r[1].dx >= 30 && !r[1].carry && !r[1].held, r);
 

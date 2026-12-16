@@ -376,7 +376,6 @@ function r2TripTick(L){                                         // the stone in 
 }
 function r2MuralTick(L){
   const E = L.mural, t = ++E.t; P.vx = 0; P.dir = -1;
-  if(t === 1) R2_MURAL_END.had = muralFound(1);
   if(t === R2_END.reach[1]) SND.sfx('hum', 1, kitPan(R2_MURAL.x), 0.7);
   muralEndSound(t, R2_MURAL_END, kitPan(R2_MURAL.x));
   if(t === R2_END.lit) muralFind(1);                           // the coral: found (kept)

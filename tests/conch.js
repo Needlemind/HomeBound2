@@ -203,6 +203,15 @@ let r; const M = {S: 146, N: 504, P1: 930, P2: 1546}; let SH4_GRAB_BURST;
     r.behind > 0.9 && r.inWay === 0 && r.at && r.held && r.ping && r.done && r.free && r.found && !r.over, r);
   check('the Reef next: as the sonar\'s rings fade (not before they have spread), the coral flashes into colour on the mural, holds, and drains back to stone',
     /^so(so)+s$/.test(r.coral) && r.pingGone, r);
+  // the owner's bug (2026-12-16): a save that has found all five (a run to the Garden before), replayed from the start:
+  // every area's mural lights only the areas up to its own, not what the save remembers
+  r = await p.evaluate(() => { const X = loadProgress().extra, was = X.found; X.found = [true, true, true, true, true]; const bad = [];
+    for (const [n, S] of [['shallows', SH4_MURAL_END], ['reef', R2_MURAL_END], ['deep', DR_MURAL_END], ['wreck', WK_MURAL_END], ['garden', GD_MURAL_END]])
+      for (const t of [0, S.at - 1, S.at + 40, S.hintAt + 400]) for (let i = 0; i < 5; i++){ const lit = muralEndCol(t, S)(i, 0) !== MURAL_STONE,
+        want = i < (S.before || 0) || (i === S.light && t >= S.at + 28); if (lit !== want) bad.push({n, t, i, lit}); }
+    X.found = was; return {bad: bad.slice(0, 6), n: bad.length}; });
+  check("every area's mural, on a save that's found all five (replayed from the start): lit only up to its own area, the one just found flashing in",
+    r.n === 0, r);
   // THE WAY ON (the owner's): past the mural the birds stop at the edge of their shore; he walks on, the sky clouding
   // over, the reef on the horizon; a wall rises behind him; Jelly tries it, drains grey, gives up; the birds go up on
   // it, watching him; he can't go back; her colour returns as he walks on; down the beach into the sea; under, it ends

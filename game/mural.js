@@ -5,7 +5,8 @@
 // what stands round it (a ruin, a wreck) is each level's own.
 //
 //   drawMuralPanel(M, her, col, wash)   the panel itself (M {x, y, w, h}); col(i, hi) each picture's colour
-//   muralFound(i) / muralFind(i)        has ingredient i been found (kept in the save); find it
+//   muralFound(i) / muralFind(i)        has ingredient i ever been found (kept in the save); find it. The
+//                                        panels don't read it: they light by the area (muralLit)
 //   muralEndCol(t, S)                    the end of an area, as a col(i, hi) for drawMuralPanel: what was found
 //                                        before is lit; S.light (the one just found) flashes in at S.at and stays;
 //                                        S.hint (where next: one, or several at once) flashes in at S.hintAt, holds,
@@ -127,10 +128,12 @@ function drawMuralIcon(i, x, y, c, h){                 // i: 0 the conch .. 4 th
 }
 
 const MURAL_AREAS = ['shallows', 'reef', 'deeprun', 'wreck', 'city'];
-function muralFound(i){ const F = loadProgress().extra.found; return !!(F && F[i]); }
-// lit on the panel: found, or an earlier area's (one road: by this mural, every area before it is done, whatever
-// the save says, e.g. in test play). before: how many areas come before this mural's (the Reef's: 1, the conch)
-const muralLit = (i, before) => i < (before || 0) || muralFound(i);
+function muralFound(i){ const F = loadProgress().extra.found; return !!(F && F[i]); }   // (kept in the save; the panels don't read it)
+// lit on the panel: an earlier area's, and only those. One road (the order is fixed), so by this mural every area before
+// it is done and none after it, whatever the save says. The save remembers every ingredient ever found, and nothing
+// clears it: read here, a replay after reaching the Garden lit all five at the end of the Shallows (the owner's bug,
+// 2026-12-16). before: how many areas come before this mural's (the Reef's: 1, the conch)
+const muralLit = (i, before) => i < (before || 0);
 function muralFind(i){ const X = loadProgress().extra; (X.found || (X.found = []))[i] = true; saveProgress(); }
 
 // the end of an area: the timings, in frames from S.at (the new one) and S.hintAt (where next)
@@ -140,7 +143,7 @@ function muralEndCol(t, S){                                                    /
     if(i > 4) return 0;
     const c = MURAL_INGR[i][hi ? 1 : 0];
     if(i === S.light){ const s = t - S.at;                                       // found here: flashes in, and stays
-      if(s < 0) return S.had ? c : MURAL_STONE;
+      if(s < 0) return MURAL_STONE;
       return s < MURAL_FLASH && ((s >> 2) & 1) ? MURAL_STONE : c; }
     if(S.hint && S.hint.includes(i)){ const s = t - S.hintAt;                    // where next: flashes in (white-hot first),
       if(s < 0) return muralLit(i, S.before) ? c : MURAL_STONE;                  // holds, and drains back to stone

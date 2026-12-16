@@ -18,9 +18,10 @@
 //                  never a trap); each post lit only when touching it would do something
 //   THE RATLINES   rungs up the shroud: the quiet stretch, the view back over the ship. Up through the main top's
 //                  hatch (a checkpoint; it shuts under him)
-//   THE CREWS      the main mast's yards: a lone grabber (she stings it), then a pair (the first draws her sting, the
-//                  next, while she's grey, drags him a tier down). A second stone on that yard plugs the pair's
-//                  porthole if he thinks to (no need to)
+//   THE YARDS ALOFT the main mast's three yards, a ring under each, off alternate sides as the foremast's: the sling
+//                  east, west, east, and nothing else (the owner's, 2026-12-16: "simplify the gameplay, increase the
+//                  beauty"; its octopus, its plug stone and its lift are gone). A miss drops him back a yard, or
+//                  onto the ratlines, and up through the hatch again
 //   THE MASTHEAD   a hop up from the last yard: the whole Wreck below, the tops stretching away. The chapter's end
 LEVEL = WK;
 
@@ -49,8 +50,8 @@ const WK_MT = {x0: 2540, x1: 2730, y: 420, h: 8, rim: 340, rw: 8, hole: [2556, 2
 // (the rule for a ring: he lands about 85px from it, the way he faces; the yard he lands on keeps 69px clear of it,
 // out of her reach from there, so she never takes it again by mistake)
 const WK_MY = [
-  {x0: 2627, x1: 2776, y: 340, side: 1},                         // the lone grabber's (out over the top's rim: a sling the wrong way lands on it)
-  {x0: 2366, x1: 2576, y: 262, side: -1},                        // the pair's (out over the shroud, the same)
+  {x0: 2627, x1: 2776, y: 340, side: 1},                         // the first (out over the top's rim: a sling the wrong way lands on it)
+  {x0: 2366, x1: 2576, y: 262, side: -1},                        // the long yard (out over the shroud, the same)
   {x0: 2572, x1: 2716, y: 186, side: 1},                         // the crosstrees
 ];
 const WK_CAP = {x0: 2616, x1: 2646, y: 130};                      // the masthead
@@ -76,36 +77,26 @@ WK_RINGS.push(
   {x: 2216, y: 572, top: 516, from: 'yard'},                     // the first to the second (west)
   {x: 2172, y: 492, top: WK_FT.y + WK_FT.h, from: 'top'},        // the second to the third (east)
   {x: 2574, y: 322, top: 268, from: 'yard'},                     // the main top to the first yard (east; clear of the west lip: her pull mustn't drag him into it)
-  {x: 2650, y: 246, top: 192, from: 'yard'},                     // the first to the pair's (west: he has to turn)
-  {x: 2500, y: 170, top: 118, from: 'stay'});                    // the pair's far end to the crosstrees (east)
+  {x: 2650, y: 246, top: 192, from: 'yard'},                     // the first to the long yard (west: he has to turn)
+  {x: 2500, y: 170, top: 118, from: 'stay'});                    // the long yard's far end to the crosstrees (east)
 const WK_BOOMRING = {x: 0, y: 0, from: 'boom', off: false};      // the boom's (it moves: drawn, not painted). In: the let-go (pinged, either
                                                                   // way he faces, he's flown on into the cup); out: over the rim
 WK.anchors = [...WK_RINGS, WK_BOOMRING];
 const wkBoomEnd = k => { const B = WK_BOOM, a = B.a0 + (B.a1 - B.a0) * ease(k); return {x: B.px + Math.cos(a) * B.len, y: B.py + Math.sin(a) * B.len, a}; };
 const wkPostLive = (L, Q) => L.boom.to !== Q.to && L.boom.k === L.boom.to;   // (lit: touching it would do something)
 
-// the stones: the vent's, in the makers' crate on the third yard; the plug, on the pair's yard. Sockets: the vent's
-// foot, and the pair's porthole (a stone in it and that octopus can't get out). One fallen below its yard washes home
-const WK_K = [newSocket({x: 2128, y: WK_FY[1].y}), newSocket({x: 2496, y: WK_MY[1].y})];
+// the stone: the vent's, in the makers' crate on the third yard; its socket at the vent's foot. Fallen below its
+// yard it washes home
+const WK_K = [newSocket({x: 2128, y: WK_FY[1].y})];
 const WK_CRATE = {x: 2264, y: WK_FY[2].y};
 // the makers' arms that hold the stones out (the owner's: the first stone, in a crate, read as a coral-level box, not a
-// thing to take): each a jointed arm from its root, down to a claw round the stone's home; open once it's taken
-const WK_ARMS = [{root: [2264, 462], elbow: [2280, 482]}, {root: [2622, 212], elbow: [2580, 222]}];
-const WK_CARRY = {stones: [newCarryStone({x: WK_CRATE.x, y: WK_CRATE.y}), newCarryStone({x: 2552, y: WK_MY[1].y})], sockets: WK_K,
-  lost: s => s === WK_CARRY.stones[0] ? s.y + 9 > WK_FY[1].y + 6 : s.y + 9 > WK_MY[1].y + 6};
+// thing to take): a jointed arm from its root, down to a claw round the stone's home; open once it's taken
+const WK_ARMS = [{root: [2264, 462], elbow: [2280, 482]}];
+const WK_CARRY = {stones: [newCarryStone({x: WK_CRATE.x, y: WK_CRATE.y})], sockets: WK_K, lost: s => s.y + 9 > WK_FY[1].y + 6};
 const WK_VENTS = [newSpout({x: WK_VENT.x, w: WK_VENT.w, base: WK_VENT.base, top: WK_VENT.top, out: 1, on: () => socketOn(WK_CARRY, WK_K[0])})];
 WK_CARRY.spouts = WK_VENTS;
 
-// the main mast's crews: the lone grabber in its trunk, over the first yard; the pair in two pods lashed to the second,
-// one at the end he lands on, one at the far end, under the ring on: he has to go past both
-// (the owner's, after play, 2026-12-13: too many octopuses, maddening. The lone grabber and the pair's near one are
-// gone: their holes are there, sealed with the makers' plates. The far one stays, and the stone still plugs it)
-const WK_SEALED = [{x: 2640, y: 328, port: 6}, {x: 2574, y: 252, pod: true}];
-const WK_OCTO4 = newOcto({x: 2482, y: 252, face: 1, zone: {x0: 2480, x1: 2530, y: WK_MY[1].y}, lip: {x: 2500, y: WK_MY[1].y}, drop: {x: 2568, y: WK_MT.y}, look: {ring: true, hat: true}});
-WK_OCTOS.push(WK_OCTO4);
-// their lift on the main top (the owner's: a backup for every sling): from its floor east of the mast up through the
-// lone grabber's yard; a miss anywhere on the yards and he's back up in seconds, never a climb
-const WK_LIFT_MT = {x: 2694, w: 22, base: WK_MT.y, top: WK_MY[0].y - 26};
+// (the main mast's crews, its plug stone and its lift: removed, the owner's, 2026-12-16. Its yards are a climb alone)
 
 // the checkpoints: the foremast's foot (the chapter's start), the fore top and the main top (each once its hatch is shut)
 WK_CP.push({x: 2244, y: WK_DECK.y, name: "the foremast's foot", at: 2200, to: WK_STRUT.x},
@@ -134,8 +125,6 @@ function wkShUpdate(L){
   for(const S of WK_VENTS) updateSpout(S);
   if(V.k > 0 && inSpout(V) && P.y + P.h > WK_FT.y && P.y < WK_VENT.base){ const want = V.x + V.w / 2 - P.w / 2;   // the duct guides him up the middle
     P.x += Math.max(-0.8, Math.min(0.8, want - P.x)); }                                                         // (off it, the floor's edge catches his head)
-  WK_OCTO4.plug = !!WK_K[1].stone;
-  if(WK_OCTO4.plug && WK_OCTO4.mode !== 'hide'){ if(WK_OCTO4.mode === 'drag') P.vy = 1; WK_OCTO4.mode = 'hide'; WK_OCTO4.t = 0; WK_OCTO4.tip = null; SND.sfx('grumble', 0.7, kitPan(WK_OCTO4.x), 0.6); }
   // the hatches: once he stands on the top's floor, clear of the hole, it slides shut under him (the ratchet)
   WK_TOPS.forEach((T, i) => { const H = L.hatch[i];
     if(H.shut){ if(H.t < 99) H.t++; return; }
@@ -202,8 +191,8 @@ WK.reach = {
           {name: 'the main deck', x0: WK_STRUT.x + WK_STRUT.w, x1: WK_STERN, y: WK_DECK.y},
           {name: 'the ratlines', x0: WK_RAT[3].x0, x1: WK_RAT[6].x1, y: WK_RAT[5].y},
           {name: 'the main top', x0: WK_MT.x0, x1: WK_MT.x1, y: WK_MT.y},
-          {name: "the lone grabber's yard", x0: WK_MY[0].x0, x1: WK_MY[0].x1, y: WK_MY[0].y},
-          {name: "the pair's yard", x0: WK_MY[1].x0, x1: WK_MY[1].x1, y: WK_MY[1].y},
+          {name: "the main mast's first yard", x0: WK_MY[0].x0, x1: WK_MY[0].x1, y: WK_MY[0].y},
+          {name: "the main mast's long yard", x0: WK_MY[1].x0, x1: WK_MY[1].x1, y: WK_MY[1].y},
           {name: 'the crosstrees', x0: WK_MY[2].x0, x1: WK_MY[2].x1, y: WK_MY[2].y},
           {name: 'the masthead', x0: WK_CAP.x0, x1: WK_CAP.x1, y: WK_CAP.y}],   // (last: the way on, for the trap check)
   states: [
@@ -216,6 +205,6 @@ WK.reach = {
      expect: {'the fore top': true, 'the bracket': true, 'the main deck': false, 'the ratlines': false, 'the masthead': false}},
     {name: 'the posts too (everything open)', set: wkShSet(true, true), start: WK_SH_FOOT,
      expect: {'the fore top': true, 'the bracket': true, 'the main deck': true, 'the ratlines': true, 'the main top': true,
-              "the lone grabber's yard": true, "the pair's yard": true, 'the crosstrees': true, 'the masthead': true}},
+              "the main mast's first yard": true, "the main mast's long yard": true, 'the crosstrees': true, 'the masthead': true}},
   ],
 };

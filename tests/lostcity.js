@@ -576,6 +576,12 @@ let r;
   r = await p.evaluate(() => { fresh(1); stand(2000, 4100); LEVEL.play.restart(); return {x: Math.round(P.x), feet: feet()}; });
   check('Restart: back to the last checkpoint (the dock)', r.x === 1440 && r.feet === 4200, r);
 
+  // the owner's (2026-12-16): the city's four watchers, coming into view one after another, call once for all of them
+  // (here none: the first is in view where he's set down, arrived with the scene, and that covers the flock)
+  r = await p.evaluate(() => { fresh(); const wc = window.watcherCall, looks = []; window.watcherCall = (k, x, ...a) => { if (k === 'look') looks.push(frame); return wc(k, x, ...a); };
+    stand(LC_QUAY.x0 + 10, LC_QUAY.y); go(1); for (let i = 0; i < 1500 && P.x < 1300; i++) go(1, ['ArrowRight']);
+    window.watcherCall = wc; return {looks: looks.length, x: Math.round(P.x), seen: LEVEL.flock.every(W => WATCH_SEEN.has(W))}; });
+  check("the city's four watchers come into view one after another along the quay: one look call at most covers them all (three before; the owner's)", r.looks <= 1 && r.seen, r);
   console.log(JSON.stringify(errs));
   await b.close();
 })();

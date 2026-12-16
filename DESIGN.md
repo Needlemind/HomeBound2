@@ -1646,7 +1646,7 @@ pack, her bell spread at the base and her tentacles crumpled, stirring a quarter
 her tentacle and her sling the same grey. Through the Hull to the Hold (`JELLY.sag`). *The pearl after (settled by the
 owner, 2026-12-14: "Barnes collects the pearl and ends up in the hold"):* its guards take it down into the hold; its
 violet leaks at the hold door's seams; chapter 5 gives it to him there. *The arrow:* the route all the
-way to the hold's door (`WK_ROUTE`), puzzle steps skipped once done (the stone, its socket, the post, the crate);
+way to the hold's door (`WK_ROUTE`), puzzle steps skipped once done (the stone, its socket, the post);
 "stuck" is no nearer the next place for six seconds (it climbs, so going right meant nothing). *The egg:* its stump
 wider, nearer and lower, so any running jump off the jaw makes it. *Not done (mine):* a glide to each chapter's
 beacon as it starts (the survey covers it); the nest's view kept as well (removed after play, 2026-12-14: the owner's "it adds no value").
@@ -1674,7 +1674,8 @@ white, failing (the breach), sagging (the Hull), blazing (the Hold), spent (the 
 real pearl hidden among fakes, found by her light (her light is spent by then, and we have watched where it went).
 
 **Built (2026-12-14), chapter 5, THE HOLD (`game/wreck-hold.js`), to the plan above; where it differs, marked
-*(mine)*.** The hold's door dilates; a fade; he is inside (the card THE HOLD, a saved checkpoint). The hold is under the
+*(mine)*.** The hold's door dilates; a fade; he is inside (the card THE HOLD, a saved checkpoint; since 2026-12-16 no door: he
+walks in off the crew deck, see the Hull's note). The hold is under the
 main mast, west of the door: the mast's root comes down through the deckhead into the hoard, four tiers of loot (each a
 jump up), the pearl on top in its two guards' arms (the breach's two, the hat and the scar), the captain asleep across
 the summit behind it, the crew's eyes in holes round the walls. He climbs up and takes the pearl: it flies into his
@@ -1766,6 +1767,12 @@ fade, the end card (THE HULL: MORE TO COME). *Engine:* a ring can be held (`hold
 `reach.js` takes per-state `traps` (the Tops' last state now ends in the breach, a one-way door). *Honest notes:* the
 makers on the frieze and the chart's mark are my guesses at what they show; a jump can't reach the crate (only a
 sling knocks it in); the heavy ring and yoke up in the tier's rafters are dim, readable but not inviting.
+
+**Decided (the owner's, 2026-12-16): the cable tier and the hold's door simplified.** The heavy ring, the yoke, the lid
+and the crate are gone ("Let's get rid of it, and just have the hole in the floor instead"): the tier's hatch is open,
+and he drops through it to the crew deck. The hold's door is gone too ("Please remove. Barnes can simply walk from one
+bit to the next"): no fade. The crew deck's west end opens into the hold; he walks off it and drops 50 pixels to the
+hold's floor, and a fleshy iris closes behind him in the bulkhead (one way: the card THE HOLD, a saved checkpoint).
 
 ### The Lost City (area 5)
 **Decided (the owner's, 2026-12-14; recorded in sections 4, 6 and 7):** one level in chapters, as the Wreck. Her powers
@@ -2117,7 +2124,9 @@ chapter 1, let's leave it at that. Breathe should be for chapter 2. So chapter 1
   a soft pulse, trailing tentacles, teal and healthy, hovering where they perch and flying ahead to the next place,
   calling in their usual ways (A as one comes into view, B leading him on, C now and then), and watching each creature
   and each step of the climb (startled by a sting, then back). Beside her, darkening, slumped: the contrast is the
-  point. This shows their full form here, not in the final level (the owner's).
+  point. This shows their full form here, not in the final level (the owner's). **Decided (the owner's, 2026-12-16):**
+  the flock calls A once for all of them, not once each (it had sounded three or four times in a row as each came into
+  view): "in this one case the rule should be broken". The rule stands everywhere else.
 
 **Built (2026-12-14), the climb, the gloams and the watchers (`game/city.js`; `game/city-life.js`; drawn in
 `game/city-art.js`):** to the plan above; where it differs, marked *(mine)*.
@@ -2223,7 +2232,12 @@ it goes).
   and back up, not rooms stacked up a tall block. Say if you want the rooms stacked higher.
 - **Art:** their drowned streets painted (facades of round-topped rune windows, the court's great medallion, standing
   lamps and lamps hung from the roofs still burning, the eels' round conduit mouths, the dome's rim and runes, tide-lines
-  in the rooms of air, their door's arch). The water is the engine's now, with soft shafts of light down from the open
+  in the rooms of air, their door's arch). *Depth (the owner's, 2026-12-16: "make sure there's some parallax to
+  separate background from foreground in this whole area"):* behind the streets, the drowned city further off
+  (facades, domes and columns in the murk, a lamp here and there) at 0.6 of the camera's pace, seen through the
+  streets' walls and the water; in front of him, now and then, a broken column or a chain of their rings, dark,
+  passing faster (1.45). Their medallions repainted as carved roundels, her glyph lit in the middle (the old ones
+  were a blurred ring). The water is the engine's now, with soft shafts of light down from the open
   surfaces (the well's brightest) and drifting motes. The eels are drawn as eels: long, dark, a pale belly, teal spots
   that burn orange as they coil.
 
@@ -2765,6 +2779,7 @@ heavy landings. As built (supersedes the dead door's long way, the shaft and the
 
 | Date | Change |
 |---|---|
+| 2026-12-16 | The owner's, from play: the drowned streets given depth (a far city behind, columns and chains in front) and their medallions repainted; the Lost City's flock calls once for all of them; the Wreck's cable tier puzzle removed (the hatch open) and the hold's door removed (he walks into the hold; an iris closes behind). Sections 9 (the Wreck, the Lost City) and the watchers. |
 | 2026-12-16 | The owner's game breaker in the Lost City: a blackout with the vent's stone always leaves it beside him where he wakes (the dome's mound included), and past room 3 it's seated. The murals light by the area, not by what the save has ever found (a replay lit all five). Sections 4 and 9 (the drowned streets). |
 | 2026-12-16 | The owner's: from the Garden into the Pool she stays on the very pixel she was on (she jumped about 60 pixels across and 30 up; the hand-off had never taken); the camera holds while the Pool fades in round her, then drifts to its framing as he walks. Section 9 (the Pool). |
 | 2026-12-16 | The owner's: the title's two boxes, JUKEBOX and PASSWORD, on a computer too (with their keys, J and P), for consistency with the phone; the level select and the jukebox scroll with a mouse wheel or a trackpad. Section 8 (the menus and the cards). |

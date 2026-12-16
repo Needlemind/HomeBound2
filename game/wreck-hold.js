@@ -30,11 +30,11 @@ const WK_PANEL = {x0: 2298, x1: 2352};                                          
 const WK_HOARD = [{x0: 2380, x1: 2562, y: 1096}, {x0: 2410, x1: 2562, y: 1070}, {x0: 2440, x1: 2562, y: 1044}, {x0: 2470, x1: 2534, y: 1022}];   // (its east face sheer, too high to jump: the block)
 // the block (the owner's, 2026-12-14: "we need some block pushing in the hold, to further utilise the skills gained in
 // the Coral level"): one of the makers' blocks (game/kit.js newBlock, drawn as theirs), part of the crew's loot, on the
-// floor by the door. Pushed west to the hoard's face, it's the step up; its scrape stirs the sleepers (their eyes open)
+// floor by the east bulkhead. Pushed west to the hoard's face, it's the step up; its scrape stirs the sleepers (their eyes open)
 const WK_HBLOCK = newBlock({x: 2630, y: 1100});
 const WK_HFACE = 2562;                                                             // the hoard's east face: the block's place, against it
 const WK_HPEARL = {x: 2502, y: 1016, s: 1.6};                                       // on the summit, in the crook of the captain's arm
-const WK_HIN = {x: 2664};                                                          // where the door sets him down, inside
+const WK_HIN = {x: 2664};                                                          // where he comes down inside, off the crew deck's end (and the checkpoint)
 const WK_SC = {y: 1236, h: 8, spans: [[WK_HOLD.x0, 2640], [2750, 3000], [3200, 3430], [3560, 3790]]};   // the makers' gantry under her keel
 const WK_TOWER = {x0: WK_STERN, x1: WK_STERN + 32, y: WK_KEEL, arm: 1098};       // their tower aft of her stern (its arm out east over the void)
 const WK_LEDGE = {x0: 4100, x1: 4330, y: 1196};                                   // their wall's ledge: the mural
@@ -48,7 +48,8 @@ const WK_HMURAL = {x: 4150, y: WK_LEDGE.y - 62, w: 74, h: 46};
 
 { const S = kitSolid, K = WK_KEEL, H = WK_HOLD;
   S(H.x0, WK_TW.y, WK_HULL.x0 - H.x0, H.top - WK_TW.y, 'wood');                    // the hold's deckhead (the tween deck's floor)
-  S(H.x1, H.top, WK_HULL.x0 - H.x1, K - H.top, 'bulk');                            // its east bulkhead (the door: a scene)
+  S(H.x1, H.top, WK_HULL.x0 - H.x1, WK_DOOR.top - H.top, 'bulk');                  // its east bulkhead, over the way in (an opening off the crew deck's
+  S(H.x1, WK_CREW.y, WK_HULL.x0 - H.x1, K - WK_CREW.y, 'bulk');                     //  west end: he walks off it and down; wkHoldIn shuts it behind him)
   S(H.x0, H.y, WK_PANEL.x0 - H.x0, K + 4 - H.y, 'hold'); S(WK_PANEL.x1, H.y, H.x1 - WK_PANEL.x1, K + 4 - H.y, 'hold');   // her bottom
   for(const T of WK_HOARD) S(T.x0, T.y, T.x1 - T.x0, H.y - T.y, 'hoard');
   WK.solids.push(WK_HBLOCK);
@@ -58,10 +59,13 @@ const WK_HMURAL = {x: 4150, y: WK_LEDGE.y - 62, w: 74, h: 46};
   S(WK_LEDGE.x0, WK_LEDGE.y, WK_LEDGE.x1 - WK_LEDGE.x0, 14, 'stone');
   S(WK_MWALL.x0, 0, WK_W - WK_MWALL.x0, WK_H, 'stone'); }
 WK.colliders = [...WK.solids, ...WK.plats];
+// the iris over the way in: open, or shut behind him (a solid in the opening; its petals: drawWKIris)
+const WK_IRIS = {x: WK_HOLD.x1, y: WK_DOOR.top, w: WK_HULL.x0 - WK_HOLD.x1, h: WK_CREW.y - WK_DOOR.top, t: 'g', mat: 'bulk'};
+function wkIris(shut){ const has = WK.colliders.includes(WK_IRIS); if(shut && !has) WK.colliders.push(WK_IRIS); if(!shut && has) WK.colliders = WK.colliders.filter(c => c !== WK_IRIS); }
 // the panel: in her bottom, or cut out and gone
 function wkPanel(on){ const p = WK_HOLD.panel, has = WK.colliders.includes(p); if(on && !has) WK.colliders.push(p); if(!on && has) WK.colliders = WK.colliders.filter(c => c !== p); }
 
-// ── the checkpoints: the hold (the door sets it), under her keel, their gantry's middle ──
+// ── the checkpoints: the hold (set as he lands in it: wkHoldIn), under her keel, their gantry's middle ──
 WK_CP.push({x: WK_HIN.x, y: WK_HOLD.y, name: 'the hold', at: 1e9, to: 0},
            {x: WK_HOLD.x0 + 20, y: WK_SC.y, name: 'under her keel', at: WK_HOLD.x0, to: 2640},
            {x: 3230, y: WK_SC.y, name: "the makers' gantry", at: 3200, to: 3430});
@@ -75,7 +79,7 @@ const WK_ATT = WK_HHOLES.map(([x, y, f], i) => newOcto({x, y, face: f, look: {ha
 const WK_HG = [newOcto({x: WK_HPEARL.x - 20, y: WK_HPEARL.y + 2, face: 1, look: {hat: true}}), newOcto({x: WK_HPEARL.x + 22, y: WK_HPEARL.y + 3, face: -1, look: {scar: true, ring: true}})];
 const WK_CAPT = {x: 2466, y: 1006, rise: 40};                                      // asleep across the summit's west side; woken, it rears up behind the hoard
 const WK_DEF = {meet: 32, wake: 80, out: 6, reach: 16, back: 12, cutAt: 60, cut: 480, most: 4, far: 190};   // the waking (held); her defence; the cut
-const WK_DOOR_T = {open: 40, black: 70, end: 110};
+const WK_IRIS_T = 24;                                                             // frames for the iris to shut behind him
 const WK_CHASE = {n: 8, v: 1.3, gap: 22, near: 44, reach: 14, cool: 56, back: 18, every: 16};   // (one more out of the hole every 16 frames)
 const WK_LASTR = {in: 10, hang: 46, swing: 70, to: {x: WK_LEDGE.x0 + 26, y: WK_LEDGE.y}};
 const WK_SPENT = 150;
@@ -89,7 +93,7 @@ function wkHoldReset(L){
   L.hold = {st: out ? 'gone' : 'asleep', t: 0, pearl: out, cut: out ? 1 : 0, panel: null, dk: 0, stir: 0};
   blocksReset([WK_HBLOCK]); if(out){ WK_HBLOCK.x = WK_HFACE; WK_HBLOCK.home = {x: WK_HBLOCK.x, y: WK_HBLOCK.y}; }
   wkPanel(!out);
-  L.door = null; L.blaze = out ? {t: 99} : null; L.chase = null; L.lastR = null; L.spent = null; L.mural = null; L.muralDone = false; wkGateReset(L); L.ping = 0; L.voice = null;
+  L.iris = L.cp >= WK_CP_HOLD ? {t: 99} : null; wkIris(!!L.iris); L.blaze = out ? {t: 99} : null; L.chase = null; L.lastR = null; L.spent = null; L.mural = null; L.muralDone = false; wkGateReset(L); L.ping = 0; L.voice = null;
   for(const O of WK_ATT) octoReset(O);
   for(const O of WK_HG){ octoReset(O); O.mode = 'guard'; }
   WK_CAPT.wake = 0; WK_CAPT.arms = [null, null]; WK_CAPT.k = [0, 0];
@@ -98,25 +102,21 @@ function wkHoldReset(L){
 const wkFeetOn = (y, x0, x1) => P.grnd && Math.abs(P.y + P.h - y) < 1.5 && P.x + 5 > x0 && P.x + 5 < x1;
 const wkInHold = () => P.x + 5 > WK_HOLD.x0 && P.x + 5 < WK_HOLD.x1 && P.y + P.h <= WK_HOLD.y + 2 && P.y > WK_HOLD.top - 4;
 const wkInVoid = () => P.x > WK_HOLD.x0 && P.y + P.h > WK_VOID;
-const wkHoldHolds = L => !!L.door || (!!L.hold && (L.hold.st === 'taken' || L.hold.st === 'wake')) || !!L.mural || !!L.gate || (!!L.reachOn && wkInVoid());
+const wkHoldHolds = L => (!!L.hold && (L.hold.st === 'taken' || L.hold.st === 'wake')) || !!L.mural || !!L.gate || (!!L.reachOn && wkInVoid());
 const wkLastHeld = () => !!P.sling && P.sling.a === WK_LAST;
 
-// ── THE DOOR: the iris dilates; through it, into the dark; the hold ──
-function wkDoorTick(L){
-  const Q = L.door, t = ++Q.t; P.vx = 0;
-  if(t === 1){ SND.sfx('creak', 0.5, kitPan(P.x), 0.7, 0.4); SND.sfx('grind', 0.5, kitPan(P.x), 0.5); }
-  if(t === WK_DOOR_T.black){ L.cp = WK_CP_HOLD; wkSaved().cp = L.cp; saveProgress(); TL('ev', 'checkpoint', {i: L.cp});
-    P.x = WK_HIN.x - 5; P.y = WK_HOLD.y - STAND_H; P.vy = 0; P.dir = -1; P.grnd = true; SPAWN = {x: P.x, y: P.y};
-    camX = Math.max(0, Math.min(WW - VW, P.x - VW / 2)); camY = Math.max(0, Math.min(CAM_MAXY, P.y - VH * 0.55));
-    L.card = {t0: L.t + 20, b: 'THE HOLD'}; SND.shanty(1, 1, 0.3); SND.sfx('stomp', 0.4, 0, 0.4); }
-  if(t >= WK_DOOR_T.end) L.door = null;
+// ── IN: off the crew deck's west end and down into the hold (the owner's, 2026-12-16: "Barnes can simply walk from
+// one bit to the next"; it was a door in the back wall that faded him through). Landed: the checkpoint, the card, the
+// shanty quieter; the iris shuts behind him (the Hull's one way, as every hatch down) ──
+function wkHoldIn(L){
+  L.cp = WK_CP_HOLD; wkSaved().cp = L.cp; saveProgress(); TL('ev', 'checkpoint', {i: L.cp}); SPAWN = {x: WK_HIN.x - 5, y: WK_HOLD.y - STAND_H};
+  L.iris = {t: 0}; wkIris(true); L.card = {t0: L.t + 20, b: 'THE HOLD'};
+  SND.shanty(1, 1, 0.3); SND.sfx('creak', 0.5, kitPan(WK_HOLD.x1), 0.7, 0.4); SND.sfx('grind', 0.5, kitPan(WK_HOLD.x1), 0.5);
 }
-const wkDoorDark = L => { const Q = L.door; if(!Q) return 0; const t = Q.t, T = WK_DOOR_T;
-  return t < T.open ? 0 : t < T.black ? (t - T.open) / (T.black - T.open) : Math.max(0, 1 - (t - T.black) / (T.end - T.black)); };
 
 // ── THE HOARD, THE WAKING, HER DEFENCE, THE CUT ──
 function wkHoldTick(L){
-  if(L.door) wkDoorTick(L);
+  if(L.iris && L.iris.t < 99) L.iris.t++;
   const Hd = L.hold; if(!Hd) return;
   if(Hd.st === 'taken'){ Hd.t++; P.vx = 0;
     if(Hd.t === 30){ Hd.st = 'wake'; Hd.t = 0; SND.sfx('grumble', 0.6, kitPan(WK_CAPT.x), 0.9); SND.sfx('gurgle', 0.5, kitPan(WK_CAPT.x), 0.7); } }
@@ -139,7 +139,7 @@ function wkHoldTick(L){
       if(Hd.cut >= 1){ Hd.st = 'open'; Hd.panel = {y: 0, vy: 0.5}; wkPanel(false); SND.sfx('grind', 0.7, kitPan(WK_PANEL.x0), 0.9); SND.sfx('stomp', 0.6, kitPan(WK_PANEL.x0), 0.8); TL('ev', 'the cut', {}); } }
     if(Hd.panel && Hd.panel.y < 400){ Hd.panel.vy = Math.min(8, Hd.panel.vy + 0.3); Hd.panel.y += Hd.panel.vy; }
     if(P.y > WK_KEEL){ Hd.st = 'gone'; for(const O of WK_ATT) if(O.tip) O.tip = null; } }
-  if(L.cp >= WK_CP_HOLD && !L.door && (Hd.st === 'asleep' || Hd.st === 'taken' || Hd.st === 'wake')) Hd.dk++;   // (in the dark: her light failing)
+  if(L.cp >= WK_CP_HOLD && (Hd.st === 'asleep' || Hd.st === 'taken' || Hd.st === 'wake')) Hd.dk++;   // (in the dark: her light failing)
   if(Hd.stir > 0) Hd.stir--;
   if(L.blaze){ L.blaze.t++; if(!L.lastR && !L.spent){ JELLY.bleach = 1; JELLY.sting = 0; } }
   if(L.chase) wkChaseTick(L);
@@ -243,13 +243,13 @@ function wkMuralTick(L){
   if(t >= T.end){ L.mural = null; L.muralDone = true; L.ping = 0; L.gate = wkGateNew(); }   // then their gate (wreck-end.js)
 }
 
-// ── each frame (from PLAY_WK.update): the door, the pearl, the drop through the hole, the void, the mural ──
+// ── each frame (from PLAY_WK.update): the pearl, the drop through the hole, the void, the mural ──
 function wkHoldUpdate(L){
   const Hd = L.hold; if(!Hd || L.reachOn) return;
   if(Hd.st === 'asleep' && L.cp >= WK_CP_HOLD && wkFeetOn(WK_HOARD[3].y, WK_HPEARL.x - 12, WK_HPEARL.x + 12)){
     Hd.st = 'taken'; Hd.t = 0; Hd.pearl = true; P.vx = 0; P.runT = 0; for(const G of WK_HG) G.tip = null; SND.grey(true);   // the grey theme (the owner's: 'once the pearl is collected ... Jelly drawing her last breath'), to the end
     SND.sfx('glint', 1, kitPan(WK_HPEARL.x), 0.8); SND.sfx('chime', 1.1, kitPan(WK_HPEARL.x), 0.6); TL('ev', 'the pearl', {}); }
-  if(L.cp === WK_CP_HOLD && !L.door && Hd.st !== 'gone')                     // the block: pushed (the kit's), lost against the door's wall: home again
+  if(L.cp === WK_CP_HOLD && Hd.st !== 'gone')                                // the block: pushed (the kit's), lost against the east bulkhead: home again
     updateBlocks([WK_HBLOCK], {lost: b => b.x + b.w > WK_HOLD.x1 - 6, onPush: b => { if(Hd.st === 'asleep' && frame % 50 === 0){ Hd.stir = 70; SND.sfx('gurgle', 0.6 + Math.random() * 0.2, kitPan(b.x), 0.35); } }});
   if(L.cp >= WK_CP_HOLD && !L.chase && P.y > WK_KEEL && P.x + 5 < WK_STERN){ L.chase = wkChaseNew(WK_PANEL.x0 + 26); SND.sfx('grumble', 1, kitPan(WK_PANEL.x0), 0.8); }
   if(!L.caught && wkInVoid() && !P.sling){ L.caught = {t: 14}; SND.sfx('drop'); }
@@ -261,8 +261,8 @@ function wkHoldUpdate(L){
 // ── the reach checker: the Hold's ground (appended: wreck-hull.js). The door is a scene: its states start inside.
 // With the panel in, the hoard and the hold's floor, nothing under her; cut, out and east to the ledge, no way back ──
 { const R = WK.reach, prep = R.prepare;
-  R.prepare = L => { prep(L); L.door = null; L.mural = null; wkGateReset(L); L.spent = null; L.chase = null; if(L.hold){ L.hold.st = 'asleep'; } wkPanel(true); blocksReset([WK_HBLOCK]); };
-  const panel = (on, face) => L => { wkShSet(true, true)(L); L.reachJib = 'both'; wkJibPlace(L); L.reachLid = true; L.yoke = {k: 1}; wkYokePlace(L); wkPanel(on);
+  R.prepare = L => { prep(L); L.iris = null; wkIris(false); L.mural = null; wkGateReset(L); L.spent = null; L.chase = null; if(L.hold){ L.hold.st = 'asleep'; } wkPanel(true); blocksReset([WK_HBLOCK]); };
+  const panel = (on, face) => L => { wkShSet(true, true)(L); L.reachJib = 'both'; wkJibPlace(L); L.iris = {t: 99}; wkIris(true); wkPanel(on);
     if(face) WK_HBLOCK.x = WK_HFACE; };   // (the block: where it lies, or pushed against the hoard's face)
   R.goals.push({name: "the hold's floor", x0: 2620, x1: WK_HOLD.x1, y: WK_HOLD.y},
                {name: "the hoard's top", x0: WK_HOARD[3].x0, x1: WK_HOARD[3].x1, y: WK_HOARD[3].y},
@@ -275,7 +275,7 @@ function wkHoldUpdate(L){
   for(const st of R.states) for(const g of ["the hold's floor", "the hoard's top", 'under her keel', "the mural's ledge"]) if(!(g in (st.expect || {}))) (st.expect = st.expect || {})[g] = false;   // (the ship above and the Hull: none of it)
   R.states.find(s => s.name.startsWith('from the crew deck')).traps = "the hold's door";   // (the Hull, judged against its own end)
   R.states.push(
-    {name: 'the Hold: in by its door, the block where it lies (the hoard too high)', set: panel(true), start: H0,
+    {name: 'the Hold: in off the crew deck, the block where it lies (the hoard too high)', set: panel(true), start: H0,
      expect: {"the hold's floor": true, "the hoard's top": false, 'by the panel': false, 'under her keel': false, "the mural's ledge": false, "the hold's door": false}},
     {name: "the block pushed against the hoard's face: up it, over it", set: panel(true, true), start: H0,
      expect: {"the hold's floor": true, "the hoard's top": true, 'by the panel': true, 'under her keel': false, "the mural's ledge": false, "the hold's door": false}},
@@ -306,10 +306,12 @@ function wkPaintHold(g){
   R(H.x0, WK_TW.y, H.x1 - H.x0, H.top - WK_TW.y, WK_S.plateD); R(H.x0, H.top - 1, H.x1 - H.x0, 1, WK_S.ink);
   R(H.x1, H.top, 10, K - H.top, '#2e1238'); for(let y = H.top + 4; y < H.y; y += 5) R(H.x1 + 2, y, 6, 1, WK_S.fleshL);
   R(H.x0 - 6, H.top, 6, H.y - H.top, '#2e1238');
-  // the door, inside: its iris, shut behind him (the pearl's light no longer at its seams)
-  { const cx = H.x1 - 22, cy = H.y - 22, r = 21; g.fillStyle = WK_S.ink; g.beginPath(); g.arc(cx, cy, r + 2, 0, 6.3); g.fill();
-    for(let k = 0; k < 8; k++){ const a0 = k / 8 * Math.PI * 2; g.fillStyle = k & 1 ? WK_S.plate : WK_S.plateD; g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, r, a0, a0 + Math.PI / 4 + 0.05); g.fill(); }
-    for(let a = 0; a < 6.28; a += 0.3) wkSucker(g, cx + Math.cos(a) * (r + 1), cy + Math.sin(a) * (r + 1), 1.3); }
+  // the way in: an opening in the east bulkhead at the crew deck's height (its iris moves: drawWKIris, wreck-art.js);
+  // under it, the bulkhead's face down to the floor, the drop he comes down
+  { const x0 = H.x1, w = WK_HULL.x0 - H.x1, y0 = WK_DOOR.top, y1 = WK_CREW.y;
+    R(x0, y0, w, y1 - y0, '#06030a'); R(x0, y1, w, 2, WK_S.plateL); R(x0, y1, w, 1, WK_S.plateH);
+    for(const [y, s] of [[y0, 1], [y1, -1]]) wkTent(g, wkCurl(x0 + w / 2, y + s * 2, s > 0 ? Math.PI / 2 + 0.3 : -Math.PI / 2 - 0.3, 2.2, 0.8, s), 2.2, 0.8);   // its lip, curled
+    for(let y = y1 + 6; y < H.y - 2; y += 7) R(x0 - 1, y, 1, 3, WK_S.fleshL); }
   // the main mast's root: down through the deckhead, curling into the hoard's summit
   wkTent(g, wkBez([2632, H.top - 2], [2640, 920], [2560, 960], [WK_HPEARL.x + 10, WK_HOARD[3].y + 4]), 12, 7, {band: 10, suck: 9, side: -1});
   // the hoard: tier on tier of their loot, its top lines level (he walks them)
@@ -478,7 +480,7 @@ for(const k of ['pearl', 'panel']){ const out = []; let d = 0; const pts = WK_PA
     for(let j = i === 1 ? 0 : 1; j <= n; j++){ const u = j / n; out.push({x: Math.round(x0 + (x1 - x0) * u), y: Math.round(y0 + (y1 - y0) * u), s: d + Math.hypot(x1 - x0, y1 - y0) * u, up: x0 === x1}); }
     d += Math.hypot(x1 - x0, y1 - y0); }
   WK_PATH[k + 'S'] = out; }
-const wkPathLeg = L => { const Hd = L.hold; if(!Hd || L.cp < WK_CP_HOLD || L.door) return null;
+const wkPathLeg = L => { const Hd = L.hold; if(!Hd || L.cp < WK_CP_HOLD) return null;
   return Hd.st === 'asleep' ? 'pearl' : Hd.st === 'defend' || Hd.st === 'open' ? 'panel' : null; };
 function drawWKHoldPath(L){
   const leg = wkPathLeg(L); if(!leg || Math.abs(2500 - camX - VW / 2) > VW) return;

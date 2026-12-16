@@ -125,7 +125,7 @@ function lcLifeTick(L){
     if(u >= 1 && W.t > W.lag + W.dur + 1){ W.fx = W.tx; W.fy = W.ty; }
     if(!W.fly && --W.callT <= 0){ W.callT = 420 + Math.random() * 600; watcherCall('chat', W.x, 0, 0.6); }
   }
-  if(!L.reachOn) watchersHerald(L.flock);
+  if(!L.reachOn) watchersHerald(L.flock, true);                                       // (one call for the four: the owner's)
 }
 function lcWatchStartle(L, x){ for(const W of L.flock || []) if(Math.abs(W.x - x) < 260){ W.jolt = 10; } watcherCall('chat', x, 1.3, 0.7); }
 // a watcher: a bell, translucent teal, its rim bright, a glow breathing in it; four tentacles trailing. Pulsing: the bell

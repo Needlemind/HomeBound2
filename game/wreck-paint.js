@@ -724,9 +724,9 @@ function wkPaintTops(g){
 // ═══ THE HULL: inside her stern half, deck by deck (its shapes and play: game/wreck-hull.js; what moves, wreck-art.js) ═══
 // Seen cut away, like the tween deck under the waist: her flesh for walls, cartilage ribs arching deck to deckhead, her
 // tubes. The gallery under the poop with the makers' frieze set into her wall (pale frames, the carving dark till her
-// light wakes it: wreck-art.js); the cable tier, coiled lines and stores, the heavy ring's pulleys; the crew deck, their
-// pods hung from the deckhead, barrels in stacks with gaps between (the nooks); the bosun's cabin under it; the hold's
-// door in the west bulkhead, its light leaking. The solid parts her thick dark body, ribbed
+// light wakes it: wreck-art.js); the cable tier, coiled lines and stores, its hatch open; the crew deck, their
+// pods hung from the deckhead, barrels in stacks with gaps between (the nooks); the bosun's cabin under it; at its
+// west end the way into the hold, its light leaking. The solid parts her thick dark body, ribbed
 function wkPaintHull(g){
   const R = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); }, S = MAKERS_PALE, D = MAKERS_DARK, K = WK_KEEL, H = WK_HULL;
   // her body where it's solid: dark, ribbed, veined
@@ -779,23 +779,13 @@ function wkPaintHull(g){
     wkMakersBeam(g, h0 + 18, WK_GAL.y - 6, 22, 5); }
   deck(WK_GAL.y, [WK_GAL.hatch]);
 
-  // ══ THE CABLE TIER: coils of her line, stores, the heavy ring's pulleys and line along the deckhead ══
+  // ══ THE CABLE TIER: coils of her line, stores; its hatch at its east end, open ══
   wall(H.x0, WK_TIER.x1, WK_TIER.top, WK_TIER.y, 917);
   const coil = (cx, y, r) => { for(let k = 0; k < 4; k++){ const rr = r - k * 2.2; g.strokeStyle = k & 1 ? WK_S.pipe : WK_S.pipeL; g.lineWidth = 2; g.beginPath(); g.ellipse(cx, y - 3, rr, 3 + rr * 0.15, 0, Math.PI, 0); g.stroke(); }
     R(cx - r, y - 3, r * 2, 3, WK_S.pipeD); g.strokeStyle = WK_S.ink; g.lineWidth = 1; g.beginPath(); g.moveTo(cx - r, y); g.lineTo(cx + r, y); g.stroke(); };
   for(const [x, r] of [[2790, 14], [2830, 10], [2930, 16], [3250, 12], [3290, 16], [3400, 13]]) coil(x, WK_TIER.y, r);
   for(const [x, w, h] of [[2860, 16, 16], [2878, 14, 22], [3330, 18, 18], [3350, 14, 12], [3440, 14, 20]]) wkPod(g, x, WK_TIER.y - h, w, h);
-  { const Y = WK_YOKE, top = WK_TIER.top, lx = WK_TIER.lid[0] + 20, ly = top + 6;
-    const pulley = (x, y) => { R(x - 1, top, 2, y - top - 3, WK_S.ink); g.fillStyle = WK_S.ink; g.beginPath(); g.arc(x, y, 4.5, 0, 6.3); g.fill();
-      g.fillStyle = WK_S.brass; g.beginPath(); g.arc(x, y, 3.5, 0, 6.3); g.fill(); g.fillStyle = WK_S.brassL; g.fillRect(x - 2, y - 3, 2, 1); R(x - 1, y - 1, 2, 2, WK_S.brassD); };
-    g.strokeStyle = WK_S.pipeD; g.lineWidth = 2; g.beginPath(); g.moveTo(Y.line + 4, ly); g.lineTo(lx - 4, ly); g.stroke();   // the line, along under the deckhead
-    g.strokeStyle = WK_S.pipeL; g.lineWidth = 1; g.beginPath(); g.moveTo(Y.line + 4, ly - 1); g.lineTo(lx - 4, ly - 1); g.stroke();
-    for(let x = Y.line + 30; x < lx - 10; x += 60){ R(x, top, 1, 4, WK_S.ink); R(x - 2, ly + 1, 5, 1, WK_S.ink); }            // its fairleads
-    pulley(Y.line, ly); pulley(lx, ly);
-    R(WK_CRATE_H.x + 6, top, 2, 2, WK_S.brass);                                                                             // the crate's hook's eye
-    { const A = WK_RK, pend = []; for(let y = A.top; y <= A.y - 4; y++) pend.push([A.x + 0.5, y]); wkTent(g, pend, 0.8, 0.8); wkRing(g, A.x, A.y); }
-    // the lid's hatch: its lip, rimmed, open below (the lid itself moves: wreck-art.js)
-    for(const x of WK_TIER.lid) wkTent(g, wkBez([x, WK_TIER.y + 1], [x, WK_TIER.y + 4], [x, WK_TIER.y + 7], [x, WK_TIER.y + 10]), 2, 2); }
+  for(const x of WK_TIER.lid) wkTent(g, wkBez([x, WK_TIER.y + 1], [x, WK_TIER.y + 4], [x, WK_TIER.y + 7], [x, WK_TIER.y + 10]), 2, 2);   // its lip, rimmed
   deck(WK_TIER.y, [WK_TIER.lid]);
 
   // ══ THE CREW DECK: the pods hung from the deckhead, the barrel stacks (the gaps the nooks), lanterns' hooks ══
@@ -811,17 +801,10 @@ function wkPaintHull(g){
     barrel(b + 9, WK_CREW.y, 16, 22); barrel(b + 22, WK_CREW.y, 12, 14); barrel(b + 9, WK_CREW.y - 22, 14, 14);
     R(a + 1, WK_CREW.y - 34, b - a - 2, 34, 'rgba(4,2,8,0.55)'); }                                                        // the nook: a shadow between the stacks
   for(let x = 2930; x < 3400; x += 116){ R(x, WK_CREW.top, 1, 8, WK_S.ink); R(x - 2, WK_CREW.top + 8, 5, 2, WK_S.brassD); }   // lantern hooks, empty (the bosun has the lantern)
-  // the hold's door: a great iris in the west bulkhead, its petals shut; the pearl's violet leaking at its seams
-  { const cx = 2732, cy = 1030, r = 30;
-    g.fillStyle = WK_S.ink; g.beginPath(); g.arc(cx, cy, r + 3, 0, 6.3); g.fill();
-    for(let k = 0; k < 8; k++){ const a0 = k / 8 * Math.PI * 2, a1 = a0 + Math.PI / 4 + 0.05;
-      g.fillStyle = k & 1 ? WK_S.plate : WK_S.plateD; g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, r, a0, a1); g.fill();
-      g.strokeStyle = WK_S.ink; g.lineWidth = 1; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a0) * r, cy + Math.sin(a0) * r); g.stroke();
-      WK_EMIT.push([cx + Math.cos(a0 + 0.2) * r * 0.5, cy + Math.sin(a0 + 0.2) * r * 0.5, 1, 1, 'seam']); }
-    for(let a = 0; a < 6.28; a += 0.21) wkSucker(g, cx + Math.cos(a) * (r + 1), cy + Math.sin(a) * (r + 1), 1.6);
-    g.fillStyle = WK_S.brass; g.beginPath(); g.arc(cx, cy, 5, 0, 6.3); g.fill(); g.fillStyle = WK_S.brassL; g.fillRect(cx - 2, cy - 3, 2, 1);
-    wkEmblem(g, cx, cy - 16, 0.8);
-    R(cx - r, WK_CREW.y - 2, 2 * r, 2, '#b48aff'); WK_EMIT.push([cx - r, WK_CREW.y - 2, 2 * r, 2, 'seam']); }               // light under it
+  // the way into the hold: the crew deck runs on into the west bulkhead's opening (painted with the hold, wkPaintHold);
+  // the pearl's violet leaking along the floor out of it
+  for(let k = 0; k < 8; k++) R(H.x0, WK_CREW.y - 2 - k, 30 - k * 3, 1, `rgba(180,138,255,${(0.22 - k * 0.025).toFixed(3)})`);
+  R(H.x0, WK_CREW.y - 2, 24, 2, '#b48aff'); WK_EMIT.push([H.x0, WK_CREW.y - 2, 24, 2, 'seam']);
   deck(WK_CREW.y, [WK_CREW.hatch]);
 
   // ══ THE BOSUN'S CABIN: under the crew deck; his cot (a pod on its side), his chart pinned up, his crate ══

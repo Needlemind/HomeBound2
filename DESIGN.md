@@ -302,8 +302,7 @@ Its carving (her five powers and a clutch of eggs) now says where they come back
 **Decided (the owner's, 2026-12-11): no sonar map.** A linear game doesn't need one, and the mural already shows
 what has been found and where to go next. Gone with it: the side-on chart of the ocean, its marks (doors waiting
 for powers, missed pickups, Jelly, currents), currents as fast travel, and the final area as static. Kept: the
-sonar's *ping* at every mural (above). (The landing's end card still reads "THE MAP IS STILL TO COME": to be
-changed when the landing is next touched.)
+sonar's *ping* at every mural (above). (The landing's end card read "THE MAP IS STILL TO COME"; since 2026-12-16 every level's end card is its name, below.)
 
 ---
 
@@ -1114,8 +1113,29 @@ original's chrome logo, copper bars, glint and sine scroller, kept as a family r
 above and (the sequel's own) Jelly's teal sea below, and a big 2 beside it in the original's sunset and earth. The
 bars in Jelly's teal, the deep's blue and the sunset. Behind it the Shallows' sea, drifting, darkened. Barnes hangs
 from her bell in the middle of the screen, under the subtitle, swaying slowly as she drifts: the two of them the
-screen's centrepiece. Under the logo the working title, *The Call of the Ocean*. The scroller tells the
-premise and the keys; it stays quiet on what's ahead (pillar 1: nothing given away).
+screen's centrepiece. Under the logo the subtitle THIS TIME, HE CARRIES HER (Decided, the owner's, 2026-12-16; it
+was the working title, *The Call of the Ocean*): the game's heart, under the picture of her carrying him. The scroller
+tells the premise and the keys; it stays quiet on what's ahead (pillar 1: nothing given away). Its words (Decided,
+2026-12-16): BARNES IS BACK. THIS TIME HE CAME DOWN ON PURPOSE, ON A WORLD OF WATER... then the controls, the
+touch screen's or the keyboard's (the keyboard's say ESC TO PAUSE, not P: P on the title opens the password screen).
+
+**The menus and the cards (Decided, the owner's, 2026-12-16, from the quality pass).**
+- **One heading for every menu:** its name large, in the title's copper bars (SELECT LEVEL, TEST PLAY in warm
+  colours, PAUSED, PASSWORD, PASSWORDS, JUKEBOX).
+- **The level select is a list on a scroll,** as the jukebox: the keys move the choice and the list follows; on a
+  touch screen a finger drags it, a tap chooses a level and a second tap plays it (one tap used to start whatever was
+  under the finger), the rows taller for a fingertip. The workbench has no row until it's reached.
+- **The pause menu** dims the whole screen, the heading over it.
+- **A level opens on a card** at the foot of the screen: LEVEL n, its name in its area's colour, PASSWORD x; about
+  four seconds, fading over the play (which goes on under it); not again on a restart. A level's first hint waits for
+  it. The Wreck and the Lost City put their password under their first chapter's card instead, after any tour.
+- **A level ends on a card in the same style:** its name and FIRE TO GO ON (no MORE TO COME, no next level named);
+  the Lost City's in white, over its white. The area colours: the Shallows gold, the Reef coral, the Deep green,
+  the Wreck pale blue, the Lost City pale teal.
+- **The credits and the teaser:** below, section 9 (the Homecoming).
+- **The music's levels:** the Pool's song, the Garden's and the flower's theme raised to sit about 8 to 12 dB under
+  the title (the Pool's was 27 dB under, all but silent); the Deep Run's song starts from its first bar, on an impact,
+  as she comes (it woke mid-phrase, and anywhere after a restart).
 
 **The title theme (Decided, the owner's, 2026-12-12).** HOMEBOUND 2's own title music, about a minute, triumph at its
 heart; it was to play again when he takes the kelp and finds the Wreck, the game's turning point; the owner chose the white
@@ -1850,8 +1870,8 @@ Nothing in the Terraces changes until the owner's play-through is done. **The ol
 into the lift** (the owner's, 2026-12-15, replacing "at the Garden's start"): the doors shut, the car holds still
 while the line plays (about four seconds), then the chime and up. **The line is heavenly** (the owner's, 2026-12-15: "It
 shouldn't judder. It should be heavenly... It is the key message of the game"): gold letters, each lit in turn with its
-own soft glow, breathing, never shaking; it stays on screen up through the white and the end card (now THE LOST CITY /
-THE GARDEN on white, no dark box) and into the Garden, where it fades as the flower comes into view.
+own soft glow, breathing, never shaking; it stays on screen up through the white and the end card (now THE LOST CITY on
+white, a pale box; THE GARDEN dropped 2026-12-16, every end card its level's name alone) and into the Garden, where it fades as the flower comes into view.
 
 **5. THE GARDEN.** *The keys fail (reaching):* the hall's door; she reaches, slower than ever, the tentacle stopping a
 hand short of the plate, and falls. He waits for her a moment; nothing. Then he sees what the makers left beside every
@@ -2406,7 +2426,7 @@ seconds. It plays itself: no key does anything.
   on his pack. The white.
 - **No card** (2026-12-15, with the homecoming built): out of the white straight into the homecoming, as the Garden goes
   into the Stair.
-- **Password:** ASCEND, a stand-in: the owner's to choose.
+- **Password:** STILL (the owner's, 2026-12-16; ASCEND, the stand-in, was six letters and could never be typed).
 
 **Settled (2026-12-15):**
 - ~~**The name.**~~ *Settled (the owner's, 2026-12-15): THE POOL. (The code keeps "stair": `stair.js`, `ST`, its song.)*
@@ -2491,7 +2511,14 @@ our Jelly remains behind. Floating in the air." How to end it from there is the 
 - **The last shot:** her thruster lights (smooth light), dust off the beach, she lifts, then goes east and up, out of
   the frame. The camera leaves the ship and stays with Jelly. One ping from her: teal and gold rings. Her tune,
   home on D (the song HOME: TT_HOME on bell and choir, then a held D). The title (HOMEBOUND 2, as on the title screen)
-  over her. THE END. FIRE goes to the title screen; R does not replay it.
+  over her. **The credits** (Decided, 2026-12-16): over the last shot, one card at a time, fading in and out at the
+  foot of the screen: HOMEBOUND 2; BARNES / JELLY / AND THE YOUNGLING; MOTHER, THE EVEN BIGGER FISH / THE WATCHERS / THE
+  OLD VOICE; (the owner's own credit, once a name is given); MADE WITH CLAUDE CODE; TITLE TYPE / PRESS START 2P BY
+  CODEMAN38; FOR ANYONE WHO HAS CARRIED SOMEONE HOME; THANK YOU FOR PLAYING. HOME plays under them (its four bars and
+  its held D: FIRE had cut the tune at 18 seconds). FIRE or a tap skips them, but only once her tune has come home.
+  THE END. FIRE goes to **the teaser** (Decided, 2026-12-16): about eight seconds in space, the Kestrel crossing the
+  stars, Barnes in gold and the orange youngling in her cockpit; the youngling's ping, orange rings; far off a planet
+  answers, white rings, lower; fade. Then the title screen. FIRE or a tap skips it. R does not replay the end.
 - **Music:** HOMECOMING for the door and the goodbye (the gold theme's home chords at half pace, a harp, her tune on
   glass, no beat); HOME for the last shot. Both in the jukebox (HOME under the homecoming's entry).
 
@@ -2727,6 +2754,7 @@ heavy landings. As built (supersedes the dead door's long way, the shaft and the
 
 | Date | Change |
 |---|---|
+| 2026-12-16 | The quality pass, the owner's ("they're all good"): the Pool's password STILL (ASCEND, six letters, could never be typed); the title's subtitle THIS TIME, HE CARRIES HER and the scroller's new words; one heading for every menu in the title's bars; the level select a scrolling list (a tap chooses, a second plays); the pause menu dims the whole screen; every level opens on a card (number, name in its area's colour, password; not on a restart; the first hint after it) and ends on one in the same style (its name, FIRE TO GO ON; the Lost City's in white; THE GARDEN line and MORE TO COME gone); the credits over the Homecoming's last shot, HOME heard whole, FIRE skipping them once her tune is home; the teaser after THE END; the Deep Run's song from its first bar on an impact as she comes; the Pool's song, the Garden's and the flower's raised (they were 13 to 27 dB under the title). Section 8 (the title screen, the menus and the cards), section 9 (the Pool, the Homecoming). |
 | 2026-12-15 | The quality pass, fixes (no change of design): the Stacks and the Spouts no longer end on the workbench's card (TEST AREA CLEAR, pearls and score): a level with no card of its own shows its name, in the lower band (the Crags' and the Deep Run's place), until the end cards are settled (the pass's proposal). The passwords list closes up to fit every level, its hint on the screen, the names in one column. On a phone, Jump takes a password letter up the alphabet and Down back, as the screen says (they were swapped). The level select gives the test area (the workbench) no row until it's been reached: a LOCKED row play could never open. Found, not fixed (the owner's word): the Pool's password ASCEND has six letters and the password screen takes five, so it can't be entered. `tests/menus.js` new. |
 | 2026-12-15 | The owner's: level 11 renamed THE POOL (it was THE STAIR; section 9, "The name" settled). The code keeps the old name (`stair.js`, `ST`, the song `stair`). |
 | 2026-12-15 | The owner's: the homecoming's password JELLY and its name kept; the young he hatched float round Jelly wherever she goes (section 9, "The other young" settled): in the Stair they circle her, not the egg, and go through the door with her; in the homecoming they come out after her and stay round her to the last shot. Whether two self-playing levels in a row work is left to play testing. |

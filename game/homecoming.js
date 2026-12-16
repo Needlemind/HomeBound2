@@ -33,8 +33,24 @@ const HC_B = {stand: 190, her: {x: 228, y: 262}, cam: {x: 35, y: 160}, after: {x
 const HC_T = {
   white: [20, 150], signs: 120, open: [200, 240], her: [230, 330], him: [300, 330], walk: [330, 430], close: [470, 530], wipe: [570, 640],
   b: {come: [60, 150], reach: [150, 200], kid: [230, 300], prompt: 300},
-  up: {let: 20, turn: 10, dome: [10, 40], jump: [40, 80], shut: [90, 120], fire: 150, rise: [180, 330], fly: [330, 480], ping: 560, title: [640, 760], fin: 940},
+  up: {let: 20, turn: 10, dome: [10, 40], jump: [40, 80], shut: [90, 120], fire: 150, rise: [180, 330], fly: [330, 480], ping: 560, title: [640, 760], credits: 800, resolve: 1450},   // (fin: after the credits, HC_T.up.fin below)
 };
+// ── the credits (the owner's, 2026-12-16): over her in the last shot, on HOME's held D, a card at a time in the lower
+// band under her; then THE END. FIRE skips them, but only once her tune has come home (resolve: HOME's four bars after
+// the ping), so nobody cuts it off. The owner's own card waits for the owner's name (HC_CREDIT_BY) ──
+const HC_CREDIT_BY = null;                                           // (the owner's name, as it should read: to come)
+const HC_CARD = {in: 40, hold: 200, out: 40};
+const HC_CREDITS = [
+  [['HOMEBOUND 2', '#ffffff']],
+  [['BARNES', '#ffe0a0'], ['JELLY', '#8affe8'], ['AND THE YOUNGLING', '#ffa040']],
+  [['MOTHER, THE EVEN BIGGER FISH', '#ff9a5a'], ['THE WATCHERS', '#c8d0ff'], ['THE OLD VOICE', '#f2c24a']],
+  ...(HC_CREDIT_BY ? [[['DESIGN, STORY AND DIRECTION', '#a8b4d8'], [HC_CREDIT_BY, '#ffffff']]] : []),
+  [['MADE WITH CLAUDE CODE', '#ffffff']],
+  [['TITLE TYPE', '#a8b4d8'], ['PRESS START 2P BY CODEMAN38', '#ffffff']],
+  [['FOR ANYONE WHO HAS CARRIED SOMEONE HOME', '#ffe0a0']],
+  [['THANK YOU FOR PLAYING', '#ffffff']],
+];
+HC_T.up.fin = HC_T.up.credits + HC_CREDITS.length * (HC_CARD.in + HC_CARD.hold + HC_CARD.out) + 40;
 const HC_FLY = (u) => ({x: u * u * 420, y: -u * 140 - u * u * 60});  // the Kestrel's way off, east and up (u 0 to 1)
 
 // the Kestrel's canopy, cut from her picture once, and the cockpit under it
@@ -54,7 +70,7 @@ function hcBake(){
 // ── the state ──
 function hcReset(L){
   L.t = 0; L.ph = 'door'; L.wipe = null; L.b = null; L.up = null; L.white = 1; L.her = {x: HC_DOOR.x + 10, y: HC_DOOR.y + 14}; L.ship = {x: 0, y: 0, k: 0};
-  L.door = {open: 0, a: 1}; L.snap = null; L.ping = 0; L.title = 0; L.him = 0; L.dust = 0;
+  L.door = {open: 0, a: 1}; L.snap = null; L.ping = 0; L.title = 0; L.him = 0; L.dust = 0; L.skipHeld = true; L.tapped = false;
   HC_DOOR.t = 0; heavenClear();
   L.kids = []; for(let i = 1; i < stKidCount(); i++) L.kids.push({i, col: ST_KID_COLS[i % ST_KID_COLS.length], ph: i * 1.7, x: HC_DOOR.x + 10, y: HC_DOOR.y + 14, t: 0});   // the young: one per egg found
 }
@@ -121,7 +137,7 @@ function hcBeach(L){
     const act = K['ArrowUp'] || K['KeyW'] || K['Space'];
     if(t >= T.prompt && act && !L.actHeld){ L.up = {t: 0, from: {...L.her}}; SND.sfx('orb', 0.9, 0, 0.4); }
     L.actHeld = !!act; return; }
-  const U = L.up, u = ++U.t, Tu = HC_T.up;
+  const U = L.up, Tu = HC_T.up; let u = ++U.t;
   L.her = hcLerp(U.from, HC_B.after, u / 160);                                                // she lets go, drifts back over the shore
   if(u >= 160) L.her = {x: HC_B.after.x + Math.sin(frame * 0.02) * 2, y: HC_B.after.y + Math.sin(frame * 0.035) * 2};
   if(u === Tu.turn) P.dir = -1;
@@ -141,6 +157,8 @@ function hcBeach(L){
   if(u === Tu.ping){ L.ping = 1; SND.sfx('ping'); SND.setSong('home'); }
   if(L.ping > 0) L.ping++;
   L.title = Math.max(0, Math.min(1, (u - Tu.title[0]) / (Tu.title[1] - Tu.title[0])));
+  { const k = !!(K['Space'] || K['Enter']), fresh = (k && !L.skipHeld) || L.tapped; L.skipHeld = k; L.tapped = false;   // (FIRE, once her tune is home: on to THE END)
+    if(fresh && u >= Tu.resolve && u < Tu.fin - 1) U.t = u = Tu.fin; }
   if(u === Tu.fin){ gameover = true; win = true; overAt = frame; }
 }
 function hcPose(L){
@@ -226,12 +244,23 @@ function drawHCOverlay(L){
       ctx.strokeStyle = `rgba(${off === 25 ? '242,194,74' : '120,255,200'},${Math.max(0, 1 - r / 260).toFixed(2)})`; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.arc(Math.round(sx), Math.round(sy), r, 0, 7); ctx.stroke(); } }
   if(L.title > 0) hcDrawTitle(L.title);
+  if(L.up) hcDrawCredits(L.up.t);
   if(L.ph === 'door' && L.t >= HC_T.wipe[0] - 12){                                                 // the door's last frames, kept for the wipe
     const c = L.snap || (L.snap = document.createElement('canvas')); c.width = ctx.canvas.width; c.height = ctx.canvas.height; c.getContext('2d').drawImage(ctx.canvas, 0, 0); }
   const W = L.wipe; if(W && W.snap){                                                               // the wipe: the door's last frame, swept away to the right
     { const k = hcEase(W.t / (HC_T.wipe[1] - HC_T.wipe[0])), s = ctx.canvas.width / VW, ex = Math.round(VW * k * s);
       ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(W.snap, ex, 0, W.snap.width - ex, W.snap.height, ex, 0, W.snap.width - ex, W.snap.height); ctx.restore(); } }
   if(L.white > 0){ ctx.globalAlpha = L.white; ctx.fillStyle = 'rgb(252,251,248)'; ctx.fillRect(0, 0, VW, VH); ctx.globalAlpha = 1; }
+}
+// the credits: a card at a time, fading, outlined against the sky and the sand
+function hcCredit(u){ const k = u - HC_T.up.credits, n = HC_CARD.in + HC_CARD.hold + HC_CARD.out; if(k < 0) return null;
+  const i = Math.floor(k / n); if(i >= HC_CREDITS.length) return null; const t = k - i * n;
+  return {i, lines: HC_CREDITS[i], a: Math.min(1, t / HC_CARD.in, (n - t) / HC_CARD.out)}; }
+function hcDrawCredits(u){
+  const C = hcCredit(u); if(!C || gameover) return; const y0 = 166 - C.lines.length * 5;
+  ctx.globalAlpha = Math.max(0, C.a);
+  C.lines.forEach(([text, col], j) => hcOutlined(text, y0 + j * 10, col));
+  ctx.globalAlpha = 1;
 }
 // the title, over her: the word and its 2, as on the title screen
 function hcDrawTitle(a){
@@ -257,9 +286,64 @@ HC.play = {
 
 // the end: the title stays over her; then the title screen (game/hb2.js: the last level's FIRE goes to the title)
 function drawHomecomingEnd(t){
-  pxc('THE END', 70, '#ffffff');
-  if(t > 90 && (blink >> 4) & 1) pxc(TOUCH ? 'TAP TO GO ON' : 'FIRE TO GO ON', 184, '#e8f4ff');
+  hcOutlined('THE END', 70, '#ffffff');                                       // (outlined, as the credits: it sat white on the cloud)
+  if(t > 90 && (blink >> 4) & 1) hcOutlined(TOUCH ? 'TAP TO GO ON' : 'FIRE TO GO ON', 184, '#e8f4ff');
 }
+function hcOutlined(text, y, col){ const x = (VW - textW(text)) >> 1;
+  for(const [a, b] of [[-1, 0], [1, 0], [0, -1], [0, 1], [1, 1]]) px(text, x + a, y + b, '#06101c'); px(text, x, y, col); }
 
-// after the last scene, FIRE goes to the title (not on to the test area, which sits after it in LEVELS)
-{ const on = advance; advance = function(){ if(LEVEL === HC && gameover && win){ mode = 'title'; titleT = 0; SND.setSong(GAME.titleSong); return; } on(); }; }
+// a tap on the screen in the credits: as FIRE (once her tune is home)
+c.addEventListener('pointerup', e => { if(mode === 'play' && LEVEL === HC && HC.up && !paused && e.target === c) HC.tapped = true; });
+
+// ═══ THE TEASER (the owner's, 2026-12-16): after THE END, one wordless shot, then the title. The Kestrel among the stars,
+// his gold helmet in the glass and the orange youngling on his pack; she pings, in orange rings, the first time we've
+// seen her do it, and far ahead something pings back. No "3": a promise, not a contract. FIRE or a tap skips it ═══
+const TZ_T = {ping: 100, reply: 250, fade: [420, 480], end: 490, skip: 20};
+const TZ = {t: 0, stars: null};
+function tzStars(){ let s = 91; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  return Array.from({length: 90}, () => ({x: r() * VW, y: r() * VH, z: r() < 0.25 ? 2 : 1, b: 0.3 + r() * 0.7})); }
+const TZ_PLANET = {x: VW - 46, y: 62, r: 13};
+function tzLeave(){ mode = 'title'; titleT = 0; SND.setSong(GAME.titleSong); }
+function tzShip(t){ return {x: Math.round(-40 + t * 0.16), y: 96 + Math.round(Math.sin(t * 0.02) * 2)}; }
+function tzKid(t){ const s = tzShip(t); return {x: s.x + HC_PIT.x - 8, y: s.y + 18}; }
+function tzRings(x, y, k, rgb){ for(const off of [0, 22, 44]){ const r = (k - off) * 1.6; if(r <= 0 || r > 200) continue;
+  ctx.strokeStyle = `rgba(${rgb},${Math.max(0, 1 - r / 200).toFixed(2)})`; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.arc(Math.round(x), Math.round(y), r, 0, 7); ctx.stroke(); } }
+MODES.teaser = {
+  update(){ const t = ++TZ.t;
+    if(t === TZ_T.ping) SND.sfx('ping', 1.25, 0, 0.8);                                     // hers: higher, a child's
+    if(t === TZ_T.reply) SND.sfx('ping', 0.75, 0.6, 0.45, 0.8);                            // the answer: lower, far off, to the right
+    if(t >= TZ_T.end) tzLeave(); },
+  key(e){ if(!e.repeat && TZ.t > TZ_T.skip && ['Space', 'Enter', 'Escape'].includes(e.code)) tzLeave(); },
+  tap(){ if(TZ.t > TZ_T.skip) tzLeave(); },
+  draw(){
+    const t = TZ.t; ctx.fillStyle = '#02030a'; ctx.fillRect(0, 0, VW, VH);
+    for(const S of TZ.stars){ const x = ((S.x - t * 0.06 * S.z) % VW + VW) % VW;            // the stars: two depths, drifting by
+      ctx.globalAlpha = S.b * (S.z > 1 ? 1 : 0.6); ctx.fillStyle = S.z > 1 ? '#ffffff' : '#a8b4d8'; ctx.fillRect(Math.round(x), Math.round(S.y), 1, 1); }
+    ctx.globalAlpha = 1;
+    { const P0 = TZ_PLANET, sm0 = ctx.imageSmoothingEnabled;                             // far ahead: a world, lit from the upper left
+      ctx.imageSmoothingEnabled = true; ctx.save(); ctx.globalCompositeOperation = 'lighter'; stSoft(P0.x - 2, P0.y - 2, P0.r + 9, 0.22, '90,150,255'); ctx.restore(); ctx.imageSmoothingEnabled = sm0;   // (its air: light, smooth)
+      const SH = ['#0a0f2a', '#141c50', '#2a3a9a', '#3a5ac0', '#4a7ad8', '#8ac4f8', '#d8f4ff'];
+      for(let y = -P0.r; y <= P0.r; y++) for(let x = -P0.r; x <= P0.r; x++){ const d = (x * x + y * y) / (P0.r * P0.r); if(d > 1) continue;
+        const nz = Math.sqrt(1 - d), lit = (-0.62 * x / P0.r) + (-0.5 * y / P0.r) + 0.6 * nz;        // a sphere's light
+        const k = Math.max(0, Math.min(SH.length - 1, Math.floor((lit + 0.35) * 4.2 + ((x + y) & 1) * 0.5)));   // (a dither on the bands' edges)
+        ctx.fillStyle = SH[k]; ctx.fillRect(P0.x + x, P0.y + y, 1, 1); } }
+    const s = tzShip(t), sm = ctx.imageSmoothingEnabled;                                  // the Kestrel, east, her thruster lit
+    ctx.imageSmoothingEnabled = true; ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    stSoft(s.x + 31, s.y + 36, 10, 0.5, '255,170,80'); stSoft(s.x + 31, s.y + 36, 4, 0.9, '255,240,200'); ctx.restore(); ctx.imageSmoothingEnabled = sm;
+    ctx.drawImage(KESTREL, s.x, s.y); ctx.drawImage(HC_ART.pit, s.x, s.y);
+    ctx.drawImage(ST_GOLD.idleR, s.x + HC_PIT.x - 12, s.y + 7);                           // him in his seat, his gold helmet
+    const k = tzKid(t); stJelly(k.x, k.y, 7, 4, ST_KID_COLS[0], ST_KID_COLS[0][0], frame, 4);   // the youngling on his pack, peeping over the sill
+    ctx.drawImage(KESTREL, 0, 21, SHIP_W, SHIP_H - 21, s.x, s.y + 21, SHIP_W, SHIP_H - 21);
+    ctx.globalAlpha = 0.45; ctx.drawImage(HC_ART.dome, s.x, s.y); ctx.globalAlpha = 1;
+    if(t >= TZ_T.ping){ const k0 = tzKid(TZ_T.ping); tzRings(k0.x, k0.y, t - TZ_T.ping, '255,150,60'); }       // hers: orange
+    if(t >= TZ_T.reply) tzRings(TZ_PLANET.x, TZ_PLANET.y, t - TZ_T.reply, '220,240,255');                     // the answer
+    const f = Math.max(0, Math.min(1, (t - TZ_T.fade[0]) / (TZ_T.fade[1] - TZ_T.fade[0])));
+    const a = Math.max(f, Math.max(0, 1 - t / 40));                                       // (in from black, and out to it)
+    if(a > 0){ ctx.fillStyle = `rgba(0,0,0,${a.toFixed(2)})`; ctx.fillRect(0, 0, VW, VH); }
+  },
+};
+function openTeaser(){ mode = 'teaser'; TZ.t = 0; TZ.stars = TZ.stars || tzStars(); SND.setSong('hush'); }
+
+// after the last scene, FIRE goes to the teaser, then the title (not on to the test area, which sits after it in LEVELS)
+{ const on = advance; advance = function(){ if(LEVEL === HC && gameover && win){ openTeaser(); return; } on(); }; }

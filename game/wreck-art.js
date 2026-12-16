@@ -408,9 +408,7 @@ function drawWKWatcher(b){
 function drawWKCaption(L){                                       // a chapter's name: the Gangway from black; the Shrouds as he starts up
   drawWKSurvey(L); drawWKHoldCaption(L);
   const C = L.card; if(!C) return; const t = L.t - C.t0; if(t < 0 || t > WK_CARD){ if(t > WK_CARD) L.card = null; return; }
-  const a = Math.min(1, t / 30, (WK_CARD - t) / 30); ctx.globalAlpha = a;
-  ctx.fillStyle = 'rgba(2,6,18,0.55)'; ctx.fillRect(0, VH - 30, VW, 22);
-  pxc('THE WRECK', VH - 27, '#c8d8ff'); pxc(C.b, VH - 18, '#e8e4ec'); ctx.globalAlpha = 1;
+  drawChapterCard(C.b, Math.min(1, t / 30, (WK_CARD - t) / 30));                     // (every card's panel: game/hb2.js)
 }
 function drawWKOverlay(L){
   let a = 0; if(L.t < WK_IN.fade) a = 1 - L.t / WK_IN.fade;

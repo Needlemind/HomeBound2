@@ -8,7 +8,7 @@
 // Its options: start (or the level select, once a level is reached), P the password, J the jukebox
 // (game/jukebox.js), T test play while it is being made; on a phone, boxes for each.
 
-const TITLE_SUB = 'THE CALL OF THE OCEAN';
+const TITLE_SUB = 'THIS TIME, HE CARRIES HER';                 // (the owner's, 2026-12-16: the game's heart, against the picture of her carrying him)
 
 // ── the chrome logo: painted once (again when the font arrives), each letter lit from above, outlined in ink ──
 // top: the palette above the waterline, bottom: below it; S the pixel size; most: the widest it may be
@@ -99,12 +99,18 @@ function drawTitleSea(t){
   ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH);
 }
 GAME.menuBackdrop = t => drawTitleSea(t);
+GAME.menuBars = t => drawTitleBars(t, 23, 1);                     // every menu's heading: the copper under it (engine/menus.js)
 
 // ── the scroller ──
-const TITLE_SCROLL = '          BARNES IS BACK.  THIS TIME HE CAME DOWN ON PURPOSE, ON A WORLD OF WATER...  ' +
-  'JELLY, THE JELLYFISH WHO CARRIED HIM HOME, IS SICK.  HER OCEAN HOLDS WHAT SHE NEEDS.  FIND IT, BEFORE HER COLOUR FADES...          ' +
-  'ARROWS OR WASD TO MOVE.  SPACE TO JUMP.  DOWN TO CROUCH, CRAWL AND CARRY.  M TURNS THE MUSIC ON AND OFF.  ' +
-  'J FOR THE JUKEBOX.          ';
+// the story as far as the game tells it before it's played (never her eggs, which it never explains), then how to play:
+// the keys on a keyboard, the buttons on a touch screen
+const TITLE_STORY = '          BARNES IS BACK.  THIS TIME HE CAME DOWN ON PURPOSE, ON A WORLD OF WATER...  ' +
+  'JELLY, THE JELLYFISH WHO CARRIED HIM HOME, IS SICK.  THIS IS HER WORLD, AND WHAT SHE NEEDS LIES SCATTERED ACROSS IT, ' +
+  'FROM THE SHALLOWS TO THE DEEP.  IN THE FIRST GAME SHE CARRIED HIM.  NOW IT IS HIS TURN...          ';
+const TITLE_SCROLL = TITLE_STORY + (TOUCH
+  ? 'THE ARROWS MOVE.  JUMP JUMPS.  TAP DOWN TO CROUCH, CRAWL AND CARRY, AND TAP IT AGAIN TO STAND.          '
+  : 'ARROWS OR WASD TO MOVE.  SPACE TO JUMP.  DOWN TO CROUCH, CRAWL AND CARRY.  ESC TO PAUSE.  M TURNS THE MUSIC ON AND OFF.  ' +
+    'J FOR THE JUKEBOX.          ');
 const TITLE_SCROLL_COLS = ['#ffffff', '#c0fff4', '#4ae0c4', '#1a9aa8', '#0a6478'];
 const charW = ch => ((F[ch] || F[' ']).split(',')[0].length + 1) * 2;
 const TITLE_SCROLL_W = [...TITLE_SCROLL].reduce((w, ch) => w + charW(ch), 0);

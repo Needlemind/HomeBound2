@@ -1,5 +1,6 @@
 // The Deep Run, level 3 of the Reef: THE DEEP RUN (game/deeprun.js, its look in game/deeprun-art.js), played with
-// real key presses: the drop from black, the quiet, the rumble, Mother out of the black and the music with her; the
+// real key presses: the drop from black, the quiet, the rumble, Mother out of the black and the music with her (from
+// its first bar, on an impact); the
 // chase, head down (an autopilot that steers for the gaps and dives hard, as a player on instinct would): through
 // their collar at the top of the narrowing, where she wedges and crashes on screen (the camera holds on her), the
 // music cut, and fails (gone up into the black); a plain fall loses (she gulps him: back to the last checkpoint); the
@@ -162,6 +163,19 @@ let r;
     P.x = 640; P.y = DR_PK.floor - P.h; P.grnd = true; let t = 0; for (; t < 200 && !(DR_DOOR.reach > 0); t++) go(1, ['ArrowRight']);
     let n = 0; for (; n < 300 && DR_DOOR.reach < 1; n++) go(1); return { n }; });
   check('her door is slow now: her reach takes about twice as long as before (70–90 frames)', r.n >= 70 && r.n <= 90, r);
+
+  // the music, heard (a real audio clock): her song runs silent from the level's start; as she comes it starts again
+  // from its first bar (it woke mid-phrase, at bar 3 on a first play, anywhere after a restart), and on a restart too
+  { const b2 = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }); const q = await b2.newPage();
+    q.on('pageerror', e => errs.push('audio: ' + e.message));
+    await q.addInitScript(() => { window.requestAnimationFrame = () => 0; }); await q.goto(GAME); await q.waitForTimeout(300);
+    await q.evaluate(() => { SND.start(); localStorage.clear(); beginLevel(LEVELS.findIndex(l => l.L === DR)); update(); });
+    const arrive = () => q.evaluate(() => { const before = SND.songPos(); LEVEL.t = DR_IN.her - 1; update(); update(); return { before: +before.toFixed(2), at: +SND.songPos().toFixed(2), on: SND.deepRunOn, song: SND.song }; });
+    await q.waitForTimeout(2600); const first = await arrive();
+    await q.evaluate(() => reset()); await q.waitForTimeout(3700); const again = await arrive();
+    await b2.close();
+    check('the music: the silent run had gone on (over 2 s), and as she comes her song starts again from its first bar; after a restart too',
+      first.before > 2 && first.at < 0.4 && first.on && first.song === 'deeprun' && again.before > 3 && again.at < 0.4 && again.on, { first, again }); }
 
   console.log(JSON.stringify(errs.slice(0, 5)));
   await b.close();

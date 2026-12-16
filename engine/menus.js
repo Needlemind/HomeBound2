@@ -77,7 +77,7 @@ function tri(x,y,up,col){ ctx.fillStyle=col; for(let k=0;k<3;k++) ctx.fillRect(x
 function dimTitleBg(t){ if(GAME.menuBackdrop) GAME.menuBackdrop(t); ctx.fillStyle='rgba(2,4,14,0.7)'; ctx.fillRect(0,0,VW,VH); }   // the game's backdrop, dimmed
 function drawPass(t){
   dimTitleBg(t);
-  pxc('ENTER PASSWORD',50,'#8affff');
+  drawMenuHeading('PASSWORD',t);
   for(let i=0;i<PASS_LEN;i++){
     const x=PB.x0+i*(PB.bw+PB.gap), sel=i===passCur;
     drawBox({x,y:PB.y,w:PB.bw,h:PB.h},'',sel,t);
@@ -91,58 +91,95 @@ function drawPass(t){
   else { pxc('TYPE IT, OR UP DOWN THROUGH THE ALPHABET',120,'#8a94c8'); pxc('ENTER TO CONFIRM    ESC TO GO BACK',130,'#8a94c8'); }
 }
 
+// ── Every menu's heading: the game's copper bar under the band (GAME.menuBars(t), if it has one) and the word, big ──
+const HEAD_COLS=['#ffffff','#c0fff4','#4ae0c4','#1a9aa8','#0a6478'], HEAD_WARM=['#ffffff','#ffe0a0','#f8b050','#d87028','#9a3c18'];
+function drawMenuHeading(text,t,cols){
+  if(GAME.menuBars) GAME.menuBars(t); else { ctx.fillStyle='#3a4a80'; ctx.fillRect(0,23,VW,1); }
+  pxs(text,(VW-textW(text)*2)>>1,5,2,cols||HEAD_COLS);
+}
+
 // ── Level select: any level you've reached, including going back (or, for test play, every level) ──
-let selCur=0, selAll=false;
-// (the rows close up as levels are added, so the list, its hints and BACK all fit: eight levels made it overflow)
+// A list on a scroll, as the jukebox's (game/jukebox.js): the keys move the choice and the list follows it; on a touch
+// screen a finger drags it (with a little momentum), a tap chooses a level and a second tap on it plays it, and the
+// rows are taller, for a fingertip. (It was a fixed list whose rows closed up as levels were added: at thirteen they
+// were 7 pixels high, and on a phone one tap started whatever level was under the finger.)
+let selCur=0, selAll=false, selScroll=0, selVel=0, selDrag=null;
 // a game's workbench (LEVELS' workbench: true; HOMEBOUND 2's test area) has no row until it's reached: a row that
 // play can never open read as a level still to come
 const selCount=()=>selAll?LEVELS.length:LEVELS.filter((L,i)=>!L.workbench||i<=bestLevel()).length;
-const selStep=()=>Math.min(18,Math.floor(104/selCount())), SEL_TOP=50;
-const SEL_ROW=i=>({x:60,y:SEL_TOP+i*selStep(),w:200,h:Math.min(14,selStep()-1)});
-const SEL_BACK={x:(VW-44)>>1,y:181,w:44,h:13};
+const SEL_L=()=>TOUCH?{top:30,pitch:15,h:14,vis:8}:{top:32,pitch:11,h:10,vis:10};
+const SEL_X=48, SEL_W=VW-96;
+const SEL_ROW=i=>{ const L=SEL_L(); return {x:SEL_X,y:Math.round(L.top+(i-selScroll)*L.pitch),w:SEL_W,h:L.h}; };
+const SEL_BACK=()=>TOUCH?{x:6,y:4,w:44,h:14}:{x:(VW-44)>>1,y:160,w:44,h:11};
 const selMax=()=>selAll?LEVELS.length-1:bestLevel();
+const selScrollMax=()=>Math.max(0,selCount()-SEL_L().vis);
+const selClamp=v=>Math.max(0,Math.min(selScrollMax(),v));
+function selFollow(){ const L=SEL_L();                   // the choice in view, a row in from the edge where there is more
+  if(selCur<selScroll+1) selScroll=selClamp(selCur-1);
+  else if(selCur>selScroll+L.vis-2) selScroll=selClamp(selCur-L.vis+2);
+  selVel=0; }
+const selRowAt=p=>{ const L=SEL_L();                     // the row under a point, or -1
+  if(p.x<SEL_X-4||p.x>SEL_X+SEL_W+4||p.y<L.top||p.y>=L.top+L.vis*L.pitch) return -1;
+  const i=Math.floor((p.y-L.top)/L.pitch+selScroll); return i<selCount()?i:-1; };
 // test play only: a level can offer where to start from (LEVEL.testStarts: the names of its checkpoints; the Wreck's),
 // chosen with Left/Right on its row (or tapping the row's right end); testStart is read and cleared by the level
 let selStart=0, testStart=null;
 const selStarts=i=>selAll&&LEVELS[i]&&LEVELS[i].L&&LEVELS[i].L.testStarts||null;
 function selGo(i){ const S=selStarts(i); testStart=S?selStart:null; startAt(i); }
-function openSelect(all){ mode='select'; selAll=!!all; testRun=selAll; selCur=bestLevel(); selStart=0; }
+function openSelect(all){ mode='select'; selAll=!!all; testRun=selAll; selCur=bestLevel(); selStart=0; selScroll=0; selDrag=null; selFollow(); }
+function selUpdate(){ if(!selDrag&&selVel){ selScroll=selClamp(selScroll+selVel); selVel*=0.9; if(Math.abs(selVel)<0.01) selVel=0; } }
 function selKey(e){
   if(e.repeat&&!/Arrow/.test(e.code)) return;
   const k=e.code, best=selMax(), S=selStarts(selCur);
   if(k==='Escape'){ mode='title'; return; }
-  if(k==='ArrowUp'||k==='KeyW'||(e.touch&&k==='Space')) { selCur=Math.max(0,selCur-1); selStart=0; SND.sfx('step'); }
-  else if(k==='ArrowDown'||k==='KeyS'){ selCur=Math.min(best,selCur+1); selStart=0; SND.sfx('step'); }
+  if(k==='ArrowUp'||k==='KeyW'||(e.touch&&k==='Space')) { selCur=Math.max(0,selCur-1); selStart=0; selFollow(); SND.sfx('step'); }
+  else if(k==='ArrowDown'||k==='KeyS'){ selCur=Math.min(best,selCur+1); selStart=0; selFollow(); SND.sfx('step'); }
   else if(S&&(k==='ArrowRight'||k==='KeyD')){ selStart=(selStart+1)%S.length; SND.sfx('step'); }
   else if(S&&(k==='ArrowLeft'||k==='KeyA')){ selStart=(selStart+S.length-1)%S.length; SND.sfx('step'); }
   else if(k==='ArrowRight'||(!e.touch&&(k==='Space'||k==='Enter'))) selGo(selCur);
 }
+// a finger on the list: a tap, or the start of a drag (engine/input.js routes down, move and up here)
+function selDown(e){ if(e.target!==c) return; const p=canvasXY(e); if(selRowAt(p)>=0) selDrag={y0:p.y,s0:selScroll,moved:false,v:0}; }
+function selMove(e){ const D=selDrag; if(!D) return; const p=canvasXY(e), L=SEL_L();
+  if(Math.abs(p.y-D.y0)>3) D.moved=true;
+  if(D.moved){ const s=selClamp(D.s0-(p.y-D.y0)/L.pitch); D.v=s-selScroll; selScroll=s; } }
+function selUp(e){ const D=selDrag; selDrag=null;
+  if(D&&D.moved){ selVel=Math.max(-0.6,Math.min(0.6,D.v)); return; }       // the end of a drag: let it run on a little
+  if(e.target===c) selTap(canvasXY(e)); }
 function selTap(p){
-  if(inBox(p,SEL_BACK,3)){ mode='title'; return; }
-  const best=selMax();
-  for(let i=0;i<=best;i++) if(inBox(p,SEL_ROW(i),2)){ const S=selStarts(i), b=SEL_ROW(i);
-    if(S&&i===selCur&&p.x>b.x+b.w-40){ selStart=(selStart+1)%S.length; SND.sfx('step'); return; }   // (its right end: the next start)
-    if(S&&i!==selCur){ selCur=i; selStart=0; SND.sfx('step'); return; }                               // (first tap: choose it)
-    selGo(i); return; }
+  if(inBox(p,SEL_BACK(),3)){ mode='title'; return; }
+  const i=selRowAt(p); if(i<0||i>selMax()) return;
+  const S=selStarts(i), b=SEL_ROW(i);
+  if(i!==selCur){ selCur=i; selStart=0; SND.sfx('step'); return; }                                   // first tap: choose it
+  if(S&&p.x>b.x+b.w-40){ selStart=(selStart+1)%S.length; SND.sfx('step'); return; }                  // (its right end: the next start)
+  selGo(i);                                                                                         // again: play it
 }
 function drawSelect(t){
   dimTitleBg(t);
-  pxc(selAll?'TEST PLAY: ANY LEVEL':'SELECT LEVEL',36,selAll?'#ffc060':'#8affff');
-  const best=selMax();
-  LEVELS.forEach((L,i)=>{ if(i>=selCount()) return; const b=SEL_ROW(i), open=i<=best, ty=b.y+((b.h-5)>>1);
-    drawBox(b,'',open&&i===selCur,t);
-    px(`LEVEL ${L.num}`,b.x+6,ty,open?'#8affff':'#3a4268');
-    const S=open&&i===selCur&&selStarts(i);
-    if(S){ const x=b.x+60; px(S[selStart],x+3,ty,'#ffc060');   // (test play: where to start, between two arrows)
+  drawMenuHeading(selAll?'TEST PLAY':'SELECT LEVEL',t,selAll?HEAD_WARM:HEAD_COLS);
+  const best=selMax(), L=SEL_L(), n=selCount(), listH=L.vis*L.pitch;
+  ctx.save(); ctx.beginPath(); ctx.rect(0,L.top,VW,listH); ctx.clip();        // the rows scroll under the list's edges
+  LEVELS.forEach((E,i)=>{ if(i>=n) return; const b=SEL_ROW(i); if(b.y<=L.top-L.pitch||b.y>=L.top+listH) return;
+    const open=i<=best, sel=open&&i===selCur, ty=b.y+((b.h-5)>>1);
+    if(sel){ ctx.fillStyle='rgba(26,42,80,0.9)'; ctx.fillRect(b.x,b.y,b.w,b.h);
+      ctx.fillStyle=(t>>4)&1?'#ff6ae0':'#3a4a80'; ctx.fillRect(b.x,b.y+b.h-1,b.w,1); }
+    else if(TOUCH&&open){ ctx.fillStyle='rgba(16,24,52,0.55)'; ctx.fillRect(b.x,b.y,b.w,b.h); }   // a phone's rows read as things to tap
+    px(`LEVEL ${E.num}`,b.x+4,ty,open?'#ffc060':'#3a4268');
+    const S=sel&&selStarts(i);
+    if(S){ const x=b.x+56; px(S[selStart],x+3,ty,'#ffc060');                // (test play: where to start, between two arrows)
       ctx.fillStyle='#ffc060'; for(let k=0;k<3;k++){ ctx.fillRect(x-5+k,ty+2-k,1,1+k*2); ctx.fillRect(b.x+b.w-6-k,ty+2-k,1,1+k*2); } }
-    else px(open?L.name:'LOCKED',b.x+52,ty,open?'#ffffff':'#3a4268');
+    else px(open?E.name:'LOCKED',b.x+52,ty,open?(sel?'#8affe8':'#ffffff'):'#3a4268');
   });
-  const below=SEL_ROW(selCount()-1).y+SEL_ROW(0).h+4;
+  ctx.restore();
+  if(n>L.vis){                                                                // where the list is: a bar at its right
+    const bx=SEL_X+SEL_W+6, th=Math.max(8,Math.round(listH*L.vis/n)), ty=L.top+Math.round((listH-th)*selScroll/selScrollMax());
+    ctx.fillStyle='#1a2448'; ctx.fillRect(bx,L.top,2,listH);
+    ctx.fillStyle=selDrag&&selDrag.moved?'#ffc060':'#8a94c8'; ctx.fillRect(bx,ty,2,th); }
+  const below=L.top+listH+5;
   if(selStarts(selCur)) pxc(TOUCH?'TAP ITS RIGHT END: WHERE TO START':'LEFT RIGHT: WHERE TO START',below,'#ffc060');
   else { const locked=(GAME.plannedLevels||LEVELS.length)-LEVELS.length; if(locked>0) pxc(`${locked} MORE LEVELS TO COME`,below,'#3a4268'); }
-  drawBox(SEL_BACK,'BACK',false,t);
-  if(TOUCH) pxc('TAP A LEVEL TO PLAY',below+10,'#8a94c8');
-  else pxc('UP DOWN TO CHOOSE    ENTER TO PLAY',below+10,'#8a94c8');
+  drawBox(SEL_BACK(),'BACK',false,t);
+  pxc(TOUCH?'SWIPE TO SCROLL   TAP A LEVEL, AGAIN TO PLAY':'UP DOWN TO CHOOSE   ENTER TO PLAY   ESC BACK',186,'#8a94c8');
 }
 
 // ── Pause menu: the II button on screen, or P / Esc on a keyboard ──
@@ -150,7 +187,7 @@ let paused=false, pauseCur=0;
 const PAUSE_BTN={x:VW-13,y:0,w:13,h:10};
 const PAUSE_OPTS=['RESUME','RESTART LEVEL','PASSWORDS','QUIT TO TITLE'];
 let pausePw=false;                                   // the list of passwords he's earned, for those of us who forget
-const PAUSE_ROW=i=>({x:(VW-120)>>1,y:74+i*18,w:120,h:14});
+const PAUSE_ROW=i=>({x:(VW-120)>>1,y:52+i*18,w:120,h:14});
 function quitToTitle(){ paused=false; mode='title'; titleT=0; SND.setSong(GAME.titleSong); }
 function openPause(){ paused=true; pausePw=false; pauseCur=0; for(const k in K) K[k]=false; }
 function choosePause(i){
@@ -179,21 +216,23 @@ function drawPauseBtn(){
   ctx.fillRect(b.x+4,b.y+2,2,6); ctx.fillRect(b.x+8,b.y+2,2,6);
 }
 function drawPause(t){
-  ctx.fillStyle='rgba(2,4,14,0.72)'; ctx.fillRect(0,11,VW,VH-11);
-  if(pausePw){ drawPasswords(); return; }
-  pxc('PAUSED',54,'#8affff');
+  ctx.fillStyle='rgba(2,4,14,0.78)'; ctx.fillRect(0,0,VW,VH);
+  ctx.fillStyle='rgba(2,4,14,0.9)'; ctx.fillRect(0,0,VW,24);                  // (the heading's band: the HUD kept out of it)
+  drawPauseBtn();                                                            // (the II: tap it to resume)
+  if(pausePw){ drawPasswords(t); return; }
+  drawMenuHeading('PAUSED',t);
   PAUSE_OPTS.forEach((o,i)=>drawBox(PAUSE_ROW(i),o,i===pauseCur,t,i===3?'#ffc060':'#ffffff'));
-  pxc(TOUCH?'TAP AN OPTION':'UP DOWN TO CHOOSE   ENTER   P TO RESUME',152,'#8a94c8');
+  pxc(TOUCH?'TAP AN OPTION':'UP DOWN TO CHOOSE   ENTER   P TO RESUME',134,'#8a94c8');
 }
 // every level reached so far, with its password; and any the game adds after a level (checkpoints)
-function drawPasswords(){
-  pxc('PASSWORDS',34,'#8affff');
+function drawPasswords(t){
+  drawMenuHeading('PASSWORDS',t||0);
   const rows=[], best=bestLevel();
   LEVELS.forEach((L,i)=>{ if(i>best||!L.password) return; rows.push([`LEVEL ${L.num}`,L.name,L.password]);
     if(GAME.morePasswords) GAME.morePasswords(i,rows); });
   if(!rows.length) pxc('NONE YET. FINISH LEVEL 1 TO EARN ONE',90,'#8a94c8');
   // the rows close up as they grow, so the list and its hint always fit (twelve ran off the foot of the screen)
-  const x0=34, x1=VW-34, y0=50, step=Math.min(12,Math.floor((VH-y0-22)/Math.max(rows.length,3)));
+  const x0=34, x1=VW-34, y0=36, step=Math.min(12,Math.floor((VH-y0-22)/Math.max(rows.length,3)));
   rows.forEach((r,i)=>{ const [a,n,b]=r.length===2?[r[0],null,r[1]]:r, y=y0+i*step;   // (a game's own rows (morePasswords): [label, password])
     px(a,x0,y,'#ffffff'); if(n!=null) px(n,x0+50,y,'#ffffff'); px(b,x1-textW(b),y,'#ffc060'); });
   pxc(TOUCH?'TAP TO GO BACK':'ANY KEY TO GO BACK',y0+Math.max(rows.length,3)*step+8,'#8a94c8');

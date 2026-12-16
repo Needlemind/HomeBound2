@@ -297,7 +297,7 @@ let r;
   check('the door: standing on the crag above it, she doesn\'t reach for it', r.reach === 0 && r.shut, r);
   await p.evaluate(() => { fresh({ calm: true }); R1_DOOR.h = 0; R1_DOOR.reach = 1; at(2440, 256); go(2); for (let t = 0; t < 300 && !LEVEL.end; t++) go(1, ['ArrowLeft']); go(50); });
   await shot('dark');
-  await p.evaluate(() => { ctx.setTransform(3, 0, 0, 3, 0, 0); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, VW, VH); drawCragsEnd(90); });
+  await p.evaluate(() => { ctx.setTransform(3, 0, 0, 3, 0, 0); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, VW, VH); GAME.drawEnd(90); });
   await p.screenshot({ path: path.join(OUT, 'crags_end.png') });
 
   // 11 DEPTH, baked: while the focus is still the softened layers cost no pass; while the view pulls focus they're

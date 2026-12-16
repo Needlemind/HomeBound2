@@ -504,11 +504,6 @@ defineAbility({id: 'r2pose', pose: () => {
   if(L.wake && L.wake.t < R2_WAKE.free) return L.wake.moving ? 'crawl' + ((L.wake.t >> 3) & 3) : 'crouch0';
   return null; }});
 
-function drawReefEnd(t){
-  ctx.fillStyle = 'rgba(2,6,10,0.85)'; ctx.fillRect(60, 150, VW - 120, 34);
-  pxc('THE REEF', 156, '#ff9a5a');
-  if(t > 60 && (blink >> 4) & 1) pxc(TOUCH ? 'TAP TO GO ON' : 'FIRE TO GO ON', 170, '#6a7498');
-}
 
 // what the reach checker (tests/reach.js) should find: the shapes, with the scenes out of it and the lift still, down
 // (it doesn't ride it). The room only once the passage's block is off the lip (it bars the way); the first shelf only

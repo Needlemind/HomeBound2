@@ -597,7 +597,8 @@
     row(t, S, bar, row) {
       const X = DRC, DM = ST.DRM;
       if (!DM.on) { kill(t, this); return; }
-      wake(t, this);
+      const woke = cut; wake(t, this);
+      if (woke) { drLast = ''; hit(t, 'boom', 0.6, { rev: 0.3 }); }   // her arrival: in on an impact, at bar 1
       const R = 60 / 138 / 4, c = X[S.ch[bar]], Lv = DM.lvl, beat = row % 4 === 0, brk = S.brk && Lv >= 2, sweep = (0.55 + 0.6 * ((bar + 1) / 4) ** 2) * (Lv >= 4 ? 1.25 : 1);
       if (bar === 0 && row === 0) { if (drLast === 'C' && Lv >= 2) { hit(t, 'boom', 0.6, { rev: 0.3 }); hit(t, 'ohat', 0.25, { rev: 0.3 }); drop(t, 0.3); }
         drLast = S === this.sec.C ? 'C' : 'x'; }
@@ -810,7 +811,7 @@
   // pad, if he dawdles, until the flower is in the mural. `hush`: nothing at all ═══
   const GD_GLASS = [74, 81, 76, 86, 88, 81];
   song('garden', {
-    bpm: 40, room: 'vast', fb: 0.5, trim: 0.32,
+    bpm: 40, room: 'vast', fb: 0.5, trim: 0.69,
     sec: { A: { ch: ['Dmaj7', 'Dmaj7', 'Dmaj7', 'Dmaj7'] } }, order: ['A'],
     row(t, S, bar, row) {
       const R = 60 / 40 / 4;
@@ -820,7 +821,7 @@
     },
   });
   const FLOWER = {
-    bpm: 84, room: 'hall', fb: 0.45, trim: 0.5,
+    bpm: 84, room: 'hall', fb: 0.45, trim: 1.0,
     sec: { A: { ch: ['Dmaj7', 'E/D', 'Bm7', 'E/D'], lead: SHM_A }, hold: { ch: ['E/D', 'E/D', 'E/D', 'E/D'] } },
     order: ['A', 'hold', 'hold', 'hold', 'hold', 'hold', 'hold', 'hold', 'hold'],   // (in the level: the theme once, then held to the mural)
     row(t, S, bar, row) {
@@ -843,7 +844,7 @@
   // low D and A held so softly it is more felt than heard, swelling as the light breathes; now and then one high
   // glass note, as far off as the light. The old voice silent. Under the water, 'hush' ═══
   song('stair', {
-    bpm: 40, room: 'vast', fb: 0.5, trim: 0.3,
+    bpm: 40, room: 'vast', fb: 0.5, trim: 1.69,
     sec: { A: { ch: ['Dmaj7', 'Dmaj7', 'Dmaj7', 'Dmaj7'] } }, order: ['A'],
     row(t, S, bar, row) {
       const R = 60 / 40 / 4;

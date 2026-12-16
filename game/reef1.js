@@ -372,11 +372,6 @@ R1.play = PLAY_R1;
 defineAbility({id: 'r1pose', pose: () => LEVEL !== R1 ? null : LEVEL.end ? 'sink' + ((LEVEL.end.t >> 4) & 1)
   : LEVEL.swarm && LEVEL.swarm.phase === 'carried' && LEVEL.swarm.v > 0 ? 'sink' + ((frame >> 4) & 1) : null});   // (carried: limbs trailing, not walking)
 
-function drawCragsEnd(t){
-  ctx.fillStyle = 'rgba(2,8,12,0.85)'; ctx.fillRect(60, 150, VW - 120, 34);
-  pxc('THE CRAGS', 156, '#ff9a5a');
-  if(t > 60 && (blink >> 4) & 1) pxc(TOUCH ? 'TAP TO GO ON' : 'FIRE TO GO ON', 170, '#6a7498');
-}
 
 // what the reach checker (tests/reach.js) should find: the shapes, with the creatures and the tide out of it (the
 // tide, the stones' rolling, the air and the stings are timed in tests/crags.js). The sheer crag only by its spout;

@@ -271,7 +271,9 @@ const SND = (() => {
   const CRL = { on: 0 };
   function coralMusic(k) { CRL.on = k; }
   const DRM = { on: 0, lvl: 1 };
-  function deepRunMusic(on, lvl) { DRM.on = on; if (lvl != null) DRM.lvl = lvl; }
+  // her arrival (off to on): the song starts again from its first bar, whatever bar the silent run had reached
+  function deepRunMusic(on, lvl) { if (on && !DRM.on && want === 'deeprun' && ac) { sec = bar = row = 0; next = ac.currentTime + 0.02; }
+    DRM.on = on; if (lvl != null) DRM.lvl = lvl; }
   const WHM = { stage: 0 };
   function white(stage) { WHM.stage = stage; }
   const SHM = { stage: 0, muffle: 0, crew: 0, pirate: 0 };

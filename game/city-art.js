@@ -678,8 +678,7 @@ function drawLCCaption(L){
   if(F && F.t >= LC_FIN.card[0]){ C = {b: F.b || 'THE TERRACES'}; t = F.t - LC_FIN.card[0]; if(t > LC_FIN.card[1] - LC_FIN.card[0]) return; }
   else if(!C || t < 0 || t > LC_CARD){ if(C && t > LC_CARD) L.card = null; return; }
   const a = Math.min(1, t / 30, (LC_CARD - t) / 30); ctx.globalAlpha = Math.max(0, a);
-  ctx.fillStyle = 'rgba(2,6,14,0.55)'; ctx.fillRect(0, VH - 30, VW, 22);
-  pxc('THE LOST CITY', VH - 27, '#b4e8e0'); pxc(C.b, VH - 18, '#e8e4ec'); ctx.globalAlpha = 1;
+  drawChapterCard(C.b, a);                                                                   // (every card's panel: game/hb2.js)
 }
 function drawLCOverlay(L){
   let a = 0; if(L.t < LC_IN.fade) a = 1 - L.t / LC_IN.fade;

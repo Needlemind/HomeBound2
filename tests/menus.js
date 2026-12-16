@@ -3,7 +3,10 @@
 // Stacks and the Spouts did); the passwords list, with every level reached, fits on the screen with its hint (twelve
 // rows ran off its foot); on a phone the Jump button takes a password letter up the alphabet (A to B), as its hint and
 // its ▲ say, and Down back (they were the wrong way round); the level select has no row for the workbench until it's
-// been reached (a LOCKED row play could never open), and test play lists it. On a desk and on an emulated phone.
+// been reached (a LOCKED row play could never open), and test play lists it; the select is a list on a scroll (the keys
+// move the choice and the list follows; a tap chooses, a second plays; a drag scrolls); a level begun shows its opening
+// card (number, name, password), and a restart doesn't; every password is five letters, all different; every letter
+// of the title's words has a glyph. On a desk and on an emulated phone.
 //   node tests/menus.js
 // Passing looks like: every line starts PASS, and a last line of [].
 const path = require('path');
@@ -52,13 +55,51 @@ const check = (name, ok, detail) => console.log(`${ok ? 'PASS' : 'FAIL'}  ${name
     check(`${kind}: password letters: the phone's Jump A to B, its Down B to A to Z; the keys' Up A to B, Down to Z`, r.jump === 'B' && r.down === 'Z' && r.up === 'B' && r.keyDown === 'Z', r);
 
     // the level select: no workbench row until it's reached; test play lists every level
-    r = await p.evaluate(() => { const rows = () => said(() => drawSelect(0)).filter(o => /^LEVEL /.test(o.t)).length, out = {};
+    r = await p.evaluate(() => { const rows = () => selCount(), out = {};
       localStorage.clear(); const wb = LEVELS.findIndex(L => L.workbench);
       saveBest(wb - 1); openSelect(false); out.played = rows(); out.locked = said(() => drawSelect(0)).some(o => o.t === 'LOCKED' || o.t === LEVELS[wb].name);
       saveBest(wb); openSelect(false); out.reached = rows();
       localStorage.clear(); openSelect(true); out.test = rows(); mode = 'title'; return { ...out, wb, n: LEVELS.length }; });
     check(`${kind}: the level select: every level to the last (${r.wb}), no workbench row; ${r.n} once it's reached, and in test play`,
       r.played === r.wb && !r.locked && r.reached === r.n && r.test === r.n, r);
+
+    // the select is a list on a scroll: the keys move the choice and the list follows it, every drawn row inside the list
+    r = await p.evaluate(() => { localStorage.clear(); openSelect(true); const L = SEL_L(), n = selCount(), out = { n, vis: L.vis };
+      for (let i = 0; i < n + 2; i++) selKey({ code: 'ArrowDown', repeat: false });
+      const w = said(() => drawSelect(0)).filter(o => /^LEVEL /.test(o.t));
+      out.cur = selCur; out.last = w.some(o => o.t === `LEVEL ${LEVELS[n - 1].num}`); out.inside = w.every(o => o.y >= L.top && o.y < L.top + L.vis * L.pitch);
+      out.shown = w.length; for (let i = 0; i < n + 2; i++) selKey({ code: 'ArrowUp', repeat: false }); out.top = selCur === 0 && selScroll === 0; mode = 'title'; return out; });
+    check(`${kind}: the select scrolls: Down to the last level brings it into view (no more than ${r.vis} rows drawn, all inside the list); Up back to the top`,
+      r.cur === r.n - 1 && r.last && r.inside && r.shown <= r.vis + 1 && r.top, r);
+
+    // a finger: a tap chooses a level, a second tap plays it; a drag scrolls (and plays nothing)
+    r = await p.evaluate(() => { localStorage.clear(); openSelect(true); selCur = 0; selScroll = 0; const out = {};
+      const R = c.getBoundingClientRect(), at = (x, y) => ({ target: c, clientX: R.left + x / VW * R.width, clientY: R.top + y / VH * R.height });
+      const row = i => { const b = SEL_ROW(i); return at(b.x + 20, b.y + b.h / 2); };
+      selDown(row(3)); selMove(at(SEL_X + 20, SEL_ROW(3).y + 5 + 3 * SEL_L().pitch)); selMove(row(1)); selUp(row(1)); out.drag = { mode, cur: selCur, scroll: +selScroll.toFixed(2) };
+      selScroll = 0; selVel = 0; selDown(row(2)); selUp(row(2)); out.first = { mode, cur: selCur };
+      selDown(row(2)); selUp(row(2)); out.second = { mode, lvl: LEVELS.indexOf(LEVELS.find(L => L.L === LEVEL)) };
+      mode = 'title'; return out; });
+    check(`${kind}: a tap chooses a level and a second plays it; a drag scrolls and plays nothing`,
+      r.drag.mode === 'select' && r.drag.cur === 0 && r.first.mode === 'select' && r.first.cur === 2 && r.second.mode === 'play' && r.second.lvl === 2, r);
+
+    // the opening card: each level's name, number and password as it's begun, over the play; not again on a restart
+    r = await p.evaluate(() => { const out = [];
+      for (const i of [0, 4, 6]) { localStorage.clear(); beginLevel(i); for (let k = 0; k < OPEN_CARD.in + 10; k++) update();
+        const w = said(() => GAME.drawTop()).map(o => o.t), E = LEVELS[i]; reset(); for (let k = 0; k < 5; k++) update();
+        const again = said(() => GAME.drawTop()).map(o => o.t);
+        out.push({ name: E.name, ok: w.includes(E.name) && w.includes(`LEVEL ${E.num}`) && w.includes(`PASSWORD ${E.password}`), again }); }
+      mode = 'title'; return out; });
+    check(`${kind}: the opening card: number, name and password as a level begins (${r.map(e => e.name).join(', ')}); none on a restart`,
+      r.every(e => e.ok && !e.again.length), r);
+
+    // the passwords: five letters each, all different, every one typeable (A to Z); every letter of the title's
+    // words has a glyph of its own (an unknown one is drawn as a space)
+    r = await p.evaluate(() => { const pw = LEVELS.map(L => L.password), bad = pw.filter(w => !/^[A-Z]{5}$/.test(w));
+      const text = TITLE_SUB + TITLE_SCROLL + TITLE_STORY, missing = [...new Set([...text.toUpperCase()].filter(ch => ch !== ' ' && !F[ch]))];
+      return { bad, dup: pw.length - new Set(pw).size, missing, pool: LEVELS.find(L => L.num === 11).password }; });
+    check(`${kind}: every password five letters A to Z and all different (the Pool's ${r.pool}); every letter of the title's words drawn`,
+      !r.bad.length && !r.dup && !r.missing.length && r.pool === 'STILL', r);
     await bc.close();
   }
   console.log(JSON.stringify(errs.slice(0, 5)));

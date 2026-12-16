@@ -393,13 +393,4 @@ SH1.reach = {
   ],
 };
 
-// its end: the sonar has found two places (its text predates DESIGN.md's "no sonar map": to change)
-function drawLandingEnd(t){
-  ctx.fillStyle = 'rgba(2,10,14,0.88)'; ctx.fillRect(40, 56, VW - 80, 84);
-  ctx.fillStyle = '#4ae0c4'; ctx.fillRect(40, 56, VW - 80, 1); ctx.fillRect(40, 139, VW - 80, 1);
-  pxc('THE SONAR HAS FOUND TWO PLACES', 68, '#8affe8');
-  pxc('THE SHALLOWS', 86, '#ffd84a');
-  pxc('THE REEF', 98, '#ff9ad8');
-  pxc('THE MAP IS STILL TO COME', 116, '#4a6a78');
-  if(t > 60 && (blink >> 4) & 1) pxc(TOUCH ? 'TAP TO GO ON' : 'FIRE TO GO ON', 128, '#6a7498');
-}
+// (its end card: every level's, game/hb2.js)

@@ -587,12 +587,7 @@ defineAbility({id: 'sh4pose', pose: () => {
   if((L.grab && L.grab.t >= SH4_GRAB.lift / 2) || (L.home && L.home.t < SH4_HOME.take[1]) || (L.fly && !P.chute)) return P.grnd ? 'c_idle' : 'c_jump';
   return null; }});
 
-// the end card, after the mural (the mural is the area's end; this is only the way on)
-function drawConchEnd(t){
-  ctx.fillStyle = 'rgba(2,10,14,0.85)'; ctx.fillRect(60, 150, VW - 120, 34);
-  pxc('THE SHALLOWS', 156, '#ffd84a');
-  if(t > 60 && (blink >> 4) & 1) pxc(TOUCH ? 'TAP TO GO ON' : 'FIRE TO GO ON', 170, '#6a7498');
-}
+// (its end card: every level's, game/hb2.js)
 
 // what the reach checker (tests/reach.js) should find. Air isn't in it (tests/conch.js times the breaths): this
 // checks the shapes. Every place on the bottom is in reach; past her door only once it is open; the shore above and

@@ -85,8 +85,7 @@ MODES.jukebox = {
   draw(){
     const t = titleT, L = JB_L();
     dimTitleBg(t);
-    drawTitleBars(t, 23, 1);                                                    // the copper under the heading, never through it
-    pxs('JUKEBOX', (VW - textW('JUKEBOX') * 2) >> 1, 5, 2, ['#ffffff', '#c0fff4', '#4ae0c4', '#1a9aa8', '#0a6478']);
+    drawMenuHeading('JUKEBOX', t);                                              // every menu's heading (engine/menus.js): the copper under it
     const tracks = jukeTracks(), listH = L.vis * L.pitch;
     ctx.save(); ctx.beginPath(); ctx.rect(0, L.top, VW, listH); ctx.clip();       // the rows scroll under the list's edges
     tracks.forEach((T, i) => {

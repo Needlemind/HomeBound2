@@ -48,7 +48,9 @@ A bug found and not yet fixed: put `open` in Date, and the day when it's fixed.
 | 2026-12-15 | Claude | game | The Stacks and the Spouts ended on the workbench's card, TEST AREA CLEAR with PEARLS 0/0 and SCORE 0 (no card of their own, so the test area's showed) |
 | 2026-12-15 | Claude | engine | The passwords list ran off the foot of the screen once twelve levels were reached: the last rows at the edge and its hint, ANY KEY TO GO BACK, not shown |
 | 2026-12-15 | Claude | engine | On a phone the password screen's Jump button took the letter back through the alphabet (B to A) and Down took it forward, the opposite of its hint and the arrows over the letters |
-| open | Claude | game | The Pool's password, ASCEND, has six letters and the password screen takes five: it can never be entered (the word is the owner's to choose) |
+| 2026-12-16 | Claude | game | The Pool's password, ASCEND, had six letters and the password screen takes five: it could never be entered (now STILL, the owner's) |
+| 2026-12-16 | Claude | game | The Deep Run: her song came in mid-phrase as she arrived (bar 3 on a first play; anywhere after a restart, as the silent song had run on) |
+| 2026-12-16 | Claude | game | The Homecoming: FIRE TO GO ON came up at 18 seconds into HOME, and FIRE cut its tune off before it had come home |
 | 2026-12-15 | Claude | engine | The level select showed a LEVEL 13 LOCKED row (the test area) that play could never open: it read as a level still to come |
 
 ## Recovered from history

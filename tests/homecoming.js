@@ -3,7 +3,8 @@
 // out after her, his helmet gold, the orange youngling on his pack, the young he hatched round her; the door closes. A wipe to the Kestrel on the
 // beach: she lays a tentacle on his glass, the youngling reaches for her. The one action: Up, to board. The canopy, him
 // in his seat, his helmet gold in the glass; the Kestrel lifts and goes; the camera stays with her; one ping; her tune
-// home on D; the title over her; THE END; FIRE goes to the title.
+// home on D; the title over her; the credits (FIRE skips them once her tune is home); THE END; FIRE goes to the
+// teaser (the Kestrel, the youngling's ping and a far planet's answer), then the title.
 //   node tests/homecoming.js     Every line PASS; last line []. Screenshots tests/out/homecoming_*.png
 const path = require('path'), fs = require('fs');
 const { chromium } = require('playwright');
@@ -19,6 +20,7 @@ let r;
     window.go = (n, keys) => { for (let i = 0; i < n; i++) { for (const k in K) K[k] = false; (keys || []).forEach(k => K[k] = true); update(); } };
     window.until = (f, max, keys) => { for (let i = 0; i < max; i++){ if (f()) return i; go(1, keys); } return f() ? max : -1; };
     window.youngNear = () => Math.round(Math.max(0, ...HC.kids.map(k => Math.hypot(k.x - HC.her.x, k.y - HC.her.y))));
+    window.aboard = (eggs) => { fresh(eggs); until(() => HC.b && HC.b.t >= HC_T.b.prompt, 3000, []); go(1, ['Space']); };
     window.fresh = (eggs) => { localStorage.clear(); const X = loadProgress().extra; X.eggs = eggs || []; saveProgress(); beginLevel(LEVELS.findIndex(l => l.L === HC)); go(1); };
   });
   const shot = async n => { await p.evaluate(() => { ctx.setTransform(3, 0, 0, 3, 0, 0); ctx.globalAlpha = 1; draw(); }); await p.screenshot({ path: path.join(OUT, `homecoming_${n}.png`) }); };
@@ -73,10 +75,21 @@ let r;
   // 7 THE LAST SHOT: the Kestrel lifts and goes; the camera stays with her; one ping; her tune home; the title over her; the end
   r = await p.evaluate(() => { until(() => HC.up.t >= HC_T.up.fly[1], 600, []); const s = {x: Math.round(HC.ship.x), y: Math.round(HC.ship.y)};
     const herIn = HC.her.x > camX && HC.her.x < camX + VW && HC.her.y > camY && HC.her.y < camY + VH, shipOut = HC_SHIP.y + HC.ship.y + SHIP_H < camY || HC_SHIP.x + HC.ship.x > camX + VW;
-    until(() => HC.ping > 0, 300, []); const song = SND.song; const n = until(() => gameover, 600, []);
-    return {s, herIn, shipOut, song, n, win, title: HC.title, herUp: HC.her.y < 300 - 20, near: youngNear()}; });
+    until(() => HC.ping > 0, 300, []); const song = SND.song; until(() => HC.title === 1, 400, []); const title = HC.title, herUp = HC.her.y < 300 - 20, near = youngNear();
+    // the credits, one card at a time; FIRE does nothing until her tune has come home
+    const cards = []; until(() => { const c = hcCredit(HC.up.t); if (c && !cards.includes(c.lines.join('/'))) cards.push(c.lines.join('/')); return HC.up.t >= HC_T.up.resolve - 30; }, 1200, []);
+    go(2, ['Space']); go(2, []); const early = HC.up.t < HC_T.up.resolve && !gameover;
+    const n = until(() => { const c = hcCredit(HC.up.t); if (c && !cards.includes(c.lines.join('/'))) cards.push(c.lines.join('/')); return gameover; }, 3000, []);
+    return {s, herIn, shipOut, song, n, win, title, herUp, near, cards, early, fin: HC_T.up.fin, all: HC_CREDITS.length}; });
   check('the last shot: the Kestrel lifts and is gone; the camera with her in the air; one ping; her tune, home; the title over her, her young round her; won',
     r.near < 40 && r.s.y < -100 && r.herIn && r.shipOut && r.song === 'home' && r.n > 0 && r.win && r.title === 1 && r.herUp, r);
+  check('the credits: over the last shot, one card at a time, every one, from HOMEBOUND 2 to THANK YOU FOR PLAYING; FIRE does nothing before her tune is home',
+    r.cards.length === r.all && /HOMEBOUND 2/.test(r.cards[0]) && /THANK YOU/.test(r.cards[r.cards.length - 1]) && r.early, r);
+  r = await p.evaluate(FIVE => { aboard(FIVE); until(() => HC.up && HC.up.t >= HC_T.up.resolve + 5, 4000, []); const at = HC.up.t; go(1, ['Space']); go(1, []);
+    return {at, over: gameover, win, fin: HC_T.up.fin}; }, FIVE);
+  check('FIRE once her tune is home: straight to THE END, the credits skipped', r.over && r.win && r.at < r.fin - 100, r);
+  r = await p.evaluate(FIVE => { aboard(FIVE); until(() => HC.up && HC.up.t >= HC_T.up.resolve + 5, 4000, []); HC.tapped = true; go(1, []); return {over: gameover}; }, FIVE);
+  check('a tap does it too, on a phone', r.over, r);
   await p.evaluate(() => go(200)); await shot('end');
 
   // 8 NO EGGS FOUND: none round her (the orange alone, on his pack)
@@ -84,10 +97,16 @@ let r;
   check('no eggs found: no young round her, the orange alone on his pack', r.young === 0, r);
   await p.evaluate(FIVE => { fresh(FIVE); until(() => HC.b && HC.b.t >= HC_T.b.prompt, 3000, []); go(1, ['Space']); until(() => gameover, 3000, []); }, FIVE);
 
-  // 9 THE END: no replaying it; FIRE goes to the title (not on to the test area)
+  // 9 THE END: no replaying it; FIRE goes to the teaser, then the title (not on to the test area)
   r = await p.evaluate(() => { go(200); const can = canReplay(); document.dispatchEvent(new KeyboardEvent('keydown', {code: 'KeyR'})); const still = gameover && LEVEL === HC;
-    document.dispatchEvent(new KeyboardEvent('keydown', {code: 'Space'})); return {can, still, mode, lvl: LEVEL === TA}; });
-  check('the end: R does not replay it; FIRE goes to the title, not the test area', r.can && r.still && r.mode === 'title' && !r.lvl, r);
+    document.dispatchEvent(new KeyboardEvent('keydown', {code: 'Space'})); const m1 = mode, song = SND.song;
+    go(5); document.dispatchEvent(new KeyboardEvent('keydown', {code: 'Space'})); const held = mode;   // (too soon to skip)
+    const n = until(() => mode !== 'teaser', 700, []); return {can, still, m1, song, held, n, mode, lvl: LEVEL === TA}; });
+  check('the end: R does not replay it; FIRE goes to the teaser (hushed), which plays out to the title, not the test area',
+    r.can && r.still && r.m1 === 'teaser' && r.song === 'hush' && r.held === 'teaser' && r.n > 400 && r.mode === 'title' && !r.lvl, r);
+  r = await p.evaluate(() => { openTeaser(); go(TZ_T.skip + 5); document.dispatchEvent(new KeyboardEvent('keydown', {code: 'Space'})); const k = mode;
+    openTeaser(); go(TZ_T.skip + 5); MODES.teaser.tap(); return {k, tap: mode}; });
+  check('the teaser: FIRE or a tap skips it, to the title', r.k === 'title' && r.tap === 'title', r);
 
   console.log(JSON.stringify(errs));
   await b.close();

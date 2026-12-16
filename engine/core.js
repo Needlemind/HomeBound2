@@ -91,7 +91,7 @@ const HERO = buildHeroSprites();
 // LEVELS: the game's levels in order, each {L (the level data), name, num, hint, password, song, bridge, vistas,
 //   build() (paints bg and terrain the first time it's played), …anything else the game wants}.
 // GAME: game-wide hooks and settings (id, titleSong, opening, newRun, onReset, goal, drawPickups, drawHUD,
-//   drawBanners, guide, drawEnd, drawTitle, menuBackdrop, password, morePasswords, plannedLevels, testPlay,
+//   drawBanners, drawTop, guide, drawEnd, drawTitle, menuBackdrop, password, morePasswords, plannedLevels, testPlay,
 //   titleKey(e) and titleTap(p): the game's own title options, asked first; return true if handled).
 // MODES: full-screen modes other than play, title, password and level select (the intro, the bridges):
 //   MODES[name]={update, draw, key(e), tap(e), rain()}; optional down(e) and move(e): a finger (or the mouse) down,
@@ -174,7 +174,7 @@ function update(){
   TL('tick');                                      // anonymous play log (off unless the game has one)
   { const [v,m]=rainNow(), key=v.toFixed(2)+m; if(key!==rainKey){ rainKey=key; SND.rain(v,m); } }
   { const M=MODES[mode]; if(M){ M.update(); frame++; return; } }
-  if(mode==='title'||mode==='pass'||mode==='select'){ titleT++; frame++; if(passMsgT>0) passMsgT--; return; }
+  if(mode==='title'||mode==='pass'||mode==='select'){ titleT++; frame++; if(passMsgT>0) passMsgT--; if(mode==='select') selUpdate(); return; }
   if(paused){ titleT++; return; }
   frame++; blink=(blink+1)%60;
   if(toastT>0) toastT--;
@@ -261,6 +261,7 @@ function draw(){
   if(B.drawOverlay) B.drawOverlay();
   if(paused) drawPause(titleT);
   if(B.drawTop) B.drawTop();                         // over everything, even the pause menu
+  if(GAME.drawTop) GAME.drawTop();                   // the game's, over the level's (its cards: it says when, paused or not)
   if(gameover&&frame-overAt>endDelay()&&GAME.drawEnd) GAME.drawEnd(frame-overAt-endDelay());
 }
 

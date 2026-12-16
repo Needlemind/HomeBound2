@@ -493,8 +493,3 @@ DR.reach = {
   ],
 };
 
-function drawDeepRunEnd(t){
-  ctx.fillStyle = 'rgba(2,6,10,0.85)'; ctx.fillRect(60, 150, VW - 120, 34);
-  pxc('THE DEEP RUN', 156, '#8affb4');
-  if(t > 60 && (blink >> 4) & 1) pxc(TOUCH ? 'TAP TO GO ON' : 'FIRE TO GO ON', 170, '#6a7498');
-}

@@ -704,11 +704,7 @@ LC.reach = {
 function drawLostCityEnd(t){
   if(LEVEL.fin && LEVEL.fin.white){                                                            // (the end in the white: the card on it, softly, under the voice)
     ctx.fillStyle = 'rgb(250,250,252)'; ctx.fillRect(0, 0, VW, VH);
-    pxc('THE LOST CITY', 150, '#8a9ca0'); pxc('THE GARDEN', 162, '#6a767c');
-    if(t > 60 && (blink >> 4) & 1) pxc(TOUCH ? 'TAP TO GO ON' : 'FIRE TO GO ON', 178, '#b4bcc0');
+    drawEndCard(t, true);                                                                        // (every level's card, on the white: game/hb2.js)
     drawHeaven(); return; }
-  ctx.fillStyle = 'rgba(2,6,14,0.85)'; ctx.fillRect(50, 140, VW - 100, 46);
-  pxc('THE LOST CITY', 146, '#b4e8e0');
-  pxc('THE GARDEN', 158, '#e8e4ec');
-  if(t > 60 && (blink >> 4) & 1) pxc(TOUCH ? 'TAP TO GO ON' : 'FIRE TO GO ON', 172, '#7a9a98');
+  drawEndCard(t);                                                                                // (THE GARDEN no longer under it: the owner's, 2026-12-16)
 }

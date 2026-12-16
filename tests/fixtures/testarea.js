@@ -1,12 +1,13 @@
-// ═══ The test area: a stretch of shore and shallow water to try the engine in ═══
-// Not part of the story. It exists so the game runs from day one, and so new engine pieces (swimming,
-// currents, the jelly, puzzle parts) have somewhere to be tried before a real area uses them.
+// ═══ The test area: a stretch of shore and shallow water to try the engine in (a test fixture) ═══
+// Not part of the game: it was the game's workbench while it was made, and left it (the owner's, 2026-12-16). It lives
+// on here for tests/stones.js alone, which loads it into the running page and adds it to LEVELS, to try the stone kit's
+// rules each on a station of its own.
 // Left: the rocks where the Kestrel came down. Middle: a sheltered pool, deep enough to swim.
 // Right: a reef of ledges stepping up out of the water. Beyond it, THE STONES: stations for carrying stones and
 // setting them in sockets that work spouts (kit.js; for the Shallows' level 3), one rule each, then the way on.
 
 const TA = newLevel(2900, 400, {x:2860, y:260});
-LEVEL = TA;
+LEVEL = TA;                         // (the builders below add to LEVEL)
 TA.water = 300;                     // the surface line (engine/water.js and inLevelWater in engine/player.js)
 TA.waterX = [520, 1300];            // the pool spans these x
 TA.lights = [];                     // nothing glowing to reflect yet
@@ -117,3 +118,7 @@ const PLAY_TEST = {
   drawWorldFront(){ for(const S of TA_SPOUTS) drawSpout(S); if(P.carry) drawCarryStone(P.carry, TA_CARRY); },
 };
 TA.play = PLAY_TEST;
+
+// its entry, last in LEVELS while a test runs (never in the game)
+LEVELS.push({L: TA, num: LEVELS.length + 1, name: 'TEST AREA', password: 'BENCH', hint: '', song: 'crags', noJukebox: true,
+  build(){ this.terrain = buildTestTerrain(TA); }});

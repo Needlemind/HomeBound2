@@ -1,9 +1,10 @@
 // Menus and end cards test (engine/menus.js, game/hb2.js): what each screen says and where, read from the words it
-// draws (px, wrapped). Every level that ends on a card shows its own, never the workbench's TEST AREA CLEAR (the
+// draws (px, wrapped). Every level that ends on a card shows its own, never the old test area's TEST AREA CLEAR (the
 // Stacks and the Spouts did); the passwords list, with every level reached, fits on the screen with its hint (twelve
 // rows ran off its foot); on a phone the Jump button takes a password letter up the alphabet (A to B), as its hint and
-// its ▲ say, and Down back (they were the wrong way round); the level select has no row for the workbench until it's
-// been reached (a LOCKED row play could never open), and test play lists it; the select is a list on a scroll (the keys
+// its ▲ say, and Down back (they were the wrong way round); twelve levels, no test area (it left the game 2026-12-16);
+// the level select lists them all, open to the furthest reached (it once had a test area's row play could never open);
+// the select is a list on a scroll (the keys
 // move the choice and the list follows; a tap chooses, a second plays; a drag scrolls); a level begun shows its opening
 // card (number, name, password), and a restart doesn't; every password is five letters, all different; every letter
 // of the title's words has a glyph. On a desk and on an emulated phone.
@@ -28,15 +29,16 @@ const check = (name, ok, detail) => console.log(`${ok ? 'PASS' : 'FAIL'}  ${name
       window.said = f => { window.WORDS = []; f(); const w = window.WORDS; window.WORDS = null; return w; };
     });
 
-    // every level's end card (forced: won, its card up, the blink on): its own words, never the workbench's
+    // every level's end card (forced: won, its card up, the blink on): its own words
     let r = await p.evaluate(() => LEVELS.map((L, i) => { beginLevel(i); for (let k = 0; k < 5; k++) update();
       gameover = true; win = true; overAt = frame - endDelay() - 120; blink = 16;
-      const w = said(() => GAME.drawEnd(120)).map(o => o.t); return { name: L.name, workbench: !!L.workbench, own: !!L.drawEnd, w }; }));
-    const bad = r.filter(e => !e.workbench && e.w.some(t => /TEST AREA|PEARLS|SCORE/.test(t)));
-    const plain = r.filter(e => !e.own && !e.workbench), named = plain.every(e => e.w.includes(e.name));
-    check(`${kind}: no level's end card is the workbench's (TEST AREA CLEAR, PEARLS, SCORE); a level with none of its own shows its name`, !bad.length && named,
+      const w = said(() => GAME.drawEnd(120)).map(o => o.t); return { name: L.name, own: !!L.drawEnd, w }; }));
+    const bad = r.filter(e => e.w.some(t => /TEST AREA|PEARLS|SCORE/.test(t)));
+    const plain = r.filter(e => !e.own), named = plain.every(e => e.w.includes(e.name));
+    check(`${kind}: no end card is the old test area's (TEST AREA CLEAR, PEARLS, SCORE); a level with none of its own shows its name`, !bad.length && named,
       { bad: bad.map(e => e.name), plain: plain.map(e => [e.name, e.w]) });
-    check(`${kind}: the workbench's own card still says TEST AREA CLEAR`, r.some(e => e.workbench && e.w.includes('TEST AREA CLEAR')), r.filter(e => e.workbench));
+    const names = await p.evaluate(() => LEVELS.map(L => L.name));
+    check(`${kind}: twelve levels, the Homecoming the last; no test area`, names.length === 12 && names[11] === 'THE HOMECOMING' && !names.some(n => /TEST/.test(n)), names);
 
     // the passwords list, every level reached: every row and the hint on the screen
     r = await p.evaluate(() => { localStorage.clear(); beginLevel(0); saveBest(LEVELS.length - 1); openPause(); choosePause(2);
@@ -54,14 +56,11 @@ const check = (name, ok, detail) => console.log(`${ok ? 'PASS' : 'FAIL'}  ${name
       out.hint = said(() => drawPass(0)).map(o => o.t).filter(t => /ALPHABET/.test(t)); mode = 'title'; return out; });
     check(`${kind}: password letters: the phone's Jump A to B, its Down B to A to Z; the keys' Up A to B, Down to Z`, r.jump === 'B' && r.down === 'Z' && r.up === 'B' && r.keyDown === 'Z', r);
 
-    // the level select: no workbench row until it's reached; test play lists every level
-    r = await p.evaluate(() => { const rows = () => selCount(), out = {};
-      localStorage.clear(); const wb = LEVELS.findIndex(L => L.workbench);
-      saveBest(wb - 1); openSelect(false); out.played = rows(); out.locked = said(() => drawSelect(0)).some(o => o.t === 'LOCKED' || o.t === LEVELS[wb].name);
-      saveBest(wb); openSelect(false); out.reached = rows();
-      localStorage.clear(); openSelect(true); out.test = rows(); mode = 'title'; return { ...out, wb, n: LEVELS.length }; });
-    check(`${kind}: the level select: every level to the last (${r.wb}), no workbench row; ${r.n} once it's reached, and in test play`,
-      r.played === r.wb && !r.locked && r.reached === r.n && r.test === r.n, r);
+    // the level select: every level listed, open to the furthest reached; test play opens every one
+    r = await p.evaluate(() => { const out = {}; localStorage.clear(); saveBest(4); openSelect(false); out.max = selMax(); out.n = selCount();
+      out.locked = said(() => drawSelect(0)).filter(o => o.t === 'LOCKED').length; openSelect(true); out.test = selMax(); mode = 'title'; return { ...out, all: LEVELS.length }; });
+    check(`${kind}: the level select: all ${r.all} levels listed, open to the furthest reached, the rest LOCKED; test play opens every one`,
+      r.max === 4 && r.n === r.all && r.locked > 0 && r.test === r.all - 1, r);
 
     // the select is a list on a scroll: the keys move the choice and the list follows it, every drawn row inside the list
     r = await p.evaluate(() => { localStorage.clear(); openSelect(true); const L = SEL_L(), n = selCount(), out = { n, vis: L.vis };
@@ -93,13 +92,19 @@ const check = (name, ok, detail) => console.log(`${ok ? 'PASS' : 'FAIL'}  ${name
     check(`${kind}: the opening card: number, name and password as a level begins (${r.map(e => e.name).join(', ')}); none on a restart`,
       r.every(e => e.ok && !e.again.length), r);
 
+    // pausing: Esc alone, P does nothing in play (one key, one job: P is the title's password key)
+    r = await p.evaluate(() => { localStorage.clear(); beginLevel(0); update(); const key = code => document.dispatchEvent(new KeyboardEvent('keydown', { code }));
+      key('KeyP'); const p1 = paused; key('Escape'); const esc = paused; key('KeyP'); const stillP = paused; key('Escape'); const back = paused;
+      const hint = said(() => { paused = true; drawPause && drawPause(0); paused = false; }).map(o => o.t).join(' '); mode = 'title'; return { p1, esc, stillP, back, hint }; });
+    check(`${kind}: Esc pauses and resumes; P does neither`, !r.p1 && r.esc && r.stillP && !r.back && !/P TO RESUME/.test(r.hint), r);
+
     // the passwords: five letters each, all different, every one typeable (A to Z); every letter of the title's
     // words has a glyph of its own (an unknown one is drawn as a space)
     r = await p.evaluate(() => { const pw = LEVELS.map(L => L.password), bad = pw.filter(w => !/^[A-Z]{5}$/.test(w));
       const text = TITLE_SUB + TITLE_SCROLL + TITLE_STORY, missing = [...new Set([...text.toUpperCase()].filter(ch => ch !== ' ' && !F[ch]))];
-      return { bad, dup: pw.length - new Set(pw).size, missing, pool: LEVELS.find(L => L.num === 11).password }; });
-    check(`${kind}: every password five letters A to Z and all different (the Pool's ${r.pool}); every letter of the title's words drawn`,
-      !r.bad.length && !r.dup && !r.missing.length && r.pool === 'STILL', r);
+      return { bad, dup: pw.length - new Set(pw).size, missing, pool: LEVELS.find(L => L.num === 11).password, garden: LEVELS.find(L => L.num === 10).password }; });
+    check(`${kind}: every password five letters A to Z and all different (the Garden's ${r.garden}, the Pool's ${r.pool}); every letter of the title's words drawn`,
+      !r.bad.length && !r.dup && !r.missing.length && r.pool === 'STILL' && r.garden === 'ARISE', r);
     await bc.close();
   }
   console.log(JSON.stringify(errs.slice(0, 5)));

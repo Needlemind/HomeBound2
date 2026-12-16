@@ -26,7 +26,7 @@ let r;
   const check = (name, ok, detail) => console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${ok ? '' : '  ' + JSON.stringify(detail)}`);
   const FIVE = ['sh1:0', 'sh2:0', 'r1:0', 'dr:0', 'wk:0'];
 
-  // 1 THE LIST: level 11, straight after the Garden; its song; the Gold theme in the jukebox; the test area after it
+  // 1 THE LIST: level 11, straight after the Garden; its song; the Gold theme in the jukebox; the homecoming after it
   r = await p.evaluate(() => { const i = LEVELS.findIndex(l => l.L === ST), gd = LEVELS.findIndex(l => l.L === GD), E = LEVELS[i];
     return {i, gd, num: E.num, name: E.name, song: E.song, also: (E.also || []).map(a => a.song), end: typeof E.drawEnd, next: LEVELS[i + 1] && LEVELS[i + 1].name}; });
   check('the list: THE POOL is level 11, straight after the Garden; its own song; the Gold theme in the jukebox; no card; the homecoming next',

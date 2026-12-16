@@ -1,4 +1,5 @@
-// The workbench's STONES stations (game/testarea.js, the carrying kit in game/kit.js), played with real key
+// The stone kit's rules (game/kit.js), each on a station of the old test area (tests/fixtures/testarea.js, loaded
+// into the page here: no longer part of the game), played with real key
 // presses: carrying and sockets; taking a stone up a spout; one pipe; nothing is lost.
 //   node tests/stones.js     Every line PASS; last line []. Screenshots tests/out/stones_*.png
 const path = require('path'), fs = require('fs');
@@ -11,6 +12,7 @@ let r;
   const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.addInitScript(() => { window.requestAnimationFrame = () => 0; });
   await p.goto(GAME); await p.waitForTimeout(300);
+  await p.addScriptTag({ path: path.join(__dirname, 'fixtures', 'testarea.js') });
   await p.evaluate(() => {
     window.go = (n, keys) => { for (let i = 0; i < n; i++) { for (const k in K) K[k] = false; (keys || []).forEach(k => K[k] = true); update(); } };
     window.at = (x, bot) => { P.x = x; P.y = bot - P.h; P.vx = 0; P.vy = 0; P.grnd = true; P.chute = false; };

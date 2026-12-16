@@ -74,7 +74,7 @@ const design = fs.existsSync(path.join(ROOT, 'DESIGN.md')) ? fs.readFileSync(pat
 const cl = design.search(/^##[^\n]*change log/im);
 const decisions = cl < 0 ? 0 : design.slice(cl).split('\n').filter(l => /^\| \d{4}-\d\d-\d\d \|/.test(l)).length;
 
-// The game itself, read from the running page if Playwright is here (optional): its levels (a workbench, marked noJukebox, left out), and its music, from the
+// The game itself, read from the running page if Playwright is here (optional): its levels (any marked noJukebox left out), and its music, from the
 // game's own jukebox list (jukeTracks) and SND.songLength. A game without them just skips this part.
 function fromGame() {
   try { require.resolve('playwright'); } catch(e){ return null; }

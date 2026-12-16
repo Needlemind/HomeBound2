@@ -1,5 +1,5 @@
 // Title and jukebox test: the title draws its logo, J opens the jukebox, the jukebox lists the title's song and each
-// level's own once (the workbench left out), plays the one chosen, keeps unreached songs shut when test play is off,
+// level's own once (any marked noJukebox left out), plays the one chosen, keeps unreached songs shut when test play is off,
 // shows each song's length and the playing one's place in it, keeps the choice in view as the keys move it, turns the music on when a song is chosen with it off, leaves the coral
 // room's music silent after the coral song, and puts the title's song back on the way out. Quitting to the title from
 // a Reef level still draws the title's sea. On an emulated phone: a swipe scrolls the list, a tap plays the song under

@@ -1,6 +1,6 @@
 // ═══ HOMEBOUND 2: the game's wiring ═══
 // The list of areas, and GAME: the game-wide hooks the engine calls (see ARCHITECTURE.md).
-// For now: the Shallows' four levels (the landing, the stacks, the spouts, the conch), the Reef's two (the crags, the coral), the Deep Run, the Wreck (its first chapter), then the test area; placeholder pickups and HUD. The title: game/title.js.
+// For now: the Shallows' four levels (the landing, the stacks, the spouts, the conch), the Reef's two (the crags, the coral), the Deep Run, the Wreck, the Lost City, the Garden, the Pool and the Homecoming, twelve in all (the test area, the workbench while the game was made, left it 2026-12-16: tests/fixtures/); the eggs, the cards. The title: game/title.js.
 // Everything here is the sequel's to change; nothing in engine/ needs to.
 
 // ── The cards: one panel, one place, every level's (the owner's, 2026-12-16) ──
@@ -60,36 +60,21 @@ LEVELS.push(
    build(){ this.terrain = wkTerrain(); for(let k = 0; k <= 5; k++) heroJellyAsh(1 + k / 5); }},   // (her greys, built now, not mid-play)
   {L:LC, card: CARD_COL.CITY, chapters: true, num:9, name:'THE LOST CITY', password:'VISTA', hint:'', song:'city', also:[{song:'black', name:'THE BLACK THEME'}], drawEnd: t => drawLostCityEnd(t), vistas: LC_VISTAS,
    build(){ this.terrain = lcTerrain(); for(let k = 0; k <= 5; k++){ heroJellyDark(k, 0); heroJellyDark(k, 1); } }},   // (her darks, built now, not mid-play)
-  {L:GD, num:10, name:'THE GARDEN', password:'PETAL', hint:'', song:'garden', also:[{song:'flowerjb', name:'THE FLOWER THEME'}],   // (the password a stand-in: the owner's to choose)
+  {L:GD, num:10, name:'THE GARDEN', password:'ARISE', hint:'', song:'garden', also:[{song:'flowerjb', name:'THE FLOWER THEME'}],   // (the password the owner's)
    build(){ gdBake(); this.terrain = GD_ART.ground; }},
   {L:ST, num:11, name:'THE POOL', password:'STILL', hint:'', song:'stair', also:[{song:'gold', name:'THE GOLD THEME'}],   // (the password the owner's)
     build(){ stBake(); this.terrain = ST_ART.stair; }},
   {L:HC, num:12, name:'THE HOMECOMING', password:'JELLY', hint:'', song:'homecoming', also:[{song:'home', name:'HOME'}], drawEnd: t => drawHomecomingEnd(t),   // (the password the owner's)
    build(){ hcBake(); const E = LEVELS.find(l => l.L === SH1); if(!E.terrain) E.build(); this.terrain = E.terrain; }},
-  {L:TA, num:13, name:'TEST AREA', password:'BENCH', hint:'THE WORKBENCH: A PLACE TO TRY THINGS', song:'crags', noJukebox: true, workbench: true,   // (workbench: off the level select till reached; its own end card)
-   build(){ this.terrain = buildTestTerrain(TA); }},
 );
-
-function drawPearl(o){
-  if(o.got) return;
-  const bob = Math.round(Math.sin((frame + o.x) * 0.06) * 1.5), x = o.x, y = o.y + 4 + bob;
-  ctx.fillStyle = '#04101a'; ctx.fillRect(x, y, 6, 6);
-  ctx.fillStyle = '#8affff'; ctx.fillRect(x + 1, y + 1, 4, 4);
-  ctx.fillStyle = '#ffffff'; ctx.fillRect(x + 1, y + 1, 2, 2);
-}
 
 Object.assign(GAME, {
   id: 'homebound2',                      // save keys: homebound2-best, homebound2-progress
   titleSong: 'title',
   testPlay: true,                        // (the owner's, while it is being made) T on the title: any level, no password. Off for the finished game
-  // picking up pearls, and reaching the way on
+  // Jelly's eggs, and reaching the way on
   tick: () => { jellyTick(); heavenTick(); openCardTick(); },   // Jelly's own state, every frame (game/jelly.js); the old voice, heavenly (engine/vistas.js)
   goal(){
-    orbs.forEach(o => {
-      if(!o.got && ov(P.x, P.y, P.w, P.h, o.x - 1, o.y, 8, 11)){
-        o.got = true; score += 100; burst(o.x + 3, o.y + 5, '#8affff', 6); SND.sfx('scrap');
-      }
-    });
     if(LEVEL.eggs) updateEggs(LEVEL.eggs);                   // Jelly's eggs (game/kit.js)
     guideUpdate();                                           // hints and the arrow (game/guide.js)
     const ex = LEVEL.exit;
@@ -100,17 +85,11 @@ Object.assign(GAME, {
     }
   },
   drawPickups(){
-    orbs.forEach(drawPearl);
     if(LEVEL.eggs) drawEggs(LEVEL.eggs);
     if(LEVEL.noExit) return;
     const ex = LEVEL.exit;                                   // the way on: a marker post
     ctx.fillStyle = '#ffc060'; ctx.fillRect(ex.x - 1, ex.y - 16, 2, 16);
     if((frame >> 4) & 1){ ctx.fillStyle = '#fff0c0'; ctx.fillRect(ex.x - 2, ex.y - 18, 4, 3); }
-  },
-  drawHUD(){
-    const got = orbs.filter(o => o.got).length;
-    px(`PEARLS ${got}/${orbs.length}`, 6, 6, '#8affff');
-    px(`SCORE ${score}`, 6, 14, '#c8d0ff');
   },
   drawBanners(){ const B = levelPlay(); if(!LEVEL.noTally && !gameover && !(B.hidePauseBtn && B.hidePauseBtn()) && !(B.hold && B.hold())) drawEggTally(); },   // Jelly's eggs, ten dark ones lit as he finds them (game/kit.js)
   drawTop(){ if(!paused && !gameover) drawOpenCard(); },   // the opening card: over the level's own fades and dark
@@ -119,12 +98,7 @@ Object.assign(GAME, {
   onReset(){ if(openCard && openCard.fresh) openCard.fresh = false; else openCard = null; JELLY.bleach = 0; JELLY.dark = 0; JELLY.helm = false; if(SND.lostCity){ SND.lostCity(0, 0); SND.lostCityThreat(0); if(SND.lostCityGlide) SND.lostCityGlide(0); } guideReset(); watchReset(); if(LEVEL.eggs) eggsReset(LEVEL.eggs); },
   drawEnd(t){
     if(CUR.drawEnd) return CUR.drawEnd(t);
-    if(!CUR.workbench) return drawEndCard(t);                // every level's: its name (the Stacks and the Spouts showed TEST AREA CLEAR)
-    ctx.fillStyle = 'rgba(2,6,14,0.85)'; ctx.fillRect(60, 60, VW - 120, 70);
-    pxc('TEST AREA CLEAR', 72, '#8affff');
-    pxc(`PEARLS ${orbs.filter(o => o.got).length}/${orbs.length}`, 88, '#ffc060');
-    pxc(`SCORE ${score}`, 100, '#ffffff');
-    if(t > 60 && (blink >> 4) & 1) pxc(TOUCH ? 'TAP TO GO ON' : 'FIRE TO GO ON', 116, '#6a7498');
+    drawEndCard(t);                                          // every level's: its name
   },
   // the title, its backdrop and its options: game/title.js; the jukebox: game/jukebox.js
 });

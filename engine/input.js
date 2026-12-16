@@ -30,7 +30,7 @@ document.addEventListener('keydown',e=>{
   K[e.code]=true;
   { const B=levelPlay(); if(B.key) B.key(e); }
   if(e.code==='KeyQ'){ quitToTitle(); return; }
-  if((e.code==='Escape'||e.code==='KeyP')&&!gameover&&!e.repeat){ openPause(); return; }
+  if(e.code==='Escape'&&!gameover&&!e.repeat){ openPause(); return; }   // (Esc alone: P is the title's password key, one key one job)
   if(e.code==='KeyR'&&canReplay()&&!(levelPlay().final&&win)) reset();            // after the very last scene, no replaying it
   if((e.code==='Space'||e.code==='Enter')&&canReplay()&&win) advance();
   if(e.code==='KeyM'&&!e.repeat) showToast(SND.toggleMusic()?'MUSIC ON':'MUSIC OFF');

@@ -715,8 +715,8 @@ the nursery, and it opens at the homecoming (section 5).
      drifting specks, the surface from below); and it must be a short, *tough* puzzle that makes players think.
      **Decided: he moves the stones.** The landing lit fixed stones, the stacks pressed them; level 3 carries
      them. He learns he can pick things up, which pays off when he carries Jelly at the end. Stones in the right
-     places get the right response; in the wrong places a negative one, never a punishment. Being tried in the
-     workbench first (the STONES stations): Down lifts and sets down (on a touch screen, a tap each; the toggle
+     places get the right response; in the wrong places a negative one, never a punishment. Tried first on the
+     old test area's STONES stations (now a test fixture, `tests/fixtures/testarea.js`): Down lifts and sets down (on a touch screen, a tap each; the toggle
      lets go after); he holds it in both hands at his chest; carrying he walks a tenth slower (whatever the
      level's pace), jumps lower, and
      Jelly can't open the chute (too weak to hold both); spouts lift him carrying, and a stone dropped in a
@@ -1124,8 +1124,12 @@ touch screen's or the keyboard's (the keyboard's say ESC TO PAUSE, not P: P on t
   colours, PAUSED, PASSWORD, PASSWORDS, JUKEBOX).
 - **The level select is a list on a scroll,** as the jukebox: the keys move the choice and the list follows; on a
   touch screen a finger drags it, a tap chooses a level and a second tap plays it (one tap used to start whatever was
-  under the finger), the rows taller for a fingertip. The workbench has no row until it's reached.
-- **The pause menu** dims the whole screen, the heading over it.
+  under the finger), the rows taller for a fingertip.
+- **No test area** (Decided, the owner's, 2026-12-16): the workbench the game was built on is gone from the game; the
+  game is its twelve levels, the Homecoming the last. (Its stations live on as a test fixture, for the stone kit's
+  test alone.)
+- **The pause menu** dims the whole screen, the heading over it. **Esc pauses, and Esc resumes;** P no longer does
+  (Decided, the owner's, 2026-12-16: "We shouldn't have one key doing multiple jobs"; P is the title's password key).
 - **A level opens on a card** at the foot of the screen: LEVEL n, its name in its area's colour, PASSWORD x; about
   four seconds, fading over the play (which goes on under it); not again on a restart. A level's first hint waits for
   it. The Wreck and the Lost City put their password under their first chapter's card instead, after any tour.
@@ -2371,7 +2375,7 @@ THE GARDEN, about 75 seconds, flat, one road east (1,240 wide).
   and in front: discs of honey, pale gold and warm white with bright rims. *This is the Garden's own exception to
   "pixels for things, smooth for light" (the owner's rule for the look), by the owner's request: heaven is out of focus.*
   No watchers. The egg tally hidden. The arrow (after a long wait, 20 seconds) points to the flower, then the mural.
-- **Password:** PETAL, a stand-in: the owner's to choose.
+- **Password:** ARISE (the owner's, 2026-12-16; PETAL was the stand-in).
 
 ### The Pool (the final level; called the Stair below, its name until 2026-12-15)
 **Decided (the owner's, 2026-12-15, second brief):** "I'd like to change the stair motif. Stairs are right for Jelly.
@@ -2512,8 +2516,8 @@ our Jelly remains behind. Floating in the air." How to end it from there is the 
   the frame. The camera leaves the ship and stays with Jelly. One ping from her: teal and gold rings. Her tune,
   home on D (the song HOME: TT_HOME on bell and choir, then a held D). The title (HOMEBOUND 2, as on the title screen)
   over her. **The credits** (Decided, 2026-12-16): over the last shot, one card at a time, fading in and out at the
-  foot of the screen: HOMEBOUND 2; BARNES / JELLY / AND THE YOUNGLING; MOTHER, THE EVEN BIGGER FISH / THE WATCHERS / THE
-  OLD VOICE; (the owner's own credit, once a name is given); MADE WITH CLAUDE CODE; TITLE TYPE / PRESS START 2P BY
+  foot of the screen (no HOMEBOUND 2 card: the title is already over her): BARNES / JELLY / AND THE YOUNGLING; MOTHER, THE EVEN BIGGER FISH / THE WATCHERS / THE
+  OLD VOICE; DESIGN, STORY AND DIRECTION / SCOTT FISHER; MADE WITH CLAUDE CODE; TITLE TYPE / PRESS START 2P BY
   CODEMAN38; FOR ANYONE WHO HAS CARRIED SOMEONE HOME; THANK YOU FOR PLAYING. HOME plays under them (its four bars and
   its held D: FIRE had cut the tune at 18 seconds). FIRE or a tap skips them, but only once her tune has come home.
   THE END. FIRE goes to **the teaser** (Decided, 2026-12-16): about eight seconds in space, the Kestrel crossing the
@@ -2754,6 +2758,7 @@ heavy landings. As built (supersedes the dead door's long way, the shaft and the
 
 | Date | Change |
 |---|---|
+| 2026-12-16 | The owner's: the Garden's password ARISE (PETAL was a stand-in); the credits open on BARNES / JELLY / AND THE YOUNGLING (the HOMEBOUND 2 card dropped: the title is on screen already) and carry DESIGN, STORY AND DIRECTION / SCOTT FISHER; the test area removed from the game (twelve levels, the Homecoming the last; its stations kept as a fixture for the stone kit's test); Esc alone pauses and resumes (P did too, and opens the password screen on the title). Sections 8 and 9. |
 | 2026-12-16 | The quality pass, the owner's ("they're all good"): the Pool's password STILL (ASCEND, six letters, could never be typed); the title's subtitle THIS TIME, HE CARRIES HER and the scroller's new words; one heading for every menu in the title's bars; the level select a scrolling list (a tap chooses, a second plays); the pause menu dims the whole screen; every level opens on a card (number, name in its area's colour, password; not on a restart; the first hint after it) and ends on one in the same style (its name, FIRE TO GO ON; the Lost City's in white; THE GARDEN line and MORE TO COME gone); the credits over the Homecoming's last shot, HOME heard whole, FIRE skipping them once her tune is home; the teaser after THE END; the Deep Run's song from its first bar on an impact as she comes; the Pool's song, the Garden's and the flower's raised (they were 13 to 27 dB under the title). Section 8 (the title screen, the menus and the cards), section 9 (the Pool, the Homecoming). |
 | 2026-12-15 | The quality pass, fixes (no change of design): the Stacks and the Spouts no longer end on the workbench's card (TEST AREA CLEAR, pearls and score): a level with no card of its own shows its name, in the lower band (the Crags' and the Deep Run's place), until the end cards are settled (the pass's proposal). The passwords list closes up to fit every level, its hint on the screen, the names in one column. On a phone, Jump takes a password letter up the alphabet and Down back, as the screen says (they were swapped). The level select gives the test area (the workbench) no row until it's been reached: a LOCKED row play could never open. Found, not fixed (the owner's word): the Pool's password ASCEND has six letters and the password screen takes five, so it can't be entered. `tests/menus.js` new. |
 | 2026-12-15 | The owner's: level 11 renamed THE POOL (it was THE STAIR; section 9, "The name" settled). The code keeps the old name (`stair.js`, `ST`, the song `stair`). |

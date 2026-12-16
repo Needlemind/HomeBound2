@@ -104,9 +104,7 @@ function drawMenuHeading(text,t,cols){
 // rows are taller, for a fingertip. (It was a fixed list whose rows closed up as levels were added: at thirteen they
 // were 7 pixels high, and on a phone one tap started whatever level was under the finger.)
 let selCur=0, selAll=false, selScroll=0, selVel=0, selDrag=null;
-// a game's workbench (LEVELS' workbench: true; HOMEBOUND 2's test area) has no row until it's reached: a row that
-// play can never open read as a level still to come
-const selCount=()=>selAll?LEVELS.length:LEVELS.filter((L,i)=>!L.workbench||i<=bestLevel()).length;
+const selCount=()=>LEVELS.length;
 const SEL_L=()=>TOUCH?{top:30,pitch:15,h:14,vis:8}:{top:32,pitch:11,h:10,vis:10};
 const SEL_X=48, SEL_W=VW-96;
 const SEL_ROW=i=>{ const L=SEL_L(); return {x:SEL_X,y:Math.round(L.top+(i-selScroll)*L.pitch),w:SEL_W,h:L.h}; };
@@ -182,7 +180,7 @@ function drawSelect(t){
   pxc(TOUCH?'SWIPE TO SCROLL   TAP A LEVEL, AGAIN TO PLAY':'UP DOWN TO CHOOSE   ENTER TO PLAY   ESC BACK',186,'#8a94c8');
 }
 
-// ── Pause menu: the II button on screen, or P / Esc on a keyboard ──
+// ── Pause menu: the II button on screen, or Esc on a keyboard ──
 let paused=false, pauseCur=0;
 const PAUSE_BTN={x:VW-13,y:0,w:13,h:10};
 const PAUSE_OPTS=['RESUME','RESTART LEVEL','PASSWORDS','QUIT TO TITLE'];
@@ -201,7 +199,7 @@ function pauseKey(e){
   if(e.repeat&&!/Arrow/.test(e.code)) return;
   const k=e.code;
   if(pausePw){ pausePw=false; SND.sfx('step'); return; }               // any key: back to the menu
-  if(k==='Escape'||k==='KeyP'){ paused=false; return; }
+  if(k==='Escape'){ paused=false; return; }
   if(k==='ArrowUp'||k==='KeyW'||(e.touch&&k==='Space')){ pauseCur=(pauseCur+PAUSE_OPTS.length-1)%PAUSE_OPTS.length; SND.sfx('step'); }
   else if(k==='ArrowDown'||k==='KeyS'){ pauseCur=(pauseCur+1)%PAUSE_OPTS.length; SND.sfx('step'); }
   else if(k==='ArrowRight'||(!e.touch&&(k==='Space'||k==='Enter'))) choosePause(pauseCur);
@@ -222,7 +220,7 @@ function drawPause(t){
   if(pausePw){ drawPasswords(t); return; }
   drawMenuHeading('PAUSED',t);
   PAUSE_OPTS.forEach((o,i)=>drawBox(PAUSE_ROW(i),o,i===pauseCur,t,i===3?'#ffc060':'#ffffff'));
-  pxc(TOUCH?'TAP AN OPTION':'UP DOWN TO CHOOSE   ENTER   P TO RESUME',134,'#8a94c8');
+  pxc(TOUCH?'TAP AN OPTION':'UP DOWN TO CHOOSE   ENTER   ESC TO RESUME',134,'#8a94c8');
 }
 // every level reached so far, with its password; and any the game adds after a level (checkpoints)
 function drawPasswords(t){

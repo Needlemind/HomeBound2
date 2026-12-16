@@ -686,7 +686,7 @@ function drawBigFish(F){
   ctx.globalAlpha = 1;
 }
 
-// ── stones he carries, and the sockets they fit (DESIGN.md: the Shallows' level 3; tried in the workbench) ──
+// ── stones he carries, and the sockets they fit (DESIGN.md: the Shallows' level 3; each rule tried by tests/stones.js) ──
 // Down beside a stone picks it up; Down again sets it down in front of him, or into a socket there. Carrying, he
 // walks slower and jumps lower, and Jelly can't open the chute (she can't hold him and it: jelly.js). A spout
 // still lifts him; a stone dropped into a blowing spout rides it up and is tipped off at the top (spout.out).

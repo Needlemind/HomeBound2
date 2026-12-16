@@ -1,6 +1,6 @@
 // ═══ The jukebox: every level's song, from the title, without playing the levels ═══
 // J on the title (a JUKEBOX box on a phone; game/title.js). The tracks are the title's song, then each level's own,
-// in the order the levels come (LEVELS, game/hb2.js: a level marked noJukebox, the workbench, is left out; a song
+// in the order the levels come (LEVELS, game/hb2.js: a level marked noJukebox is left out; a song
 // two levels share is listed once). A level's song opens once the level has been reached (the save's furthest
 // level), so the list never gives away what's ahead; while the game is being made (GAME.testPlay) every song is
 // open. Its own mode (MODES.jukebox: the engine's full-screen modes): Up and Down choose, Enter, Space or Right

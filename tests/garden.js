@@ -25,7 +25,7 @@ let r;
   const shot = async n => { await p.evaluate(() => { ctx.setTransform(3, 0, 0, 3, 0, 0); ctx.globalAlpha = 1; draw(); }); await p.screenshot({ path: path.join(OUT, `garden_${n}.png`) }); };
   const check = (name, ok, detail) => console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${ok ? '' : '  ' + JSON.stringify(detail)}`);
 
-  // 1 THE LIST: level 10, between the Lost City and the test area; its own song
+  // 1 THE LIST: level 10, between the Lost City and the Pool; its own song
   r = await p.evaluate(() => { const i = LEVELS.findIndex(l => l.L === GD), lc = LEVELS.findIndex(l => l.L === LC);
     return {i, lc, num: LEVELS[i].num, name: LEVELS[i].name, song: LEVELS[i].song, next: LEVELS[i + 1] && LEVELS[i + 1].num}; });
   check('the list: THE GARDEN is level 10, straight after the Lost City; the Stair after it', r.i === r.lc + 1 && r.num === 10 && r.name === 'THE GARDEN' && r.song === 'garden' && r.next === 11, r);

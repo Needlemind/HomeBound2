@@ -1,6 +1,6 @@
 // The watchers' calls (game/creature.js): what each means, and the "look" call just before one comes into view.
-// The camera is swept across each level that has watchers perched (the Stacks, the Spouts, the Conch, the
-// workbench) with SND.sfx listened to, and the calls checked against where each watcher was.
+// The camera is swept across each level that has watchers perched (the Stacks, the Spouts, the
+// Conch) with SND.sfx listened to, and the calls checked against where each watcher was.
 //   node tests/watchers.js     Every line PASS; last line []
 const path = require('path');
 const { chromium } = require('playwright');

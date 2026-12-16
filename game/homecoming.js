@@ -38,10 +38,9 @@ const HC_T = {
 // ── the credits (the owner's, 2026-12-16): over her in the last shot, on HOME's held D, a card at a time in the lower
 // band under her; then THE END. FIRE skips them, but only once her tune has come home (resolve: HOME's four bars after
 // the ping), so nobody cuts it off. The owner's own card waits for the owner's name (HC_CREDIT_BY) ──
-const HC_CREDIT_BY = null;                                           // (the owner's name, as it should read: to come)
+const HC_CREDIT_BY = 'SCOTT FISHER';   // the owner's own credit (the owner's, 2026-12-16)
 const HC_CARD = {in: 40, hold: 200, out: 40};
 const HC_CREDITS = [
-  [['HOMEBOUND 2', '#ffffff']],
   [['BARNES', '#ffe0a0'], ['JELLY', '#8affe8'], ['AND THE YOUNGLING', '#ffa040']],
   [['MOTHER, THE EVEN BIGGER FISH', '#ff9a5a'], ['THE WATCHERS', '#c8d0ff'], ['THE OLD VOICE', '#f2c24a']],
   ...(HC_CREDIT_BY ? [[['DESIGN, STORY AND DIRECTION', '#a8b4d8'], [HC_CREDIT_BY, '#ffffff']]] : []),
@@ -345,5 +344,5 @@ MODES.teaser = {
 };
 function openTeaser(){ mode = 'teaser'; TZ.t = 0; TZ.stars = TZ.stars || tzStars(); SND.setSong('hush'); }
 
-// after the last scene, FIRE goes to the teaser, then the title (not on to the test area, which sits after it in LEVELS)
+// after the last scene, FIRE goes to the teaser, then the title
 { const on = advance; advance = function(){ if(LEVEL === HC && gameover && win){ openTeaser(); return; } on(); }; }

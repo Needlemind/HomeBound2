@@ -26,12 +26,12 @@ let r;
   const shot = async n => { await p.evaluate(() => { ctx.setTransform(3, 0, 0, 3, 0, 0); ctx.globalAlpha = 1; draw(); }); await p.screenshot({ path: path.join(OUT, `homecoming_${n}.png`) }); };
   const check = (name, ok, detail) => console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${ok ? '' : '  ' + JSON.stringify(detail)}`);
 
-  // 1 THE LIST: level 12, straight after the Stair; its songs; the last scene (no replay); the test area after it, 13
+  // 1 THE LIST: level 12, straight after the Stair; its songs; the last scene (no replay); the last level
   r = await p.evaluate(() => { const i = LEVELS.findIndex(l => l.L === HC), st = LEVELS.findIndex(l => l.L === ST), E = LEVELS[i];
     return {i, st, num: E.num, name: E.name, song: E.song, also: (E.also || []).map(a => a.song), end: typeof E.drawEnd, final: HC.play.final,
-      ta: LEVELS[i + 1] && LEVELS[i + 1].L === TA && LEVELS[i + 1].num, last: LEVELS[LEVELS.length - 1].L === TA}; });
-  check('the list: THE HOMECOMING is level 12, straight after the Stair; its own song, HOME in the jukebox; the last scene; the test area 13',
-    r.i === r.st + 1 && r.num === 12 && r.name === 'THE HOMECOMING' && r.song === 'homecoming' && r.also.includes('home') && r.end === 'function' && r.final && r.ta === 13 && r.last, r);
+      last: i === LEVELS.length - 1}; });
+  check('the list: THE HOMECOMING is level 12, straight after the Stair; its own song, HOME in the jukebox; the last scene and the last level',
+    r.i === r.st + 1 && r.num === 12 && r.name === 'THE HOMECOMING' && r.song === 'homecoming' && r.also.includes('home') && r.end === 'function' && r.final && r.last, r);
 
   const FIVE = ['sh1:0', 'sh2:0', 'r1:0', 'dr:0', 'wk:0'];
 
@@ -83,8 +83,8 @@ let r;
     return {s, herIn, shipOut, song, n, win, title, herUp, near, cards, early, fin: HC_T.up.fin, all: HC_CREDITS.length}; });
   check('the last shot: the Kestrel lifts and is gone; the camera with her in the air; one ping; her tune, home; the title over her, her young round her; won',
     r.near < 40 && r.s.y < -100 && r.herIn && r.shipOut && r.song === 'home' && r.n > 0 && r.win && r.title === 1 && r.herUp, r);
-  check('the credits: over the last shot, one card at a time, every one, from HOMEBOUND 2 to THANK YOU FOR PLAYING; FIRE does nothing before her tune is home',
-    r.cards.length === r.all && /HOMEBOUND 2/.test(r.cards[0]) && /THANK YOU/.test(r.cards[r.cards.length - 1]) && r.early, r);
+  check('the credits: over the last shot, one card at a time, every one, from BARNES to THANK YOU FOR PLAYING (SCOTT FISHER, the owner, among them); FIRE does nothing before her tune is home',
+    r.cards.length === r.all && /BARNES/.test(r.cards[0]) && r.cards.some(c => /SCOTT FISHER/.test(c)) && /THANK YOU/.test(r.cards[r.cards.length - 1]) && r.early, r);
   r = await p.evaluate(FIVE => { aboard(FIVE); until(() => HC.up && HC.up.t >= HC_T.up.resolve + 5, 4000, []); const at = HC.up.t; go(1, ['Space']); go(1, []);
     return {at, over: gameover, win, fin: HC_T.up.fin}; }, FIVE);
   check('FIRE once her tune is home: straight to THE END, the credits skipped', r.over && r.win && r.at < r.fin - 100, r);
@@ -97,12 +97,12 @@ let r;
   check('no eggs found: no young round her, the orange alone on his pack', r.young === 0, r);
   await p.evaluate(FIVE => { fresh(FIVE); until(() => HC.b && HC.b.t >= HC_T.b.prompt, 3000, []); go(1, ['Space']); until(() => gameover, 3000, []); }, FIVE);
 
-  // 9 THE END: no replaying it; FIRE goes to the teaser, then the title (not on to the test area)
+  // 9 THE END: no replaying it; FIRE goes to the teaser, then the title
   r = await p.evaluate(() => { go(200); const can = canReplay(); document.dispatchEvent(new KeyboardEvent('keydown', {code: 'KeyR'})); const still = gameover && LEVEL === HC;
     document.dispatchEvent(new KeyboardEvent('keydown', {code: 'Space'})); const m1 = mode, song = SND.song;
     go(5); document.dispatchEvent(new KeyboardEvent('keydown', {code: 'Space'})); const held = mode;   // (too soon to skip)
-    const n = until(() => mode !== 'teaser', 700, []); return {can, still, m1, song, held, n, mode, lvl: LEVEL === TA}; });
-  check('the end: R does not replay it; FIRE goes to the teaser (hushed), which plays out to the title, not the test area',
+    const n = until(() => mode !== 'teaser', 700, []); return {can, still, m1, song, held, n, mode, lvl: LEVEL !== HC}; });
+  check('the end: R does not replay it; FIRE goes to the teaser (hushed), which plays out to the title, not on to another level',
     r.can && r.still && r.m1 === 'teaser' && r.song === 'hush' && r.held === 'teaser' && r.n > 400 && r.mode === 'title' && !r.lvl, r);
   r = await p.evaluate(() => { openTeaser(); go(TZ_T.skip + 5); document.dispatchEvent(new KeyboardEvent('keydown', {code: 'Space'})); const k = mode;
     openTeaser(); go(TZ_T.skip + 5); MODES.teaser.tap(); return {k, tap: mode}; });

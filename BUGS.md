@@ -58,6 +58,11 @@ A bug found and not yet fixed: put `open` in Date, and the day when it's fixed.
 | 2026-12-16 | owner | game | The murals lit every ingredient the save had ever found: after one run to the Garden, a replay showed all five at the end of the Shallows. They now light by the area alone (the areas before, and the one just found) |
 | 2026-12-16 | Claude | game | The Deep Run: her song came in mid-phrase as she arrived (bar 3 on a first play; anywhere after a restart, as the silent song had run on) |
 | 2026-12-16 | Claude | game | The Homecoming: FIRE TO GO ON came up at 18 seconds into HOME, and FIRE cut its tune off before it had come home |
+| 2026-12-16 | owner | game | The Wreck's end: as the gate woke, the whole screen jumped left and up (the camera cut in one frame from following him to the gate's shot, 78 pixels across, 22 down); it now glides there before the first heave |
+| 2026-12-16 | Claude | game | The play log: the Garden and the Pool were never logged cleared (they hand straight on, with no end card), so their times were lost and the Pool and the Homecoming were logged as chosen, not played on into |
+| 2026-12-16 | Claude | game | The play log: the Conch's blowhole and the Homecoming's wipe to the beach were logged as resets ("other"), as if he'd been put back |
+| 2026-12-16 | Claude | game | The play log: the Homecoming's active time was always 0 (a level that plays itself read as idling) |
+| 2026-12-16 | Claude | game | The play log: the Wreck's Hull checkpoint was logged twice as he landed from the drop |
 | 2026-12-15 | Claude | engine | The level select showed a LEVEL 13 LOCKED row (the test area) that play could never open: it read as a level still to come |
 
 ## Recovered from history

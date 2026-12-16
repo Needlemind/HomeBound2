@@ -58,7 +58,7 @@ function passTap(p){
   if(inBox(p,PB.enter,3)){ passCur=PASS_LEN; tryPass(); return; }
   if(inBox(p,BACK_BOX,3)){ mode='title'; return; }
   for(let i=0;i<PASS_LEN;i++){ const x=PB.x0+i*(PB.bw+PB.gap);
-    if(inBox(p,{x,y:PB.y-8,w:PB.bw,h:PB.h+16},2)){ passCur=i; if(p.y<PB.y+PB.h/2) letterUp(); else letterDown(); return; } }
+    if(inBox(p,{x,y:PB.y-8,w:PB.bw,h:PB.h+16},2)){ passCur=i; if(p.y<PB.y+PB.h/2) letterDown(); else letterUp(); return; } }   // (▲ above: back, as Jump; ▼ below: on, as Down)
 }
 function tryPass(){
   const word=passSlots.map(i=>ABC[i]).join('');

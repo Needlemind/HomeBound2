@@ -53,8 +53,11 @@ const check = (name, ok, detail) => console.log(`${ok ? 'PASS' : 'FAIL'}  ${name
       passKey({ code: 'Space', repeat: false, touch: true }); passKey({ code: 'Space', repeat: false, touch: true }); out.jump = ABC[passSlots[0]];
       openPass(); passKey({ code: 'ArrowUp', repeat: false }); out.up = ABC[passSlots[0]];
       passKey({ code: 'ArrowDown', repeat: false }); passKey({ code: 'ArrowDown', repeat: false }); out.keyDown = ABC[passSlots[0]];
+      openPass(); const x = PB.x0 + PB.bw / 2;
+      const tap = y => passTap({ x, y });
+      tap(PB.y + PB.h + 4); out.tapBelow = ABC[passSlots[0]]; tap(PB.y - 4); tap(PB.y - 4); out.tapAbove = ABC[passSlots[0]];
       out.hint = said(() => drawPass(0)).map(o => o.t).filter(t => /JUMP/.test(t)); mode = 'title'; return out; });
-    check(`${kind}: password letters: the phone's Down A to B, its Jump B to A to Z, as its hint says; the keys' Up A to B, Down to Z`, r.down === 'B' && r.jump === 'Z' && (kind === 'desk' || /DOWN: A TO B.*JUMP: BACK/.test(r.hint.join(' '))) && r.up === 'B' && r.keyDown === 'Z', r);
+    check(`${kind}: password letters: the phone's Down A to B, its Jump B to A to Z, as its hint says; a tap under a letter (▼) on, as Down, over it (▲) back, as Jump; the keys' Up A to B, Down to Z`, r.down === 'B' && r.jump === 'Z' && r.tapBelow === 'B' && r.tapAbove === 'Z' && (kind === 'desk' || /DOWN: A TO B.*JUMP: BACK/.test(r.hint.join(' '))) && r.up === 'B' && r.keyDown === 'Z', r);
 
     // the level select: every level listed, open to the furthest reached; test play opens every one
     r = await p.evaluate(() => { const out = {}; localStorage.clear(); saveBest(4); openSelect(false); out.max = selMax(); out.n = selCount();

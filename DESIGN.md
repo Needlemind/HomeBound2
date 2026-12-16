@@ -2793,6 +2793,7 @@ heavy landings. As built (supersedes the dead door's long way, the shaft and the
 
 | Date | Change |
 |---|---|
+| 2026-12-16 | The play log begun (the owner's, for user testing and the game's play time): a new Google Sheet, its receiving end `tools/sheet-logger.gs` (HOMEBOUND's); the game's half, `game/telemetry.js`, to come. Anonymous by design: a random player code, the game's own numbers, nothing typed. |
 | 2026-12-16 | The owner's: the Wreck's main mast simplified to a climb (three rings and a hop; its octopus, plug stone, sealed plates and lift removed), with light falling from the sea and a passing shoal to look at instead. Section 9 (the Wreck, the Shrouds). |
 | 2026-12-16 | The owner's: in the Lost City a blackout always puts the vent's stone back where it began, on the hall's floor (not beside him where he wakes). Section 9 (the drowned streets, the bar). |
 | 2026-12-16 | The owner's, from play: the drowned streets given depth (a far city behind, columns and chains in front) and their medallions repainted; the Lost City's flock calls once for all of them; the Wreck's cable tier puzzle removed (the hatch open) and the hold's door removed (he walks into the hold; an iris closes behind). Sections 9 (the Wreck, the Lost City) and the watchers. |

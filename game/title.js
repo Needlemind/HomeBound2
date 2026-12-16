@@ -122,7 +122,7 @@ function drawTitleScroller(t, y0){
   }
 }
 
-// ── the buttons (phones): the jukebox left, the password right (engine/menus.js) ──
+// ── the buttons: the jukebox left, the password right (engine/menus.js) ──
 const JUKE_BTN = {x: 6, y: 150, w: 56, h: 11};   // (left, matching the password box at the right; the middle one, test play, is behind its password now)
 
 GAME.drawTitle = t => {
@@ -144,14 +144,10 @@ GAME.drawTitle = t => {
   const best = bestLevel();
   if((t >> 5) & 1) pxc(best > 0 ? (TOUCH ? 'TAP TO CHOOSE A LEVEL' : 'PRESS FIRE TO CHOOSE A LEVEL') : (TOUCH ? 'TAP TO START' : 'PRESS FIRE TO START'), 136, '#ffffff');
   if(!SND.running && !TOUCH) pxc('PRESS ANY KEY FOR SOUND', 146, '#8a94c8');
-  if(TOUCH){
-    drawBox(PASS_BTN, 'PASSWORD', false, t);
-    drawBox(JUKE_BTN, 'JUKEBOX', false, t, '#8affe8');
-    if(GAME.testPlay) drawBox(TEST_BTN, 'TEST PLAY', false, t, '#ffc060');
-  } else {
-    const opts = ['P PASSWORD', 'J JUKEBOX', ...(GAME.testPlay ? ['T TEST PLAY'] : [])];
-    pxc(opts.join('     '), 157, '#8a94c8');
-  }
+  // the same two boxes on every screen (the owner's, 2026-12-16), clicked or tapped; a keyboard's key on each
+  drawBox(PASS_BTN, TOUCH ? 'PASSWORD' : 'P PASSWORD', false, t);
+  drawBox(JUKE_BTN, TOUCH ? 'JUKEBOX' : 'J JUKEBOX', false, t, '#8affe8');
+  if(GAME.testPlay) drawBox(TEST_BTN, TOUCH ? 'TEST PLAY' : 'T TEST', false, t, '#ffc060');
   drawTitleScroller(t, 174);
 };
 GAME.titleKey = e => { if(e.code === 'KeyJ'){ openJukebox(); return true; } return false; };

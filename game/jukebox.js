@@ -50,6 +50,7 @@ const jbRowAt = p => { const L = JB_L();                 // the track under a po
   const i = Math.floor((p.y - L.top) / L.pitch + JB.scroll); return i < jukeTracks().length ? i : -1; };
 const JB_BACK = () => TOUCH ? {x: 6, y: 4, w: 44, h: 14} : {x: (VW - 44) >> 1, y: 160, w: 44, h: 11};
 MODES.jukebox = {
+  wheel(d){ JB.vel = 0; JB.scroll = jbClamp(JB.scroll + d); },   // a mouse wheel or a trackpad (engine/input.js)
   update(){ titleT++;
     if(!JB.drag && JB.vel){ JB.scroll = jbClamp(JB.scroll + JB.vel); JB.vel *= 0.9; if(Math.abs(JB.vel) < 0.01) JB.vel = 0; } },
   key(e){

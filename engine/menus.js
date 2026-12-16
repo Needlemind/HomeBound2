@@ -36,7 +36,7 @@ const inBox=(p,b,m=0)=>p.x>=b.x-m&&p.x<b.x+b.w+m&&p.y>=b.y-m&&p.y<b.y+b.h+m;
 function canvasXY(e){ const r=c.getBoundingClientRect(); return {x:(e.clientX-r.left)/r.width*VW, y:(e.clientY-r.top)/r.height*VH}; }
 function onPassBtn(e){ return inBox(canvasXY(e),PASS_BTN,4); }
 // test play (GAME.testPlay: a game's switch while it is being made): the level select with every level open
-const TEST_BTN={x:6,y:150,w:56,h:11};
+const TEST_BTN={x:(VW-56)>>1,y:150,w:56,h:11};
 function onTestBtn(e){ return !!GAME.testPlay&&inBox(canvasXY(e),TEST_BTN,4); }
 function openPass(){ testRun=false; mode='pass'; passSlots=[0,0,0,0,0]; passCur=0; passMsgT=0; }
 const letterUp=()=>{ passSlots[passCur]=(passSlots[passCur]+1)%26; SND.sfx('step'); };     // A → B → C …
@@ -141,6 +141,7 @@ function selDown(e){ if(e.target!==c) return; const p=canvasXY(e); if(selRowAt(p
 function selMove(e){ const D=selDrag; if(!D) return; const p=canvasXY(e), L=SEL_L();
   if(Math.abs(p.y-D.y0)>3) D.moved=true;
   if(D.moved){ const s=selClamp(D.s0-(p.y-D.y0)/L.pitch); D.v=s-selScroll; selScroll=s; } }
+function selWheel(d){ selVel=0; selScroll=selClamp(selScroll+d); }   // (a mouse wheel or trackpad, from input.js)
 function selUp(e){ const D=selDrag; selDrag=null;
   if(D&&D.moved){ selVel=Math.max(-0.6,Math.min(0.6,D.v)); return; }       // the end of a drag: let it run on a little
   if(e.target===c) selTap(canvasXY(e)); }

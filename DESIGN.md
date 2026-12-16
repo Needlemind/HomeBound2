@@ -1126,7 +1126,10 @@ touch screen's or the keyboard's (the keyboard's say ESC TO PAUSE, not P: P on t
   colours, PAUSED, PASSWORD, PASSWORDS, JUKEBOX).
 - **The level select is a list on a scroll,** as the jukebox: the keys move the choice and the list follows; on a
   touch screen a finger drags it, a tap chooses a level and a second tap plays it (one tap used to start whatever was
-  under the finger), the rows taller for a fingertip.
+  under the finger), the rows taller for a fingertip. On a computer the mouse wheel or a trackpad's two-finger scroll
+  moves it, as it does the jukebox's, and a click works as a tap.
+- **The title's two boxes on every screen** (the owner's, 2026-12-16, for consistency): JUKEBOX on the left, PASSWORD
+  on the right, clicked or tapped; on a computer they carry their keys (J JUKEBOX, P PASSWORD). It was a line of text there.
 - **No test area** (Decided, the owner's, 2026-12-16): the workbench the game was built on is gone from the game; the
   game is its twelve levels, the Homecoming the last. (Its stations live on as a test fixture, for the stone kit's
   test alone.)
@@ -2760,6 +2763,7 @@ heavy landings. As built (supersedes the dead door's long way, the shaft and the
 
 | Date | Change |
 |---|---|
+| 2026-12-16 | The owner's: the title's two boxes, JUKEBOX and PASSWORD, on a computer too (with their keys, J and P), for consistency with the phone; the level select and the jukebox scroll with a mouse wheel or a trackpad. Section 8 (the menus and the cards). |
 | 2026-12-16 | The owner's: the jukebox offers every song to everyone from the start ("The music isn't a secret, it's to be enjoyed"); nothing locked by progress. Section 8 (the title theme and the jukebox). |
 | 2026-12-16 | The owner's: on a phone the password screen's Down button takes a letter on through the alphabet (A to B) and Jump back (A to Z), as it was before the quality pass swapped them; its hint now DOWN: A TO B TO C / JUMP: BACK, A TO Z. The taps on a letter match: under it (▼) on, as Down; over it (▲) back, as Jump. |
 | 2026-12-16 | The owner's: test play behind the password TESTP (it stays in the finished game, for playtesting after release): T on the title and the TEST PLAY box gone, TESTP on no passwords list; the jukebox opens songs by progress alone. The phone title's two boxes, JUKEBOX left and PASSWORD right. Section 8 (the Shallows: passwords; the jukebox). |

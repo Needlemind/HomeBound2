@@ -7,7 +7,8 @@
 // the select is a list on a scroll (the keys
 // move the choice and the list follows; a tap chooses, a second plays; a drag scrolls); a level begun shows its opening
 // card (number, name, password), and a restart doesn't; every password is five letters, all different; every letter
-// of the title's words has a glyph. On a desk and on an emulated phone.
+// of the title's words has a glyph; on a desk the wheel (a trackpad) scrolls the select and the jukebox, and the title's
+// boxes are clicked. On a desk and on an emulated phone.
 //   node tests/menus.js
 // Passing looks like: every line starts PASS, and a last line of [].
 const path = require('path');
@@ -94,6 +95,26 @@ const check = (name, ok, detail) => console.log(`${ok ? 'PASS' : 'FAIL'}  ${name
       mode = 'title'; return out; });
     check(`${kind}: the opening card: number, name and password as a level begins (${r.map(e => e.name).join(', ')}); none on a restart`,
       r.every(e => e.ok && !e.again.length), r);
+
+    // a mouse (desk): the wheel or a trackpad's scroll moves the select's list and the jukebox's; the title's two boxes,
+    // clicked, open the password screen and the jukebox
+    if (kind === 'desk') {
+      const toPage = await p.evaluate(() => { const R = c.getBoundingClientRect(); return { l: R.left, t: R.top, k: R.width / VW }; });
+      const at = (x, y) => [toPage.l + x * toPage.k, toPage.t + y * toPage.k];
+      await p.evaluate(() => { localStorage.clear(); openSelect(true); selCur = 0; selScroll = 0; });
+      await p.mouse.move(...at(160, 60)); await p.mouse.wheel(0, 200); const sel = await p.evaluate(() => ({ s: selScroll, max: selScrollMax(), cur: selCur, mode }));
+      await p.mouse.wheel(0, -2000); const selBack = await p.evaluate(() => selScroll);
+      await p.evaluate(() => { mode = 'title'; openJukebox(); }); await p.mouse.wheel(0, 200); const juke = await p.evaluate(() => JB.scroll);
+      await p.evaluate(() => { jukeLeave(); mode = 'title'; });
+      const click = async (b) => { await p.mouse.click(...at(b.x + b.w / 2, b.y + b.h / 2)); return p.evaluate(() => mode); };
+      const pass = await click(await p.evaluate(() => PASS_BTN)); await p.evaluate(() => { mode = 'title'; });
+      const jb = await click(await p.evaluate(() => JUKE_BTN)); await p.evaluate(() => { jukeLeave(); mode = 'title'; });
+      const boxes = await p.evaluate(() => said(() => GAME.drawTitle(32)).map(o => o.t).filter(t => /PASSWORD|JUKEBOX/.test(t)));
+      r = { sel, selBack, juke, pass, jb, boxes };
+      check('desk: the wheel (a trackpad) scrolls the select and the jukebox, choosing nothing; the title\'s boxes, P PASSWORD and J JUKEBOX, open them when clicked',
+        r.sel.max > 0 && r.sel.s === r.sel.max && r.sel.cur === 0 && r.sel.mode === 'select' && r.selBack === 0 && r.juke >= 4 && r.pass === 'pass' && r.jb === 'jukebox' &&
+        r.boxes.includes('P PASSWORD') && r.boxes.includes('J JUKEBOX'), r);
+    }
 
     // pausing: Esc alone, P does nothing in play (one key, one job: P is the title's password key)
     r = await p.evaluate(() => { localStorage.clear(); beginLevel(0); update(); const key = code => document.dispatchEvent(new KeyboardEvent('keydown', { code }));

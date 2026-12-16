@@ -48,6 +48,10 @@ for(const ev of ['pointerdown','touchend','click']) document.addEventListener(ev
 // a game's full-screen mode can follow a finger (or the mouse) from down to up: down(e) and move(e), then tap(e) on the lift
 document.addEventListener('pointerdown',e=>{ const M=MODES[mode]; if(M&&M.down) M.down(e); else if(mode==='select') selDown(e); });   // (the level select's list drags too)
 document.addEventListener('pointermove',e=>{ const M=MODES[mode]; if(M&&M.move) M.move(e); else if(mode==='select') selMove(e); });
+// a mouse wheel or a trackpad's two-finger scroll moves a list (the level select's, or a mode's own: wheel(rows));
+// in rows: a pixel delta a fortieth of a row each (a wheel's notch about two and a half), a line delta a row each
+document.addEventListener('wheel',e=>{ const M=MODES[mode], f=e.deltaMode===1?1:e.deltaMode===2?8:1/40, d=e.deltaY*f;
+  if(M&&M.wheel){ M.wheel(d); e.preventDefault(); } else if(mode==='select'){ selWheel(d); e.preventDefault(); } },{passive:false});
 // a tap anywhere starts from the title (sound or no sound); tap the screen to replay
 document.addEventListener('pointerup',e=>{
   { const M=MODES[mode]; if(M){ if(M.tap) M.tap(e); return; } }

@@ -64,6 +64,52 @@ A bug found and not yet fixed: put `open` in Date, and the day when it's fixed.
 
 Bugs from before this log began (2026-12-14), rebuilt from the change log and commit messages before
 the first release. Counted separately in the report because they're a reconstruction, not a record.
+Rebuilt 2026-12-16 from all 193 commits and the change log before that date, by the rules above.
+A "?" after the finder is a best reading: the history doesn't say. The commit is in brackets. Left out as
+changes of mind, tuning or polish: the jukebox with the music off, the first music review, the flicker at the
+conch, the near crags rising with him, and about a dozen more.
 
 | Date | Found by | Part | What was wrong |
 |---|---|---|---|
+| 2026-12-08 | Claude? | engine | Crawling slowly, he flicked a pixel back and forth and looked blurred (he and the camera were rounded separately) (6f1daf2) |
+| 2026-12-08 | Claude? | game | The guide arrow switched off as soon as he stepped towards it (a4f3602) |
+| 2026-12-08 | Claude? | game | The landing's high stone couldn't be lit by standing beside it, only by stepping down onto it from the slab above (020f34e) |
+| 2026-12-08 | Claude? | game | A glide off the slabs under the lip reached the arch and skipped the landing puzzle (020f34e) |
+| 2026-12-08 | Claude? | game | The high stone only lit within 14px, so not from the slab's right end, where he lands coming up from the top step (07857f1) |
+| 2026-12-08 | a test (reach) | game | Another way round the landing puzzle: a glide dropped him by the sea stack and he waded under it (86d11ad) |
+| 2026-12-08 | Claude? | game | The creature's far speck stayed frozen in place (a comment had swallowed its flight code) (a20ecd9) |
+| 2026-12-08 | Claude? | game | A hard-edged notch of water showed where a dune dipped below a rock's foot (fdc9e64) |
+| 2026-12-09 | Claude? | engine | An empty level hint drew an empty box (1ac5c5a) |
+| 2026-12-09 | the owner | engine | On phones the page could be selected, long-pressed and pinch or double-tap zoomed (528dddc) |
+| 2026-12-09 | the owner | engine | He ran on by himself after the landing (a held key carried into the next level) (528dddc) |
+| 2026-12-09 | the owner? | game | In level 3, setting the first stone before wading in left the second stone stuck under the big fish for good (6f0b391) |
+| 2026-12-09 | the owner? | game | He could ride the big spout carrying a stone into the well, where it froze in his hands (3085224) |
+| 2026-12-09 | the owner? | game | In level 3's well, Jelly's folding chute froze part way down and never showed grey (20026b3) |
+| 2026-12-10 | Claude? | game | Jelly stayed stuck bright after the conch went into his pack (her shiver only faded on levels with eggs) (7bf687b) |
+| 2026-12-10 | the owner | game | In level 4 the following birds faced backwards while hopping (bed57cd) |
+| 2026-12-10 | the owner | game | The blowhole's spout caught him again as he was spat out of it (bed57cd) |
+| 2026-12-10 | the owner | game | At home Jelly's bell stayed on the ground (its fold didn't run while held) (1a16fb2) |
+| 2026-12-10 | the owner | game | At the end of level 4, wading in halved his pace as the auto-walk took over, which looked like a stall (8bf2205) |
+| 2026-12-10 | the owner | game | The fade to black sprang back into colour under the end card (8bf2205) |
+| 2026-12-10 | Claude? | game | Level 4's crags meant to stand in front of him were never drawn (b62130c) |
+| 2026-12-11 | Claude? | game | In the Crags the kelp and weed leaned the wrong way to the tide (3517830) |
+| 2026-12-11 | the owner | game | A lancer that missed glided home backwards, as if following him (3ed22e3) |
+| 2026-12-11 | Claude | game | A door woke for him while he stood on rock above it (92a10c0) |
+| 2026-12-11 | Claude | game | Where two tide zones met, the wrong one could rule (92a10c0) |
+| 2026-12-11 | Claude | game | Bobbing on a spout's crest didn't count as a breath (92a10c0) |
+| 2026-12-11 | Claude? | game | In the Crags' view, her door looked see-through (f2614de) |
+| 2026-12-11 | the owner | game | His air could run out in the rush through her door, waking him back at the door mid-scene (420946f) |
+| 2026-12-11 | Claude? | game | LOW ON AIR stayed up after his air was switched off (ab58ce2) |
+| 2026-12-11 | the owner | game | The Reef's mural showed the conch as stone in test play and on a fresh save (1aad7b3) |
+| 2026-12-12 | Claude? | tests | The reach checker counted standing spots inside rock (6aa15f6) |
+| 2026-12-12 | the owner | game | In the coral level, a block pushed off the shelf's edge wedged and couldn't be pushed back (a trap) (9f21182) |
+| 2026-12-12 | Claude? | game | The guide arrow didn't see the block once it landed at the shelf's foot (it lands a pixel short) (0100170) |
+| 2026-12-12 | the owner? | game | The coral level's lift stuck half way, holding a block caught under the lip (a trap) (6ddaeb0) |
+| 2026-12-13 | the owner | game | The octopuses' snatch didn't play again on a resumed Wreck (the checkpoint marked it played) (fea39fa) |
+| 2026-12-13 | the owner | game | The sling froze and its line stretched when used mid-glide or off an edge (665d5f3) |
+| 2026-12-13 | Claude? | game | In the Shrouds, a jump off the bracket or a sling off the folded boom skipped the post (bc80194) |
+| 2026-12-13 | the owner | game | No music in the Shrouds: the shanty never moved to its Shrouds stage, and its Gangway stage was too faint (fd9c87c) |
+| 2026-12-13 | Claude? | game | The Shrouds' teal glows were drawn in the wrong place (world positions used on screen) (07702ea) |
+| 2026-12-13 | a test (reach) | game | In the Hull, Down dropped him through the hatch's lid (22bf94f) |
+| 2026-12-13 | the owner | game | The guide arrow was never wired into the Wreck (faf7af9) |
+| 2026-12-13 | Claude? | game | In the Wreck, the sails and shroud webbing sprouted pink dashes from the cerise rim light (a5eff6d) |

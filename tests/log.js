@@ -24,7 +24,8 @@ const FILE = 'file://' + path.resolve(__dirname, '..', 'index.html');
   await p.close();
 
   let posts; ({p, posts} = await page('?log'));
-  check('on with ?log, version set', (await p.evaluate(() => [TELE.on, TELE.version])).join() === 'true,1.0-rc1');
+  const V = await p.evaluate(() => HB2_VERSION);
+  check('on with ?log, version set (a release: digits and dots)', (await p.evaluate(() => TELE.on)) === true && /^\d+\.\d+\.\d+$/.test(V), V);
   await p.evaluate(() => {
     const run = n => { for(let i = 0; i < n; i++) update(); };
     run(2);                                                         // the title: the session row
@@ -43,7 +44,7 @@ const FILE = 'file://' + path.resolve(__dirname, '..', 'index.html');
   await p.waitForTimeout(300);
   const rows = posts.flatMap(x => (x.ev || []).map(e => Object.assign({pid: x.pid, v: x.v}, e)));
   const of = e => rows.filter(r => r.e === e), one = e => of(e)[0] || {};
-  check('posted: a random player code, the version, rows in order of time', rows.length > 0 && rows.every(r => /^[a-z0-9]{4,}$/.test(r.pid) && r.v === '1.0-rc1') && rows.every((r, i) => !i || r.t >= rows[i - 1].t), rows.slice(0, 3));
+  check('posted: a random player code, the version, rows in order of time', rows.length > 0 && rows.every(r => /^[a-z0-9]{4,}$/.test(r.pid) && r.v === V) && rows.every((r, i) => !i || r.t >= rows[i - 1].t), rows.slice(0, 3));
   const S = one('session');
   check('session: touch, screen size, best level reached', S.touch === false && S.w > 0 && S.h > 0 && S.best >= 1, S);
   const lv = of('level');

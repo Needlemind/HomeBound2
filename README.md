@@ -4,8 +4,8 @@ HOMEBOUND 2 (working title: *The Call of the Ocean*): the sequel that follows th
 adventures. Same spaceman, same Amiga look; this time he lands on a water world on purpose, to save the
 jellyfish.
 
-**Status: early work.** The Shallows' first level (the landing), roughed out; a test area; placeholder
-title, HUD and music.
+**Status: v1.0.0, the first release, for playtesting.** Twelve levels, from the Shallows to Homecoming; nineteen
+songs; the eggs and the ending.
 
 ## Playing it
 
@@ -16,8 +16,9 @@ Down to crouch and crawl (or drop through a ledge), P or Escape to pause, M for 
 
 - `index.html`: the page; loads the engine, then the game
 - `engine/`: the reusable engine, taken from HOMEBOUND v1.0.6 (see `ARCHITECTURE.md`)
-- `game/`: this game: `hb2.js` (wiring), `jelly.js` (Jelly and the chute), `landing.js` (the first level),
-  `testarea.js` (the test area), `audio.js` (sounds, ambience and the music's sequencer), `score.js` (the music)
+- `game/`: this game: `hb2.js` (wiring and the list of levels), `jelly.js` (Jelly and the chute), a file or more per level
+  (`landing.js` to `homecoming.js`, with their `-art.js`), `audio.js` (sounds, ambience and the music's sequencer), `score.js` (the music),
+  `telemetry.js` (the play log)
 - `tests/`: Playwright scripts that drive the game (`tests/README.md`)
 - `BUGS.md`: every bug found and fixed, one row each, logged with its fix
 - `tools/stats.js`: the dev-test summary for a release: development time, history (commits, merges, conversations), the design (decisions, words), levels and music, lines of code (engine, game, tests), bugs

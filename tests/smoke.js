@@ -16,11 +16,17 @@ const OUT = path.join(__dirname, 'out'); fs.mkdirSync(OUT, { recursive: true });
   const frame = () => p.evaluate(() => { ctx.setTransform(3, 0, 0, 3, 0, 0); ctx.globalAlpha = 1; draw(); });
   await p.evaluate(() => { for (let i = 0; i < 60; i++) update(); }); await frame();
   await p.screenshot({ path: path.join(OUT, 'smoke_title.png') });
-  // test play (GAME.testPlay): T on the title opens the level select with every level open; playing one unlocks nothing
-  await p.keyboard.press('KeyT'); await frame(); await p.screenshot({ path: path.join(OUT, 'smoke_testplay.png') });
-  { const r = await p.evaluate(() => { localStorage.clear(); const open = mode === 'select' && selMax() === LEVELS.length - 1; startAt(3); const best = bestLevel();
-      mode = 'title'; startGame(); const after = testRun; mode = 'title'; return { open, best, after, on: !!GAME.testPlay }; });
-    console.log(JSON.stringify({ testPlay: r.on && r.open && r.best === 0 && r.after === false ? 'PASS' : 'FAIL', ...r })); }
+  // test play, behind the password TESTP: T on the title does nothing; the password opens the level select with every
+  // level open; playing one unlocks nothing; TESTP is on no passwords list
+  await p.keyboard.press('KeyT'); const tKey = await p.evaluate(() => mode);
+  await p.evaluate(() => { mode = 'title'; openPass(); passSlots = [...'TESTP'].map(ch => ABC.indexOf(ch)); tryPass(); });
+  await frame(); await p.screenshot({ path: path.join(OUT, 'smoke_testplay.png') });
+  { const r = await p.evaluate(() => { localStorage.clear(); const open = mode === 'select' && selAll && selMax() === LEVELS.length - 1; startAt(3); const best = bestLevel();
+      mode = 'title'; startGame(); const after = testRun; mode = 'title';
+      const words = []; const px0 = window.px; window.px = (t, ...a) => { words.push(String(t)); return px0(t, ...a); };
+      saveBest(LEVELS.length - 1); drawPasswords(0); GAME.drawTitle(200); window.px = px0; localStorage.clear();
+      return { open, best, after, off: !GAME.testPlay, listed: words.some(w => /TESTP|TEST PLAY/.test(w)) }; });
+    r.tKey = tKey; console.log(JSON.stringify({ testPlay: r.tKey === 'title' && r.off && r.open && r.best === 0 && r.after === false && !r.listed ? 'PASS' : 'FAIL', ...r })); }
   const n = await p.evaluate(() => LEVELS.length);
   for (let lvl = 0; lvl < n; lvl++) {
     for (const input of ['random', 'right']) {

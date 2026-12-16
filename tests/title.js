@@ -17,6 +17,7 @@ const line = (name, ok, r) => console.log(JSON.stringify({ [name]: ok ? 'PASS' :
   const p = await b.newPage({ viewport: { width: 960, height: 600 } });
   const errs = []; p.on('pageerror', e => errs.push(String(e.message)));
   await p.goto(GAME); await p.waitForTimeout(600);
+  await p.evaluate(() => { GAME.testPlay = true; });   // (every song open, as for the owner: the lock is tried below with it off)
   await p.evaluate(() => localStorage.clear());
   await p.keyboard.press('KeyX');                                   // a key on the title: the sound starts
   await p.waitForTimeout(300);
@@ -96,6 +97,7 @@ const line = (name, ok, r) => console.log(JSON.stringify({ [name]: ok ? 'PASS' :
     const pc = await b.newContext({ ...devices['iPhone 13 landscape'] }); const q = await pc.newPage();
     q.on('pageerror', e => errs.push(String(e.message)));
     await q.goto(GAME); await q.waitForTimeout(600);
+    await q.evaluate(() => { GAME.testPlay = true; });
     await q.evaluate(() => { localStorage.clear(); openJukebox(); });
     const at = async (gx, gy) => q.evaluate(([gx, gy]) => { const r = c.getBoundingClientRect();
       return [r.left + gx * r.width / VW, r.top + gy * r.height / VH]; }, [gx, gy]);

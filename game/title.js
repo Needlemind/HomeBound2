@@ -122,8 +122,8 @@ function drawTitleScroller(t, y0){
   }
 }
 
-// ── the buttons (phones): test play left, the jukebox in the middle, the password right (engine/menus.js) ──
-const JUKE_BTN = {x: (VW - 56) >> 1, y: 150, w: 56, h: 11};
+// ── the buttons (phones): the jukebox left, the password right (engine/menus.js) ──
+const JUKE_BTN = {x: 6, y: 150, w: 56, h: 11};   // (left, matching the password box at the right; the middle one, test play, is behind its password now)
 
 GAME.drawTitle = t => {
   drawTitleSea(t);

@@ -729,9 +729,11 @@ the nursery, and it opens at the homecoming (section 5).
      well: her next is kept for level 4. (Tried: she opened, greyed and faltered as he dropped in.)
    - **Decided: passwords** (five letters, as HOMEBOUND): the landing BEACH, the stacks WATCH, level 3
      SPOUT, level 4 CONCH. Each hints at its level without giving it away. Progress saves anyway; passwords
-     are for charm and sharing. *While it is being made* (the owner's, 2026-12-10): **test play**, T on the
-     title (a TEST PLAY box on touch screens), the level select with every level open; playing from it unlocks
-     nothing, so the passwords still work as they will. Off for the finished game (`GAME.testPlay` in `hb2.js`).
+     are for charm and sharing. **Test play** (the owner's, 2026-12-10; behind
+     a password since 2026-12-16, Decided): the password **TESTP** opens the level select with every level open;
+     playing from it unlocks nothing, so the passwords still work as they will. It stays in the finished game, for the
+     owner's playtesting after release, but nothing shows it: no T key, no TEST PLAY box on the title, and TESTP is on
+     no passwords list. (It was T on the title and a TEST PLAY box, while the game was made.)
    - **Decided: what the creatures are.** The planet was made to support Jelly's kind. Something has gone
      wrong (it is why she is sick), and its creatures are guiding Barnes to the answer. They can't tell him
      (language, species, something stranger), so they show him and lead him: part guide, part trickster. The
@@ -1155,7 +1157,7 @@ to the start. HOMEBOUND's title song (`shore`) is retired.
 then each level's own song once, in the order the levels come (a level's other songs after its own: the Deep Run's,
 then THE WHITE THEME, played whole, as at the mural; the owner's, 2026-12-12; the Wreck's, whole, then THE GREY THEME), with the music's spectrum underneath in the
 copper's colours. A level's song is open once that level has been reached (the save's furthest level), so the list
-never gives away what's ahead; while the game is being made (test play) every song is open. A song a level
+never gives away what's ahead; (while the game was being made every song was open; since 2026-12-16 only progress opens them, test play included). A song a level
 scripts plays in its calm state (the coral room lit; his air full). Each song shows its length (one pass through it, before it loops), and the one playing its place in it. Choosing a song turns the music on if it was off. On a phone the list scrolls with a swipe; a tap plays.
 
 ### The Deep Run (area 3)
@@ -2758,6 +2760,7 @@ heavy landings. As built (supersedes the dead door's long way, the shaft and the
 
 | Date | Change |
 |---|---|
+| 2026-12-16 | The owner's: test play behind the password TESTP (it stays in the finished game, for playtesting after release): T on the title and the TEST PLAY box gone, TESTP on no passwords list; the jukebox opens songs by progress alone. The phone title's two boxes, JUKEBOX left and PASSWORD right. Section 8 (the Shallows: passwords; the jukebox). |
 | 2026-12-16 | The owner's: the Garden's password ARISE (PETAL was a stand-in); the credits open on BARNES / JELLY / AND THE YOUNGLING (the HOMEBOUND 2 card dropped: the title is on screen already) and carry DESIGN, STORY AND DIRECTION / SCOTT FISHER; the test area removed from the game (twelve levels, the Homecoming the last; its stations kept as a fixture for the stone kit's test); Esc alone pauses and resumes (P did too, and opens the password screen on the title). Sections 8 and 9. |
 | 2026-12-16 | The quality pass, the owner's ("they're all good"): the Pool's password STILL (ASCEND, six letters, could never be typed); the title's subtitle THIS TIME, HE CARRIES HER and the scroller's new words; one heading for every menu in the title's bars; the level select a scrolling list (a tap chooses, a second plays); the pause menu dims the whole screen; every level opens on a card (number, name in its area's colour, password; not on a restart; the first hint after it) and ends on one in the same style (its name, FIRE TO GO ON; the Lost City's in white; THE GARDEN line and MORE TO COME gone); the credits over the Homecoming's last shot, HOME heard whole, FIRE skipping them once her tune is home; the teaser after THE END; the Deep Run's song from its first bar on an impact as she comes; the Pool's song, the Garden's and the flower's raised (they were 13 to 27 dB under the title). Section 8 (the title screen, the menus and the cards), section 9 (the Pool, the Homecoming). |
 | 2026-12-15 | The quality pass, fixes (no change of design): the Stacks and the Spouts no longer end on the workbench's card (TEST AREA CLEAR, pearls and score): a level with no card of its own shows its name, in the lower band (the Crags' and the Deep Run's place), until the end cards are settled (the pass's proposal). The passwords list closes up to fit every level, its hint on the screen, the names in one column. On a phone, Jump takes a password letter up the alphabet and Down back, as the screen says (they were swapped). The level select gives the test area (the workbench) no row until it's been reached: a LOCKED row play could never open. Found, not fixed (the owner's word): the Pool's password ASCEND has six letters and the password screen takes five, so it can't be entered. `tests/menus.js` new. |

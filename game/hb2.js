@@ -68,10 +68,14 @@ LEVELS.push(
    build(){ hcBake(); const E = LEVELS.find(l => l.L === SH1); if(!E.terrain) E.build(); this.terrain = E.terrain; }},
 );
 
+const TEST_WORD = 'TESTP';
 Object.assign(GAME, {
   id: 'homebound2',                      // save keys: homebound2-best, homebound2-progress
   titleSong: 'title',
-  testPlay: true,                        // (the owner's, while it is being made) T on the title: any level, no password. Off for the finished game
+  testPlay: false,                       // (no T on the title, no TEST PLAY box: test play is behind TEST_WORD, below)
+  // test play, the owner's, kept in the finished game (2026-12-16): the password TESTP opens the level select with
+  // every level open (playing from it unlocks nothing). Not in LEVELS, so never on the passwords list
+  password: word => { if(word !== TEST_WORD) return false; SND.start(); SND.sfx('orb'); openSelect(true); return true; },
   // Jelly's eggs, and reaching the way on
   tick: () => { jellyTick(); heavenTick(); openCardTick(); },   // Jelly's own state, every frame (game/jelly.js); the old voice, heavenly (engine/vistas.js)
   goal(){

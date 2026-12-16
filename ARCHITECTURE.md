@@ -391,9 +391,13 @@ testing and the game's real play time.
 
 ## Publishing
 
-- The repository is **private**. GitHub Pages can't publish from a private repository on a free
-  account, so there is no public address yet.
-- For playtesters, publish a claude.ai artifact and share its link with the people you choose.
-- Make the repository public (Settings → General → Danger Zone) when you're happy for anyone to read
-  the code and the brief; Pages can then serve it from `main`.
+As HOMEBOUND does (the owner's, 2026-12-16: "I want this to work exactly like Homebound did"):
+
+- **The live game** is GitHub Pages, served from `main`: https://needlemind.github.io/HomeBound2/ . A merge to `main`
+  goes live within minutes. It needs the repository public (Settings → General → Danger Zone → Change visibility),
+  then Pages on (Settings → Pages → Deploy from a branch → `main`, `/ (root)`). The play log posts from there.
+- **Releases** are made by hand in the GitHub web UI. Cloud Claude sessions can't create tags or releases. Bump
+  `HB2_VERSION` in `game/telemetry.js` first, so each build's rows can be told apart in the sheet.
+- **The Workbench** (a claude.ai artifact) is a copy for quick playtests and sharing, updated with the artifacts tools,
+  changed files only. It can't send the play log (artifact pages may not reach other hosts).
 - Work happens on a branch and is merged when the owner asks.

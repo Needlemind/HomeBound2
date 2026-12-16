@@ -352,6 +352,9 @@ sheet and a new `LOG_URL`, and keep it anonymous by design: no names, no contact
 renamed), pasted into the sheet's Apps Script and deployed as a web app. Still to come: `game/telemetry.js`, adapted
 from HOMEBOUND's (it knows that game's levels and stages), with the web app's address as `LOG_URL`, and each level's
 start, finish and time taken, for the game's play time. Add `?nolog` to the page's address to play without logging.
+The web app is deployed (the owner's, 2026-12-16); its address, for `LOG_URL` when the logger is fitted to the
+release candidate (not before: data from a build still changing would be wrong, and the logger fitted twice):
+`https://script.google.com/macros/s/AKfycbweKH2qsJQk0V-mi8LpNylQuBfMRL_EixTQ5Sr8F-beU04zTLr-_Hx0IeK7lw8GXlMg3w/exec`
 
 ## Testing
 

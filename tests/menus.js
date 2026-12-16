@@ -1,8 +1,8 @@
 // Menus and end cards test (engine/menus.js, game/hb2.js): what each screen says and where, read from the words it
 // draws (px, wrapped). Every level that ends on a card shows its own, never the old test area's TEST AREA CLEAR (the
 // Stacks and the Spouts did); the passwords list, with every level reached, fits on the screen with its hint (twelve
-// rows ran off its foot); on a phone the Jump button takes a password letter up the alphabet (A to B), as its hint and
-// its ▲ say, and Down back (they were the wrong way round); twelve levels, no test area (it left the game 2026-12-16);
+// rows ran off its foot); on a phone Down takes a password letter on through the alphabet (A to B) and Jump back (A to
+// Z), the owner's, as its hint says (a fix of 2026-12-15 had swapped them, reading the old hint's UP THE ALPHABET); twelve levels, no test area (it left the game 2026-12-16);
 // the level select lists them all, open to the furthest reached (it once had a test area's row play could never open);
 // the select is a list on a scroll (the keys
 // move the choice and the list follows; a tap chooses, a second plays; a drag scrolls); a level begun shows its opening
@@ -47,14 +47,14 @@ const check = (name, ok, detail) => console.log(`${ok ? 'PASS' : 'FAIL'}  ${name
         cols: [...new Set(w.filter(o => /^THE |^TEST /.test(o.t)).map(o => o.x))] }; });
     check(`${kind}: the passwords list, all ${r.n} levels reached, fits on the screen with its hint; the names in one column`, r.n === await p.evaluate(() => LEVELS.length) && r.hint && r.low <= r.VH - 4 && r.cols.length === 1, r);
 
-    // the password screen on a phone's buttons: Jump up the alphabet, Down back (keys: Up and Down as ever)
+    // the password screen on a phone's buttons: Down on through the alphabet, Jump back (keys: Up and Down as ever)
     r = await p.evaluate(() => { openPass(); const out = {};
-      passKey({ code: 'Space', repeat: false, touch: true }); out.jump = ABC[passSlots[0]];
-      passKey({ code: 'ArrowDown', repeat: false, touch: true }); passKey({ code: 'ArrowDown', repeat: false, touch: true }); out.down = ABC[passSlots[0]];
+      passKey({ code: 'ArrowDown', repeat: false, touch: true }); out.down = ABC[passSlots[0]];
+      passKey({ code: 'Space', repeat: false, touch: true }); passKey({ code: 'Space', repeat: false, touch: true }); out.jump = ABC[passSlots[0]];
       openPass(); passKey({ code: 'ArrowUp', repeat: false }); out.up = ABC[passSlots[0]];
       passKey({ code: 'ArrowDown', repeat: false }); passKey({ code: 'ArrowDown', repeat: false }); out.keyDown = ABC[passSlots[0]];
-      out.hint = said(() => drawPass(0)).map(o => o.t).filter(t => /ALPHABET/.test(t)); mode = 'title'; return out; });
-    check(`${kind}: password letters: the phone's Jump A to B, its Down B to A to Z; the keys' Up A to B, Down to Z`, r.jump === 'B' && r.down === 'Z' && r.up === 'B' && r.keyDown === 'Z', r);
+      out.hint = said(() => drawPass(0)).map(o => o.t).filter(t => /JUMP/.test(t)); mode = 'title'; return out; });
+    check(`${kind}: password letters: the phone's Down A to B, its Jump B to A to Z, as its hint says; the keys' Up A to B, Down to Z`, r.down === 'B' && r.jump === 'Z' && (kind === 'desk' || /DOWN: A TO B.*JUMP: BACK/.test(r.hint.join(' '))) && r.up === 'B' && r.keyDown === 'Z', r);
 
     // the level select: every level listed, open to the furthest reached; test play opens every one
     r = await p.evaluate(() => { const out = {}; localStorage.clear(); saveBest(4); openSelect(false); out.max = selMax(); out.n = selCount();

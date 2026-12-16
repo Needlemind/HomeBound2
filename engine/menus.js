@@ -47,7 +47,7 @@ function passKey(e){
   if(k==='Escape'){ mode='title'; return; }
   if(k==='ArrowLeft') passCur=(passCur+PASS_LEN)%(PASS_LEN+1);
   else if(k==='ArrowRight') passCur=(passCur+1)%(PASS_LEN+1);
-  else if(e.touch&&(k==='Space'||k==='ArrowDown')){ if(onEnter) tryPass(); else if(k==='Space') letterUp(); else letterDown(); }   // (Jump, its ▲: up the alphabet, as its hint says; Down, back)
+  else if(e.touch&&(k==='Space'||k==='ArrowDown')){ if(onEnter) tryPass(); else if(k==='ArrowDown') letterUp(); else letterDown(); }   // (the owner's: Down on through the alphabet, A to B; Jump back, A to Z)
   else if(k==='ArrowUp'){ if(!onEnter) letterUp(); }
   else if(k==='ArrowDown'){ if(!onEnter) letterDown(); }
   else if(k==='Backspace'){ passCur=Math.max(0,Math.min(PASS_LEN,passCur)-1); passSlots[passCur]=0; }
@@ -87,7 +87,7 @@ function drawPass(t){
   drawBox(PB.enter,'ENTER',passCur===PASS_LEN,t,'#ffc060');
   drawBox(BACK_BOX,'BACK',false,t);
   if(passMsgT>0&&((passMsgT>>3)&1)) pxc(passMsg,108,'#ff5050');
-  if(TOUCH){ pxc('JUMP: UP THE ALPHABET   DOWN: BACK THROUGH IT',120,'#8a94c8'); pxc('LEFT RIGHT  MOVE    OR TAP THE LETTERS',130,'#8a94c8'); }
+  if(TOUCH){ pxc('DOWN: A TO B TO C    JUMP: BACK, A TO Z',120,'#8a94c8'); pxc('LEFT RIGHT  MOVE    OR TAP THE LETTERS',130,'#8a94c8'); }
   else { pxc('TYPE IT, OR UP DOWN THROUGH THE ALPHABET',120,'#8a94c8'); pxc('ENTER TO CONFIRM    ESC TO GO BACK',130,'#8a94c8'); }
 }
 

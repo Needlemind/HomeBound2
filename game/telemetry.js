@@ -41,8 +41,9 @@ const TELE = (() => {
     } catch(e){}
   }
   if(on){
-    addEventListener('visibilitychange', () => { if(document.hidden){ log('hidden'); flush(true); } });
-    addEventListener('pagehide', () => flush(true));
+    // (the path so far goes too: a phone locked or put away mid-level may never come back to send it)
+    addEventListener('visibilitychange', () => { if(document.hidden){ endTrail(); log('hidden'); flush(true); } });
+    addEventListener('pagehide', () => { endTrail(); flush(true); });
     setInterval(() => flush(), 60000);
   }
 

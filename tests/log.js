@@ -2,7 +2,7 @@
 // the sheet (the network is intercepted: nothing reaches the real one). A session; a level begun (chosen), its
 // restart, a blackout and a fall, a checkpoint, stings counted not sent; cleared with its seconds and active seconds;
 // the next level begun on from it; a pause; a quit to the title with its time; test play marked; and the game finished
-// (the Homecoming cleared); levels handed straight on, a scripted move, a level that plays itself.   node tests/log.js    Every line PASS; last line [].
+// (the Homecoming cleared); levels handed straight on, a scripted move, a level that plays itself; hidden mid-level, the path so far sent.   node tests/log.js    Every line PASS; last line [].
 const path = require('path');
 const { chromium } = require('playwright');
 const FILE = 'file://' + path.resolve(__dirname, '..', 'index.html');
@@ -85,6 +85,20 @@ const FILE = 'file://' + path.resolve(__dirname, '..', 'index.html');
     lv2.length === 3 && lv2[1].how === 'on' && lv2[2].how === 'on' && cl2.length === 3 && cl2[0].lv === 10 && cl2[1].lv === 11 && cl2[2].lv === 12 && cl2[0].active >= 1, {lv2, cl2});
   check('a scripted move (the Homecoming\'s wipe): no reset', !of2('reset').length, of2('reset'));
   check('the Homecoming plays itself: no idle row, no active time in its clear', !of2('idle').length && cl2[2] && cl2[2].active === undefined && cl2[2].secs >= 0, {idle: of2('idle'), clear: cl2[2]});
+  await p.close();
+
+  // hidden mid-level (a phone locked): the path so far is sent with it, before the hidden row
+  ({p, posts} = await page('?log'));
+  await p.evaluate(() => {
+    const run = n => { for(let i = 0; i < n; i++) update(); };
+    run(2); beginLevel(1); run(600);                                // the Stacks, ten seconds: three points on the path
+    navigator.sendBeacon = () => false;                             // (a beacon isn't caught by the stand-in: post it the ordinary way)
+    Object.defineProperty(document, 'hidden', {configurable: true, get: () => true});
+    document.dispatchEvent(new Event('visibilitychange', {bubbles: true}));   // (the real one bubbles up to window)
+  });
+  await p.waitForTimeout(300);
+  const rows3 = posts.flatMap(x => x.ev || []), hi = rows3.findIndex(r => r.e === 'hidden'), tr = rows3.findIndex(r => r.e === 'trail');
+  check('hidden mid-level: the path so far sent, before the hidden row', hi > 0 && tr >= 0 && tr < hi && rows3[tr].lv === 2 && rows3[tr].pts.split(';').length >= 2, rows3.map(r => r.e));
   await b.close();
   console.log(JSON.stringify(errs));
 })();

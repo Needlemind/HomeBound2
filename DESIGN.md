@@ -2793,6 +2793,7 @@ heavy landings. As built (supersedes the dead door's long way, the shaft and the
 
 | Date | Change |
 |---|---|
+| 2026-12-20 | Version 1.0.2 (the owner's): the play log sends his path through the level so far when the page is hidden (a phone locked mid-level lost it: the first stranger's session). `HB2_VERSION` 1.0.2, for the owner to tag v1.0.2 on the merge. |
 | 2026-12-16 | Version 1.0.1 (the owner's): from the first play log review. The Wreck's end no longer jumps as the gate wakes (the camera glides onto it); the play log no longer misreads the Garden's and the Pool's hand-offs, the Conch's blowhole, the Homecoming's wipe and its scripted play, or logs the Hull's checkpoint twice. `HB2_VERSION` 1.0.1, for the owner to tag v1.0.1 on the merge. Left as they are for now (the owner's): the Lost City's dead door and the SHROUDS card, both of which a player can pass without seeing. |
 | 2026-12-16 | **The release report: bugs before the log.** BUGS.md's "Recovered from history" filled from the 193 commits and the change log before 2026-12-14: 42 bugs (the owner 19, Claude 21, a test 2), kept apart from the 27 logged as they happened. A finder marked "?" is a best reading. README's status now says v1.0.0. |
 | 2026-12-16 | Version 1.0.0 (the owner's): the first release. `HB2_VERSION` set to 1.0.0 (it was 1.0-rc1), for the owner to tag v1.0.0 in GitHub on this commit. Each release from here: the version bumped and merged, then tagged (HOMEBOUND's routine). |

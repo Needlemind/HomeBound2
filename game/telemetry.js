@@ -14,7 +14,7 @@
 // plays itself is marked LEVEL.scripted (no active time or idling); a level that hands straight on to the next without
 // an end card (the Garden, the Pool) is logged cleared as the next begins.
 const LOG_URL = 'https://script.google.com/macros/s/AKfycbweKH2qsJQk0V-mi8LpNylQuBfMRL_EixTQ5Sr8F-beU04zTLr-_Hx0IeK7lw8GXlMg3w/exec';
-const HB2_VERSION = '1.0.1';
+const HB2_VERSION = '1.0.2';
 
 const TELE = (() => {
   const q0 = location.search;

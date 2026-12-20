@@ -14,7 +14,7 @@
 // plays itself is marked LEVEL.scripted (no active time or idling); a level that hands straight on to the next without
 // an end card (the Garden, the Pool) is logged cleared as the next begins.
 const LOG_URL = 'https://script.google.com/macros/s/AKfycbweKH2qsJQk0V-mi8LpNylQuBfMRL_EixTQ5Sr8F-beU04zTLr-_Hx0IeK7lw8GXlMg3w/exec';
-const HB2_VERSION = '1.0.1';
+const HB2_VERSION = '1.0.2';
 
 const TELE = (() => {
   const q0 = location.search;
@@ -41,8 +41,9 @@ const TELE = (() => {
     } catch(e){}
   }
   if(on){
-    addEventListener('visibilitychange', () => { if(document.hidden){ log('hidden'); flush(true); } });
-    addEventListener('pagehide', () => flush(true));
+    // (the path so far goes too: a phone locked or put away mid-level may never come back to send it)
+    addEventListener('visibilitychange', () => { if(document.hidden){ endTrail(); log('hidden'); flush(true); } });
+    addEventListener('pagehide', () => { endTrail(); flush(true); });
     setInterval(() => flush(), 60000);
   }
 

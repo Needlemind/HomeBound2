@@ -12,7 +12,9 @@
 // The game reports causes through TL() (engine/level.js): TL('reset','blackout'), TL('ev','checkpoint',{i}).
 // A scripted move that carries him far in a frame says so (TL('moved')), so it isn't logged as a reset; a level that
 // plays itself is marked LEVEL.scripted (no active time or idling); a level that hands straight on to the next without
-// an end card (the Garden, the Pool) is logged cleared as the next begins.
+// an end card (the Garden, the Pool) is logged cleared as the next begins. The puzzles (game/kit.js): a stone lifted
+// (lift: which, and from which socket), set in a socket (seat: which, ok if it works there), tried while a fish lies on
+// it (pinned); a big fish gulping him (gulp).
 const LOG_URL = 'https://script.google.com/macros/s/AKfycbweKH2qsJQk0V-mi8LpNylQuBfMRL_EixTQ5Sr8F-beU04zTLr-_Hx0IeK7lw8GXlMg3w/exec';
 const HB2_VERSION = '1.0.2';
 
@@ -42,7 +44,9 @@ const TELE = (() => {
   }
   if(on){
     // (the path so far goes too: a phone locked or put away mid-level may never come back to send it)
-    addEventListener('visibilitychange', () => { if(document.hidden){ endTrail(); log('hidden'); flush(true); } });
+    // (once per going away: some browsers report it hidden twice as a tab closes)
+    let away = false;
+    addEventListener('visibilitychange', () => { if(!document.hidden){ away = false; return; } if(away) return; away = true; endTrail(); log('hidden'); flush(true); });
     addEventListener('pagehide', () => { endTrail(); flush(true); });
     setInterval(() => flush(), 60000);
   }

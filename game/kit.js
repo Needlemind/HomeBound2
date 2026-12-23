@@ -659,7 +659,7 @@ function updateBigFish(F){
   if(wants && F.cfg.sting && stingReady() && ov(P.x - 6, P.y, P.w + 12, P.h, F.x + 2, F.y + 2, F.w - 4, F.h - 4) && P.push <= 0){
     const m = bigFishMouth(F); stingAt(m.x, m.y); F.mode = 'stung'; F.t = 0; F.dir = Math.sign(cx - px) || -F.dir; return; }   // her sting, before the gulp
   if(wants && ov(P.x, P.y, P.w, P.h, F.x + 2, F.y + 2, F.w - 4, F.h - 4) && P.push <= 0){
-    F.mode = 'gulp'; F.t = 0; F.holdY = P.y; SND.sfx('land', 0.6, kitPan(cx)); SND.sfx('grind', 0.5, kitPan(cx), 0.5); }
+    F.mode = 'gulp'; F.t = 0; F.holdY = P.y; SND.sfx('land', 0.6, kitPan(cx)); SND.sfx('grind', 0.5, kitPan(cx), 0.5); TL('ev', 'gulp', {x: Math.round(cx)}); }
 }
 function bigFishPose(F){                             // her performance: which face for what she's doing
   const tail = (frame >> 3) & 3, fin = (frame >> 4) & 1;
@@ -727,8 +727,9 @@ function stoneNear(C, pinned){                        // (pinned: the nearest on
   return best;
 }
 const carryTakesDown = C => !!P.carry || !!stoneNear(C) || !!stoneNear(C, true);    // (a level's downTaken: Down lifts, not crouches)
-function carrySeat(C, s, k){ k.stone = s; s.socket = k; s.x = k.x - 4; s.y = k.y - 9;
+function carrySeat(C, s, k, quiet){ k.stone = s; s.socket = k; s.x = k.x - 4; s.y = k.y - 9;
   const ok = !socketSputters(C, k); SND.sfx(ok ? 'chime' : 'hum', ok ? 1.1 : 0.5, kitPan(k.x), 0.7);
+  if(!quiet) TL('ev', 'seat', {i: C.sockets.indexOf(k), stone: C.stones.indexOf(s), ok});   // (the play log: a stone set, and whether it works)
   if(C.onSeat) C.onSeat(k, ok); }
 function carryPutDown(C){                            // set it down: into a socket in front of him, or on the ground
   const s = P.carry; if(!s || s.keep) return;                   // (a level can call it too: he puts it down to watch a scene)
@@ -744,9 +745,10 @@ function updateCarry(C){
   const d = !!(K['ArrowDown'] || K['KeyS'] || touchCrouch), edge = d && !C.prev; C.prev = d;
   if(edge && P.grnd && carryTakesDown(C)){            // (only then: away from stones, Down crouches as ever)
     if(P.carry){ if(!P.carry.keep) carryPutDown(C); }   // (keep: not a stone, never set down, e.g. the Terraces' end: her, in his arms)
-    else if(!stoneNear(C)){ const s = stoneNear(C, true); if(s && C.onPinned) C.onPinned(s); }   // he tries, and it won't come
+    else if(!stoneNear(C)){ const s = stoneNear(C, true); if(s){ TL('ev', 'pinned', {stone: C.stones.indexOf(s)}); if(C.onPinned) C.onPinned(s); } }   // he tries, and it won't come
     else { const s = stoneNear(C);
-      if(s){ if(s.socket){ s.socket.stone = null; s.socket = null; } s.held = true; P.carry = s; P.vx = 0; SND.sfx('grind', 1.6, kitPan(s.x), 0.4); } }
+      if(s){ TL('ev', 'lift', {stone: C.stones.indexOf(s), from: s.socket ? C.sockets.indexOf(s.socket) : undefined});   // (the play log: from a socket, which)
+        if(s.socket){ s.socket.stone = null; s.socket = null; } s.held = true; P.carry = s; P.vx = 0; SND.sfx('grind', 1.6, kitPan(s.x), 0.4); } }
     if(touchCrouch) setTouchCrouch(false);            // a touch screen's Down is a toggle: let it go after the lift
   }
   for(const s of C.stones){

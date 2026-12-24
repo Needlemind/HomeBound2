@@ -16,7 +16,7 @@
 // (lift: which, and from which socket), set in a socket (seat: which, ok if it works there), put down anywhere else
 // (drop), tried while a fish lies on it (pinned); a big fish gulping him (gulp; carrying if a stone went with him).
 const LOG_URL = 'https://script.google.com/macros/s/AKfycbweKH2qsJQk0V-mi8LpNylQuBfMRL_EixTQ5Sr8F-beU04zTLr-_Hx0IeK7lw8GXlMg3w/exec';
-const HB2_VERSION = '1.0.4';
+const HB2_VERSION = '1.0.5';
 
 const TELE = (() => {
   const q0 = location.search;

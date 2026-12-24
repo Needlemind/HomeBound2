@@ -2793,6 +2793,7 @@ heavy landings. As built (supersedes the dead door's long way, the shaft and the
 
 | Date | Change |
 |---|---|
+| 2026-12-24 | Version 1.0.5 (the owner's): the Spouts' guide arrow follows the puzzle (the shore stone, its socket, the stone in her bed, the spout, the shelf's socket) instead of pointing up at the shelf before the first spout could blow; found by the owner after the first stranger stuck there. `HB2_VERSION` 1.0.5, for the owner to tag v1.0.5 on the merge. |
 | 2026-12-24 | Version 1.0.4 (the owner's): the play log's puzzle rows filled out from the owner's test run on 1.0.3: a stone put down anywhere but a socket (`drop`), and a gulp while carrying marked (`carrying`: the stone goes too, and washes home). `HB2_VERSION` 1.0.4, for the owner to tag v1.0.4 on the merge. |
 | 2026-12-24 | Version 1.0.3 (the owner's): the play log records the puzzles in every level with stones (a stone lifted, set in a socket and whether it works, tried while a fish lies on it; a big fish's gulp), after the first stranger stuck at the Spouts left no trace of what they'd tried; and one hidden row where some browsers reported two. `HB2_VERSION` 1.0.3, for the owner to tag v1.0.3 on the merge. |
 | 2026-12-20 | Version 1.0.2 (the owner's): the play log sends his path through the level so far when the page is hidden (a phone locked mid-level lost it: the first stranger's session). `HB2_VERSION` 1.0.2, for the owner to tag v1.0.2 on the merge. |

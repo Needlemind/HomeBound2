@@ -63,7 +63,7 @@ const FILE = 'file://' + path.resolve(__dirname, '..', 'index.html');
   check('quit: the Stacks and the test play, with their time', Q.length === 2 && Q[0].lv === 2 && Q[0].active >= 1 && Q[1].lv === 3, Q);
   check('complete: the game finished once (not in test play)', of('complete').length === 1, of('complete'));
   check('nothing personal: only the game\'s own fields', rows.every(r => Object.keys(r).every(k => ['pid', 'v', 't', 'e', 'lv', 'st', 'touch', 'w', 'h', 'best', 'how', 'name', 'test', 'eggs',
-    'secs', 'active', 'resets', 'restarts', 'stings', 'slings', 'x', 'y', 'tox', 'toy', 'why', 'i', 'pts', 'by', 'stone', 'from', 'ok'].includes(k))), [...new Set(rows.flatMap(Object.keys))]);
+    'secs', 'active', 'resets', 'restarts', 'stings', 'slings', 'x', 'y', 'tox', 'toy', 'why', 'i', 'pts', 'by', 'stone', 'from', 'ok', 'carrying'].includes(k))), [...new Set(rows.flatMap(Object.keys))]);
   await p.close();
 
   // straight on with no end card (the Garden into the Pool into the Homecoming): each logged cleared, the next "on";
@@ -111,17 +111,22 @@ const FILE = 'file://' + path.resolve(__dirname, '..', 'index.html');
     const at = (x, y, dir) => { P.x = x; P.y = y - P.h; P.vx = 0; P.vy = 0; P.grnd = true; P.dir = dir; };
     run(2); beginLevel(LEVELS.findIndex(l => l.L === SH3)); run(5);
     const s = sh3Stone(0); at(s.x + 4 - P.w / 2, s.y + 9, 1); run(2); run(1, ['ArrowDown']); run(2);   // lift it
+    at(60, SH3_K[0].y, 1); run(2); run(1, ['ArrowDown']); run(2);                                     // put it down on the shore
+    at(s.x + 4 - P.w / 2, s.y + 9, 1); run(2); run(1, ['ArrowDown']); run(2);                         // and up again
     at(SH3_K[0].x - 9 - P.w / 2, SH3_K[0].y, 1); run(2); run(1, ['ArrowDown']); run(2);                  // set it
     window._spout = SH3_SPOUTS[0].k;
     const F = SH3_FISH; at(F.x + F.w / 2, SH3_BED, -1); P.grnd = false; run(120);                       // in her water, by her
+    F.mode = 'patrol'; F.cool = 0; F.t = 0; run(1);                                                     // (over it: hungry again)
+    const s1 = sh3Stone(1); s1.held = true; P.carry = s1; at(F.x + F.w / 2, SH3_BED, -1); P.grnd = false; run(120);   // carrying the deep's stone
     TELE.flush();
   });
   await p.waitForTimeout(300);
   const rows4 = posts.flatMap(x => x.ev || []), of4 = e => rows4.filter(r => r.e === e);
-  check('the puzzles: a stone lifted (which), set in a socket (which; it works), a gulp',
-    of4('lift').length === 1 && of4('lift')[0].stone === 0 && of4('lift')[0].from === undefined
+  check('the puzzles: a stone lifted (which), put down on the ground, lifted again, set in a socket (which; it works), a gulp; a gulp carrying a stone',
+    of4('lift').length === 2 && of4('lift')[0].stone === 0 && of4('lift')[0].from === undefined && of4('drop').length === 1 && of4('drop')[0].stone === 0
+    && of4('gulp').some(g => !g.carrying) && of4('gulp').some(g => g.carrying === true)
     && of4('seat').length === 1 && of4('seat')[0].i === 0 && of4('seat')[0].stone === 0 && of4('seat')[0].ok === true && of4('gulp').length >= 1,
-    {lift: of4('lift'), seat: of4('seat'), gulp: of4('gulp'), events: [...new Set(rows4.map(r => r.e))]});
+    {lift: of4('lift'), drop: of4('drop'), seat: of4('seat'), gulp: of4('gulp'), events: [...new Set(rows4.map(r => r.e))]});
   await b.close();
   console.log(JSON.stringify(errs));
 })();

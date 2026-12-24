@@ -659,7 +659,7 @@ function updateBigFish(F){
   if(wants && F.cfg.sting && stingReady() && ov(P.x - 6, P.y, P.w + 12, P.h, F.x + 2, F.y + 2, F.w - 4, F.h - 4) && P.push <= 0){
     const m = bigFishMouth(F); stingAt(m.x, m.y); F.mode = 'stung'; F.t = 0; F.dir = Math.sign(cx - px) || -F.dir; return; }   // her sting, before the gulp
   if(wants && ov(P.x, P.y, P.w, P.h, F.x + 2, F.y + 2, F.w - 4, F.h - 4) && P.push <= 0){
-    F.mode = 'gulp'; F.t = 0; F.holdY = P.y; SND.sfx('land', 0.6, kitPan(cx)); SND.sfx('grind', 0.5, kitPan(cx), 0.5); TL('ev', 'gulp', {x: Math.round(cx)}); }
+    F.mode = 'gulp'; F.t = 0; F.holdY = P.y; SND.sfx('land', 0.6, kitPan(cx)); SND.sfx('grind', 0.5, kitPan(cx), 0.5); TL('ev', 'gulp', {x: Math.round(cx), carrying: P.carry ? true : undefined}); }   // (carrying: the stone goes too, and washes home)
 }
 function bigFishPose(F){                             // her performance: which face for what she's doing
   const tail = (frame >> 3) & 3, fin = (frame >> 4) & 1;
@@ -737,7 +737,8 @@ function carryPutDown(C){                            // set it down: into a sock
   const k = C.sockets.find(k => !k.stone && Math.abs(k.x - fx) < 11 && Math.abs(k.y - feet) < 3);
   s.held = false; P.carry = null; s.vx = 0; s.vy = 0;
   if(k) carrySeat(C, s, k);
-  else { s.x = P.dir > 0 ? P.x + P.w + 1 : P.x - 9; s.y = feet - 9;
+  else { TL('ev', 'drop', {stone: C.stones.indexOf(s)});   // (the play log: put down, not in a socket)
+    s.x = P.dir > 0 ? P.x + P.w + 1 : P.x - 9; s.y = feet - 9;
     if(LEVEL.colliders.some(c => c.t === 'g' && ov(s.x, s.y, 8, 8, c.x, c.y, c.w, c.h))) s.x = P.x + 1;   // against a wall: at his feet
     SND.sfx('land', 1.3, kitPan(s.x), 0.5); }
 }

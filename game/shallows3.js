@@ -383,7 +383,22 @@ function drawWellWater(L){                              // falling: her glow, te
 const SH3_SEALIFE = shDeepWater(SH3, {grad: [[0, '#5ab4e0'], [0.3, '#3f98cc'], [0.7, '#2c78b0'], [1, '#1e5c94']], span: 150,
   haze: ['#3a8cc0', '#2e76ac', '#56a6d4', '#245f84', '#3b84a6'], kelp: [52, 63, 77, 200, 214, 330, 342, 351, 470, 560, 571], clear: [[SH3_DEN - 4, SH3_DEN + 60], [508, 536]]});
 
+// the guide, stuck at the first two beats (the owner's, 2026-12-24: by how far right he'd been, the arrow skipped the
+// shore stone once he'd waded out, and pointed up at the shelf and the ridge before the spout could blow): the puzzle's
+// next step instead. The first socket empty: a stone (the shore's first), then, carrying, the socket. The shelf's empty:
+// the other stone, then, carrying, the spout, then on the shelf its socket. Both set: the list, as before
+const SH3_GS = [{x: 0, y: 0}, {x: 0, y: 0}];                           // the two stones, where they lie (moved in place: one object each)
+const SH3_GK0 = {x: 180, y: Y(244)}, SH3_GSP = {x: 532, y: Y(372)}, SH3_GK1 = {x: 640, y: Y(164)};
+function sh3Guide(){
+  const free = () => { const i = [0, 1].find(j => !sh3Stone(j).socket && !sh3Stone(j).gulp && !sh3Stone(j).held); if(i === undefined) return null;
+    const s = sh3Stone(i), g = SH3_GS[i]; g.x = s.x + 4; g.y = s.y + 9 - 16; return g; };
+  if(!SH3_K[0].stone) return P.carry ? SH3_GK0 : free();
+  if(!SH3_K[1].stone) return P.carry ? (P.y + P.h > SH3_S.y + 2 ? SH3_GSP : SH3_GK1) : free();
+  return undefined;
+}
+
 const PLAY_SH3 = {
+  guideNext: () => sh3Guide(),
   start(L){
     bigFishReset(SH3_FISH); carryReset(SH3_CARRY); SH3_SPOUTS.forEach(S => S.k = 0);
     L.t = 0; L.fly = 0; L.end = null; L.noScene = false; L.flick = {t: 0}; JELLY.grey = false; L.reachCarry = false;

@@ -187,6 +187,17 @@ let r; const Yv = v => v + 60;
     r.held && r.fell && r.silent && r.free && !r.chute && !r.grey && r.under && !r.splashed, r);
   check('well: falling in the dark of the shaft she glows teal on his back, and he falls on, arms up, into the black; the level is won', r.teal && r.pose && r.won && r.deep > 200, r);
   check('well: as he falls it all fades to black, her glow the last thing seen, and the music falls away to a heartbeat', r.hush && r.lit > 20 && r.dark < 3 && r.glowLast, r);
+  // the guide, stuck at the first beats (the owner's: it used to skip the shore stone once he'd waded out, and point up at
+  // the shelf before the spout could blow): having been out to the spout, stuck back on the shore, the shore stone; carrying
+  // it, its socket; set, the deep's stone; carrying that, the spout
+  r = await p.evaluate(() => { fresh(); VIS.spots.forEach(q => q.seen = true); const arrow = () => { let g = null; for (let t = 0; t < 620; t++){ go(1); g = GAME.guide(); } return g ? Math.round(g.x) : null; };   // (asked every frame, as drawing does)
+    at(150, Yv(260)); GUIDE.best = 534; GUIDE.still = 0; const stone = arrow();
+    at(S(0).x + 4 - P.w / 2, Yv(260)); down(); const held = P.carry === S(0), socket = arrow();
+    at(K_(0).x - 9 - P.w / 2, Yv(260)); face(1); down(); const set = !!K_(0).stone, deep = arrow();
+    const s1 = S(1); s1.held = true; P.carry = s1; at(150, Yv(260)); const spout = arrow();
+    return {stone, held, socket, set, deep, spout, s0: Math.round(S(0).home.x), s1: Math.round(s1.home.x)}; });
+  check('guide: stuck after wading out, the arrow points to the shore stone (not on up to the shelf); carrying it, to its socket; set, to the stone in her bed; carrying that, to the spout',
+    r.stone === r.s0 && r.held && r.socket === 180 && r.set && r.deep === r.s1 && r.spout === 532, r);
   await p.evaluate(() => { fresh(); SH3_DOOR.h = 0; SH3_DOOR.reach = 1; LEVEL.end = {t: SH3_E.end}; at(1503, Yv(40) + 2); P.grnd = false;
     for (let t = 0; t < 600 && !(LEVEL.dive && LEVEL.dive.sink && LEVEL.dive.sink.t >= 110); t++) go(1); });
   await shot('sink');

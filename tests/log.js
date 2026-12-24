@@ -2,7 +2,7 @@
 // the sheet (the network is intercepted: nothing reaches the real one). A session; a level begun (chosen), its
 // restart, a blackout and a fall, a checkpoint, stings counted not sent; cleared with its seconds and active seconds;
 // the next level begun on from it; a pause; a quit to the title with its time; test play marked; and the game finished
-// (the Homecoming cleared); levels handed straight on, a scripted move, a level that plays itself; hidden mid-level, the path so far sent.   node tests/log.js    Every line PASS; last line [].
+// (the Homecoming cleared); levels handed straight on, a scripted move, a level that plays itself; hidden mid-level, the path so far sent, once; the puzzles' stones and the fish.   node tests/log.js    Every line PASS; last line [].
 const path = require('path');
 const { chromium } = require('playwright');
 const FILE = 'file://' + path.resolve(__dirname, '..', 'index.html');
@@ -63,7 +63,7 @@ const FILE = 'file://' + path.resolve(__dirname, '..', 'index.html');
   check('quit: the Stacks and the test play, with their time', Q.length === 2 && Q[0].lv === 2 && Q[0].active >= 1 && Q[1].lv === 3, Q);
   check('complete: the game finished once (not in test play)', of('complete').length === 1, of('complete'));
   check('nothing personal: only the game\'s own fields', rows.every(r => Object.keys(r).every(k => ['pid', 'v', 't', 'e', 'lv', 'st', 'touch', 'w', 'h', 'best', 'how', 'name', 'test', 'eggs',
-    'secs', 'active', 'resets', 'restarts', 'stings', 'slings', 'x', 'y', 'tox', 'toy', 'why', 'i', 'pts', 'by'].includes(k))), [...new Set(rows.flatMap(Object.keys))]);
+    'secs', 'active', 'resets', 'restarts', 'stings', 'slings', 'x', 'y', 'tox', 'toy', 'why', 'i', 'pts', 'by', 'stone', 'from', 'ok'].includes(k))), [...new Set(rows.flatMap(Object.keys))]);
   await p.close();
 
   // straight on with no end card (the Garden into the Pool into the Homecoming): each logged cleared, the next "on";
@@ -95,10 +95,33 @@ const FILE = 'file://' + path.resolve(__dirname, '..', 'index.html');
     navigator.sendBeacon = () => false;                             // (a beacon isn't caught by the stand-in: post it the ordinary way)
     Object.defineProperty(document, 'hidden', {configurable: true, get: () => true});
     document.dispatchEvent(new Event('visibilitychange', {bubbles: true}));   // (the real one bubbles up to window)
+    document.dispatchEvent(new Event('visibilitychange', {bubbles: true}));   // (and again: some browsers report it twice)
   });
   await p.waitForTimeout(300);
   const rows3 = posts.flatMap(x => x.ev || []), hi = rows3.findIndex(r => r.e === 'hidden'), tr = rows3.findIndex(r => r.e === 'trail');
+  check('hidden, reported twice: one hidden row', rows3.filter(r => r.e === 'hidden').length === 1, rows3.map(r => r.e));
   check('hidden mid-level: the path so far sent, before the hidden row', hi > 0 && tr >= 0 && tr < hi && rows3[tr].lv === 2 && rows3[tr].pts.split(';').length >= 2, rows3.map(r => r.e));
+  await p.close();
+
+  // the puzzles (game/kit.js), in the Spouts' first beat, with real key presses: the stone on the shore lifted, set in
+  // its socket (it works: the spout blows); into the deep, gulped by the fish
+  ({p, posts} = await page('?log'));
+  await p.evaluate(() => {
+    const run = (n, keys) => { for(let i = 0; i < n; i++){ for(const k in K) K[k] = false; (keys || []).forEach(k => K[k] = true); update(); } };
+    const at = (x, y, dir) => { P.x = x; P.y = y - P.h; P.vx = 0; P.vy = 0; P.grnd = true; P.dir = dir; };
+    run(2); beginLevel(LEVELS.findIndex(l => l.L === SH3)); run(5);
+    const s = sh3Stone(0); at(s.x + 4 - P.w / 2, s.y + 9, 1); run(2); run(1, ['ArrowDown']); run(2);   // lift it
+    at(SH3_K[0].x - 9 - P.w / 2, SH3_K[0].y, 1); run(2); run(1, ['ArrowDown']); run(2);                  // set it
+    window._spout = SH3_SPOUTS[0].k;
+    const F = SH3_FISH; at(F.x + F.w / 2, SH3_BED, -1); P.grnd = false; run(120);                       // in her water, by her
+    TELE.flush();
+  });
+  await p.waitForTimeout(300);
+  const rows4 = posts.flatMap(x => x.ev || []), of4 = e => rows4.filter(r => r.e === e);
+  check('the puzzles: a stone lifted (which), set in a socket (which; it works), a gulp',
+    of4('lift').length === 1 && of4('lift')[0].stone === 0 && of4('lift')[0].from === undefined
+    && of4('seat').length === 1 && of4('seat')[0].i === 0 && of4('seat')[0].stone === 0 && of4('seat')[0].ok === true && of4('gulp').length >= 1,
+    {lift: of4('lift'), seat: of4('seat'), gulp: of4('gulp'), events: [...new Set(rows4.map(r => r.e))]});
   await b.close();
   console.log(JSON.stringify(errs));
 })();

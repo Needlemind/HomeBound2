@@ -64,6 +64,7 @@ A bug found and not yet fixed: put `open` in Date, and the day when it's fixed.
 | 2026-12-16 | Claude | game | The play log: the Homecoming's active time was always 0 (a level that plays itself read as idling) |
 | 2026-12-16 | Claude | game | The play log: the Wreck's Hull checkpoint was logged twice as he landed from the drop |
 | 2026-12-20 | Claude | game | The play log: a page hidden mid-level (a phone locked or put away) sent everything but his path through the level so far, so where a player stopped was lost (the first stranger's session: 90 seconds in the Stacks, no path) |
+| 2026-12-23 | Claude | game | The play log: a page hidden as the tab closed could log two hidden rows (some browsers report it twice); now one |
 | 2026-12-15 | Claude | engine | The level select showed a LEVEL 13 LOCKED row (the test area) that play could never open: it read as a level still to come |
 
 ## Recovered from history

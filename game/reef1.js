@@ -378,7 +378,7 @@ defineAbility({id: 'r1pose', pose: () => LEVEL !== R1 ? null : LEVEL.end ? 'sink
 // the tunnel the only way past the guard's crag; no way down off the arch till the slab is broken out; past the
 // door only once it is open
 const r1Set = (seated, door) => L => { R1_K.forEach(k => k.stone = null);
-  seated.forEach(i => carrySeat(R1_CARRY, R1_CARRY.stones[i], R1_K[i])); if(door){ L.burst = R1_BURST; r1Break(L, true); }   // (the burst spent)
+  seated.forEach(i => carrySeat(R1_CARRY, R1_CARRY.stones[i], R1_K[i], true)); if(door){ L.burst = R1_BURST; r1Break(L, true); }   // (the burst spent)
   R1_SPOUTS.forEach(S => S.k = S.on() ? 1 : 0);
   if(door){ R1_DOOR.h = 0; R1_DOOR.reach = 1; } };
 R1.reach = {

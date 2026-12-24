@@ -365,7 +365,10 @@ testing and the game's real play time.
   further than he can move), `checkpoint` (`i`), `pause`, `hidden`, `idle`/`back`, `trail` (where he is every 4
   seconds), `vista`, `scene` (a full-screen mode and how long it was open: a bridge, the jukebox, the teaser),
   `complete` (the Homecoming cleared, not in test play), and the game's own events through `TL('ev', …)` (the octopus's
-  shove and drag, her blaze, the pearl). Stings and slings are counted into the level's row, not sent one by one.
+  shove and drag, her blaze, the pearl), and the puzzles' (`game/kit.js`, every level with stones): `lift` (`stone`, and
+  `from` the socket it was in), `seat` (`i` the socket, `stone`, `ok`: false if it sputters there), `pinned` (he tried
+  to lift a stone a fish lies on), `gulp` (a big fish gulped him). Added after the first stranger stuck at the Spouts
+  left no trace of what they'd tried. Stings and slings are counted into the level's row, not sent one by one.
   `stage` is a chaptered level's checkpoint (`LEVEL.cp`). Test play rows are marked `test`.
 - The game reports causes through `TL()` (`engine/level.js`): `TL('reset','blackout')`, `TL('ev','checkpoint',{i})`.
   `TL` does nothing if the log is off or missing.

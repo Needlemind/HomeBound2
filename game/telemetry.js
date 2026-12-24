@@ -13,8 +13,8 @@
 // A scripted move that carries him far in a frame says so (TL('moved')), so it isn't logged as a reset; a level that
 // plays itself is marked LEVEL.scripted (no active time or idling); a level that hands straight on to the next without
 // an end card (the Garden, the Pool) is logged cleared as the next begins. The puzzles (game/kit.js): a stone lifted
-// (lift: which, and from which socket), set in a socket (seat: which, ok if it works there), tried while a fish lies on
-// it (pinned); a big fish gulping him (gulp).
+// (lift: which, and from which socket), set in a socket (seat: which, ok if it works there), put down anywhere else
+// (drop), tried while a fish lies on it (pinned); a big fish gulping him (gulp; carrying if a stone went with him).
 const LOG_URL = 'https://script.google.com/macros/s/AKfycbweKH2qsJQk0V-mi8LpNylQuBfMRL_EixTQ5Sr8F-beU04zTLr-_Hx0IeK7lw8GXlMg3w/exec';
 const HB2_VERSION = '1.0.3';
 

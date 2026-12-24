@@ -4,7 +4,7 @@ HOMEBOUND 2 (working title: *The Call of the Ocean*): the sequel that follows th
 adventures. Same spaceman, same Amiga look; this time he lands on a water world on purpose, to save the
 jellyfish.
 
-**Status: v1.0.3, for playtesting.** Twelve levels, from the Shallows to Homecoming; nineteen
+**Status: v1.0.4, for playtesting.** Twelve levels, from the Shallows to Homecoming; nineteen
 songs; the eggs and the ending.
 
 ## Playing it
